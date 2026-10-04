@@ -68,6 +68,12 @@ nav button {
   padding: 6px 14px;
 }
 
+nav button[aria-selected='false'] {
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
 main {
   flex: 1;
   display: grid;
@@ -77,10 +83,14 @@ main {
   border-top: 1px solid var(--border);
 }
 
-#options {
+#options [role='tabpanel'] {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+#options [role='tabpanel'][hidden] {
+  display: none;
 }
 
 #options label {

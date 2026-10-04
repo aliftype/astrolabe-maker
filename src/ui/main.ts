@@ -1,8 +1,9 @@
 import { Astrolabe } from '../Astrolabe.ts';
 import { Location } from '../Location.ts';
+import { BackPrintEngine } from '../generator/printengines/svg/BackPrintEngine.ts';
 import { FrontPrintEngine } from '../generator/printengines/svg/FrontPrintEngine.ts';
 import { Font } from '../generator/printengines/svg/util/Font.ts';
-import { type Control, FRONT_CONTROLS } from './controls.ts';
+import { BACK_CONTROLS, type Control, FRONT_CONTROLS } from './controls.ts';
 
 const LOCATION_ERROR =
   'Location must be in the format: ddmmssh dddmmssh, for example, ' +
@@ -10,8 +11,22 @@ const LOCATION_ERROR =
 
 const font = new Font(await (await fetch('assets/fonts/urw-base35/NimbusRoman-Regular.otf')).arrayBuffer());
 const astrolabe = new Astrolabe();
-const engine = new FrontPrintEngine(font);
+const frontEngine = new FrontPrintEngine(font);
+const backEngine = new BackPrintEngine(font);
 
+interface Tab {
+  name: string;
+  file: string;
+  controls: Control[];
+  createPage: () => string;
+}
+
+const TABS: Tab[] = [
+  { name: 'Front', file: 'AstrolabeFront.svg', controls: FRONT_CONTROLS, createPage: () => frontEngine.createFront(astrolabe) },
+  { name: 'Back', file: 'AstrolabeBack.svg', controls: BACK_CONTROLS, createPage: () => backEngine.createBack(astrolabe) },
+];
+
+const tabs = document.querySelector<HTMLElement>('#tabs')!;
 const preview = document.querySelector<HTMLDivElement>('#preview')!;
 const options = document.querySelector<HTMLFormElement>('#options')!;
 const userName = document.querySelector<HTMLInputElement>('#userName')!;
@@ -20,10 +35,11 @@ const location = document.querySelector<HTMLInputElement>('#location')!;
 const locationError = document.querySelector<HTMLParagraphElement>('#locationError')!;
 const download = document.querySelector<HTMLButtonElement>('#download')!;
 
+let activeTab = TABS[0];
 let svg = '';
 
 function render(): void {
-  svg = engine.createFront(astrolabe);
+  svg = activeTab.createPage();
   preview.innerHTML = svg;
 }
 
@@ -47,11 +63,7 @@ function changed(): void {
   render();
 }
 
-for (const control of FRONT_CONTROLS) {
-  if (control.kind === 'separator') {
-    options.append(document.createElement('hr'));
-    continue;
-  }
+function createControl(control: Exclude<Control, { kind: 'separator' }>): HTMLLabelElement {
   const label = document.createElement('label');
   label.title = control.title;
   if (control.kind === 'select') {
@@ -74,7 +86,36 @@ for (const control of FRONT_CONTROLS) {
     label.append(checkbox, control.label);
     inputs.set(control, checkbox);
   }
-  options.append(label);
+  return label;
+}
+
+const tabButtons = new Map<Tab, HTMLButtonElement>();
+const panels = new Map<Tab, HTMLDivElement>();
+
+function selectTab(tab: Tab): void {
+  activeTab = tab;
+  for (const [t, button] of tabButtons) button.setAttribute('aria-selected', String(t === tab));
+  for (const [t, panel] of panels) panel.hidden = t !== tab;
+  download.title = `Download the ${tab.name.toLowerCase()} as SVG`;
+  render();
+}
+
+for (const tab of TABS) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.setAttribute('role', 'tab');
+  button.textContent = tab.name;
+  button.addEventListener('click', () => selectTab(tab));
+  tabs.append(button);
+  tabButtons.set(tab, button);
+
+  const panel = document.createElement('div');
+  panel.setAttribute('role', 'tabpanel');
+  for (const control of tab.controls) {
+    panel.append(control.kind === 'separator' ? document.createElement('hr') : createControl(control));
+  }
+  options.append(panel);
+  panels.set(tab, panel);
 }
 
 userName.value = astrolabe.userName;
@@ -103,9 +144,10 @@ location.addEventListener('input', () => {
 download.addEventListener('click', () => {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-  link.download = 'AstrolabeFront.svg';
+  link.download = activeTab.file;
   link.click();
   URL.revokeObjectURL(link.href);
 });
 
-changed();
+refresh();
+selectTab(activeTab);
