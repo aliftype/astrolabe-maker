@@ -265,3 +265,14 @@ export const BACK_CONTROLS: Control[] = [
     set: (a, v) => (a.showEquationOfTime = v),
   },
 ];
+
+export const RETE_CONTROLS: Control[] = [
+  {
+    kind: 'select',
+    label: 'Rete style',
+    title: 'Select type of rete',
+    options: Astrolabe.RETEOPTIONS,
+    get: (a) => a.reteType,
+    set: (a, i) => (a.reteType = i),
+  },
+];

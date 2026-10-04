@@ -2,8 +2,9 @@ import { Astrolabe } from '../Astrolabe.ts';
 import { Location } from '../Location.ts';
 import { BackPrintEngine } from '../generator/printengines/svg/BackPrintEngine.ts';
 import { FrontPrintEngine } from '../generator/printengines/svg/FrontPrintEngine.ts';
+import { RetePrintEngine } from '../generator/printengines/svg/RetePrintEngine.ts';
 import { Font } from '../generator/printengines/svg/util/Font.ts';
-import { BACK_CONTROLS, type Control, FRONT_CONTROLS } from './controls.ts';
+import { BACK_CONTROLS, type Control, FRONT_CONTROLS, RETE_CONTROLS } from './controls.ts';
 
 const LOCATION_ERROR =
   'Location must be in the format: ddmmssh dddmmssh, for example, ' +
@@ -13,6 +14,7 @@ const font = new Font(await (await fetch('assets/fonts/urw-base35/NimbusRoman-Re
 const astrolabe = new Astrolabe();
 const frontEngine = new FrontPrintEngine(font);
 const backEngine = new BackPrintEngine(font);
+const reteEngine = new RetePrintEngine(font);
 
 interface Tab {
   name: string;
@@ -24,6 +26,7 @@ interface Tab {
 const TABS: Tab[] = [
   { name: 'Front', file: 'AstrolabeFront.svg', controls: FRONT_CONTROLS, createPage: () => frontEngine.createFront(astrolabe) },
   { name: 'Back', file: 'AstrolabeBack.svg', controls: BACK_CONTROLS, createPage: () => backEngine.createBack(astrolabe) },
+  { name: 'Rete', file: 'AstrolabeRete.svg', controls: RETE_CONTROLS, createPage: () => reteEngine.createRete(astrolabe) },
 ];
 
 const tabs = document.querySelector<HTMLElement>('#tabs')!;
