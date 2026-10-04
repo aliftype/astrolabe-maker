@@ -2,7 +2,7 @@
 //
 // node parity-page.js <case> <component>
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { Resvg } from '@resvg/resvg-js';
@@ -16,7 +16,7 @@ import { UniversalPrintEngine } from '../src/generator/printengines/svg/extras/u
 import { Font } from '../src/generator/printengines/svg/util/Font.ts';
 import { loadCases, makeAstrolabe } from './cases.ts';
 import { ROOT } from './java.ts';
-import { maskFromRGBA, readMask, writeIndexed, writeMask } from './mask.ts';
+import { colorsFromRGB, maskFromRGBA, readColors, readMask, writeColors, writeIndexed, writeMask } from './mask.ts';
 
 const GOLDEN_DIR = path.join(ROOT, 'test', 'golden');
 const OUT_DIR = path.join(ROOT, 'test', 'out');
@@ -77,10 +77,18 @@ if (width !== actual.width || height !== actual.height) {
   throw new Error(`size ${actual.width}x${actual.height}, golden ${width}x${height}`);
 }
 
+// Pages without a colours file are monochrome.
+const actualColors = colorsFromRGB(width, height, rendered.pixels, 4, meta);
+const colorsFile = path.join(GOLDEN_DIR, caseName, `${component}.colors.png`);
+const goldenColors = existsSync(colorsFile)
+  ? readColors(colorsFile)
+  : { width, height, hue: new Uint8Array(width * height), weakHue: new Uint8Array(width * height) };
+
 // palette: 0 white, 1 ink in both, 2 marks in both, 3 golden ink missing from ours,
-// 4 extra ink in ours, 5 golden marks missing from ours, 6 extra marks in ours
+// 4 extra ink in ours, 5 golden marks missing from ours, 6 extra marks in ours,
+// 7 golden colour missing from ours, 8 extra colour in ours
 const diff = new Uint8Array(width * height);
-const result = { ink: { missing: 0, extra: 0 }, marks: { missing: 0, extra: 0 } };
+const result = { ink: { missing: 0, extra: 0 }, marks: { missing: 0, extra: 0 }, colors: { missing: 0, extra: 0 } };
 // A nearby weak mark in the other image is enough for a match.
 for (const [layer, matcher, both, missing, extra] of [['ink', 'ink', 1, 3, 4], ['marks', 'weakMarks', 2, 5, 6]] as const) {
   const nearGolden = dilate(golden[matcher], width, height);
@@ -98,9 +106,29 @@ for (const [layer, matcher, both, missing, extra] of [['ink', 'ink', 1, 3, 4], [
     }
   }
 }
-if (result.ink.missing || result.ink.extra || result.marks.missing || result.marks.extra) {
+// Match each hue against weak pixels of that hue.
+const present = new Uint8Array(7);
+for (let i = 0; i < diff.length; i++) present[goldenColors.hue[i]] = present[actualColors.hue[i]] = 1;
+for (let h = 1; h <= 6; h++) {
+  if (!present[h]) continue;
+  const goldenHue = goldenColors.hue.map((v) => (v === h ? 1 : 0));
+  const actualHue = actualColors.hue.map((v) => (v === h ? 1 : 0));
+  const nearGolden = dilate(goldenColors.weakHue.map((v) => (v === h ? 1 : 0)), width, height);
+  const nearActual = dilate(actualColors.weakHue.map((v) => (v === h ? 1 : 0)), width, height);
+  for (let i = 0; i < diff.length; i++) {
+    if (goldenHue[i] && !nearActual[i]) {
+      diff[i] = 7;
+      result.colors.missing++;
+    } else if (actualHue[i] && !nearGolden[i]) {
+      diff[i] = 8;
+      result.colors.extra++;
+    }
+  }
+}
+if (Object.values(result).some(({ missing, extra }) => missing || extra)) {
   writeMask(path.join(outDir, `${component}.png`), actual);
+  writeColors(path.join(outDir, `${component}.colors.png`), actualColors);
   writeIndexed(path.join(outDir, `${component}.diff.png`), width, height,
-    [[255, 255, 255], [210, 210, 210], [120, 120, 120], [255, 60, 60], [60, 60, 255], [150, 0, 0], [0, 0, 150]], diff);
+    [[255, 255, 255], [210, 210, 210], [120, 120, 120], [255, 60, 60], [60, 60, 255], [150, 0, 0], [0, 0, 150], [255, 140, 0], [150, 0, 255]], diff);
 }
 console.log(JSON.stringify(result));

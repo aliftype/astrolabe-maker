@@ -5,5 +5,7 @@
   "markRadius": 3,
   "markContrast": 15,
   "weakMarkRadius": 4,
-  "weakMarkContrast": 10
+  "weakMarkContrast": 10,
+  "color": 30,
+  "weakColor": 10
 }

@@ -7,7 +7,7 @@ import path from 'node:path';
 import type { Astrolabe } from '../src/Astrolabe.ts';
 import { loadCases, makeAstrolabe } from './cases.ts';
 import { ROOT, compileJava, runJava } from './java.ts';
-import { type MaskSettings, maskFromGray, readPGM, writeMask } from './mask.ts';
+import { type MaskSettings, colorsFromRGB, hasColors, maskFromGray, readPNM, writeColors, writeMask } from './mask.ts';
 
 export const GOLDEN_DIR = path.join(ROOT, 'test', 'golden');
 export const DPI = 300;
@@ -20,6 +20,8 @@ export const MASK_SETTINGS: MaskSettings = {
   markContrast: 15,
   weakMarkRadius: 4,
   weakMarkContrast: 10,
+  color: 30,
+  weakColor: 10,
 };
 
 const JAVA_SETTERS: Record<string, string> = {
@@ -97,21 +99,28 @@ compileJava('Golden.java');
 rmSync(GOLDEN_DIR, { recursive: true, force: true });
 const year = Number(/year=(\d+)/.exec(runJava('Golden', casesDir, GOLDEN_DIR))![1]);
 
-const rendered = path.join(ROOT, 'build', 'golden-render.pgm');
+const rendered = path.join(ROOT, 'build', 'golden-render.pnm');
+function render(file: string, device: string): ReturnType<typeof readPNM> {
+  execFileSync('gs', [
+    '-q', '-dSAFER', '-dBATCH', '-dNOPAUSE',
+    `-sDEVICE=${device}`, `-r${DPI}`, '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4',
+    '-dDEVICEWIDTHPOINTS=612', '-dDEVICEHEIGHTPOINTS=792', '-dFIXEDMEDIA',
+    `-sOutputFile=${rendered}`,
+    file,
+  ]);
+  return readPNM(rendered);
+}
+
 for (const testCase of cases) {
   const dir = path.join(GOLDEN_DIR, testCase.name);
   for (const eps of readdirSync(dir).filter((file) => file.endsWith('.eps'))) {
     const file = path.join(dir, eps);
     writeFileSync(file, readFileSync(file, 'latin1').replace(/^%%CreationDate:.*\n/m, ''), 'latin1');
-    execFileSync('gs', [
-      '-q', '-dSAFER', '-dBATCH', '-dNOPAUSE',
-      '-sDEVICE=pgmraw', `-r${DPI}`, '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4',
-      '-dDEVICEWIDTHPOINTS=612', '-dDEVICEHEIGHTPOINTS=792', '-dFIXEDMEDIA',
-      `-sOutputFile=${rendered}`,
-      file,
-    ]);
-    const { width, height, gray } = readPGM(rendered);
-    writeMask(path.join(dir, eps.replace(/\.eps$/, '.png')), maskFromGray(width, height, gray, MASK_SETTINGS));
+    const gray = render(file, 'pgmraw');
+    writeMask(path.join(dir, eps.replace(/\.eps$/, '.png')), maskFromGray(gray.width, gray.height, gray.data, MASK_SETTINGS));
+    const rgb = render(file, 'ppmraw');
+    const colors = colorsFromRGB(rgb.width, rgb.height, rgb.data, rgb.channels, MASK_SETTINGS);
+    if (hasColors(colors)) writeColors(path.join(dir, eps.replace(/\.eps$/, '.colors.png')), colors);
   }
 }
 rmSync(rendered, { force: true });
