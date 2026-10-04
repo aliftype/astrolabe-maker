@@ -17,9 +17,10 @@ for (const testCase of loadCases()) {
       console.log(`skip  ${label} (not ported)`);
       continue;
     }
-    const ok = result.missing === 0 && result.extra === 0;
+    const { ink, marks } = result;
+    const ok = ink.missing + ink.extra + marks.missing + marks.extra === 0;
     if (!ok) failures++;
-    console.log(`${ok ? 'ok   ' : 'FAIL '} ${label}  missing ${result.missing}  extra ${result.extra}`);
+    console.log(`${ok ? 'ok   ' : 'FAIL '} ${label}  ink: missing ${ink.missing} extra ${ink.extra}  marks: missing ${marks.missing} extra ${marks.extra}`);
   }
 }
 process.exitCode = failures ? 1 : 0;

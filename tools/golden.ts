@@ -7,13 +7,20 @@ import path from 'node:path';
 import type { Astrolabe } from '../src/Astrolabe.ts';
 import { loadCases, makeAstrolabe } from './cases.ts';
 import { ROOT, compileJava, runJava } from './java.ts';
-import { inkMaskFromGray, readPGM, writeMask } from './mask.ts';
+import { type MaskSettings, maskFromGray, readPGM, writeMask } from './mask.ts';
 
 export const GOLDEN_DIR = path.join(ROOT, 'test', 'golden');
 export const DPI = 300;
-// Gray levels darker than this are ink. Ghostscript draws 0.1pt hairlines at least one
-// pixel wide while resvg anti-aliases them to their true coverage, so faint pixels count.
-export const INK = 245;
+export const MASK_SETTINGS: MaskSettings = {
+  // Ghostscript draws 0.1pt hairlines at least one pixel wide while resvg anti-aliases
+  // them to their true coverage, so faint pixels count as ink.
+  ink: 245,
+  markRadius: 3,
+  // Lines at the edge of a grey fill have little contrast in resvg.
+  markContrast: 15,
+  weakMarkRadius: 4,
+  weakMarkContrast: 10,
+};
 
 const JAVA_SETTERS: Record<string, string> = {
   userName: 'setUserName',
@@ -104,10 +111,10 @@ for (const testCase of cases) {
       file,
     ]);
     const { width, height, gray } = readPGM(rendered);
-    writeMask(path.join(dir, eps.replace(/\.eps$/, '.png')), inkMaskFromGray(width, height, gray, INK));
+    writeMask(path.join(dir, eps.replace(/\.eps$/, '.png')), maskFromGray(width, height, gray, MASK_SETTINGS));
   }
 }
 rmSync(rendered, { force: true });
 
-writeFileSync(path.join(GOLDEN_DIR, 'meta.json'), JSON.stringify({ year, dpi: DPI, ink: INK }, null, 2) + '\n');
+writeFileSync(path.join(GOLDEN_DIR, 'meta.json'), JSON.stringify({ year, dpi: DPI, ...MASK_SETTINGS }, null, 2) + '\n');
 console.log(`wrote ${cases.length} cases to ${path.relative(ROOT, GOLDEN_DIR)} (year ${year})`);

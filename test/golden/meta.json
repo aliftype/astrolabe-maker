@@ -1,5 +1,9 @@
 {
   "year": 2026,
   "dpi": 300,
-  "ink": 245
+  "ink": 245,
+  "markRadius": 3,
+  "markContrast": 15,
+  "weakMarkRadius": 4,
+  "weakMarkContrast": 10
 }

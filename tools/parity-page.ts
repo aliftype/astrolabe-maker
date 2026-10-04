@@ -13,7 +13,7 @@ import { FrontPrintEngine } from '../src/generator/printengines/svg/FrontPrintEn
 import { Font } from '../src/generator/printengines/svg/util/Font.ts';
 import { loadCases, makeAstrolabe } from './cases.ts';
 import { ROOT } from './java.ts';
-import { type Mask, inkMaskFromRGBA, readMask, writeIndexed } from './mask.ts';
+import { maskFromRGBA, readMask, writeIndexed, writeMask } from './mask.ts';
 
 const GOLDEN_DIR = path.join(ROOT, 'test', 'golden');
 const OUT_DIR = path.join(ROOT, 'test', 'out');
@@ -26,12 +26,11 @@ const RENDERERS: Record<string, (font: Font, astrolabe: Astrolabe) => string> = 
   AstrolabeBack: (font, astrolabe) => new BackPrintEngine(font).createBack(astrolabe),
 };
 
-function dilate(mask: Mask): Uint8Array {
-  const { width, height, ink } = mask;
+function dilate(layer: Uint8Array, width: number, height: number): Uint8Array {
   const out = new Uint8Array(width * height);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      if (!ink[y * width + x]) continue;
+      if (!layer[y * width + x]) continue;
       for (let ny = Math.max(0, y - RADIUS); ny <= Math.min(height - 1, y + RADIUS); ny++) {
         out.fill(1, ny * width + Math.max(0, x - RADIUS), ny * width + Math.min(width - 1, x + RADIUS) + 1);
       }
@@ -61,33 +60,37 @@ const rendered = new Resvg(svg, {
   background: 'white',
   font: { fontFiles: [FONT_FILE], loadSystemFonts: false, defaultFontFamily: 'Nimbus Roman' },
 }).render();
-const actual = inkMaskFromRGBA(rendered.width, rendered.height, rendered.pixels, meta.ink);
+const actual = maskFromRGBA(rendered.width, rendered.height, rendered.pixels, meta);
 const golden = readMask(path.join(GOLDEN_DIR, caseName, `${component}.png`));
-if (golden.width !== actual.width || golden.height !== actual.height) {
-  throw new Error(`size ${actual.width}x${actual.height}, golden ${golden.width}x${golden.height}`);
+const { width, height } = golden;
+if (width !== actual.width || height !== actual.height) {
+  throw new Error(`size ${actual.width}x${actual.height}, golden ${width}x${height}`);
 }
 
-const nearGolden = dilate(golden);
-const nearActual = dilate(actual);
-// palette: 0 white, 1 ink in both, 2 golden ink missing from ours, 3 extra ink in ours
-const diff = new Uint8Array(golden.width * golden.height);
-let missing = 0;
-let extra = 0;
-for (let i = 0; i < diff.length; i++) {
-  if (golden.ink[i]) {
-    if (nearActual[i]) diff[i] = 1;
-    else {
-      diff[i] = 2;
-      missing++;
+// palette: 0 white, 1 ink in both, 2 marks in both, 3 golden ink missing from ours,
+// 4 extra ink in ours, 5 golden marks missing from ours, 6 extra marks in ours
+const diff = new Uint8Array(width * height);
+const result = { ink: { missing: 0, extra: 0 }, marks: { missing: 0, extra: 0 } };
+// A nearby weak mark in the other image is enough for a match.
+for (const [layer, matcher, both, missing, extra] of [['ink', 'ink', 1, 3, 4], ['marks', 'weakMarks', 2, 5, 6]] as const) {
+  const nearGolden = dilate(golden[matcher], width, height);
+  const nearActual = dilate(actual[matcher], width, height);
+  for (let i = 0; i < diff.length; i++) {
+    if (golden[layer][i]) {
+      if (nearActual[i]) diff[i] = both;
+      else {
+        diff[i] = missing;
+        result[layer].missing++;
+      }
+    } else if (actual[layer][i] && !nearGolden[i]) {
+      diff[i] = extra;
+      result[layer].extra++;
     }
-  } else if (actual.ink[i] && !nearGolden[i]) {
-    diff[i] = 3;
-    extra++;
   }
 }
-if (missing || extra) {
-  writeFileSync(path.join(outDir, `${component}.png`), rendered.asPng());
-  writeIndexed(path.join(outDir, `${component}.diff.png`), golden.width, golden.height,
-    [[255, 255, 255], [200, 200, 200], [220, 0, 0], [0, 0, 220]], diff);
+if (result.ink.missing || result.ink.extra || result.marks.missing || result.marks.extra) {
+  writeMask(path.join(outDir, `${component}.png`), actual);
+  writeIndexed(path.join(outDir, `${component}.diff.png`), width, height,
+    [[255, 255, 255], [210, 210, 210], [120, 120, 120], [255, 60, 60], [60, 60, 255], [150, 0, 0], [0, 0, 150]], diff);
 }
-console.log(JSON.stringify({ missing, extra }));
+console.log(JSON.stringify(result));
