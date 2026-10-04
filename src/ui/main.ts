@@ -3,8 +3,9 @@ import { Location } from '../Location.ts';
 import { BackPrintEngine } from '../generator/printengines/svg/BackPrintEngine.ts';
 import { FrontPrintEngine } from '../generator/printengines/svg/FrontPrintEngine.ts';
 import { RetePrintEngine } from '../generator/printengines/svg/RetePrintEngine.ts';
+import { RulePrintEngine } from '../generator/printengines/svg/RulePrintEngine.ts';
 import { Font } from '../generator/printengines/svg/util/Font.ts';
-import { BACK_CONTROLS, type Control, FRONT_CONTROLS, RETE_CONTROLS } from './controls.ts';
+import { BACK_CONTROLS, type Control, EXTRAS_CONTROLS, FRONT_CONTROLS, RETE_CONTROLS } from './controls.ts';
 
 const LOCATION_ERROR =
   'Location must be in the format: ddmmssh dddmmssh, for example, ' +
@@ -15,18 +16,56 @@ const astrolabe = new Astrolabe();
 const frontEngine = new FrontPrintEngine(font);
 const backEngine = new BackPrintEngine(font);
 const reteEngine = new RetePrintEngine(font);
+const ruleEngine = new RulePrintEngine(font);
+
+interface Page {
+  file: string;
+  createPage: () => string;
+  included?: () => boolean;
+}
 
 interface Tab {
   name: string;
-  file: string;
   controls: Control[];
-  createPage: () => string;
+  pages: Page[];
 }
 
+// The tabs and pages of the Java generator
 const TABS: Tab[] = [
-  { name: 'Front', file: 'AstrolabeFront.svg', controls: FRONT_CONTROLS, createPage: () => frontEngine.createFront(astrolabe) },
-  { name: 'Back', file: 'AstrolabeBack.svg', controls: BACK_CONTROLS, createPage: () => backEngine.createBack(astrolabe) },
-  { name: 'Rete', file: 'AstrolabeRete.svg', controls: RETE_CONTROLS, createPage: () => reteEngine.createRete(astrolabe) },
+  {
+    name: 'Front',
+    controls: FRONT_CONTROLS,
+    pages: [{ file: 'AstrolabeFront.svg', createPage: () => frontEngine.createFront(astrolabe) }],
+  },
+  {
+    name: 'Back',
+    controls: BACK_CONTROLS,
+    pages: [{ file: 'AstrolabeBack.svg', createPage: () => backEngine.createBack(astrolabe) }],
+  },
+  {
+    name: 'Rete and Rules',
+    controls: RETE_CONTROLS,
+    pages: [
+      { file: 'AstrolabeRete.svg', createPage: () => reteEngine.createRete(astrolabe) },
+      { file: 'AstrolabeRules.svg', createPage: () => ruleEngine.createCombinedSheet(astrolabe, true) },
+    ],
+  },
+  {
+    name: 'Extras',
+    controls: EXTRAS_CONTROLS,
+    pages: [
+      {
+        file: 'AstrolabeRulesSheet.svg',
+        createPage: () => ruleEngine.buildRulesSheet(astrolabe, astrolabe.counterChanged),
+        included: () => astrolabe.printRuleSheet,
+      },
+      {
+        file: 'AstrolabeAlidadeSheet.svg',
+        createPage: () => ruleEngine.buildAlidadeSheet(astrolabe, astrolabe.counterChanged),
+        included: () => astrolabe.printAlidadeSheet,
+      },
+    ],
+  },
 ];
 
 const tabs = document.querySelector<HTMLElement>('#tabs')!;
@@ -36,14 +75,40 @@ const userName = document.querySelector<HTMLInputElement>('#userName')!;
 const locationName = document.querySelector<HTMLInputElement>('#locationName')!;
 const location = document.querySelector<HTMLInputElement>('#location')!;
 const locationError = document.querySelector<HTMLParagraphElement>('#locationError')!;
-const download = document.querySelector<HTMLButtonElement>('#download')!;
 
 let activeTab = TABS[0];
-let svg = '';
+
+function download(file: string, svg: string): void {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  link.download = file;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
 
 function render(): void {
-  svg = activeTab.createPage();
-  preview.innerHTML = svg;
+  preview.replaceChildren();
+  for (const page of activeTab.pages) {
+    if (page.included && !page.included()) continue;
+    const svg = page.createPage();
+    const figure = document.createElement('figure');
+    figure.innerHTML = svg;
+    const caption = document.createElement('figcaption');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Download SVG';
+    button.title = `Download ${page.file}`;
+    button.addEventListener('click', () => download(page.file, svg));
+    caption.append(page.file, button);
+    figure.prepend(caption);
+    preview.append(figure);
+  }
+  if (!preview.children.length) {
+    const empty = document.createElement('p');
+    empty.className = 'empty';
+    empty.textContent = 'No pages selected';
+    preview.append(empty);
+  }
 }
 
 const inputs = new Map<Control, HTMLSelectElement | HTMLInputElement>();
@@ -99,7 +164,6 @@ function selectTab(tab: Tab): void {
   activeTab = tab;
   for (const [t, button] of tabButtons) button.setAttribute('aria-selected', String(t === tab));
   for (const [t, panel] of panels) panel.hidden = t !== tab;
-  download.title = `Download the ${tab.name.toLowerCase()} as SVG`;
   render();
 }
 
@@ -142,14 +206,6 @@ location.addEventListener('input', () => {
     astrolabe.location.setLocation(value);
     render();
   }
-});
-
-download.addEventListener('click', () => {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-  link.download = activeTab.file;
-  link.click();
-  URL.revokeObjectURL(link.href);
 });
 
 refresh();

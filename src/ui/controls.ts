@@ -276,3 +276,27 @@ export const RETE_CONTROLS: Control[] = [
     set: (a, i) => (a.reteType = i),
   },
 ];
+
+export const EXTRAS_CONTROLS: Control[] = [
+  {
+    kind: 'checkbox',
+    label: '10 alidade sheet',
+    title: 'Include a ten alidade sheet',
+    get: (a) => a.printAlidadeSheet,
+    set: (a, v) => (a.printAlidadeSheet = v),
+  },
+  {
+    kind: 'checkbox',
+    label: '10 rule sheet',
+    title: 'Include a ten rule sheet',
+    get: (a) => a.printRuleSheet,
+    set: (a, v) => (a.printRuleSheet = v),
+  },
+  {
+    kind: 'checkbox',
+    label: 'Counterchange alidades',
+    title: 'Counterchange the offset of the arms',
+    get: (a) => a.counterChanged,
+    set: (a, v) => (a.counterChanged = v),
+  },
+];
