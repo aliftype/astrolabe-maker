@@ -1,0 +1,5693 @@
+%!PS-Adobe-3.0 EPSF-30.
+%%BoundingBox: 0 0 612 792
+%%Title: Astrolabe Back
+%%Creator: Richard Wymarc
+%%EndComments
+%% Astrolabe Generator Postscript file
+%% for Latitude: 40.97638888888889
+%% for Longitude: -80.13583333333334
+
+mark
+/Astrolabe 10 dict def %local variable dictionary
+Astrolabe begin
+
+%% setup
+%% ================ Draw Registration Marks =================
+% Fill Background
+1 setgray
+newpath
+0 0 moveto
+0 792 lineto
+612 792 lineto
+612 0 lineto
+0 0 lineto
+fill
+0 setgray
+% Registration Marks
+.1 setlinewidth
+36 36 5 0 360 arc stroke
+30 36 moveto
+50 36 lineto stroke
+36 30 moveto
+36 50 lineto stroke
+576 36 5 0 360 arc stroke
+582 36 moveto
+562 36 lineto stroke
+576 30 moveto
+576 50 lineto stroke
+576 756 5 0 360 arc stroke
+582 756 moveto
+562 756 lineto stroke
+576 762 moveto
+576 742 lineto stroke
+36 756 5 0 360 arc stroke
+30 756 moveto
+50 756 lineto stroke
+36 762 moveto
+36 742 lineto stroke
+%% ================ End Registration Marks =================
+306 396 translate
+.1 setlinewidth
+
+%% ================ Set Up Fonts =================
+/NormalFont /Times-Roman findfont
+dup length dict begin {1 index /FID ne {def} {pop pop} ifelse} forall
+/Encoding ISOLatin1Encoding def currentdict end
+/Times-Roman-ISOLatin1 exch definefont
+def
+/NormalFont5 NormalFont 5 scalefont def
+/NormalFont6 NormalFont 6 scalefont def
+/NormalFont7 NormalFont 7 scalefont def
+/NormalFont8 NormalFont 8 scalefont def
+/NormalFont10 NormalFont 10 scalefont def
+/NormalFont12 NormalFont 12 scalefont def
+/NormalFont14 NormalFont 14 scalefont def
+/NormalFont16 NormalFont 16 scalefont def
+/NormalFont18 NormalFont 18 scalefont def
+/NormalFont20 NormalFont 20 scalefont def
+%% ================ End Set Up Fonts =================
+%% ================ Set Up Circular Text Routine =================
+/outsidecircletext
+{ circtextdict begin
+/radius exch def
+/centerangle exch def
+/ptsize exch def
+/str exch def
+/xradius radius ptsize 4 div add def
+
+gsave
+centerangle str findhalfangle add rotate
+
+str
+{ /charcode exch def
+( ) dup 0 charcode put outsideplacechar
+} forall
+grestore
+end
+} def
+
+/insidecircletext
+{ circtextdict begin
+/radius exch def /centerangle exch def
+/ptsize exch def /str exch def
+/xradius radius ptsize 3 div sub def
+gsave
+centerangle str findhalfangle sub rotate
+str
+{ /charcode exch def
+( ) dup 0 charcode put insideplacechar
+} forall
+grestore
+end
+} def
+
+/circtextdict 16 dict def
+circtextdict begin
+/findhalfangle
+{ stringwidth pop 2 div
+2 xradius mul pi mul div 360 mul
+} def
+
+/outsideplacechar
+{ /char exch def
+/halfangle char findhalfangle def
+gsave
+halfangle neg rotate
+radius 0 translate
+-90 rotate
+char stringwidth pop 2 div neg 0 moveto
+char show
+grestore
+halfangle 2 mul neg rotate
+} def
+
+/insideplacechar
+{ /char exch def
+/halfangle char findhalfangle def
+gsave
+halfangle rotate
+radius 0 translate
+90 rotate
+char stringwidth pop 2 div neg 0 moveto
+char show
+grestore
+halfangle 2 mul rotate
+} def
+/pi 3.1415923 def
+end
+
+%% ================ End Circular Text Routine =================
+gsave
+%% ================ Draw Throne =================
+0 272.0 7 0 360 arc stroke
+-60 252.0 moveto
+-30 292.0 lineto
+30 292.0 lineto
+60 252.0 lineto stroke
+.1 setlinewidth
+0 269.0 moveto
+0 275.0 lineto stroke
+-3 272.0 moveto
+3 272.0 lineto stroke
+%% ================ Draw Throne =================
+grestore
+
+gsave
+%% ==================== Create Octagon Limb ====================
+1 setgray
+-22.5 rotate
+newpath
+277.0 0 moveto
+195.86857838867368 195.86857838867365 lineto
+1.6961358168190843E-14 277.0 lineto
+-195.86857838867365 195.86857838867368 lineto
+-277.0 3.3922716336381687E-14 lineto
+-195.8685783886737 -195.86857838867365 lineto
+-5.0884074504572523E-14 -277.0 lineto
+195.86857838867363 -195.8685783886737 lineto
+277.0 -6.784543267276337E-14 lineto fill
+0 setgray
+newpath
+277.0 0 moveto
+195.86857838867368 195.86857838867365 lineto
+1.6961358168190843E-14 277.0 lineto
+-195.86857838867365 195.86857838867368 lineto
+-277.0 3.3922716336381687E-14 lineto
+-195.8685783886737 -195.86857838867365 lineto
+-5.0884074504572523E-14 -277.0 lineto
+195.86857838867363 -195.8685783886737 lineto
+277.0 -6.784543267276337E-14 lineto stroke
+newpath
+274.0 0 moveto
+193.74725804511402 193.747258045114 lineto
+1.6777661148318737E-14 274.0 lineto
+-193.747258045114 193.74725804511402 lineto
+-274.0 3.3555322296637475E-14 lineto
+-193.74725804511405 -193.747258045114 lineto
+-5.0332983444956215E-14 -274.0 lineto
+193.74725804511397 -193.74725804511405 lineto
+274.0 -6.711064459327495E-14 lineto stroke
+22.5 rotate
+%% ==================== End Create Octagon Limb ====================
+
+grestore
+gsave
+% ==================== Create Back ====================
+% Draw outer circle
+1 setgray
+0 0 252.0 0 360 arc fill
+0 setgray
+0 0 252.0 0 360 arc stroke
+% Draw degree rings
+0 setgray
+0 0 247.0 0 360 arc stroke
+0 0 242.0 0 360 arc stroke
+0 0 237.0 0 360 arc stroke
+0 0 222.0 0 360 arc stroke
+222.0 0 moveto
+252.0 0 lineto stroke
+30 rotate
+222.0 0 moveto
+252.0 0 lineto stroke
+30 rotate
+222.0 0 moveto
+252.0 0 lineto stroke
+30 rotate
+222.0 0 moveto
+252.0 0 lineto stroke
+30 rotate
+222.0 0 moveto
+252.0 0 lineto stroke
+30 rotate
+222.0 0 moveto
+252.0 0 lineto stroke
+30 rotate
+222.0 0 moveto
+252.0 0 lineto stroke
+30 rotate
+222.0 0 moveto
+252.0 0 lineto stroke
+30 rotate
+222.0 0 moveto
+252.0 0 lineto stroke
+30 rotate
+222.0 0 moveto
+252.0 0 lineto stroke
+30 rotate
+222.0 0 moveto
+252.0 0 lineto stroke
+30 rotate
+222.0 0 moveto
+252.0 0 lineto stroke
+30 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+237.0 0 moveto
+252.0 0 lineto stroke
+10 rotate
+5 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+239.0 0 moveto
+250.0 0 lineto stroke
+10 rotate
+-5 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+242.0 0 moveto
+247.0 0 lineto stroke
+1 rotate
+NormalFont10 setfont
+(Aries) 10.0 15.0 227.0 outsidecircletext
+(Taurus) 10.0 45.0 227.0 outsidecircletext
+(Gemini) 10.0 75.0 227.0 outsidecircletext
+(Cancer) 10.0 105.0 227.0 outsidecircletext
+(Leo) 10.0 135.0 227.0 outsidecircletext
+(Virgo) 10.0 165.0 227.0 outsidecircletext
+(Libra) 10.0 195.0 227.0 outsidecircletext
+(Scorpio) 10.0 225.0 227.0 outsidecircletext
+(Sagittarius) 10.0 255.0 227.0 outsidecircletext
+(Capricorn) 10.0 285.0 227.0 outsidecircletext
+(Aquarius) 10.0 315.0 227.0 outsidecircletext
+(Pisces) 10.0 345.0 227.0 outsidecircletext
+NormalFont5 setfont
+(10) 5.0 9.0 238.0 outsidecircletext
+(20) 5.0 19.0 238.0 outsidecircletext
+(30) 5.0 29.0 238.0 outsidecircletext
+(10) 5.0 39.0 238.0 outsidecircletext
+(20) 5.0 49.0 238.0 outsidecircletext
+(30) 5.0 59.0 238.0 outsidecircletext
+(10) 5.0 69.0 238.0 outsidecircletext
+(20) 5.0 79.0 238.0 outsidecircletext
+(30) 5.0 89.0 238.0 outsidecircletext
+(10) 5.0 99.0 238.0 outsidecircletext
+(20) 5.0 109.0 238.0 outsidecircletext
+(30) 5.0 119.0 238.0 outsidecircletext
+(10) 5.0 129.0 238.0 outsidecircletext
+(20) 5.0 139.0 238.0 outsidecircletext
+(30) 5.0 149.0 238.0 outsidecircletext
+(10) 5.0 159.0 238.0 outsidecircletext
+(20) 5.0 169.0 238.0 outsidecircletext
+(30) 5.0 179.0 238.0 outsidecircletext
+(10) 5.0 189.0 238.0 outsidecircletext
+(20) 5.0 199.0 238.0 outsidecircletext
+(30) 5.0 209.0 238.0 outsidecircletext
+(10) 5.0 219.0 238.0 outsidecircletext
+(20) 5.0 229.0 238.0 outsidecircletext
+(30) 5.0 239.0 238.0 outsidecircletext
+(10) 5.0 249.0 238.0 outsidecircletext
+(20) 5.0 259.0 238.0 outsidecircletext
+(30) 5.0 269.0 238.0 outsidecircletext
+(10) 5.0 279.0 238.0 outsidecircletext
+(20) 5.0 289.0 238.0 outsidecircletext
+(30) 5.0 299.0 238.0 outsidecircletext
+(10) 5.0 309.0 238.0 outsidecircletext
+(20) 5.0 319.0 238.0 outsidecircletext
+(30) 5.0 329.0 238.0 outsidecircletext
+(10) 5.0 339.0 238.0 outsidecircletext
+(20) 5.0 349.0 238.0 outsidecircletext
+(30) 5.0 359.0 238.0 outsidecircletext
+NormalFont5 setfont
+(10) 5.0 9.0 248.0 outsidecircletext
+(20) 5.0 19.0 248.0 outsidecircletext
+(30) 5.0 29.0 248.0 outsidecircletext
+(40) 5.0 39.0 248.0 outsidecircletext
+(50) 5.0 49.0 248.0 outsidecircletext
+(60) 5.0 59.0 248.0 outsidecircletext
+(70) 5.0 69.0 248.0 outsidecircletext
+(80) 5.0 79.0 248.0 outsidecircletext
+(90) 5.0 89.0 248.0 outsidecircletext
+(10) 5.0 171.0 248.0 outsidecircletext
+(20) 5.0 161.0 248.0 outsidecircletext
+(30) 5.0 151.0 248.0 outsidecircletext
+(40) 5.0 141.0 248.0 outsidecircletext
+(50) 5.0 131.0 248.0 outsidecircletext
+(60) 5.0 121.0 248.0 outsidecircletext
+(70) 5.0 111.0 248.0 outsidecircletext
+(80) 5.0 101.0 248.0 outsidecircletext
+(90) 5.0 91.0 248.0 outsidecircletext
+0 setgray
+%% ==================== End Create Back ====================
+
+grestore
+
+gsave
+%% ================ Draw Offset Calendar Ring =================
+-76.61554392691757 rotate
+%% draw Line of Apsides
+newpath
+-222.0 0 moveto
+222.0 0 lineto
+stroke
+-7.346980091150937 0 translate
+1 setgray
+0 0 212.65301990884907 0 360 arc fill
+0 setgray
+0 0 212.65301990884907 0 360 arc stroke
+0 0 207.65301990884907 0 360 arc stroke
+0 0 202.65301990884907 0 360 arc stroke
+0 0 192.65301990884907 0 360 arc stroke
+357.06261722441354 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+207.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+192.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+30.575342465753423 rotate
+192.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+27.61643835616438 rotate
+192.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+30.575342465753423 rotate
+192.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+29.58904109589041 rotate
+192.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+30.575342465753423 rotate
+192.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+29.58904109589041 rotate
+192.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+30.575342465753423 rotate
+192.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+30.575342465753423 rotate
+192.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+29.58904109589041 rotate
+192.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+30.575342465753423 rotate
+192.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+29.58904109589041 rotate
+192.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+30.575342465753423 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+204.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+0.9863013698630136 rotate
+202.65301990884907 0 moveto
+212.65301990884907 0 lineto stroke
+0.9863013698630136 rotate
+NormalFont10 setfont
+(January) 10.0 14.794520547945204 194.65301990884907 outsidecircletext
+(February) 10.0 44.38356164383561 194.65301990884907 outsidecircletext
+(March) 10.0 72.98630136986301 194.65301990884907 outsidecircletext
+(April) 10.0 103.56164383561644 194.65301990884907 outsidecircletext
+(May) 10.0 133.15068493150685 194.65301990884907 outsidecircletext
+(June) 10.0 163.72602739726025 194.65301990884907 outsidecircletext
+(July) 10.0 193.31506849315068 194.65301990884907 outsidecircletext
+(August) 10.0 223.89041095890408 194.65301990884907 outsidecircletext
+(September) 10.0 254.46575342465752 194.65301990884907 outsidecircletext
+(October) 10.0 284.05479452054794 194.65301990884907 outsidecircletext
+(November) 10.0 314.63013698630135 194.65301990884907 outsidecircletext
+(December) 10.0 344.2191780821918 194.65301990884907 outsidecircletext
+NormalFont5 setfont
+(10) 5.0 8.863013698630137 203.65301990884907 outsidecircletext
+(20) 5.0 18.726027397260275 203.65301990884907 outsidecircletext
+(30) 5.0 28.58904109589041 203.65301990884907 outsidecircletext
+(10) 5.0 39.43835616438356 203.65301990884907 outsidecircletext
+(20) 5.0 49.3013698630137 203.65301990884907 outsidecircletext
+(10) 5.0 67.05479452054794 203.65301990884907 outsidecircletext
+(20) 5.0 76.91780821917808 203.65301990884907 outsidecircletext
+(30) 5.0 86.78082191780821 203.65301990884907 outsidecircletext
+(10) 5.0 97.63013698630137 203.65301990884907 outsidecircletext
+(20) 5.0 107.49315068493149 203.65301990884907 outsidecircletext
+(10) 5.0 127.21917808219177 203.65301990884907 outsidecircletext
+(20) 5.0 137.08219178082192 203.65301990884907 outsidecircletext
+(30) 5.0 146.94520547945206 203.65301990884907 outsidecircletext
+(10) 5.0 157.7945205479452 203.65301990884907 outsidecircletext
+(20) 5.0 167.65753424657535 203.65301990884907 outsidecircletext
+(10) 5.0 187.3835616438356 203.65301990884907 outsidecircletext
+(20) 5.0 197.24657534246575 203.65301990884907 outsidecircletext
+(30) 5.0 207.1095890410959 203.65301990884907 outsidecircletext
+(10) 5.0 217.95890410958904 203.65301990884907 outsidecircletext
+(20) 5.0 227.82191780821918 203.65301990884907 outsidecircletext
+(30) 5.0 237.6849315068493 203.65301990884907 outsidecircletext
+(10) 5.0 248.53424657534245 203.65301990884907 outsidecircletext
+(20) 5.0 258.39726027397256 203.65301990884907 outsidecircletext
+(10) 5.0 278.12328767123284 203.65301990884907 outsidecircletext
+(20) 5.0 287.986301369863 203.65301990884907 outsidecircletext
+(30) 5.0 297.8493150684931 203.65301990884907 outsidecircletext
+(10) 5.0 308.6986301369863 203.65301990884907 outsidecircletext
+(20) 5.0 318.56164383561645 203.65301990884907 outsidecircletext
+(10) 5.0 338.2876712328767 203.65301990884907 outsidecircletext
+(20) 5.0 348.1506849315068 203.65301990884907 outsidecircletext
+(30) 5.0 358.01369863013696 203.65301990884907 outsidecircletext
+7.346980091150937 0 translate
+76.61554392691757 rotate
+%% ================ End Draw Offset Calendar Ring =================
+grestore
+
+gsave
+% =============== Create Right Shadow Square =================
+newpath
+0 0 moveto
+121.62236636408618 0 lineto
+121.62236636408618 -121.62236636408618 lineto
+0 -121.62236636408618 lineto
+0 0 lineto stroke
+0 0 moveto
+0 0 moveto
+121.62236636408618 -12.162236636408618 lineto stroke
+0 0 moveto
+12.162236636408618 -121.62236636408618 lineto stroke
+0 0 moveto
+121.62236636408618 -24.324473272817237 lineto stroke
+0 0 moveto
+24.324473272817237 -121.62236636408618 lineto stroke
+0 0 moveto
+121.62236636408618 -36.48670990922585 lineto stroke
+0 0 moveto
+36.48670990922585 -121.62236636408618 lineto stroke
+0 0 moveto
+121.62236636408618 -48.64894654563447 lineto stroke
+0 0 moveto
+48.64894654563447 -121.62236636408618 lineto stroke
+0 0 moveto
+121.62236636408618 -60.811183182043095 lineto stroke
+0 0 moveto
+60.811183182043095 -121.62236636408618 lineto stroke
+0 0 moveto
+121.62236636408618 -72.9734198184517 lineto stroke
+0 0 moveto
+72.9734198184517 -121.62236636408618 lineto stroke
+0 0 moveto
+121.62236636408618 -85.13565645486032 lineto stroke
+0 0 moveto
+85.13565645486032 -121.62236636408618 lineto stroke
+0 0 moveto
+121.62236636408618 -97.29789309126895 lineto stroke
+0 0 moveto
+97.29789309126895 -121.62236636408618 lineto stroke
+0 0 moveto
+121.62236636408618 -109.46012972767757 lineto stroke
+0 0 moveto
+109.46012972767757 -121.62236636408618 lineto stroke
+newpath
+1 setgray
+0 0 moveto
+115.62236636408618 0 lineto
+115.62236636408618 -115.62236636408618 lineto
+0 -115.62236636408618 lineto
+0 0 lineto fill
+newpath
+0 setgray
+0 0 moveto
+115.62236636408618 0 lineto
+115.62236636408618 -115.62236636408618 lineto
+0 -115.62236636408618 lineto
+0 0 lineto stroke
+0 0 moveto
+121.62236636408618 -60.81118318204309 lineto stroke
+0 0 moveto
+60.81118318204309 -121.62236636408618 lineto stroke
+newpath
+1 setgray
+0 0 moveto
+109.62236636408618 0 lineto
+109.62236636408618 -109.62236636408618 lineto
+0 -109.62236636408618 lineto
+0 0 lineto fill
+0 setgray
+52.81118318204309 -114.62236636408618 moveto
+NormalFont5 setfont
+(5) show
+111.62236636408618 -60.81118318204309 moveto
+(5) show
+newpath
+0 0 moveto
+109.62236636408618 0 lineto
+109.62236636408618 -109.62236636408618 lineto
+0 -109.62236636408618 lineto
+0 0 lineto stroke
+0 0 moveto
+121.62236636408618 -121.62236636408618 lineto stroke
+105.62236636408618 -114.62236636408618 moveto
+NormalFont5 setfont
+(10) show
+60.81118318204309 -106.62236636408618 moveto
+NormalFont8 setfont
+(Umbra Recta) dup stringwidth pop 2 div neg 0 rmoveto show
+90 rotate
+-60.81118318204309 -106.62236636408618 moveto
+NormalFont8 setfont
+(Umbra Versa) dup stringwidth pop 2 div neg 0 rmoveto show
+-90 rotate
+% =============== End Right Shadow Square =================
+% =============== Create Left Shadow Square =================
+newpath
+0 0 moveto
+-121.62236636408618 0 lineto
+-121.62236636408618 -121.62236636408618 lineto
+0 -121.62236636408618 lineto
+0 0 lineto stroke
+0 0 moveto
+0 0 moveto
+-121.62236636408618 -17.374623766298026 lineto stroke
+0 0 moveto
+-17.374623766298026 -121.62236636408618 lineto stroke
+0 0 moveto
+-121.62236636408618 -34.74924753259605 lineto stroke
+0 0 moveto
+-34.74924753259605 -121.62236636408618 lineto stroke
+0 0 moveto
+-121.62236636408618 -52.12387129889407 lineto stroke
+0 0 moveto
+-52.12387129889407 -121.62236636408618 lineto stroke
+0 0 moveto
+-121.62236636408618 -69.4984950651921 lineto stroke
+0 0 moveto
+-69.4984950651921 -121.62236636408618 lineto stroke
+0 0 moveto
+-121.62236636408618 -86.87311883149013 lineto stroke
+0 0 moveto
+-86.87311883149013 -121.62236636408618 lineto stroke
+0 0 moveto
+-121.62236636408618 -104.24774259778815 lineto stroke
+0 0 moveto
+-104.24774259778815 -121.62236636408618 lineto stroke
+newpath
+1 setgray
+0 0 moveto
+-115.62236636408618 0 lineto
+-115.62236636408618 -115.62236636408618 lineto
+0 -115.62236636408618 lineto
+0 0 lineto fill
+newpath
+0 setgray
+0 0 moveto
+-115.62236636408618 0 lineto
+-115.62236636408618 -115.62236636408618 lineto
+0 -115.62236636408618 lineto
+0 0 lineto stroke
+newpath
+0 0 moveto
+-109.62236636408618 0 lineto
+-109.62236636408618 -109.62236636408618 lineto
+0 -109.62236636408618 lineto
+0 0 lineto stroke
+0 0 moveto
+-121.62236636408618 -121.62236636408618 lineto stroke
+-112.62236636408618 -114.62236636408618 moveto
+NormalFont5 setfont
+(7) show
+-60.81118318204309 -106.62236636408618 moveto
+NormalFont8 setfont
+(Umbra Recta) dup stringwidth pop 2 div neg 0 rmoveto show
+-90 rotate
+60.81118318204309 -106.62236636408618 moveto
+NormalFont8 setfont
+(Umbra Versa) dup stringwidth pop 2 div neg 0 rmoveto show
+90 rotate
+% =============== End Left Shadow Square =================
+gsave
+-90 rotate
+newpath
+172.0 0 moveto
+182.0 0 lineto stroke
+-8.130102354155978 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(1) 5.0 0.0 182.0 insidecircletext
+8.130102354155978 rotate
+-15.945395900922854 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(2) 5.0 0.0 182.0 insidecircletext
+15.945395900922854 rotate
+-23.198590513648185 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(3) 5.0 0.0 182.0 insidecircletext
+23.198590513648185 rotate
+-29.74488129694222 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(4) 5.0 0.0 182.0 insidecircletext
+29.74488129694222 rotate
+-35.53767779197438 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(5) 5.0 0.0 182.0 insidecircletext
+35.53767779197438 rotate
+-40.60129464500447 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(6) 5.0 0.0 182.0 insidecircletext
+40.60129464500447 rotate
+-45.0 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(7) 5.0 0.0 182.0 insidecircletext
+45.0 rotate
+-48.81407483429035 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(8) 5.0 0.0 182.0 insidecircletext
+48.81407483429035 rotate
+-52.1250163489018 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(9) 5.0 0.0 182.0 insidecircletext
+52.1250163489018 rotate
+-55.00797980144134 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(10) 5.0 0.0 182.0 insidecircletext
+55.00797980144134 rotate
+-57.52880770915151 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(11) 5.0 0.0 182.0 insidecircletext
+57.52880770915151 rotate
+-59.743562836470744 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(12) 5.0 0.0 182.0 insidecircletext
+59.743562836470744 rotate
+-61.69924423399363 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+61.69924423399363 rotate
+-63.43494882292201 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(14) 5.0 0.0 182.0 insidecircletext
+63.43494882292201 rotate
+-64.98310652189998 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+64.98310652189998 rotate
+-66.37062226934319 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(16) 5.0 0.0 182.0 insidecircletext
+66.37062226934319 rotate
+-67.61986494804043 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+67.61986494804043 rotate
+-68.74949449286676 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(18) 5.0 0.0 182.0 insidecircletext
+68.74949449286676 rotate
+-69.77514056883193 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+69.77514056883193 rotate
+-70.70995378081128 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+70.70995378081128 rotate
+-71.56505117707799 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(21) 5.0 0.0 182.0 insidecircletext
+71.56505117707799 rotate
+4.763641690726177 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(1) 5.0 0.0 182.0 insidecircletext
+-4.763641690726177 rotate
+9.462322208025617 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(2) 5.0 0.0 182.0 insidecircletext
+-9.462322208025617 rotate
+14.036243467926479 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(3) 5.0 0.0 182.0 insidecircletext
+-14.036243467926479 rotate
+18.43494882292201 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(4) 5.0 0.0 182.0 insidecircletext
+-18.43494882292201 rotate
+22.61986494804043 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(5) 5.0 0.0 182.0 insidecircletext
+-22.61986494804043 rotate
+26.56505117707799 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(6) 5.0 0.0 182.0 insidecircletext
+-26.56505117707799 rotate
+30.25643716352927 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(7) 5.0 0.0 182.0 insidecircletext
+-30.25643716352927 rotate
+33.690067525979785 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(8) 5.0 0.0 182.0 insidecircletext
+-33.690067525979785 rotate
+36.86989764584402 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(9) 5.0 0.0 182.0 insidecircletext
+-36.86989764584402 rotate
+39.8055710922652 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(10) 5.0 0.0 182.0 insidecircletext
+-39.8055710922652 rotate
+42.510447078000844 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+-42.510447078000844 rotate
+45.0 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(12) 5.0 0.0 182.0 insidecircletext
+-45.0 rotate
+47.29061004263853 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+-47.29061004263853 rotate
+49.398705354995535 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(14) 5.0 0.0 182.0 insidecircletext
+-49.398705354995535 rotate
+51.34019174590991 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+-51.34019174590991 rotate
+53.13010235415598 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(16) 5.0 0.0 182.0 insidecircletext
+-53.13010235415598 rotate
+54.78240703180729 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+-54.78240703180729 rotate
+56.309932474020215 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(18) 5.0 0.0 182.0 insidecircletext
+-56.309932474020215 rotate
+57.724355685422374 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+-57.724355685422374 rotate
+59.03624346792648 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(20) 5.0 0.0 182.0 insidecircletext
+-59.03624346792648 rotate
+60.25511870305778 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+-60.25511870305778 rotate
+61.38954033403479 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+-61.38954033403479 rotate
+62.447188423282206 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+-62.447188423282206 rotate
+63.43494882292201 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(24) 5.0 0.0 182.0 insidecircletext
+-63.43494882292201 rotate
+64.35899417569472 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+-64.35899417569472 rotate
+65.22485943116808 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+-65.22485943116808 rotate
+66.03751102542182 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+-66.03751102542182 rotate
+66.80140948635182 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(28) 5.0 0.0 182.0 insidecircletext
+-66.80140948635182 rotate
+67.5205656028969 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+-67.5205656028969 rotate
+68.19859051364818 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+-68.19859051364818 rotate
+68.83874018317172 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+-68.83874018317172 rotate
+69.44395478041653 rotate
+newpath
+172.0 0 moveto
+179.0 0 lineto stroke
+NormalFont5 setfont
+(32) 5.0 0.0 182.0 insidecircletext
+-69.44395478041653 rotate
++90 rotate
+newpath
+0 0 172.0 198.43494882292202 339.44395478041656 arc stroke
+newpath
+0 0 177.0 198.43494882292202 339.44395478041656 arc stroke
+grestore
+grestore
+NormalFont5 setfont
+(astrolabeproject.com me fecit) 5.0 -90.0 215.0 insidecircletext
+NormalFont7 setfont
+0 -151.0 moveto
+(Time correction: 20 Minutes 32 Seconds) dup stringwidth pop 2 div neg 0 rmoveto show
+0 -141.0 moveto
+(Longitude: 80\260 8'W) dup stringwidth pop 2 div neg 0 rmoveto show
+0 -131.0 moveto
+(Pennsic War) dup stringwidth pop 2 div neg 0 rmoveto show
+gsave
+gsave
+%% ================ Draw Sin/Cos Scale =================
+newpath
+0 0 moveto
+0 185.0 lineto
+0 0 185.0 90 180 arc
+0 0 lineto stroke
+%% ================ Draw Sin Scale =================
+newpath
+[] 0 setdash
+0 0.0 moveto
+-185.0 0.0 lineto stroke
+newpath
+[] 0 setdash
+0 3.0833333333333335 moveto
+-184.97430377097126 3.0833333333333335 lineto stroke
+newpath
+[] 0 setdash
+0 6.166666666666667 moveto
+-184.89719365696772 6.166666666666667 lineto stroke
+newpath
+[] 0 setdash
+0 9.25 moveto
+-184.76860528780315 9.25 lineto stroke
+newpath
+[] 0 setdash
+0 12.333333333333334 moveto
+-184.58843108084778 12.333333333333334 lineto stroke
+newpath
+[2 2] 0 setdash
+0 15.416666666666668 moveto
+-184.3565197894799 15.416666666666668 lineto stroke
+newpath
+[] 0 setdash
+0 18.5 moveto
+-184.0726758647247 18.5 lineto stroke
+newpath
+[] 0 setdash
+0 21.583333333333336 moveto
+-183.73665862375483 21.583333333333336 lineto stroke
+newpath
+[] 0 setdash
+0 24.666666666666668 moveto
+-183.34818121692823 24.666666666666668 lineto stroke
+newpath
+[] 0 setdash
+0 27.75 moveto
+-182.906909382888 27.75 lineto stroke
+newpath
+[2 2] 0 setdash
+0 30.833333333333336 moveto
+-182.41245997890482 30.833333333333336 lineto stroke
+newpath
+[] 0 setdash
+0 33.91666666666667 moveto
+-181.86439927105639 33.91666666666667 lineto stroke
+newpath
+[] 0 setdash
+0 37.0 moveto
+-181.2622409659552 37.0 lineto stroke
+newpath
+[] 0 setdash
+0 40.083333333333336 moveto
+-180.60544396249213 40.083333333333336 lineto stroke
+newpath
+[] 0 setdash
+0 43.16666666666667 moveto
+-179.8934097983828 43.16666666666667 lineto stroke
+newpath
+[2 2] 0 setdash
+0 46.25 moveto
+-179.12547976209302 46.25 lineto stroke
+newpath
+[] 0 setdash
+0 49.333333333333336 moveto
+-178.3009316358785 49.333333333333336 lineto stroke
+newpath
+[] 0 setdash
+0 52.41666666666667 moveto
+-177.41897603006154 52.41666666666667 lineto stroke
+newpath
+[] 0 setdash
+0 55.5 moveto
+-176.47875226213495 55.5 lineto stroke
+newpath
+[] 0 setdash
+0 58.583333333333336 moveto
+-175.4793237266304 58.583333333333336 lineto stroke
+newpath
+[2 2] 0 setdash
+0 61.66666666666667 moveto
+-174.41967269268173 61.66666666666667 lineto stroke
+newpath
+[] 0 setdash
+0 64.75 moveto
+-173.29869445555556 64.75 lineto stroke
+newpath
+[] 0 setdash
+0 67.83333333333334 moveto
+-172.11519075575197 67.83333333333334 lineto stroke
+newpath
+[] 0 setdash
+0 70.91666666666667 moveto
+-170.8678623641347 70.91666666666667 lineto stroke
+newpath
+[] 0 setdash
+0 74.0 moveto
+-169.55530071336608 74.0 lineto stroke
+newpath
+[2 2] 0 setdash
+0 77.08333333333334 moveto
+-168.17597843396726 77.08333333333334 lineto stroke
+newpath
+[] 0 setdash
+0 80.16666666666667 moveto
+-166.72823862668122 80.16666666666667 lineto stroke
+newpath
+[] 0 setdash
+0 83.25 moveto
+-165.2102826702987 83.25 lineto stroke
+newpath
+[] 0 setdash
+0 86.33333333333334 moveto
+-163.6201563241997 86.33333333333334 lineto stroke
+newpath
+[] 0 setdash
+0 89.41666666666667 moveto
+-161.95573383558306 89.41666666666667 lineto stroke
+newpath
+[2 2] 0 setdash
+0 92.5 moveto
+-160.21469970012114 92.5 lineto stroke
+newpath
+[] 0 setdash
+0 95.58333333333334 moveto
+-158.3945276481763 95.58333333333334 lineto stroke
+newpath
+[] 0 setdash
+0 98.66666666666667 moveto
+-156.49245633221076 98.66666666666667 lineto stroke
+newpath
+[] 0 setdash
+0 101.75 moveto
+-154.5054610685331 101.75 lineto stroke
+newpath
+[] 0 setdash
+0 104.83333333333334 moveto
+-152.43022082980204 104.83333333333334 lineto stroke
+newpath
+[2 2] 0 setdash
+0 107.91666666666667 moveto
+-150.2630794824715 107.91666666666667 lineto stroke
+newpath
+[] 0 setdash
+0 111.0 moveto
+-148.0 111.0 lineto stroke
+newpath
+[] 0 setdash
+0 114.08333333333334 moveto
+-145.6365100363077 114.08333333333334 lineto stroke
+newpath
+[] 0 setdash
+0 117.16666666666667 moveto
+-143.16763678367474 117.16666666666667 lineto stroke
+newpath
+[] 0 setdash
+0 120.25 moveto
+-140.58782842052864 120.25 lineto stroke
+newpath
+[2 2] 0 setdash
+0 123.33333333333334 moveto
+-137.89085861248702 123.33333333333334 lineto stroke
+newpath
+[] 0 setdash
+0 126.41666666666667 moveto
+-135.06970936849197 126.41666666666667 lineto stroke
+newpath
+[] 0 setdash
+0 129.5 moveto
+-132.11642592804273 129.5 lineto stroke
+newpath
+[] 0 setdash
+0 132.58333333333334 moveto
+-129.02193504293066 132.58333333333334 lineto stroke
+newpath
+[] 0 setdash
+0 135.66666666666669 moveto
+-125.775814668622 135.66666666666669 lineto stroke
+newpath
+[2 2] 0 setdash
+0 138.75 moveto
+-122.36599813673732 138.75 lineto stroke
+newpath
+[] 0 setdash
+0 141.83333333333334 moveto
+-118.77838841959236 141.83333333333334 lineto stroke
+newpath
+[] 0 setdash
+0 144.91666666666669 moveto
+-114.99634656032433 144.91666666666669 lineto stroke
+newpath
+[] 0 setdash
+0 148.0 moveto
+-111.0 148.0 lineto stroke
+newpath
+[] 0 setdash
+0 151.08333333333334 moveto
+-106.7652864412815 151.08333333333334 lineto stroke
+newpath
+[2 2] 0 setdash
+0 154.16666666666669 moveto
+-102.2625977026248 154.16666666666669 lineto stroke
+newpath
+[] 0 setdash
+0 157.25 moveto
+-97.45479721388783 157.25 lineto stroke
+newpath
+[] 0 setdash
+0 160.33333333333334 moveto
+-92.29421554042386 160.33333333333334 lineto stroke
+newpath
+[] 0 setdash
+0 163.41666666666669 moveto
+-86.71789351428892 163.41666666666669 lineto stroke
+newpath
+[] 0 setdash
+0 166.5 moveto
+-80.63963045550246 166.5 lineto stroke
+newpath
+[2 2] 0 setdash
+0 169.58333333333334 moveto
+-73.9357359844044 169.58333333333334 lineto stroke
+newpath
+[] 0 setdash
+0 172.66666666666669 moveto
+-66.4170326213255 172.66666666666669 lineto stroke
+newpath
+[] 0 setdash
+0 175.75 moveto
+-57.76623148518518 175.75 lineto stroke
+newpath
+[] 0 setdash
+0 178.83333333333334 moveto
+-47.36706544518973 178.83333333333334 lineto stroke
+newpath
+[] 0 setdash
+0 181.91666666666669 moveto
+-33.63519568679337 181.91666666666669 lineto stroke
+newpath
+[2 2] 0 setdash
+0 185.0 moveto
+-0.0 185.0 lineto stroke
+%% ================ Draw Cos Scale =================
+[] 0 setdash
+%% ================ Draw Radials =================
+%% ================ Draw Arcs =================
+%% ================ Draw Obliqity =================
+%% ================ End Sin/Cos Scale =================
+grestore
+grestore
+gsave
+%% ================ Draw Unequal Hours =================
+%% ================ End Unequal Hours =================
+grestore
+gsave
+0 setgray
+[] 0 setdash
+newpath
+0 0 185.0 0 90 arc stroke
+[1 1] 0 setdash
+newpath
+0 0 183.68031359603228 10 80 arc stroke
+[1 1] 0 setdash
+newpath
+0 0 179.85818109295596 10 80 arc stroke
+[] 0 setdash
+newpath
+0 0 173.90700807078912 0 90 arc stroke
+[1 1] 0 setdash
+newpath
+0 0 166.34358860519367 10 80 arc stroke
+[1 1] 0 setdash
+newpath
+0 0 157.7216979038321 10 80 arc stroke
+[] 0 setdash
+newpath
+0 0 148.54944420075003 0 90 arc stroke
+[1 1] 0 setdash
+newpath
+0 0 139.24534268052156 10 80 arc stroke
+[1 1] 0 setdash
+newpath
+0 0 130.12848223894565 10 80 arc stroke
+[] 0 setdash
+newpath
+0 0 121.42986589058924 0 90 arc stroke
+[1 1] 0 setdash
+newpath
+0 0 113.31272044755664 10 80 arc stroke
+[1 1] 0 setdash
+newpath
+0 0 105.89375591568088 10 80 arc stroke
+[] 0 setdash
+newpath
+0 0 99.26130932055038 0 90 arc stroke
+[1 1] 0 setdash
+newpath
+0 0 93.48880037543795 10 80 arc stroke
+[1 1] 0 setdash
+newpath
+0 0 88.64310583802148 10 80 arc stroke
+[] 0 setdash
+newpath
+0 0 84.78791334392014 0 90 arc stroke
+[1 1] 0 setdash
+newpath
+0 0 81.98243883377059 10 80 arc stroke
+[1 1] 0 setdash
+newpath
+0 0 80.27649801728674 10 80 arc stroke
+[] 0 setdash
+newpath
+0 0 79.70385043354861 0 90 arc stroke
+[] 0 setdash
+newpath
+79.70385043354861 0 moveto
+185.0 0 lineto stroke
+newpath
+0 79.70385043354861 moveto
+0 185.0 lineto stroke
+5 rotate
+newpath
+79.70385043354861 0 moveto
+185.0 0 lineto stroke
+5 rotate
+newpath
+79.70385043354861 0 moveto
+185.0 0 lineto stroke
+70 rotate
+newpath
+79.70385043354861 0 moveto
+185.0 0 lineto stroke
+5 rotate
+newpath
+79.70385043354861 0 moveto
+185.0 0 lineto stroke
+-85 rotate
+newpath
+67.91505618232694 41.71629079490246 moveto
+67.9681896395373 41.9034757523922 lineto stroke
+newpath
+67.9681896395373 41.9034757523922 moveto
+68.125165362729 42.46502064311603 lineto stroke
+newpath
+68.125165362729 42.46502064311603 moveto
+68.37879080653079 43.40085152190491 lineto stroke
+newpath
+68.37879080653079 43.40085152190491 moveto
+68.71734403048328 44.710702371234795 lineto stroke
+newpath
+68.71734403048328 44.710702371234795 moveto
+69.12495316265101 46.393913888744684 lineto stroke
+newpath
+69.12495316265101 46.393913888744684 moveto
+69.5820928543989 48.449175464789086 lineto stroke
+newpath
+69.5820928543989 48.449175464789086 moveto
+70.06616953856498 50.8742294054094 lineto stroke
+newpath
+70.06616953856498 50.8742294054094 moveto
+70.55216687311906 53.66555657140098 lineto stroke
+newpath
+70.55216687311906 53.66555657140098 moveto
+71.01332554711026 56.81806046797955 lineto stroke
+newpath
+71.01332554711026 56.81806046797955 moveto
+71.42183662374089 60.32476314856239 lineto stroke
+newpath
+71.42183662374089 60.32476314856239 moveto
+71.74953364479002 64.17652189830557 lineto stroke
+newpath
+71.74953364479002 64.17652189830557 moveto
+71.96857480442222 68.36177125155744 lineto stroke
+newpath
+71.96857480442222 68.36177125155744 moveto
+72.05211188022227 72.86629099052642 lineto stroke
+newpath
+72.05211188022227 72.86629099052642 moveto
+71.97494684731247 77.6729976778053 lineto stroke
+newpath
+71.97494684731247 77.6729976778053 moveto
+71.71417999885144 82.76175513311537 lineto stroke
+newpath
+71.71417999885144 82.76175513311537 moveto
+71.24985489383825 88.10919811707014 lineto stroke
+newpath
+71.24985489383825 88.10919811707014 moveto
+70.56560553089705 93.68856334670983 lineto stroke
+newpath
+70.56560553089705 93.68856334670983 moveto
+69.64930974410963 99.46952288201429 lineto stroke
+newpath
+69.64930974410963 99.46952288201429 moveto
+68.49374978396948 105.41801699512389 lineto stroke
+newpath
+68.49374978396948 105.41801699512389 moveto
+67.09727612927541 111.49608704274496 lineto stroke
+newpath
+67.09727612927541 111.49608704274496 moveto
+65.46446344219231 117.66171383996954 lineto stroke
+newpath
+65.46446344219231 117.66171383996954 moveto
+63.6067378939389 123.86867381508384 lineto stroke
+newpath
+63.6067378939389 123.86867381508384 moveto
+61.54294265510687 130.06643394818457 lineto stroke
+newpath
+61.54294265510687 130.06643394818457 moveto
+59.299793322521936 136.20011704935473 lineto stroke
+newpath
+59.299793322521936 136.20011704935473 moveto
+56.91215826692244 142.21058073818384 lineto stroke
+newpath
+56.91215826692244 142.21058073818384 moveto
+54.42308218450244 148.03466524840243 lineto stroke
+newpath
+54.42308218450244 148.03466524840243 moveto
+51.88345774571888 153.6056746405421 lineto stroke
+newpath
+51.88345774571888 153.6056746405421 moveto
+49.35124491261504 158.8541598310507 lineto stroke
+newpath
+49.35124491261504 158.8541598310507 moveto
+46.890146244322096 163.7090658340635 lineto stroke
+newpath
+46.890146244322096 163.7090658340635 moveto
+44.567675561057726 168.09928539770124 lineto stroke
+newpath
+44.567675561057726 168.09928539770124 moveto
+42.45261120516239 171.95562363771896 lineto stroke
+newpath
+42.45261120516239 171.95562363771896 moveto
+40.61190389616594 175.2131232756129 lineto stroke
+newpath
+40.61190389616594 175.2131232756129 moveto
+39.10720567664573 177.8136326804782 lineto stroke
+newpath
+39.10720567664573 177.8136326804782 moveto
+37.991284851196056 179.708430180924 lineto stroke
+newpath
+37.991284851196056 179.708430180924 moveto
+37.30466907640661 180.8606641977038 lineto stroke
+newpath
+37.30466907640661 180.8606641977038 moveto
+37.072889938022506 181.24734710235973 lineto stroke
+-11.560000000000002 rotate
+NormalFont5 setfont
+0 187.0 moveto
+(35) show
+11.560000000000002 rotate
+newpath
+71.29243319834413 35.63836054861568 moveto
+71.36167871070958 35.82020232490156 lineto stroke
+newpath
+71.36167871070958 35.82020232490156 moveto
+71.56699895591947 36.36592903203303 lineto stroke
+newpath
+71.56699895591947 36.36592903203303 moveto
+71.90122231366303 37.276093877858806 lineto stroke
+newpath
+71.90122231366303 37.276093877858806 moveto
+72.35264826404834 38.55145349155902 lineto stroke
+newpath
+72.35264826404834 38.55145349155902 moveto
+72.9054078704176 40.19273440440452 lineto stroke
+newpath
+72.9054078704176 40.19273440440452 moveto
+73.53993585682502 42.200332740277915 lineto stroke
+newpath
+73.53993585682502 42.200332740277915 moveto
+74.233527860459 44.57396855555506 lineto stroke
+newpath
+74.233527860459 44.57396855555506 moveto
+74.96095602083221 47.31231642028888 lineto stroke
+newpath
+74.96095602083221 47.31231642028888 moveto
+75.69511866546245 50.41263146101779 lineto stroke
+newpath
+75.69511866546245 50.41263146101779 moveto
+76.40770451083505 53.870385992894136 lineto stroke
+newpath
+76.40770451083505 53.870385992894136 moveto
+77.06985744050331 57.678926960451044 lineto stroke
+newpath
+77.06985744050331 57.678926960451044 moveto
+77.65283359835959 61.82915948139242 lineto stroke
+newpath
+77.65283359835959 61.82915948139242 moveto
+78.12864755393701 66.30925742691463 lineto stroke
+newpath
+78.12864755393701 66.30925742691463 moveto
+78.47070824877413 71.10439851982136 lineto stroke
+newpath
+78.47070824877413 71.10439851982136 moveto
+78.65444813257939 76.19651904503769 lineto stroke
+newpath
+78.65444813257939 76.19651904503769 moveto
+78.65795028984168 81.56408199340513 lineto stroke
+newpath
+78.65795028984168 81.56408199340513 moveto
+78.46257842295671 87.18185231534139 lineto stroke
+newpath
+78.46257842295671 87.18185231534139 moveto
+78.05361324036889 93.02067399416862 lineto stroke
+newpath
+78.05361324036889 93.02067399416862 moveto
+77.42089595740832 99.04724597789382 lineto stroke
+newpath
+77.42089595740832 99.04724597789382 moveto
+76.55947501605 105.22389783256658 lineto stroke
+newpath
+76.55947501605 105.22389783256658 moveto
+75.47024545721786 111.50837156088463 lineto stroke
+newpath
+75.47024545721786 111.50837156088463 moveto
+74.16056132237426 117.85362362934049 lineto stroke
+newpath
+74.16056132237426 117.85362362934049 moveto
+72.644789835275 124.20767102089934 lineto stroke
+newpath
+72.644789835275 124.20767102089934 moveto
+70.94476206958716 130.5135169522353 lineto stroke
+newpath
+70.94476206958716 130.5135169522353 moveto
+69.09005911327867 136.70920511880095 lineto stroke
+newpath
+69.09005911327867 136.70920511880095 moveto
+67.1180571281381 142.72806450383774 lineto stroke
+newpath
+67.1180571281381 142.72806450383774 moveto
+65.07364218850381 148.49921737756887 lineto stroke
+newpath
+65.07364218850381 148.49921737756887 moveto
+63.00850081480474 153.94842738763091 lineto stroke
+newpath
+63.00850081480474 153.94842738763091 moveto
+60.97990030863334 158.99935788997635 lineto stroke
+newpath
+60.97990030863334 158.99935788997635 moveto
+59.048900174386006 163.5752880001405 lineto stroke
+newpath
+59.048900174386006 163.5752880001405 moveto
+57.27798630051519 167.6012917137918 lineto stroke
+newpath
+57.27798630051519 167.6012917137918 moveto
+55.72819323899503 171.00682379479414 lineto stroke
+newpath
+55.72819323899503 171.00682379479414 moveto
+54.45587017918421 173.72858056719204 lineto stroke
+newpath
+54.45587017918421 173.72858056719204 moveto
+53.509338252888845 175.71342669948328 lineto stroke
+newpath
+53.509338252888845 175.71342669948328 moveto
+52.92575906996905 176.92111862579432 lineto stroke
+newpath
+52.92575906996905 176.92111862579432 moveto
+52.72856355694559 177.32653096821454 lineto stroke
+-16.560000000000002 rotate
+NormalFont5 setfont
+0 187.0 moveto
+(40) show
+16.560000000000002 rotate
+newpath
+74.1272317501738 29.28920085952349 moveto
+74.21206231753368 29.464315528888914 lineto stroke
+newpath
+74.21206231753368 29.464315528888914 moveto
+74.46416447371993 29.990070742667946 lineto stroke
+newpath
+74.46416447371993 29.990070742667946 moveto
+74.87644210384323 30.86764265148132 lineto stroke
+newpath
+74.87644210384323 30.86764265148132 moveto
+75.43730515660053 32.098804772808414 lineto stroke
+newpath
+75.43730515660053 32.098804772808414 moveto
+76.13100840280146 33.68566394221026 lineto stroke
+newpath
+76.13100840280146 33.68566394221026 moveto
+76.93809554275337 35.630320002355646 lineto stroke
+newpath
+76.93809554275337 35.630320002355646 moveto
+77.8359242119053 37.93447289049485 lineto stroke
+newpath
+77.8359242119053 37.93447289049485 moveto
+78.79924703056406 40.599000973260644 lineto stroke
+newpath
+78.79924703056406 40.599000973260644 moveto
+79.80082622480819 43.62353188865855 lineto stroke
+newpath
+79.80082622480819 43.62353188865855 moveto
+80.81206363036834 47.00602267199156 lineto stroke
+newpath
+80.81206363036834 47.00602267199156 moveto
+81.8036330850421 50.74236056093918 lineto stroke
+newpath
+81.8036330850421 50.74236056093918 moveto
+82.74610744055055 54.825990474106774 lineto stroke
+newpath
+82.74610744055055 54.825990474106774 moveto
+83.6105770443991 59.247570375659656 lineto stroke
+newpath
+83.6105770443991 59.247570375659656 moveto
+84.36926017855349 63.994651955091896 lineto stroke
+newpath
+84.36926017855349 63.994651955091896 moveto
+84.99610842316412 69.05138143831114 lineto stroke
+newpath
+84.99610842316412 69.05138143831114 moveto
+85.46741118917048 74.39821395603107 lineto stroke
+newpath
+85.46741118917048 74.39821395603107 moveto
+85.76240371621749 80.01163474601148 lineto stroke
+newpath
+85.76240371621749 80.01163474601148 moveto
+85.8638816098087 85.86388160980869 lineto stroke
+newpath
+85.8638816098087 85.86388160980869 moveto
+85.75882236459616 91.92266561240972 lineto stroke
+newpath
+85.75882236459616 91.92266561240972 moveto
+85.43901007007752 98.15089122395572 lineto stroke
+newpath
+85.43901007007752 98.15089122395572 moveto
+84.90165333413381 104.50638324362573 lineto stroke
+newpath
+84.90165333413381 104.50638324362573 moveto
+84.14997809977515 110.94163620581428 lineto stroke
+newpath
+84.14997809977515 110.94163620581428 moveto
+83.19376630067336 117.40361271850274 lineto stroke
+newpath
+83.19376630067336 117.40361271850274 moveto
+82.04979833968423 123.83363018489322 lineto stroke
+newpath
+82.04979833968423 123.83363018489322 moveto
+80.74214289206454 130.167389901189 lineto stroke
+newpath
+80.74214289206454 130.167389901189 moveto
+79.30222313003773 136.33521700683718 lineto stroke
+newpath
+79.30222313003773 136.33521700683718 moveto
+77.7685769216948 142.2625914040733 lineto stroke
+newpath
+77.7685769216948 142.2625914040733 moveto
+76.18622398022082 147.87105445518924 lineto stroke
+newpath
+76.18622398022082 147.87105445518924 moveto
+74.60556051092533 153.07956882590932 lineto stroke
+newpath
+74.60556051092533 153.07956882590932 moveto
+73.08072700268642 157.80638389143937 lineto stroke
+newpath
+73.08072700268642 157.80638389143937 moveto
+71.66744133472729 161.9714127594958 lineto stroke
+newpath
+71.66744133472729 161.9714127594958 moveto
+70.42035738167229 165.49905912815365 lineto stroke
+newpath
+70.42035738167229 165.49905912815365 moveto
+69.39009262830572 168.32134905560451 lineto stroke
+newpath
+69.39009262830572 168.32134905560451 moveto
+68.62015328065533 170.3811379421916 lineto stroke
+newpath
+68.62015328065533 170.3811379421916 moveto
+68.1440520795619 171.63509651325032 lineto stroke
+newpath
+68.1440520795619 171.63509651325032 moveto
+67.98294096882317 172.05615286071435 lineto stroke
+-21.560000000000002 rotate
+NormalFont5 setfont
+0 187.0 moveto
+(45) show
+21.560000000000002 rotate
+newpath
+76.39787730913837 22.71713266658731 moveto
+76.49764731965294 22.88418750066128 lineto stroke
+newpath
+76.49764731965294 22.88418750066128 moveto
+76.79461273718356 23.385969906451347 lineto stroke
+newpath
+76.79461273718356 23.385969906451347 moveto
+77.28180695798132 24.22427002613384 lineto stroke
+newpath
+77.28180695798132 24.22427002613384 moveto
+77.94783860662072 25.4018647679485 lineto stroke
+newpath
+77.94783860662072 25.4018647679485 moveto
+78.77720599208028 26.922225237455788 lineto stroke
+newpath
+78.77720599208028 26.922225237455788 moveto
+79.75070986510912 28.78913901504 lineto stroke
+newpath
+79.75070986510912 28.78913901504 moveto
+80.84594218148297 31.006272981276986 lineto stroke
+newpath
+80.84594218148297 31.006272981276986 moveto
+82.03782819010706 33.57670261447886 lineto stroke
+newpath
+82.03782819010706 33.57670261447886 moveto
+83.29920131152682 36.502430898017884 lineto stroke
+newpath
+83.29920131152682 36.502430898017884 moveto
+84.6013941500164 39.7839151355426 lineto stroke
+newpath
+84.6013941500164 39.7839151355426 moveto
+85.91483368741956 43.419614158483554 lineto stroke
+newpath
+85.91483368741956 43.419614158483554 moveto
+87.2096334416532 47.40556257447501 lineto stroke
+newpath
+87.2096334416532 47.40556257447501 moveto
+88.45617955810656 51.73497353918482 lineto stroke
+newpath
+88.45617955810656 51.73497353918482 moveto
+89.62571109482194 56.39786744795687 lineto stroke
+newpath
+89.62571109482194 56.39786744795687 moveto
+90.69089700659511 61.380721124474974 lineto stroke
+newpath
+90.69089700659511 61.380721124474974 moveto
+91.62641348271585 66.6661305875818 lineto stroke
+newpath
+91.62641348271585 66.6661305875818 moveto
+92.40952533244266 72.23248032391847 lineto stroke
+newpath
+92.40952533244266 72.23248032391847 moveto
+93.02067399416862 78.05361324036889 lineto stroke
+newpath
+93.02067399416862 78.05361324036889 moveto
+93.44407235099668 84.0984982571921 lineto stroke
+newpath
+93.44407235099668 84.0984982571921 moveto
+93.66830266798694 90.33089706800207 lineto stroke
+newpath
+93.66830266798694 90.33089706800207 moveto
+93.68690836415709 96.70903824720338 lineto stroke
+newpath
+93.68690836415709 96.70903824720338 moveto
+93.49896273269073 103.18531594237035 lineto stroke
+newpath
+93.49896273269073 103.18531594237035 moveto
+93.10958797075405 109.70604203307879 lineto stroke
+newpath
+93.10958797075405 109.70604203307879 moveto
+92.53038610139352 116.21129471905381 lineto stroke
+newpath
+92.53038610139352 116.21129471905381 moveto
+91.77973021000295 122.63492224921008 lineto stroke
+newpath
+91.77973021000295 122.63492224921008 moveto
+90.88285132992624 128.90477618695982 lineto stroke
+newpath
+90.88285132992624 128.90477618695982 moveto
+89.87164582656106 134.94326120949148 lineto stroke
+newpath
+89.87164582656106 134.94326120949148 moveto
+88.78412397864763 140.6682935113597 lineto stroke
+newpath
+88.78412397864763 140.6682935113597 moveto
+87.66342734966008 145.99475181110628 lineto stroke
+newpath
+87.66342734966008 145.99475181110628 moveto
+86.55636537114697 150.83647791522455 lineto stroke
+newpath
+86.55636537114697 150.83647791522455 moveto
+85.5114638663979 155.10883355308704 lineto stroke
+newpath
+85.5114638663979 155.10883355308704 moveto
+84.57658008370069 158.73174669048376 lineto stroke
+newpath
+84.57658008370069 158.73174669048376 moveto
+83.79621457364233 161.63309044249448 lineto stroke
+newpath
+83.79621457364233 161.63309044249448 moveto
+83.20872750797467 163.75214584621594 lineto stroke
+newpath
+83.20872750797467 163.75214584621594 moveto
+82.8437277063257 165.04282768013567 lineto stroke
+newpath
+82.8437277063257 165.04282768013567 moveto
+82.71992715070594 165.47632353959858 lineto stroke
+-26.560000000000002 rotate
+NormalFont5 setfont
+0 187.0 moveto
+(50) show
+26.560000000000002 rotate
+newpath
+26.541298822162577 75.15492818682058 moveto
+26.72389991276713 75.2423368620342 lineto stroke
+newpath
+26.72389991276713 75.2423368620342 moveto
+27.272122967268352 75.5019697940235 lineto stroke
+newpath
+27.272122967268352 75.5019697940235 moveto
+28.18716623953262 75.92612596711813 lineto stroke
+newpath
+28.18716623953262 75.92612596711813 moveto
+29.470828238000582 76.50222585061955 lineto stroke
+newpath
+29.470828238000582 76.50222585061955 moveto
+31.125226739462168 77.2131766997837 lineto stroke
+newpath
+31.125226739462168 77.2131766997837 moveto
+33.15243635450852 78.03785115555382 lineto stroke
+newpath
+33.15243635450852 78.03785115555382 moveto
+35.554069715105726 78.95165266221193 lineto stroke
+newpath
+35.554069715105726 78.95165266221193 moveto
+38.33082771096959 79.92714094475446 lineto stroke
+newpath
+38.33082771096959 79.92714094475446 moveto
+41.48204164630843 80.93469355879947 lineto stroke
+newpath
+41.48204164630843 80.93469355879947 moveto
+45.00522562306287 81.94318435511089 lineto stroke
+newpath
+45.00522562306287 81.94318435511089 moveto
+48.89565191380726 82.92066548896207 lineto stroke
+newpath
+48.89565191380726 82.92066548896207 moveto
+53.145956493047436 83.83504539552115 lineto stroke
+newpath
+53.145956493047436 83.83504539552115 moveto
+57.74577693438238 84.65476026403178 lineto stroke
+newpath
+57.74577693438238 84.65476026403178 moveto
+62.68142096793037 85.34944058030433 lineto stroke
+newpath
+62.68142096793037 85.34944058030433 moveto
+67.93556132128364 85.89057709425127 lineto stroke
+newpath
+67.93556132128364 85.89057709425127 moveto
+73.48695109483931 86.25219205336647 lineto stroke
+newpath
+73.48695109483931 86.25219205336647 moveto
+79.31015385551827 86.41152169315531 lineto stroke
+newpath
+79.31015385551827 86.41152169315531 moveto
+85.3752838976557 86.34971470480478 lineto stroke
+newpath
+85.3752838976557 86.34971470480478 moveto
+91.64775480282046 86.05254851691114 lineto stroke
+newpath
+91.64775480282046 86.05254851691114 moveto
+98.08803868852483 85.51116041810009 lineto stroke
+newpath
+98.08803868852483 85.51116041810009 moveto
+104.65144457152572 84.72278339753655 lineto stroke
+newpath
+104.65144457152572 84.72278339753655 moveto
+111.28793226591831 83.69146665098096 lineto stroke
+newpath
+111.28793226591831 83.69146665098096 moveto
+117.94198823352959 82.4287476683299 lineto stroke
+newpath
+117.94198823352959 82.4287476683299 moveto
+124.55260153741428 80.95422671246915 lineto stroke
+newpath
+124.55260153741428 80.95422671246915 moveto
+131.0533907123412 79.29597603465871 lineto stroke
+newpath
+131.0533907123412 79.29597603465871 moveto
+137.3729443568181 77.49069717331389 lineto stroke
+newpath
+137.3729443568181 77.49069717331389 moveto
+143.43544695637655 75.58352350778814 lineto stroke
+newpath
+143.43544695637655 75.58352350778814 moveto
+149.16166319787698 73.62735702235297 lineto stroke
+newpath
+149.16166319787698 73.62735702235297 moveto
+154.47034440826224 71.68163467352363 lineto stroke
+newpath
+154.47034440826224 71.68163467352363 moveto
+159.28009542143732 69.8104480623877 lineto stroke
+newpath
+159.28009542143732 69.8104480623877 moveto
+163.5116963893169 68.07999590673741 lineto stroke
+newpath
+163.5116963893169 68.07999590673741 moveto
+167.09081256978257 66.55543299262898 lineto stroke
+newpath
+167.09081256978257 66.55543299262898 moveto
+169.95095206250787 65.29728475144017 lineto stroke
+newpath
+169.95095206250787 65.29728475144017 moveto
+172.03645905899052 64.35770627656828 lineto stroke
+newpath
+172.03645905899052 64.35770627656828 moveto
+173.30527541249452 63.77695275829834 lineto stroke
+newpath
+173.30527541249452 63.77695275829834 moveto
+173.7311839444313 63.58046653860108 lineto stroke
+20.10112889953652 rotate
+NormalFont5 setfont
+170.0 0 moveto
+(Const) show
+-20.10112889953652 rotate
+newpath
+17.53028048578783 77.75212563025588 moveto
+17.732602298206814 77.85326517713342 lineto stroke
+newpath
+17.732602298206814 77.85326517713342 moveto
+18.33996876090193 78.15344957049933 lineto stroke
+newpath
+18.33996876090193 78.15344957049933 moveto
+19.35352227740774 78.64308056305792 lineto stroke
+newpath
+19.35352227740774 78.64308056305792 moveto
+20.774967973894938 79.3065002557582 lineto stroke
+newpath
+20.774967973894938 79.3065002557582 moveto
+22.60628701236419 80.12246990182945 lineto stroke
+newpath
+22.60628701236419 80.12246990182945 moveto
+24.8493578706332 81.06478682284504 lineto stroke
+newpath
+24.8493578706332 81.06478682284504 moveto
+27.505506434281504 82.10299901462098 lineto stroke
+newpath
+27.505506434281504 82.10299901462098 moveto
+30.57500863845001 83.2031793825776 lineto stroke
+newpath
+30.57500863845001 83.2031793825776 moveto
+34.056569818324654 84.3287285141453 lineto stroke
+newpath
+34.056569818324654 84.3287285141453 moveto
+37.94680286400904 85.44118414464141 lineto stroke
+newpath
+37.94680286400904 85.44118414464141 moveto
+42.23972325565167 86.5010249678841 lineto stroke
+newpath
+42.23972325565167 86.5010249678841 moveto
+46.92627395657873 87.46846483494552 lineto stroke
+newpath
+46.92627395657873 87.46846483494552 moveto
+51.99388791830789 88.30424003554177 lineto stroke
+newpath
+51.99388791830789 88.30424003554177 moveto
+57.42609140327391 88.97039714462689 lineto stroke
+newpath
+57.42609140327391 88.97039714462689 moveto
+63.20214800444463 89.43109198285397 lineto stroke
+newpath
+63.20214800444463 89.43109198285397 moveto
+69.29674143236743 89.6534117704493 lineto stroke
+newpath
+69.29674143236743 89.6534117704493 moveto
+75.67969496808625 89.60823263210835 lineto stroke
+newpath
+75.67969496808625 89.60823263210835 moveto
+82.31572696861471 89.27112312408174 lineto stroke
+newpath
+82.31572696861471 89.27112312408174 moveto
+89.16424494910031 88.6233010517555 lineto stroke
+newpath
+89.16424494910031 88.6233010517555 moveto
+96.17918552417396 87.65264492140622 lineto stroke
+newpath
+96.17918552417396 87.65264492140622 moveto
+103.30891379351655 86.35475208890811 lineto stroke
+newpath
+103.30891379351655 86.35475208890811 moveto
+110.49620339786784 84.73402205060785 lineto stroke
+newpath
+110.49620339786784 84.73402205060785 moveto
+117.67832699287405 82.80472442322024 lineto stroke
+newpath
+117.67832699287405 82.80472442322024 moveto
+124.78729542529858 80.5919864055416 lineto stroke
+newpath
+124.78729542529858 80.5919864055416 moveto
+131.75029103596677 78.13260423426817 lineto stroke
+newpath
+131.75029103596677 78.13260423426817 moveto
+138.49034422535533 75.47554932566084 lineto stroke
+newpath
+138.49034422535533 75.47554932566084 moveto
+144.92730016012638 72.68200697369677 lineto stroke
+newpath
+144.92730016012638 72.68200697369677 moveto
+150.97911162241977 69.82476153742904 lineto stroke
+newpath
+150.97911162241977 69.82476153742904 moveto
+156.56347251949754 66.98673841673579 lineto stroke
+newpath
+156.56347251949754 66.98673841673579 moveto
+161.59977422542843 64.25854360646582 lineto stroke
+newpath
+161.59977422542843 64.25854360646582 moveto
+166.01132626667908 61.73491921070083 lineto stroke
+newpath
+166.01132626667908 61.73491921070083 moveto
+169.72773971826754 59.51016447796603 lineto stroke
+newpath
+169.72773971826754 59.51016447796603 moveto
+172.68733439361742 57.67274956936305 lineto stroke
+newpath
+172.68733439361742 57.67274956936305 moveto
+174.83940808889471 56.29954690636242 lineto stroke
+newpath
+174.83940808889471 56.29954690636242 moveto
+176.1462035088612 55.45027663005523 lineto stroke
+newpath
+176.1462035088612 55.45027663005523 moveto
+176.58442653598226 55.1628525817718 lineto stroke
+17.34817727913317 rotate
+NormalFont5 setfont
+170.0 0 moveto
+(Isfah) show
+-17.34817727913317 rotate
+newpath
+12.360420048906995 78.73959480558726 moveto
+12.554318824279568 78.85407511261397 lineto stroke
+newpath
+12.554318824279568 78.85407511261397 moveto
+13.136645322225883 79.19434754827823 lineto stroke
+newpath
+13.136645322225883 79.19434754827823 moveto
+14.109221807492506 79.75100504054299 lineto stroke
+newpath
+14.109221807492506 79.75100504054299 moveto
+15.474862038162787 80.50868848784437 lineto stroke
+newpath
+15.474862038162787 80.50868848784437 moveto
+17.237050437144845 81.4465376052431 lineto stroke
+newpath
+17.237050437144845 81.4465376052431 moveto
+19.39952005799984 82.53877192408046 lineto stroke
+newpath
+19.39952005799984 82.53877192408046 moveto
+21.96575342268648 83.75536405493615 lineto stroke
+newpath
+21.96575342268648 83.75536405493615 moveto
+24.938432840495068 85.0627696473069 lineto stroke
+newpath
+24.938432840495068 85.0627696473069 moveto
+28.31886652134817 86.4246851284337 lineto stroke
+newpath
+28.31886652134817 86.4246851284337 moveto
+32.106413897050686 87.80281306603882 lineto stroke
+newpath
+32.106413897050686 87.80281306603882 moveto
+36.29792876913161 89.15762394927086 lineto stroke
+newpath
+36.29792876913161 89.15762394927086 moveto
+40.88723318571188 90.44911105393575 lineto stroke
+newpath
+40.88723318571188 90.44911105393575 moveto
+45.86462928716303 91.6375412670334 lineto stroke
+newpath
+45.86462928716303 91.6375412670334 moveto
+51.216451531401844 92.68420919693584 lineto stroke
+newpath
+51.216451531401844 92.68420919693584 moveto
+56.92465822436233 93.55220473971177 lineto stroke
+newpath
+56.92465822436233 93.55220473971177 moveto
+62.96645940594994 94.2072056963 lineto stroke
+newpath
+62.96645940594994 94.2072056963 moveto
+69.31397798134225 94.61830712031698 lineto stroke
+newpath
+69.31397798134225 94.61830712031698 moveto
+75.93394257235084 94.75889771216956 lineto stroke
+newpath
+75.93394257235084 94.75889771216956 moveto
+82.78741391113675 94.60759041725653 lineto stroke
+newpath
+82.78741391113675 94.60759041725653 moveto
+89.82955173083991 94.14920884238992 lineto stroke
+newpath
+89.82955173083991 94.14920884238992 moveto
+97.0094360183394 93.37582235748569 lineto stroke
+newpath
+97.0094360183394 93.37582235748569 moveto
+104.2699650637512 92.28780983326013 lineto stroke
+newpath
+104.2699650637512 92.28780983326013 moveto
+111.54786260063332 90.89491393844578 lineto stroke
+newpath
+111.54786260063332 90.89491393844578 moveto
+118.7738366874104 89.21722418291273 lineto stroke
+newpath
+118.7738366874104 89.21722418291273 moveto
+125.87294243409917 87.28599770566116 lineto stroke
+newpath
+125.87294243409917 87.28599770566116 moveto
+132.76520709328295 85.14419401900146 lineto stroke
+newpath
+132.76520709328295 85.14419401900146 moveto
+139.36657656984093 82.84656785063906 lineto stroke
+newpath
+139.36657656984093 82.84656785063906 moveto
+145.5902338368615 80.4591404464521 lineto stroke
+newpath
+145.5902338368615 80.4591404464521 moveto
+151.3483191962648 78.05786525098665 lineto stroke
+newpath
+151.3483191962648 78.05786525098665 moveto
+156.55404838661923 75.72633220943423 lineto stroke
+newpath
+156.55404838661923 75.72633220943423 moveto
+161.12417858328868 73.55242874735022 lineto stroke
+newpath
+161.12417858328868 73.55242874735022 moveto
+164.98171942808892 71.62400128879905 lineto stroke
+newpath
+164.98171942808892 71.62400128879905 moveto
+168.05873501087135 70.02373232989817 lineto stroke
+newpath
+168.05873501087135 70.02373232989817 moveto
+170.29904373968878 68.82363913717673 lineto stroke
+newpath
+170.29904373968878 68.82363913717673 moveto
+171.6606057272072 68.07976667338914 lineto stroke
+newpath
+171.6606057272072 68.07976667338914 moveto
+172.1173969685748 67.82773518821068 lineto stroke
+21.50832470079851 rotate
+NormalFont5 setfont
+170.0 0 moveto
+(Cairo) show
+-21.50832470079851 rotate
+newpath
+14.481233338800214 78.37727766974756 moveto
+14.643581194164424 78.49293989154273 lineto stroke
+newpath
+14.643581194164424 78.49293989154273 moveto
+15.131464820307157 78.83752219794358 lineto stroke
+newpath
+15.131464820307157 78.83752219794358 moveto
+15.947332461114437 79.4038760537823 lineto stroke
+newpath
+15.947332461114437 79.4038760537823 moveto
+17.09503055317845 80.18029812565447 lineto stroke
+newpath
+17.09503055317845 80.18029812565447 moveto
+18.579472149735217 81.15083246826347 lineto stroke
+newpath
+18.579472149735217 81.15083246826347 moveto
+20.406208189417683 82.2956676657177 lineto stroke
+newpath
+20.406208189417683 82.2956676657177 moveto
+22.580930271744723 83.59160794878728 lineto stroke
+newpath
+22.580930271744723 83.59160794878728 moveto
+25.10893392294854 85.01259700693588 lineto stroke
+newpath
+25.10893392294854 85.01259700693588 moveto
+27.99456832376154 86.53027530852476 lineto stroke
+newpath
+27.99456832376154 86.53027530852476 moveto
+31.240693179021157 88.1145554680539 lineto stroke
+newpath
+31.240693179021157 88.1145554680539 moveto
+34.84815703001181 89.73420469820962 lineto stroke
+newpath
+34.84815703001181 89.73420469820962 moveto
+38.815304900982035 91.35742790530928 lineto stroke
+newpath
+38.815304900982035 91.35742790530928 moveto
+43.13751750182781 92.95244898815545 lineto stroke
+newpath
+43.13751750182781 92.95244898815545 moveto
+47.806779738543085 94.48809106421945 lineto stroke
+newpath
+47.806779738543085 94.48809106421945 moveto
+52.81127322074145 95.9343585292861 lineto stroke
+newpath
+52.81127322074145 95.9343585292861 moveto
+58.13498586120478 97.2630250102455 lineto stroke
+newpath
+58.13498586120478 97.2630250102455 moveto
+63.75733154907556 98.44823136884625 lineto stroke
+newpath
+63.75733154907556 98.44823136884625 moveto
+69.65277429288021 99.46709688892892 lineto stroke
+newpath
+69.65277429288021 99.46709688892892 moveto
+75.79045430203034 100.3003444826841 lineto stroke
+newpath
+75.79045430203034 100.3003444826841 moveto
+82.13381843191813 100.93293694133892 lineto stroke
+newpath
+82.13381843191813 100.93293694133892 moveto
+88.6402645530818 101.35471561546943 lineto stroke
+newpath
+88.6402645530818 101.35471561546943 moveto
+95.26081900610083 101.56102510561213 lineto stroke
+newpath
+95.26081900610083 101.56102510561213 moveto
+101.93987851087151 101.55329733610814 lineto stroke
+newpath
+101.93987851087151 101.55329733610814 moveto
+108.6150624904259 101.33955581387075 lineto stroke
+newpath
+108.6150624904259 101.33955581387075 moveto
+115.2172378714348 100.93478651965306 lineto stroke
+newpath
+115.2172378714348 100.93478651965306 moveto
+121.6707941677883 100.36110718922629 lineto stroke
+newpath
+121.6707941677883 100.36110718922629 moveto
+127.89425886865071 99.64765435205403 lineto stroke
+newpath
+127.89425886865071 99.64765435205403 moveto
+133.8013472454245 98.83010141330045 lineto stroke
+newpath
+133.8013472454245 98.83010141330045 moveto
+139.302530961651 97.94972648636603 lineto stroke
+newpath
+139.302530961651 97.94972648636603 moveto
+144.30718051541658 97.05197116918586 lineto stroke
+newpath
+144.30718051541658 97.05197116918586 moveto
+148.72628353292723 96.1844752819127 lineto stroke
+newpath
+148.72628353292723 96.1844752819127 moveto
+152.47566456136286 95.39463833275585 lineto stroke
+newpath
+152.47566456136286 95.39463833275585 moveto
+155.4795394530633 94.72684051696667 lineto stroke
+newpath
+155.4795394530633 94.72684051696667 moveto
+157.67414399710594 94.21954105978575 lineto stroke
+newpath
+157.67414399710594 94.21954105978575 moveto
+159.01110405758396 93.90253977035445 lineto stroke
+newpath
+159.01110405758396 93.90253977035445 moveto
+159.46018654009046 93.79471684801631 lineto stroke
+30.464105306001343 rotate
+NormalFont5 setfont
+170.0 0 moveto
+(Bagh) show
+-30.464105306001343 rotate
+%% Label Vertical
+gsave
+-2.5 rotate
+gsave
+newpath
+-4.949999999999999 175.60350403539456 translate
+0.27499999999999997 0.27499999999999997 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 48 string readstring pop 0 45 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWk5mTbfn;eh;.MemJm4eJ3VrXp_3Vq!"Zl8!!#
++f%f\i1O72fNrVHYD6!s*%S-h7[O2n$#\EhuGs*k(1chGWEpA'3NhiGQ7q8WDb5Fh>%7.,+[PW7U-C
+)g7]n:<a\_tX'Tp](:m+5d,.*$6)M;C`Kngg57gUrK$Lb9`GR'=#hioW&^qh/@es?r$LId^`bp>:XR
+egi\*cY$S/R/'JdjJAbo5cMSr&s'`!4A9b1m_X.DQgnO=S/fu<?]O2fTbZ/WRE6i66NdImL2i*.Mi(
+r/TP@&7Tg9k!Fh8alWf#G.g#aLTP)VX$:)B7di43-7?l!'_1'$JCuEb'S.VRquAeTYes4a/8l)Ll>r
+&76a@c\Udf;>*\b(&RCl@Q+$`J%sRT]kAqsJ&#smcNC!OZd.OF/aNi'26X(IhRuQ4n?+Rflm0&+M9<
+imY"sqZs"Qmr0a=l)iSO4:#olLA61+kbXeG.C+MkP7R^Tu79^t=]2+P<4Y,o\'Upqr#X9dh!:tu+6[
+W*8'^dLgOCFZI4+mQPZWPda'U<^Z*l:4J,*t+_a~>
+%%EndData
+end restore
+grestore
+gsave
+newpath
+-4.499999999999999 157.72822613576957 translate
+0.24999999999999997 0.24999999999999997 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 48 string readstring pop 0 45 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWk5mTbfn;eh;.MemJm4eJ3VrSp_3Vh"b4)?crN
+7)#lfX?i)(>\qBZ]27:Pbb]8cUsO$h^ka=EhQ-$[7/n9>Up`r^W1f^OWC+WeCMUVZG!r*B;oHd66MM
+4>=>&#2AJE/?[lqZs-"C/m<k<VHcqefF5Ug^8%#T[dH[HNf;O<3+^><?"Z$gJMn=T@MYlILC.p478E
+GNS:(NJ(*iT46@='F1u%`0O+5h$?*=9mr^SS^=S@]g[Gu[70aE;`RQCP%38I;Hd177GjT(G;cVH8C0
+Ff<Y@Y2@@.Oq8V2K2'hX2jh]a\V.a+R[^)B3;sGK?dlTD.]kiifW>>Ak&-#BPsMk$#D\%>U+rmbqG2
+hJ.bZ`rB?A3;q%oO0S8qrV@TWO6bl33%^TEI_"a=f!IFiKAO=&:7;<K/T<bK!3-:@$O*0lC7P;Ybkl
+AD3=OYk^VB'5Ih48q3o]nO8q]=R.]]@!Wh>.R~>
+%%EndData
+end restore
+grestore
+gsave
+newpath
+-4.05 131.83965504566962 translate
+0.22499999999999998 0.22499999999999998 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 48 string readstring pop 0 45 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWk5mTbfn;eh;.MemJm4eJ3Vr;kPPV`57bQ'#l%
+5F)#f6,@IT&B2>7Q-`Zn=\r+7r1KLd>mBP^^/pP-g8MYJ_;^FarYjfA31eGh+P94,#,qn`(^I]qm4a
+s@f22hJfBFD>AFM)h<Y+KkPu;OmcU<U"R-h+FkPX$L;3q^%P4(UHmg0Db=ld:p*qDGuCmf&pYMg`L1
+8m)#H@[+=.0/1'/D.YLN31?paZCO_pbmk+EC)P)u5AodWiC]>oRZXu$Nb4Q7pE44/6Du5!@Y5Ztq-i
++0eHU"14fe)YT'Z+3ehr?#gq3IM0!o\034Gf*EQb_L#G]f$G(LshHDL3#OGAk/_[Gpqf8%bTk"f:L"
+<,HcEgK_(1mT%!NnbhS@96U:1s,OhiWp`jFl_oU(T`Zdk5k`$dcqGAM61A=<PX*92+U^V5U`0b/d-M
+nd6''bWpUfVT"TC"b6a6V<YEVl,0C?(/UFXXT@)k^Yq>p~>
+%%EndData
+end restore
+grestore
+gsave
+newpath
+-3.5999999999999996 107.54558760556982 translate
+0.19999999999999998 0.19999999999999998 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 48 string readstring pop 0 45 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWk5mTbfn;eh;.MemJm4eJ3VrWp_3VgqguB9OB-
+`'rrQ!2a7(5Kr[Ro(`StS*r*fUFO%:L8fc5`<+-XWP;.tWbrt1%$g[F>>p`DDSJ_u"Q/G=KVK"lg9$
+0;MN5'T>i0IOLJ^HI07:\.0^<ioH)<bZXLI/3YBYZPZ5q\>FAB=(iZ<!n&)qbaEKD0J%K_>c6ecX@V
+_"8]V2Z9`DOb/O@^JUcZ6('ApkjZohIVms>J)L74Jf&t]^^2!I.aP--/q],>>@aO?qq9;q1o<$YZ0%
+WdndmpU_<c"&7`qL-3R-Q65H3X3C"+3lqqs)K?kJFT=[PRm%[mqIeD/F^$Y",<jIePh1Hlf0.cDpPR
+5-Ed=h8?J_.t9Wm(9n@6=?W,mQ.s%IZ-?4d!&O*_HMss<CUh,/b%qXk+6Wt~>
+%%EndData
+end restore
+grestore
+gsave
+newpath
+-3.15 89.57461133223525 translate
+0.175 0.175 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 48 string readstring pop 0 45 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWk5mTbfn;eh;.MemJm4eJ3VoZp\Xd'nU*VG&&\
+;D(Cc/;T+K).;Bm!7`$7!=e64dJO%<cd1&MY$+-Rf-YZP]Rr@<In+6iPG&]$>V4<3haSCRQtTMT<$3
+[GQ$8#/Es[$U[`M*IM.hsL7R^6r'(<bk^Hj_go#YZP^@(&\cE33pq9DV;))#@k8KBX!C8>,+?"e*^;
+Ljn=I)ZsE.Q4,'PaJ>?VP:YS#>TnLKfn[BtEm=([?c!KkMNL#$CcTh%5>o&2cT@7OsRXHfl<N+McFr
+Laj.YCX@eoA"Ip"L_+aDP\GD?gr=hp9(3e/>)%+%4%E31Ol_Nk[is4jVV@mVWDMc?FY"%f^mpjmi/Z
+SptCVh<Oc!hqfo6b&Pb#DL-C@O&u7G.SNdPk::@(m//p5r"O`=MF4+h0M0+_~>
+%%EndData
+end restore
+grestore
+gsave
+newpath
+-2.6999999999999997 80.14588188873438 translate
+0.15 0.15 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 48 string readstring pop 0 45 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWk5mTbfn;eh;.MemJm4eJ3Vsg3"t-Sc[n7:OLS
+g1r<.Sc+)jb-%M](a_&)Wmr!i"BJ\E7fQm9HRkC^hu8GF<V*?B\q,u=;`2A[^073I_\bS"POTMB-\p
+q6lXqjGE:e@K3LSPOseB=0-mef.Yg6YH(\$uQ;(RRA>uW3d/?)P9Bu:c_PSgJX`[ld-mSWj*/C=!op
+dA0U\r^gM+`4=1jR5cdh_Q:sD:$!Y8OD0U?O0+X5NjYL$*eCsG`Vr'+PBDus<Vpo67'HK(J'7[IGYa
+ZY<%Y&l[hY0'Y`nP]'U$l^LrV[[LA`$nfQ(7i?$`_3BGa!!b(Tg>\J,~>
+%%EndData
+end restore
+grestore
+-5 rotate
+gsave
+newpath
+-4.949999999999999 175.60350403539456 translate
+0.27499999999999997 0.27499999999999997 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 42 string readstring pop 0 39 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWm&]2mdBKC!!%O6i(u<Npcegi_4_F<r$Dp`L-q
+YRpln)o&WB0=;)mW?3u*iHA+7Pj4U2CH]HD7*>OGWIQqV*j3Mb5C2k3S!Y5,*sF$H<oBN.#=(6(h[;
+J#=MOoPImR`h@H-l#VZ<ier0<BAr:]2u2eCR.$SP/1b&:oBPYA[^Cs5Kp8c\n/VCGJ$Ud2k/q&@90&
+XhtS`JY6tHM^p,j]2E)5.`FL]jr2)t707O#bDgV2%4Y*qUZ]e%bInb+7bb*T`%.4A'JSZG*/Z-!oYM
+8Df4$DHPEPL=K2k29;Y%`F8no#M(#Q~>
+%%EndData
+end restore
+grestore
+gsave
+newpath
+-4.499999999999999 157.72822613576957 translate
+0.24999999999999997 0.24999999999999997 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 48 string readstring pop 0 45 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWk5mTbfn;eh;.MemJm4eJ3Vsg3$]7K"b"3/LU\
+HJ#igM#+E)J_rWM\>&*!'Qe,>m<&&=\'o_aS<!_:#e19"f1:G.gFf^eburI4lo_&k?*Zi0\'NksXL$
+5F<^pS5KrO4lH4RffKaB=.N2+pdY,5cG;^oFaYoTi^1FL`J5V\"_NK2@C67?N7<0m$50c*nLIlh.a>
+8*DVN<Vqp8(BDo:36CZ^P=@`>m&!*_Sj7%G>6Ec]T@B:%L`#fYY?KZ-N.g>fAVl/Q3RJZC:Dg^&NG$
+@#0dqQ/5;WtVB2%+7*b3CZ`#O\X2a5h(3gO'_cVnn!Kh=K@?ZAl*Ld%B"j[8U3e[dJK!?L8\Y<5*YP
+(LJ^0Q]%a9\K9J&W`NW,n+--XL'nFaX:NaX`[#<qq#M[U40[P>X<WJR[-pqVo:R3~>
+%%EndData
+end restore
+grestore
+gsave
+newpath
+-4.05 131.83965504566962 translate
+0.22499999999999998 0.22499999999999998 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 48 string readstring pop 0 45 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWk5mTbfn;eh;.MemJm4eJ3V*Cp3Zc/a+"TVms!
+OZrr.,V?Z5_7na?EA_qacQH+l9<Nusq]n9etAr-u@iP,HNe>837@-8Pr*c:Km`9W'[<eFn/PS&aFT#
+P3BC^Q6';O*B(L./SqC,&t]K$9:S:^T+\VFE4-WYZP^B4!g3;<f>G#dJI4<[huI)/Tj.7f'R[o>@I!
+Sli'C_YMLrlN$]>M+,*!sn(P\Z)'$]Unl\)O$2YsVjKZ2K*cj?,ctI;P.l9TK*5C^F=\,*3r9LTJEY
+j)"R_s6tmWU[\'d>*!J*o7#4V"A9ZJonFHjKX_#Bd!:m$u@&<lGKmaP1_5p4AR\iRBLm4T=&q*9Ln7
+5/0UoJ*r*i4^R$D^[(FefcPM;A)E6L40':ln3DoSW3AO&3\JLXC>)/B5ck(h~>
+%%EndData
+end restore
+grestore
+gsave
+newpath
+-3.5999999999999996 107.54558760556982 translate
+0.19999999999999998 0.19999999999999998 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 48 string readstring pop 0 45 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWk5mTbfn;eh;.MemJm4eJ3Vsg3$\C9s'NR4n+$
+;^cMp,ES8[VLrT=$8]OML$e.(F4J\36>.27M+s)7r^Ws?Q`s!<[sj72<ndK^SX`?7s$KIV<NKY_>")
+ANI36@Vk2oJbSYSOJ)qiH0s"2O>/1]AM+aS.]+'Ti^1&)[2PP6Cq?I<k=!FfhS^)lLug*esC*EfWN]
+829)1kXAb>WG\oXR:;G`V=M*C4`I>4(?r,Qi<h0,]jWKh(XsWh-J\1MSW`>XeT[[I-Q!I+f=)c6rhY
+8(U%IS.dD(g3@bn#*%^XKA+#Q>esT?tsE3=&%Pa_p*VXSb0IRD6c+FF-.kYA2><[Iu3McQ!=8D";eC
+]DY5tmHhPjnt-AF4qm@lB]*%>'GJpX30+_ZJj2dNL<(:u&cr~>
+%%EndData
+end restore
+grestore
+gsave
+newpath
+-3.15 89.57461133223525 translate
+0.175 0.175 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 48 string readstring pop 0 45 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWk5mTbfn;eh;.MemJm4eJ3Vsg-d2J+!dHrb&1?
+H8\H77&iNN"FrZ_K&&)]bJr,M_.5KAoTq&B:&s(B-7n+g3,>l/NNhJ`.I\btZ@Zsf$i`%_2'Ld[<o6
+2C@6s,BmndF](\56?thALpps%KBIY\_lk#*$W!/YLm3*(`N@&A[5KTp3Te^gB2B0X-VB9%d@B5^MC#
+WUTW'U]>1Sqqi1mdGIbXG2>?_Os(o[1h9Y\A7g"UOiUY[6Q7hiFGNUe`.h7%0UU"DQ=nhV*ad(60+B
+k])G2mSV5k2B*3r_&KDt!0rX#f]$T@@n!qL%H^3NhIUpM_Z9A!)?,fQ1>g^2inHjEEXJ%5)hYZ,#\5
+=M#Y^\Gg^DX8YkTed(cOHoG4N?B9caVJP;hr1IiSZJ;MK];#3Y&#8L9[7nL[o0R=>,6,Lf8\2:3a5U
+".T<!o)\i`Ucr5HLmqp;o1&&]s:7I48L(osn\i:8af>BZ^#lItU@]kg?7GJpNif$g,3$QAt4Cih58X
+,>rJ)9.I0'Y6^coH*A3#S`a'U6>EZ/$(BiI)[ijo"+1ilYB9-aN\dg1-oRL!W~>
+%%EndData
+end restore
+grestore
+gsave
+newpath
+-2.6999999999999997 80.14588188873438 translate
+0.15 0.15 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 48 string readstring pop 0 45 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWk5mTbfn;eh;.MemJm4eJ3Vsg2Z+$`O+4uQjqm
+"Trr.9F+MemNc4&$O#N0OZr!jYJHpO>VGT22'"*)@(82pH\r^VI9i(SAXc>*BJ673Flbh?V-EQhffB
+^>Wfrf*N-cmON!rkG@/l4<X%)Nb5J_5am]j[QFZYX>Jb$R?4g",B+s[:fH8b?V1(mT2J%VA3CC_4S2
+-1[b&@>2S7<2?!@\DS4GuE%F`>pPXCQTC'-H0#5*8AncH*rU/j=Ze4kQ3$$%&I*6*(GC#:?rtrI\Wf
+SfUG=cAtCGjfrri9tHIqprHc,If^^9V`;p"g33dE^rj/[Xk%cXh%VA[+)MIEPd@J+iX4b2-XE@!1(0
+=-qfGPF:adIP<Es$T[jnGbBGBT@UO+[a'MiUc[j`!8G<SMu:+G:HQ4e_9.](dOs`7'">_sMVe:e9Cg
+O*5L5e8Y(Z3>pnardFAE2dldOqJZE?#"Xrg1j=U_EkqkEAmnBq5R/;nQXJ:I~>
+%%EndData
+end restore
+grestore
+%% End Label Vertical
+grestore
+%% Label Horiz
+gsave
+2.5 rotate
+gsave
+newpath
+174.50350403539457 -3.8499999999999996 translate
+0.27499999999999997 0.27499999999999997 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 48 string readstring pop 0 45 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWk5mTbfn;eh;.MemJm4eJ3Vsg3"t-Sc[n7:OLS
+g1r<.Sc+)jb-%M](a_&)Wmr!i"BJ\E7fQm9HRkC^hu8GF<V*?B\q,u=;`2A[^073I_\bS"POTMB-\p
+q6lXqjGE:e@K3LSPOseB=0-mef.Yg6YH(\$uQ;(RRA>uW3d/?)P9Bu:c_PSgJX`[ld-mSWj*/C=!op
+dA0U\r^gM+`4=1jR5cdh_Q:sD:$!Y8OD0U?O0+X5NjYL$*eCsG`Vr'+PBDus<Vpo67'HK(J'7[IGYa
+ZY<%Y&l[hY0'Y`nP]'U$l^LrV[[LA`$nfQ(7i?$`_3BGa!!b(Tg>\J,~>
+%%EndData
+end restore
+grestore
+gsave
+newpath
+156.72822613576957 -3.4999999999999996 translate
+0.24999999999999997 0.24999999999999997 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 48 string readstring pop 0 45 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWk5mTbfn;eh;.MemJm4eJ3VoZp\Xd'nU*VG&&\
+;D(Cc/;T+K).;Bm!7`$7!=e64dJO%<cd1&MY$+-Rf-YZP]Rr@<In+6iPG&]$>V4<3haSCRQtTMT<$3
+[GQ$8#/Es[$U[`M*IM.hsL7R^6r'(<bk^Hj_go#YZP^@(&\cE33pq9DV;))#@k8KBX!C8>,+?"e*^;
+Ljn=I)ZsE.Q4,'PaJ>?VP:YS#>TnLKfn[BtEm=([?c!KkMNL#$CcTh%5>o&2cT@7OsRXHfl<N+McFr
+Laj.YCX@eoA"Ip"L_+aDP\GD?gr=hp9(3e/>)%+%4%E31Ol_Nk[is4jVV@mVWDMc?FY"%f^mpjmi/Z
+SptCVh<Oc!hqfo6b&Pb#DL-C@O&u7G.SNdPk::@(m//p5r"O`=MF4+h0M0+_~>
+%%EndData
+end restore
+grestore
+gsave
+newpath
+130.9396550456696 -3.1499999999999995 translate
+0.22499999999999998 0.22499999999999998 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 48 string readstring pop 0 45 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWk5mTbfn;eh;.MemJm4eJ3VrWp_3VgqguB9OB-
+`'rrQ!2a7(5Kr[Ro(`StS*r*fUFO%:L8fc5`<+-XWP;.tWbrt1%$g[F>>p`DDSJ_u"Q/G=KVK"lg9$
+0;MN5'T>i0IOLJ^HI07:\.0^<ioH)<bZXLI/3YBYZPZ5q\>FAB=(iZ<!n&)qbaEKD0J%K_>c6ecX@V
+_"8]V2Z9`DOb/O@^JUcZ6('ApkjZohIVms>J)L74Jf&t]^^2!I.aP--/q],>>@aO?qq9;q1o<$YZ0%
+WdndmpU_<c"&7`qL-3R-Q65H3X3C"+3lqqs)K?kJFT=[PRm%[mqIeD/F^$Y",<jIePh1Hlf0.cDpPR
+5-Ed=h8?J_.t9Wm(9n@6=?W,mQ.s%IZ-?4d!&O*_HMss<CUh,/b%qXk+6Wt~>
+%%EndData
+end restore
+grestore
+gsave
+newpath
+106.74558760556982 -2.8 translate
+0.19999999999999998 0.19999999999999998 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 48 string readstring pop 0 45 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWk5mTbfn;eh;.MemJm4eJ3Vr;kPPV`57bQ'#l%
+5F)#f6,@IT&B2>7Q-`Zn=\r+7r1KLd>mBP^^/pP-g8MYJ_;^FarYjfA31eGh+P94,#,qn`(^I]qm4a
+s@f22hJfBFD>AFM)h<Y+KkPu;OmcU<U"R-h+FkPX$L;3q^%P4(UHmg0Db=ld:p*qDGuCmf&pYMg`L1
+8m)#H@[+=.0/1'/D.YLN31?paZCO_pbmk+EC)P)u5AodWiC]>oRZXu$Nb4Q7pE44/6Du5!@Y5Ztq-i
++0eHU"14fe)YT'Z+3ehr?#gq3IM0!o\034Gf*EQb_L#G]f$G(LshHDL3#OGAk/_[Gpqf8%bTk"f:L"
+<,HcEgK_(1mT%!NnbhS@96U:1s,OhiWp`jFl_oU(T`Zdk5k`$dcqGAM61A=<PX*92+U^V5U`0b/d-M
+nd6''bWpUfVT"TC"b6a6V<YEVl,0C?(/UFXXT@)k^Yq>p~>
+%%EndData
+end restore
+grestore
+gsave
+newpath
+88.87461133223525 -2.4499999999999997 translate
+0.175 0.175 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 48 string readstring pop 0 45 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWk5mTbfn;eh;.MemJm4eJ3VrSp_3Vh"b4)?crN
+7)#lfX?i)(>\qBZ]27:Pbb]8cUsO$h^ka=EhQ-$[7/n9>Up`r^W1f^OWC+WeCMUVZG!r*B;oHd66MM
+4>=>&#2AJE/?[lqZs-"C/m<k<VHcqefF5Ug^8%#T[dH[HNf;O<3+^><?"Z$gJMn=T@MYlILC.p478E
+GNS:(NJ(*iT46@='F1u%`0O+5h$?*=9mr^SS^=S@]g[Gu[70aE;`RQCP%38I;Hd177GjT(G;cVH8C0
+Ff<Y@Y2@@.Oq8V2K2'hX2jh]a\V.a+R[^)B3;sGK?dlTD.]kiifW>>Ak&-#BPsMk$#D\%>U+rmbqG2
+hJ.bZ`rB?A3;q%oO0S8qrV@TWO6bl33%^TEI_"a=f!IFiKAO=&:7;<K/T<bK!3-:@$O*0lC7P;Ybkl
+AD3=OYk^VB'5Ih48q3o]nO8q]=R.]]@!Wh>.R~>
+%%EndData
+end restore
+grestore
+gsave
+newpath
+79.54588188873437 -2.1 translate
+0.15 0.15 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 48 string readstring pop 0 45 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWk5mTbfn;eh;.MemJm4eJ3VrXp_3Vq!"Zl8!!#
++f%f\i1O72fNrVHYD6!s*%S-h7[O2n$#\EhuGs*k(1chGWEpA'3NhiGQ7q8WDb5Fh>%7.,+[PW7U-C
+)g7]n:<a\_tX'Tp](:m+5d,.*$6)M;C`Kngg57gUrK$Lb9`GR'=#hioW&^qh/@es?r$LId^`bp>:XR
+egi\*cY$S/R/'JdjJAbo5cMSr&s'`!4A9b1m_X.DQgnO=S/fu<?]O2fTbZ/WRE6i66NdImL2i*.Mi(
+r/TP@&7Tg9k!Fh8alWf#G.g#aLTP)VX$:)B7di43-7?l!'_1'$JCuEb'S.VRquAeTYes4a/8l)Ll>r
+&76a@c\Udf;>*\b(&RCl@Q+$`J%sRT]kAqsJ&#smcNC!OZd.OF/aNi'26X(IhRuQ4n?+Rflm0&+M9<
+imY"sqZs"Qmr0a=l)iSO4:#olLA61+kbXeG.C+MkP7R^Tu79^t=]2+P<4Y,o\'Upqr#X9dh!:tu+6[
+W*8'^dLgOCFZI4+mQPZWPda'U<^Z*l:4J,*t+_a~>
+%%EndData
+end restore
+grestore
+5 rotate
+gsave
+newpath
+174.50350403539457 -3.8499999999999996 translate
+0.27499999999999997 0.27499999999999997 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 48 string readstring pop 0 45 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWk5mTbfn;eh;.MemJm4eJ3Vsg2Z+$`O+4uQjqm
+"Trr.9F+MemNc4&$O#N0OZr!jYJHpO>VGT22'"*)@(82pH\r^VI9i(SAXc>*BJ673Flbh?V-EQhffB
+^>Wfrf*N-cmON!rkG@/l4<X%)Nb5J_5am]j[QFZYX>Jb$R?4g",B+s[:fH8b?V1(mT2J%VA3CC_4S2
+-1[b&@>2S7<2?!@\DS4GuE%F`>pPXCQTC'-H0#5*8AncH*rU/j=Ze4kQ3$$%&I*6*(GC#:?rtrI\Wf
+SfUG=cAtCGjfrri9tHIqprHc,If^^9V`;p"g33dE^rj/[Xk%cXh%VA[+)MIEPd@J+iX4b2-XE@!1(0
+=-qfGPF:adIP<Es$T[jnGbBGBT@UO+[a'MiUc[j`!8G<SMu:+G:HQ4e_9.](dOs`7'">_sMVe:e9Cg
+O*5L5e8Y(Z3>pnardFAE2dldOqJZE?#"Xrg1j=U_EkqkEAmnBq5R/;nQXJ:I~>
+%%EndData
+end restore
+grestore
+gsave
+newpath
+156.72822613576957 -3.4999999999999996 translate
+0.24999999999999997 0.24999999999999997 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 48 string readstring pop 0 45 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWk5mTbfn;eh;.MemJm4eJ3Vsg-d2J+!dHrb&1?
+H8\H77&iNN"FrZ_K&&)]bJr,M_.5KAoTq&B:&s(B-7n+g3,>l/NNhJ`.I\btZ@Zsf$i`%_2'Ld[<o6
+2C@6s,BmndF](\56?thALpps%KBIY\_lk#*$W!/YLm3*(`N@&A[5KTp3Te^gB2B0X-VB9%d@B5^MC#
+WUTW'U]>1Sqqi1mdGIbXG2>?_Os(o[1h9Y\A7g"UOiUY[6Q7hiFGNUe`.h7%0UU"DQ=nhV*ad(60+B
+k])G2mSV5k2B*3r_&KDt!0rX#f]$T@@n!qL%H^3NhIUpM_Z9A!)?,fQ1>g^2inHjEEXJ%5)hYZ,#\5
+=M#Y^\Gg^DX8YkTed(cOHoG4N?B9caVJP;hr1IiSZJ;MK];#3Y&#8L9[7nL[o0R=>,6,Lf8\2:3a5U
+".T<!o)\i`Ucr5HLmqp;o1&&]s:7I48L(osn\i:8af>BZ^#lItU@]kg?7GJpNif$g,3$QAt4Cih58X
+,>rJ)9.I0'Y6^coH*A3#S`a'U6>EZ/$(BiI)[ijo"+1ilYB9-aN\dg1-oRL!W~>
+%%EndData
+end restore
+grestore
+gsave
+newpath
+130.9396550456696 -3.1499999999999995 translate
+0.22499999999999998 0.22499999999999998 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 48 string readstring pop 0 45 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWk5mTbfn;eh;.MemJm4eJ3Vsg3$\C9s'NR4n+$
+;^cMp,ES8[VLrT=$8]OML$e.(F4J\36>.27M+s)7r^Ws?Q`s!<[sj72<ndK^SX`?7s$KIV<NKY_>")
+ANI36@Vk2oJbSYSOJ)qiH0s"2O>/1]AM+aS.]+'Ti^1&)[2PP6Cq?I<k=!FfhS^)lLug*esC*EfWN]
+829)1kXAb>WG\oXR:;G`V=M*C4`I>4(?r,Qi<h0,]jWKh(XsWh-J\1MSW`>XeT[[I-Q!I+f=)c6rhY
+8(U%IS.dD(g3@bn#*%^XKA+#Q>esT?tsE3=&%Pa_p*VXSb0IRD6c+FF-.kYA2><[Iu3McQ!=8D";eC
+]DY5tmHhPjnt-AF4qm@lB]*%>'GJpX30+_ZJj2dNL<(:u&cr~>
+%%EndData
+end restore
+grestore
+gsave
+newpath
+106.74558760556982 -2.8 translate
+0.19999999999999998 0.19999999999999998 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 48 string readstring pop 0 45 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWk5mTbfn;eh;.MemJm4eJ3V*Cp3Zc/a+"TVms!
+OZrr.,V?Z5_7na?EA_qacQH+l9<Nusq]n9etAr-u@iP,HNe>837@-8Pr*c:Km`9W'[<eFn/PS&aFT#
+P3BC^Q6';O*B(L./SqC,&t]K$9:S:^T+\VFE4-WYZP^B4!g3;<f>G#dJI4<[huI)/Tj.7f'R[o>@I!
+Sli'C_YMLrlN$]>M+,*!sn(P\Z)'$]Unl\)O$2YsVjKZ2K*cj?,ctI;P.l9TK*5C^F=\,*3r9LTJEY
+j)"R_s6tmWU[\'d>*!J*o7#4V"A9ZJonFHjKX_#Bd!:m$u@&<lGKmaP1_5p4AR\iRBLm4T=&q*9Ln7
+5/0UoJ*r*i4^R$D^[(FefcPM;A)E6L40':ln3DoSW3AO&3\JLXC>)/B5ck(h~>
+%%EndData
+end restore
+grestore
+gsave
+newpath
+88.87461133223525 -2.4499999999999997 translate
+0.175 0.175 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 48 string readstring pop 0 45 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWk5mTbfn;eh;.MemJm4eJ3Vsg3$]7K"b"3/LU\
+HJ#igM#+E)J_rWM\>&*!'Qe,>m<&&=\'o_aS<!_:#e19"f1:G.gFf^eburI4lo_&k?*Zi0\'NksXL$
+5F<^pS5KrO4lH4RffKaB=.N2+pdY,5cG;^oFaYoTi^1FL`J5V\"_NK2@C67?N7<0m$50c*nLIlh.a>
+8*DVN<Vqp8(BDo:36CZ^P=@`>m&!*_Sj7%G>6Ec]T@B:%L`#fYY?KZ-N.g>fAVl/Q3RJZC:Dg^&NG$
+@#0dqQ/5;WtVB2%+7*b3CZ`#O\X2a5h(3gO'_cVnn!Kh=K@?ZAl*Ld%B"j[8U3e[dJK!?L8\Y<5*YP
+(LJ^0Q]%a9\K9J&W`NW,n+--XL'nFaX:NaX`[#<qq#M[U40[P>X<WJR[-pqVo:R3~>
+%%EndData
+end restore
+grestore
+gsave
+newpath
+79.54588188873437 -2.1 translate
+0.15 0.15 scale
+save 9 dict begin
+{/T currentfile/ASCII85Decode filter def
+T 42 string readstring pop 0 39 getinterval
+/F T/LZWDecode filter def
+/m 0 def
+{255 div m 1 add dup 3 eq{pop setrgbcolor
+36 28 false[1 0 0 -1 0 28]F imagemask
+0}if/m exch def}forall
+ F closefile T closefile}
+%%BeginData:;
+exec
+!!!!2&J632+u;#26psFC<E3XCAp8HCLkpkTR@1(TWm&]2mdBKC!!%O6i(u<Npcegi_4_F<r$Dp`L-q
+YRpln)o&WB0=;)mW?3u*iHA+7Pj4U2CH]HD7*>OGWIQqV*j3Mb5C2k3S!Y5,*sF$H<oBN.#=(6(h[;
+J#=MOoPImR`h@H-l#VZ<ier0<BAr:]2u2eCR.$SP/1b&:oBPYA[^Cs5Kp8c\n/VCGJ$Ud2k/q&@90&
+XhtS`JY6tHM^p,j]2E)5.`FL]jr2)t707O#bDgV2%4Y*qUZ]e%bInb+7bb*T`%.4A'JSZG*/Z-!oYM
+8Df4$DHPEPL=K2k29;Y%`F8no#M(#Q~>
+%%EndData
+end restore
+grestore
+%% End Label Horiz
+grestore
+grestore
+%% Mark pivot
+1 setgray
+0 0 5 0 360 arc fill
+0 setgray
+0 0 5 0 360 arc stroke
+newpath
+-5 0 moveto
+5 0 lineto stroke
+newpath
+0 5 moveto
+0 -5 lineto stroke
+
+% Eject the page
+end cleartomark
+showpage

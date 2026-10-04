@@ -8,6 +8,7 @@ import path from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 
 import type { Astrolabe } from '../src/Astrolabe.ts';
+import { BackPrintEngine } from '../src/generator/printengines/svg/BackPrintEngine.ts';
 import { FrontPrintEngine } from '../src/generator/printengines/svg/FrontPrintEngine.ts';
 import { Font } from '../src/generator/printengines/svg/util/Font.ts';
 import { loadCases, makeAstrolabe } from './cases.ts';
@@ -22,6 +23,7 @@ const RADIUS = 2; // pixels an ink pixel may be off and still match
 
 const RENDERERS: Record<string, (font: Font, astrolabe: Astrolabe) => string> = {
   AstrolabeFront: (font, astrolabe) => new FrontPrintEngine(font).createFront(astrolabe),
+  AstrolabeBack: (font, astrolabe) => new BackPrintEngine(font).createBack(astrolabe),
 };
 
 function dilate(mask: Mask): Uint8Array {
