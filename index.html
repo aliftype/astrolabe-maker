@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Astrolabe Generator</title>
+    <link rel="stylesheet" href="src/ui/style.css">
+    <script type="importmap">
+      { "imports": { "harfbuzzjs": "./node_modules/harfbuzzjs/dist/index.mjs" } }
+    </script>
+    <script type="module" src="build/js/src/ui/main.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Astrolabe Generator</h1>
+      <label title="Name on astrolabe (optional)">Name <input id="userName"></label>
+      <label title="Name of location (optional)">Location name <input id="locationName"></label>
+      <label title="Location coordinates (DDMMSSH DDDMMSSH)">Location <input id="location" spellcheck="false"></label>
+      <button id="download" type="button" title="Download the front as SVG">Download SVG</button>
+      <p id="locationError" role="alert"></p>
+    </header>
+    <nav>
+      <button type="button" aria-selected="true">Front</button>
+    </nav>
+    <main>
+      <form id="options"></form>
+      <div id="preview"></div>
+    </main>
+    <footer>
+      <a href="http://www.astrolabeproject.com">astrolabeproject.com</a>
+    </footer>
+  </body>
+</html>
