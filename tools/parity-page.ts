@@ -11,6 +11,7 @@ import type { Astrolabe } from '../src/Astrolabe.ts';
 import { BackPrintEngine } from '../src/generator/printengines/svg/BackPrintEngine.ts';
 import { FrontPrintEngine } from '../src/generator/printengines/svg/FrontPrintEngine.ts';
 import { RetePrintEngine } from '../src/generator/printengines/svg/RetePrintEngine.ts';
+import { RulePrintEngine } from '../src/generator/printengines/svg/RulePrintEngine.ts';
 import { Font } from '../src/generator/printengines/svg/util/Font.ts';
 import { loadCases, makeAstrolabe } from './cases.ts';
 import { ROOT } from './java.ts';
@@ -26,6 +27,9 @@ const RENDERERS: Record<string, (font: Font, astrolabe: Astrolabe) => string> = 
   AstrolabeFront: (font, astrolabe) => new FrontPrintEngine(font).createFront(astrolabe),
   AstrolabeBack: (font, astrolabe) => new BackPrintEngine(font).createBack(astrolabe),
   AstrolabeRete: (font, astrolabe) => new RetePrintEngine(font).createRete(astrolabe),
+  AstrolabeRules: (font, astrolabe) => new RulePrintEngine(font).createCombinedSheet(astrolabe, true),
+  AstrolabeRulesSheet: (font, astrolabe) => new RulePrintEngine(font).buildRulesSheet(astrolabe, astrolabe.counterChanged),
+  AstrolabeAlidadeSheet: (font, astrolabe) => new RulePrintEngine(font).buildAlidadeSheet(astrolabe, astrolabe.counterChanged),
 };
 
 function dilate(layer: Uint8Array, width: number, height: number): Uint8Array {
