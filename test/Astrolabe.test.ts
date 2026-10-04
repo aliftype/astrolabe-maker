@@ -1,0 +1,25 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { Astrolabe } from '../src/Astrolabe.ts';
+
+test('radii match the Java constructor', () => {
+  const a = new Astrolabe();
+  assert.equal(a.capricornRadius, 202);
+  assert.equal(a.materRadius, 252);
+  assert.equal(a.innerLimbRadius, 216);
+  assert.equal(a.universalLimbRadius, 234);
+  const t = Math.tan(((90 - 23.44) / 2) * 0.017453292519943295);
+  assert.equal(a.equatorRadius, 202 * t);
+  assert.equal(a.cancerRadius, 202 * t * t);
+});
+
+test('setDegreeInterval sets the almucanter and azimuth intervals', () => {
+  const expected = [[1, 5], [2, 5], [5, 5], [10, 10]];
+  const a = new Astrolabe();
+  expected.forEach((intervals, degreeInterval) => {
+    a.setDegreeInterval(degreeInterval);
+    assert.equal(a.degreeInterval, degreeInterval);
+    assert.deepEqual([a.almucanterInterval, a.azimuthInterval], intervals);
+  });
+});
