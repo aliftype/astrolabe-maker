@@ -15,6 +15,9 @@ export function compileJava(...harnessFiles: string[]): void {
   );
 }
 
-export function runJava(mainClass: string, ...args: string[]): void {
-  execFileSync('java', ['-Djava.awt.headless=true', '-cp', CLASSES, mainClass, ...args], { stdio: 'inherit' });
+export function runJava(mainClass: string, ...args: string[]): string {
+  return execFileSync('java', ['-Djava.awt.headless=true', '-cp', CLASSES, mainClass, ...args], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
 }
