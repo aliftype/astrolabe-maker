@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import mathFixtures from './fixtures/math.json' with { type: 'json' };
+import { Font } from '../src/generator/printengines/svg/util/Font.ts';
 
 export const fixtures: any = mathFixtures;
 
@@ -11,4 +14,10 @@ export function close(actual: number, expected: number | string, message: string
   const value = Number(expected);
   const scale = Math.max(1, Math.abs(value));
   assert.ok(Math.abs(actual - value) <= tolerance * scale, `${message}: expected ${value}, got ${actual}`);
+}
+
+export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+
+export function loadFont(): Font {
+  return new Font(readFileSync(`${ROOT}/assets/fonts/urw-base35/NimbusRoman-Regular.otf`));
 }
