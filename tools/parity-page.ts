@@ -12,6 +12,7 @@ import { BackPrintEngine } from '../src/generator/printengines/svg/BackPrintEngi
 import { FrontPrintEngine } from '../src/generator/printengines/svg/FrontPrintEngine.ts';
 import { RetePrintEngine } from '../src/generator/printengines/svg/RetePrintEngine.ts';
 import { RulePrintEngine } from '../src/generator/printengines/svg/RulePrintEngine.ts';
+import { BasicHoraryQuadrant } from '../src/generator/printengines/svg/extras/horary/BasicHoraryQuadrant.ts';
 import { UniversalPrintEngine } from '../src/generator/printengines/svg/extras/universal/UniversalPrintEngine.ts';
 import { Font } from '../src/generator/printengines/svg/util/Font.ts';
 import { loadCases, makeAstrolabe } from './cases.ts';
@@ -34,6 +35,7 @@ const RENDERERS: Record<string, (font: Font, astrolabe: Astrolabe) => string> = 
   UniversalPlate: (font, astrolabe) => new UniversalPrintEngine(font).createPlate(astrolabe),
   UniversalPlateRete: (font, astrolabe) => new UniversalPrintEngine(font).createRete(astrolabe),
   UniversalPlateRegula: (font, astrolabe) => new UniversalPrintEngine(font).createRegula(astrolabe),
+  BasicHoraryQuadrant: (font) => new BasicHoraryQuadrant(font).printQuadrant(),
 };
 
 function dilate(layer: Uint8Array, width: number, height: number): Uint8Array {

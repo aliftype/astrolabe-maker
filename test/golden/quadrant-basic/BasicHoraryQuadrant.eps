@@ -1,0 +1,628 @@
+
+%!PS-Adobe-3.0 EPSF-30.
+%%BoundingBox: 0 0 612 792
+%%Title: Basic Horary Quadrant
+%%Creator: Richard Wymarc
+%%EndComments
+mark
+/Quadrant 10 dict def %local variable dictionary
+Quadrant begin
+
+%% setup
+
+% Fill Background
+1 setgray
+newpath
+0 0 moveto
+0 792 lineto
+612 792 lineto
+612 0 lineto
+0 0 lineto
+fill
+0 setgray
+108 630 translate
+.4 setlinewidth
+
+
+%% ================ Set Up Fonts =================
+/NormalFont /Times-Roman findfont
+dup length dict begin {1 index /FID ne {def} {pop pop} ifelse} forall
+/Encoding ISOLatin1Encoding def currentdict end
+/Times-Roman-ISOLatin1 exch definefont
+def
+/NormalFont5 NormalFont 5 scalefont def
+/NormalFont6 NormalFont 6 scalefont def
+/NormalFont7 NormalFont 7 scalefont def
+/NormalFont8 NormalFont 8 scalefont def
+/NormalFont10 NormalFont 10 scalefont def
+/NormalFont12 NormalFont 12 scalefont def
+/NormalFont14 NormalFont 14 scalefont def
+/NormalFont16 NormalFont 16 scalefont def
+/NormalFont18 NormalFont 18 scalefont def
+/NormalFont20 NormalFont 20 scalefont def
+%% ================ End Set Up Fonts =================
+
+%% ================ Set Up Circular Text Routine =================
+/outsidecircletext
+{ circtextdict begin
+/radius exch def
+/centerangle exch def
+/ptsize exch def
+/str exch def
+/xradius radius ptsize 4 div add def
+
+gsave
+centerangle str findhalfangle add rotate
+
+str
+{ /charcode exch def
+( ) dup 0 charcode put outsideplacechar
+} forall
+grestore
+end
+} def
+
+/insidecircletext
+{ circtextdict begin
+/radius exch def /centerangle exch def
+/ptsize exch def /str exch def
+/xradius radius ptsize 3 div sub def
+gsave
+centerangle str findhalfangle sub rotate
+str
+{ /charcode exch def
+( ) dup 0 charcode put insideplacechar
+} forall
+grestore
+end
+} def
+
+/circtextdict 16 dict def
+circtextdict begin
+/findhalfangle
+{ stringwidth pop 2 div
+2 xradius mul pi mul div 360 mul
+} def
+
+/outsideplacechar
+{ /char exch def
+/halfangle char findhalfangle def
+gsave
+halfangle neg rotate
+radius 0 translate
+-90 rotate
+char stringwidth pop 2 div neg 0 moveto
+char show
+grestore
+halfangle 2 mul neg rotate
+} def
+
+/insideplacechar
+{ /char exch def
+/halfangle char findhalfangle def
+gsave
+halfangle rotate
+radius 0 translate
+90 rotate
+char stringwidth pop 2 div neg 0 moveto
+char show
+grestore
+halfangle 2 mul rotate
+} def
+/pi 3.1415923 def
+end
+
+%% ================ End Circular Text Routine =================
+gsave
+
+% draw Limb
+newpath
+0 0 moveto
+0 -432 rlineto
+36 0 rlineto
+0 396 rlineto
+396 0 rlineto
+0 36 rlineto
+-432 0 rlineto stroke
+
+% quadrants
+36 -36 translate
+0 0 5 0 360 arc stroke
+0 0 396 270 360 arc stroke
+0 0 386 270 360 arc stroke
+0 0 382 270 360 arc stroke
+
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+382 0 moveto
+386 0 lineto stroke
+-1 rotate
+90 rotate
+382 0 moveto
+390 0 lineto stroke
+-5 rotate
+382 0 moveto
+390 0 lineto stroke
+-5 rotate
+382 0 moveto
+390 0 lineto stroke
+-5 rotate
+382 0 moveto
+390 0 lineto stroke
+-5 rotate
+382 0 moveto
+390 0 lineto stroke
+-5 rotate
+382 0 moveto
+390 0 lineto stroke
+-5 rotate
+382 0 moveto
+390 0 lineto stroke
+-5 rotate
+382 0 moveto
+390 0 lineto stroke
+-5 rotate
+382 0 moveto
+390 0 lineto stroke
+-5 rotate
+382 0 moveto
+390 0 lineto stroke
+-5 rotate
+382 0 moveto
+390 0 lineto stroke
+-5 rotate
+382 0 moveto
+390 0 lineto stroke
+-5 rotate
+382 0 moveto
+390 0 lineto stroke
+-5 rotate
+382 0 moveto
+390 0 lineto stroke
+-5 rotate
+382 0 moveto
+390 0 lineto stroke
+-5 rotate
+382 0 moveto
+390 0 lineto stroke
+-5 rotate
+382 0 moveto
+390 0 lineto stroke
+-5 rotate
+382 0 moveto
+390 0 lineto stroke
+-5 rotate
+90 rotate
+382 0 moveto
+396 0 lineto stroke
+-10 rotate
+382 0 moveto
+396 0 lineto stroke
+-10 rotate
+382 0 moveto
+396 0 lineto stroke
+-10 rotate
+382 0 moveto
+396 0 lineto stroke
+-10 rotate
+382 0 moveto
+396 0 lineto stroke
+-10 rotate
+382 0 moveto
+396 0 lineto stroke
+-10 rotate
+382 0 moveto
+396 0 lineto stroke
+-10 rotate
+382 0 moveto
+396 0 lineto stroke
+-10 rotate
+382 0 moveto
+396 0 lineto stroke
+-10 rotate
+90 rotate
+/Times-Roman findfont 5 scalefont setfont
+
+(10) 5.0 -80.5 392.0 insidecircletext
+
+(20) 5.0 -70.5 392.0 insidecircletext
+
+(30) 5.0 -60.5 392.0 insidecircletext
+
+(40) 5.0 -50.5 392.0 insidecircletext
+
+(50) 5.0 -40.5 392.0 insidecircletext
+
+(60) 5.0 -30.5 392.0 insidecircletext
+
+(70) 5.0 -20.5 392.0 insidecircletext
+
+(80) 5.0 -10.5 392.0 insidecircletext
+
+(90) 5.0 -0.5 392.0 insidecircletext
+
+% =============== Create Right Shadow Square =================
+newpath
+0 0 moveto
+191.0 0 lineto
+191.0 -191.0 lineto
+0 -191.0 lineto
+0 0 lineto stroke
+0 0 moveto
+0 0 moveto
+191.0 -15.916666666666666 lineto stroke
+0 0 moveto
+15.916666666666666 -191.0 lineto stroke
+0 0 moveto
+191.0 -31.833333333333332 lineto stroke
+0 0 moveto
+31.833333333333332 -191.0 lineto stroke
+0 0 moveto
+191.0 -47.75 lineto stroke
+0 0 moveto
+47.75 -191.0 lineto stroke
+0 0 moveto
+191.0 -63.666666666666664 lineto stroke
+0 0 moveto
+63.666666666666664 -191.0 lineto stroke
+0 0 moveto
+191.0 -79.58333333333333 lineto stroke
+0 0 moveto
+79.58333333333333 -191.0 lineto stroke
+0 0 moveto
+191.0 -95.5 lineto stroke
+0 0 moveto
+95.5 -191.0 lineto stroke
+0 0 moveto
+191.0 -111.41666666666666 lineto stroke
+0 0 moveto
+111.41666666666666 -191.0 lineto stroke
+0 0 moveto
+191.0 -127.33333333333333 lineto stroke
+0 0 moveto
+127.33333333333333 -191.0 lineto stroke
+0 0 moveto
+191.0 -143.25 lineto stroke
+0 0 moveto
+143.25 -191.0 lineto stroke
+0 0 moveto
+191.0 -159.16666666666666 lineto stroke
+0 0 moveto
+159.16666666666666 -191.0 lineto stroke
+0 0 moveto
+191.0 -175.08333333333331 lineto stroke
+0 0 moveto
+175.08333333333331 -191.0 lineto stroke
+newpath
+1 setgray
+0 0 moveto
+185.0 0 lineto
+185.0 -185.0 lineto
+0 -185.0 lineto
+0 0 lineto fill
+newpath
+0 setgray
+0 0 moveto
+185.0 0 lineto
+185.0 -185.0 lineto
+0 -185.0 lineto
+0 0 lineto stroke
+0 0 moveto
+191.0 -95.5 lineto stroke
+0 0 moveto
+95.5 -191.0 lineto stroke
+newpath
+1 setgray
+0 0 moveto
+179.0 0 lineto
+179.0 -179.0 lineto
+0 -179.0 lineto
+0 0 lineto fill
+0 setgray
+87.5 -184.0 moveto
+NormalFont5 setfont
+(6) show
+181.0 -95.5 moveto
+(6) show
+newpath
+0 0 moveto
+179.0 0 lineto
+179.0 -179.0 lineto
+0 -179.0 lineto
+0 0 lineto stroke
+0 0 moveto
+191.0 -191.0 lineto stroke
+175.0 -184.0 moveto
+NormalFont5 setfont
+(12) show
+% =============== End Right Shadow Square =================
+newpath
+382 0 moveto
+0 0 lineto
+0 -382 lineto
+0 0 382 270 360 arc clip
+737.9673312848482 0 737.9673312848482 180 360 arc stroke
+382.00000000000006 0 382.00000000000006 180 360 arc stroke
+270.1147904132612 0 270.1147904132612 180 360 arc stroke
+220.54780283043706 0 220.54780283043706 180 360 arc stroke
+197.73775045832585 0 197.73775045832585 180 360 arc stroke
+191.0 0 191.0 180 360 arc stroke
+/Times-Roman findfont 5 scalefont setfont
+
+(1) 5.0 -74.5 380.0 insidecircletext
+
+(2) 5.0 -59.5 380.0 insidecircletext
+
+(3) 5.0 -44.5 380.0 insidecircletext
+
+(4) 5.0 -29.5 380.0 insidecircletext
+
+(5) 5.0 -14.5 380.0 insidecircletext
+% Eject the page
+end cleartomark
+showpage
