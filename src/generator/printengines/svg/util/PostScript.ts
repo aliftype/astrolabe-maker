@@ -1,6 +1,6 @@
 import type { Cluster, Font } from './Font.ts';
 
-type Matrix = [a: number, b: number, c: number, d: number, e: number, f: number];
+export type Matrix = [a: number, b: number, c: number, d: number, e: number, f: number];
 
 interface Point {
   x: number;
@@ -312,6 +312,35 @@ export class PostScript {
     const advance = anchor === 'start' ? width : anchor === 'middle' ? width / 2 : 0;
     const d = this.transformDistance(advance, 0);
     this.moveToDevice({ x: cp.x + d.x, y: cp.y + d.y });
+  }
+
+  imageMask(width: number, height: number, polarity: boolean, matrix: Matrix, data: Uint8Array): void {
+    const [a, b, c, d, e, f] = matrix;
+    const det = a * d - b * c;
+    const inverse: Matrix = [d / det, -b / det, -c / det, a / det, (c * f - d * e) / det, (b * e - a * f) / det];
+    const corner = (ix: number, iy: number): Point =>
+      this.transform(inverse[0] * ix + inverse[2] * iy + inverse[4], inverse[1] * ix + inverse[3] * iy + inverse[5]);
+    const bytesPerRow = Math.ceil(width / 8);
+    const painted = (row: number, column: number) =>
+      (((data[row * bytesPerRow + (column >> 3)] >> (7 - (column & 7))) & 1) === 1) === polarity;
+
+    const path: Segment[] = [];
+    for (let row = 0; row < height; row++) {
+      let column = 0;
+      while (column < width) {
+        if (!painted(row, column)) {
+          column++;
+          continue;
+        }
+        const start = column;
+        while (column < width && painted(row, column)) column++;
+        const points = [corner(start, row), corner(column, row), corner(column, row + 1), corner(start, row + 1)];
+        path.push({ type: 'M', ...points[0] }, ...points.slice(1).map((p) => ({ type: 'L' as const, ...p })), { type: 'Z' });
+      }
+    }
+    if (path.length) {
+      this.items.push({ kind: 'fill', path, color: this.state.color, clip: this.state.clip });
+    }
   }
 
   private pathData(path: Segment[]): string {
