@@ -12,7 +12,8 @@
     "build": "tsc",
     "test": "tsc && node --test \"build/js/test/**/*.test.js\"",
     "fixtures": "tsc && node build/js/tools/fixtures.js",
-    "golden": "tsc && node build/js/tools/golden.js"
+    "golden": "tsc && node build/js/tools/golden.js",
+    "parity": "tsc && node build/js/tools/parity.js"
   },
   "dependencies": {
     "harfbuzzjs": "^1.6.2"
