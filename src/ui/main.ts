@@ -4,8 +4,9 @@ import { BackPrintEngine } from '../generator/printengines/svg/BackPrintEngine.t
 import { FrontPrintEngine } from '../generator/printengines/svg/FrontPrintEngine.ts';
 import { RetePrintEngine } from '../generator/printengines/svg/RetePrintEngine.ts';
 import { RulePrintEngine } from '../generator/printengines/svg/RulePrintEngine.ts';
+import { UniversalPrintEngine } from '../generator/printengines/svg/extras/universal/UniversalPrintEngine.ts';
 import { Font } from '../generator/printengines/svg/util/Font.ts';
-import { BACK_CONTROLS, type Control, EXTRAS_CONTROLS, FRONT_CONTROLS, RETE_CONTROLS } from './controls.ts';
+import { BACK_CONTROLS, type Control, EXTRAS_CONTROLS, FRONT_CONTROLS, RETE_CONTROLS, VARIATIONS_CONTROLS } from './controls.ts';
 
 const LOCATION_ERROR =
   'Location must be in the format: ddmmssh dddmmssh, for example, ' +
@@ -17,6 +18,7 @@ const frontEngine = new FrontPrintEngine(font);
 const backEngine = new BackPrintEngine(font);
 const reteEngine = new RetePrintEngine(font);
 const ruleEngine = new RulePrintEngine(font);
+const universalEngine = new UniversalPrintEngine(font);
 
 interface Page {
   file: string;
@@ -48,6 +50,27 @@ const TABS: Tab[] = [
     pages: [
       { file: 'AstrolabeRete.svg', createPage: () => reteEngine.createRete(astrolabe) },
       { file: 'AstrolabeRules.svg', createPage: () => ruleEngine.createCombinedSheet(astrolabe, true) },
+    ],
+  },
+  {
+    name: 'Astrolabe Variations',
+    controls: VARIATIONS_CONTROLS,
+    pages: [
+      {
+        file: 'UniversalPlate.svg',
+        createPage: () => universalEngine.createPlate(astrolabe),
+        included: () => astrolabe.printUniversalAstrolabe,
+      },
+      {
+        file: 'UniversalPlateRete.svg',
+        createPage: () => universalEngine.createRete(astrolabe),
+        included: () => astrolabe.printUniversalAstrolabe,
+      },
+      {
+        file: 'UniversalPlateRegula.svg',
+        createPage: () => universalEngine.createRegula(astrolabe),
+        included: () => astrolabe.printUniversalAstrolabe,
+      },
     ],
   },
   {

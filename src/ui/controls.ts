@@ -277,6 +277,16 @@ export const RETE_CONTROLS: Control[] = [
   },
 ];
 
+export const VARIATIONS_CONTROLS: Control[] = [
+  {
+    kind: 'checkbox',
+    label: 'Universal Astrolabe',
+    title: 'Include the files for the Universal Astrolabe',
+    get: (a) => a.printUniversalAstrolabe,
+    set: (a, v) => (a.printUniversalAstrolabe = v),
+  },
+];
+
 export const EXTRAS_CONTROLS: Control[] = [
   {
     kind: 'checkbox',
