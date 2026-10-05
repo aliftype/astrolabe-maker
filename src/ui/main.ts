@@ -1,27 +1,11 @@
+import { strToU8, zipSync } from 'fflate';
+
 import { Astrolabe } from '../Astrolabe.ts';
 import { Location } from '../Location.ts';
 import { Config } from '../generator/config/Config.ts';
-import { BackPrintEngine } from '../generator/printengines/svg/BackPrintEngine.ts';
-import { FrontPrintEngine } from '../generator/printengines/svg/FrontPrintEngine.ts';
-import { RetePrintEngine } from '../generator/printengines/svg/RetePrintEngine.ts';
-import { RulePrintEngine } from '../generator/printengines/svg/RulePrintEngine.ts';
-import { AdvancedHoraryQuadrant } from '../generator/printengines/svg/extras/horary/AdvancedHoraryQuadrant.ts';
-import { BasicHoraryQuadrant } from '../generator/printengines/svg/extras/horary/BasicHoraryQuadrant.ts';
-import { EqualHours } from '../generator/printengines/svg/extras/horary/EqualHours.ts';
-import { SineQuadrant } from '../generator/printengines/svg/extras/sine/SineQuadrant.ts';
-import { VernierSineQuadrant } from '../generator/printengines/svg/extras/sine/VernierSineQuadrant.ts';
-import { UniversalPrintEngine } from '../generator/printengines/svg/extras/universal/UniversalPrintEngine.ts';
 import { Font } from '../generator/printengines/svg/util/Font.ts';
-import {
-  BACK_CONTROLS,
-  type Control,
-  EXTRAS_CONTROLS,
-  FRONT_CONTROLS,
-  QUADRANT_CONTROLS,
-  RETE_CONTROLS,
-  VARIATIONS_CONTROLS,
-  withinLimits,
-} from './controls.ts';
+import type { Control } from './controls.ts';
+import { type Page, type Tab, allPages, createTabs, includedPages } from './pages.ts';
 import { applyAstrolabeExample } from './presets.ts';
 
 const LOCATION_ERROR =
@@ -35,127 +19,7 @@ const astrolabe = new Astrolabe();
 astrolabe.location.locationName = config.defaultLocationName;
 astrolabe.location.setLocation(config.defaultLocation);
 applyAstrolabeExample(astrolabe, config.astrolabeExamples[0]);
-const frontEngine = new FrontPrintEngine(font);
-const backEngine = new BackPrintEngine(font);
-const reteEngine = new RetePrintEngine(font);
-const ruleEngine = new RulePrintEngine(font);
-const universalEngine = new UniversalPrintEngine(font);
-const basicHoraryQuadrant = new BasicHoraryQuadrant(font);
-const advancedHoraryQuadrant = new AdvancedHoraryQuadrant(font);
-const sineQuadrant = new SineQuadrant(font);
-const vernierSineQuadrant = new VernierSineQuadrant(font);
-
-interface Page {
-  file: string;
-  createPage: () => string;
-  included?: () => boolean;
-}
-
-interface Tab {
-  name: string;
-  controls: Control[];
-  pages: Page[];
-}
-
-// The tabs and pages of the Java generator
-const TABS: Tab[] = [
-  {
-    name: 'Front',
-    controls: FRONT_CONTROLS,
-    pages: [{ file: 'AstrolabeFront.svg', createPage: () => frontEngine.createFront(astrolabe) }],
-  },
-  {
-    name: 'Back',
-    controls: BACK_CONTROLS,
-    pages: [{ file: 'AstrolabeBack.svg', createPage: () => backEngine.createBack(astrolabe) }],
-  },
-  {
-    name: 'Rete and Rules',
-    controls: RETE_CONTROLS,
-    pages: [
-      { file: 'AstrolabeRete.svg', createPage: () => reteEngine.createRete(astrolabe) },
-      { file: 'AstrolabeRules.svg', createPage: () => ruleEngine.createCombinedSheet(astrolabe, true) },
-    ],
-  },
-  {
-    name: 'Astrolabe Variations',
-    controls: VARIATIONS_CONTROLS,
-    pages: [
-      {
-        file: 'UniversalPlate.svg',
-        createPage: () => universalEngine.createPlate(astrolabe),
-        included: () => astrolabe.printUniversalAstrolabe,
-      },
-      {
-        file: 'UniversalPlateRete.svg',
-        createPage: () => universalEngine.createRete(astrolabe),
-        included: () => astrolabe.printUniversalAstrolabe,
-      },
-      {
-        file: 'UniversalPlateRegula.svg',
-        createPage: () => universalEngine.createRegula(astrolabe),
-        included: () => astrolabe.printUniversalAstrolabe,
-      },
-    ],
-  },
-  {
-    name: 'Quadrants',
-    controls: QUADRANT_CONTROLS,
-    pages: [
-      {
-        file: 'BasicHoraryQuadrant.svg',
-        createPage: () => basicHoraryQuadrant.printQuadrant(),
-        included: () => astrolabe.printBasicHoraryQuadrant,
-      },
-      {
-        file: 'AdvancedHoraryQuadrant.svg',
-        createPage: () => advancedHoraryQuadrant.printQuadrant(astrolabe),
-        included: () => astrolabe.printAdvancedHoraryQuadrant && withinLimits(astrolabe),
-      },
-      {
-        file: 'SineQuadrant.svg',
-        createPage: () => sineQuadrant.printQuadrant(false, astrolabe.epochYear),
-        included: () => astrolabe.printSineQuadrant,
-      },
-      {
-        file: 'ColorSineQuadrant.svg',
-        createPage: () => sineQuadrant.printQuadrant(true, astrolabe.epochYear),
-        included: () => astrolabe.printColorSineQuadrant,
-      },
-      {
-        file: 'VernierSineQuadrant.svg',
-        createPage: () => vernierSineQuadrant.printQuadrant(astrolabe.epochYear),
-        included: () => astrolabe.printAdvancedSineQuadrant,
-      },
-      {
-        file: 'EqualHoursQuadrantBack.svg',
-        createPage: () => new EqualHours(font, astrolabe, false, false).createQuadrantBack(),
-        included: () => astrolabe.printEqualHoursHoraryQuadrant && withinLimits(astrolabe),
-      },
-      {
-        file: 'EqualHoursQuadrantFront.svg',
-        createPage: () => new EqualHours(font, astrolabe, true, false).createQuadrantFront(),
-        included: () => astrolabe.printEqualHoursHoraryQuadrant && withinLimits(astrolabe),
-      },
-    ],
-  },
-  {
-    name: 'Extras',
-    controls: EXTRAS_CONTROLS,
-    pages: [
-      {
-        file: 'AstrolabeRulesSheet.svg',
-        createPage: () => ruleEngine.buildRulesSheet(astrolabe, astrolabe.counterChanged),
-        included: () => astrolabe.printRuleSheet,
-      },
-      {
-        file: 'AstrolabeAlidadeSheet.svg',
-        createPage: () => ruleEngine.buildAlidadeSheet(astrolabe, astrolabe.counterChanged),
-        included: () => astrolabe.printAlidadeSheet,
-      },
-    ],
-  },
-];
+const TABS = createTabs(font, astrolabe);
 
 const tabs = document.querySelector<HTMLElement>('#tabs')!;
 const preview = document.querySelector<HTMLDivElement>('#preview')!;
@@ -165,12 +29,14 @@ const locationName = document.querySelector<HTMLInputElement>('#locationName')!;
 const location = document.querySelector<HTMLInputElement>('#location')!;
 const locationError = document.querySelector<HTMLParagraphElement>('#locationError')!;
 const presets = document.querySelector<HTMLDivElement>('#presets')!;
+const status = document.querySelector<HTMLSpanElement>('#status')!;
+const printArea = document.querySelector<HTMLDivElement>('#print')!;
 
 let activeTab = TABS[0];
 
-function download(file: string, svg: string): void {
+function download(file: string, data: Blob): void {
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  link.href = URL.createObjectURL(data);
   link.download = file;
   link.click();
   URL.revokeObjectURL(link.href);
@@ -184,14 +50,7 @@ function render(): void {
     const caption = document.createElement('figcaption');
     caption.append(page.file);
     try {
-      const svg = page.createPage();
-      figure.innerHTML = svg;
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = 'Download SVG';
-      button.title = `Download ${page.file}`;
-      button.addEventListener('click', () => download(page.file, svg));
-      caption.append(button);
+      figure.innerHTML = page.createPage();
     } catch (error) {
       const message = document.createElement('p');
       message.className = 'error';
@@ -306,6 +165,49 @@ location.addEventListener('input', () => {
     render();
   }
 });
+
+// Check the location before drawing pages for export or printing, as in Java.
+function createPages(pages: Page[]): { file: string; svg: string }[] | null {
+  if (!Location.isValidLocation(location.value.trim().toUpperCase())) {
+    status.textContent = LOCATION_ERROR;
+    location.focus();
+    return null;
+  }
+  const drawn: { file: string; svg: string }[] = [];
+  for (const page of pages) {
+    try {
+      drawn.push({ file: page.file, svg: page.createPage() });
+    } catch (error) {
+      status.textContent = `${page.file} could not be drawn: ${error instanceof Error ? error.message : error}`;
+      return null;
+    }
+  }
+  return drawn;
+}
+
+function save(): void {
+  const pages = createPages(allPages(TABS));
+  if (!pages) return;
+  const zip = zipSync(Object.fromEntries(pages.map(({ file, svg }) => [file, strToU8(svg)])));
+  download('astrolabe.zip', new Blob([zip as Uint8Array<ArrayBuffer>], { type: 'application/zip' }));
+}
+
+function print(pages: Page[]): void {
+  const drawn = createPages(pages);
+  if (!drawn?.length) return;
+  printArea.innerHTML = drawn.map(({ svg }) => `<div class="page">${svg}</div>`).join('');
+  window.print();
+}
+window.addEventListener('afterprint', () => printArea.replaceChildren());
+
+const ACTIONS: Record<string, () => void> = {
+  save,
+  'print-all': () => print(allPages(TABS)),
+  'print-current': () => print(includedPages([activeTab])),
+};
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-action]')) {
+  button.addEventListener('click', () => ACTIONS[button.dataset.action!]());
+}
 
 for (const example of config.astrolabeExamples) {
   const item = document.createElement('button');

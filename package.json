@@ -17,6 +17,7 @@
     "serve": "tsc && node build/js/tools/serve.js"
   },
   "dependencies": {
+    "fflate": "^0.8.3",
     "harfbuzzjs": "^1.6.2"
   },
   "devDependencies": {

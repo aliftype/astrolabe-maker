@@ -6,7 +6,12 @@
     <title>Astrolabe Generator</title>
     <link rel="stylesheet" href="src/ui/style.css">
     <script type="importmap">
-      { "imports": { "harfbuzzjs": "./node_modules/harfbuzzjs/dist/index.mjs" } }
+      {
+        "imports": {
+          "fflate": "./node_modules/fflate/esm/browser.js",
+          "harfbuzzjs": "./node_modules/harfbuzzjs/dist/index.mjs"
+        }
+      }
     </script>
     <script type="module" src="build/js/src/ui/main.js"></script>
   </head>
@@ -14,11 +19,22 @@
     <header>
       <div id="menubar">
         <details class="menu">
+          <summary>File</summary>
+          <div class="menu-items">
+            <button type="button" data-action="save">Save</button>
+            <button type="button" data-action="print-all">Print all</button>
+            <button type="button" data-action="print-current">Print current view</button>
+          </div>
+        </details>
+        <details class="menu">
           <summary>Predefined Astrolabes</summary>
           <div class="menu-items" id="presets"></div>
         </details>
       </div>
       <div id="toolbar">
+        <button type="button" class="icon" data-action="save" title="Save" aria-label="Save"><img src="assets/icons/Save24.gif" alt=""></button>
+        <button type="button" class="icon" data-action="print-all" title="Print" aria-label="Print"><img src="assets/icons/Print24.gif" alt=""></button>
+        <span class="separator"></span>
         <label title="Name on astrolabe (optional)">Name <input id="userName"></label>
         <label title="Name of location (optional)">Location name <input id="locationName"></label>
         <label title="Location Coordinates (DDMMSSH DDDMMSSH)">Location <input id="location" spellcheck="false"></label>
@@ -31,7 +47,9 @@
       <div id="preview"></div>
     </main>
     <footer>
+      <span id="status" role="status"></span>
       <a href="http://www.astrolabeproject.com">astrolabeproject.com</a>
     </footer>
+    <div id="print"></div>
   </body>
 </html>
