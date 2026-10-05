@@ -14,7 +14,7 @@
     "preview": "vite preview",
     "test": "tsc && node --test \"build/js/test/**/*.test.js\"",
     "parity": "tsc && node build/js/tools/parity.js",
-    "approve": "tsc && node build/js/tools/parity.js --approve"
+    "update-expectations": "tsc && node build/js/tools/parity.js --update"
   },
   "dependencies": {
     "astronomy-engine": "^2.1.19",

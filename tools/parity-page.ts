@@ -1,7 +1,6 @@
-// Compare one page per process to release resvg's buffers between pages. Use --approve to save the current render as
-// the reference.
+// Compare one page per process to release resvg's buffers between pages. Pass --update to replace the reference.
 //
-// node parity-page.js <case> <component> [--approve]
+// node parity-page.js <case> <component> [--update]
 
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -63,7 +62,7 @@ function dilate(layer: Uint8Array, width: number, height: number): Uint8Array {
 }
 
 const [caseName, component, flag] = process.argv.slice(2);
-const approve = flag === '--approve';
+const update = flag === '--update';
 const render = RENDERERS[component];
 if (!render) {
   console.log(JSON.stringify({ skipped: true }));
@@ -91,12 +90,12 @@ const actualColors = colorsFromRGB(rendered.width, rendered.height, rendered.pix
 // Pages without a colours file are monochrome.
 const colorsFile = path.join(expectedDir, `${component}.colors.png`);
 
-if (approve) {
+if (update) {
   mkdirSync(expectedDir, { recursive: true });
   writeMask(path.join(expectedDir, `${component}.png`), actual);
   if (hasColors(actualColors)) writeColors(colorsFile, actualColors);
   else rmSync(colorsFile, { force: true });
-  console.log(JSON.stringify({ approved: true }));
+  console.log(JSON.stringify({ updated: true }));
   process.exit(0);
 }
 

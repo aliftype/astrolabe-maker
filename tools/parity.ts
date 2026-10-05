@@ -1,4 +1,4 @@
-// Compare one page at a time in a separate process. Use --approve with <case> or <case>/<component> to replace the
+// Compare one page at a time in a separate process. Use --update with <case> or <case>/<component> to replace the
 // selected references.
 
 import { execFileSync } from 'node:child_process';
@@ -10,9 +10,9 @@ import { loadCases } from './cases.ts';
 const PAGE_SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'parity-page.js');
 
 const args = process.argv.slice(2);
-const approve = args.includes('--approve');
-const picks = args.filter((arg) => arg !== '--approve');
-if (approve && !picks.length) throw new Error('Specify pages to approve with --approve');
+const update = args.includes('--update');
+const picks = args.filter((arg) => arg !== '--update');
+if (update && !picks.length) throw new Error('Specify pages to update with --update');
 const cases = loadCases();
 const labels = cases.flatMap((testCase) => [testCase.name, ...testCase.components.map((component) => `${testCase.name}/${component}`)]);
 for (const pick of picks) if (!labels.includes(pick)) throw new Error(`Unknown page ${pick}`);
@@ -22,14 +22,14 @@ for (const testCase of cases) {
   for (const component of testCase.components) {
     const label = `${testCase.name}/${component}`;
     if (picks.length && !picks.includes(testCase.name) && !picks.includes(label)) continue;
-    const pageArgs = [PAGE_SCRIPT, testCase.name, component, ...(approve ? ['--approve'] : [])];
+    const pageArgs = [PAGE_SCRIPT, testCase.name, component, ...(update ? ['--update'] : [])];
     const result = JSON.parse(execFileSync(process.execPath, pageArgs, { encoding: 'utf8' }));
     if (result.skipped) {
       console.log(`skip  ${label} (not ported)`);
       continue;
     }
-    if (result.approved) {
-      console.log(`approved ${label}`);
+    if (result.updated) {
+      console.log(`updated ${label}`);
       continue;
     }
     const { ink, marks, colors } = result;
