@@ -114,7 +114,7 @@ test('qiblaAngle and getTimeCorrection', () => {
   for (const row of fixtures.locations) {
     const loc = parseLocation(row.text);
     close(AstroMath.qiblaAngle(loc), row.qibla, `qiblaAngle(${row.text})`);
-    assert.equal(AstroMath.getTimeCorrection(loc.lonDegrees, loc.lonMinutes, loc.lonSeconds, loc.lonHemisphere), row.timeCorrection);
+    assert.equal(AstroMath.getTimeCorrection(loc.lonDegrees, loc.lonMinutes, loc.lonSeconds, loc.lonHemisphere), row.timeCorrection.replace('-', '\u2212'));
   }
 });
 

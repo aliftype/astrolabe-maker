@@ -932,7 +932,7 @@ export class BackPrintEngine {
     const lonDegrees = myAstrolabe.location.lonDegrees;
     const lonMinutes = myAstrolabe.location.lonMinutes;
     const degreeString = lonDegrees + '° '; //260 is degree symbol
-    const minuteString = lonMinutes + "'";
+    const minuteString = lonMinutes + '’';
     const longitudeLabel = 'Longitude: ' + degreeString + minuteString + myAstrolabe.location.lonHemisphere;
 
     // determine label positions

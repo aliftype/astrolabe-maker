@@ -15,14 +15,6 @@ type Segment =
 
 type Anchor = 'start' | 'middle' | 'end';
 
-type Encoding = 'ISOLatin1Encoding' | 'StandardEncoding';
-
-// The characters whose glyphs differ from their ASCII meaning in the PostScript encodings.
-const ENCODINGS: Record<Encoding, Record<string, string>> = {
-  ISOLatin1Encoding: { "'": '\u2019', '`': '\u2018', '-': '\u2212' },
-  StandardEncoding: { "'": '\u2019', '`': '\u2018' },
-};
-
 type Item =
   | { kind: 'stroke'; path: Segment[]; color: string; lineWidth: number; dash: number[]; dashOffset: number; clip: number | null }
   | { kind: 'fill'; path: Segment[]; color: string; clip: number | null }
@@ -41,7 +33,6 @@ interface GraphicsState {
   dash: number[];
   dashOffset: number;
   fontSize: number;
-  encoding: Encoding;
   symbols: boolean;
   clip: number | null;
   path: Segment[];
@@ -97,7 +88,6 @@ export class GraphicsContext {
     dash: [],
     dashOffset: 0,
     fontSize: 0,
-    encoding: 'ISOLatin1Encoding',
     symbols: false,
     clip: null,
     path: [],
@@ -301,13 +291,12 @@ export class GraphicsContext {
     this.state.dashOffset = offset;
   }
 
-  setFont(size: number, encoding: Encoding = 'ISOLatin1Encoding'): void {
+  setFont(size: number): void {
     this.state.fontSize = size;
-    this.state.encoding = encoding;
     this.state.symbols = false;
   }
 
-  // Use the symbols font without PostScript encoding.
+  // Selects the font's symbols font
   setSymbolFont(size: number): void {
     this.state.fontSize = size;
     this.state.symbols = true;
@@ -319,26 +308,19 @@ export class GraphicsContext {
     return this.font.symbols;
   }
 
-  private encode(text: string): string {
-    if (this.state.symbols) return text;
-    const encoding = ENCODINGS[this.state.encoding];
-    return [...text].map((char) => encoding[char] ?? char).join('');
-  }
-
   shape(text: string): Cluster[] {
-    return this.currentFont().shape(this.encode(text), this.state.fontSize);
+    return this.currentFont().shape(text, this.state.fontSize);
   }
 
   stringWidth(text: string): number {
-    return this.currentFont().stringWidth(this.encode(text), this.state.fontSize);
+    return this.currentFont().stringWidth(text, this.state.fontSize);
   }
 
   inkBox(text: string): Box {
-    return this.currentFont().inkBox(this.encode(text), this.state.fontSize);
+    return this.currentFont().inkBox(text, this.state.fontSize);
   }
 
   show(text: string, anchor: Anchor = 'start'): void {
-    text = this.encode(text);
     const cp = this.currentPoint();
     const m = this.state.ctm;
     this.items.push({

@@ -162,20 +162,15 @@ test('colors', () => {
   assert.match(svg, /fill="#ff0000"/);
 });
 
-test('text goes through the PostScript font encoding', () => {
+test('text is written and measured as given', () => {
   const ctx = new GraphicsContext(font);
   ctx.setFont(10);
   ctx.moveTo(0, 0);
-  ctx.show("-2 0' `x`");
-  ctx.setFont(10, 'StandardEncoding');
-  ctx.moveTo(0, 20);
-  ctx.show("-2 0'");
+  ctx.show("-2 0' −2 0’");
   const texts = [...ctx.toSVG().matchAll(/>([^<]*)<\/text>/g)].map((m) => m[1]);
-  assert.deepEqual(texts, ['−2 0’ ‘x‘', '-2 0’']);
-  ctx.setFont(10);
-  assert.equal(ctx.stringWidth('-'), 5.64);
-  ctx.setFont(10, 'StandardEncoding');
+  assert.deepEqual(texts, ["-2 0' −2 0’"]);
   assert.equal(ctx.stringWidth('-'), 3.33);
+  assert.equal(ctx.stringWidth('−'), 5.64);
 });
 
 test('cliprestore goes back to the clip saved by clipsave', () => {

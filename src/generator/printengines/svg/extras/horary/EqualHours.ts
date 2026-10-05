@@ -209,7 +209,7 @@ export class EqualHours {
     ctx.rotate(90);
 
     //Mark degrees
-    ctx.setFont(10, 'StandardEncoding');
+    ctx.setFont(10);
     for (count = 1; count <= 9; count++) {
       if (count === 9) {
         // 90 is offset
@@ -335,7 +335,7 @@ export class EqualHours {
         const labelAngle2 = interSect3.getAngle2();
 
         // label
-        ctx.setFont(10, 'StandardEncoding');
+        ctx.setFont(10);
         if (labelAngle1 > 270) {
           SVGToolKit.drawInsideCircularText(ctx, String(12 - i), 5, labelAngle1, this.workingRadius + 13);
           SVGToolKit.drawInsideCircularText(ctx, String(i), 5, labelAngle1, this.workingRadius + 28);
@@ -448,7 +448,7 @@ export class EqualHours {
     for (let i = 1; i <= days; i++) {
       newAltitude = AstroMath.solarNoonAltitude(i, year, this.myAstrolabe.location.latitude);
       if (Math.trunc(newAltitude) !== currentAltitude) {
-        altitudeList.push('' + Math.trunc(newAltitude));
+        altitudeList.push(SVGToolKit.formatNumber(Math.trunc(newAltitude)));
         currentAltitude = Math.trunc(newAltitude);
       } else {
         altitudeList.push('');
@@ -645,9 +645,9 @@ export class EqualHours {
     const degreeString = latDegrees + '° '; //260 is degree symbol
     let minuteString: string;
     if (latMinutes < 10) {
-      minuteString = '0' + latMinutes + "'";
+      minuteString = '0' + latMinutes + '’';
     } else {
-      minuteString = latMinutes + "'";
+      minuteString = latMinutes + '’';
     }
 
     return degreeString + minuteString + 'N';

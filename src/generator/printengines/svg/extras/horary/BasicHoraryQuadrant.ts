@@ -198,7 +198,7 @@ export class BasicHoraryQuadrant {
     ctx.rotate(90);
 
     //Mark degrees
-    ctx.setFont(5, 'StandardEncoding');
+    ctx.setFont(5);
     for (count = 1; count <= 9; count++) {
       SVGToolKit.drawInsideCircularText(ctx, String(count * 10), 5, -90 + count * 10 - 0.5, 392);
     }
@@ -220,7 +220,7 @@ export class BasicHoraryQuadrant {
     }
 
     //Mark unequal hours
-    ctx.setFont(5, 'StandardEncoding');
+    ctx.setFont(5);
     for (count = 1; count <= 5; count++) {
       SVGToolKit.drawInsideCircularText(ctx, String(count), 5, -90 + count * 15 + 0.5, 380);
     }

@@ -163,9 +163,9 @@ export class AdvancedHoraryQuadrant {
     const degreeString = latDegrees + '° '; //260 is degree symbol
     let minuteString: string;
     if (latMinutes < 10) {
-      minuteString = '0' + latMinutes + "'";
+      minuteString = '0' + latMinutes + '’';
     } else {
-      minuteString = latMinutes + "'";
+      minuteString = latMinutes + '’';
     }
     const label = degreeString + minuteString;
     ctx.show(label);
@@ -209,7 +209,7 @@ export class AdvancedHoraryQuadrant {
     ctx.rotate(90);
 
     //Mark degrees
-    ctx.setFont(8, 'StandardEncoding');
+    ctx.setFont(8);
     for (let count = 1; count <= 9; count++) {
       SVGToolKit.drawInsideCircularText(ctx, String(count * 10), 5, -90 + count * 10 - 0.75, 502);
     }

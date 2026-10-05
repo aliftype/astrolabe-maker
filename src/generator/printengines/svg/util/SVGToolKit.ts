@@ -86,6 +86,11 @@ export function registrationMarks(ctx: GraphicsContext): void {
   // ================ End Registration Marks =================
 }
 
+/** Use the mathematical minus sign (U+2212) for negative numbers. */
+export function formatNumber(value: number): string {
+  return value < 0 ? '\u2212' + -value : String(value);
+}
+
 /**
  * Centers a given text string at the current point
  *
@@ -108,7 +113,7 @@ export function rightJustifyText(ctx: GraphicsContext, textString: string): void
 // x y fontsize rotation (text) outputtext
 // ex: 20 300 12 80 (text1) outputtext
 export function outputText(ctx: GraphicsContext, x1: number, y1: number, xfont: number, rot: number, data: string): void {
-  ctx.setFont(xfont, 'StandardEncoding');
+  ctx.setFont(xfont);
   ctx.moveTo(x1, y1);
   ctx.rotate(rot);
   ctx.show(data);

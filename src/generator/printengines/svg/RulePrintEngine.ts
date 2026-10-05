@@ -22,6 +22,7 @@ import { Astrolabe } from '../../../Astrolabe.ts';
 import { toRadians } from '../../../math/AstroMath.ts';
 import type { Font } from './util/Font.ts';
 import { GraphicsContext } from './util/GraphicsContext.ts';
+import * as SVGToolKit from './util/SVGToolKit.ts';
 
 export class RulePrintEngine {
   private myAstrolabe: Astrolabe = new Astrolabe();
@@ -185,7 +186,7 @@ export class RulePrintEngine {
         } else {
           labelNum = i;
         }
-        ctx.show(' ' + labelNum);
+        ctx.show(' ' + SVGToolKit.formatNumber(labelNum));
       }
     }
   }
@@ -284,7 +285,7 @@ export class RulePrintEngine {
             ctx.newPath();
             ctx.setFont(6);
             ctx.moveTo(r - 5, 10);
-            ctx.show(' ' + i);
+            ctx.show(' ' + SVGToolKit.formatNumber(i));
           }
         } else {
           ctx.newPath();
@@ -297,7 +298,7 @@ export class RulePrintEngine {
             ctx.newPath();
             ctx.setFont(6);
             ctx.moveTo(r - 5, -10);
-            ctx.show(' ' + i);
+            ctx.show(' ' + SVGToolKit.formatNumber(i));
           }
         }
       }
@@ -332,7 +333,7 @@ export class RulePrintEngine {
           ctx.newPath();
           ctx.setFont(6);
           ctx.moveTo(-(r + 5), -15);
-          ctx.show(' ' + i);
+          ctx.show(' ' + SVGToolKit.formatNumber(i));
         }
       }
     }

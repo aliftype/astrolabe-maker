@@ -70,9 +70,9 @@ export class FrontPrintEngine {
     const degreeString = latDegrees + '° '; //260 is degree symbol
     let minuteString: string;
     if (latMinutes < 10) {
-      minuteString = '0' + latMinutes + "'";
+      minuteString = '0' + latMinutes + '’';
     } else {
-      minuteString = latMinutes + "'";
+      minuteString = latMinutes + '’';
     }
 
     let label = degreeString + minuteString;
@@ -130,21 +130,21 @@ export class FrontPrintEngine {
       if (altitude === 20 || altitude === 40 || altitude === 60) {
         if (altitude === 20) {
           if (myAstrolabe.location.latitude < 0) {
-            label = '-2 0 ';
+            label = '−2 0 ';
           } else {
             label = '2 0';
           }
         }
         if (altitude === 40) {
           if (myAstrolabe.location.latitude < 0) {
-            label = '-4 0 ';
+            label = '−4 0 ';
           } else {
             label = '4 0';
           }
         }
         if (altitude === 60) {
           if (myAstrolabe.location.latitude < 0) {
-            label = '-6 0 ';
+            label = '−6 0 ';
           } else {
             label = '6 0';
           }
