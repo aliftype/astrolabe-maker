@@ -161,6 +161,8 @@ export class FrontPrintEngine {
     }
 
     // Twilight line
+    // TODO Handle the straight twilight line when latitude matches solar depression (6°, 12° or 18°). Division by
+    // zero produces invalid EPS and SVG coordinates.
     if (myAstrolabe.showTwilightLines) { //todo: consolidate this to simplify
       ps.setDash([4, 4], 0); // set dashed line
 
@@ -340,6 +342,7 @@ export class FrontPrintEngine {
 
       let azimuth: number;
 
+      // TODO Skip the meridian at −90°. With a 10° interval, the first azimuth has an infinite radius.
       if (myAstrolabe.azimuthInterval === 5) {
         azimuth = -85;
       } else {
