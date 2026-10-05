@@ -42,7 +42,7 @@ export class UniversalPrintEngine {
   private buildPlate(): void {
     const ctx = this.ctx;
     // ==================== Build Plate ====================
-    ctx.newPath();
+    ctx.beginPath();
     ctx.setGray(0);
     ctx.arc(0, 0, this.myAstrolabe.universalLimbRadius, 0, 360);
     ctx.stroke();
@@ -52,11 +52,11 @@ export class UniversalPrintEngine {
     ctx.stroke();
     // draw compass points
     ctx.setLineWidth(0.4);
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-this.myAstrolabe.universalLimbRadius, 0);
     ctx.lineTo(this.myAstrolabe.universalLimbRadius, 0);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, -this.myAstrolabe.universalLimbRadius);
     ctx.lineTo(0, this.myAstrolabe.universalLimbRadius);
     ctx.stroke();
@@ -86,34 +86,34 @@ export class UniversalPrintEngine {
       if (MyCircle.isCircle) {
         if (count % 2 === 0) {
           if (!isRete) {
-            ctx.newPath();
+            ctx.beginPath();
             ctx.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 90, 270);
             ctx.stroke();
-            ctx.newPath();
+            ctx.beginPath();
             ctx.arc(-MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 270, 90);
             ctx.stroke();
           } else {
-            ctx.newPath();
+            ctx.beginPath();
             ctx.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 90, 180);
             ctx.stroke();
-            ctx.newPath();
+            ctx.beginPath();
             ctx.arc(-MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 0, 90);
             ctx.stroke();
           }
         } else {
           ctx.setGray(0.5);
           if (!isRete) {
-            ctx.newPath();
+            ctx.beginPath();
             ctx.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 90, 270);
             ctx.stroke();
-            ctx.newPath();
+            ctx.beginPath();
             ctx.arc(-MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 270, 90);
             ctx.stroke();
           } else {
-            ctx.newPath();
+            ctx.beginPath();
             ctx.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 90, 180);
             ctx.stroke();
-            ctx.newPath();
+            ctx.beginPath();
             ctx.arc(-MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 0, 90);
             ctx.stroke();
           }
@@ -169,7 +169,7 @@ export class UniversalPrintEngine {
       y = this.myAstrolabe.universalLimbRadius / Math.sin(toRadians(30.5));
       r = this.myAstrolabe.universalLimbRadius / Math.tan(toRadians(30.5));
       const fontSize = 7.0;
-      ctx.newPath();
+      ctx.beginPath();
       ctx.setFont(7);
       // define angles kludge
       const angles = [3.7, 8.0, 12.4, 17.2, 23.0];
@@ -185,7 +185,7 @@ export class UniversalPrintEngine {
       ctx.translate(0, -y);
 
       ctx.rotate(180);
-      ctx.newPath();
+      ctx.beginPath();
       ctx.setFont(7);
       // define angles kludge
       ctx.translate(0, y);
@@ -204,7 +204,7 @@ export class UniversalPrintEngine {
     if (!isRete) {
       y = this.myAstrolabe.universalLimbRadius / Math.sin(toRadians(23.44));
       r = this.myAstrolabe.universalLimbRadius / Math.tan(toRadians(23.44));
-      ctx.newPath();
+      ctx.beginPath();
       ctx.setDash([4, 4], 0); // set dashed line
       ctx.setRGBColor(1, 0, 0);
       ctx.arc(0, y, r, 0, 360);
@@ -221,7 +221,7 @@ export class UniversalPrintEngine {
       ctx.rotate(23.44);
       ctx.setRGBColor(1, 0, 0);
       //draw line
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(-this.myAstrolabe.universalLimbRadius, 0);
       ctx.lineTo(this.myAstrolabe.universalLimbRadius, 0);
       ctx.stroke();
@@ -230,20 +230,20 @@ export class UniversalPrintEngine {
       for (let i = 1; i < 90; i++) {
         x = this.myAstrolabe.universalLimbRadius * Math.tan(toRadians(i / 2.0));
         if (i % 10 === 0) {
-          ctx.newPath();
+          ctx.beginPath();
           ctx.moveTo(x, 5);
           ctx.lineTo(x, -5);
           ctx.stroke();
-          ctx.newPath();
+          ctx.beginPath();
           ctx.moveTo(-x, 5);
           ctx.lineTo(-x, -5);
           ctx.stroke();
         } else {
-          ctx.newPath();
+          ctx.beginPath();
           ctx.moveTo(x, 2);
           ctx.lineTo(x, -2);
           ctx.stroke();
-          ctx.newPath();
+          ctx.beginPath();
           ctx.moveTo(-x, 2);
           ctx.lineTo(-x, -2);
           ctx.stroke();
@@ -384,9 +384,9 @@ export class UniversalPrintEngine {
     ctx.setLineWidth(0.4);
 
     // Draw the Saphea
-    ctx.gSave();
+    ctx.save();
     this.buildSaphea(true);
-    ctx.gRestore();
+    ctx.restore();
 
     // Draw edge and diameters
     this.buildPlate();
@@ -404,27 +404,27 @@ export class UniversalPrintEngine {
     ctx.setLineWidth(0.4);
 
     // Draw the Regula
-    ctx.gSave();
+    ctx.save();
     const regulaLength = this.myAstrolabe.universalLimbRadius;
 
     // ==================== Create Regula ====================
 
     // draw rule
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, -20);
     ctx.lineTo(-regulaLength, -20);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(-regulaLength, 0, 20, 180, 270);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-(regulaLength + 20), 0);
     ctx.lineTo(regulaLength + 20, 0);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(regulaLength, 0, 20, 270, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(regulaLength, -20);
     ctx.lineTo(0, -20);
     ctx.stroke();
@@ -439,29 +439,29 @@ export class UniversalPrintEngine {
     ctx.setGray(0);
     ctx.arc(0, 0, 5, 0, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-5, 0);
     ctx.lineTo(5, 0);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 5);
     ctx.lineTo(0, -5);
     ctx.stroke();
 
     //mark
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-this.myAstrolabe.universalLimbRadius, -4);
     ctx.lineTo(this.myAstrolabe.universalLimbRadius, -4);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-this.myAstrolabe.universalLimbRadius, 0);
     ctx.lineTo(-this.myAstrolabe.universalLimbRadius, -20);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(0, -20);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(this.myAstrolabe.universalLimbRadius, 0);
     ctx.lineTo(this.myAstrolabe.universalLimbRadius, -20);
     ctx.stroke();
@@ -470,29 +470,29 @@ export class UniversalPrintEngine {
     for (let i = 1; i < 90; i++) {
       x = this.myAstrolabe.universalLimbRadius * Math.tan(toRadians(i / 2.0));
       if (i % 10 === 0) {
-        ctx.newPath();
+        ctx.beginPath();
         ctx.moveTo(x, 0);
         ctx.lineTo(x, -20);
         ctx.stroke();
-        ctx.newPath();
+        ctx.beginPath();
         ctx.moveTo(-x, 0);
         ctx.lineTo(-x, -20);
         ctx.stroke();
       } else if (i % 5 === 0) {
-        ctx.newPath();
+        ctx.beginPath();
         ctx.moveTo(x, 0);
         ctx.lineTo(x, -8);
         ctx.stroke();
-        ctx.newPath();
+        ctx.beginPath();
         ctx.moveTo(-x, 0);
         ctx.lineTo(-x, -8);
         ctx.stroke();
       } else {
-        ctx.newPath();
+        ctx.beginPath();
         ctx.moveTo(x, 0);
         ctx.lineTo(x, -4);
         ctx.stroke();
-        ctx.newPath();
+        ctx.beginPath();
         ctx.moveTo(-x, 0);
         ctx.lineTo(-x, -4);
         ctx.stroke();
@@ -531,14 +531,14 @@ export class UniversalPrintEngine {
     ctx.translate(0, 150);
 
     //right pivot
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, 5, 0, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-5, 0);
     ctx.lineTo(5, 0);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 5);
     ctx.lineTo(0, -5);
     ctx.stroke();
@@ -546,11 +546,11 @@ export class UniversalPrintEngine {
     //left pivot
     ctx.arc(-sectionLength, 0, 5, 0, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-(sectionLength + 5), 0);
     ctx.lineTo(-(sectionLength - 5), 0);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-sectionLength, 5);
     ctx.lineTo(-sectionLength, -5);
     ctx.stroke();
@@ -558,7 +558,7 @@ export class UniversalPrintEngine {
     //outline
     ctx.arc(0, 0, 15, 270, 90);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 15);
     ctx.lineTo(-5, 15);
     ctx.lineTo(-25, 5);
@@ -569,7 +569,7 @@ export class UniversalPrintEngine {
     ctx.stroke();
     ctx.arc(-sectionLength, 0, 15, 90, 270);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-(bar + 50), -15);
     ctx.lineTo(-(bar + 45), -15);
     ctx.lineTo(-(bar + 25), -5);
@@ -584,11 +584,11 @@ export class UniversalPrintEngine {
     //pivot
     ctx.arc(0, 0, 5, 0, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-5, 0);
     ctx.lineTo(5, 0);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 5);
     ctx.lineTo(0, -5);
     ctx.stroke();
@@ -596,7 +596,7 @@ export class UniversalPrintEngine {
     //outline
     ctx.arc(0, 0, 15, 90, 270);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 15);
     ctx.lineTo(5, 15);
     ctx.lineTo(20, 5);
@@ -635,35 +635,35 @@ export class UniversalPrintEngine {
     ctx.setLineWidth(0.4);
 
     if (this.myAstrolabe.showThrone) {
-      ctx.gSave();
+      ctx.save();
       if (this.myAstrolabe.shapeOption === 1) {
         SVGToolKit.buildMaterThrone2(ctx, this.myAstrolabe);
       } else {
         SVGToolKit.buildMaterThrone(ctx, this.myAstrolabe);
       }
-      ctx.gRestore();
+      ctx.restore();
     }
 
     if (this.myAstrolabe.shapeOption === 1) {
-      ctx.gSave();
+      ctx.save();
       SVGToolKit.buildOctagon(ctx, this.myAstrolabe);
-      ctx.gRestore();
+      ctx.restore();
     }
 
     // Build the limb
-    ctx.gSave();
+    ctx.save();
     this.buildMaterLimb();
-    ctx.gRestore();
+    ctx.restore();
 
     // Draw the Saphea
-    ctx.gSave();
+    ctx.save();
     this.buildSaphea(false);
-    ctx.gRestore();
+    ctx.restore();
 
     // Build the plate
-    ctx.gSave();
+    ctx.save();
     this.buildPlate();
-    ctx.gRestore();
+    ctx.restore();
 
     // mark pivot point
     // Mark pivot
@@ -673,11 +673,11 @@ export class UniversalPrintEngine {
     ctx.setGray(0);
     ctx.arc(0, 0, 5, 0, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-5, 0);
     ctx.lineTo(5, 0);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 5);
     ctx.lineTo(0, -5);
     ctx.stroke();

@@ -60,7 +60,7 @@ export class AdvancedHoraryQuadrant {
     // Shadow square
     //Draw bottom right
     // =============== Create Shadow Square =================
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide, 0);
     ctx.lineTo(shadowSide, -shadowSide);
@@ -78,7 +78,7 @@ export class AdvancedHoraryQuadrant {
       ctx.lineTo((shadowSide / div) * count, -shadowSide);
       ctx.stroke();
     }
-    ctx.newPath();
+    ctx.beginPath();
     ctx.setGray(1);
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide - 12, 0);
@@ -86,7 +86,7 @@ export class AdvancedHoraryQuadrant {
     ctx.lineTo(0, -(shadowSide - 12));
     ctx.lineTo(0, 0);
     ctx.fill();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.setGray(0);
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide - 12, 0);
@@ -102,7 +102,7 @@ export class AdvancedHoraryQuadrant {
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide / 2.0, -shadowSide);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.setGray(1);
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide - 24, 0);
@@ -119,7 +119,7 @@ export class AdvancedHoraryQuadrant {
     ctx.moveTo(shadowSide - 20, -(shadowSide / 2.0 - 12));
     ctx.show('6');
 
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide - 24, 0);
     ctx.lineTo(shadowSide - 24, -(shadowSide - 24));
@@ -142,7 +142,7 @@ export class AdvancedHoraryQuadrant {
     const ctx = this.ctx;
     // draw outlines
     ctx.translate(-36, 36);
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(540, 0);
     ctx.lineTo(540, -36);
@@ -152,7 +152,7 @@ export class AdvancedHoraryQuadrant {
     ctx.lineTo(0, 0);
     ctx.stroke();
 
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(36, -36, 504, 270, 360);
     ctx.stroke();
     ctx.moveTo(72, -490);
@@ -224,7 +224,7 @@ export class AdvancedHoraryQuadrant {
 
     // rotate to place center of scale at 0 degrees and mark
     ctx.rotate(-90);
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(cotangentRadius, 0);
     ctx.lineTo(cotangentRadius + 10, 0);
     ctx.stroke();
@@ -233,7 +233,7 @@ export class AdvancedHoraryQuadrant {
     for (let i = 1; i <= 48; i++) {
       angle = toDegrees(Math.atan(i / 12));
       ctx.rotate(angle);
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(cotangentRadius, 0);
       ctx.lineTo(cotangentRadius + 7, 0);
       ctx.stroke();
@@ -248,10 +248,10 @@ export class AdvancedHoraryQuadrant {
     ctx.rotate(90);
 
     // draw scale rings
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, cotangentRadius, 270, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, cotangentRadius + 5, 270, 360);
     ctx.stroke();
   }
@@ -479,7 +479,7 @@ export class AdvancedHoraryQuadrant {
     // mark unequal hour lines
     // draw arcs
     // unequal hours
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(382, 0);
     ctx.lineTo(0, 0);
     ctx.lineTo(0, -382);
@@ -548,25 +548,25 @@ export class AdvancedHoraryQuadrant {
     SVGToolKit.fillBackground(ctx);
     ctx.translate(72, 630);
     ctx.setLineWidth(0.4);
-    ctx.gSave();
+    ctx.save();
 
     this.drawShadowSquare();
-    ctx.gRestore();
-    ctx.gSave();
+    ctx.restore();
+    ctx.save();
     this.drawDegreeScale();
-    ctx.gRestore();
-    ctx.gSave();
+    ctx.restore();
+    ctx.save();
     this.drawCotangentScale();
-    ctx.gRestore();
-    ctx.gSave();
+    ctx.restore();
+    ctx.save();
     this.drawCalendarScale(myAstrolabe.location.latitude);
-    ctx.gRestore();
-    ctx.gSave();
+    ctx.restore();
+    ctx.save();
     this.drawSineScale();
-    ctx.gRestore();
-    ctx.gSave();
+    ctx.restore();
+    ctx.save();
     this.drawOutline(myAstrolabe);
-    ctx.gRestore();
+    ctx.restore();
     this.drawUnequalHours();
 
     return ctx.toSVG();

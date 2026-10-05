@@ -89,39 +89,39 @@ export class ArcsOfTheSigns {
     arcInterval = 18.0;
     ctx.setGray(0);
     for (count = 0; count < 7; count++) {
-      ctx.newPath();
+      ctx.beginPath();
       ctx.arc(0, 0, innerRadius + arcInterval * count, 0, 90);
       ctx.stroke();
     }
 
     //draw end lines
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(innerRadius, 0);
     ctx.lineTo(outerRadius, 0);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, innerRadius);
     ctx.lineTo(0, outerRadius);
     ctx.stroke();
 
     //mark off space for labels (2x5 degrees)
     ctx.rotate(5);
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(innerRadius, 0);
     ctx.lineTo(outerRadius, 0);
     ctx.stroke();
     ctx.rotate(5);
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(innerRadius, 0);
     ctx.lineTo(outerRadius, 0);
     ctx.stroke();
     ctx.rotate(70);
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(innerRadius, 0);
     ctx.lineTo(outerRadius, 0);
     ctx.stroke();
     ctx.rotate(5);
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(innerRadius, 0);
     ctx.lineTo(outerRadius, 0);
     ctx.stroke();
@@ -133,7 +133,7 @@ export class ArcsOfTheSigns {
     ctx.setGray(0);
     for (count = 1; count < 18; count++) {
       if (count !== 3 && count !== 6 && count !== 9 && count !== 12 && count !== 15) { // ignore existing lines
-        ctx.newPath();
+        ctx.beginPath();
         ctx.arc(0, 0, innerRadius + arcInterval * count, 10, 80);
         ctx.stroke();
       }
@@ -156,7 +156,7 @@ export class ArcsOfTheSigns {
         noonAlt = AstroMath.sunsNoonAltitude(latList[count1], count);
         radius = innerRadius + (count + 90) * interval;
         currentPoint = { x: radius * Math.cos(toRadians(noonAlt)), y: radius * Math.sin(toRadians(noonAlt)) };
-        ctx.newPath();
+        ctx.beginPath();
         ctx.moveTo(previousPoint.x, previousPoint.y);
         ctx.lineTo(currentPoint.x, currentPoint.y);
         ctx.stroke();
@@ -179,7 +179,7 @@ export class ArcsOfTheSigns {
         qiblaAlt = this.sunsAltitudeAtQiblaAngle(cities[count1], count);
         radius = innerRadius + (count + 90) * interval;
         currentPoint = { x: radius * Math.cos(toRadians(qiblaAlt)), y: radius * Math.sin(toRadians(qiblaAlt)) };
-        ctx.newPath();
+        ctx.beginPath();
         ctx.moveTo(previousPoint.x, previousPoint.y);
         ctx.lineTo(currentPoint.x, currentPoint.y);
         ctx.stroke();
@@ -195,7 +195,7 @@ export class ArcsOfTheSigns {
 
     // label arcs with the correct Zodiac symbols
     // Label Vertical
-    ctx.gSave();
+    ctx.save();
     ctx.rotate(-2.5);
 
     const ZodiacLabels = ['Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius'];
@@ -217,10 +217,10 @@ export class ArcsOfTheSigns {
     }
 
     // End Label Vertical
-    ctx.gRestore();
+    ctx.restore();
 
     // Label Horiz
-    ctx.gSave();
+    ctx.save();
     ctx.rotate(2.5);
 
     let x: number;
@@ -240,7 +240,7 @@ export class ArcsOfTheSigns {
     }
 
     // End Label Horiz
-    ctx.gRestore();
+    ctx.restore();
   }
 
   /**
@@ -275,12 +275,12 @@ export class ArcsOfTheSigns {
       if (count === -9 || count === -6 || count === -3 || count === 0 ||
         count === 3 || count === 6 || count === 9) {
         ctx.setDash([], 0); // set solid line
-        ctx.newPath();
+        ctx.beginPath();
         ctx.arc(0, 0, radius, 0, 90);
         ctx.stroke();
       } else {
         ctx.setDash([1, 1], 0); // set dashed line
-        ctx.newPath();
+        ctx.beginPath();
         ctx.arc(0, 0, radius, 10, 80);
         ctx.stroke();
       }
@@ -288,33 +288,33 @@ export class ArcsOfTheSigns {
     ctx.setDash([], 0); // set solid line
 
     //draw end lines
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(innerRadius, 0);
     ctx.lineTo(outerRadius, 0);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, innerRadius);
     ctx.lineTo(0, outerRadius);
     ctx.stroke();
 
     //mark off space for labels (2x5 degrees)
     ctx.rotate(5);
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(innerRadius, 0);
     ctx.lineTo(outerRadius, 0);
     ctx.stroke();
     ctx.rotate(5);
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(innerRadius, 0);
     ctx.lineTo(outerRadius, 0);
     ctx.stroke();
     ctx.rotate(70);
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(innerRadius, 0);
     ctx.lineTo(outerRadius, 0);
     ctx.stroke();
     ctx.rotate(5);
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(innerRadius, 0);
     ctx.lineTo(outerRadius, 0);
     ctx.stroke();
@@ -336,7 +336,7 @@ export class ArcsOfTheSigns {
         radius = radEQ * Math.tan(toRadians(90 - decl) / 2.0);
         noonAlt = AstroMath.sunsNoonAltitude(latList[count1], count);
         currentPoint = { x: radius * Math.cos(toRadians(noonAlt)), y: radius * Math.sin(toRadians(noonAlt)) };
-        ctx.newPath();
+        ctx.beginPath();
         ctx.moveTo(previousPoint.x, previousPoint.y);
         ctx.lineTo(currentPoint.x, currentPoint.y);
         ctx.stroke();
@@ -361,7 +361,7 @@ export class ArcsOfTheSigns {
         radius = radEQ * Math.tan(toRadians(90 - decl) / 2.0);
         qiblaAlt = this.sunsAltitudeAtQiblaAngle(cities[count1], count);
         currentPoint = { x: radius * Math.cos(toRadians(qiblaAlt)), y: radius * Math.sin(toRadians(qiblaAlt)) };
-        ctx.newPath();
+        ctx.beginPath();
         ctx.moveTo(previousPoint.x, previousPoint.y);
         ctx.lineTo(currentPoint.x, currentPoint.y);
         ctx.stroke();
@@ -399,7 +399,7 @@ export class ArcsOfTheSigns {
 
     // label arcs with the correct Zodiac symbols
     // Label Vertical
-    ctx.gSave();
+    ctx.save();
     ctx.rotate(-2.5);
 
     const ZodiacLabels = ['Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius'];
@@ -421,10 +421,10 @@ export class ArcsOfTheSigns {
     }
 
     // End Label Vertical
-    ctx.gRestore();
+    ctx.restore();
 
     // Label Horiz
-    ctx.gSave();
+    ctx.save();
     ctx.rotate(2.5);
 
     let x: number;
@@ -444,7 +444,7 @@ export class ArcsOfTheSigns {
     }
 
     // End Label Horiz
-    ctx.gRestore();
+    ctx.restore();
   }
 
   constructor(astrolabeIn: Astrolabe) {

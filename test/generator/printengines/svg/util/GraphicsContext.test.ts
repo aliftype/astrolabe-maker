@@ -54,23 +54,23 @@ test('nested clips are intersected', () => {
   const ctx = new GraphicsContext(font);
   ctx.arc(0, 0, 10, 0, 360);
   ctx.clip();
-  ctx.newPath();
+  ctx.beginPath();
   ctx.arc(5, 0, 10, 0, 360);
   ctx.clip();
-  ctx.newPath();
+  ctx.beginPath();
   ctx.moveTo(0, 0);
   ctx.lineTo(1, 1);
   ctx.stroke();
   assert.match(ctx.toSVG(), /<clipPath id="clip1" clip-path="url\(#clip0\)">/);
 });
 
-test('eoClip clips to the ring between two circles', () => {
+test("clip('evenodd') clips to the ring between two circles", () => {
   const ctx = new GraphicsContext(font);
   ctx.arc(0, 0, 10, 0, 360);
   ctx.moveTo(5, 0);
   ctx.arc(0, 0, 5, 0, 360);
-  ctx.eoClip();
-  ctx.newPath();
+  ctx.clip('evenodd');
+  ctx.beginPath();
   ctx.moveTo(0, 0);
   ctx.lineTo(10, 0);
   ctx.stroke();
@@ -79,13 +79,13 @@ test('eoClip clips to the ring between two circles', () => {
   assert.match(svg, /<g clip-path="url\(#clip0\)">\n<path d="M0 792L10 792"/);
 });
 
-test('gRestore restores the path and the transformation', () => {
+test('restore restores the path and the transformation', () => {
   const ctx = new GraphicsContext(font);
-  ctx.gSave();
+  ctx.save();
   ctx.translate(10, 10);
   ctx.moveTo(0, 0);
-  ctx.gRestore();
-  assert.throws(() => ctx.lineTo(1, 1), /nocurrentpoint/);
+  ctx.restore();
+  assert.throws(() => ctx.lineTo(1, 1), /No current point/);
   ctx.moveTo(0, 0);
   ctx.lineTo(1, 0);
   ctx.stroke();
@@ -133,7 +133,7 @@ test('rotated text', () => {
 });
 
 test('lineTo without a current point fails', () => {
-  assert.throws(() => new GraphicsContext(font).lineTo(1, 1), /nocurrentpoint/);
+  assert.throws(() => new GraphicsContext(font).lineTo(1, 1), /No current point/);
 });
 
 test('line width and dashes follow the transformation', () => {
@@ -173,19 +173,19 @@ test('text is written and measured as given', () => {
   assert.equal(ctx.stringWidth('−'), 5.64);
 });
 
-test('cliprestore goes back to the clip saved by clipsave', () => {
+test('restore goes back to the saved clip', () => {
   const ctx = new GraphicsContext(font);
   ctx.arc(0, 0, 10, 0, 360);
   ctx.clip();
-  ctx.newPath();
-  ctx.clipSave();
+  ctx.beginPath();
+  ctx.save();
   ctx.arc(5, 0, 10, 0, 360);
   ctx.clip();
-  ctx.newPath();
+  ctx.beginPath();
   ctx.moveTo(0, 0);
   ctx.lineTo(1, 0);
   ctx.stroke();
-  ctx.clipRestore();
+  ctx.restore();
   ctx.moveTo(0, 0);
   ctx.lineTo(2, 0);
   ctx.stroke();

@@ -55,7 +55,7 @@ export class BasicHoraryQuadrant {
 
     //Draw bottom right
     // =============== Create Right Shadow Square =================
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide, 0);
     ctx.lineTo(shadowSide, -shadowSide);
@@ -73,7 +73,7 @@ export class BasicHoraryQuadrant {
       ctx.lineTo((shadowSide / div) * count, -shadowSide);
       ctx.stroke();
     }
-    ctx.newPath();
+    ctx.beginPath();
     ctx.setGray(1);
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide - 6, 0);
@@ -81,7 +81,7 @@ export class BasicHoraryQuadrant {
     ctx.lineTo(0, -(shadowSide - 6));
     ctx.lineTo(0, 0);
     ctx.fill();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.setGray(0);
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide - 6, 0);
@@ -97,7 +97,7 @@ export class BasicHoraryQuadrant {
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide / 2.0, -shadowSide);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.setGray(1);
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide - 12, 0);
@@ -113,7 +113,7 @@ export class BasicHoraryQuadrant {
     ctx.show('6');
     ctx.moveTo(shadowSide - 10, -(shadowSide / 2.0));
     ctx.show('6');
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide - 12, 0);
     ctx.lineTo(shadowSide - 12, -(shadowSide - 12));
@@ -144,11 +144,11 @@ export class BasicHoraryQuadrant {
     ctx.translate(108, 630);
     ctx.setLineWidth(0.4);
 
-    ctx.gSave();
+    ctx.save();
 
     // draw limbs
     // draw Limb
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.rLineTo(0, -432);
     ctx.rLineTo(36, 0);
@@ -207,7 +207,7 @@ export class BasicHoraryQuadrant {
     this.buildShadowSquare();
 
     // mark unequal hour lines
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(382, 0);
     ctx.lineTo(0, 0);
     ctx.lineTo(0, -382);

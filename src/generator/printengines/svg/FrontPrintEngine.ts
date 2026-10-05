@@ -109,7 +109,7 @@ export class FrontPrintEngine {
     }
     // ================ Draw Almucantars =================
     while (altitude <= 85) { //stop at 85 deg
-      ctx.newPath();
+      ctx.beginPath();
 
       //Compute center
       center = myAstrolabe.equatorRadius * (Math.cos(toRadians(Math.abs(myAstrolabe.location.latitude))) / (Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))) + Math.sin(toRadians(altitude))));
@@ -162,14 +162,14 @@ export class FrontPrintEngine {
 
     // Twilight line
     if (myAstrolabe.showTwilightLines) {
-      ctx.gSave();
+      ctx.save();
       // Limit twilight lines to the region the Sun can reach between the tropics.
-      ctx.newPath();
+      ctx.beginPath();
       ctx.arc(0, 0, myAstrolabe.capricornRadius, 0, 360);
       ctx.moveTo(myAstrolabe.cancerRadius, 0);
       ctx.arc(0, 0, myAstrolabe.cancerRadius, 0, 360);
-      ctx.eoClip();
-      ctx.newPath();
+      ctx.clip('evenodd');
+      ctx.beginPath();
       ctx.setDash([4, 4], 0); // set dashed line
 
       if (myAstrolabe.showAllTwilightLines) {
@@ -181,7 +181,7 @@ export class FrontPrintEngine {
         this.drawTwilightLine(myAstrolabe, -18);
       }
 
-      ctx.gRestore();
+      ctx.restore();
     }
     // ================ End Almucantars =================
   }
@@ -223,7 +223,7 @@ export class FrontPrintEngine {
 
     // ================ Draw Horizons =================
     while (latitude <= 70) { //10 to 70
-      ctx.newPath();
+      ctx.beginPath();
       //Compute center
       center = myAstrolabe.equatorRadius * (Math.cos(toRadians(latitude)) / (Math.sin(toRadians(latitude)) + Math.sin(toRadians(0))));
       //compute radius
@@ -440,7 +440,7 @@ export class FrontPrintEngine {
     // ==================== Build Plate ====================
     if (this.myAstrolabe.frontPrintOption === 1) {
       // if the plate alone is being drawn, draw line for edge (inner rim of limb)
-      ctx.newPath();
+      ctx.beginPath();
       ctx.setGray(0);
       ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius, 0, 360);
       ctx.stroke();
@@ -454,34 +454,34 @@ export class FrontPrintEngine {
     ctx.stroke();
 
     // draw The Tropics
-    ctx.newPath();
+    ctx.beginPath();
     this.computeTropics(this.myAstrolabe);
 
     if (this.myAstrolabe.showHorizonPlate) { // if we want the horizon plate
-      ctx.newPath();
+      ctx.beginPath();
       this.computeHorizonPlate(this.myAstrolabe);
     } else { // otherwise...
       // Label the Plate
-      ctx.newPath();
+      ctx.beginPath();
       this.labelPlate(this.myAstrolabe);
 
       // draw The Almucantars
-      ctx.newPath();
+      ctx.beginPath();
       this.computeAlmucantars(this.myAstrolabe);
 
       if (this.myAstrolabe.showUnequalHoursLines) {
         // draw The Unequal Hour Lines
-        ctx.newPath();
+        ctx.beginPath();
         this.computeUnequalHours(this.myAstrolabe);
       }
       if (this.myAstrolabe.showAzimuthLines) {
         // draw The azimuth Lines
-        ctx.newPath();
+        ctx.beginPath();
         this.computeAzimuthLines(this.myAstrolabe);
       }
       if (this.myAstrolabe.showHousesofHeavenLines) {
         // draw The azimuth Lines
-        ctx.newPath();
+        ctx.beginPath();
         this.computeHousesofHeaven(this.myAstrolabe);
       }
       // Clear zenith circle
@@ -489,7 +489,7 @@ export class FrontPrintEngine {
     }
     // draw compass points
     ctx.setLineWidth(0.4);
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-this.myAstrolabe.capricornRadius, 0);
     ctx.lineTo(this.myAstrolabe.capricornRadius, 0);
     ctx.moveTo(0, -this.myAstrolabe.capricornRadius);
@@ -745,7 +745,7 @@ export class FrontPrintEngine {
     //draw box
     currentBoxHalfSide = boxHalfSide;
     // =============== Create Nauticum =================
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(currentBoxHalfSide, currentBoxHalfSide);
     ctx.lineTo(currentBoxHalfSide, -currentBoxHalfSide);
     ctx.lineTo(-currentBoxHalfSide, -currentBoxHalfSide);
@@ -754,7 +754,7 @@ export class FrontPrintEngine {
     ctx.stroke();
 
     currentBoxHalfSide = currentBoxHalfSide - 4;
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(currentBoxHalfSide, currentBoxHalfSide);
     ctx.lineTo(currentBoxHalfSide, -currentBoxHalfSide);
     ctx.lineTo(-currentBoxHalfSide, -currentBoxHalfSide);
@@ -763,7 +763,7 @@ export class FrontPrintEngine {
     ctx.stroke();
 
     currentBoxHalfSide = currentBoxHalfSide - 12;
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(currentBoxHalfSide, currentBoxHalfSide);
     ctx.lineTo(currentBoxHalfSide, -currentBoxHalfSide);
     ctx.lineTo(-currentBoxHalfSide, -currentBoxHalfSide);
@@ -772,7 +772,7 @@ export class FrontPrintEngine {
     ctx.stroke();
 
     currentBoxHalfSide = currentBoxHalfSide - 4;
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(currentBoxHalfSide, currentBoxHalfSide);
     ctx.lineTo(currentBoxHalfSide, -currentBoxHalfSide);
     ctx.lineTo(-currentBoxHalfSide, -currentBoxHalfSide);
@@ -786,11 +786,11 @@ export class FrontPrintEngine {
 
     for (count1 = 0; count1 < 4; count1++) {
       for (count = 0; count <= 90; count++) {
-        ctx.newPath(); // top
+        ctx.beginPath(); // top
         ctx.moveTo(count * degreeInterval, currentBoxHalfSide);
         ctx.lineTo(count * degreeInterval, currentBoxHalfSide + 4);
         ctx.stroke();
-        ctx.newPath();
+        ctx.beginPath();
         ctx.moveTo(-(count * degreeInterval), currentBoxHalfSide);
         ctx.lineTo(-(count * degreeInterval), currentBoxHalfSide + 4);
         ctx.stroke();
@@ -804,11 +804,11 @@ export class FrontPrintEngine {
 
     for (count1 = 0; count1 < 4; count1++) {
       for (count = 0; count <= 18; count++) {
-        ctx.newPath(); // top
+        ctx.beginPath(); // top
         ctx.moveTo(count * degreeInterval, currentBoxHalfSide);
         ctx.lineTo(count * degreeInterval, currentBoxHalfSide + 8);
         ctx.stroke();
-        ctx.newPath();
+        ctx.beginPath();
         ctx.moveTo(-(count * degreeInterval), currentBoxHalfSide);
         ctx.lineTo(-(count * degreeInterval), currentBoxHalfSide + 8);
         ctx.stroke();
@@ -822,7 +822,7 @@ export class FrontPrintEngine {
 
     for (count1 = 0; count1 < 4; count1++) {
       for (count = 0; count <= 9; count++) {
-        ctx.newPath(); // top
+        ctx.beginPath(); // top
         ctx.moveTo(count * degreeInterval, currentBoxHalfSide);
         ctx.lineTo(count * degreeInterval, currentBoxHalfSide + 16);
         ctx.stroke();
@@ -833,13 +833,13 @@ export class FrontPrintEngine {
         }
 
         if (count === 3 || count === 6) { //draw grid at 30 and 60
-          ctx.newPath();
+          ctx.beginPath();
           ctx.moveTo(count * degreeInterval, currentBoxHalfSide);
           ctx.lineTo(count * degreeInterval, -currentBoxHalfSide);
           ctx.stroke();
         }
 
-        ctx.newPath();
+        ctx.beginPath();
         ctx.moveTo(-(count * degreeInterval), currentBoxHalfSide);
         ctx.lineTo(-(count * degreeInterval), currentBoxHalfSide + 16);
         ctx.stroke();
@@ -853,26 +853,26 @@ export class FrontPrintEngine {
     }
 
     // draw diagonal divisions
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, currentBoxHalfSide);
     ctx.lineTo(0, -currentBoxHalfSide);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(currentBoxHalfSide, 0);
     ctx.lineTo(-currentBoxHalfSide, 0);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(currentBoxHalfSide, currentBoxHalfSide);
     ctx.lineTo(-currentBoxHalfSide, -currentBoxHalfSide);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-currentBoxHalfSide, currentBoxHalfSide);
     ctx.lineTo(currentBoxHalfSide, -currentBoxHalfSide);
     ctx.stroke();
 
     // draw wind rose
     const windRose = boxHalfSide / 2.0;
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, windRose, 0, 360);
     ctx.stroke();
     ctx.arc(0, 0, windRose - 4, 0, 360);
@@ -883,7 +883,7 @@ export class FrontPrintEngine {
     ctx.stroke();
 
     for (count = 0; count < 32; count++) {
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(0, windRose - 4);
       ctx.lineTo(0, windRose - 16);
       ctx.stroke();
@@ -891,7 +891,7 @@ export class FrontPrintEngine {
     }
 
     for (count = 0; count < 16; count++) {
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(0, windRose - 16);
       ctx.stroke();
@@ -1018,34 +1018,34 @@ export class FrontPrintEngine {
     ctx.setLineWidth(0.1);
 
     if (this.myAstrolabe.showThrone && this.myAstrolabe.frontPrintOption !== 1) {
-      ctx.gSave();
+      ctx.save();
       if (this.myAstrolabe.shapeOption === 1) {
         SVGToolKit.buildMaterThrone2(ctx, this.myAstrolabe);
       } else {
         SVGToolKit.buildMaterThrone(ctx, this.myAstrolabe);
       }
-      ctx.gRestore();
+      ctx.restore();
     }
     if (this.myAstrolabe.frontPrintOption !== 1) { // not just the plate
       if (this.myAstrolabe.shapeOption === 1) {
-        ctx.gSave();
+        ctx.save();
         SVGToolKit.buildOctagon(ctx, this.myAstrolabe);
-        ctx.gRestore();
+        ctx.restore();
       }
-      ctx.gSave();
+      ctx.save();
       this.buildMaterLimb();
-      ctx.gRestore();
+      ctx.restore();
     }
 
     if (this.myAstrolabe.frontPrintOption === 3) { // if the mater and quad
-      ctx.gSave();
+      ctx.save();
       this.buildNauticum();
-      ctx.gRestore();
+      ctx.restore();
     }
     if (this.myAstrolabe.frontPrintOption === 0 || this.myAstrolabe.frontPrintOption === 1) { // if not just the mater
-      ctx.gSave();
+      ctx.save();
       this.buildPlate();
-      ctx.gRestore();
+      ctx.restore();
     }
 
     // mark pivot point
@@ -1056,11 +1056,11 @@ export class FrontPrintEngine {
     ctx.setGray(0);
     ctx.arc(0, 0, 5, 0, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-5, 0);
     ctx.lineTo(5, 0);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 5);
     ctx.lineTo(0, -5);
     ctx.stroke();

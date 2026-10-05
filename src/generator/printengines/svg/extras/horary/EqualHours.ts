@@ -66,33 +66,33 @@ export class EqualHours {
 
     if (orientation === 'right') {
       // draw outlines
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(508, 0);
       ctx.lineTo(508, 40);
       ctx.lineTo(-40, 40);
       ctx.lineTo(-40, -508);
       ctx.lineTo(0, -508);
       ctx.stroke();
-      ctx.newPath();
+      ctx.beginPath();
       ctx.arc(0, 0, 508, 270, 360);
       ctx.stroke();
-      ctx.newPath();
+      ctx.beginPath();
       ctx.arc(0, 0, 3, 0, 360);
       ctx.stroke();
     } else if (orientation === 'left') {
       // draw outlines
       ctx.translate(468, 0);
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(-508, 0);
       ctx.lineTo(-508, 40);
       ctx.lineTo(40, 40);
       ctx.lineTo(40, -508);
       ctx.lineTo(0, -508);
       ctx.stroke();
-      ctx.newPath();
+      ctx.beginPath();
       ctx.arc(0, 0, 508, 180, 270);
       ctx.stroke();
-      ctx.newPath();
+      ctx.beginPath();
       ctx.arc(0, 0, 3, 0, 360);
       ctx.stroke();
     }
@@ -110,27 +110,27 @@ export class EqualHours {
 
     if (orientation === 'right') {
       // draw outlines
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(504, 0);
       ctx.lineTo(504, 36);
       ctx.lineTo(-36, 36);
       ctx.lineTo(-36, -504);
       ctx.lineTo(0, -504);
       ctx.stroke();
-      ctx.newPath();
+      ctx.beginPath();
       ctx.arc(0, 0, 504, 270, 360);
       ctx.stroke();
     } else if (orientation === 'left') {
       // draw outlines
       ctx.translate(468, 0);
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(-504, 0);
       ctx.lineTo(-504, 36);
       ctx.lineTo(36, 36);
       ctx.lineTo(36, -504);
       ctx.lineTo(0, -504);
       ctx.stroke();
-      ctx.newPath();
+      ctx.beginPath();
       ctx.arc(0, 0, 504, 180, 270);
       ctx.stroke();
     }
@@ -150,41 +150,41 @@ export class EqualHours {
 
     // draw arms
     // draw arms
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(504, 0);
     ctx.lineTo(-36, 0);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 36);
     ctx.lineTo(0, -504);
     ctx.stroke();
 
     // draw scales
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, 504, 270, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, 494, 270, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, 484, 270, 360);
     ctx.stroke();
 
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, 469, 270, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, 467, 270, 360);
     ctx.stroke();
 
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, 452, 270, 360);
     ctx.stroke();
 
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, 437, 270, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, 435, 270, 360);
     ctx.stroke();
 
@@ -234,7 +234,7 @@ export class EqualHours {
 
     // draw hour lines
     // draw noon line
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(noonRadius, 0, noonRadius, 180, 360);
     ctx.stroke();
 
@@ -256,16 +256,16 @@ export class EqualHours {
     const interSectWS = new InterSect(0, 0, winterRadius, noonRadius, 0, noonRadius);
     const interSectWS2 = new InterSect(0, 0, winterRadius2, noonRadius, 0, noonRadius);
 
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, summerRadius, 270, interSectSS.getAngle2());
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, equinoxRadius, 270, interSectEq.getAngle2());
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, winterRadius, 270, interSectWS.getAngle2());
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, winterRadius2, 270, interSectWS2.getAngle2());
     ctx.stroke();
 
@@ -346,18 +346,18 @@ export class EqualHours {
         SVGToolKit.drawInsideCircularText(ctx, '12', 5, 359, this.workingRadius + 13);
 
         //set clipping
-        ctx.newPath();
+        ctx.beginPath();
+        ctx.save();
         ctx.moveTo(0, 0);
-        ctx.clipSave();
         ctx.arc(0, 0, this.workingRadius, 270, 360);
         ctx.clip();
 
-        ctx.newPath();
+        ctx.beginPath();
         ctx.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, angle1, angle2);
         ctx.stroke();
 
         //remove clipping
-        ctx.clipRestore();
+        ctx.restore();
       }
     }
   }
@@ -377,11 +377,11 @@ export class EqualHours {
 
     // draw arms
     // draw arms
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-504, 0);
     ctx.lineTo(36, 0);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 36);
     ctx.lineTo(0, -504);
     ctx.stroke();
@@ -390,7 +390,7 @@ export class EqualHours {
     for (let i = 1; i < 31; i++) {
       const rotation = (90.0 / 31.0) * i;
       ctx.rotate(-rotation);
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(0, -316.8);
       ctx.lineTo(0, -504);
       ctx.stroke();
@@ -400,7 +400,7 @@ export class EqualHours {
     // draw arcs
     for (let i = 1; i < 14; i++) {
       const x = 504 - i * 14.4;
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(-x, 0);
       ctx.lineTo(-x, 36);
       ctx.stroke();
@@ -483,16 +483,16 @@ export class EqualHours {
     ctx.rotate(-45);
 
     //draw circles
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, medallionRadius - 5, 0, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, medallionRadius - 7, 0, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, medallionRadius - 22, 0, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, medallionRadius - 37, 0, 360);
     ctx.stroke();
 
@@ -506,12 +506,12 @@ export class EqualHours {
     // label medallion as "Tabula Bisexti"
     // Label Tabula Bisexti
     ctx.setFont(20);
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, -5);
     SVGToolKit.centerText(ctx, 'Tabula Bisexti');
 
     // draw box for ribbon
-    ctx.newPath();
+    ctx.beginPath();
     const length = medallionRadius - 65;
     ctx.moveTo(-length, 15);
     ctx.rLineTo(2 * length, 0);
@@ -521,7 +521,7 @@ export class EqualHours {
     ctx.stroke();
 
     //left ribbon
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-(length - 15), 15);
     ctx.rLineTo(0, 10);
     ctx.rLineTo(-30, 0);
@@ -532,13 +532,13 @@ export class EqualHours {
     ctx.rLineTo(-5, -10);
     ctx.rLineTo(15, 0);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-length, 15);
     ctx.rLineTo(15, 10);
     ctx.stroke();
 
     //right ribbon
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(length - 15, -15);
     ctx.rLineTo(0, -10);
     ctx.rLineTo(30, 0);
@@ -549,7 +549,7 @@ export class EqualHours {
     ctx.rLineTo(5, 10);
     ctx.rLineTo(-15, 0);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(length, -15);
     ctx.rLineTo(-15, -10);
     ctx.stroke();
@@ -557,14 +557,14 @@ export class EqualHours {
     // Label location, Latitude, time correction
     // Label location and latitude
     ctx.setFont(12);
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 40);
     SVGToolKit.centerText(ctx, this.latitudeLabel());
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, -60);
     SVGToolKit.centerText(ctx, this.myAstrolabe.location.locationName);
     ctx.setFont(10);
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, -40);
     SVGToolKit.centerText(ctx, AstroMath.getTimeCorrection(this.myAstrolabe.location.lonDegrees, this.myAstrolabe.location.lonMinutes,
       this.myAstrolabe.location.lonSeconds, this.myAstrolabe.location.lonHemisphere));
@@ -575,11 +575,11 @@ export class EqualHours {
     ctx.setFont(18);
     ctx.moveTo(-170, -6);
     ctx.show(String(year));
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-175, -10);
     ctx.lineTo(-128, -10);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-175, +10);
     ctx.lineTo(-128, +10);
     ctx.stroke();
@@ -590,18 +590,18 @@ export class EqualHours {
     for (let i = 0; i < 28; i++) {
       const rotation = (360.0 / 28.0) * i;
       ctx.rotate(-rotation);
-      ctx.newPath();
+      ctx.beginPath();
       ctx.setFont(12);
       if (dominicalSeguenceList[i].length > 1) {
-        ctx.newPath();
+        ctx.beginPath();
         ctx.moveTo(0, medallionRadius - 33);
         SVGToolKit.centerText(ctx, dominicalSeguenceList[i].substring(0, 1));
-        ctx.newPath();
+        ctx.beginPath();
         ctx.moveTo(0, medallionRadius - 18);
         SVGToolKit.centerText(ctx, dominicalSeguenceList[i].substring(1));
 
         ctx.rotate(-markRotation);
-        ctx.newPath();
+        ctx.beginPath();
         ctx.moveTo(medallionRadius - 7, 0);
         ctx.lineTo(medallionRadius - 37, 0);
         ctx.stroke();
@@ -620,14 +620,14 @@ export class EqualHours {
         // if the previous letter was doubled, Mark the tick long
         if (dominicalSeguenceList[markIndex].length === 1) {
           ctx.rotate(-markRotation);
-          ctx.newPath();
+          ctx.beginPath();
           ctx.moveTo(medallionRadius - 7, 0);
           ctx.lineTo(medallionRadius - 22, 0);
           ctx.stroke();
           ctx.rotate(markRotation);
         } else {
           ctx.rotate(-markRotation);
-          ctx.newPath();
+          ctx.beginPath();
           ctx.moveTo(medallionRadius - 7, 0);
           ctx.lineTo(medallionRadius - 37, 0);
           ctx.stroke();
@@ -662,7 +662,7 @@ export class EqualHours {
     }
     ctx.translate(72, 630);
     ctx.setLineWidth(this.lineWidth);
-    ctx.gSave();
+    ctx.save();
   }
 
   /**
@@ -678,24 +678,24 @@ export class EqualHours {
     this.getHeader();
 
     // draw cutting lines
-    ctx.gSave();
+    ctx.save();
     this.drawCutLines('right');
-    ctx.gRestore();
+    ctx.restore();
 
     // Draw Outline
-    ctx.gSave();
+    ctx.save();
     this.drawOutline('right');
-    ctx.gRestore();
+    ctx.restore();
 
     //draw scales
-    ctx.gSave();
+    ctx.save();
     this.drawScales();
-    ctx.gRestore();
+    ctx.restore();
 
     //draw hour lines
-    ctx.gSave();
+    ctx.save();
     this.drawHourLines();
-    ctx.gRestore();
+    ctx.restore();
 
     return ctx.toSVG();
   }
@@ -713,29 +713,29 @@ export class EqualHours {
     this.getHeader();
 
     // draw cutting lines
-    ctx.gSave();
+    ctx.save();
     this.drawCutLines('left');
-    ctx.gRestore();
+    ctx.restore();
 
     // Draw Outline
-    ctx.gSave();
+    ctx.save();
     this.drawOutline('left');
-    ctx.gRestore();
+    ctx.restore();
 
     // draw grid
-    ctx.gSave();
+    ctx.save();
     this.drawBackGrid();
-    ctx.gRestore();
+    ctx.restore();
 
     // Label grid
-    ctx.gSave();
+    ctx.save();
     this.labelBackGrid();
-    ctx.gRestore();
+    ctx.restore();
 
     // draw medallion
-    ctx.gSave();
+    ctx.save();
     this.drawMedallion();
-    ctx.gRestore();
+    ctx.restore();
 
     return ctx.toSVG();
   }

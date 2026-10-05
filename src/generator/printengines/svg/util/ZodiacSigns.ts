@@ -73,8 +73,8 @@ export function placeSignAt(ctx: GraphicsContext, sign: string, location: { x: n
  * Draws the requested sign centered on given location at given scale
  */
 function place(ctx: GraphicsContext, sign: number, location: { x: number; y: number }, scaleX: number, scaleY: number): void {
-  ctx.gSave();
-  ctx.newPath();
+  ctx.save();
+  ctx.beginPath();
   ctx.translate(location.x, location.y);
   ctx.scale(scaleX, scaleY);
   if (sign >= 1 && sign <= 12) {
@@ -86,5 +86,5 @@ function place(ctx: GraphicsContext, sign: number, location: { x: number; y: num
     ctx.moveTo(0, -(bottom + top) / 2);
     ctx.show(text, 'middle');
   }
-  ctx.gRestore();
+  ctx.restore();
 }

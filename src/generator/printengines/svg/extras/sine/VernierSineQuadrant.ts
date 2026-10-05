@@ -48,7 +48,7 @@ export class VernierSineQuadrant {
     //459 limb - 36 = 423 (540)
 
     // ================ Draw Outlines =================
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(540, 0);
     ctx.lineTo(540, -36);
@@ -60,36 +60,36 @@ export class VernierSineQuadrant {
     ctx.arc(36, -36, 504, 270, 360);
     ctx.stroke();
 
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(10, -10);
     ctx.lineTo(540, -10);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(13, -13);
     ctx.lineTo(540, -13);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(13, -33);
     ctx.lineTo(540, -33);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(13, -36);
     ctx.lineTo(540, -36);
     ctx.stroke();
 
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(10, -10);
     ctx.lineTo(10, -540);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(13, -13);
     ctx.lineTo(13, -540);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(33, -13);
     ctx.lineTo(33, -540);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(36, -13);
     ctx.lineTo(36, -540);
     ctx.stroke();
@@ -144,7 +144,7 @@ export class VernierSineQuadrant {
     const interval5 = 414.0 / 12.0;
     ctx.setFont(12);
     for (let i = 1; i <= 12; i++) {
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(interval5 * i, 3);
       ctx.lineTo(interval5 * i, 23);
       ctx.stroke();
@@ -155,7 +155,7 @@ export class VernierSineQuadrant {
       }
       ctx.show(String(i * 5));
 
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(-3, -interval5 * i);
       ctx.lineTo(-23, -interval5 * i);
       ctx.stroke();
@@ -167,7 +167,7 @@ export class VernierSineQuadrant {
       ctx.show(String(i * 5));
     }
 
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(452, 0);
     ctx.lineTo(0, 0);
     ctx.lineTo(0, -452);
@@ -187,11 +187,11 @@ export class VernierSineQuadrant {
           ctx.setGray(0.5);
         }
       }
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(interval1 * i, 0);
       ctx.lineTo(interval1 * i, -414);
       ctx.stroke();
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(0, -interval1 * i);
       ctx.lineTo(414, -interval1 * i);
       ctx.stroke();
@@ -199,7 +199,7 @@ export class VernierSineQuadrant {
     ctx.setGray(0);
 
     // draw 45 line
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(414, -414);
     ctx.stroke();
@@ -220,7 +220,7 @@ export class VernierSineQuadrant {
 
     // ================ Draw Asr start Arc  =================
     let asrLine = AstroMath.defineAsrLine(interval1, 1.0);
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(asrLine[0].y, -asrLine[0].x); //todo fix this so it isn't reversed yx
     for (let i = 1; i < 90; i++) {
       ctx.lineTo(asrLine[i].y, -asrLine[i].x);
@@ -230,7 +230,7 @@ export class VernierSineQuadrant {
 
     // ================ Draw Asr End arc =================
     asrLine = AstroMath.defineAsrLine(interval1, 2.0);
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(asrLine[0].y, -asrLine[0].x); //todo fix this so it isn't reversed yx
     for (let i = 1; i < 90; i++) {
       ctx.lineTo(asrLine[i].y, -asrLine[i].x);
@@ -241,7 +241,7 @@ export class VernierSineQuadrant {
     ctx.setGray(0);
     // ================ Draw tangent Line =================
     // draw mystery line
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(414, 0);
     ctx.lineTo(0, -414);
     ctx.stroke();
@@ -328,19 +328,19 @@ export class VernierSineQuadrant {
     SVGToolKit.fillBackground(ctx);
     ctx.translate(36, 626);
     ctx.setLineWidth(0.4);
-    ctx.gSave();
+    ctx.save();
     this.drawOutline();
-    ctx.gRestore();
+    ctx.restore();
     ctx.translate(36, -36);
-    ctx.gSave();
+    ctx.save();
     this.drawDegreeScale();
-    ctx.gRestore();
-    ctx.gSave();
+    ctx.restore();
+    ctx.save();
     this.drawVernier();
-    ctx.gRestore();
-    ctx.gSave();
+    ctx.restore();
+    ctx.save();
     this.drawSineScale();
-    ctx.gRestore();
+    ctx.restore();
 
     return ctx.toSVG();
   }

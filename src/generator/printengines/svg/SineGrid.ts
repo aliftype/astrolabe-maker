@@ -27,7 +27,7 @@ export class SineGrid {
     //Print outline of scale
 
     // ================ Draw Sin/Cos Scale =================
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(0, radius);
     ctx.arc(0, 0, radius, 90, 180);
@@ -42,7 +42,7 @@ export class SineGrid {
         const angleR = toRadians(j);
         const x = Math.sin(angleR) * radius;
         const y = Math.cos(angleR) * radius;
-        ctx.newPath();
+        ctx.beginPath();
         ctx.moveTo(0, y);
         ctx.lineTo(-x, y);
         ctx.stroke();
@@ -57,7 +57,7 @@ export class SineGrid {
       for (i = 0; i <= divisions; i++) {
         if (i > 0 && i % 5 === 0) {
           myY = step * i;
-          ctx.newPath();
+          ctx.beginPath();
           ctx.moveTo(0, myY);
           ctx.lineTo(2, myY);
           ctx.stroke();
@@ -74,7 +74,7 @@ export class SineGrid {
       for (i = 0; i <= divisions; i++) {
         myY = step * i;
         myX = Math.sqrt(radius * radius - myY * myY); // from circle eq
-        ctx.newPath();
+        ctx.beginPath();
         if (i > 0 && i % 5 === 0) {
           ctx.setDash([2, 2], 0); //dash every 5th line
         } else {
@@ -94,7 +94,7 @@ export class SineGrid {
           const angleR = toRadians(j);
           const x = Math.sin(angleR) * radius;
           const y = Math.cos(angleR) * radius;
-          ctx.newPath();
+          ctx.beginPath();
           ctx.moveTo(-x, 0);
           ctx.lineTo(-x, y);
           ctx.stroke();
@@ -109,7 +109,7 @@ export class SineGrid {
         for (i = 0; i <= divisions; i++) {
           if (i > 0 && i % 5 === 0) {
             myX = step * i;
-            ctx.newPath();
+            ctx.beginPath();
             ctx.moveTo(-myX, 0);
             ctx.lineTo(-myX, -2);
             ctx.stroke();
@@ -126,7 +126,7 @@ export class SineGrid {
         for (i = 0; i <= divisions; i++) {
           myX = step * i;
           myY = Math.sqrt(radius * radius - myX * myX); // from circle eq
-          ctx.newPath();
+          ctx.beginPath();
           if (i > 0 && i % 5 === 0) {
             ctx.setDash([2, 2], 0); //dash every 5th line
           } else {
@@ -146,7 +146,7 @@ export class SineGrid {
         const angleR = toRadians(j * 15.0);
         const x = Math.sin(angleR) * radius;
         const y = Math.cos(angleR) * radius;
-        ctx.newPath();
+        ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.lineTo(-x, y);
         ctx.stroke();
@@ -158,7 +158,7 @@ export class SineGrid {
       for (let j = 1; j < 9; j++) {
         const angleR = toRadians(j * 10.0);
         const r = Math.sin(angleR) * radius;
-        ctx.newPath();
+        ctx.beginPath();
         ctx.arc(0, 0, r, 90, 180);
         ctx.stroke();
       }
@@ -169,7 +169,7 @@ export class SineGrid {
       const obl = AstroMath.obliquity(AstroMath.getT(this.myAstrolabe.epochYear));
       const angleR = toRadians(obl);
       const r = Math.sin(angleR) * radius;
-      ctx.newPath();
+      ctx.beginPath();
       ctx.setDash([3, 3], 0);
       ctx.arc(0, 0, r, 90, 180);
       ctx.stroke();

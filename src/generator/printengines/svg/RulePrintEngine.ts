@@ -48,7 +48,7 @@ export class RulePrintEngine {
 
     // draw right rule
     // Draw rule
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 25);
     ctx.lineTo(ruleLength - 30, 25);
     ctx.lineTo(ruleLength, 5);
@@ -64,11 +64,11 @@ export class RulePrintEngine {
     ctx.stroke();
     ctx.arc(0, 0, 5, 0, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-5, 0);
     ctx.lineTo(5, 0);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 5);
     ctx.lineTo(0, -5);
     ctx.stroke();
@@ -80,7 +80,7 @@ export class RulePrintEngine {
 
     if (showLabel) {
       // label rule
-      ctx.newPath();
+      ctx.beginPath();
       ctx.setFont(20);
       ctx.moveTo(0, -55);
       ctx.show('Single Rule');
@@ -102,7 +102,7 @@ export class RulePrintEngine {
     // ==================== Create Double Rule ====================
 
     // draw left rule
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, -25);
     ctx.lineTo(-(ruleLength - 30), -25);
     ctx.lineTo(-ruleLength, -5);
@@ -114,7 +114,7 @@ export class RulePrintEngine {
 
     // draw right rule
     // Draw rule
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 25);
     ctx.lineTo(ruleLength - 30, 25);
     ctx.lineTo(ruleLength, 5);
@@ -130,11 +130,11 @@ export class RulePrintEngine {
     ctx.stroke();
     ctx.arc(0, 0, 5, 0, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-5, 0);
     ctx.lineTo(5, 0);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 5);
     ctx.lineTo(0, -5);
     ctx.stroke();
@@ -146,7 +146,7 @@ export class RulePrintEngine {
 
     if (showLabel) {
       // label rule
-      ctx.newPath();
+      ctx.beginPath();
       ctx.setFont(20);
       ctx.moveTo(0, -55);
       ctx.show('Double Rule');
@@ -173,12 +173,12 @@ export class RulePrintEngine {
         h = 5;
         label = false;
       }
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(r, 0);
       ctx.lineTo(r, h);
       ctx.stroke();
       if (label) {
-        ctx.newPath();
+        ctx.beginPath();
         ctx.setFont(6);
         ctx.moveTo(r - 5, 10);
         if (this.myAstrolabe.location.latHemisphere === 'S') {
@@ -204,7 +204,7 @@ export class RulePrintEngine {
     // ==================== Create Alidade ====================
 
     // draw left Alidade
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, -25);
     ctx.lineTo(-(ruleLength - 30), -25);
     ctx.lineTo(-ruleLength, -5);
@@ -217,7 +217,7 @@ export class RulePrintEngine {
     if (counterChange) {
       // draw right Alidade arm counterchanged
       // Draw rule
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(0, 25);
       ctx.lineTo(ruleLength - 30, 25);
       ctx.lineTo(ruleLength, 5);
@@ -229,7 +229,7 @@ export class RulePrintEngine {
     } else {
       // do not counterchange the Alidade
       // Draw rule
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(0, -25);
       ctx.lineTo(ruleLength - 30, -25);
       ctx.lineTo(ruleLength, -5);
@@ -246,11 +246,11 @@ export class RulePrintEngine {
     ctx.stroke();
     ctx.arc(0, 0, 5, 0, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-5, 0);
     ctx.lineTo(5, 0);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 5);
     ctx.lineTo(0, -5);
     ctx.stroke();
@@ -275,27 +275,27 @@ export class RulePrintEngine {
         }
         const r = (outerlimit + innerLimit) / 2.0 - i * scaling;
         if (counterChange) {
-          ctx.newPath();
+          ctx.beginPath();
           ctx.moveTo(r, 0);
           ctx.lineTo(r, h);
           ctx.stroke();
 
           if (label) {
             //todo, southern herishere?
-            ctx.newPath();
+            ctx.beginPath();
             ctx.setFont(6);
             ctx.moveTo(r - 5, 10);
             ctx.show(' ' + SVGToolKit.formatNumber(i));
           }
         } else {
-          ctx.newPath();
+          ctx.beginPath();
           ctx.moveTo(r, 0);
           ctx.lineTo(r, -h);
           ctx.stroke();
 
           if (label) {
             //todo, southern herishere?
-            ctx.newPath();
+            ctx.beginPath();
             ctx.setFont(6);
             ctx.moveTo(r - 5, -10);
             ctx.show(' ' + SVGToolKit.formatNumber(i));
@@ -324,13 +324,13 @@ export class RulePrintEngine {
           label = false;
         }
         const r = pivotRadius + step * i;
-        ctx.newPath();
+        ctx.beginPath();
         ctx.moveTo(-r, 0);
         ctx.lineTo(-r, -h);
         ctx.stroke();
 
         if (label) {
-          ctx.newPath();
+          ctx.beginPath();
           ctx.setFont(6);
           ctx.moveTo(-(r + 5), -15);
           ctx.show(' ' + SVGToolKit.formatNumber(i));
@@ -340,7 +340,7 @@ export class RulePrintEngine {
 
     if (showLabel) {
       // label on the sheet
-      ctx.newPath();
+      ctx.beginPath();
       ctx.setFont(20);
       ctx.moveTo(0, -55);
       ctx.show('Alidade');
@@ -364,30 +364,30 @@ export class RulePrintEngine {
 
     // setup
     ctx.setLineWidth(0.1);
-    ctx.gSave();
+    ctx.save();
     ctx.translate(306, 110);
     this.buildSingleRule(true, false);
-    ctx.gRestore();
-    ctx.gSave();
+    ctx.restore();
+    ctx.save();
     ctx.translate(306, 220);
     this.buildSingleRule(false, showLabel);
-    ctx.gRestore();
-    ctx.gSave();
+    ctx.restore();
+    ctx.save();
     ctx.translate(306, 330);
     this.buildDoubleRule(true, false);
-    ctx.gRestore();
-    ctx.gSave();
+    ctx.restore();
+    ctx.save();
     ctx.translate(306, 440);
     this.buildDoubleRule(false, showLabel);
-    ctx.gRestore();
-    ctx.gSave();
+    ctx.restore();
+    ctx.save();
     ctx.translate(306, 550);
     this.buildAlidade(true, false);
-    ctx.gRestore();
-    ctx.gSave();
+    ctx.restore();
+    ctx.save();
     ctx.translate(306, 660);
     this.buildAlidade(false, showLabel);
-    ctx.gRestore();
+    ctx.restore();
 
     return ctx.toSVG();
   }
@@ -409,10 +409,10 @@ export class RulePrintEngine {
     ctx.setLineWidth(0.1);
 
     for (let i = 1; i <= 10; i++) {
-      ctx.gSave();
+      ctx.save();
       ctx.translate(306, i * 72);
       this.buildAlidade(counterChange, false);
-      ctx.gRestore();
+      ctx.restore();
     }
 
     return ctx.toSVG();
@@ -434,10 +434,10 @@ export class RulePrintEngine {
     ctx.setLineWidth(0.1);
 
     for (let i = 1; i <= 10; i++) {
-      ctx.gSave();
+      ctx.save();
       ctx.translate(306, i * 72);
       this.buildDoubleRule(true, false);
-      ctx.gRestore();
+      ctx.restore();
     }
 
     return ctx.toSVG();

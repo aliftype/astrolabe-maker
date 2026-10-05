@@ -59,7 +59,7 @@ export class BackPrintEngine {
     lineOfApsides = AstroMath.angleOfLineOfApsides(t);
     ctx.rotate(-lineOfApsides); // rotate to line up line of apsides with 0 degrees
     // draw Line of Apsides
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-(this.myAstrolabe.materRadius - 30), 0);
     ctx.lineTo(this.myAstrolabe.materRadius - 30, 0);
     ctx.stroke();
@@ -161,7 +161,7 @@ export class BackPrintEngine {
     lineOfApsides = AstroMath.angleOfLineOfApsides(t);
     ctx.rotate(-lineOfApsides); // rotate to line up line of apsides with 0 degrees
     // draw Line of Apsides
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-(this.myAstrolabe.materRadius - 30), 0);
     ctx.lineTo(this.myAstrolabe.materRadius - 30, 0);
     ctx.stroke();
@@ -262,20 +262,20 @@ export class BackPrintEngine {
 
     if ((this.myAstrolabe.topLeft === 1 || this.myAstrolabe.topLeft === 3) && this.myAstrolabe.topRight === 1) {
       //both first and second quadrants unequal hours
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(-unequalRadius, 0);
       ctx.lineTo(unequalRadius, 0);
       ctx.arc(0, 0, unequalRadius, 0, 180);
       ctx.stroke();
     } else if (this.myAstrolabe.topLeft === 1 || this.myAstrolabe.topLeft === 3) {
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(0, unequalRadius);
       ctx.arc(0, 0, unequalRadius, 90, 180);
       ctx.lineTo(0, 0);
       ctx.stroke();
     } else if (this.myAstrolabe.topRight === 1) {
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(unequalRadius, 0);
       ctx.arc(0, 0, unequalRadius, 0, 90);
@@ -347,7 +347,7 @@ export class BackPrintEngine {
 
     // rotate to place center of scale at 0 degrees and mark
     ctx.rotate(-90);
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(cotangentRadius, 0);
     ctx.lineTo(cotangentRadius + 10, 0);
     ctx.stroke();
@@ -358,7 +358,7 @@ export class BackPrintEngine {
     for (i = 1; i <= 21; i++) {
       angle = AstroMath.toDegrees(Math.atan(i / 7));
       ctx.rotate(-angle);
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(cotangentRadius, 0);
       ctx.lineTo(cotangentRadius + 7, 0);
       ctx.stroke();
@@ -372,7 +372,7 @@ export class BackPrintEngine {
     for (i = 1; i <= 32; i++) {
       angle = AstroMath.toDegrees(Math.atan(i / 12));
       ctx.rotate(angle);
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(cotangentRadius, 0);
       ctx.lineTo(cotangentRadius + 7, 0);
       ctx.stroke();
@@ -388,10 +388,10 @@ export class BackPrintEngine {
     // draw scale rings
     const startAngle = 270 - AstroMath.toDegrees(Math.atan(21 / 7));
     const endAngle = 270 + AstroMath.toDegrees(Math.atan(32 / 12));
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, cotangentRadius, startAngle, endAngle);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, cotangentRadius + 5, startAngle, endAngle);
     ctx.stroke();
   }
@@ -417,7 +417,7 @@ export class BackPrintEngine {
     if (this.myAstrolabe.bottomRight === 1 || this.myAstrolabe.bottomRight === 2 || this.myAstrolabe.bottomRight === 3) {
       //Draw bottom right
       // =============== Create Right Shadow Square =================
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(shadowSide, 0);
       ctx.lineTo(shadowSide, -shadowSide);
@@ -445,7 +445,7 @@ export class BackPrintEngine {
         ctx.stroke();
       }
 
-      ctx.newPath();
+      ctx.beginPath();
       ctx.setGray(1);
       ctx.moveTo(0, 0);
       ctx.lineTo(shadowSide - 6, 0);
@@ -453,7 +453,7 @@ export class BackPrintEngine {
       ctx.lineTo(0, -(shadowSide - 6));
       ctx.lineTo(0, 0);
       ctx.fill();
-      ctx.newPath();
+      ctx.beginPath();
       ctx.setGray(0);
       ctx.moveTo(0, 0);
       ctx.lineTo(shadowSide - 6, 0);
@@ -471,7 +471,7 @@ export class BackPrintEngine {
         ctx.moveTo(0, 0);
         ctx.lineTo(shadowSide / 2.0, -shadowSide);
         ctx.stroke();
-        ctx.newPath();
+        ctx.beginPath();
         ctx.setGray(1);
         ctx.moveTo(0, 0);
         ctx.lineTo(shadowSide - 12, 0);
@@ -495,7 +495,7 @@ export class BackPrintEngine {
           ctx.show('6');
         }
       }
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(shadowSide - 12, 0);
       ctx.lineTo(shadowSide - 12, -(shadowSide - 12));
@@ -526,7 +526,7 @@ export class BackPrintEngine {
     if (this.myAstrolabe.bottomLeft === 1 || this.myAstrolabe.bottomLeft === 2 || this.myAstrolabe.bottomLeft === 3) {
       //Draw bottomleft
       // =============== Create Left Shadow Square =================
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(-shadowSide, 0);
       ctx.lineTo(-shadowSide, -shadowSide);
@@ -555,7 +555,7 @@ export class BackPrintEngine {
         ctx.stroke();
       }
 
-      ctx.newPath();
+      ctx.beginPath();
       ctx.setGray(1);
       ctx.moveTo(0, 0);
       ctx.lineTo(-(shadowSide - 6), 0);
@@ -563,7 +563,7 @@ export class BackPrintEngine {
       ctx.lineTo(0, -(shadowSide - 6));
       ctx.lineTo(0, 0);
       ctx.fill();
-      ctx.newPath();
+      ctx.beginPath();
       ctx.setGray(0);
       ctx.moveTo(0, 0);
       ctx.lineTo(-(shadowSide - 6), 0);
@@ -580,7 +580,7 @@ export class BackPrintEngine {
         ctx.moveTo(0, 0);
         ctx.lineTo(-shadowSide / 2.0, -shadowSide);
         ctx.stroke();
-        ctx.newPath();
+        ctx.beginPath();
         ctx.setGray(1);
         ctx.moveTo(0, 0);
         ctx.lineTo(-(shadowSide - 12), 0);
@@ -603,7 +603,7 @@ export class BackPrintEngine {
           ctx.show('6');
         }
       }
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(-(shadowSide - 12), 0);
       ctx.lineTo(-(shadowSide - 12), -(shadowSide - 12));
@@ -636,7 +636,7 @@ export class BackPrintEngine {
       //Draw bottomleft horz shadow scale
       // =============== Create Left Horz Shadow scale =================
       // draw box
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(-182, 0);
       ctx.lineTo(-182, -28);
@@ -644,20 +644,20 @@ export class BackPrintEngine {
       ctx.lineTo(0, 0);
       ctx.stroke();
 
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(0, -23);
       ctx.lineTo(-182, -23);
       ctx.stroke();
 
       for (count = 0; count < 7; count++) {
-        ctx.newPath();
+        ctx.beginPath();
         ctx.moveTo(-count * 28, 0);
         ctx.lineTo(-count * 28, -28);
         ctx.stroke();
       }
 
       for (count = 0; count < 26; count++) {
-        ctx.newPath();
+        ctx.beginPath();
         ctx.moveTo(-count * 7, -23);
         ctx.lineTo(-count * 7, -28);
         ctx.stroke();
@@ -677,7 +677,7 @@ export class BackPrintEngine {
       //Draw bottom right horz shadow scale
       // =============== Create Right Horz Shadow scale =================
       // draw box
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(182, 0);
       ctx.lineTo(182, -28);
@@ -685,20 +685,20 @@ export class BackPrintEngine {
       ctx.lineTo(0, 0);
       ctx.stroke();
 
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(0, -23);
       ctx.lineTo(182, -23);
       ctx.stroke();
 
       for (count = 0; count < 7; count++) {
-        ctx.newPath();
+        ctx.beginPath();
         ctx.moveTo(count * 28, 0);
         ctx.lineTo(count * 28, -28);
         ctx.stroke();
       }
 
       for (count = 0; count < 26; count++) {
-        ctx.newPath();
+        ctx.beginPath();
         ctx.moveTo(count * 7, -23);
         ctx.lineTo(count * 7, -28);
         ctx.stroke();
@@ -714,9 +714,9 @@ export class BackPrintEngine {
     }
 
     if (this.myAstrolabe.showCotangentScale) {
-      ctx.gSave();
+      ctx.save();
       this.buildCotangentScale(this.myAstrolabe);
-      ctx.gRestore();
+      ctx.restore();
     }
   }
 
@@ -740,7 +740,7 @@ export class BackPrintEngine {
     // ==================== Create Lunar Mansions ====================
     // mark background
     ctx.setGray(1); // set to white
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(-mansionRadius, 0);
     ctx.arc(0, 0, mansionRadius, 180, 360);
@@ -749,22 +749,22 @@ export class BackPrintEngine {
 
     // Draw circles
     ctx.setGray(0);
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, mansionRadius, 180, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, mansionRadius - 16, 180, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, mansionRadius - 20, 180, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, mansionRadius - 55, 180, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(0, 0, mansionRadius - 59, 180, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(mansionRadius, 0);
     ctx.lineTo(-mansionRadius, 0);
     ctx.stroke();
@@ -773,7 +773,7 @@ export class BackPrintEngine {
     ctx.setGray(0);
     for (count = 1; count < 12; count++) {
       ctx.rotate(15);
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(-mansionRadius, 0);
       ctx.lineTo(-(mansionRadius - 16), 0);
       ctx.stroke();
@@ -785,7 +785,7 @@ export class BackPrintEngine {
     ctx.setGray(0);
     for (count = 1; count < 28; count++) {
       ctx.rotate(6.43);
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(-(mansionRadius - 20), 0);
       ctx.lineTo(-(mansionRadius - 55), 0);
       ctx.stroke();
@@ -795,14 +795,14 @@ export class BackPrintEngine {
 
     // Label
     //Mark Zodiac Labels
-    ctx.gSave();
+    ctx.save();
     ctx.rotate(-97.5);
     ctx.setFont(5);
     for (count = 0; count <= 11; count++) {
       ctx.rotate(15);
       ZodiacSigns.placeSignNumAt(ctx, count + 1, { x: 0, y: -(mansionRadius - 8) }, 0.35, 0.35);
     }
-    ctx.gRestore();
+    ctx.restore();
 
     //Mark Mansions Labels
     ctx.setFont(5);
@@ -880,13 +880,13 @@ export class BackPrintEngine {
 
     if (this.myAstrolabe.zodiacSymbols) {
       //Mark Zodiac symbols
-      ctx.gSave();
+      ctx.save();
       ctx.rotate(-75);
       for (count = 0; count <= 11; count++) {
         ZodiacSigns.placeSignNumAt(ctx, count + 1, { x: 0, y: outerRadius - 22 }, 0.35, 0.35);
         ctx.rotate(30);
       }
-      ctx.gRestore();
+      ctx.restore();
     } else {
       //Mark Zodiac Labels
       ctx.setFont(10);
@@ -990,7 +990,7 @@ export class BackPrintEngine {
     const innerRadius = outerRadius / 4.0;
 
     const points = AstroMath.equationOfTimePoints(innerRadius, outerRadius, AstroMath.getT(this.myAstrolabe.epochYear));
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(points[0].x, points[0].y);
     for (const point of points) {
       ctx.lineTo(point.x, point.y);
@@ -1021,23 +1021,23 @@ export class BackPrintEngine {
     ctx.setLineWidth(0.1);
 
     if (this.myAstrolabe.showThrone) {
-      ctx.gSave();
+      ctx.save();
       if (this.myAstrolabe.shapeOption === 1) {
         SVGToolKit.buildMaterThrone2(ctx, this.myAstrolabe);
       } else {
         SVGToolKit.buildMaterThrone(ctx, this.myAstrolabe);
       }
-      ctx.gRestore();
+      ctx.restore();
     }
     if (this.myAstrolabe.shapeOption === 1) {
-      ctx.gSave();
+      ctx.save();
       SVGToolKit.buildOctagon(ctx, this.myAstrolabe);
-      ctx.gRestore();
+      ctx.restore();
     }
-    ctx.gSave();
+    ctx.save();
     this.buildBackLimb();
-    ctx.gRestore();
-    ctx.gSave();
+    ctx.restore();
+    ctx.save();
 
     if (this.myAstrolabe.concentricCalendar) {
       this.buildConcentricCalendarRing();
@@ -1045,37 +1045,37 @@ export class BackPrintEngine {
       this.buildCalendarRing();
     }
 
-    ctx.gRestore();
+    ctx.restore();
 
     //print third and fourth quadrant
-    ctx.gSave();
+    ctx.save();
     this.buildShadowSquare();
-    ctx.gRestore();
+    ctx.restore();
 
     this.labelBack(this.myAstrolabe);
     if (this.myAstrolabe.showLunarMansions) {
       //Arcs
-      ctx.gSave();
+      ctx.save();
       this.buildLunarMansions();
-      ctx.gRestore();
+      ctx.restore();
     }
 
     //print first and second quadrant
-    ctx.gSave();
+    ctx.save();
     if (this.myAstrolabe.topLeft === 2 || this.myAstrolabe.topLeft === 3) {
       //Sin cos grid
-      ctx.gSave();
+      ctx.save();
       const sineGridTool = new SineGrid(this.myAstrolabe);
       sineGridTool.buildSineGrid(ctx);
-      ctx.gRestore();
+      ctx.restore();
     }
-    ctx.gRestore();
-    ctx.gSave();
+    ctx.restore();
+    ctx.save();
     this.buildUnequalHoursBack();
-    ctx.gRestore();
+    ctx.restore();
     if (this.myAstrolabe.topRight === 2 || this.myAstrolabe.topRight === 3) {
       //Arcs
-      ctx.gSave();
+      ctx.save();
       const arcsTool = new ArcsOfTheSigns(this.myAstrolabe);
       if (this.myAstrolabe.topRight === 2) {
         arcsTool.buildArcsOfSignsEqual(ctx);
@@ -1083,7 +1083,7 @@ export class BackPrintEngine {
         arcsTool.buildArcsOfSignsProjected(ctx);
       }
 
-      ctx.gRestore();
+      ctx.restore();
     }
 
     // EOT
@@ -1099,11 +1099,11 @@ export class BackPrintEngine {
     ctx.setGray(0);
     ctx.arc(0, 0, 5, 0, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-5, 0);
     ctx.lineTo(5, 0);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 5);
     ctx.lineTo(0, -5);
     ctx.stroke();

@@ -108,13 +108,13 @@ export class RetePrintEngine {
       // Mark center pivot
       ctx.setGray(0.7);
       // Mark rule pivot
-      ctx.newPath();
+      ctx.beginPath();
       ctx.arc(0, 0, 25, 0, 360);
       ctx.fill();
 
       // mark index
       // Mark index
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(-8, plateEdge - 30);
       ctx.lineTo(-8, plateEdge - 4);
       ctx.lineTo(-4, plateEdge);
@@ -124,7 +124,7 @@ export class RetePrintEngine {
       ctx.lineTo(-8, plateEdge - 30);
       ctx.fill();
       ctx.setGray(0);
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(0, plateEdge - 7);
       ctx.lineTo(0, plateEdge);
       ctx.stroke();
@@ -133,7 +133,7 @@ export class RetePrintEngine {
       // mark vertical support
       ctx.setLineWidth(10);
       // Mark vertical
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(5, equator);
       ctx.lineTo(5, 55);
       ctx.lineTo(-5, 55);
@@ -143,14 +143,14 @@ export class RetePrintEngine {
       ctx.lineTo(-5, -75);
       ctx.lineTo(-5, -equator);
       ctx.stroke();
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(5, -equator);
       ctx.lineTo(5, -capricorn);
       ctx.stroke();
 
       // mark horizonal support
       // Mark Horizonal
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(-capricorn, -5);
       ctx.lineTo(-120, -5);
       ctx.lineTo(-120, 5);
@@ -164,25 +164,25 @@ export class RetePrintEngine {
       ctx.stroke();
 
       // draw top arc
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(105, 140);
       ctx.arc(0, 0, equator + 5, 60, 120);
       ctx.lineTo(-105, 140);
       ctx.stroke();
 
       // draw bottom arc
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(-180, -110);
       ctx.arc(0, 0, equator + 5, 210, 330);
       ctx.lineTo(180, -110);
       ctx.stroke();
 
       // draw top supports
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(-170, 120);
       ctx.lineTo(-125, 100);
       ctx.stroke();
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(170, 120);
       ctx.lineTo(125, 100);
       ctx.stroke();
@@ -197,11 +197,11 @@ export class RetePrintEngine {
     ctx.setGray(0);
     ctx.arc(0, 0, 5, 0, 360);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(-5, 0);
     ctx.lineTo(5, 0);
     ctx.stroke();
-    ctx.newPath();
+    ctx.beginPath();
     ctx.moveTo(0, 5);
     ctx.lineTo(0, -5);
     ctx.stroke();
@@ -310,7 +310,7 @@ export class RetePrintEngine {
     // ================ Draw Ecliptic Zodiac =================
 
     // compute locaton of zodiac ring and draw it
-    ctx.newPath();
+    ctx.beginPath();
     // Draw Zodiac
     const zodiacRadius = (this.myAstrolabe.capricornRadius + this.myAstrolabe.cancerRadius) / 2.0;
     const deltaY = this.myAstrolabe.capricornRadius - zodiacRadius;
@@ -325,7 +325,7 @@ export class RetePrintEngine {
 
     //draw ticks
     for (const thisTic of eclipticTic) {
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(thisTic.start.x, thisTic.start.y);
       ctx.lineTo(thisTic.end.x, thisTic.end.y);
       ctx.stroke();
@@ -370,15 +370,15 @@ export class RetePrintEngine {
       }
       if (this.myAstrolabe.reteType === 1) {
         //Mark Zodiac Symbols
-        ctx.gSave();
+        ctx.save();
         ctx.rotate(-90);
         for (i = 0; i <= 11; i++) {
-          ctx.gSave();
+          ctx.save();
           ctx.rotate(name[i].angle);
           ZodiacSigns.placeSignNumAt(ctx, 12 - i, 0.0, zodiacRadius - 17, 0.4, 0.4);
-          ctx.gRestore();
+          ctx.restore();
         }
-        ctx.gRestore();
+        ctx.restore();
       } else {
         // place sign names
         ctx.setFont(8);
@@ -402,15 +402,15 @@ export class RetePrintEngine {
       if (this.myAstrolabe.reteType === 1) {
         // we want zodiac symbols
         //Mark Zodiac Symbols
-        ctx.gSave();
+        ctx.save();
         ctx.rotate(-90);
         for (i = 0; i <= 11; i++) {
-          ctx.gSave();
+          ctx.save();
           ctx.rotate(name[i].angle);
           ZodiacSigns.placeSignNumAt(ctx, i + 1, 0.0, zodiacRadius - 17, 0.4, 0.4);
-          ctx.gRestore();
+          ctx.restore();
         }
-        ctx.gRestore();
+        ctx.restore();
       } else {
         // place sign names
         ctx.setFont(8);
@@ -540,10 +540,10 @@ export class RetePrintEngine {
     }
     const starLocation = { x: radius * Math.cos(toRadians(angle)), y: radius * Math.sin(toRadians(angle)) };
 
-    ctx.newPath();
+    ctx.beginPath();
     ctx.arc(starLocation.x, starLocation.y, 1, 0, 360);
     ctx.fill();
-    ctx.newPath();
+    ctx.beginPath();
     // Label Star
     ctx.setFont(6);
     ctx.moveTo(starLocation.x, starLocation.y);
@@ -586,16 +586,16 @@ export class RetePrintEngine {
     if (starPointer.base1.x === 0 && starPointer.base1.y === 0 && starPointer.base2.x === 0 && starPointer.base2.y === 0) {
       // if the star position is over an arm of the rete we need a hole not a pointer
       ctx.setGray(1); //white
-      ctx.newPath();
+      ctx.beginPath();
       ctx.arc(starLocation.x, starLocation.y, 3, 0, 360);
       ctx.fill();
       ctx.setGray(0); //black
-      ctx.newPath();
+      ctx.beginPath();
       ctx.arc(starLocation.x, starLocation.y, 1, 0, 360);
       ctx.fill();
     } else {
       ctx.setGray(0.7); //grey
-      ctx.newPath();
+      ctx.beginPath();
       ctx.moveTo(starPointer.base1.x, starPointer.base1.y);
       ctx.lineTo(starPointer.base2.x, starPointer.base2.y);
       ctx.lineTo(starLocation.x, starLocation.y);
@@ -613,7 +613,7 @@ export class RetePrintEngine {
     const ctx = this.ctx;
     // label star
     //20 300 12 80 (text1) outputtext
-    ctx.newPath();
+    ctx.beginPath();
     // Label Star
     SVGToolKit.outputText(ctx, starLabel.labelPos.x, starLabel.labelPos.y, 6, starLabel.labelOrient, starLabel.name);
   }
@@ -664,13 +664,13 @@ export class RetePrintEngine {
     // setup
     ctx.setLineWidth(0.1);
 
-    ctx.gSave();
+    ctx.save();
     if (this.myAstrolabe.showRegistrationMarks) {
       SVGToolKit.registrationMarks(ctx);
     }
 
-    ctx.gRestore();
-    ctx.gSave();
+    ctx.restore();
+    ctx.save();
     ctx.translate(306, 396);
 
     this.buildRete();
@@ -683,7 +683,7 @@ export class RetePrintEngine {
 
     this.zodiac();
 
-    ctx.gRestore();
+    ctx.restore();
 
     return ctx.toSVG();
   }

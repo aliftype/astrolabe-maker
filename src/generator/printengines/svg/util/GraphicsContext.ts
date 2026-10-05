@@ -97,7 +97,6 @@ export class GraphicsContext {
   private stack: GraphicsState[] = [];
   private items: Item[] = [];
   private clipPaths: ClipPath[] = [];
-  private clipStack: (number | null)[] = [];
 
   private font: Font;
 
@@ -122,7 +121,7 @@ export class GraphicsContext {
 
   private currentPoint(): Point {
     if (!this.state.currentPoint) {
-      throw new Error('nocurrentpoint');
+      throw new Error('No current point');
     }
     return this.state.currentPoint;
   }
@@ -143,7 +142,7 @@ export class GraphicsContext {
     this.state.currentPoint = p;
   }
 
-  newPath(): void {
+  beginPath(): void {
     this.state.path = [];
     this.state.currentPoint = null;
     this.state.subpathStart = null;
@@ -217,43 +216,25 @@ export class GraphicsContext {
       dashOffset: this.state.dashOffset * s,
       clip: this.state.clip,
     });
-    this.newPath();
+    this.beginPath();
   }
 
   fill(): void {
     this.items.push({ kind: 'fill', path: this.state.path, color: this.state.color, clip: this.state.clip });
-    this.newPath();
+    this.beginPath();
   }
 
-  clip(): void {
-    this.addClip(false);
-  }
-
-  // Use even–odd clipping to keep the ring between nested circles.
-  eoClip(): void {
-    this.addClip(true);
-  }
-
-  private addClip(evenOdd: boolean): void {
-    this.clipPaths.push({ parent: this.state.clip, path: [...this.state.path], evenOdd });
+  // With 'evenodd', a path of two nested circles clips to the ring between them
+  clip(fillRule: 'nonzero' | 'evenodd' = 'nonzero'): void {
+    this.clipPaths.push({ parent: this.state.clip, path: [...this.state.path], evenOdd: fillRule === 'evenodd' });
     this.state.clip = this.clipPaths.length - 1;
   }
 
-  clipSave(): void {
-    this.clipStack.push(this.state.clip);
-  }
-
-  clipRestore(): void {
-    if (this.clipStack.length) {
-      this.state.clip = this.clipStack.pop()!;
-    }
-  }
-
-  gSave(): void {
+  save(): void {
     this.stack.push({ ...this.state, path: [...this.state.path] });
   }
 
-  gRestore(): void {
+  restore(): void {
     const state = this.stack.pop();
     if (state) {
       this.state = state;

@@ -29,7 +29,7 @@ export function fillBackground(ctx: GraphicsContext): void {
   // Fills the page (8.5" x 11") with white.
   // Fill Background
   ctx.setGray(1);
-  ctx.newPath();
+  ctx.beginPath();
   ctx.moveTo(0, 0);
   ctx.lineTo(0, 792);
   ctx.lineTo(612, 792);
@@ -145,21 +145,21 @@ export function drawOutsideCircularText(ctx: GraphicsContext, textIn: string, po
   const chars = ctx.shape(textIn);
   const width = chars.reduce((sum, char) => sum + char.advance, 0);
 
-  ctx.gSave();
+  ctx.save();
   ctx.rotate(angle + findHalfAngle(width, xradius));
 
   for (const char of chars) {
     const halfangle = findHalfAngle(char.advance, xradius);
-    ctx.gSave();
+    ctx.save();
     ctx.rotate(-halfangle);
     ctx.translate(radius, 0);
     ctx.rotate(-90);
     ctx.moveTo(0, 0);
     centerText(ctx, char.text);
-    ctx.gRestore();
+    ctx.restore();
     ctx.rotate(-2 * halfangle);
   }
-  ctx.gRestore();
+  ctx.restore();
 }
 
 /**
@@ -175,40 +175,40 @@ export function drawInsideCircularText(ctx: GraphicsContext, textIn: string, poi
   const chars = ctx.shape(textIn);
   const width = chars.reduce((sum, char) => sum + char.advance, 0);
 
-  ctx.gSave();
+  ctx.save();
   ctx.rotate(angle - findHalfAngle(width, xradius));
 
   for (const char of chars) {
     const halfangle = findHalfAngle(char.advance, xradius);
-    ctx.gSave();
+    ctx.save();
     ctx.rotate(halfangle);
     ctx.translate(radius, 0);
     ctx.rotate(90);
     ctx.moveTo(0, 0);
     centerText(ctx, char.text);
-    ctx.gRestore();
+    ctx.restore();
     ctx.rotate(2 * halfangle);
   }
-  ctx.gRestore();
+  ctx.restore();
 }
 
 // call as "x y drawSmallX"
 export function drawSmallX(ctx: GraphicsContext, x: number, y: number): void {
-  ctx.gSave();
-  ctx.newPath();
+  ctx.save();
+  ctx.beginPath();
   ctx.moveTo(x, y);
   ctx.rMoveTo(-1, -1);
   ctx.rLineTo(2, 2);
   ctx.rMoveTo(-2, 0);
   ctx.rLineTo(2, -2);
   ctx.stroke();
-  ctx.gRestore();
+  ctx.restore();
 }
 
 // call as "x y cross"
 export function cross(ctx: GraphicsContext, x: number, y: number): void {
-  ctx.gSave();
-  ctx.newPath();
+  ctx.save();
+  ctx.beginPath();
   ctx.moveTo(x, y);
   ctx.rLineTo(-4, 6);
   ctx.rLineTo(8, 0);
@@ -223,13 +223,13 @@ export function cross(ctx: GraphicsContext, x: number, y: number): void {
   ctx.rLineTo(0, 8);
   ctx.rLineTo(+6, -4);
   ctx.fill();
-  ctx.gRestore();
+  ctx.restore();
 }
 
 // call as "x y diamond"
 export function diamond(ctx: GraphicsContext, x: number, y: number): void {
-  ctx.gSave();
-  ctx.newPath();
+  ctx.save();
+  ctx.beginPath();
   ctx.moveTo(x, y);
   ctx.rMoveTo(0, 6);
   ctx.rLineTo(6, -6);
@@ -241,16 +241,16 @@ export function diamond(ctx: GraphicsContext, x: number, y: number): void {
   ctx.rMoveTo(0, 6);
   ctx.rLineTo(-6, -6);
   ctx.stroke();
-  ctx.gRestore();
-  ctx.gSave();
-  ctx.newPath();
+  ctx.restore();
+  ctx.save();
+  ctx.beginPath();
   ctx.setGray(1);
   ctx.arc(x, y, 2, 0, 360);
   ctx.fill();
   ctx.setGray(0);
   ctx.arc(x, y, 2, 0, 360);
   ctx.stroke();
-  ctx.gRestore();
+  ctx.restore();
 }
 
 /**
@@ -331,14 +331,14 @@ export function buildOctagon(ctx: GraphicsContext, myAstrolabe: Astrolabe): void
   // ==================== Create Octagon Limb ====================
   ctx.setGray(1);
   ctx.rotate(-degreeInterval / 2.0);
-  ctx.newPath();
+  ctx.beginPath();
   ctx.moveTo(radius, 0);
   for (let i = 1; i <= 8; i++) {
     ctx.lineTo(radius * Math.cos(toRadians(degreeInterval * i)), radius * Math.sin(toRadians(degreeInterval * i)));
   }
   ctx.fill();
   ctx.setGray(0);
-  ctx.newPath();
+  ctx.beginPath();
   ctx.moveTo(radius, 0);
 
   for (let i = 1; i <= 8; i++) {
@@ -348,7 +348,7 @@ export function buildOctagon(ctx: GraphicsContext, myAstrolabe: Astrolabe): void
 
   radius = radius - 3;
 
-  ctx.newPath();
+  ctx.beginPath();
   ctx.moveTo(radius, 0);
 
   for (let i = 1; i <= 8; i++) {
