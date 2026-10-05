@@ -155,3 +155,24 @@ test('text goes through the PostScript font encoding', () => {
   ps.setFont(10, 'StandardEncoding');
   assert.equal(ps.stringWidth('-'), 3.33);
 });
+
+test('cliprestore restores the clipping path saved by clipsave', () => {
+  const ps = new PostScript(font);
+  ps.arc(0, 0, 10, 0, 360);
+  ps.clip();
+  ps.newPath();
+  ps.clipSave();
+  ps.arc(5, 0, 10, 0, 360);
+  ps.clip();
+  ps.newPath();
+  ps.moveTo(0, 0);
+  ps.lineTo(1, 0);
+  ps.stroke();
+  ps.clipRestore();
+  ps.moveTo(0, 0);
+  ps.lineTo(2, 0);
+  ps.stroke();
+  const svg = ps.toSVG();
+  assert.match(svg, /<g clip-path="url\(#clip1\)">\n<path d="M0 792L1 792"/);
+  assert.match(svg, /<\/g>\n<g clip-path="url\(#clip0\)">\n<path d="M0 792L2 792"/);
+});

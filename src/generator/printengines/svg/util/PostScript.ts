@@ -103,6 +103,7 @@ export class PostScript {
   private stack: GraphicsState[] = [];
   private items: Item[] = [];
   private clipPaths: ClipPath[] = [];
+  private clipStack: (number | null)[] = [];
 
   private font: Font;
 
@@ -233,6 +234,16 @@ export class PostScript {
   clip(): void {
     this.clipPaths.push({ parent: this.state.clip, path: [...this.state.path] });
     this.state.clip = this.clipPaths.length - 1;
+  }
+
+  clipSave(): void {
+    this.clipStack.push(this.state.clip);
+  }
+
+  clipRestore(): void {
+    if (this.clipStack.length) {
+      this.state.clip = this.clipStack.pop()!;
+    }
   }
 
   gSave(): void {
