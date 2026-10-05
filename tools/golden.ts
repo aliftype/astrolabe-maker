@@ -100,13 +100,16 @@ rmSync(GOLDEN_DIR, { recursive: true, force: true });
 const year = Number(/year=(\d+)/.exec(runJava('Golden', casesDir, GOLDEN_DIR))![1]);
 
 const rendered = path.join(ROOT, 'build', 'golden-render.pnm');
-function render(file: string, device: string): ReturnType<typeof readPNM> {
+// Some pages (EqualHours) end without showpage; they are rendered as if they had one.
+function render(file: string, device: string, showpage: boolean): ReturnType<typeof readPNM> {
+  rmSync(rendered, { force: true }); // Fail if Ghostscript omits a page.
   execFileSync('gs', [
     '-q', '-dSAFER', '-dBATCH', '-dNOPAUSE',
     `-sDEVICE=${device}`, `-r${DPI}`, '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4',
     '-dDEVICEWIDTHPOINTS=612', '-dDEVICEHEIGHTPOINTS=792', '-dFIXEDMEDIA',
     `-sOutputFile=${rendered}`,
     file,
+    ...(showpage ? [] : ['-c', 'showpage']),
   ]);
   return readPNM(rendered);
 }
@@ -115,10 +118,12 @@ for (const testCase of cases) {
   const dir = path.join(GOLDEN_DIR, testCase.name);
   for (const eps of readdirSync(dir).filter((file) => file.endsWith('.eps'))) {
     const file = path.join(dir, eps);
-    writeFileSync(file, readFileSync(file, 'latin1').replace(/^%%CreationDate:.*\n/m, ''), 'latin1');
-    const gray = render(file, 'pgmraw');
+    const text = readFileSync(file, 'latin1').replace(/^%%CreationDate:.*\n/m, '');
+    writeFileSync(file, text, 'latin1');
+    const showpage = /\bshowpage\b/.test(text);
+    const gray = render(file, 'pgmraw', showpage);
     writeMask(path.join(dir, eps.replace(/\.eps$/, '.png')), maskFromGray(gray.width, gray.height, gray.data, MASK_SETTINGS));
-    const rgb = render(file, 'ppmraw');
+    const rgb = render(file, 'ppmraw', showpage);
     const colors = colorsFromRGB(rgb.width, rgb.height, rgb.data, rgb.channels, MASK_SETTINGS);
     if (hasColors(colors)) writeColors(path.join(dir, eps.replace(/\.eps$/, '.colors.png')), colors);
   }
