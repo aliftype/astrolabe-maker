@@ -64,6 +64,21 @@ test('nested clips are intersected', () => {
   assert.match(ps.toSVG(), /<clipPath id="clip1" clip-path="url\(#clip0\)">/);
 });
 
+test('eoClip clips to the ring between two circles', () => {
+  const ps = new PostScript(font);
+  ps.arc(0, 0, 10, 0, 360);
+  ps.moveTo(5, 0);
+  ps.arc(0, 0, 5, 0, 360);
+  ps.eoClip();
+  ps.newPath();
+  ps.moveTo(0, 0);
+  ps.lineTo(10, 0);
+  ps.stroke();
+  const svg = ps.toSVG();
+  assert.match(svg, /<clipPath id="clip0"><path d="M10 792A10 10 0 0 0 -10 792A10 10 0 0 0 10 792M5 792L5 792A5 5 0 0 0 -5 792A5 5 0 0 0 5 792" clip-rule="evenodd"\/><\/clipPath>/);
+  assert.match(svg, /<g clip-path="url\(#clip0\)">\n<path d="M0 792L10 792"/);
+});
+
 test('gRestore restores the path and the transformation', () => {
   const ps = new PostScript(font);
   ps.gSave();

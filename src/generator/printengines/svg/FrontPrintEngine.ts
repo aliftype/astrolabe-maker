@@ -161,52 +161,49 @@ export class FrontPrintEngine {
     }
 
     // Twilight line
-    // TODO Handle the straight twilight line when latitude matches solar depression (6°, 12° or 18°). Division by
-    // zero produces invalid EPS and SVG coordinates.
-    if (myAstrolabe.showTwilightLines) { //todo: consolidate this to simplify
+    if (myAstrolabe.showTwilightLines) {
+      ps.gSave();
+      // Limit twilight lines to the region the Sun can reach between the tropics.
+      ps.newPath();
+      ps.arc(0, 0, myAstrolabe.capricornRadius, 0, 360);
+      ps.moveTo(myAstrolabe.cancerRadius, 0);
+      ps.arc(0, 0, myAstrolabe.cancerRadius, 0, 360);
+      ps.eoClip();
+      ps.newPath();
       ps.setDash([4, 4], 0); // set dashed line
 
       if (myAstrolabe.showAllTwilightLines) {
-        let count = 1;
-        while (count <= 3) {
-          altitude = -6 * count;
-          //Compute center
-          center = myAstrolabe.equatorRadius * (Math.cos(toRadians(myAstrolabe.location.latitude)) / (Math.sin(toRadians(myAstrolabe.location.latitude)) + Math.sin(toRadians(altitude))));
-          //compute radius
-          radius = myAstrolabe.equatorRadius * (Math.cos(toRadians(altitude)) / (Math.sin(toRadians(myAstrolabe.location.latitude)) + Math.sin(toRadians(altitude))));
-          //compute clipping
-          const myInterSect = new InterSect(0, center, radius, 0, 0, myAstrolabe.cancerRadius);
-          if (myInterSect.intersection) {
-            ps.arc(0, center, radius, myInterSect.getAngle2(), myInterSect.getAngle1());
-            ps.stroke();
-          } else {
-            ps.arc(0, center, radius, 0, 360);
-            ps.stroke();
-          }
-
-          count++;
+        for (let count = 1; count <= 3; count++) {
+          this.drawTwilightLine(myAstrolabe, myAstrolabe.location.latitude, -6 * count);
         }
       } else {
         // compute and draw just the 18 degree twilight line
-        altitude = -18;
-        //Compute center
-        center = myAstrolabe.equatorRadius * (Math.cos(toRadians(Math.abs(myAstrolabe.location.latitude))) / (Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))) + Math.sin(toRadians(altitude))));
-        //compute radius
-        radius = myAstrolabe.equatorRadius * (Math.cos(toRadians(altitude)) / (Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))) + Math.sin(toRadians(altitude))));
-        //compute clipping
-        const myInterSect = new InterSect(0, center, radius, 0, 0, myAstrolabe.cancerRadius);
-        if (myInterSect.intersection) {
-          ps.arc(0, center, radius, myInterSect.getAngle2(), myInterSect.getAngle1());
-          ps.stroke();
-        } else {
-          ps.arc(0, center, radius, 0, 360);
-          ps.stroke();
-        }
+        this.drawTwilightLine(myAstrolabe, Math.abs(myAstrolabe.location.latitude), -18);
       }
 
-      ps.setDash([], 0); // set solid line
+      ps.gRestore();
     }
     // ================ End Almucantars =================
+  }
+
+  // At altitude −latitude the almucantar passes through the projection pole and projects to a straight line. Nearby
+  // circles are too large to draw but deviate from that line by less than 0.02 points across the plate. Both cross
+  // the meridian at centre minus radius.
+  private drawTwilightLine(myAstrolabe: Astrolabe, latitude: number, altitude: number): void {
+    const ps = this.ps;
+    const denominator = Math.sin(toRadians(latitude)) + Math.sin(toRadians(altitude));
+    //Compute center
+    const center = myAstrolabe.equatorRadius * (Math.cos(toRadians(latitude)) / denominator);
+    //compute radius
+    const radius = myAstrolabe.equatorRadius * (Math.cos(toRadians(altitude)) / denominator);
+    if (Math.abs(radius) < 1e6) {
+      ps.arc(0, center, Math.abs(radius), 0, 360);
+    } else {
+      const y = -myAstrolabe.equatorRadius * Math.tan(toRadians((latitude - altitude) / 2));
+      ps.moveTo(-myAstrolabe.capricornRadius, y);
+      ps.lineTo(myAstrolabe.capricornRadius, y);
+    }
+    ps.stroke();
   }
 
   /**

@@ -31,6 +31,7 @@ type Item =
 interface ClipPath {
   parent: number | null;
   path: Segment[];
+  evenOdd: boolean;
 }
 
 interface GraphicsState {
@@ -235,7 +236,16 @@ export class PostScript {
   }
 
   clip(): void {
-    this.clipPaths.push({ parent: this.state.clip, path: [...this.state.path] });
+    this.addClip(false);
+  }
+
+  // Use even–odd clipping to keep the ring between nested circles.
+  eoClip(): void {
+    this.addClip(true);
+  }
+
+  private addClip(evenOdd: boolean): void {
+    this.clipPaths.push({ parent: this.state.clip, path: [...this.state.path], evenOdd });
     this.state.clip = this.clipPaths.length - 1;
   }
 
@@ -402,7 +412,8 @@ export class PostScript {
       .map((id) => {
         const clip = this.clipPaths[id];
         const parent = clip.parent === null ? '' : ` clip-path="url(#clip${clip.parent})"`;
-        return `<clipPath id="clip${id}"${parent}><path d="${this.pathData(clip.path)}"/></clipPath>`;
+        const rule = clip.evenOdd ? ' clip-rule="evenodd"' : '';
+        return `<clipPath id="clip${id}"${parent}><path d="${this.pathData(clip.path)}"${rule}/></clipPath>`;
       });
 
     const body: string[] = [];
