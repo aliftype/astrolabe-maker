@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import mathFixtures from './fixtures/math.json' with { type: 'json' };
+import { Location } from '../src/Location.ts';
 import { Font } from '../src/generator/printengines/svg/util/Font.ts';
 
 export const fixtures: any = mathFixtures;
@@ -20,4 +21,10 @@ export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 
 export function loadFont(): Font {
   return new Font(readFileSync(`${ROOT}/assets/fonts/urw-base35/NimbusRoman-Regular.otf`));
+}
+
+export function parseLocation(text: string): Location {
+  const location = new Location(null, 0, 0, 0, 'N', 0, 0, 0, 'E');
+  location.setLocation(text);
+  return location;
 }

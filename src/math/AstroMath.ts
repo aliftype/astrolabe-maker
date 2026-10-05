@@ -271,17 +271,6 @@ export function polar(num: number, den: number): number {
   return ang;
 }
 
-// todo
-export function sgn(num: number): number {
-  if (num > 0) {
-    return 1;
-  } else if (num < 0) {
-    return -1;
-  } else {
-    return 0;
-  }
-}
-
 /**
  * Computes Obliquity of ecliptic from T
  * todo change to radians

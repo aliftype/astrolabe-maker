@@ -2,8 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import * as AstroMath from '../../src/math/AstroMath.ts';
-import { Location } from '../../src/Location.ts';
-import { fixtures, close } from '../helpers.ts';
+import { close, fixtures, parseLocation } from '../helpers.ts';
 
 const T = AstroMath.getT(fixtures.year);
 
@@ -68,8 +67,7 @@ test('precess', () => {
 
 test('qiblaAngle and getTimeCorrection', () => {
   for (const row of fixtures.locations) {
-    const loc = new Location();
-    loc.setLocation(row.text);
+    const loc = parseLocation(row.text);
     close(AstroMath.qiblaAngle(loc), row.qibla, `qiblaAngle(${row.text})`);
     assert.equal(AstroMath.getTimeCorrection(loc.lonDegrees, loc.lonMinutes, loc.lonSeconds, loc.lonHemisphere), row.timeCorrection);
   }

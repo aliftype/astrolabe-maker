@@ -187,19 +187,6 @@ export function drawInsideCircularText(ps: PostScript, textIn: string, pointSize
   ps.gRestore();
 }
 
-// call as "x y drawX"
-export function drawX(ps: PostScript, x: number, y: number): void {
-  ps.gSave();
-  ps.newPath();
-  ps.moveTo(x, y);
-  ps.rMoveTo(-1.5, -1.5);
-  ps.rLineTo(3, 3);
-  ps.rMoveTo(-3, 0);
-  ps.rLineTo(3, -3);
-  ps.stroke();
-  ps.gRestore();
-}
-
 // call as "x y drawSmallX"
 export function drawSmallX(ps: PostScript, x: number, y: number): void {
   ps.gSave();

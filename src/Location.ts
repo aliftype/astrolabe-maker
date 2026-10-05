@@ -51,14 +51,6 @@ export class Location {
    * constructor
    *
    * @param nameIn String Location name
-   * @param lat double decimal latitude
-   * @param lon double decimal longitude
-   */
-  constructor(nameIn: string | null, lat: number, lon: number);
-  /**
-   * constructor
-   *
-   * @param nameIn String Location name
    * @param latDeg int latitude degrees
    * @param latMin int latitude minutes
    * @param latSec int latitude seconds
@@ -68,22 +60,8 @@ export class Location {
    * @param lonSec int longitude seconds
    * @param lonDir String longitude direction (N/S)
    */
-  constructor(...args: LocationParts);
-  constructor();
-  constructor(...args: [] | [nameIn: string | null, lat: number, lon: number] | LocationParts) {
-    if (args.length === 3) {
-      const [nameIn, lat, lon] = args;
-      this.latitude = lat;
-      this.longitude = lon;
-
-      if (nameIn == null) {
-        this.locationName = '';
-      } else {
-        this.locationName = nameIn;
-      }
-    } else if (args.length === 9) {
-      this.setLocation(...args);
-    }
+  constructor(...args: LocationParts) {
+    this.setLocation(...args);
   }
 
   setLocation(...args: LocationParts): void;

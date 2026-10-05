@@ -36,10 +36,6 @@ import * as SVGToolKit from '../../util/SVGToolKit.ts';
  * link      http://www.astrolabes.org
  */
 export class EqualHours {
-  // Note: limit is 25N to 65N
-  static NORTH_LIMIT = 65.0;
-  static SOUTH_LIMIT = 25.0;
-
   //todo add colors, add latitude
 
   private myAstrolabe: Astrolabe = new Astrolabe();
