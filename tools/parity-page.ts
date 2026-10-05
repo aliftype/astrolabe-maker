@@ -14,6 +14,7 @@ import { RetePrintEngine } from '../src/generator/printengines/svg/RetePrintEngi
 import { RulePrintEngine } from '../src/generator/printengines/svg/RulePrintEngine.ts';
 import { AdvancedHoraryQuadrant } from '../src/generator/printengines/svg/extras/horary/AdvancedHoraryQuadrant.ts';
 import { BasicHoraryQuadrant } from '../src/generator/printengines/svg/extras/horary/BasicHoraryQuadrant.ts';
+import { SineQuadrant } from '../src/generator/printengines/svg/extras/sine/SineQuadrant.ts';
 import { UniversalPrintEngine } from '../src/generator/printengines/svg/extras/universal/UniversalPrintEngine.ts';
 import { Font } from '../src/generator/printengines/svg/util/Font.ts';
 import { loadCases, makeAstrolabe } from './cases.ts';
@@ -38,6 +39,8 @@ const RENDERERS: Record<string, (font: Font, astrolabe: Astrolabe) => string> = 
   UniversalPlateRegula: (font, astrolabe) => new UniversalPrintEngine(font).createRegula(astrolabe),
   BasicHoraryQuadrant: (font) => new BasicHoraryQuadrant(font).printQuadrant(),
   AdvancedHoraryQuadrant: (font, astrolabe) => new AdvancedHoraryQuadrant(font).printQuadrant(astrolabe),
+  SineQuadrant: (font, astrolabe) => new SineQuadrant(font).printQuadrant(false, astrolabe.epochYear),
+  ColorSineQuadrant: (font, astrolabe) => new SineQuadrant(font).printQuadrant(true, astrolabe.epochYear),
 };
 
 function dilate(layer: Uint8Array, width: number, height: number): Uint8Array {
