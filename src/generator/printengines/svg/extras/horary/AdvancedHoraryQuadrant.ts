@@ -18,7 +18,7 @@
  * Ported from src/main/java/com/wymarc/astrolabe/generator/printengines/postscript/extras/horary/AdvancedHoraryQuadrant.java
  */
 
-import { Astrolabe } from '../../../../../Astrolabe.ts';
+import type { Astrolabe } from '../../../../../Astrolabe.ts';
 import * as AstroMath from '../../../../../math/AstroMath.ts';
 import { toDegrees, toRadians } from '../../../../../math/AstroMath.ts';
 import type { Font } from '../../util/Font.ts';
@@ -37,7 +37,7 @@ import * as SVGToolKit from '../../util/SVGToolKit.ts';
 // todo: needs limits on latitude, move latitude label out of the way, look at redoing to add color and set up for cutting
 
 export class AdvancedHoraryQuadrant {
-  private myAstrolabe: Astrolabe = new Astrolabe();
+  private epochYear = 0;
   private font: Font;
   private ps: PostScript;
 
@@ -278,7 +278,7 @@ export class AdvancedHoraryQuadrant {
   private drawCalendarScale(lat: number): void {
     const ps = this.ps;
     let alt: number;
-    const year = this.myAstrolabe.epochYear;
+    const year = this.epochYear;
     // draw arcs
     // Calendar scale
     ps.arc(0, 0, 403, 270, 360);
@@ -533,14 +533,14 @@ export class AdvancedHoraryQuadrant {
 
     // draw obliquity arc
     // radius is the Sine of the obliquity angle times the radius of the scale
-    const obl = AstroMath.obliquity(AstroMath.getT(this.myAstrolabe.epochYear));
+    const obl = AstroMath.obliquity(AstroMath.getT(this.epochYear));
     const oblRadius = Math.sin(toRadians(obl)) * scaleLength;
     ps.arc(0, 0, oblRadius, 270, 0);
     ps.stroke();
   }
 
   printQuadrant(myAstrolabe: Astrolabe): string {
-    this.myAstrolabe = myAstrolabe;
+    this.epochYear = myAstrolabe.epochYear;
     this.ps = new PostScript(this.font);
     const ps = this.ps;
 
