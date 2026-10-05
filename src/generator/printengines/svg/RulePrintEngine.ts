@@ -21,16 +21,16 @@
 import { Astrolabe } from '../../../Astrolabe.ts';
 import { toRadians } from '../../../math/AstroMath.ts';
 import type { Font } from './util/Font.ts';
-import { PostScript } from './util/PostScript.ts';
+import { GraphicsContext } from './util/GraphicsContext.ts';
 
 export class RulePrintEngine {
   private myAstrolabe: Astrolabe = new Astrolabe();
   private font: Font;
-  private ps: PostScript;
+  private ctx: GraphicsContext;
 
   constructor(font: Font) {
     this.font = font;
-    this.ps = new PostScript(font);
+    this.ctx = new GraphicsContext(font);
   }
 
   /**
@@ -40,37 +40,37 @@ export class RulePrintEngine {
    *
    */
   private buildSingleRule(scale: boolean, showLabel: boolean): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     const ruleLength = this.myAstrolabe.innerLimbRadius + 8;
 
     // ==================== Create Single Rule ====================
 
     // draw right rule
     // Draw rule
-    ps.newPath();
-    ps.moveTo(0, 25);
-    ps.lineTo(ruleLength - 30, 25);
-    ps.lineTo(ruleLength, 5);
-    ps.lineTo(ruleLength, 0);
-    ps.lineTo(25, 0);
-    ps.lineTo(25, 5);
-    ps.lineTo(ruleLength, 5);
-    ps.stroke();
+    ctx.newPath();
+    ctx.moveTo(0, 25);
+    ctx.lineTo(ruleLength - 30, 25);
+    ctx.lineTo(ruleLength, 5);
+    ctx.lineTo(ruleLength, 0);
+    ctx.lineTo(25, 0);
+    ctx.lineTo(25, 5);
+    ctx.lineTo(ruleLength, 5);
+    ctx.stroke();
 
     // draw rule pivot
     // Mark pivot
-    ps.arc(0, 0, 25, 0, 360);
-    ps.stroke();
-    ps.arc(0, 0, 5, 0, 360);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(-5, 0);
-    ps.lineTo(5, 0);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(0, 5);
-    ps.lineTo(0, -5);
-    ps.stroke();
+    ctx.arc(0, 0, 25, 0, 360);
+    ctx.stroke();
+    ctx.arc(0, 0, 5, 0, 360);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(-5, 0);
+    ctx.lineTo(5, 0);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(0, 5);
+    ctx.lineTo(0, -5);
+    ctx.stroke();
 
     if (scale) {
       // Mark rule
@@ -79,10 +79,10 @@ export class RulePrintEngine {
 
     if (showLabel) {
       // label rule
-      ps.newPath();
-      ps.setFont(20);
-      ps.moveTo(0, -55);
-      ps.show('Single Rule');
+      ctx.newPath();
+      ctx.setFont(20);
+      ctx.moveTo(0, -55);
+      ctx.show('Single Rule');
     }
 
     // ==================== End Create Single Rule ====================
@@ -95,48 +95,48 @@ export class RulePrintEngine {
    *
    */
   private buildDoubleRule(scale: boolean, showLabel: boolean): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     const ruleLength = this.myAstrolabe.innerLimbRadius + 8;
 
     // ==================== Create Double Rule ====================
 
     // draw left rule
-    ps.newPath();
-    ps.moveTo(0, -25);
-    ps.lineTo(-(ruleLength - 30), -25);
-    ps.lineTo(-ruleLength, -5);
-    ps.lineTo(-ruleLength, 0);
-    ps.lineTo(-25, 0);
-    ps.lineTo(-25, -5);
-    ps.lineTo(-ruleLength, -5);
-    ps.stroke();
+    ctx.newPath();
+    ctx.moveTo(0, -25);
+    ctx.lineTo(-(ruleLength - 30), -25);
+    ctx.lineTo(-ruleLength, -5);
+    ctx.lineTo(-ruleLength, 0);
+    ctx.lineTo(-25, 0);
+    ctx.lineTo(-25, -5);
+    ctx.lineTo(-ruleLength, -5);
+    ctx.stroke();
 
     // draw right rule
     // Draw rule
-    ps.newPath();
-    ps.moveTo(0, 25);
-    ps.lineTo(ruleLength - 30, 25);
-    ps.lineTo(ruleLength, 5);
-    ps.lineTo(ruleLength, 0);
-    ps.lineTo(25, 0);
-    ps.lineTo(25, 5);
-    ps.lineTo(ruleLength, 5);
-    ps.stroke();
+    ctx.newPath();
+    ctx.moveTo(0, 25);
+    ctx.lineTo(ruleLength - 30, 25);
+    ctx.lineTo(ruleLength, 5);
+    ctx.lineTo(ruleLength, 0);
+    ctx.lineTo(25, 0);
+    ctx.lineTo(25, 5);
+    ctx.lineTo(ruleLength, 5);
+    ctx.stroke();
 
     // draw rule pivot
     // Mark pivot
-    ps.arc(0, 0, 25, 0, 360);
-    ps.stroke();
-    ps.arc(0, 0, 5, 0, 360);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(-5, 0);
-    ps.lineTo(5, 0);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(0, 5);
-    ps.lineTo(0, -5);
-    ps.stroke();
+    ctx.arc(0, 0, 25, 0, 360);
+    ctx.stroke();
+    ctx.arc(0, 0, 5, 0, 360);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(-5, 0);
+    ctx.lineTo(5, 0);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(0, 5);
+    ctx.lineTo(0, -5);
+    ctx.stroke();
 
     if (scale) {
       // mark rule
@@ -145,17 +145,17 @@ export class RulePrintEngine {
 
     if (showLabel) {
       // label rule
-      ps.newPath();
-      ps.setFont(20);
-      ps.moveTo(0, -55);
-      ps.show('Double Rule');
+      ctx.newPath();
+      ctx.setFont(20);
+      ctx.moveTo(0, -55);
+      ctx.show('Double Rule');
     }
 
     // ==================== End Create Double Rule ====================
   }
 
   private markRule(): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
 
     // mark rule
     let r: number;
@@ -172,20 +172,20 @@ export class RulePrintEngine {
         h = 5;
         label = false;
       }
-      ps.newPath();
-      ps.moveTo(r, 0);
-      ps.lineTo(r, h);
-      ps.stroke();
+      ctx.newPath();
+      ctx.moveTo(r, 0);
+      ctx.lineTo(r, h);
+      ctx.stroke();
       if (label) {
-        ps.newPath();
-        ps.setFont(6);
-        ps.moveTo(r - 5, 10);
+        ctx.newPath();
+        ctx.setFont(6);
+        ctx.moveTo(r - 5, 10);
         if (this.myAstrolabe.location.latHemisphere === 'S') {
           labelNum = -i; //invert scale if southern Hemisphere
         } else {
           labelNum = i;
         }
-        ps.show(' ' + labelNum);
+        ctx.show(' ' + labelNum);
       }
     }
   }
@@ -197,62 +197,62 @@ export class RulePrintEngine {
    *
    */
   private buildAlidade(counterChange: boolean, showLabel: boolean): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     const ruleLength = this.myAstrolabe.materRadius - 5;
 
     // ==================== Create Alidade ====================
 
     // draw left Alidade
-    ps.newPath();
-    ps.moveTo(0, -25);
-    ps.lineTo(-(ruleLength - 30), -25);
-    ps.lineTo(-ruleLength, -5);
-    ps.lineTo(-ruleLength, 0);
-    ps.lineTo(-25, 0);
-    ps.lineTo(-25, -5);
-    ps.lineTo(-ruleLength, -5);
-    ps.stroke();
+    ctx.newPath();
+    ctx.moveTo(0, -25);
+    ctx.lineTo(-(ruleLength - 30), -25);
+    ctx.lineTo(-ruleLength, -5);
+    ctx.lineTo(-ruleLength, 0);
+    ctx.lineTo(-25, 0);
+    ctx.lineTo(-25, -5);
+    ctx.lineTo(-ruleLength, -5);
+    ctx.stroke();
 
     if (counterChange) {
       // draw right Alidade arm counterchanged
       // Draw rule
-      ps.newPath();
-      ps.moveTo(0, 25);
-      ps.lineTo(ruleLength - 30, 25);
-      ps.lineTo(ruleLength, 5);
-      ps.lineTo(ruleLength, 0);
-      ps.lineTo(25, 0);
-      ps.lineTo(25, 5);
-      ps.lineTo(ruleLength, 5);
-      ps.stroke();
+      ctx.newPath();
+      ctx.moveTo(0, 25);
+      ctx.lineTo(ruleLength - 30, 25);
+      ctx.lineTo(ruleLength, 5);
+      ctx.lineTo(ruleLength, 0);
+      ctx.lineTo(25, 0);
+      ctx.lineTo(25, 5);
+      ctx.lineTo(ruleLength, 5);
+      ctx.stroke();
     } else {
       // do not counterchange the Alidade
       // Draw rule
-      ps.newPath();
-      ps.moveTo(0, -25);
-      ps.lineTo(ruleLength - 30, -25);
-      ps.lineTo(ruleLength, -5);
-      ps.lineTo(ruleLength, 0);
-      ps.lineTo(25, 0);
-      ps.lineTo(25, -5);
-      ps.lineTo(ruleLength, -5);
-      ps.stroke();
+      ctx.newPath();
+      ctx.moveTo(0, -25);
+      ctx.lineTo(ruleLength - 30, -25);
+      ctx.lineTo(ruleLength, -5);
+      ctx.lineTo(ruleLength, 0);
+      ctx.lineTo(25, 0);
+      ctx.lineTo(25, -5);
+      ctx.lineTo(ruleLength, -5);
+      ctx.stroke();
     }
 
     // draw Alidade pivot
     // Mark pivot
-    ps.arc(0, 0, 25, 0, 360);
-    ps.stroke();
-    ps.arc(0, 0, 5, 0, 360);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(-5, 0);
-    ps.lineTo(5, 0);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(0, 5);
-    ps.lineTo(0, -5);
-    ps.stroke();
+    ctx.arc(0, 0, 25, 0, 360);
+    ctx.stroke();
+    ctx.arc(0, 0, 5, 0, 360);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(-5, 0);
+    ctx.lineTo(5, 0);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(0, 5);
+    ctx.lineTo(0, -5);
+    ctx.stroke();
 
     // Equation of time scale
     if (this.myAstrolabe.showEquationOfTime) {
@@ -274,30 +274,30 @@ export class RulePrintEngine {
         }
         const r = (outerlimit + innerLimit) / 2.0 - i * scaling;
         if (counterChange) {
-          ps.newPath();
-          ps.moveTo(r, 0);
-          ps.lineTo(r, h);
-          ps.stroke();
+          ctx.newPath();
+          ctx.moveTo(r, 0);
+          ctx.lineTo(r, h);
+          ctx.stroke();
 
           if (label) {
             //todo, southern herishere?
-            ps.newPath();
-            ps.setFont(6);
-            ps.moveTo(r - 5, 10);
-            ps.show(' ' + i);
+            ctx.newPath();
+            ctx.setFont(6);
+            ctx.moveTo(r - 5, 10);
+            ctx.show(' ' + i);
           }
         } else {
-          ps.newPath();
-          ps.moveTo(r, 0);
-          ps.lineTo(r, -h);
-          ps.stroke();
+          ctx.newPath();
+          ctx.moveTo(r, 0);
+          ctx.lineTo(r, -h);
+          ctx.stroke();
 
           if (label) {
             //todo, southern herishere?
-            ps.newPath();
-            ps.setFont(6);
-            ps.moveTo(r - 5, -10);
-            ps.show(' ' + i);
+            ctx.newPath();
+            ctx.setFont(6);
+            ctx.moveTo(r - 5, -10);
+            ctx.show(' ' + i);
           }
         }
       }
@@ -323,26 +323,26 @@ export class RulePrintEngine {
           label = false;
         }
         const r = pivotRadius + step * i;
-        ps.newPath();
-        ps.moveTo(-r, 0);
-        ps.lineTo(-r, -h);
-        ps.stroke();
+        ctx.newPath();
+        ctx.moveTo(-r, 0);
+        ctx.lineTo(-r, -h);
+        ctx.stroke();
 
         if (label) {
-          ps.newPath();
-          ps.setFont(6);
-          ps.moveTo(-(r + 5), -15);
-          ps.show(' ' + i);
+          ctx.newPath();
+          ctx.setFont(6);
+          ctx.moveTo(-(r + 5), -15);
+          ctx.show(' ' + i);
         }
       }
     }
 
     if (showLabel) {
       // label on the sheet
-      ps.newPath();
-      ps.setFont(20);
-      ps.moveTo(0, -55);
-      ps.show('Alidade');
+      ctx.newPath();
+      ctx.setFont(20);
+      ctx.moveTo(0, -55);
+      ctx.show('Alidade');
     }
 
     // ==================== End Create Alidade ====================
@@ -358,37 +358,37 @@ export class RulePrintEngine {
    */
   createCombinedSheet(myAstrolabeIn: Astrolabe, showLabel: boolean): string {
     this.myAstrolabe = myAstrolabeIn;
-    this.ps = new PostScript(this.font);
-    const ps = this.ps;
+    this.ctx = new GraphicsContext(this.font);
+    const ctx = this.ctx;
 
     // setup
-    ps.setLineWidth(0.1);
-    ps.gSave();
-    ps.translate(306, 110);
+    ctx.setLineWidth(0.1);
+    ctx.gSave();
+    ctx.translate(306, 110);
     this.buildSingleRule(true, false);
-    ps.gRestore();
-    ps.gSave();
-    ps.translate(306, 220);
+    ctx.gRestore();
+    ctx.gSave();
+    ctx.translate(306, 220);
     this.buildSingleRule(false, showLabel);
-    ps.gRestore();
-    ps.gSave();
-    ps.translate(306, 330);
+    ctx.gRestore();
+    ctx.gSave();
+    ctx.translate(306, 330);
     this.buildDoubleRule(true, false);
-    ps.gRestore();
-    ps.gSave();
-    ps.translate(306, 440);
+    ctx.gRestore();
+    ctx.gSave();
+    ctx.translate(306, 440);
     this.buildDoubleRule(false, showLabel);
-    ps.gRestore();
-    ps.gSave();
-    ps.translate(306, 550);
+    ctx.gRestore();
+    ctx.gSave();
+    ctx.translate(306, 550);
     this.buildAlidade(true, false);
-    ps.gRestore();
-    ps.gSave();
-    ps.translate(306, 660);
+    ctx.gRestore();
+    ctx.gSave();
+    ctx.translate(306, 660);
     this.buildAlidade(false, showLabel);
-    ps.gRestore();
+    ctx.gRestore();
 
-    return ps.toSVG();
+    return ctx.toSVG();
   }
 
   /**
@@ -401,20 +401,20 @@ export class RulePrintEngine {
    */
   buildAlidadeSheet(myAstrolabeIn: Astrolabe, counterChange: boolean): string {
     this.myAstrolabe = myAstrolabeIn;
-    this.ps = new PostScript(this.font);
-    const ps = this.ps;
+    this.ctx = new GraphicsContext(this.font);
+    const ctx = this.ctx;
 
     // setup
-    ps.setLineWidth(0.1);
+    ctx.setLineWidth(0.1);
 
     for (let i = 1; i <= 10; i++) {
-      ps.gSave();
-      ps.translate(306, i * 72);
+      ctx.gSave();
+      ctx.translate(306, i * 72);
       this.buildAlidade(counterChange, false);
-      ps.gRestore();
+      ctx.gRestore();
     }
 
-    return ps.toSVG();
+    return ctx.toSVG();
   }
 
   /**
@@ -426,19 +426,19 @@ export class RulePrintEngine {
    */
   buildRulesSheet(myAstrolabeIn: Astrolabe): string {
     this.myAstrolabe = myAstrolabeIn;
-    this.ps = new PostScript(this.font);
-    const ps = this.ps;
+    this.ctx = new GraphicsContext(this.font);
+    const ctx = this.ctx;
 
     // setup
-    ps.setLineWidth(0.1);
+    ctx.setLineWidth(0.1);
 
     for (let i = 1; i <= 10; i++) {
-      ps.gSave();
-      ps.translate(306, i * 72);
+      ctx.gSave();
+      ctx.translate(306, i * 72);
       this.buildDoubleRule(true, false);
-      ps.gRestore();
+      ctx.gRestore();
     }
 
-    return ps.toSVG();
+    return ctx.toSVG();
   }
 }

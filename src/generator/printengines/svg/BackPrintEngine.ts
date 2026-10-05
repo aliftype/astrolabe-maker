@@ -25,18 +25,18 @@ import { InterSect } from '../../../math/InterSect.ts';
 import { ArcsOfTheSigns } from './ArcsOfTheSigns.ts';
 import { SineGrid } from './SineGrid.ts';
 import type { Font } from './util/Font.ts';
-import { PostScript } from './util/PostScript.ts';
+import { GraphicsContext } from './util/GraphicsContext.ts';
 import * as SVGToolKit from './util/SVGToolKit.ts';
 import * as ZodiacSigns from './util/ZodiacSigns.ts';
 
 export class BackPrintEngine {
   private myAstrolabe: Astrolabe = new Astrolabe();
   private font: Font;
-  private ps: PostScript;
+  private ctx: GraphicsContext;
 
   constructor(font: Font) {
     this.font = font;
-    this.ps = new PostScript(font);
+    this.ctx = new GraphicsContext(font);
   }
 
   /**
@@ -44,7 +44,7 @@ export class BackPrintEngine {
    *
    */
   private buildCalendarRing(): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     let calendarRadius = this.myAstrolabe.materRadius - 32; //astrolabe radius - width of zodiac ring
     let count: number;
     let count2: number; // counters
@@ -57,81 +57,81 @@ export class BackPrintEngine {
     // ================ Draw Offset Calendar Ring =================
     t = AstroMath.getT(this.myAstrolabe.epochYear);
     lineOfApsides = AstroMath.angleOfLineOfApsides(t);
-    ps.rotate(-lineOfApsides); // rotate to line up line of apsides with 0 degrees
+    ctx.rotate(-lineOfApsides); // rotate to line up line of apsides with 0 degrees
     // draw Line of Apsides
-    ps.newPath();
-    ps.moveTo(-(this.myAstrolabe.materRadius - 30), 0);
-    ps.lineTo(this.myAstrolabe.materRadius - 30, 0);
-    ps.stroke();
+    ctx.newPath();
+    ctx.moveTo(-(this.myAstrolabe.materRadius - 30), 0);
+    ctx.lineTo(this.myAstrolabe.materRadius - 30, 0);
+    ctx.stroke();
 
     //step 2 find the offset and set the origin to it
     eccentricityOfOrbit = 0.01670862 - 0.000042037 * t - 0.0000001236 * (t * t) + 0.00000000004 * (t * t * t);
     delta = 2 * eccentricityOfOrbit * calendarRadius;
     calendarRadius = calendarRadius - delta; // fit ring iside zodiac ring
-    ps.translate(-delta, 0); // center on calendar center
+    ctx.translate(-delta, 0); // center on calendar center
 
     //step 3 draw the ring outlines
-    ps.setGray(1);
-    ps.arc(0, 0, calendarRadius, 0, 360);
-    ps.fill(); //use fill to remove hidden parts of line of apsides
-    ps.setGray(0);
-    ps.arc(0, 0, calendarRadius, 0, 360);
-    ps.stroke();
-    ps.arc(0, 0, calendarRadius - 5, 0, 360);
-    ps.stroke();
-    ps.arc(0, 0, calendarRadius - 10, 0, 360);
-    ps.stroke();
-    ps.arc(0, 0, calendarRadius - 20, 0, 360);
-    ps.stroke();
+    ctx.setGray(1);
+    ctx.arc(0, 0, calendarRadius, 0, 360);
+    ctx.fill(); //use fill to remove hidden parts of line of apsides
+    ctx.setGray(0);
+    ctx.arc(0, 0, calendarRadius, 0, 360);
+    ctx.stroke();
+    ctx.arc(0, 0, calendarRadius - 5, 0, 360);
+    ctx.stroke();
+    ctx.arc(0, 0, calendarRadius - 10, 0, 360);
+    ctx.stroke();
+    ctx.arc(0, 0, calendarRadius - 20, 0, 360);
+    ctx.stroke();
 
     //step 4 compute rotation to start with
     const MeanAnomaly = AstroMath.manom(t); // compute Mean Anomaly
     const calRotation = MeanAnomaly + this.myAstrolabe.location.longitude / 365.0; //todo test for 0 long
-    ps.rotate(calRotation); // line up calendar to proper orientation
+    ctx.rotate(calRotation); // line up calendar to proper orientation
 
     //step 5 draw calendar markings and label
     const increment = 360.0 / 365.0; // 360/365 number of degrees for each day tick
     for (count = 1; count <= 365; count++) { // mark days
-      ps.moveTo(calendarRadius - 5, 0);
-      ps.lineTo(calendarRadius, 0);
-      ps.stroke();
-      ps.rotate(increment);
+      ctx.moveTo(calendarRadius - 5, 0);
+      ctx.lineTo(calendarRadius, 0);
+      ctx.stroke();
+      ctx.rotate(increment);
     }
     for (count = 0; count <= 11; count++) { // mark months
-      ps.moveTo(calendarRadius - 20, 0);
-      ps.lineTo(calendarRadius, 0);
-      ps.stroke();
-      ps.rotate(increment * Astrolabe.MONTHSDAYS[count]);
+      ctx.moveTo(calendarRadius - 20, 0);
+      ctx.lineTo(calendarRadius, 0);
+      ctx.stroke();
+      ctx.rotate(increment * Astrolabe.MONTHSDAYS[count]);
     }
     for (count = 0; count <= 11; count++) { // mark fifth and tenth days
       for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
         if (count2 === 10 || count2 === 20 || count2 === 30) {
-          ps.moveTo(calendarRadius - 10, 0);
-          ps.lineTo(calendarRadius, 0);
-          ps.stroke();
+          ctx.moveTo(calendarRadius - 10, 0);
+          ctx.lineTo(calendarRadius, 0);
+          ctx.stroke();
         }
         if (count2 === 5 || count2 === 15 || count2 === 25) {
-          ps.moveTo(calendarRadius - 8, 0);
-          ps.lineTo(calendarRadius, 0);
-          ps.stroke();
+          ctx.moveTo(calendarRadius - 8, 0);
+          ctx.lineTo(calendarRadius, 0);
+          ctx.stroke();
         }
-        ps.rotate(increment);
+        ctx.rotate(increment);
       }
     }
-    ps.setFont(10); // label months
+    ctx.setFont(10); // label months
     totalDays = 0;
 
     for (count = 0; count <= 11; count++) {
-      SVGToolKit.drawOutsideCircularText(ps, Astrolabe.MONTHS[count], 10,
+      SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.MONTHS[count], 10,
         (totalDays + Math.trunc(Astrolabe.MONTHSDAYS[count] / 2)) * increment, calendarRadius - 18);
       totalDays += Astrolabe.MONTHSDAYS[count];
     }
-    ps.setFont(5); // label tens of days
+    ctx.setFont(5); // label tens of days
     totalDays = 0;
     for (count = 0; count <= 11; count++) {
       for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
         if (count2 === 10 || count2 === 20 || count2 === 30) {
-          SVGToolKit.drawOutsideCircularText(ps, String(count2), 5,
+          SVGToolKit.drawOutsideCircularText(ctx, String(count2), 5,
             totalDays * increment + count2 * increment - 1, calendarRadius - 9);
         }
       }
@@ -139,8 +139,8 @@ export class BackPrintEngine {
     }
 
     //step 5 rotate back and re-center
-    ps.translate(delta, 0);
-    ps.rotate(lineOfApsides);
+    ctx.translate(delta, 0);
+    ctx.rotate(lineOfApsides);
     // ================ End Draw Offset Calendar Ring =================
   }
 
@@ -149,7 +149,7 @@ export class BackPrintEngine {
    *
    */
   private buildConcentricCalendarRing(): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     const calendarRadius = this.myAstrolabe.materRadius - 37; //astrolabe radius - width of zodiac ring
     let count: number;
     let count2: number; // counters
@@ -159,47 +159,47 @@ export class BackPrintEngine {
     // ================ Draw Concentric Calendar Ring =================
     t = AstroMath.getT(this.myAstrolabe.epochYear);
     lineOfApsides = AstroMath.angleOfLineOfApsides(t);
-    ps.rotate(-lineOfApsides); // rotate to line up line of apsides with 0 degrees
+    ctx.rotate(-lineOfApsides); // rotate to line up line of apsides with 0 degrees
     // draw Line of Apsides
-    ps.newPath();
-    ps.moveTo(-(this.myAstrolabe.materRadius - 30), 0);
-    ps.lineTo(this.myAstrolabe.materRadius - 30, 0);
-    ps.stroke();
-    ps.rotate(lineOfApsides); // rotate back
+    ctx.newPath();
+    ctx.moveTo(-(this.myAstrolabe.materRadius - 30), 0);
+    ctx.lineTo(this.myAstrolabe.materRadius - 30, 0);
+    ctx.stroke();
+    ctx.rotate(lineOfApsides); // rotate back
 
     // draw the ring outlines
-    ps.setGray(1);
-    ps.arc(0, 0, calendarRadius, 0, 360);
-    ps.fill(); //use fill to remove hidden parts of line of apsides
-    ps.setGray(0);
-    ps.arc(0, 0, calendarRadius, 0, 360);
-    ps.stroke();
-    ps.arc(0, 0, calendarRadius - 5, 0, 360);
-    ps.stroke();
-    ps.arc(0, 0, calendarRadius - 10, 0, 360);
-    ps.stroke();
-    ps.arc(0, 0, calendarRadius - 20, 0, 360);
-    ps.stroke();
+    ctx.setGray(1);
+    ctx.arc(0, 0, calendarRadius, 0, 360);
+    ctx.fill(); //use fill to remove hidden parts of line of apsides
+    ctx.setGray(0);
+    ctx.arc(0, 0, calendarRadius, 0, 360);
+    ctx.stroke();
+    ctx.arc(0, 0, calendarRadius - 5, 0, 360);
+    ctx.stroke();
+    ctx.arc(0, 0, calendarRadius - 10, 0, 360);
+    ctx.stroke();
+    ctx.arc(0, 0, calendarRadius - 20, 0, 360);
+    ctx.stroke();
 
     const jDay = 1.0 / 36525.0; // change in T per day
 
     // draw calendar markings and label
     for (count = 0; count < 365; count++) { // mark days
       const rotation = AstroMath.geolong(t + count * jDay);
-      ps.rotate(rotation);
-      ps.moveTo(calendarRadius - 5, 0);
-      ps.lineTo(calendarRadius, 0);
-      ps.stroke();
-      ps.rotate(-rotation);
+      ctx.rotate(rotation);
+      ctx.moveTo(calendarRadius - 5, 0);
+      ctx.lineTo(calendarRadius, 0);
+      ctx.stroke();
+      ctx.rotate(-rotation);
     }
     let totalDays = 0;
     for (count = 0; count <= 11; count++) { // mark months
       const rotation = AstroMath.geolong(t + totalDays * jDay);
-      ps.rotate(rotation);
-      ps.moveTo(calendarRadius - 20, 0);
-      ps.lineTo(calendarRadius, 0);
-      ps.stroke();
-      ps.rotate(-rotation);
+      ctx.rotate(rotation);
+      ctx.moveTo(calendarRadius - 20, 0);
+      ctx.lineTo(calendarRadius, 0);
+      ctx.stroke();
+      ctx.rotate(-rotation);
       totalDays = totalDays + Astrolabe.MONTHSDAYS[count];
     }
 
@@ -207,36 +207,36 @@ export class BackPrintEngine {
     for (count = 0; count <= 11; count++) { // mark fifth and tenth days
       for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
         const rotation = AstroMath.geolong(t + (totalDays + count2) * jDay);
-        ps.rotate(rotation);
+        ctx.rotate(rotation);
         if (count2 === 10 || count2 === 20 || count2 === 30) {
-          ps.moveTo(calendarRadius - 10, 0);
-          ps.lineTo(calendarRadius, 0);
-          ps.stroke();
+          ctx.moveTo(calendarRadius - 10, 0);
+          ctx.lineTo(calendarRadius, 0);
+          ctx.stroke();
         }
         if (count2 === 5 || count2 === 15 || count2 === 25) {
-          ps.moveTo(calendarRadius - 8, 0);
-          ps.lineTo(calendarRadius, 0);
-          ps.stroke();
+          ctx.moveTo(calendarRadius - 8, 0);
+          ctx.lineTo(calendarRadius, 0);
+          ctx.stroke();
         }
-        ps.rotate(-rotation);
+        ctx.rotate(-rotation);
       }
       totalDays = totalDays + Astrolabe.MONTHSDAYS[count];
     }
-    ps.setFont(10); // label months
+    ctx.setFont(10); // label months
     totalDays = 0;
 
     for (count = 0; count <= 11; count++) {
       const rotation = AstroMath.geolong(t + (totalDays + Math.trunc(Astrolabe.MONTHSDAYS[count] / 2)) * jDay);
-      SVGToolKit.drawOutsideCircularText(ps, Astrolabe.MONTHS[count], 10, rotation, calendarRadius - 18);
+      SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.MONTHS[count], 10, rotation, calendarRadius - 18);
       totalDays += Astrolabe.MONTHSDAYS[count];
     }
-    ps.setFont(5); // label tens of days
+    ctx.setFont(5); // label tens of days
     totalDays = 0;
     for (count = 0; count <= 11; count++) {
       for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
         const rotation = AstroMath.geolong(t + (totalDays + count2) * jDay);
         if (count2 === 10 || count2 === 20 || count2 === 30) {
-          SVGToolKit.drawOutsideCircularText(ps, String(count2), 5, rotation, calendarRadius - 9);
+          SVGToolKit.drawOutsideCircularText(ctx, String(count2), 5, rotation, calendarRadius - 9);
         }
       }
       totalDays += Astrolabe.MONTHSDAYS[count];
@@ -249,7 +249,7 @@ export class BackPrintEngine {
    *
    */
   private buildUnequalHoursBack(): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     //compute size of arc that contains the scale and draw it
     // note eventually this will be done by looking at what rings are drawn and figuring
     // the remaining radius
@@ -262,25 +262,25 @@ export class BackPrintEngine {
 
     if ((this.myAstrolabe.topLeft === 1 || this.myAstrolabe.topLeft === 3) && this.myAstrolabe.topRight === 1) {
       //both first and second quadrants unequal hours
-      ps.newPath();
-      ps.moveTo(-unequalRadius, 0);
-      ps.lineTo(unequalRadius, 0);
-      ps.arc(0, 0, unequalRadius, 0, 180);
-      ps.stroke();
+      ctx.newPath();
+      ctx.moveTo(-unequalRadius, 0);
+      ctx.lineTo(unequalRadius, 0);
+      ctx.arc(0, 0, unequalRadius, 0, 180);
+      ctx.stroke();
     } else if (this.myAstrolabe.topLeft === 1 || this.myAstrolabe.topLeft === 3) {
-      ps.newPath();
-      ps.moveTo(0, 0);
-      ps.lineTo(0, unequalRadius);
-      ps.arc(0, 0, unequalRadius, 90, 180);
-      ps.lineTo(0, 0);
-      ps.stroke();
+      ctx.newPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, unequalRadius);
+      ctx.arc(0, 0, unequalRadius, 90, 180);
+      ctx.lineTo(0, 0);
+      ctx.stroke();
     } else if (this.myAstrolabe.topRight === 1) {
-      ps.newPath();
-      ps.moveTo(0, 0);
-      ps.lineTo(unequalRadius, 0);
-      ps.arc(0, 0, unequalRadius, 0, 90);
-      ps.lineTo(0, 0);
-      ps.stroke();
+      ctx.newPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(unequalRadius, 0);
+      ctx.arc(0, 0, unequalRadius, 0, 90);
+      ctx.lineTo(0, 0);
+      ctx.stroke();
     }
 
     if (this.myAstrolabe.topLeft === 1 || this.myAstrolabe.topLeft === 3) {
@@ -289,11 +289,11 @@ export class BackPrintEngine {
         Ri = unequalRadius / (2 * Math.sin(toRadians(15 * i)));
         myInterSect = new InterSect(0, Ri, Ri, 0, 0, unequalRadius);
         if (i === 3 || i === 4 || i === 5) {
-          ps.arc(0, Ri, Ri, myInterSect.getAngle2(), 270);
-          ps.stroke();
+          ctx.arc(0, Ri, Ri, myInterSect.getAngle2(), 270);
+          ctx.stroke();
         } else {
-          ps.arc(0, Ri, Ri, myInterSect.getAngle1(), 270);
-          ps.stroke();
+          ctx.arc(0, Ri, Ri, myInterSect.getAngle1(), 270);
+          ctx.stroke();
         }
       }
     }
@@ -304,30 +304,30 @@ export class BackPrintEngine {
         Ri = unequalRadius / (2 * Math.sin(toRadians(15 * i)));
         myInterSect = new InterSect(0, Ri, Ri, 0, 0, unequalRadius);
         if (i === 3 || i === 4 || i === 5) {
-          ps.arc(0, Ri, Ri, 270, myInterSect.getAngle1());
-          ps.stroke();
+          ctx.arc(0, Ri, Ri, 270, myInterSect.getAngle1());
+          ctx.stroke();
         } else {
-          ps.arc(0, Ri, Ri, 270, myInterSect.getAngle2());
-          ps.stroke();
+          ctx.arc(0, Ri, Ri, 270, myInterSect.getAngle2());
+          ctx.stroke();
         }
       }
     }
 
     if ((this.myAstrolabe.topLeft === 1 || this.myAstrolabe.topLeft === 3) && this.myAstrolabe.topRight === 1) {
       //both first and second quadrants unequal hours
-      ps.setFont(5);
+      ctx.setFont(5);
       for (i = 1; i <= 11; i++) {
-        SVGToolKit.drawOutsideCircularText(ps, String(i), 5, 180 - i * 15, unequalRadius + 2);
+        SVGToolKit.drawOutsideCircularText(ctx, String(i), 5, 180 - i * 15, unequalRadius + 2);
       }
     } else if (this.myAstrolabe.topLeft === 1 || this.myAstrolabe.topLeft === 3) {
-      ps.setFont(5);
+      ctx.setFont(5);
       for (i = 1; i <= 6; i++) {
-        SVGToolKit.drawOutsideCircularText(ps, String(7 - i), 5, 90 + (i - 1) * 15, unequalRadius + 2);
+        SVGToolKit.drawOutsideCircularText(ctx, String(7 - i), 5, 90 + (i - 1) * 15, unequalRadius + 2);
       }
     } else if (this.myAstrolabe.topRight === 1) {
-      ps.setFont(5);
+      ctx.setFont(5);
       for (i = 1; i <= 6; i++) {
-        SVGToolKit.drawOutsideCircularText(ps, String(i), 5, i * 15, unequalRadius + 2);
+        SVGToolKit.drawOutsideCircularText(ctx, String(i), 5, i * 15, unequalRadius + 2);
       }
     }
 
@@ -341,59 +341,59 @@ export class BackPrintEngine {
    *
    */
   private buildCotangentScale(myAstrolabe: Astrolabe): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     // compute the radius of the scale. Should intersect corners of shadow squares, if any
     const cotangentRadius = myAstrolabe.materRadius - 80;
 
     // rotate to place center of scale at 0 degrees and mark
-    ps.rotate(-90);
-    ps.newPath();
-    ps.moveTo(cotangentRadius, 0);
-    ps.lineTo(cotangentRadius + 10, 0);
-    ps.stroke();
+    ctx.rotate(-90);
+    ctx.newPath();
+    ctx.moveTo(cotangentRadius, 0);
+    ctx.lineTo(cotangentRadius + 10, 0);
+    ctx.stroke();
 
     let angle: number;
     let i: number;
 
     for (i = 1; i <= 21; i++) {
       angle = AstroMath.toDegrees(Math.atan(i / 7));
-      ps.rotate(-angle);
-      ps.newPath();
-      ps.moveTo(cotangentRadius, 0);
-      ps.lineTo(cotangentRadius + 7, 0);
-      ps.stroke();
+      ctx.rotate(-angle);
+      ctx.newPath();
+      ctx.moveTo(cotangentRadius, 0);
+      ctx.lineTo(cotangentRadius + 7, 0);
+      ctx.stroke();
       if (i <= 12 || i === 14 || i === 16 || i === 18 || i === 21) {
-        ps.setFont(5);
-        SVGToolKit.drawInsideCircularText(ps, String(i), 5, 0, cotangentRadius + 10);
+        ctx.setFont(5);
+        SVGToolKit.drawInsideCircularText(ctx, String(i), 5, 0, cotangentRadius + 10);
       }
-      ps.rotate(angle);
+      ctx.rotate(angle);
     }
 
     for (i = 1; i <= 32; i++) {
       angle = AstroMath.toDegrees(Math.atan(i / 12));
-      ps.rotate(angle);
-      ps.newPath();
-      ps.moveTo(cotangentRadius, 0);
-      ps.lineTo(cotangentRadius + 7, 0);
-      ps.stroke();
+      ctx.rotate(angle);
+      ctx.newPath();
+      ctx.moveTo(cotangentRadius, 0);
+      ctx.lineTo(cotangentRadius + 7, 0);
+      ctx.stroke();
       if (i <= 10 || i === 12 || i === 14 || i === 16 || i === 18 || i === 20 || i === 24 || i === 28 || i === 32) {
-        ps.setFont(5);
-        SVGToolKit.drawInsideCircularText(ps, String(i), 5, 0, cotangentRadius + 10);
+        ctx.setFont(5);
+        SVGToolKit.drawInsideCircularText(ctx, String(i), 5, 0, cotangentRadius + 10);
       }
-      ps.rotate(-angle);
+      ctx.rotate(-angle);
     }
     //rotate back
-    ps.rotate(+90);
+    ctx.rotate(+90);
 
     // draw scale rings
     const startAngle = 270 - AstroMath.toDegrees(Math.atan(21 / 7));
     const endAngle = 270 + AstroMath.toDegrees(Math.atan(32 / 12));
-    ps.newPath();
-    ps.arc(0, 0, cotangentRadius, startAngle, endAngle);
-    ps.stroke();
-    ps.newPath();
-    ps.arc(0, 0, cotangentRadius + 5, startAngle, endAngle);
-    ps.stroke();
+    ctx.newPath();
+    ctx.arc(0, 0, cotangentRadius, startAngle, endAngle);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.arc(0, 0, cotangentRadius + 5, startAngle, endAngle);
+    ctx.stroke();
   }
 
   /**
@@ -401,7 +401,7 @@ export class BackPrintEngine {
    *
    */
   private buildShadowSquare(): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     //compute size of box
     // note eventually this will be done by looking at what rings are drawn and figuring
     // the remaining radius
@@ -417,14 +417,14 @@ export class BackPrintEngine {
     if (this.myAstrolabe.bottomRight === 1 || this.myAstrolabe.bottomRight === 2 || this.myAstrolabe.bottomRight === 3) {
       //Draw bottom right
       // =============== Create Right Shadow Square =================
-      ps.newPath();
-      ps.moveTo(0, 0);
-      ps.lineTo(shadowSide, 0);
-      ps.lineTo(shadowSide, -shadowSide);
-      ps.lineTo(0, -shadowSide);
-      ps.lineTo(0, 0);
-      ps.stroke();
-      ps.moveTo(0, 0);
+      ctx.newPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(shadowSide, 0);
+      ctx.lineTo(shadowSide, -shadowSide);
+      ctx.lineTo(0, -shadowSide);
+      ctx.lineTo(0, 0);
+      ctx.stroke();
+      ctx.moveTo(0, 0);
 
       //How many divisons? 7 10 12
       if (this.myAstrolabe.bottomRight === 1) {
@@ -437,104 +437,104 @@ export class BackPrintEngine {
 
       for (count = 1; count < div; count++) {
         // print division lines
-        ps.moveTo(0, 0);
-        ps.lineTo(shadowSide, -((shadowSide / div) * count));
-        ps.stroke();
-        ps.moveTo(0, 0);
-        ps.lineTo((shadowSide / div) * count, -shadowSide);
-        ps.stroke();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(shadowSide, -((shadowSide / div) * count));
+        ctx.stroke();
+        ctx.moveTo(0, 0);
+        ctx.lineTo((shadowSide / div) * count, -shadowSide);
+        ctx.stroke();
       }
 
-      ps.newPath();
-      ps.setGray(1);
-      ps.moveTo(0, 0);
-      ps.lineTo(shadowSide - 6, 0);
-      ps.lineTo(shadowSide - 6, -(shadowSide - 6));
-      ps.lineTo(0, -(shadowSide - 6));
-      ps.lineTo(0, 0);
-      ps.fill();
-      ps.newPath();
-      ps.setGray(0);
-      ps.moveTo(0, 0);
-      ps.lineTo(shadowSide - 6, 0);
-      ps.lineTo(shadowSide - 6, -(shadowSide - 6));
-      ps.lineTo(0, -(shadowSide - 6));
-      ps.lineTo(0, 0);
-      ps.stroke();
+      ctx.newPath();
+      ctx.setGray(1);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(shadowSide - 6, 0);
+      ctx.lineTo(shadowSide - 6, -(shadowSide - 6));
+      ctx.lineTo(0, -(shadowSide - 6));
+      ctx.lineTo(0, 0);
+      ctx.fill();
+      ctx.newPath();
+      ctx.setGray(0);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(shadowSide - 6, 0);
+      ctx.lineTo(shadowSide - 6, -(shadowSide - 6));
+      ctx.lineTo(0, -(shadowSide - 6));
+      ctx.lineTo(0, 0);
+      ctx.stroke();
 
       if (div === 10 || div === 12) {
         // if side is divided into ten or 12 sections
         //draw 1/2 way mark
-        ps.moveTo(0, 0);
-        ps.lineTo(shadowSide, -shadowSide / 2.0);
-        ps.stroke();
-        ps.moveTo(0, 0);
-        ps.lineTo(shadowSide / 2.0, -shadowSide);
-        ps.stroke();
-        ps.newPath();
-        ps.setGray(1);
-        ps.moveTo(0, 0);
-        ps.lineTo(shadowSide - 12, 0);
-        ps.lineTo(shadowSide - 12, -(shadowSide - 12));
-        ps.lineTo(0, -(shadowSide - 12));
-        ps.lineTo(0, 0);
-        ps.fill();
-        ps.setGray(0);
-        ps.moveTo(shadowSide / 2.0 - 8, -(shadowSide - 7));
-        ps.setFont(5);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(shadowSide, -shadowSide / 2.0);
+        ctx.stroke();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(shadowSide / 2.0, -shadowSide);
+        ctx.stroke();
+        ctx.newPath();
+        ctx.setGray(1);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(shadowSide - 12, 0);
+        ctx.lineTo(shadowSide - 12, -(shadowSide - 12));
+        ctx.lineTo(0, -(shadowSide - 12));
+        ctx.lineTo(0, 0);
+        ctx.fill();
+        ctx.setGray(0);
+        ctx.moveTo(shadowSide / 2.0 - 8, -(shadowSide - 7));
+        ctx.setFont(5);
         if (div === 10) {
           // mark 5 line
-          ps.show('5');
-          ps.moveTo(shadowSide - 10, -(shadowSide / 2.0));
-          ps.show('5');
+          ctx.show('5');
+          ctx.moveTo(shadowSide - 10, -(shadowSide / 2.0));
+          ctx.show('5');
         }
         if (div === 12) {
           // mark 6 line
-          ps.show('6');
-          ps.moveTo(shadowSide - 10, -(shadowSide / 2.0));
-          ps.show('6');
+          ctx.show('6');
+          ctx.moveTo(shadowSide - 10, -(shadowSide / 2.0));
+          ctx.show('6');
         }
       }
-      ps.newPath();
-      ps.moveTo(0, 0);
-      ps.lineTo(shadowSide - 12, 0);
-      ps.lineTo(shadowSide - 12, -(shadowSide - 12));
-      ps.lineTo(0, -(shadowSide - 12));
-      ps.lineTo(0, 0);
-      ps.stroke();
-      ps.moveTo(0, 0);
+      ctx.newPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(shadowSide - 12, 0);
+      ctx.lineTo(shadowSide - 12, -(shadowSide - 12));
+      ctx.lineTo(0, -(shadowSide - 12));
+      ctx.lineTo(0, 0);
+      ctx.stroke();
+      ctx.moveTo(0, 0);
       // mark 45 line
-      ps.lineTo(shadowSide, -shadowSide);
-      ps.stroke(); // 45 line
-      ps.moveTo(shadowSide - 16, -(shadowSide - 7));
-      ps.setFont(5);
-      ps.show(String(Math.round(div))); // round to get rid of decimal
+      ctx.lineTo(shadowSide, -shadowSide);
+      ctx.stroke(); // 45 line
+      ctx.moveTo(shadowSide - 16, -(shadowSide - 7));
+      ctx.setFont(5);
+      ctx.show(String(Math.round(div))); // round to get rid of decimal
 
       // Label
-      ps.moveTo(shadowSide / 2.0, -(shadowSide - 15));
-      ps.setFont(8);
-      SVGToolKit.centerText(ps, 'Umbra Recta');
+      ctx.moveTo(shadowSide / 2.0, -(shadowSide - 15));
+      ctx.setFont(8);
+      SVGToolKit.centerText(ctx, 'Umbra Recta');
 
-      ps.rotate(90);
-      ps.moveTo(-(shadowSide / 2.0), -(shadowSide - 15));
-      ps.setFont(8);
-      SVGToolKit.centerText(ps, 'Umbra Versa');
-      ps.rotate(-90);
+      ctx.rotate(90);
+      ctx.moveTo(-(shadowSide / 2.0), -(shadowSide - 15));
+      ctx.setFont(8);
+      SVGToolKit.centerText(ctx, 'Umbra Versa');
+      ctx.rotate(-90);
       // =============== End Right Shadow Square =================
     }
 
     if (this.myAstrolabe.bottomLeft === 1 || this.myAstrolabe.bottomLeft === 2 || this.myAstrolabe.bottomLeft === 3) {
       //Draw bottomleft
       // =============== Create Left Shadow Square =================
-      ps.newPath();
-      ps.moveTo(0, 0);
-      ps.lineTo(-shadowSide, 0);
-      ps.lineTo(-shadowSide, -shadowSide);
-      ps.lineTo(0, -shadowSide);
-      ps.lineTo(0, 0);
-      ps.stroke();
+      ctx.newPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-shadowSide, 0);
+      ctx.lineTo(-shadowSide, -shadowSide);
+      ctx.lineTo(0, -shadowSide);
+      ctx.lineTo(0, 0);
+      ctx.stroke();
 
-      ps.moveTo(0, 0);
+      ctx.moveTo(0, 0);
 
       //How many divisons? 7 10 12
       if (this.myAstrolabe.bottomLeft === 1) {
@@ -547,88 +547,88 @@ export class BackPrintEngine {
 
       for (count = 1; count < div; count++) {
         // print divison lines
-        ps.moveTo(0, 0);
-        ps.lineTo(-shadowSide, -((shadowSide / div) * count));
-        ps.stroke();
-        ps.moveTo(0, 0);
-        ps.lineTo(-((shadowSide / div) * count), -shadowSide);
-        ps.stroke();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-shadowSide, -((shadowSide / div) * count));
+        ctx.stroke();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-((shadowSide / div) * count), -shadowSide);
+        ctx.stroke();
       }
 
-      ps.newPath();
-      ps.setGray(1);
-      ps.moveTo(0, 0);
-      ps.lineTo(-(shadowSide - 6), 0);
-      ps.lineTo(-(shadowSide - 6), -(shadowSide - 6));
-      ps.lineTo(0, -(shadowSide - 6));
-      ps.lineTo(0, 0);
-      ps.fill();
-      ps.newPath();
-      ps.setGray(0);
-      ps.moveTo(0, 0);
-      ps.lineTo(-(shadowSide - 6), 0);
-      ps.lineTo(-(shadowSide - 6), -(shadowSide - 6));
-      ps.lineTo(0, -(shadowSide - 6));
-      ps.lineTo(0, 0);
-      ps.stroke();
+      ctx.newPath();
+      ctx.setGray(1);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-(shadowSide - 6), 0);
+      ctx.lineTo(-(shadowSide - 6), -(shadowSide - 6));
+      ctx.lineTo(0, -(shadowSide - 6));
+      ctx.lineTo(0, 0);
+      ctx.fill();
+      ctx.newPath();
+      ctx.setGray(0);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-(shadowSide - 6), 0);
+      ctx.lineTo(-(shadowSide - 6), -(shadowSide - 6));
+      ctx.lineTo(0, -(shadowSide - 6));
+      ctx.lineTo(0, 0);
+      ctx.stroke();
 
       if (div === 10 || div === 12) {
         // if side is divided into ten or 12 sections, add a mark at five
-        ps.moveTo(0, 0);
-        ps.lineTo(-shadowSide, -shadowSide / 2.0);
-        ps.stroke();
-        ps.moveTo(0, 0);
-        ps.lineTo(-shadowSide / 2.0, -shadowSide);
-        ps.stroke();
-        ps.newPath();
-        ps.setGray(1);
-        ps.moveTo(0, 0);
-        ps.lineTo(-(shadowSide - 12), 0);
-        ps.lineTo(-(shadowSide - 12), -(shadowSide - 12));
-        ps.lineTo(0, -(shadowSide - 12));
-        ps.lineTo(0, 0);
-        ps.fill();
-        ps.setGray(0);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-shadowSide, -shadowSide / 2.0);
+        ctx.stroke();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-shadowSide / 2.0, -shadowSide);
+        ctx.stroke();
+        ctx.newPath();
+        ctx.setGray(1);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-(shadowSide - 12), 0);
+        ctx.lineTo(-(shadowSide - 12), -(shadowSide - 12));
+        ctx.lineTo(0, -(shadowSide - 12));
+        ctx.lineTo(0, 0);
+        ctx.fill();
+        ctx.setGray(0);
         // mark mid line
-        ps.moveTo(-(shadowSide / 2.0 - 6), -(shadowSide - 7));
-        ps.setFont(5);
+        ctx.moveTo(-(shadowSide / 2.0 - 6), -(shadowSide - 7));
+        ctx.setFont(5);
         if (div === 10) {
-          ps.show('5');
-          ps.moveTo(-(shadowSide - 8), -(shadowSide / 2.0));
-          ps.show('5');
+          ctx.show('5');
+          ctx.moveTo(-(shadowSide - 8), -(shadowSide / 2.0));
+          ctx.show('5');
         }
         if (div === 12) {
-          ps.show('6');
-          ps.moveTo(-(shadowSide - 8), -(shadowSide / 2.0));
-          ps.show('6');
+          ctx.show('6');
+          ctx.moveTo(-(shadowSide - 8), -(shadowSide / 2.0));
+          ctx.show('6');
         }
       }
-      ps.newPath();
-      ps.moveTo(0, 0);
-      ps.lineTo(-(shadowSide - 12), 0);
-      ps.lineTo(-(shadowSide - 12), -(shadowSide - 12));
-      ps.lineTo(0, -(shadowSide - 12));
-      ps.lineTo(0, 0);
-      ps.stroke();
-      ps.moveTo(0, 0);
+      ctx.newPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-(shadowSide - 12), 0);
+      ctx.lineTo(-(shadowSide - 12), -(shadowSide - 12));
+      ctx.lineTo(0, -(shadowSide - 12));
+      ctx.lineTo(0, 0);
+      ctx.stroke();
+      ctx.moveTo(0, 0);
       // 45 line
-      ps.lineTo(-shadowSide, -shadowSide);
-      ps.stroke();
+      ctx.lineTo(-shadowSide, -shadowSide);
+      ctx.stroke();
       // mark 45 line
-      ps.moveTo(-(shadowSide - 9), -(shadowSide - 7));
-      ps.setFont(5);
-      ps.show(String(Math.round(div)));
+      ctx.moveTo(-(shadowSide - 9), -(shadowSide - 7));
+      ctx.setFont(5);
+      ctx.show(String(Math.round(div)));
 
       // Label
-      ps.moveTo(-(shadowSide / 2.0), -(shadowSide - 15));
-      ps.setFont(8);
-      SVGToolKit.centerText(ps, 'Umbra Recta');
+      ctx.moveTo(-(shadowSide / 2.0), -(shadowSide - 15));
+      ctx.setFont(8);
+      SVGToolKit.centerText(ctx, 'Umbra Recta');
 
-      ps.rotate(-90);
-      ps.moveTo(shadowSide / 2.0, -(shadowSide - 15));
-      ps.setFont(8);
-      SVGToolKit.centerText(ps, 'Umbra Versa');
-      ps.rotate(90);
+      ctx.rotate(-90);
+      ctx.moveTo(shadowSide / 2.0, -(shadowSide - 15));
+      ctx.setFont(8);
+      SVGToolKit.centerText(ctx, 'Umbra Versa');
+      ctx.rotate(90);
       // =============== End Left Shadow Square =================
     }
 
@@ -636,38 +636,38 @@ export class BackPrintEngine {
       //Draw bottomleft horz shadow scale
       // =============== Create Left Horz Shadow scale =================
       // draw box
-      ps.newPath();
-      ps.moveTo(0, 0);
-      ps.lineTo(-182, 0);
-      ps.lineTo(-182, -28);
-      ps.lineTo(0, -28);
-      ps.lineTo(0, 0);
-      ps.stroke();
+      ctx.newPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-182, 0);
+      ctx.lineTo(-182, -28);
+      ctx.lineTo(0, -28);
+      ctx.lineTo(0, 0);
+      ctx.stroke();
 
-      ps.newPath();
-      ps.moveTo(0, -23);
-      ps.lineTo(-182, -23);
-      ps.stroke();
+      ctx.newPath();
+      ctx.moveTo(0, -23);
+      ctx.lineTo(-182, -23);
+      ctx.stroke();
 
       for (count = 0; count < 7; count++) {
-        ps.newPath();
-        ps.moveTo(-count * 28, 0);
-        ps.lineTo(-count * 28, -28);
-        ps.stroke();
+        ctx.newPath();
+        ctx.moveTo(-count * 28, 0);
+        ctx.lineTo(-count * 28, -28);
+        ctx.stroke();
       }
 
       for (count = 0; count < 26; count++) {
-        ps.newPath();
-        ps.moveTo(-count * 7, -23);
-        ps.lineTo(-count * 7, -28);
-        ps.stroke();
+        ctx.newPath();
+        ctx.moveTo(-count * 7, -23);
+        ctx.lineTo(-count * 7, -28);
+        ctx.stroke();
       }
 
       for (count = 1; count < 7; count++) {
         // label
-        ps.moveTo(-(count * 28 + 4), -19);
-        ps.setFont(5);
-        SVGToolKit.centerText(ps, String(count));
+        ctx.moveTo(-(count * 28 + 4), -19);
+        ctx.setFont(5);
+        SVGToolKit.centerText(ctx, String(count));
       }
 
       // =============== End Left Horz Shadow scale =================
@@ -677,46 +677,46 @@ export class BackPrintEngine {
       //Draw bottom right horz shadow scale
       // =============== Create Right Horz Shadow scale =================
       // draw box
-      ps.newPath();
-      ps.moveTo(0, 0);
-      ps.lineTo(182, 0);
-      ps.lineTo(182, -28);
-      ps.lineTo(0, -28);
-      ps.lineTo(0, 0);
-      ps.stroke();
+      ctx.newPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(182, 0);
+      ctx.lineTo(182, -28);
+      ctx.lineTo(0, -28);
+      ctx.lineTo(0, 0);
+      ctx.stroke();
 
-      ps.newPath();
-      ps.moveTo(0, -23);
-      ps.lineTo(182, -23);
-      ps.stroke();
+      ctx.newPath();
+      ctx.moveTo(0, -23);
+      ctx.lineTo(182, -23);
+      ctx.stroke();
 
       for (count = 0; count < 7; count++) {
-        ps.newPath();
-        ps.moveTo(count * 28, 0);
-        ps.lineTo(count * 28, -28);
-        ps.stroke();
+        ctx.newPath();
+        ctx.moveTo(count * 28, 0);
+        ctx.lineTo(count * 28, -28);
+        ctx.stroke();
       }
 
       for (count = 0; count < 26; count++) {
-        ps.newPath();
-        ps.moveTo(count * 7, -23);
-        ps.lineTo(count * 7, -28);
-        ps.stroke();
+        ctx.newPath();
+        ctx.moveTo(count * 7, -23);
+        ctx.lineTo(count * 7, -28);
+        ctx.stroke();
       }
 
       for (count = 1; count < 7; count++) { // label
-        ps.moveTo(count * 28 + 4, -19);
-        ps.setFont(5);
-        SVGToolKit.centerText(ps, String(count));
+        ctx.moveTo(count * 28 + 4, -19);
+        ctx.setFont(5);
+        SVGToolKit.centerText(ctx, String(count));
       }
 
       // =============== End Right Horz Shadow scale =================
     }
 
     if (this.myAstrolabe.showCotangentScale) {
-      ps.gSave();
+      ctx.gSave();
       this.buildCotangentScale(this.myAstrolabe);
-      ps.gRestore();
+      ctx.gRestore();
     }
   }
 
@@ -725,7 +725,7 @@ export class BackPrintEngine {
    *
    */
   private buildLunarMansions(): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     //compute size of shadow square box
     //Needed even if no shadow Squares are to be printed
     let count: number;
@@ -739,79 +739,79 @@ export class BackPrintEngine {
 
     // ==================== Create Lunar Mansions ====================
     // mark background
-    ps.setGray(1); // set to white
-    ps.newPath();
-    ps.moveTo(0, 0);
-    ps.lineTo(-mansionRadius, 0);
-    ps.arc(0, 0, mansionRadius, 180, 360);
-    ps.lineTo(0, 0);
-    ps.fill();
+    ctx.setGray(1); // set to white
+    ctx.newPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-mansionRadius, 0);
+    ctx.arc(0, 0, mansionRadius, 180, 360);
+    ctx.lineTo(0, 0);
+    ctx.fill();
 
     // Draw circles
-    ps.setGray(0);
-    ps.newPath();
-    ps.arc(0, 0, mansionRadius, 180, 360);
-    ps.stroke();
-    ps.newPath();
-    ps.arc(0, 0, mansionRadius - 16, 180, 360);
-    ps.stroke();
-    ps.newPath();
-    ps.arc(0, 0, mansionRadius - 20, 180, 360);
-    ps.stroke();
-    ps.newPath();
-    ps.arc(0, 0, mansionRadius - 55, 180, 360);
-    ps.stroke();
-    ps.newPath();
-    ps.arc(0, 0, mansionRadius - 59, 180, 360);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(mansionRadius, 0);
-    ps.lineTo(-mansionRadius, 0);
-    ps.stroke();
+    ctx.setGray(0);
+    ctx.newPath();
+    ctx.arc(0, 0, mansionRadius, 180, 360);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.arc(0, 0, mansionRadius - 16, 180, 360);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.arc(0, 0, mansionRadius - 20, 180, 360);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.arc(0, 0, mansionRadius - 55, 180, 360);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.arc(0, 0, mansionRadius - 59, 180, 360);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(mansionRadius, 0);
+    ctx.lineTo(-mansionRadius, 0);
+    ctx.stroke();
 
     // Draw zodiac divisons
-    ps.setGray(0);
+    ctx.setGray(0);
     for (count = 1; count < 12; count++) {
-      ps.rotate(15);
-      ps.newPath();
-      ps.moveTo(-mansionRadius, 0);
-      ps.lineTo(-(mansionRadius - 16), 0);
-      ps.stroke();
+      ctx.rotate(15);
+      ctx.newPath();
+      ctx.moveTo(-mansionRadius, 0);
+      ctx.lineTo(-(mansionRadius - 16), 0);
+      ctx.stroke();
     }
     // rotate back
-    ps.rotate(-165);
+    ctx.rotate(-165);
 
     // Draw Lunar House divisons 6.43 degrees each
-    ps.setGray(0);
+    ctx.setGray(0);
     for (count = 1; count < 28; count++) {
-      ps.rotate(6.43);
-      ps.newPath();
-      ps.moveTo(-(mansionRadius - 20), 0);
-      ps.lineTo(-(mansionRadius - 55), 0);
-      ps.stroke();
+      ctx.rotate(6.43);
+      ctx.newPath();
+      ctx.moveTo(-(mansionRadius - 20), 0);
+      ctx.lineTo(-(mansionRadius - 55), 0);
+      ctx.stroke();
     }
     // rotate back
-    ps.rotate(-173.61);
+    ctx.rotate(-173.61);
 
     // Label
     //Mark Zodiac Labels
-    ps.gSave();
-    ps.rotate(-97.5);
-    ps.setFont(5);
+    ctx.gSave();
+    ctx.rotate(-97.5);
+    ctx.setFont(5);
     for (count = 0; count <= 11; count++) {
-      ps.rotate(15);
-      ZodiacSigns.placeSignNumAt(ps, count + 1, { x: 0, y: -(mansionRadius - 8) }, 0.35, 0.35);
+      ctx.rotate(15);
+      ZodiacSigns.placeSignNumAt(ctx, count + 1, { x: 0, y: -(mansionRadius - 8) }, 0.35, 0.35);
     }
-    ps.gRestore();
+    ctx.gRestore();
 
     //Mark Mansions Labels
-    ps.setFont(5);
+    ctx.setFont(5);
     for (count = 0; count < 28; count++) {
-      ps.moveTo(-(mansionRadius - 25), -5);
-      ps.show(Astrolabe.LUNARHOUSESNAMES[count]);
-      ps.rotate(6.43);
+      ctx.moveTo(-(mansionRadius - 25), -5);
+      ctx.show(Astrolabe.LUNARHOUSESNAMES[count]);
+      ctx.rotate(6.43);
     }
-    ps.rotate(-180);
+    ctx.rotate(-180);
   }
 
   /**
@@ -819,100 +819,100 @@ export class BackPrintEngine {
    *
    */
   private buildBackLimb(): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     const outerRadius = this.myAstrolabe.materRadius;
     let count: number;
     let count1: number;
 
     // ==================== Create Back ====================
     // Draw outer circle
-    ps.setGray(1);
-    ps.arc(0, 0, outerRadius, 0, 360);
-    ps.fill();
-    ps.setGray(0);
-    ps.arc(0, 0, outerRadius, 0, 360);
-    ps.stroke();
+    ctx.setGray(1);
+    ctx.arc(0, 0, outerRadius, 0, 360);
+    ctx.fill();
+    ctx.setGray(0);
+    ctx.arc(0, 0, outerRadius, 0, 360);
+    ctx.stroke();
 
     // Draw degree rings
-    ps.setGray(0);
-    ps.arc(0, 0, outerRadius - 5, 0, 360);
-    ps.stroke();
-    ps.arc(0, 0, outerRadius - 10, 0, 360);
-    ps.stroke();
-    ps.arc(0, 0, outerRadius - 15, 0, 360);
-    ps.stroke();
-    ps.arc(0, 0, outerRadius - 30, 0, 360);
-    ps.stroke();
+    ctx.setGray(0);
+    ctx.arc(0, 0, outerRadius - 5, 0, 360);
+    ctx.stroke();
+    ctx.arc(0, 0, outerRadius - 10, 0, 360);
+    ctx.stroke();
+    ctx.arc(0, 0, outerRadius - 15, 0, 360);
+    ctx.stroke();
+    ctx.arc(0, 0, outerRadius - 30, 0, 360);
+    ctx.stroke();
 
     // create 30 degree marks
     for (count = 1; count <= 12; count++) {
-      ps.moveTo(outerRadius - 30, 0);
-      ps.lineTo(outerRadius, 0);
-      ps.stroke();
-      ps.rotate(30);
+      ctx.moveTo(outerRadius - 30, 0);
+      ctx.lineTo(outerRadius, 0);
+      ctx.stroke();
+      ctx.rotate(30);
     }
 
     // create 10 degree marks
     for (count = 1; count <= 36; count++) {
-      ps.moveTo(outerRadius - 15, 0);
-      ps.lineTo(outerRadius, 0);
-      ps.stroke();
-      ps.rotate(10);
+      ctx.moveTo(outerRadius - 15, 0);
+      ctx.lineTo(outerRadius, 0);
+      ctx.stroke();
+      ctx.rotate(10);
     }
 
     // create 5 degree marks
-    ps.rotate(5); //we make the 5 deg marks by rotating the 10 deg marks 5 deg
+    ctx.rotate(5); //we make the 5 deg marks by rotating the 10 deg marks 5 deg
     for (count = 1; count <= 36; count++) {
-      ps.moveTo(outerRadius - 13, 0);
-      ps.lineTo(outerRadius - 2, 0);
-      ps.stroke();
-      ps.rotate(10);
+      ctx.moveTo(outerRadius - 13, 0);
+      ctx.lineTo(outerRadius - 2, 0);
+      ctx.stroke();
+      ctx.rotate(10);
     }
-    ps.rotate(-5); //rotate back
+    ctx.rotate(-5); //rotate back
 
     // create degree marks
     for (count = 1; count <= 360; count++) {
-      ps.moveTo(outerRadius - 10, 0);
-      ps.lineTo(outerRadius - 5, 0);
-      ps.stroke();
-      ps.rotate(1);
+      ctx.moveTo(outerRadius - 10, 0);
+      ctx.lineTo(outerRadius - 5, 0);
+      ctx.stroke();
+      ctx.rotate(1);
     }
 
     if (this.myAstrolabe.zodiacSymbols) {
       //Mark Zodiac symbols
-      ps.gSave();
-      ps.rotate(-75);
+      ctx.gSave();
+      ctx.rotate(-75);
       for (count = 0; count <= 11; count++) {
-        ZodiacSigns.placeSignNumAt(ps, count + 1, { x: 0, y: outerRadius - 22 }, 0.35, 0.35);
-        ps.rotate(30);
+        ZodiacSigns.placeSignNumAt(ctx, count + 1, { x: 0, y: outerRadius - 22 }, 0.35, 0.35);
+        ctx.rotate(30);
       }
-      ps.gRestore();
+      ctx.gRestore();
     } else {
       //Mark Zodiac Labels
-      ps.setFont(10);
+      ctx.setFont(10);
       for (count = 0; count <= 11; count++) {
-        SVGToolKit.drawOutsideCircularText(ps, Astrolabe.ZODIAC[count], 10, count * 30 + 15, outerRadius - 25);
+        SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.ZODIAC[count], 10, count * 30 + 15, outerRadius - 25);
       }
     }
 
     //Mark Zodiac Degrees
-    ps.setFont(5);
+    ctx.setFont(5);
     for (count = 0; count <= 11; count++) {
       for (count1 = 1; count1 <= 3; count1++) {
-        SVGToolKit.drawOutsideCircularText(ps, String(count1 * 10), 5, count * 30 + count1 * 10 - 1, outerRadius - 14);
+        SVGToolKit.drawOutsideCircularText(ctx, String(count1 * 10), 5, count * 30 + count1 * 10 - 1, outerRadius - 14);
       }
     }
 
     //Mark degrees
-    ps.setFont(5);
+    ctx.setFont(5);
     for (count = 1; count <= 9; count++) {
-      SVGToolKit.drawOutsideCircularText(ps, String(count * 10), 5, count * 10 - 1, outerRadius - 4);
+      SVGToolKit.drawOutsideCircularText(ctx, String(count * 10), 5, count * 10 - 1, outerRadius - 4);
     }
     for (count = 1; count <= 9; count++) {
-      SVGToolKit.drawOutsideCircularText(ps, String(count * 10), 5, 180 - count * 10 + 1, outerRadius - 4);
+      SVGToolKit.drawOutsideCircularText(ctx, String(count * 10), 5, 180 - count * 10 + 1, outerRadius - 4);
     }
 
-    ps.setGray(0);
+    ctx.setGray(0);
     // ==================== End Create Back ====================
   }
 
@@ -923,7 +923,7 @@ export class BackPrintEngine {
    *
    */
   labelBack(myAstrolabe: Astrolabe): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     // get labels
     const meFecit = 'astrolabeproject.com me fecit';
     const owner = myAstrolabe.userName;
@@ -959,43 +959,43 @@ export class BackPrintEngine {
       lonLabelPos = myAstrolabe.materRadius - 98;
       localPos = myAstrolabe.materRadius - 108;
     }
-    ps.setFont(5);
-    SVGToolKit.drawInsideCircularText(ps, meFecit, 5, -90, fecitPos);
+    ctx.setFont(5);
+    SVGToolKit.drawInsideCircularText(ctx, meFecit, 5, -90, fecitPos);
 
-    ps.setFont(7);
+    ctx.setFont(7);
 
     if (owner.length > 0 && owner !== 'Your Name') {
-      ps.moveTo(0, -ownerPos);
-      SVGToolKit.centerText(ps, owner);
+      ctx.moveTo(0, -ownerPos);
+      SVGToolKit.centerText(ctx, owner);
     }
 
     if (myAstrolabe.showTimeCorrection) {
-      ps.moveTo(0, -correctionPos);
-      SVGToolKit.centerText(ps, AstroMath.getTimeCorrection(myAstrolabe.location.lonDegrees, myAstrolabe.location.lonMinutes,
+      ctx.moveTo(0, -correctionPos);
+      SVGToolKit.centerText(ctx, AstroMath.getTimeCorrection(myAstrolabe.location.lonDegrees, myAstrolabe.location.lonMinutes,
         myAstrolabe.location.lonSeconds, myAstrolabe.location.lonHemisphere));
     }
 
-    ps.moveTo(0, -lonLabelPos);
-    SVGToolKit.centerText(ps, longitudeLabel);
+    ctx.moveTo(0, -lonLabelPos);
+    SVGToolKit.centerText(ctx, longitudeLabel);
 
     if (local.length > 0) {
-      ps.moveTo(0, -localPos);
-      SVGToolKit.centerText(ps, local);
+      ctx.moveTo(0, -localPos);
+      SVGToolKit.centerText(ctx, local);
     }
   }
 
   drawEOT(): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     const outerRadius = this.myAstrolabe.materRadius - 80;
     const innerRadius = outerRadius / 4.0;
 
     const points = AstroMath.equationOfTimePoints(innerRadius, outerRadius, AstroMath.getT(this.myAstrolabe.epochYear));
-    ps.newPath();
-    ps.moveTo(points[0].x, points[0].y);
+    ctx.newPath();
+    ctx.moveTo(points[0].x, points[0].y);
     for (const point of points) {
-      ps.lineTo(point.x, point.y);
+      ctx.lineTo(point.x, point.y);
     }
-    ps.stroke();
+    ctx.stroke();
   }
 
   /**
@@ -1008,36 +1008,36 @@ export class BackPrintEngine {
    */
   createBack(myAstrolabeIn: Astrolabe): string {
     this.myAstrolabe = myAstrolabeIn;
-    this.ps = new PostScript(this.font);
-    const ps = this.ps;
+    this.ctx = new GraphicsContext(this.font);
+    const ctx = this.ctx;
 
     // setup
 
     if (this.myAstrolabe.showRegistrationMarks) {
-      SVGToolKit.registrationMarks(ps);
+      SVGToolKit.registrationMarks(ctx);
     }
 
-    ps.translate(306, 396);
-    ps.setLineWidth(0.1);
+    ctx.translate(306, 396);
+    ctx.setLineWidth(0.1);
 
     if (this.myAstrolabe.showThrone) {
-      ps.gSave();
+      ctx.gSave();
       if (this.myAstrolabe.shapeOption === 1) {
-        SVGToolKit.buildMaterThrone2(ps, this.myAstrolabe);
+        SVGToolKit.buildMaterThrone2(ctx, this.myAstrolabe);
       } else {
-        SVGToolKit.buildMaterThrone(ps, this.myAstrolabe);
+        SVGToolKit.buildMaterThrone(ctx, this.myAstrolabe);
       }
-      ps.gRestore();
+      ctx.gRestore();
     }
     if (this.myAstrolabe.shapeOption === 1) {
-      ps.gSave();
-      SVGToolKit.buildOctagon(ps, this.myAstrolabe);
-      ps.gRestore();
+      ctx.gSave();
+      SVGToolKit.buildOctagon(ctx, this.myAstrolabe);
+      ctx.gRestore();
     }
-    ps.gSave();
+    ctx.gSave();
     this.buildBackLimb();
-    ps.gRestore();
-    ps.gSave();
+    ctx.gRestore();
+    ctx.gSave();
 
     if (this.myAstrolabe.concentricCalendar) {
       this.buildConcentricCalendarRing();
@@ -1045,45 +1045,45 @@ export class BackPrintEngine {
       this.buildCalendarRing();
     }
 
-    ps.gRestore();
+    ctx.gRestore();
 
     //print third and fourth quadrant
-    ps.gSave();
+    ctx.gSave();
     this.buildShadowSquare();
-    ps.gRestore();
+    ctx.gRestore();
 
     this.labelBack(this.myAstrolabe);
     if (this.myAstrolabe.showLunarMansions) {
       //Arcs
-      ps.gSave();
+      ctx.gSave();
       this.buildLunarMansions();
-      ps.gRestore();
+      ctx.gRestore();
     }
 
     //print first and second quadrant
-    ps.gSave();
+    ctx.gSave();
     if (this.myAstrolabe.topLeft === 2 || this.myAstrolabe.topLeft === 3) {
       //Sin cos grid
-      ps.gSave();
+      ctx.gSave();
       const sineGridTool = new SineGrid(this.myAstrolabe);
-      sineGridTool.buildSineGrid(ps);
-      ps.gRestore();
+      sineGridTool.buildSineGrid(ctx);
+      ctx.gRestore();
     }
-    ps.gRestore();
-    ps.gSave();
+    ctx.gRestore();
+    ctx.gSave();
     this.buildUnequalHoursBack();
-    ps.gRestore();
+    ctx.gRestore();
     if (this.myAstrolabe.topRight === 2 || this.myAstrolabe.topRight === 3) {
       //Arcs
-      ps.gSave();
+      ctx.gSave();
       const arcsTool = new ArcsOfTheSigns(this.myAstrolabe);
       if (this.myAstrolabe.topRight === 2) {
-        arcsTool.buildArcsOfSignsEqual(ps);
+        arcsTool.buildArcsOfSignsEqual(ctx);
       } else {
-        arcsTool.buildArcsOfSignsProjected(ps);
+        arcsTool.buildArcsOfSignsProjected(ctx);
       }
 
-      ps.gRestore();
+      ctx.gRestore();
     }
 
     // EOT
@@ -1093,21 +1093,21 @@ export class BackPrintEngine {
 
     // mark pivot point
     // Mark pivot
-    ps.setGray(1);
-    ps.arc(0, 0, 5, 0, 360);
-    ps.fill();
-    ps.setGray(0);
-    ps.arc(0, 0, 5, 0, 360);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(-5, 0);
-    ps.lineTo(5, 0);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(0, 5);
-    ps.lineTo(0, -5);
-    ps.stroke();
+    ctx.setGray(1);
+    ctx.arc(0, 0, 5, 0, 360);
+    ctx.fill();
+    ctx.setGray(0);
+    ctx.arc(0, 0, 5, 0, 360);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(-5, 0);
+    ctx.lineTo(5, 0);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(0, 5);
+    ctx.lineTo(0, -5);
+    ctx.stroke();
 
-    return ps.toSVG();
+    return ctx.toSVG();
   }
 }

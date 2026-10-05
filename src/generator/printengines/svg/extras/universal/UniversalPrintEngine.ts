@@ -22,17 +22,17 @@ import { Astrolabe } from '../../../../../Astrolabe.ts';
 import { toRadians } from '../../../../../math/AstroMath.ts';
 import { ThreePointCenter } from '../../../../../math/ThreePointCenter.ts';
 import type { Font } from '../../util/Font.ts';
-import { PostScript } from '../../util/PostScript.ts';
+import { GraphicsContext } from '../../util/GraphicsContext.ts';
 import * as SVGToolKit from '../../util/SVGToolKit.ts';
 
 export class UniversalPrintEngine {
   private myAstrolabe: Astrolabe = new Astrolabe();
   private font: Font;
-  private ps: PostScript;
+  private ctx: GraphicsContext;
 
   constructor(font: Font) {
     this.font = font;
-    this.ps = new PostScript(font);
+    this.ctx = new GraphicsContext(font);
   }
 
   /**
@@ -40,36 +40,36 @@ export class UniversalPrintEngine {
    *
    */
   private buildPlate(): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     // ==================== Build Plate ====================
-    ps.newPath();
-    ps.setGray(0);
-    ps.arc(0, 0, this.myAstrolabe.universalLimbRadius, 0, 360);
-    ps.stroke();
+    ctx.newPath();
+    ctx.setGray(0);
+    ctx.arc(0, 0, this.myAstrolabe.universalLimbRadius, 0, 360);
+    ctx.stroke();
 
     // Find center of page and mark it
-    ps.arc(0, 0, 5, 0, 360);
-    ps.stroke();
+    ctx.arc(0, 0, 5, 0, 360);
+    ctx.stroke();
     // draw compass points
-    ps.setLineWidth(0.4);
-    ps.newPath();
-    ps.moveTo(-this.myAstrolabe.universalLimbRadius, 0);
-    ps.lineTo(this.myAstrolabe.universalLimbRadius, 0);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(0, -this.myAstrolabe.universalLimbRadius);
-    ps.lineTo(0, this.myAstrolabe.universalLimbRadius);
-    ps.stroke();
+    ctx.setLineWidth(0.4);
+    ctx.newPath();
+    ctx.moveTo(-this.myAstrolabe.universalLimbRadius, 0);
+    ctx.lineTo(this.myAstrolabe.universalLimbRadius, 0);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(0, -this.myAstrolabe.universalLimbRadius);
+    ctx.lineTo(0, this.myAstrolabe.universalLimbRadius);
+    ctx.stroke();
 
     // ==================== End Build Plate ====================
   }
 
   private buildSaphea(isRete: boolean): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     // ==================== Build Saphea ====================
     // Set Clipping
-    ps.arc(0, 0, this.myAstrolabe.universalLimbRadius, 0, 360);
-    ps.clip();
+    ctx.arc(0, 0, this.myAstrolabe.universalLimbRadius, 0, 360);
+    ctx.clip();
 
     // Draw Polar arcs
     // Equation is:
@@ -86,38 +86,38 @@ export class UniversalPrintEngine {
       if (MyCircle.isCircle) {
         if (count % 2 === 0) {
           if (!isRete) {
-            ps.newPath();
-            ps.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 90, 270);
-            ps.stroke();
-            ps.newPath();
-            ps.arc(-MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 270, 90);
-            ps.stroke();
+            ctx.newPath();
+            ctx.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 90, 270);
+            ctx.stroke();
+            ctx.newPath();
+            ctx.arc(-MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 270, 90);
+            ctx.stroke();
           } else {
-            ps.newPath();
-            ps.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 90, 180);
-            ps.stroke();
-            ps.newPath();
-            ps.arc(-MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 0, 90);
-            ps.stroke();
+            ctx.newPath();
+            ctx.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 90, 180);
+            ctx.stroke();
+            ctx.newPath();
+            ctx.arc(-MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 0, 90);
+            ctx.stroke();
           }
         } else {
-          ps.setGray(0.5);
+          ctx.setGray(0.5);
           if (!isRete) {
-            ps.newPath();
-            ps.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 90, 270);
-            ps.stroke();
-            ps.newPath();
-            ps.arc(-MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 270, 90);
-            ps.stroke();
+            ctx.newPath();
+            ctx.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 90, 270);
+            ctx.stroke();
+            ctx.newPath();
+            ctx.arc(-MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 270, 90);
+            ctx.stroke();
           } else {
-            ps.newPath();
-            ps.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 90, 180);
-            ps.stroke();
-            ps.newPath();
-            ps.arc(-MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 0, 90);
-            ps.stroke();
+            ctx.newPath();
+            ctx.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 90, 180);
+            ctx.stroke();
+            ctx.newPath();
+            ctx.arc(-MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 0, 90);
+            ctx.stroke();
           }
-          ps.setGray(0);
+          ctx.setGray(0);
         }
       }
     }
@@ -132,34 +132,34 @@ export class UniversalPrintEngine {
     // First clear poles above 86 degrees for neatness
     let y = this.myAstrolabe.universalLimbRadius / Math.sin(toRadians(86));
     let r = this.myAstrolabe.universalLimbRadius / Math.tan(toRadians(86));
-    ps.setGray(1);
-    ps.arc(0, y, r, 0, 360);
-    ps.fill();
+    ctx.setGray(1);
+    ctx.arc(0, y, r, 0, 360);
+    ctx.fill();
     if (!isRete) {
-      ps.arc(0, -y, r, 0, 360);
-      ps.fill();
+      ctx.arc(0, -y, r, 0, 360);
+      ctx.fill();
     }
-    ps.setGray(0);
+    ctx.setGray(0);
 
     for (let count = 1; count <= 44; count++) {
       y = this.myAstrolabe.universalLimbRadius / Math.sin(toRadians(count * 2));
       r = this.myAstrolabe.universalLimbRadius / Math.tan(toRadians(count * 2));
       if (count % 5 === 0) {
-        ps.arc(0, y, r, 0, 360);
-        ps.stroke();
+        ctx.arc(0, y, r, 0, 360);
+        ctx.stroke();
         if (!isRete) {
-          ps.arc(0, -y, r, 0, 360);
-          ps.stroke();
+          ctx.arc(0, -y, r, 0, 360);
+          ctx.stroke();
         }
       } else {
-        ps.setGray(0.5);
-        ps.arc(0, y, r, 0, 360);
-        ps.stroke();
+        ctx.setGray(0.5);
+        ctx.arc(0, y, r, 0, 360);
+        ctx.stroke();
         if (!isRete) {
-          ps.arc(0, -y, r, 0, 360);
-          ps.stroke();
+          ctx.arc(0, -y, r, 0, 360);
+          ctx.stroke();
         }
-        ps.setGray(0);
+        ctx.setGray(0);
       }
     }
 
@@ -169,108 +169,108 @@ export class UniversalPrintEngine {
       y = this.myAstrolabe.universalLimbRadius / Math.sin(toRadians(30.5));
       r = this.myAstrolabe.universalLimbRadius / Math.tan(toRadians(30.5));
       const fontSize = 7.0;
-      ps.newPath();
-      ps.setFont(7);
+      ctx.newPath();
+      ctx.setFont(7);
       // define angles kludge
       const angles = [3.7, 8.0, 12.4, 17.2, 23.0];
       const anglesLeft = [4.4, 8.7, 13.2, 18.2, 23.9];
-      ps.translate(0, y);
-      SVGToolKit.drawInsideCircularText(ps, '6', fontSize, 269.5, r);
+      ctx.translate(0, y);
+      SVGToolKit.drawInsideCircularText(ctx, '6', fontSize, 269.5, r);
       for (let i = 0; i < 5; i++) {
-        SVGToolKit.drawInsideCircularText(ps, String(i + 7), fontSize, 270.0 + angles[i], r);
+        SVGToolKit.drawInsideCircularText(ctx, String(i + 7), fontSize, 270.0 + angles[i], r);
       }
       for (let i = 0; i < 5; i++) {
-        SVGToolKit.drawInsideCircularText(ps, String(5 - i), fontSize, 270.0 - anglesLeft[i], r);
+        SVGToolKit.drawInsideCircularText(ctx, String(5 - i), fontSize, 270.0 - anglesLeft[i], r);
       }
-      ps.translate(0, -y);
+      ctx.translate(0, -y);
 
-      ps.rotate(180);
-      ps.newPath();
-      ps.setFont(7);
+      ctx.rotate(180);
+      ctx.newPath();
+      ctx.setFont(7);
       // define angles kludge
-      ps.translate(0, y);
-      SVGToolKit.drawInsideCircularText(ps, '6', fontSize, 270.5, r);
+      ctx.translate(0, y);
+      SVGToolKit.drawInsideCircularText(ctx, '6', fontSize, 270.5, r);
       for (let i = 0; i < 5; i++) {
-        SVGToolKit.drawInsideCircularText(ps, String(i + 7), fontSize, 270.0 + angles[i], r);
+        SVGToolKit.drawInsideCircularText(ctx, String(i + 7), fontSize, 270.0 + angles[i], r);
       }
       for (let i = 0; i < 5; i++) {
-        SVGToolKit.drawInsideCircularText(ps, String(5 - i), fontSize, 270.0 - anglesLeft[i], r);
+        SVGToolKit.drawInsideCircularText(ctx, String(5 - i), fontSize, 270.0 - anglesLeft[i], r);
       }
-      ps.translate(0, -y);
-      ps.rotate(-180);
+      ctx.translate(0, -y);
+      ctx.rotate(-180);
     }
 
     // Draw tropics
     if (!isRete) {
       y = this.myAstrolabe.universalLimbRadius / Math.sin(toRadians(23.44));
       r = this.myAstrolabe.universalLimbRadius / Math.tan(toRadians(23.44));
-      ps.newPath();
-      ps.setDash([4, 4], 0); // set dashed line
-      ps.setRGBColor(1, 0, 0);
-      ps.arc(0, y, r, 0, 360);
-      ps.stroke();
-      ps.arc(0, -y, r, 0, 360);
-      ps.stroke();
-      ps.setGray(0);
-      ps.setDash([], 0); // set solid line
+      ctx.newPath();
+      ctx.setDash([4, 4], 0); // set dashed line
+      ctx.setRGBColor(1, 0, 0);
+      ctx.arc(0, y, r, 0, 360);
+      ctx.stroke();
+      ctx.arc(0, -y, r, 0, 360);
+      ctx.stroke();
+      ctx.setGray(0);
+      ctx.setDash([], 0); // set solid line
     }
 
     // Draw Ecliptic
     // todo: Divide by degrees and calendar options
     if (!isRete) {
-      ps.rotate(23.44);
-      ps.setRGBColor(1, 0, 0);
+      ctx.rotate(23.44);
+      ctx.setRGBColor(1, 0, 0);
       //draw line
-      ps.newPath();
-      ps.moveTo(-this.myAstrolabe.universalLimbRadius, 0);
-      ps.lineTo(this.myAstrolabe.universalLimbRadius, 0);
-      ps.stroke();
+      ctx.newPath();
+      ctx.moveTo(-this.myAstrolabe.universalLimbRadius, 0);
+      ctx.lineTo(this.myAstrolabe.universalLimbRadius, 0);
+      ctx.stroke();
       //draw ticks
       let x: number;
       for (let i = 1; i < 90; i++) {
         x = this.myAstrolabe.universalLimbRadius * Math.tan(toRadians(i / 2.0));
         if (i % 10 === 0) {
-          ps.newPath();
-          ps.moveTo(x, 5);
-          ps.lineTo(x, -5);
-          ps.stroke();
-          ps.newPath();
-          ps.moveTo(-x, 5);
-          ps.lineTo(-x, -5);
-          ps.stroke();
+          ctx.newPath();
+          ctx.moveTo(x, 5);
+          ctx.lineTo(x, -5);
+          ctx.stroke();
+          ctx.newPath();
+          ctx.moveTo(-x, 5);
+          ctx.lineTo(-x, -5);
+          ctx.stroke();
         } else {
-          ps.newPath();
-          ps.moveTo(x, 2);
-          ps.lineTo(x, -2);
-          ps.stroke();
-          ps.newPath();
-          ps.moveTo(-x, 2);
-          ps.lineTo(-x, -2);
-          ps.stroke();
+          ctx.newPath();
+          ctx.moveTo(x, 2);
+          ctx.lineTo(x, -2);
+          ctx.stroke();
+          ctx.newPath();
+          ctx.moveTo(-x, 2);
+          ctx.lineTo(-x, -2);
+          ctx.stroke();
         }
       }
 
       //label signs
-      ps.setFont(10);
+      ctx.setFont(10);
       for (let i = 0; i < 3; i++) {
         const loc = [15, 45, 75];
         x = this.myAstrolabe.universalLimbRadius * Math.tan(toRadians(loc[i] / 2.0));
-        ps.moveTo(x, 5);
-        SVGToolKit.centerText(ps, Astrolabe.ZODIAC[i]);
-        ps.moveTo(-x, 5);
-        SVGToolKit.centerText(ps, Astrolabe.ZODIAC[11 - i]);
+        ctx.moveTo(x, 5);
+        SVGToolKit.centerText(ctx, Astrolabe.ZODIAC[i]);
+        ctx.moveTo(-x, 5);
+        SVGToolKit.centerText(ctx, Astrolabe.ZODIAC[11 - i]);
       }
-      ps.rotate(180); // flip
+      ctx.rotate(180); // flip
       for (let i = 0; i < 3; i++) {
         const loc = [15, 45, 75];
         x = this.myAstrolabe.universalLimbRadius * Math.tan(toRadians(loc[i] / 2.0));
-        ps.moveTo(x, 5);
-        SVGToolKit.centerText(ps, Astrolabe.ZODIAC[i + 6]);
-        ps.moveTo(-x, 5);
-        SVGToolKit.centerText(ps, Astrolabe.ZODIAC[5 - i]);
+        ctx.moveTo(x, 5);
+        SVGToolKit.centerText(ctx, Astrolabe.ZODIAC[i + 6]);
+        ctx.moveTo(-x, 5);
+        SVGToolKit.centerText(ctx, Astrolabe.ZODIAC[5 - i]);
       }
 
-      ps.setGray(0);
+      ctx.setGray(0);
     }
 
     // ==================== End Build Saphea ====================
@@ -281,7 +281,7 @@ export class UniversalPrintEngine {
    *
    */
   private drawLimbScale(): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     let count: number;
     let rotationIncrement: number;
 
@@ -289,27 +289,27 @@ export class UniversalPrintEngine {
     rotationIncrement = 1.0;
     // create degree marks
     for (count = 1; count <= 360; count++) {
-      ps.moveTo(this.myAstrolabe.universalLimbRadius, 0);
-      ps.lineTo(this.myAstrolabe.universalLimbRadius + 5, 0);
-      ps.stroke();
-      ps.rotate(rotationIncrement);
+      ctx.moveTo(this.myAstrolabe.universalLimbRadius, 0);
+      ctx.lineTo(this.myAstrolabe.universalLimbRadius + 5, 0);
+      ctx.stroke();
+      ctx.rotate(rotationIncrement);
     }
     // create 10 degree marks
     for (count = 1; count <= 36; count++) {
-      ps.moveTo(this.myAstrolabe.universalLimbRadius, 0);
-      ps.lineTo(this.myAstrolabe.universalLimbRadius + 10, 0);
-      ps.stroke();
-      ps.rotate(10 * rotationIncrement);
+      ctx.moveTo(this.myAstrolabe.universalLimbRadius, 0);
+      ctx.lineTo(this.myAstrolabe.universalLimbRadius + 10, 0);
+      ctx.stroke();
+      ctx.rotate(10 * rotationIncrement);
     }
     // create 5 degree marks
-    ps.rotate(5);
+    ctx.rotate(5);
     for (count = 1; count <= 36; count++) {
-      ps.moveTo(this.myAstrolabe.universalLimbRadius, 0);
-      ps.lineTo(this.myAstrolabe.universalLimbRadius + 7, 0);
-      ps.stroke();
-      ps.rotate(10 * rotationIncrement);
+      ctx.moveTo(this.myAstrolabe.universalLimbRadius, 0);
+      ctx.lineTo(this.myAstrolabe.universalLimbRadius + 7, 0);
+      ctx.stroke();
+      ctx.rotate(10 * rotationIncrement);
     }
-    ps.rotate(-5);
+    ctx.rotate(-5);
   }
 
   /**
@@ -317,7 +317,7 @@ export class UniversalPrintEngine {
    *
    */
   private labelLimbScale(): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     let count: number;
 
     // Label the degree scale
@@ -326,14 +326,14 @@ export class UniversalPrintEngine {
 
     labelRadius = this.myAstrolabe.universalLimbRadius + 10;
     fontSize = 8.0;
-    ps.setFont(8);
+    ctx.setFont(8);
 
     //Mark degrees
     for (let i = 0; i < 4; i++) {
       for (count = 1; count <= 9; count++) {
-        SVGToolKit.drawOutsideCircularText(ps, String(count * 10), fontSize, count * 10, labelRadius);
+        SVGToolKit.drawOutsideCircularText(ctx, String(count * 10), fontSize, count * 10, labelRadius);
       }
-      ps.rotate(90);
+      ctx.rotate(90);
     }
   }
 
@@ -344,17 +344,17 @@ export class UniversalPrintEngine {
    *
    */
   private buildMaterLimb(): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     // ==================== Create Mater Limb ====================
     // Draw outer circle
-    ps.setGray(1);
-    ps.arc(0, 0, this.myAstrolabe.materRadius, 0, 360);
-    ps.fill();
-    ps.setGray(0);
-    ps.arc(0, 0, this.myAstrolabe.materRadius, 0, 360);
-    ps.stroke();
-    ps.arc(0, 0, this.myAstrolabe.universalLimbRadius, 0, 360);
-    ps.stroke();
+    ctx.setGray(1);
+    ctx.arc(0, 0, this.myAstrolabe.materRadius, 0, 360);
+    ctx.fill();
+    ctx.setGray(0);
+    ctx.arc(0, 0, this.myAstrolabe.materRadius, 0, 360);
+    ctx.stroke();
+    ctx.arc(0, 0, this.myAstrolabe.universalLimbRadius, 0, 360);
+    ctx.stroke();
 
     this.drawLimbScale();
     this.labelLimbScale();
@@ -371,246 +371,246 @@ export class UniversalPrintEngine {
    */
   createRete(myAstrolabeIn: Astrolabe): string {
     this.myAstrolabe = myAstrolabeIn;
-    this.ps = new PostScript(this.font);
-    const ps = this.ps;
+    this.ctx = new GraphicsContext(this.font);
+    const ctx = this.ctx;
 
     // setup
 
     if (this.myAstrolabe.showRegistrationMarks) {
-      SVGToolKit.registrationMarks(ps);
+      SVGToolKit.registrationMarks(ctx);
     }
 
-    ps.translate(306, 396);
-    ps.setLineWidth(0.4);
+    ctx.translate(306, 396);
+    ctx.setLineWidth(0.4);
 
     // Draw the Saphea
-    ps.gSave();
+    ctx.gSave();
     this.buildSaphea(true);
-    ps.gRestore();
+    ctx.gRestore();
 
     // Draw edge and diameters
     this.buildPlate();
 
-    return ps.toSVG();
+    return ctx.toSVG();
   }
 
   createRegula(myAstrolabeIn: Astrolabe): string {
     this.myAstrolabe = myAstrolabeIn;
-    this.ps = new PostScript(this.font);
-    const ps = this.ps;
+    this.ctx = new GraphicsContext(this.font);
+    const ctx = this.ctx;
 
     // setup
-    ps.translate(306, 250);
-    ps.setLineWidth(0.4);
+    ctx.translate(306, 250);
+    ctx.setLineWidth(0.4);
 
     // Draw the Regula
-    ps.gSave();
+    ctx.gSave();
     const regulaLength = this.myAstrolabe.universalLimbRadius;
 
     // ==================== Create Regula ====================
 
     // draw rule
-    ps.newPath();
-    ps.moveTo(0, -20);
-    ps.lineTo(-regulaLength, -20);
-    ps.stroke();
-    ps.newPath();
-    ps.arc(-regulaLength, 0, 20, 180, 270);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(-(regulaLength + 20), 0);
-    ps.lineTo(regulaLength + 20, 0);
-    ps.stroke();
-    ps.newPath();
-    ps.arc(regulaLength, 0, 20, 270, 360);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(regulaLength, -20);
-    ps.lineTo(0, -20);
-    ps.stroke();
+    ctx.newPath();
+    ctx.moveTo(0, -20);
+    ctx.lineTo(-regulaLength, -20);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.arc(-regulaLength, 0, 20, 180, 270);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(-(regulaLength + 20), 0);
+    ctx.lineTo(regulaLength + 20, 0);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.arc(regulaLength, 0, 20, 270, 360);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(regulaLength, -20);
+    ctx.lineTo(0, -20);
+    ctx.stroke();
 
     // draw rule pivot
     // Mark pivot
-    ps.arc(0, 0, 15, 0, 180);
-    ps.stroke();
-    ps.setGray(1);
-    ps.arc(0, 0, 5, 0, 360);
-    ps.fill();
-    ps.setGray(0);
-    ps.arc(0, 0, 5, 0, 360);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(-5, 0);
-    ps.lineTo(5, 0);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(0, 5);
-    ps.lineTo(0, -5);
-    ps.stroke();
+    ctx.arc(0, 0, 15, 0, 180);
+    ctx.stroke();
+    ctx.setGray(1);
+    ctx.arc(0, 0, 5, 0, 360);
+    ctx.fill();
+    ctx.setGray(0);
+    ctx.arc(0, 0, 5, 0, 360);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(-5, 0);
+    ctx.lineTo(5, 0);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(0, 5);
+    ctx.lineTo(0, -5);
+    ctx.stroke();
 
     //mark
-    ps.newPath();
-    ps.moveTo(-this.myAstrolabe.universalLimbRadius, -4);
-    ps.lineTo(this.myAstrolabe.universalLimbRadius, -4);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(-this.myAstrolabe.universalLimbRadius, 0);
-    ps.lineTo(-this.myAstrolabe.universalLimbRadius, -20);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(0, 0);
-    ps.lineTo(0, -20);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(this.myAstrolabe.universalLimbRadius, 0);
-    ps.lineTo(this.myAstrolabe.universalLimbRadius, -20);
-    ps.stroke();
+    ctx.newPath();
+    ctx.moveTo(-this.myAstrolabe.universalLimbRadius, -4);
+    ctx.lineTo(this.myAstrolabe.universalLimbRadius, -4);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(-this.myAstrolabe.universalLimbRadius, 0);
+    ctx.lineTo(-this.myAstrolabe.universalLimbRadius, -20);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -20);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(this.myAstrolabe.universalLimbRadius, 0);
+    ctx.lineTo(this.myAstrolabe.universalLimbRadius, -20);
+    ctx.stroke();
     //draw ticks
     let x: number;
     for (let i = 1; i < 90; i++) {
       x = this.myAstrolabe.universalLimbRadius * Math.tan(toRadians(i / 2.0));
       if (i % 10 === 0) {
-        ps.newPath();
-        ps.moveTo(x, 0);
-        ps.lineTo(x, -20);
-        ps.stroke();
-        ps.newPath();
-        ps.moveTo(-x, 0);
-        ps.lineTo(-x, -20);
-        ps.stroke();
+        ctx.newPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, -20);
+        ctx.stroke();
+        ctx.newPath();
+        ctx.moveTo(-x, 0);
+        ctx.lineTo(-x, -20);
+        ctx.stroke();
       } else if (i % 5 === 0) {
-        ps.newPath();
-        ps.moveTo(x, 0);
-        ps.lineTo(x, -8);
-        ps.stroke();
-        ps.newPath();
-        ps.moveTo(-x, 0);
-        ps.lineTo(-x, -8);
-        ps.stroke();
+        ctx.newPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, -8);
+        ctx.stroke();
+        ctx.newPath();
+        ctx.moveTo(-x, 0);
+        ctx.lineTo(-x, -8);
+        ctx.stroke();
       } else {
-        ps.newPath();
-        ps.moveTo(x, 0);
-        ps.lineTo(x, -4);
-        ps.stroke();
-        ps.newPath();
-        ps.moveTo(-x, 0);
-        ps.lineTo(-x, -4);
-        ps.stroke();
+        ctx.newPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, -4);
+        ctx.stroke();
+        ctx.newPath();
+        ctx.moveTo(-x, 0);
+        ctx.lineTo(-x, -4);
+        ctx.stroke();
       }
     }
 
     //label ticks
     for (let i = 1; i <= 9; i++) {
       x = this.myAstrolabe.universalLimbRadius * Math.tan(toRadians((i * 10) / 2.0));
-      ps.setFont(7);
-      ps.moveTo(x - 1, -10);
-      SVGToolKit.rightJustifyText(ps, String(i * 10));
+      ctx.setFont(7);
+      ctx.moveTo(x - 1, -10);
+      SVGToolKit.rightJustifyText(ctx, String(i * 10));
       if (i < 9) {
         // We will do 270 later
-        ps.moveTo(-(x + 1), -10);
-        SVGToolKit.rightJustifyText(ps, String(360 - i * 10));
+        ctx.moveTo(-(x + 1), -10);
+        SVGToolKit.rightJustifyText(ctx, String(360 - i * 10));
       }
     }
     for (let i = 0; i <= 9; i++) {
       x = this.myAstrolabe.universalLimbRadius * Math.tan(toRadians((i * 10) / 2.0));
-      ps.setFont(7);
+      ctx.setFont(7);
       if (i < 9) {
         // don't need 90
-        ps.moveTo(x, -18);
-        ps.show(' ' + (180 - i * 10));
+        ctx.moveTo(x, -18);
+        ctx.show(' ' + (180 - i * 10));
       }
       if (i > 0) {
         // We only need one 0
-        ps.moveTo(-x, -18);
-        ps.show(' ' + (180 + i * 10));
+        ctx.moveTo(-x, -18);
+        ctx.show(' ' + (180 + i * 10));
       }
     }
 
     // Draw the Brachiolus
     const sectionLength = this.myAstrolabe.universalLimbRadius / 2;
-    ps.translate(0, 150);
+    ctx.translate(0, 150);
 
     //right pivot
-    ps.newPath();
-    ps.arc(0, 0, 5, 0, 360);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(-5, 0);
-    ps.lineTo(5, 0);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(0, 5);
-    ps.lineTo(0, -5);
-    ps.stroke();
+    ctx.newPath();
+    ctx.arc(0, 0, 5, 0, 360);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(-5, 0);
+    ctx.lineTo(5, 0);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(0, 5);
+    ctx.lineTo(0, -5);
+    ctx.stroke();
 
     //left pivot
-    ps.arc(-sectionLength, 0, 5, 0, 360);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(-(sectionLength + 5), 0);
-    ps.lineTo(-(sectionLength - 5), 0);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(-sectionLength, 5);
-    ps.lineTo(-sectionLength, -5);
-    ps.stroke();
+    ctx.arc(-sectionLength, 0, 5, 0, 360);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(-(sectionLength + 5), 0);
+    ctx.lineTo(-(sectionLength - 5), 0);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(-sectionLength, 5);
+    ctx.lineTo(-sectionLength, -5);
+    ctx.stroke();
 
     //outline
-    ps.arc(0, 0, 15, 270, 90);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(0, 15);
-    ps.lineTo(-5, 15);
-    ps.lineTo(-25, 5);
+    ctx.arc(0, 0, 15, 270, 90);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(0, 15);
+    ctx.lineTo(-5, 15);
+    ctx.lineTo(-25, 5);
     const bar = sectionLength - 50;
-    ps.lineTo(-(bar + 25), 5);
-    ps.lineTo(-(bar + 45), 15);
-    ps.lineTo(-(bar + 50), 15);
-    ps.stroke();
-    ps.arc(-sectionLength, 0, 15, 90, 270);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(-(bar + 50), -15);
-    ps.lineTo(-(bar + 45), -15);
-    ps.lineTo(-(bar + 25), -5);
-    ps.lineTo(-25, -5);
-    ps.lineTo(-5, -15);
-    ps.lineTo(0, -15);
-    ps.stroke();
+    ctx.lineTo(-(bar + 25), 5);
+    ctx.lineTo(-(bar + 45), 15);
+    ctx.lineTo(-(bar + 50), 15);
+    ctx.stroke();
+    ctx.arc(-sectionLength, 0, 15, 90, 270);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(-(bar + 50), -15);
+    ctx.lineTo(-(bar + 45), -15);
+    ctx.lineTo(-(bar + 25), -5);
+    ctx.lineTo(-25, -5);
+    ctx.lineTo(-5, -15);
+    ctx.lineTo(0, -15);
+    ctx.stroke();
 
     //second section
-    ps.translate(0, 75);
+    ctx.translate(0, 75);
 
     //pivot
-    ps.arc(0, 0, 5, 0, 360);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(-5, 0);
-    ps.lineTo(5, 0);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(0, 5);
-    ps.lineTo(0, -5);
-    ps.stroke();
+    ctx.arc(0, 0, 5, 0, 360);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(-5, 0);
+    ctx.lineTo(5, 0);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(0, 5);
+    ctx.lineTo(0, -5);
+    ctx.stroke();
 
     //outline
-    ps.arc(0, 0, 15, 90, 270);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(0, 15);
-    ps.lineTo(5, 15);
-    ps.lineTo(20, 5);
-    ps.lineTo(sectionLength - 17, 8);
-    ps.lineTo(sectionLength - 10, 3);
-    ps.lineTo(sectionLength, 0);
-    ps.lineTo(sectionLength - 10, -3);
-    ps.lineTo(sectionLength - 17, -8);
-    ps.lineTo(20, -5);
-    ps.lineTo(5, -15);
-    ps.lineTo(0, -15);
-    ps.stroke();
+    ctx.arc(0, 0, 15, 90, 270);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(0, 15);
+    ctx.lineTo(5, 15);
+    ctx.lineTo(20, 5);
+    ctx.lineTo(sectionLength - 17, 8);
+    ctx.lineTo(sectionLength - 10, 3);
+    ctx.lineTo(sectionLength, 0);
+    ctx.lineTo(sectionLength - 10, -3);
+    ctx.lineTo(sectionLength - 17, -8);
+    ctx.lineTo(20, -5);
+    ctx.lineTo(5, -15);
+    ctx.lineTo(0, -15);
+    ctx.stroke();
 
-    return ps.toSVG();
+    return ctx.toSVG();
   }
 
   /**
@@ -622,66 +622,66 @@ export class UniversalPrintEngine {
    */
   createPlate(myAstrolabeIn: Astrolabe): string {
     this.myAstrolabe = myAstrolabeIn;
-    this.ps = new PostScript(this.font);
-    const ps = this.ps;
+    this.ctx = new GraphicsContext(this.font);
+    const ctx = this.ctx;
 
     // setup
 
     if (this.myAstrolabe.showRegistrationMarks) {
-      SVGToolKit.registrationMarks(ps);
+      SVGToolKit.registrationMarks(ctx);
     }
 
-    ps.translate(306, 396);
-    ps.setLineWidth(0.4);
+    ctx.translate(306, 396);
+    ctx.setLineWidth(0.4);
 
     if (this.myAstrolabe.showThrone) {
-      ps.gSave();
+      ctx.gSave();
       if (this.myAstrolabe.shapeOption === 1) {
-        SVGToolKit.buildMaterThrone2(ps, this.myAstrolabe);
+        SVGToolKit.buildMaterThrone2(ctx, this.myAstrolabe);
       } else {
-        SVGToolKit.buildMaterThrone(ps, this.myAstrolabe);
+        SVGToolKit.buildMaterThrone(ctx, this.myAstrolabe);
       }
-      ps.gRestore();
+      ctx.gRestore();
     }
 
     if (this.myAstrolabe.shapeOption === 1) {
-      ps.gSave();
-      SVGToolKit.buildOctagon(ps, this.myAstrolabe);
-      ps.gRestore();
+      ctx.gSave();
+      SVGToolKit.buildOctagon(ctx, this.myAstrolabe);
+      ctx.gRestore();
     }
 
     // Build the limb
-    ps.gSave();
+    ctx.gSave();
     this.buildMaterLimb();
-    ps.gRestore();
+    ctx.gRestore();
 
     // Draw the Saphea
-    ps.gSave();
+    ctx.gSave();
     this.buildSaphea(false);
-    ps.gRestore();
+    ctx.gRestore();
 
     // Build the plate
-    ps.gSave();
+    ctx.gSave();
     this.buildPlate();
-    ps.gRestore();
+    ctx.gRestore();
 
     // mark pivot point
     // Mark pivot
-    ps.setGray(1);
-    ps.arc(0, 0, 5, 0, 360);
-    ps.fill();
-    ps.setGray(0);
-    ps.arc(0, 0, 5, 0, 360);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(-5, 0);
-    ps.lineTo(5, 0);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(0, 5);
-    ps.lineTo(0, -5);
-    ps.stroke();
+    ctx.setGray(1);
+    ctx.arc(0, 0, 5, 0, 360);
+    ctx.fill();
+    ctx.setGray(0);
+    ctx.arc(0, 0, 5, 0, 360);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(-5, 0);
+    ctx.lineTo(5, 0);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(0, 5);
+    ctx.lineTo(0, -5);
+    ctx.stroke();
 
-    return ps.toSVG();
+    return ctx.toSVG();
   }
 }

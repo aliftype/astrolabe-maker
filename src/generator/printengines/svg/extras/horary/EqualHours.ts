@@ -24,7 +24,7 @@ import { toDegrees, toRadians } from '../../../../../math/AstroMath.ts';
 import { InterSect } from '../../../../../math/InterSect.ts';
 import { ThreePointCenter } from '../../../../../math/ThreePointCenter.ts';
 import type { Font } from '../../util/Font.ts';
-import { PostScript } from '../../util/PostScript.ts';
+import { GraphicsContext } from '../../util/GraphicsContext.ts';
 import * as SVGToolKit from '../../util/SVGToolKit.ts';
 
 /**
@@ -44,149 +44,149 @@ export class EqualHours {
   private lineWidth = 0.4;
   private workingRadius = 435.0;
   private font: Font;
-  private ps: PostScript;
+  private ctx: GraphicsContext;
 
   constructor(font: Font, myAstrolabe: Astrolabe, isColor: boolean, forCAD: boolean) {
     this.font = font;
-    this.ps = new PostScript(font);
+    this.ctx = new GraphicsContext(font);
     this.myAstrolabe = myAstrolabe;
     this.isColor = isColor;
     this.forCAD = forCAD;
   }
 
   private drawCutLines(orientation: string): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     if (this.forCAD) {
-      ps.setRGBColor(1, 0, 0); //set red
+      ctx.setRGBColor(1, 0, 0); //set red
     } else if (this.isColor) {
-      ps.setGray(0);
+      ctx.setGray(0);
     } else {
-      ps.setGray(0);
+      ctx.setGray(0);
     }
 
     if (orientation === 'right') {
       // draw outlines
-      ps.newPath();
-      ps.moveTo(508, 0);
-      ps.lineTo(508, 40);
-      ps.lineTo(-40, 40);
-      ps.lineTo(-40, -508);
-      ps.lineTo(0, -508);
-      ps.stroke();
-      ps.newPath();
-      ps.arc(0, 0, 508, 270, 360);
-      ps.stroke();
-      ps.newPath();
-      ps.arc(0, 0, 3, 0, 360);
-      ps.stroke();
+      ctx.newPath();
+      ctx.moveTo(508, 0);
+      ctx.lineTo(508, 40);
+      ctx.lineTo(-40, 40);
+      ctx.lineTo(-40, -508);
+      ctx.lineTo(0, -508);
+      ctx.stroke();
+      ctx.newPath();
+      ctx.arc(0, 0, 508, 270, 360);
+      ctx.stroke();
+      ctx.newPath();
+      ctx.arc(0, 0, 3, 0, 360);
+      ctx.stroke();
     } else if (orientation === 'left') {
       // draw outlines
-      ps.translate(468, 0);
-      ps.newPath();
-      ps.moveTo(-508, 0);
-      ps.lineTo(-508, 40);
-      ps.lineTo(40, 40);
-      ps.lineTo(40, -508);
-      ps.lineTo(0, -508);
-      ps.stroke();
-      ps.newPath();
-      ps.arc(0, 0, 508, 180, 270);
-      ps.stroke();
-      ps.newPath();
-      ps.arc(0, 0, 3, 0, 360);
-      ps.stroke();
+      ctx.translate(468, 0);
+      ctx.newPath();
+      ctx.moveTo(-508, 0);
+      ctx.lineTo(-508, 40);
+      ctx.lineTo(40, 40);
+      ctx.lineTo(40, -508);
+      ctx.lineTo(0, -508);
+      ctx.stroke();
+      ctx.newPath();
+      ctx.arc(0, 0, 508, 180, 270);
+      ctx.stroke();
+      ctx.newPath();
+      ctx.arc(0, 0, 3, 0, 360);
+      ctx.stroke();
     }
   }
 
   private drawOutline(orientation: string): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     if (this.forCAD) {
-      ps.setRGBColor(1, 0, 0); //set red
+      ctx.setRGBColor(1, 0, 0); //set red
     } else if (this.isColor) {
-      ps.setGray(0);
+      ctx.setGray(0);
     } else {
-      ps.setGray(0);
+      ctx.setGray(0);
     }
 
     if (orientation === 'right') {
       // draw outlines
-      ps.newPath();
-      ps.moveTo(504, 0);
-      ps.lineTo(504, 36);
-      ps.lineTo(-36, 36);
-      ps.lineTo(-36, -504);
-      ps.lineTo(0, -504);
-      ps.stroke();
-      ps.newPath();
-      ps.arc(0, 0, 504, 270, 360);
-      ps.stroke();
+      ctx.newPath();
+      ctx.moveTo(504, 0);
+      ctx.lineTo(504, 36);
+      ctx.lineTo(-36, 36);
+      ctx.lineTo(-36, -504);
+      ctx.lineTo(0, -504);
+      ctx.stroke();
+      ctx.newPath();
+      ctx.arc(0, 0, 504, 270, 360);
+      ctx.stroke();
     } else if (orientation === 'left') {
       // draw outlines
-      ps.translate(468, 0);
-      ps.newPath();
-      ps.moveTo(-504, 0);
-      ps.lineTo(-504, 36);
-      ps.lineTo(36, 36);
-      ps.lineTo(36, -504);
-      ps.lineTo(0, -504);
-      ps.stroke();
-      ps.newPath();
-      ps.arc(0, 0, 504, 180, 270);
-      ps.stroke();
+      ctx.translate(468, 0);
+      ctx.newPath();
+      ctx.moveTo(-504, 0);
+      ctx.lineTo(-504, 36);
+      ctx.lineTo(36, 36);
+      ctx.lineTo(36, -504);
+      ctx.lineTo(0, -504);
+      ctx.stroke();
+      ctx.newPath();
+      ctx.arc(0, 0, 504, 180, 270);
+      ctx.stroke();
     }
   }
 
   private drawScales(): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     let count: number;
 
     if (this.forCAD) {
-      ps.setRGBColor(1, 0, 0); //set red
+      ctx.setRGBColor(1, 0, 0); //set red
     } else if (this.isColor) {
-      ps.setGray(0);
+      ctx.setGray(0);
     } else {
-      ps.setGray(0);
+      ctx.setGray(0);
     }
 
     // draw arms
     // draw arms
-    ps.newPath();
-    ps.moveTo(504, 0);
-    ps.lineTo(-36, 0);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(0, 36);
-    ps.lineTo(0, -504);
-    ps.stroke();
+    ctx.newPath();
+    ctx.moveTo(504, 0);
+    ctx.lineTo(-36, 0);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(0, 36);
+    ctx.lineTo(0, -504);
+    ctx.stroke();
 
     // draw scales
-    ps.newPath();
-    ps.arc(0, 0, 504, 270, 360);
-    ps.stroke();
-    ps.newPath();
-    ps.arc(0, 0, 494, 270, 360);
-    ps.stroke();
-    ps.newPath();
-    ps.arc(0, 0, 484, 270, 360);
-    ps.stroke();
+    ctx.newPath();
+    ctx.arc(0, 0, 504, 270, 360);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.arc(0, 0, 494, 270, 360);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.arc(0, 0, 484, 270, 360);
+    ctx.stroke();
 
-    ps.newPath();
-    ps.arc(0, 0, 469, 270, 360);
-    ps.stroke();
-    ps.newPath();
-    ps.arc(0, 0, 467, 270, 360);
-    ps.stroke();
+    ctx.newPath();
+    ctx.arc(0, 0, 469, 270, 360);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.arc(0, 0, 467, 270, 360);
+    ctx.stroke();
 
-    ps.newPath();
-    ps.arc(0, 0, 452, 270, 360);
-    ps.stroke();
+    ctx.newPath();
+    ctx.arc(0, 0, 452, 270, 360);
+    ctx.stroke();
 
-    ps.newPath();
-    ps.arc(0, 0, 437, 270, 360);
-    ps.stroke();
-    ps.newPath();
-    ps.arc(0, 0, 435, 270, 360);
-    ps.stroke();
+    ctx.newPath();
+    ctx.arc(0, 0, 437, 270, 360);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.arc(0, 0, 435, 270, 360);
+    ctx.stroke();
 
     // create 1 degree marks
     for (count = 0; count < 90; count++) {
@@ -195,48 +195,48 @@ export class EqualHours {
         if (count === 45) {
           //unless it is 45
           const start = Math.sqrt((this.workingRadius / 2.0) * (this.workingRadius / 2.0) * 2);
-          ps.moveTo(start, 0);
+          ctx.moveTo(start, 0);
         } else {
-          ps.moveTo(484, 0);
+          ctx.moveTo(484, 0);
         }
       } else {
-        ps.moveTo(494, 0);
+        ctx.moveTo(494, 0);
       }
-      ps.lineTo(504, 0);
-      ps.stroke();
-      ps.rotate(-1);
+      ctx.lineTo(504, 0);
+      ctx.stroke();
+      ctx.rotate(-1);
     }
-    ps.rotate(90);
+    ctx.rotate(90);
 
     //Mark degrees
-    ps.setFont(10, 'StandardEncoding');
+    ctx.setFont(10, 'StandardEncoding');
     for (count = 1; count <= 9; count++) {
       if (count === 9) {
         // 90 is offset
-        SVGToolKit.drawInsideCircularText(ps, '+' + count * 10 + '', 5, -90 + count * 10 - 1.2, 482);
+        SVGToolKit.drawInsideCircularText(ctx, '+' + count * 10 + '', 5, -90 + count * 10 - 1.2, 482);
       } else {
-        SVGToolKit.drawInsideCircularText(ps, '+' + count * 10 + '+', 5, -90 + count * 10, 482);
+        SVGToolKit.drawInsideCircularText(ctx, '+' + count * 10 + '+', 5, -90 + count * 10, 482);
       }
     }
   }
 
   private drawHourLines(): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     const noonRadius = this.workingRadius / 2.0;
 
     if (this.forCAD) {
-      ps.setRGBColor(1, 0, 0); //set red
+      ctx.setRGBColor(1, 0, 0); //set red
     } else if (this.isColor) {
-      ps.setGray(0);
+      ctx.setGray(0);
     } else {
-      ps.setGray(0);
+      ctx.setGray(0);
     }
 
     // draw hour lines
     // draw noon line
-    ps.newPath();
-    ps.arc(noonRadius, 0, noonRadius, 180, 360);
-    ps.stroke();
+    ctx.newPath();
+    ctx.arc(noonRadius, 0, noonRadius, 180, 360);
+    ctx.stroke();
 
     //draw equinox and solstice lines
     const lat = this.myAstrolabe.location.latitude;
@@ -256,18 +256,18 @@ export class EqualHours {
     const interSectWS = new InterSect(0, 0, winterRadius, noonRadius, 0, noonRadius);
     const interSectWS2 = new InterSect(0, 0, winterRadius2, noonRadius, 0, noonRadius);
 
-    ps.newPath();
-    ps.arc(0, 0, summerRadius, 270, interSectSS.getAngle2());
-    ps.stroke();
-    ps.newPath();
-    ps.arc(0, 0, equinoxRadius, 270, interSectEq.getAngle2());
-    ps.stroke();
-    ps.newPath();
-    ps.arc(0, 0, winterRadius, 270, interSectWS.getAngle2());
-    ps.stroke();
-    ps.newPath();
-    ps.arc(0, 0, winterRadius2, 270, interSectWS2.getAngle2());
-    ps.stroke();
+    ctx.newPath();
+    ctx.arc(0, 0, summerRadius, 270, interSectSS.getAngle2());
+    ctx.stroke();
+    ctx.newPath();
+    ctx.arc(0, 0, equinoxRadius, 270, interSectEq.getAngle2());
+    ctx.stroke();
+    ctx.newPath();
+    ctx.arc(0, 0, winterRadius, 270, interSectWS.getAngle2());
+    ctx.stroke();
+    ctx.newPath();
+    ctx.arc(0, 0, winterRadius2, 270, interSectWS2.getAngle2());
+    ctx.stroke();
 
     let count = 8;
 
@@ -335,108 +335,108 @@ export class EqualHours {
         const labelAngle2 = interSect3.getAngle2();
 
         // label
-        ps.setFont(10, 'StandardEncoding');
+        ctx.setFont(10, 'StandardEncoding');
         if (labelAngle1 > 270) {
-          SVGToolKit.drawInsideCircularText(ps, String(12 - i), 5, labelAngle1, this.workingRadius + 13);
-          SVGToolKit.drawInsideCircularText(ps, String(i), 5, labelAngle1, this.workingRadius + 28);
+          SVGToolKit.drawInsideCircularText(ctx, String(12 - i), 5, labelAngle1, this.workingRadius + 13);
+          SVGToolKit.drawInsideCircularText(ctx, String(i), 5, labelAngle1, this.workingRadius + 28);
         } else {
-          SVGToolKit.drawInsideCircularText(ps, String(12 - i), 5, labelAngle2, this.workingRadius + 13);
-          SVGToolKit.drawInsideCircularText(ps, String(i), 5, labelAngle2, this.workingRadius + 28);
+          SVGToolKit.drawInsideCircularText(ctx, String(12 - i), 5, labelAngle2, this.workingRadius + 13);
+          SVGToolKit.drawInsideCircularText(ctx, String(i), 5, labelAngle2, this.workingRadius + 28);
         }
-        SVGToolKit.drawInsideCircularText(ps, '12', 5, 359, this.workingRadius + 13);
+        SVGToolKit.drawInsideCircularText(ctx, '12', 5, 359, this.workingRadius + 13);
 
         //set clipping
-        ps.newPath();
-        ps.moveTo(0, 0);
-        ps.clipSave();
-        ps.arc(0, 0, this.workingRadius, 270, 360);
-        ps.clip();
+        ctx.newPath();
+        ctx.moveTo(0, 0);
+        ctx.clipSave();
+        ctx.arc(0, 0, this.workingRadius, 270, 360);
+        ctx.clip();
 
-        ps.newPath();
-        ps.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, angle1, angle2);
-        ps.stroke();
+        ctx.newPath();
+        ctx.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, angle1, angle2);
+        ctx.stroke();
 
         //remove clipping
-        ps.clipRestore();
+        ctx.clipRestore();
       }
     }
   }
 
   private drawBackGrid(): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     if (this.forCAD) {
-      ps.setRGBColor(1, 0, 1); //set red
+      ctx.setRGBColor(1, 0, 1); //set red
     } else if (this.isColor) {
-      ps.setGray(0);
+      ctx.setGray(0);
     } else {
-      ps.setGray(0);
+      ctx.setGray(0);
     }
 
     // draw back arms
-    ps.translate(468, 0);
+    ctx.translate(468, 0);
 
     // draw arms
     // draw arms
-    ps.newPath();
-    ps.moveTo(-504, 0);
-    ps.lineTo(36, 0);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(0, 36);
-    ps.lineTo(0, -504);
-    ps.stroke();
+    ctx.newPath();
+    ctx.moveTo(-504, 0);
+    ctx.lineTo(36, 0);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(0, 36);
+    ctx.lineTo(0, -504);
+    ctx.stroke();
 
     // draw 31 radials
     for (let i = 1; i < 31; i++) {
       const rotation = (90.0 / 31.0) * i;
-      ps.rotate(-rotation);
-      ps.newPath();
-      ps.moveTo(0, -316.8);
-      ps.lineTo(0, -504);
-      ps.stroke();
-      ps.rotate(rotation);
+      ctx.rotate(-rotation);
+      ctx.newPath();
+      ctx.moveTo(0, -316.8);
+      ctx.lineTo(0, -504);
+      ctx.stroke();
+      ctx.rotate(rotation);
     }
 
     // draw arcs
     for (let i = 1; i < 14; i++) {
       const x = 504 - i * 14.4;
-      ps.newPath();
-      ps.moveTo(-x, 0);
-      ps.lineTo(-x, 36);
-      ps.stroke();
+      ctx.newPath();
+      ctx.moveTo(-x, 0);
+      ctx.lineTo(-x, 36);
+      ctx.stroke();
 
-      ps.arc(0, 0, x, 180, 270);
-      ps.stroke();
+      ctx.arc(0, 0, x, 180, 270);
+      ctx.stroke();
     }
   }
 
   private labelBackGrid(): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     if (this.forCAD) {
-      ps.setRGBColor(0, 1, 0); //set red
+      ctx.setRGBColor(0, 1, 0); //set red
     } else if (this.isColor) {
-      ps.setGray(0);
+      ctx.setGray(0);
     } else {
-      ps.setGray(0);
+      ctx.setGray(0);
     }
 
     // label back arcs
 
-    ps.translate(468, 0);
+    ctx.translate(468, 0);
     // Add months
-    ps.setFont(10);
-    ps.rotate(-90);
+    ctx.setFont(10);
+    ctx.rotate(-90);
     for (let i = 0; i < 12; i++) {
       const x = 489.6 - i * 14.4 - 3;
-      ps.moveTo(-30, -x);
-      ps.show(Astrolabe.MONTHS[11 - i].substring(0, 3).toUpperCase());
+      ctx.moveTo(-30, -x);
+      ctx.show(Astrolabe.MONTHS[11 - i].substring(0, 3).toUpperCase());
     }
-    ps.rotate(90);
+    ctx.rotate(90);
 
     // add days
     const interval = 90.0 / 31.0;
     for (let count = 1; count <= 31; count++) {
-      SVGToolKit.drawInsideCircularText(ps, String(count), 5, -180 + count * interval - interval / 2.0, 500);
+      SVGToolKit.drawInsideCircularText(ctx, String(count), 5, -180 + count * interval - interval / 2.0, 500);
     }
 
     // compute and add data
@@ -461,40 +461,40 @@ export class EqualHours {
       for (let j = 0; j < 31; j++) {
         //test for legal date
         if (AstroMath.isLegalDate(j, i + 1, year)) {
-          SVGToolKit.drawInsideCircularText(ps, altitudeList[index], 5, -180 + j * interval + interval / 2.0, 316.8 + i * 14.4 + 10);
+          SVGToolKit.drawInsideCircularText(ctx, altitudeList[index], 5, -180 + j * interval + interval / 2.0, 316.8 + i * 14.4 + 10);
           index++;
         } else {
-          SVGToolKit.drawInsideCircularText(ps, 'o', 5, -180 + j * interval + interval / 2.0, 316.8 + i * 14.4 + 10);
+          SVGToolKit.drawInsideCircularText(ctx, 'o', 5, -180 + j * interval + interval / 2.0, 316.8 + i * 14.4 + 10);
         }
       }
     }
   }
 
   private drawMedallion(): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
 
     const medallionRadius = 316.8 / (Math.sqrt(2.0) + 1);
 
     // draw medallion
     // move center to center of medallion
-    ps.translate(468 - medallionRadius, -medallionRadius);
+    ctx.translate(468 - medallionRadius, -medallionRadius);
 
     //set initial rotation
-    ps.rotate(-45);
+    ctx.rotate(-45);
 
     //draw circles
-    ps.newPath();
-    ps.arc(0, 0, medallionRadius - 5, 0, 360);
-    ps.stroke();
-    ps.newPath();
-    ps.arc(0, 0, medallionRadius - 7, 0, 360);
-    ps.stroke();
-    ps.newPath();
-    ps.arc(0, 0, medallionRadius - 22, 0, 360);
-    ps.stroke();
-    ps.newPath();
-    ps.arc(0, 0, medallionRadius - 37, 0, 360);
-    ps.stroke();
+    ctx.newPath();
+    ctx.arc(0, 0, medallionRadius - 5, 0, 360);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.arc(0, 0, medallionRadius - 7, 0, 360);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.arc(0, 0, medallionRadius - 22, 0, 360);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.arc(0, 0, medallionRadius - 37, 0, 360);
+    ctx.stroke();
 
     // label segments
     const dominicalSeguenceList: string[] = [];
@@ -505,110 +505,110 @@ export class EqualHours {
 
     // label medallion as "Tabula Bisexti"
     // Label Tabula Bisexti
-    ps.setFont(20);
-    ps.newPath();
-    ps.moveTo(0, -5);
-    SVGToolKit.centerText(ps, 'Tabula Bisexti');
+    ctx.setFont(20);
+    ctx.newPath();
+    ctx.moveTo(0, -5);
+    SVGToolKit.centerText(ctx, 'Tabula Bisexti');
 
     // draw box for ribbon
-    ps.newPath();
+    ctx.newPath();
     const length = medallionRadius - 65;
-    ps.moveTo(-length, 15);
-    ps.rLineTo(2 * length, 0);
-    ps.rLineTo(0, -30);
-    ps.rLineTo(-2 * length, 0);
-    ps.rLineTo(0, 30);
-    ps.stroke();
+    ctx.moveTo(-length, 15);
+    ctx.rLineTo(2 * length, 0);
+    ctx.rLineTo(0, -30);
+    ctx.rLineTo(-2 * length, 0);
+    ctx.rLineTo(0, 30);
+    ctx.stroke();
 
     //left ribbon
-    ps.newPath();
-    ps.moveTo(-(length - 15), 15);
-    ps.rLineTo(0, 10);
-    ps.rLineTo(-30, 0);
-    ps.rLineTo(5, -10);
-    ps.rLineTo(-10, 5);
-    ps.rLineTo(0, -20);
-    ps.rLineTo(10, 5);
-    ps.rLineTo(-5, -10);
-    ps.rLineTo(15, 0);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(-length, 15);
-    ps.rLineTo(15, 10);
-    ps.stroke();
+    ctx.newPath();
+    ctx.moveTo(-(length - 15), 15);
+    ctx.rLineTo(0, 10);
+    ctx.rLineTo(-30, 0);
+    ctx.rLineTo(5, -10);
+    ctx.rLineTo(-10, 5);
+    ctx.rLineTo(0, -20);
+    ctx.rLineTo(10, 5);
+    ctx.rLineTo(-5, -10);
+    ctx.rLineTo(15, 0);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(-length, 15);
+    ctx.rLineTo(15, 10);
+    ctx.stroke();
 
     //right ribbon
-    ps.newPath();
-    ps.moveTo(length - 15, -15);
-    ps.rLineTo(0, -10);
-    ps.rLineTo(30, 0);
-    ps.rLineTo(-5, 10);
-    ps.rLineTo(10, -5);
-    ps.rLineTo(0, 20);
-    ps.rLineTo(-10, -5);
-    ps.rLineTo(5, 10);
-    ps.rLineTo(-15, 0);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(length, -15);
-    ps.rLineTo(-15, -10);
-    ps.stroke();
+    ctx.newPath();
+    ctx.moveTo(length - 15, -15);
+    ctx.rLineTo(0, -10);
+    ctx.rLineTo(30, 0);
+    ctx.rLineTo(-5, 10);
+    ctx.rLineTo(10, -5);
+    ctx.rLineTo(0, 20);
+    ctx.rLineTo(-10, -5);
+    ctx.rLineTo(5, 10);
+    ctx.rLineTo(-15, 0);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(length, -15);
+    ctx.rLineTo(-15, -10);
+    ctx.stroke();
 
     // Label location, Latitude, time correction
     // Label location and latitude
-    ps.setFont(12);
-    ps.newPath();
-    ps.moveTo(0, 40);
-    SVGToolKit.centerText(ps, this.latitudeLabel());
-    ps.newPath();
-    ps.moveTo(0, -60);
-    SVGToolKit.centerText(ps, this.myAstrolabe.location.locationName);
-    ps.setFont(10);
-    ps.newPath();
-    ps.moveTo(0, -40);
-    SVGToolKit.centerText(ps, AstroMath.getTimeCorrection(this.myAstrolabe.location.lonDegrees, this.myAstrolabe.location.lonMinutes,
+    ctx.setFont(12);
+    ctx.newPath();
+    ctx.moveTo(0, 40);
+    SVGToolKit.centerText(ctx, this.latitudeLabel());
+    ctx.newPath();
+    ctx.moveTo(0, -60);
+    SVGToolKit.centerText(ctx, this.myAstrolabe.location.locationName);
+    ctx.setFont(10);
+    ctx.newPath();
+    ctx.moveTo(0, -40);
+    SVGToolKit.centerText(ctx, AstroMath.getTimeCorrection(this.myAstrolabe.location.lonDegrees, this.myAstrolabe.location.lonMinutes,
       this.myAstrolabe.location.lonSeconds, this.myAstrolabe.location.lonHemisphere));
 
     // label year
     // Label year
-    ps.rotate(-90);
-    ps.setFont(18);
-    ps.moveTo(-170, -6);
-    ps.show(String(year));
-    ps.newPath();
-    ps.moveTo(-175, -10);
-    ps.lineTo(-128, -10);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(-175, +10);
-    ps.lineTo(-128, +10);
-    ps.stroke();
-    ps.rotate(90);
+    ctx.rotate(-90);
+    ctx.setFont(18);
+    ctx.moveTo(-170, -6);
+    ctx.show(String(year));
+    ctx.newPath();
+    ctx.moveTo(-175, -10);
+    ctx.lineTo(-128, -10);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(-175, +10);
+    ctx.lineTo(-128, +10);
+    ctx.stroke();
+    ctx.rotate(90);
 
     // mark segments
     const markRotation = 360.0 / 28.0 / 2.0;
     for (let i = 0; i < 28; i++) {
       const rotation = (360.0 / 28.0) * i;
-      ps.rotate(-rotation);
-      ps.newPath();
-      ps.setFont(12);
+      ctx.rotate(-rotation);
+      ctx.newPath();
+      ctx.setFont(12);
       if (dominicalSeguenceList[i].length > 1) {
-        ps.newPath();
-        ps.moveTo(0, medallionRadius - 33);
-        SVGToolKit.centerText(ps, dominicalSeguenceList[i].substring(0, 1));
-        ps.newPath();
-        ps.moveTo(0, medallionRadius - 18);
-        SVGToolKit.centerText(ps, dominicalSeguenceList[i].substring(1));
+        ctx.newPath();
+        ctx.moveTo(0, medallionRadius - 33);
+        SVGToolKit.centerText(ctx, dominicalSeguenceList[i].substring(0, 1));
+        ctx.newPath();
+        ctx.moveTo(0, medallionRadius - 18);
+        SVGToolKit.centerText(ctx, dominicalSeguenceList[i].substring(1));
 
-        ps.rotate(-markRotation);
-        ps.newPath();
-        ps.moveTo(medallionRadius - 7, 0);
-        ps.lineTo(medallionRadius - 37, 0);
-        ps.stroke();
-        ps.rotate(markRotation);
+        ctx.rotate(-markRotation);
+        ctx.newPath();
+        ctx.moveTo(medallionRadius - 7, 0);
+        ctx.lineTo(medallionRadius - 37, 0);
+        ctx.stroke();
+        ctx.rotate(markRotation);
       } else {
-        ps.moveTo(0, medallionRadius - 18);
-        SVGToolKit.centerText(ps, dominicalSeguenceList[i]);
+        ctx.moveTo(0, medallionRadius - 18);
+        SVGToolKit.centerText(ctx, dominicalSeguenceList[i]);
 
         let markIndex = i;
         if (markIndex === 0) {
@@ -619,23 +619,23 @@ export class EqualHours {
 
         // if the previous letter was doubled, Mark the tick long
         if (dominicalSeguenceList[markIndex].length === 1) {
-          ps.rotate(-markRotation);
-          ps.newPath();
-          ps.moveTo(medallionRadius - 7, 0);
-          ps.lineTo(medallionRadius - 22, 0);
-          ps.stroke();
-          ps.rotate(markRotation);
+          ctx.rotate(-markRotation);
+          ctx.newPath();
+          ctx.moveTo(medallionRadius - 7, 0);
+          ctx.lineTo(medallionRadius - 22, 0);
+          ctx.stroke();
+          ctx.rotate(markRotation);
         } else {
-          ps.rotate(-markRotation);
-          ps.newPath();
-          ps.moveTo(medallionRadius - 7, 0);
-          ps.lineTo(medallionRadius - 37, 0);
-          ps.stroke();
-          ps.rotate(markRotation);
+          ctx.rotate(-markRotation);
+          ctx.newPath();
+          ctx.moveTo(medallionRadius - 7, 0);
+          ctx.lineTo(medallionRadius - 37, 0);
+          ctx.stroke();
+          ctx.rotate(markRotation);
         }
       }
 
-      ps.rotate(rotation);
+      ctx.rotate(rotation);
     }
   }
 
@@ -654,15 +654,15 @@ export class EqualHours {
   }
 
   private getHeader(): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
 
     // setup
     if (this.myAstrolabe.showRegistrationMarks) {
-      SVGToolKit.registrationMarks(ps);
+      SVGToolKit.registrationMarks(ctx);
     }
-    ps.translate(72, 630);
-    ps.setLineWidth(this.lineWidth);
-    ps.gSave();
+    ctx.translate(72, 630);
+    ctx.setLineWidth(this.lineWidth);
+    ctx.gSave();
   }
 
   /**
@@ -671,33 +671,33 @@ export class EqualHours {
    * @return returns the svg code for drawing the quadrant
    */
   createQuadrantFront(): string {
-    this.ps = new PostScript(this.font);
-    const ps = this.ps;
+    this.ctx = new GraphicsContext(this.font);
+    const ctx = this.ctx;
 
     //set up header
     this.getHeader();
 
     // draw cutting lines
-    ps.gSave();
+    ctx.gSave();
     this.drawCutLines('right');
-    ps.gRestore();
+    ctx.gRestore();
 
     // Draw Outline
-    ps.gSave();
+    ctx.gSave();
     this.drawOutline('right');
-    ps.gRestore();
+    ctx.gRestore();
 
     //draw scales
-    ps.gSave();
+    ctx.gSave();
     this.drawScales();
-    ps.gRestore();
+    ctx.gRestore();
 
     //draw hour lines
-    ps.gSave();
+    ctx.gSave();
     this.drawHourLines();
-    ps.gRestore();
+    ctx.gRestore();
 
-    return ps.toSVG();
+    return ctx.toSVG();
   }
 
   /**
@@ -706,37 +706,37 @@ export class EqualHours {
    * @return returns the svg code for drawing the quadrant
    */
   createQuadrantBack(): string {
-    this.ps = new PostScript(this.font);
-    const ps = this.ps;
+    this.ctx = new GraphicsContext(this.font);
+    const ctx = this.ctx;
 
     //set up header
     this.getHeader();
 
     // draw cutting lines
-    ps.gSave();
+    ctx.gSave();
     this.drawCutLines('left');
-    ps.gRestore();
+    ctx.gRestore();
 
     // Draw Outline
-    ps.gSave();
+    ctx.gSave();
     this.drawOutline('left');
-    ps.gRestore();
+    ctx.gRestore();
 
     // draw grid
-    ps.gSave();
+    ctx.gSave();
     this.drawBackGrid();
-    ps.gRestore();
+    ctx.gRestore();
 
     // Label grid
-    ps.gSave();
+    ctx.gSave();
     this.labelBackGrid();
-    ps.gRestore();
+    ctx.gRestore();
 
     // draw medallion
-    ps.gSave();
+    ctx.gSave();
     this.drawMedallion();
-    ps.gRestore();
+    ctx.gRestore();
 
-    return ps.toSVG();
+    return ctx.toSVG();
   }
 }

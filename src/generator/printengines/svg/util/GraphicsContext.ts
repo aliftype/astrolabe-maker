@@ -89,7 +89,7 @@ function escapeXml(text: string): string {
  * A drawing context that follows the PostScript imaging model, recording
  * what is painted so it can be written out as SVG.
  */
-export class PostScript {
+export class GraphicsContext {
   private state: GraphicsState = {
     ctm: [1, 0, 0, 1, 0, 0],
     color: gray(0),

@@ -5,7 +5,7 @@
 import { Astrolabe } from '../../../Astrolabe.ts';
 import * as AstroMath from '../../../math/AstroMath.ts';
 import { toRadians } from '../../../math/AstroMath.ts';
-import type { PostScript } from './util/PostScript.ts';
+import type { GraphicsContext } from './util/GraphicsContext.ts';
 
 export class SineGrid {
   private myAstrolabe: Astrolabe = new Astrolabe();
@@ -14,7 +14,7 @@ export class SineGrid {
    * computes and draws the Sin/Cos scale on the first quarter (top left)
    *
    */
-  buildSineGrid(ps: PostScript): void {
+  buildSineGrid(ctx: GraphicsContext): void {
     let myX: number;
     let myY: number; // X/Y Coordinates
     let i: number;
@@ -27,12 +27,12 @@ export class SineGrid {
     //Print outline of scale
 
     // ================ Draw Sin/Cos Scale =================
-    ps.newPath();
-    ps.moveTo(0, 0);
-    ps.lineTo(0, radius);
-    ps.arc(0, 0, radius, 90, 180);
-    ps.lineTo(0, 0);
-    ps.stroke();
+    ctx.newPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, radius);
+    ctx.arc(0, 0, radius, 90, 180);
+    ctx.lineTo(0, 0);
+    ctx.stroke();
 
     // By default we show just the Sine Scale
     // ================ Draw Sin Scale =================
@@ -42,10 +42,10 @@ export class SineGrid {
         const angleR = toRadians(j);
         const x = Math.sin(angleR) * radius;
         const y = Math.cos(angleR) * radius;
-        ps.newPath();
-        ps.moveTo(0, y);
-        ps.lineTo(-x, y);
-        ps.stroke();
+        ctx.newPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(-x, y);
+        ctx.stroke();
       }
       // mark sine divisions
       let step = radius / 60.0;
@@ -57,10 +57,10 @@ export class SineGrid {
       for (i = 0; i <= divisions; i++) {
         if (i > 0 && i % 5 === 0) {
           myY = step * i;
-          ps.newPath();
-          ps.moveTo(0, myY);
-          ps.lineTo(2, myY);
-          ps.stroke();
+          ctx.newPath();
+          ctx.moveTo(0, myY);
+          ctx.lineTo(2, myY);
+          ctx.stroke();
         }
       }
     } else {
@@ -74,15 +74,15 @@ export class SineGrid {
       for (i = 0; i <= divisions; i++) {
         myY = step * i;
         myX = Math.sqrt(radius * radius - myY * myY); // from circle eq
-        ps.newPath();
+        ctx.newPath();
         if (i > 0 && i % 5 === 0) {
-          ps.setDash([2, 2], 0); //dash every 5th line
+          ctx.setDash([2, 2], 0); //dash every 5th line
         } else {
-          ps.setDash([], 0);
+          ctx.setDash([], 0);
         }
-        ps.moveTo(0, myY);
-        ps.lineTo(-myX, myY);
-        ps.stroke();
+        ctx.moveTo(0, myY);
+        ctx.lineTo(-myX, myY);
+        ctx.stroke();
       }
     }
 
@@ -94,10 +94,10 @@ export class SineGrid {
           const angleR = toRadians(j);
           const x = Math.sin(angleR) * radius;
           const y = Math.cos(angleR) * radius;
-          ps.newPath();
-          ps.moveTo(-x, 0);
-          ps.lineTo(-x, y);
-          ps.stroke();
+          ctx.newPath();
+          ctx.moveTo(-x, 0);
+          ctx.lineTo(-x, y);
+          ctx.stroke();
         }
         // mark cosine divisions
         let step = radius / 60.0;
@@ -109,10 +109,10 @@ export class SineGrid {
         for (i = 0; i <= divisions; i++) {
           if (i > 0 && i % 5 === 0) {
             myX = step * i;
-            ps.newPath();
-            ps.moveTo(-myX, 0);
-            ps.lineTo(-myX, -2);
-            ps.stroke();
+            ctx.newPath();
+            ctx.moveTo(-myX, 0);
+            ctx.lineTo(-myX, -2);
+            ctx.stroke();
           }
         }
       } else {
@@ -126,19 +126,19 @@ export class SineGrid {
         for (i = 0; i <= divisions; i++) {
           myX = step * i;
           myY = Math.sqrt(radius * radius - myX * myX); // from circle eq
-          ps.newPath();
+          ctx.newPath();
           if (i > 0 && i % 5 === 0) {
-            ps.setDash([2, 2], 0); //dash every 5th line
+            ctx.setDash([2, 2], 0); //dash every 5th line
           } else {
-            ps.setDash([], 0);
+            ctx.setDash([], 0);
           }
-          ps.moveTo(-myX, 0);
-          ps.lineTo(-myX, myY);
-          ps.stroke();
+          ctx.moveTo(-myX, 0);
+          ctx.lineTo(-myX, myY);
+          ctx.stroke();
         }
       }
     }
-    ps.setDash([], 0);
+    ctx.setDash([], 0);
 
     // ================ Draw Radials =================
     if (this.myAstrolabe.showRadials) {
@@ -146,10 +146,10 @@ export class SineGrid {
         const angleR = toRadians(j * 15.0);
         const x = Math.sin(angleR) * radius;
         const y = Math.cos(angleR) * radius;
-        ps.newPath();
-        ps.moveTo(0, 0);
-        ps.lineTo(-x, y);
-        ps.stroke();
+        ctx.newPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-x, y);
+        ctx.stroke();
       }
     }
 
@@ -158,9 +158,9 @@ export class SineGrid {
       for (let j = 1; j < 9; j++) {
         const angleR = toRadians(j * 10.0);
         const r = Math.sin(angleR) * radius;
-        ps.newPath();
-        ps.arc(0, 0, r, 90, 180);
-        ps.stroke();
+        ctx.newPath();
+        ctx.arc(0, 0, r, 90, 180);
+        ctx.stroke();
       }
     }
 
@@ -169,11 +169,11 @@ export class SineGrid {
       const obl = AstroMath.obliquity(AstroMath.getT(this.myAstrolabe.epochYear));
       const angleR = toRadians(obl);
       const r = Math.sin(angleR) * radius;
-      ps.newPath();
-      ps.setDash([3, 3], 0);
-      ps.arc(0, 0, r, 90, 180);
-      ps.stroke();
-      ps.setDash([], 0);
+      ctx.newPath();
+      ctx.setDash([3, 3], 0);
+      ctx.arc(0, 0, r, 90, 180);
+      ctx.stroke();
+      ctx.setDash([], 0);
     }
 
     // todo: Need to add the scales to the axis

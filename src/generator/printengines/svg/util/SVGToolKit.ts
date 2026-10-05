@@ -20,68 +20,68 @@
 
 import type { Astrolabe } from '../../../../Astrolabe.ts';
 import { toRadians } from '../../../../math/AstroMath.ts';
-import type { PostScript } from './PostScript.ts';
+import type { GraphicsContext } from './GraphicsContext.ts';
 
 /**
  * Fills the page (8.5" x 11") with white.
  */
-export function fillBackground(ps: PostScript): void {
+export function fillBackground(ctx: GraphicsContext): void {
   // Fills the page (8.5" x 11") with white.
   // Fill Background
-  ps.setGray(1);
-  ps.newPath();
-  ps.moveTo(0, 0);
-  ps.lineTo(0, 792);
-  ps.lineTo(612, 792);
-  ps.lineTo(612, 0);
-  ps.lineTo(0, 0);
-  ps.fill();
-  ps.setGray(0);
+  ctx.setGray(1);
+  ctx.newPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(0, 792);
+  ctx.lineTo(612, 792);
+  ctx.lineTo(612, 0);
+  ctx.lineTo(0, 0);
+  ctx.fill();
+  ctx.setGray(0);
 }
 
 /**
  * Draws four registration marks to ease assembly and fills background
  */
-export function registrationMarks(ps: PostScript): void {
+export function registrationMarks(ctx: GraphicsContext): void {
   // ================ Draw Registration Marks =================
   // Fills the page (8.5" x 11") with white.
-  fillBackground(ps);
+  fillBackground(ctx);
 
   // Marks the page (8.5" x 11") with corner Reg marks
   // Registration Marks
-  ps.setLineWidth(0.1);
-  ps.arc(36, 36, 5, 0, 360);
-  ps.stroke();
-  ps.moveTo(30, 36);
-  ps.lineTo(50, 36);
-  ps.stroke();
-  ps.moveTo(36, 30);
-  ps.lineTo(36, 50);
-  ps.stroke();
-  ps.arc(576, 36, 5, 0, 360);
-  ps.stroke();
-  ps.moveTo(582, 36);
-  ps.lineTo(562, 36);
-  ps.stroke();
-  ps.moveTo(576, 30);
-  ps.lineTo(576, 50);
-  ps.stroke();
-  ps.arc(576, 756, 5, 0, 360);
-  ps.stroke();
-  ps.moveTo(582, 756);
-  ps.lineTo(562, 756);
-  ps.stroke();
-  ps.moveTo(576, 762);
-  ps.lineTo(576, 742);
-  ps.stroke();
-  ps.arc(36, 756, 5, 0, 360);
-  ps.stroke();
-  ps.moveTo(30, 756);
-  ps.lineTo(50, 756);
-  ps.stroke();
-  ps.moveTo(36, 762);
-  ps.lineTo(36, 742);
-  ps.stroke();
+  ctx.setLineWidth(0.1);
+  ctx.arc(36, 36, 5, 0, 360);
+  ctx.stroke();
+  ctx.moveTo(30, 36);
+  ctx.lineTo(50, 36);
+  ctx.stroke();
+  ctx.moveTo(36, 30);
+  ctx.lineTo(36, 50);
+  ctx.stroke();
+  ctx.arc(576, 36, 5, 0, 360);
+  ctx.stroke();
+  ctx.moveTo(582, 36);
+  ctx.lineTo(562, 36);
+  ctx.stroke();
+  ctx.moveTo(576, 30);
+  ctx.lineTo(576, 50);
+  ctx.stroke();
+  ctx.arc(576, 756, 5, 0, 360);
+  ctx.stroke();
+  ctx.moveTo(582, 756);
+  ctx.lineTo(562, 756);
+  ctx.stroke();
+  ctx.moveTo(576, 762);
+  ctx.lineTo(576, 742);
+  ctx.stroke();
+  ctx.arc(36, 756, 5, 0, 360);
+  ctx.stroke();
+  ctx.moveTo(30, 756);
+  ctx.lineTo(50, 756);
+  ctx.stroke();
+  ctx.moveTo(36, 762);
+  ctx.lineTo(36, 742);
+  ctx.stroke();
   //612 x 792
   // ================ End Registration Marks =================
 }
@@ -91,8 +91,8 @@ export function registrationMarks(ps: PostScript): void {
  *
  * @param textString String to be centered
  */
-export function centerText(ps: PostScript, textString: string): void {
-  ps.show(textString, 'middle');
+export function centerText(ctx: GraphicsContext, textString: string): void {
+  ctx.show(textString, 'middle');
 }
 
 /**
@@ -100,19 +100,19 @@ export function centerText(ps: PostScript, textString: string): void {
  *
  * @param textString String to be printed
  */
-export function rightJustifyText(ps: PostScript, textString: string): void {
-  ps.show(textString, 'end');
+export function rightJustifyText(ctx: GraphicsContext, textString: string): void {
+  ctx.show(textString, 'end');
 }
 
 // text rotation function
 // x y fontsize rotation (text) outputtext
 // ex: 20 300 12 80 (text1) outputtext
-export function outputText(ps: PostScript, x1: number, y1: number, xfont: number, rot: number, data: string): void {
-  ps.setFont(xfont, 'StandardEncoding');
-  ps.moveTo(x1, y1);
-  ps.rotate(rot);
-  ps.show(data);
-  ps.rotate(-rot);
+export function outputText(ctx: GraphicsContext, x1: number, y1: number, xfont: number, rot: number, data: string): void {
+  ctx.setFont(xfont, 'StandardEncoding');
+  ctx.moveTo(x1, y1);
+  ctx.rotate(rot);
+  ctx.show(data);
+  ctx.rotate(-rot);
 }
 
 /**
@@ -135,26 +135,26 @@ function findHalfAngle(width: number, xradius: number): number {
  * @param   angle    	Angle the text is to be centered on
  * @param   radius    	Radius of the circle
  */
-export function drawOutsideCircularText(ps: PostScript, textIn: string, pointSize: number, angle: number, radius: number): void {
+export function drawOutsideCircularText(ctx: GraphicsContext, textIn: string, pointSize: number, angle: number, radius: number): void {
   const xradius = radius + pointSize / 4;
-  const chars = ps.shape(textIn);
+  const chars = ctx.shape(textIn);
   const width = chars.reduce((sum, char) => sum + char.advance, 0);
 
-  ps.gSave();
-  ps.rotate(angle + findHalfAngle(width, xradius));
+  ctx.gSave();
+  ctx.rotate(angle + findHalfAngle(width, xradius));
 
   for (const char of chars) {
     const halfangle = findHalfAngle(char.advance, xradius);
-    ps.gSave();
-    ps.rotate(-halfangle);
-    ps.translate(radius, 0);
-    ps.rotate(-90);
-    ps.moveTo(0, 0);
-    centerText(ps, char.text);
-    ps.gRestore();
-    ps.rotate(-2 * halfangle);
+    ctx.gSave();
+    ctx.rotate(-halfangle);
+    ctx.translate(radius, 0);
+    ctx.rotate(-90);
+    ctx.moveTo(0, 0);
+    centerText(ctx, char.text);
+    ctx.gRestore();
+    ctx.rotate(-2 * halfangle);
   }
-  ps.gRestore();
+  ctx.gRestore();
 }
 
 /**
@@ -165,87 +165,87 @@ export function drawOutsideCircularText(ps: PostScript, textIn: string, pointSiz
  * @param   angle    	Angle the text is to be centered on
  * @param   radius    	Radius of the circle
  */
-export function drawInsideCircularText(ps: PostScript, textIn: string, pointSize: number, angle: number, radius: number): void {
+export function drawInsideCircularText(ctx: GraphicsContext, textIn: string, pointSize: number, angle: number, radius: number): void {
   const xradius = radius - pointSize / 3;
-  const chars = ps.shape(textIn);
+  const chars = ctx.shape(textIn);
   const width = chars.reduce((sum, char) => sum + char.advance, 0);
 
-  ps.gSave();
-  ps.rotate(angle - findHalfAngle(width, xradius));
+  ctx.gSave();
+  ctx.rotate(angle - findHalfAngle(width, xradius));
 
   for (const char of chars) {
     const halfangle = findHalfAngle(char.advance, xradius);
-    ps.gSave();
-    ps.rotate(halfangle);
-    ps.translate(radius, 0);
-    ps.rotate(90);
-    ps.moveTo(0, 0);
-    centerText(ps, char.text);
-    ps.gRestore();
-    ps.rotate(2 * halfangle);
+    ctx.gSave();
+    ctx.rotate(halfangle);
+    ctx.translate(radius, 0);
+    ctx.rotate(90);
+    ctx.moveTo(0, 0);
+    centerText(ctx, char.text);
+    ctx.gRestore();
+    ctx.rotate(2 * halfangle);
   }
-  ps.gRestore();
+  ctx.gRestore();
 }
 
 // call as "x y drawSmallX"
-export function drawSmallX(ps: PostScript, x: number, y: number): void {
-  ps.gSave();
-  ps.newPath();
-  ps.moveTo(x, y);
-  ps.rMoveTo(-1, -1);
-  ps.rLineTo(2, 2);
-  ps.rMoveTo(-2, 0);
-  ps.rLineTo(2, -2);
-  ps.stroke();
-  ps.gRestore();
+export function drawSmallX(ctx: GraphicsContext, x: number, y: number): void {
+  ctx.gSave();
+  ctx.newPath();
+  ctx.moveTo(x, y);
+  ctx.rMoveTo(-1, -1);
+  ctx.rLineTo(2, 2);
+  ctx.rMoveTo(-2, 0);
+  ctx.rLineTo(2, -2);
+  ctx.stroke();
+  ctx.gRestore();
 }
 
 // call as "x y cross"
-export function cross(ps: PostScript, x: number, y: number): void {
-  ps.gSave();
-  ps.newPath();
-  ps.moveTo(x, y);
-  ps.rLineTo(-4, 6);
-  ps.rLineTo(8, 0);
-  ps.rLineTo(-4, -6);
-  ps.rLineTo(6, 4);
-  ps.rLineTo(0, -8);
-  ps.rLineTo(-6, 4);
-  ps.rLineTo(4, -6);
-  ps.rLineTo(-8, 0);
-  ps.rLineTo(4, 6);
-  ps.rLineTo(-6, -4);
-  ps.rLineTo(0, 8);
-  ps.rLineTo(+6, -4);
-  ps.fill();
-  ps.gRestore();
+export function cross(ctx: GraphicsContext, x: number, y: number): void {
+  ctx.gSave();
+  ctx.newPath();
+  ctx.moveTo(x, y);
+  ctx.rLineTo(-4, 6);
+  ctx.rLineTo(8, 0);
+  ctx.rLineTo(-4, -6);
+  ctx.rLineTo(6, 4);
+  ctx.rLineTo(0, -8);
+  ctx.rLineTo(-6, 4);
+  ctx.rLineTo(4, -6);
+  ctx.rLineTo(-8, 0);
+  ctx.rLineTo(4, 6);
+  ctx.rLineTo(-6, -4);
+  ctx.rLineTo(0, 8);
+  ctx.rLineTo(+6, -4);
+  ctx.fill();
+  ctx.gRestore();
 }
 
 // call as "x y diamond"
-export function diamond(ps: PostScript, x: number, y: number): void {
-  ps.gSave();
-  ps.newPath();
-  ps.moveTo(x, y);
-  ps.rMoveTo(0, 6);
-  ps.rLineTo(6, -6);
-  ps.rLineTo(-6, -6);
-  ps.rLineTo(-6, 6);
-  ps.rLineTo(6, 6);
-  ps.rMoveTo(-3, -3);
-  ps.rLineTo(6, -6);
-  ps.rMoveTo(0, 6);
-  ps.rLineTo(-6, -6);
-  ps.stroke();
-  ps.gRestore();
-  ps.gSave();
-  ps.newPath();
-  ps.setGray(1);
-  ps.arc(x, y, 2, 0, 360);
-  ps.fill();
-  ps.setGray(0);
-  ps.arc(x, y, 2, 0, 360);
-  ps.stroke();
-  ps.gRestore();
+export function diamond(ctx: GraphicsContext, x: number, y: number): void {
+  ctx.gSave();
+  ctx.newPath();
+  ctx.moveTo(x, y);
+  ctx.rMoveTo(0, 6);
+  ctx.rLineTo(6, -6);
+  ctx.rLineTo(-6, -6);
+  ctx.rLineTo(-6, 6);
+  ctx.rLineTo(6, 6);
+  ctx.rMoveTo(-3, -3);
+  ctx.rLineTo(6, -6);
+  ctx.rMoveTo(0, 6);
+  ctx.rLineTo(-6, -6);
+  ctx.stroke();
+  ctx.gRestore();
+  ctx.gSave();
+  ctx.newPath();
+  ctx.setGray(1);
+  ctx.arc(x, y, 2, 0, 360);
+  ctx.fill();
+  ctx.setGray(0);
+  ctx.arc(x, y, 2, 0, 360);
+  ctx.stroke();
+  ctx.gRestore();
 }
 
 /**
@@ -254,27 +254,27 @@ export function diamond(ps: PostScript, x: number, y: number): void {
  * since   0.1
  *
  */
-export function buildMaterThrone(ps: PostScript, myAstrolabe: Astrolabe): void {
+export function buildMaterThrone(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   const innerRadius = (72 * myAstrolabe.plateDiameter) / 2;
   const limb = 72 * myAstrolabe.limbWidth;
   const outerRadius = innerRadius + limb;
 
   // ================ Draw Throne =================
-  ps.arc(0, outerRadius + 28, 7, 0, 360);
-  ps.stroke();
-  ps.arc(0, outerRadius + 28, 38, 0, 180);
-  ps.stroke();
-  ps.arc(-38, outerRadius - 10, 38, 90, 270);
-  ps.stroke();
-  ps.arc(38, outerRadius - 10, 38, -90, 90);
-  ps.stroke();
-  ps.setLineWidth(0.1);
-  ps.moveTo(0, outerRadius + 25);
-  ps.lineTo(0, outerRadius + 31);
-  ps.stroke();
-  ps.moveTo(-3, outerRadius + 28);
-  ps.lineTo(3, outerRadius + 28);
-  ps.stroke();
+  ctx.arc(0, outerRadius + 28, 7, 0, 360);
+  ctx.stroke();
+  ctx.arc(0, outerRadius + 28, 38, 0, 180);
+  ctx.stroke();
+  ctx.arc(-38, outerRadius - 10, 38, 90, 270);
+  ctx.stroke();
+  ctx.arc(38, outerRadius - 10, 38, -90, 90);
+  ctx.stroke();
+  ctx.setLineWidth(0.1);
+  ctx.moveTo(0, outerRadius + 25);
+  ctx.lineTo(0, outerRadius + 31);
+  ctx.stroke();
+  ctx.moveTo(-3, outerRadius + 28);
+  ctx.lineTo(3, outerRadius + 28);
+  ctx.stroke();
   // ================ Draw Throne =================
 }
 
@@ -284,27 +284,27 @@ export function buildMaterThrone(ps: PostScript, myAstrolabe: Astrolabe): void {
  * since   2.0
  *
  */
-export function buildMaterThrone2(ps: PostScript, myAstrolabe: Astrolabe): void {
+export function buildMaterThrone2(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   const innerRadius = (72 * myAstrolabe.plateDiameter) / 2;
   const limb = 72 * myAstrolabe.limbWidth;
   const outerRadius = innerRadius + limb;
 
   // ================ Draw Throne =================
-  ps.arc(0, outerRadius + 20, 7, 0, 360);
-  ps.stroke();
-  ps.moveTo(-60, outerRadius);
-  ps.lineTo(-30, outerRadius + 40);
-  ps.lineTo(30, outerRadius + 40);
-  ps.lineTo(60, outerRadius);
-  ps.stroke();
+  ctx.arc(0, outerRadius + 20, 7, 0, 360);
+  ctx.stroke();
+  ctx.moveTo(-60, outerRadius);
+  ctx.lineTo(-30, outerRadius + 40);
+  ctx.lineTo(30, outerRadius + 40);
+  ctx.lineTo(60, outerRadius);
+  ctx.stroke();
 
-  ps.setLineWidth(0.1);
-  ps.moveTo(0, outerRadius + 17);
-  ps.lineTo(0, outerRadius + 23);
-  ps.stroke();
-  ps.moveTo(-3, outerRadius + 20);
-  ps.lineTo(3, outerRadius + 20);
-  ps.stroke();
+  ctx.setLineWidth(0.1);
+  ctx.moveTo(0, outerRadius + 17);
+  ctx.lineTo(0, outerRadius + 23);
+  ctx.stroke();
+  ctx.moveTo(-3, outerRadius + 20);
+  ctx.lineTo(3, outerRadius + 20);
+  ctx.stroke();
   // ================ Draw Throne =================
 }
 
@@ -314,7 +314,7 @@ export function buildMaterThrone2(ps: PostScript, myAstrolabe: Astrolabe): void 
  * Since 2.0
  *
  */
-export function buildOctagon(ps: PostScript, myAstrolabe: Astrolabe): void {
+export function buildOctagon(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   /**
    * The equation for the vertexes of an octagon is
    * (r*cos(a), r*sin(a)) where r is the radius of the
@@ -324,33 +324,33 @@ export function buildOctagon(ps: PostScript, myAstrolabe: Astrolabe): void {
   let radius = myAstrolabe.materRadius + 25;
   const degreeInterval = 45.0;
   // ==================== Create Octagon Limb ====================
-  ps.setGray(1);
-  ps.rotate(-degreeInterval / 2.0);
-  ps.newPath();
-  ps.moveTo(radius, 0);
+  ctx.setGray(1);
+  ctx.rotate(-degreeInterval / 2.0);
+  ctx.newPath();
+  ctx.moveTo(radius, 0);
   for (let i = 1; i <= 8; i++) {
-    ps.lineTo(radius * Math.cos(toRadians(degreeInterval * i)), radius * Math.sin(toRadians(degreeInterval * i)));
+    ctx.lineTo(radius * Math.cos(toRadians(degreeInterval * i)), radius * Math.sin(toRadians(degreeInterval * i)));
   }
-  ps.fill();
-  ps.setGray(0);
-  ps.newPath();
-  ps.moveTo(radius, 0);
+  ctx.fill();
+  ctx.setGray(0);
+  ctx.newPath();
+  ctx.moveTo(radius, 0);
 
   for (let i = 1; i <= 8; i++) {
-    ps.lineTo(radius * Math.cos(toRadians(degreeInterval * i)), radius * Math.sin(toRadians(degreeInterval * i)));
+    ctx.lineTo(radius * Math.cos(toRadians(degreeInterval * i)), radius * Math.sin(toRadians(degreeInterval * i)));
   }
-  ps.stroke();
+  ctx.stroke();
 
   radius = radius - 3;
 
-  ps.newPath();
-  ps.moveTo(radius, 0);
+  ctx.newPath();
+  ctx.moveTo(radius, 0);
 
   for (let i = 1; i <= 8; i++) {
-    ps.lineTo(radius * Math.cos(toRadians(degreeInterval * i)), radius * Math.sin(toRadians(degreeInterval * i)));
+    ctx.lineTo(radius * Math.cos(toRadians(degreeInterval * i)), radius * Math.sin(toRadians(degreeInterval * i)));
   }
-  ps.stroke();
-  ps.rotate(degreeInterval / 2.0);
+  ctx.stroke();
+  ctx.rotate(degreeInterval / 2.0);
 
   // ==================== End Create Octagon Limb ====================
 }

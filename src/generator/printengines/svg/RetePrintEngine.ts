@@ -23,7 +23,7 @@ import { Star } from '../../../Star.ts';
 import * as AstroMath from '../../../math/AstroMath.ts';
 import { toDegrees, toRadians } from '../../../math/AstroMath.ts';
 import type { Font } from './util/Font.ts';
-import { PostScript } from './util/PostScript.ts';
+import { GraphicsContext } from './util/GraphicsContext.ts';
 import * as SVGToolKit from './util/SVGToolKit.ts';
 import * as ZodiacSigns from './util/ZodiacSigns.ts';
 
@@ -51,11 +51,11 @@ class EclipticLine {
 export class RetePrintEngine {
   private myAstrolabe: Astrolabe = new Astrolabe();
   private font: Font;
-  private ps: PostScript;
+  private ctx: GraphicsContext;
 
   constructor(font: Font) {
     this.font = font;
-    this.ps = new PostScript(font);
+    this.ctx = new GraphicsContext(font);
   }
 
   /**
@@ -63,7 +63,7 @@ export class RetePrintEngine {
    *
    */
   private buildRete(): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
 
     const plateEdge = this.myAstrolabe.innerLimbRadius;
     const capricorn = this.myAstrolabe.capricornRadius;
@@ -76,12 +76,12 @@ export class RetePrintEngine {
     if (reteType === 0 || reteType === 1) {
       // draw outer circle at radius of Tropic of Capricorn
       // Draw outer circle
-      ps.setGray(0.7);
-      ps.arc(0, 0, plateEdge, 0, 360);
-      ps.fill();
-      ps.setGray(1);
-      ps.arc(0, 0, plateEdge - 15, 0, 360);
-      ps.fill();
+      ctx.setGray(0.7);
+      ctx.arc(0, 0, plateEdge, 0, 360);
+      ctx.fill();
+      ctx.setGray(1);
+      ctx.arc(0, 0, plateEdge - 15, 0, 360);
+      ctx.fill();
 
       // compute locaton of zodiac ring and draw it
       // Draw Zodiac
@@ -90,126 +90,126 @@ export class RetePrintEngine {
       const deltaY = capricorn - zodiacRadius;
 
       // move center to zodiac center
-      ps.translate(0, deltaY);
+      ctx.translate(0, deltaY);
       // draw whitespace around zodiac
-      ps.setGray(1);
-      ps.arc(0, 0, zodiacRadius + 20, 0, 360);
-      ps.fill();
+      ctx.setGray(1);
+      ctx.arc(0, 0, zodiacRadius + 20, 0, 360);
+      ctx.fill();
       // draw zodiac ring and remove center
-      ps.setGray(0.7);
-      ps.arc(0, 0, zodiacRadius, 0, 360);
-      ps.fill();
-      ps.setGray(1);
-      ps.arc(0, 0, zodiacRadius - 25, 0, 360);
-      ps.fill();
+      ctx.setGray(0.7);
+      ctx.arc(0, 0, zodiacRadius, 0, 360);
+      ctx.fill();
+      ctx.setGray(1);
+      ctx.arc(0, 0, zodiacRadius - 25, 0, 360);
+      ctx.fill();
       // re-center
-      ps.translate(0, -deltaY);
+      ctx.translate(0, -deltaY);
 
       // Mark center pivot
-      ps.setGray(0.7);
+      ctx.setGray(0.7);
       // Mark rule pivot
-      ps.newPath();
-      ps.arc(0, 0, 25, 0, 360);
-      ps.fill();
+      ctx.newPath();
+      ctx.arc(0, 0, 25, 0, 360);
+      ctx.fill();
 
       // mark index
       // Mark index
-      ps.newPath();
-      ps.moveTo(-8, plateEdge - 30);
-      ps.lineTo(-8, plateEdge - 4);
-      ps.lineTo(-4, plateEdge);
-      ps.lineTo(4, plateEdge);
-      ps.lineTo(8, plateEdge - 4);
-      ps.lineTo(8, plateEdge - 30);
-      ps.lineTo(-8, plateEdge - 30);
-      ps.fill();
-      ps.setGray(0);
-      ps.newPath();
-      ps.moveTo(0, plateEdge - 7);
-      ps.lineTo(0, plateEdge);
-      ps.stroke();
-      ps.setGray(0.7);
+      ctx.newPath();
+      ctx.moveTo(-8, plateEdge - 30);
+      ctx.lineTo(-8, plateEdge - 4);
+      ctx.lineTo(-4, plateEdge);
+      ctx.lineTo(4, plateEdge);
+      ctx.lineTo(8, plateEdge - 4);
+      ctx.lineTo(8, plateEdge - 30);
+      ctx.lineTo(-8, plateEdge - 30);
+      ctx.fill();
+      ctx.setGray(0);
+      ctx.newPath();
+      ctx.moveTo(0, plateEdge - 7);
+      ctx.lineTo(0, plateEdge);
+      ctx.stroke();
+      ctx.setGray(0.7);
 
       // mark vertical support
-      ps.setLineWidth(10);
+      ctx.setLineWidth(10);
       // Mark vertical
-      ps.newPath();
-      ps.moveTo(5, equator);
-      ps.lineTo(5, 55);
-      ps.lineTo(-5, 55);
-      ps.lineTo(-5, 0);
-      ps.lineTo(5, 0);
-      ps.lineTo(5, -75);
-      ps.lineTo(-5, -75);
-      ps.lineTo(-5, -equator);
-      ps.stroke();
-      ps.newPath();
-      ps.moveTo(5, -equator);
-      ps.lineTo(5, -capricorn);
-      ps.stroke();
+      ctx.newPath();
+      ctx.moveTo(5, equator);
+      ctx.lineTo(5, 55);
+      ctx.lineTo(-5, 55);
+      ctx.lineTo(-5, 0);
+      ctx.lineTo(5, 0);
+      ctx.lineTo(5, -75);
+      ctx.lineTo(-5, -75);
+      ctx.lineTo(-5, -equator);
+      ctx.stroke();
+      ctx.newPath();
+      ctx.moveTo(5, -equator);
+      ctx.lineTo(5, -capricorn);
+      ctx.stroke();
 
       // mark horizonal support
       // Mark Horizonal
-      ps.newPath();
-      ps.moveTo(-capricorn, -5);
-      ps.lineTo(-120, -5);
-      ps.lineTo(-120, 5);
-      ps.lineTo(-60, 5);
-      ps.lineTo(-60, -5);
-      ps.lineTo(60, -5);
-      ps.lineTo(60, 5);
-      ps.lineTo(120, 5);
-      ps.lineTo(120, -5);
-      ps.lineTo(capricorn, -5);
-      ps.stroke();
+      ctx.newPath();
+      ctx.moveTo(-capricorn, -5);
+      ctx.lineTo(-120, -5);
+      ctx.lineTo(-120, 5);
+      ctx.lineTo(-60, 5);
+      ctx.lineTo(-60, -5);
+      ctx.lineTo(60, -5);
+      ctx.lineTo(60, 5);
+      ctx.lineTo(120, 5);
+      ctx.lineTo(120, -5);
+      ctx.lineTo(capricorn, -5);
+      ctx.stroke();
 
       // draw top arc
-      ps.newPath();
-      ps.moveTo(105, 140);
-      ps.arc(0, 0, equator + 5, 60, 120);
-      ps.lineTo(-105, 140);
-      ps.stroke();
+      ctx.newPath();
+      ctx.moveTo(105, 140);
+      ctx.arc(0, 0, equator + 5, 60, 120);
+      ctx.lineTo(-105, 140);
+      ctx.stroke();
 
       // draw bottom arc
-      ps.newPath();
-      ps.moveTo(-180, -110);
-      ps.arc(0, 0, equator + 5, 210, 330);
-      ps.lineTo(180, -110);
-      ps.stroke();
+      ctx.newPath();
+      ctx.moveTo(-180, -110);
+      ctx.arc(0, 0, equator + 5, 210, 330);
+      ctx.lineTo(180, -110);
+      ctx.stroke();
 
       // draw top supports
-      ps.newPath();
-      ps.moveTo(-170, 120);
-      ps.lineTo(-125, 100);
-      ps.stroke();
-      ps.newPath();
-      ps.moveTo(170, 120);
-      ps.lineTo(125, 100);
-      ps.stroke();
+      ctx.newPath();
+      ctx.moveTo(-170, 120);
+      ctx.lineTo(-125, 100);
+      ctx.stroke();
+      ctx.newPath();
+      ctx.moveTo(170, 120);
+      ctx.lineTo(125, 100);
+      ctx.stroke();
 
-      ps.setLineWidth(0.1);
+      ctx.setLineWidth(0.1);
     }
     // mark pivot point
     // Mark pivot
-    ps.setGray(1);
-    ps.arc(0, 0, 5, 0, 360);
-    ps.fill();
-    ps.setGray(0);
-    ps.arc(0, 0, 5, 0, 360);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(-5, 0);
-    ps.lineTo(5, 0);
-    ps.stroke();
-    ps.newPath();
-    ps.moveTo(0, 5);
-    ps.lineTo(0, -5);
-    ps.stroke();
+    ctx.setGray(1);
+    ctx.arc(0, 0, 5, 0, 360);
+    ctx.fill();
+    ctx.setGray(0);
+    ctx.arc(0, 0, 5, 0, 360);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(-5, 0);
+    ctx.lineTo(5, 0);
+    ctx.stroke();
+    ctx.newPath();
+    ctx.moveTo(0, 5);
+    ctx.lineTo(0, -5);
+    ctx.stroke();
 
     //mark rim of rete
-    ps.setGray(0);
-    ps.arc(0, 0, plateEdge, 0, 360);
-    ps.stroke();
+    ctx.setGray(0);
+    ctx.arc(0, 0, plateEdge, 0, 360);
+    ctx.stroke();
 
     // ==================== End Create Rete ====================
   }
@@ -226,7 +226,7 @@ export class RetePrintEngine {
    *
    */
   private zodiac(): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     let lin: number;
     let gl: number;
     let xro: number;
@@ -310,25 +310,25 @@ export class RetePrintEngine {
     // ================ Draw Ecliptic Zodiac =================
 
     // compute locaton of zodiac ring and draw it
-    ps.newPath();
+    ctx.newPath();
     // Draw Zodiac
     const zodiacRadius = (this.myAstrolabe.capricornRadius + this.myAstrolabe.cancerRadius) / 2.0;
     const deltaY = this.myAstrolabe.capricornRadius - zodiacRadius;
     // move center to zodiac center
-    ps.translate(0, deltaY);
+    ctx.translate(0, deltaY);
     // draw zodiac ring
-    ps.setGray(0);
-    ps.arc(0, 0, zodiacRadius, 0, 360);
-    ps.stroke();
+    ctx.setGray(0);
+    ctx.arc(0, 0, zodiacRadius, 0, 360);
+    ctx.stroke();
     // re-center
-    ps.translate(0, -deltaY);
+    ctx.translate(0, -deltaY);
 
     //draw ticks
     for (const thisTic of eclipticTic) {
-      ps.newPath();
-      ps.moveTo(thisTic.start.x, thisTic.start.y);
-      ps.lineTo(thisTic.end.x, thisTic.end.y);
-      ps.stroke();
+      ctx.newPath();
+      ctx.moveTo(thisTic.start.x, thisTic.start.y);
+      ctx.lineTo(thisTic.end.x, thisTic.end.y);
+      ctx.stroke();
     }
 
     // translate positions saved in label[] and names[] from centered on rete to
@@ -355,13 +355,13 @@ export class RetePrintEngine {
 
     let marking: string;
     // center on ecliptic
-    ps.translate(0, deltaY);
+    ctx.translate(0, deltaY);
     if (this.myAstrolabe.location.latHemisphere === 'S') {
-      ps.setFont(5);
+      ctx.setFont(5);
       //mark ten degree lines
       marking = '20';
       for (i = 0; i < 24; i++) {
-        SVGToolKit.drawOutsideCircularText(ps, marking, 10, label[i].angle, zodiacRadius - 12);
+        SVGToolKit.drawOutsideCircularText(ctx, marking, 10, label[i].angle, zodiacRadius - 12);
         if (marking === '20') {
           marking = '10';
         } else {
@@ -370,28 +370,28 @@ export class RetePrintEngine {
       }
       if (this.myAstrolabe.reteType === 1) {
         //Mark Zodiac Symbols
-        ps.gSave();
-        ps.rotate(-90);
+        ctx.gSave();
+        ctx.rotate(-90);
         for (i = 0; i <= 11; i++) {
-          ps.gSave();
-          ps.rotate(name[i].angle);
-          ZodiacSigns.placeSignNumAt(ps, 12 - i, 0.0, zodiacRadius - 17, 0.4, 0.4);
-          ps.gRestore();
+          ctx.gSave();
+          ctx.rotate(name[i].angle);
+          ZodiacSigns.placeSignNumAt(ctx, 12 - i, 0.0, zodiacRadius - 17, 0.4, 0.4);
+          ctx.gRestore();
         }
-        ps.gRestore();
+        ctx.gRestore();
       } else {
         // place sign names
-        ps.setFont(8);
+        ctx.setFont(8);
         for (i = 0; i < 12; i++) {
-          SVGToolKit.drawOutsideCircularText(ps, Astrolabe.ZODIAC[11 - i], 10, name[i].angle, zodiacRadius - 20);
+          SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.ZODIAC[11 - i], 10, name[i].angle, zodiacRadius - 20);
         }
       }
     } else {
-      ps.setFont(5);
+      ctx.setFont(5);
       //mark ten degree lines
       marking = '10';
       for (i = 0; i < 24; i++) {
-        SVGToolKit.drawOutsideCircularText(ps, marking, 10, label[i].angle, zodiacRadius - 12);
+        SVGToolKit.drawOutsideCircularText(ctx, marking, 10, label[i].angle, zodiacRadius - 12);
         if (marking === '10') {
           marking = '20';
         } else {
@@ -402,26 +402,26 @@ export class RetePrintEngine {
       if (this.myAstrolabe.reteType === 1) {
         // we want zodiac symbols
         //Mark Zodiac Symbols
-        ps.gSave();
-        ps.rotate(-90);
+        ctx.gSave();
+        ctx.rotate(-90);
         for (i = 0; i <= 11; i++) {
-          ps.gSave();
-          ps.rotate(name[i].angle);
-          ZodiacSigns.placeSignNumAt(ps, i + 1, 0.0, zodiacRadius - 17, 0.4, 0.4);
-          ps.gRestore();
+          ctx.gSave();
+          ctx.rotate(name[i].angle);
+          ZodiacSigns.placeSignNumAt(ctx, i + 1, 0.0, zodiacRadius - 17, 0.4, 0.4);
+          ctx.gRestore();
         }
-        ps.gRestore();
+        ctx.gRestore();
       } else {
         // place sign names
-        ps.setFont(8);
+        ctx.setFont(8);
         for (i = 0; i < 12; i++) {
-          SVGToolKit.drawOutsideCircularText(ps, Astrolabe.ZODIAC[i], 10, name[i].angle, zodiacRadius - 20);
+          SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.ZODIAC[i], 10, name[i].angle, zodiacRadius - 20);
         }
       }
     }
 
     // recenter back
-    ps.translate(0, -deltaY);
+    ctx.translate(0, -deltaY);
     // ================ END Ecliptic Zodiac =================
   }
 
@@ -526,7 +526,7 @@ export class RetePrintEngine {
   }
 
   private placeStar(star: Star): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     // compute angle and radius
     let angle: number;
     let radius: number;
@@ -540,14 +540,14 @@ export class RetePrintEngine {
     }
     const starLocation = { x: radius * Math.cos(toRadians(angle)), y: radius * Math.sin(toRadians(angle)) };
 
-    ps.newPath();
-    ps.arc(starLocation.x, starLocation.y, 1, 0, 360);
-    ps.fill();
-    ps.newPath();
+    ctx.newPath();
+    ctx.arc(starLocation.x, starLocation.y, 1, 0, 360);
+    ctx.fill();
+    ctx.newPath();
     // Label Star
-    ps.setFont(6);
-    ps.moveTo(starLocation.x, starLocation.y);
-    ps.show(' ' + star.name);
+    ctx.setFont(6);
+    ctx.moveTo(starLocation.x, starLocation.y);
+    ctx.show(' ' + star.name);
   }
 
   private drawStars(): void {
@@ -568,7 +568,7 @@ export class RetePrintEngine {
    * @param starPointer Star containing settings for the pointer
    */
   private placeStarPointer(starPointer: Star): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     // compute angle and radius
     let angle: number;
     let radius: number;
@@ -585,23 +585,23 @@ export class RetePrintEngine {
     // draw pointer
     if (starPointer.base1.x === 0 && starPointer.base1.y === 0 && starPointer.base2.x === 0 && starPointer.base2.y === 0) {
       // if the star position is over an arm of the rete we need a hole not a pointer
-      ps.setGray(1); //white
-      ps.newPath();
-      ps.arc(starLocation.x, starLocation.y, 3, 0, 360);
-      ps.fill();
-      ps.setGray(0); //black
-      ps.newPath();
-      ps.arc(starLocation.x, starLocation.y, 1, 0, 360);
-      ps.fill();
+      ctx.setGray(1); //white
+      ctx.newPath();
+      ctx.arc(starLocation.x, starLocation.y, 3, 0, 360);
+      ctx.fill();
+      ctx.setGray(0); //black
+      ctx.newPath();
+      ctx.arc(starLocation.x, starLocation.y, 1, 0, 360);
+      ctx.fill();
     } else {
-      ps.setGray(0.7); //grey
-      ps.newPath();
-      ps.moveTo(starPointer.base1.x, starPointer.base1.y);
-      ps.lineTo(starPointer.base2.x, starPointer.base2.y);
-      ps.lineTo(starLocation.x, starLocation.y);
-      ps.lineTo(starPointer.base1.x, starPointer.base1.y);
-      ps.fill();
-      ps.setGray(0); //black
+      ctx.setGray(0.7); //grey
+      ctx.newPath();
+      ctx.moveTo(starPointer.base1.x, starPointer.base1.y);
+      ctx.lineTo(starPointer.base2.x, starPointer.base2.y);
+      ctx.lineTo(starLocation.x, starLocation.y);
+      ctx.lineTo(starPointer.base1.x, starPointer.base1.y);
+      ctx.fill();
+      ctx.setGray(0); //black
     }
   }
 
@@ -610,12 +610,12 @@ export class RetePrintEngine {
    * @param starLabel Star containing settings for the pointer
    */
   private labelStarPointer(starLabel: Star): void {
-    const ps = this.ps;
+    const ctx = this.ctx;
     // label star
     //20 300 12 80 (text1) outputtext
-    ps.newPath();
+    ctx.newPath();
     // Label Star
-    SVGToolKit.outputText(ps, starLabel.labelPos.x, starLabel.labelPos.y, 6, starLabel.labelOrient, starLabel.name);
+    SVGToolKit.outputText(ctx, starLabel.labelPos.x, starLabel.labelPos.y, 6, starLabel.labelOrient, starLabel.name);
   }
 
   /**
@@ -658,20 +658,20 @@ export class RetePrintEngine {
    */
   createRete(myAstrolabeIn: Astrolabe): string {
     this.myAstrolabe = myAstrolabeIn;
-    this.ps = new PostScript(this.font);
-    const ps = this.ps;
+    this.ctx = new GraphicsContext(this.font);
+    const ctx = this.ctx;
 
     // setup
-    ps.setLineWidth(0.1);
+    ctx.setLineWidth(0.1);
 
-    ps.gSave();
+    ctx.gSave();
     if (this.myAstrolabe.showRegistrationMarks) {
-      SVGToolKit.registrationMarks(ps);
+      SVGToolKit.registrationMarks(ctx);
     }
 
-    ps.gRestore();
-    ps.gSave();
-    ps.translate(306, 396);
+    ctx.gRestore();
+    ctx.gSave();
+    ctx.translate(306, 396);
 
     this.buildRete();
 
@@ -683,8 +683,8 @@ export class RetePrintEngine {
 
     this.zodiac();
 
-    ps.gRestore();
+    ctx.gRestore();
 
-    return ps.toSVG();
+    return ctx.toSVG();
   }
 }
