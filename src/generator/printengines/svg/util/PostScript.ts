@@ -364,7 +364,7 @@ export class PostScript {
         d.push('Z');
       } else {
         const sweep = segment.a2 - segment.a1;
-        const r = fmt(segment.r);
+        const r = fmt(Math.abs(segment.r));
         if (sweep >= 360 - 1e-9) {
           const mid = (segment.a1 + 180) * DEGREES_TO_RADIANS;
           const mx = segment.cx + segment.r * Math.cos(mid);

@@ -32,6 +32,13 @@ test('full circles are written as two arcs', () => {
   assert.deepEqual(paths(ps), ['M110 692A10 10 0 0 0 90 692A10 10 0 0 0 110 692']);
 });
 
+test('converts negative arc radii to positive radii', () => {
+  const ps = new PostScript(font);
+  ps.arc(0, 0, -10, 0, 90);
+  ps.stroke();
+  assert.deepEqual(paths(ps), ['M-10 792A10 10 0 0 0 0 802']);
+});
+
 test('clip keeps the current path', () => {
   const ps = new PostScript(font);
   ps.arc(0, 0, 10, 0, 360);
