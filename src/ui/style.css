@@ -258,6 +258,10 @@ footer {
   color: var(--muted);
 }
 
+#status {
+  color: var(--error);
+}
+
 #toolbar button.icon {
   padding: 2px;
   border: 1px solid transparent;

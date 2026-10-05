@@ -183,6 +183,7 @@ location.addEventListener('input', () => {
 
 // Check the location before drawing pages for export or printing, as in Java.
 function createPages(pages: Page[]): { file: string; svg: string }[] | null {
+  status.textContent = '';
   if (!Location.isValidLocation(location.value.trim().toUpperCase())) {
     status.textContent = LOCATION_ERROR;
     location.focus();
