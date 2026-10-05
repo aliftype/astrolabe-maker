@@ -57,11 +57,15 @@ test('isLegalDate', () => {
   }
 });
 
-test('precess', () => {
+// The fixtures use IAU 1976 mean positions of date. precess also includes nutation.
+test('precess is within 15 arcseconds of the mean positions of date', () => {
+  const radians = Math.PI / 180;
   for (const [ra, dec, pra, pdec] of fixtures.precess) {
     const p = AstroMath.precess(ra, dec, T);
-    close(p.precessedRA, pra, `precess(${ra}, ${dec}).precessedRA`);
-    close(p.precessedDec, pdec, `precess(${ra}, ${dec}).precessedDec`);
+    const cos = Math.sin(pdec * radians) * Math.sin(p.precessedDec * radians) +
+      Math.cos(pdec * radians) * Math.cos(p.precessedDec * radians) * Math.cos((pra - p.precessedRA) * 15 * radians);
+    const separation = Math.acos(Math.min(1, cos)) / radians * 3600;
+    assert.ok(separation < 15, `precess(${ra}, ${dec}) is ${separation.toFixed(1)} arcseconds away`);
   }
 });
 

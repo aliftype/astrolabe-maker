@@ -17,6 +17,7 @@
     "approve": "tsc && node build/js/tools/parity.js --approve"
   },
   "dependencies": {
+    "astronomy-engine": "^2.1.19",
     "fflate": "^0.8.3",
     "harfbuzzjs": "^1.6.2"
   },

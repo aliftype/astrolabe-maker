@@ -18,6 +18,8 @@
  * Ported from src/main/java/com/wymarc/astrolabe/math/AstroMath.java
  */
 
+import * as Astronomy from 'astronomy-engine';
+
 import { Location } from '../Location.ts';
 
 const DEGREES_TO_RADIANS = 0.017453292519943295;
@@ -284,35 +286,18 @@ export function obliquity(T: number): number {
 }
 
 /**
- * Precess star from J2000.0 coordinates to current
+ * Precesses a star's J2000 position to the true equator of the given date, including nutation.
  *
- * modified from Morrison
- *
- * @param ra double right ascension
- * @param decl double declination
- * @return Object(String,Double):
- *		precessedRA
- *		precessedDec
+ * @param ra right ascension in hours
+ * @param decl declination in degrees
+ * @param T the date, in Julian centuries from J2000.0
+ * @return right ascension in hours and declination in degrees for the given date
  */
 export function precess(ra: number, decl: number, T: number): { precessedRA: number; precessedDec: number } {
-  // Precess star from J2000.0 coordinates
-  // * Code ported and modified from C precess routine by James Morrison
-  //	 published in The Astrolabe: page 347
-  const raRad = toRadians(ra * 15.0); //RA radians
-  const decRad = toRadians(decl); //Declination to radians
-  const zeta = toRadians((((0.017998 * T + 0.30188) * T + 2306.2181) * T) / 3600.0);
-  const z = toRadians((((0.018203 * T + 1.09468) * T + 2306.2181) * T) / 3600.0);
-  const theta = toRadians((((-0.041833 * T + -0.42665) * T + 2004.3109) * T) / 3600.0);
-  const a = Math.cos(decRad) * Math.sin(raRad + zeta);
-  const b = Math.cos(theta) * Math.cos(decRad) * Math.cos(raRad + zeta) - Math.sin(theta) * Math.sin(decRad);
-  const c = Math.sin(theta) * Math.cos(decRad) * Math.cos(raRad + zeta) + Math.cos(theta) * Math.sin(decRad);
-
-  const precessedRA = normal(toDegrees(z + Math.atan2(a, b))) / 15.0;
-  const precessedDec = toDegrees(Math.asin(c));
-
-  const precessedLocation = { precessedRA, precessedDec };
-
-  return precessedLocation;
+  const time = Astronomy.MakeTime(T * 36525);
+  const j2000 = Astronomy.VectorFromSphere(new Astronomy.Spherical(decl, ra * 15, 1), time);
+  const ofDate = Astronomy.EquatorFromVector(Astronomy.RotateVector(Astronomy.Rotation_EQJ_EQD(time), j2000));
+  return { precessedRA: ofDate.ra, precessedDec: ofDate.dec };
 }
 
 /**
