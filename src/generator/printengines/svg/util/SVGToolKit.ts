@@ -116,7 +116,7 @@ export function outputText(ps: PostScript, x1: number, y1: number, xfont: number
 }
 
 /**
- * A set of PS routines to print circular text
+ * Sets up a set of PS routines to print circular text
  *
  * Postscript routine gleefully stolen and modified from the "Blue Book":
  * PostScript Language Tutorial and Cookbook, Adobe Systems Inc.
@@ -128,7 +128,7 @@ function findHalfAngle(width: number, xradius: number): number {
 }
 
 /**
- * Prints circular text: outsidecircletext
+ * Calls PS routine to print circular text: outsidecircletext
  *
  * @param   textIn    	String to be printed
  * @param   pointSize   Pointsize the string was set to
@@ -158,7 +158,7 @@ export function drawOutsideCircularText(ps: PostScript, textIn: string, pointSiz
 }
 
 /**
- * Prints circular text: Center Above
+ * Calls PS routine to print circular text: Center Above
  *
  * @param   textIn    	String to be printed
  * @param   pointSize   Pointsize the string was set to

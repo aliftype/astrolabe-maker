@@ -56,11 +56,10 @@ export function angleOfLineOfApsides(t: number): number {
  *
  * modified from Morrison
  *
- * @param year int Year (4 digit)
  * @return Julian century
  */
 export function getT(year: number): number {
-  const calMidniteJan1 = Date.UTC(year, 0, 1);
+  const calMidniteJan1 = Date.UTC(year, 0, 1); // remember January is 0
   const calEpoch = Date.UTC(2000, 0, 1);
 
   const julianDay = 2451544.5 + (calMidniteJan1 - calEpoch) / (1000.0 * 60.0 * 60.0 * 24.0);
@@ -291,7 +290,6 @@ export function obliquity(T: number): number {
  *
  * @param ra double right ascension
  * @param decl double declination
- * @param T double Julian century
  * @return Object(String,Double):
  *		precessedRA
  *		precessedDec
@@ -395,7 +393,6 @@ export function getTimeCorrection(lonDegree: number, lonMin: number, lonSec: num
  * Downloaded 03 Oct 2017 and modified
  *
  * @param day represents the day of the year with 0 being January 1
- * @param T double Julian century
  * @return value for the Equation of Time in decimal minutes
  */
 export function equationOfTime(day: number, T: number): number {
@@ -422,7 +419,6 @@ export function equationOfTime(day: number, T: number): number {
  *
  * @param innerLimit Innermost limit of the graph from the center
  * @param outerlimit Outermost limit of the graph from the center
- * @param T double Julian century
  * @return An ArrayList of Point2D
  */
 export function equationOfTimePoints(innerLimit: number, outerlimit: number, T: number): { x: number; y: number }[] {

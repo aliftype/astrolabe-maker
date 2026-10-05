@@ -67,7 +67,7 @@ export class FrontPrintEngine {
     const latDegrees = myAstrolabe.location.latDegrees;
 
     const latMinutes = myAstrolabe.location.latMinutes;
-    const degreeString = latDegrees + '° ';
+    const degreeString = latDegrees + '° '; //260 is degree symbol
     let minuteString: string;
     if (latMinutes < 10) {
       minuteString = '0' + latMinutes + "'";
