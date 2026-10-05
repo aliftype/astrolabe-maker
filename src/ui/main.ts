@@ -13,6 +13,7 @@ const LOCATION_ERROR =
   '45 degrees 30 minutes, 25 seconds North, 120 degrees, 40 minutes, 13 seconds West would be: 453025N 1204013W';
 
 const font = new Font(await (await fetch('assets/fonts/urw-base35/NimbusRoman-Regular.otf')).arrayBuffer());
+const { version } = await (await fetch('package.json')).json();
 const config = new Config(new DOMParser().parseFromString(await (await fetch('assets/astrolabe_config.xml')).text(), 'application/xml'));
 const astrolabe = new Astrolabe();
 // The Java generator starts from the default location and the first predefined astrolabe
@@ -230,9 +231,14 @@ for (const menu of menus) {
 document.addEventListener('click', (event) => {
   const target = event.target as Element;
   for (const menu of menus) {
-    if (menu.open && (!menu.contains(target) || target.closest('.menu-items button'))) menu.open = false;
+    if (menu.open && (!menu.contains(target) || target.closest('.menu-items button, .menu-items a'))) menu.open = false;
   }
 });
+
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-dialog]')) {
+  button.addEventListener('click', () => document.querySelector<HTMLDialogElement>(`#${button.dataset.dialog}`)!.showModal());
+}
+for (const element of document.querySelectorAll('.version-number')) element.textContent = version;
 
 refresh();
 selectTab(activeTab);
