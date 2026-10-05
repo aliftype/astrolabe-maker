@@ -1,0 +1,641 @@
+
+%!PS-Adobe-3.0 EPSF-30.
+%%BoundingBox: 0 0 612 792
+%%Title: Equal Hours Horary Quadrant
+%%Creator: Richard Wymarc
+%%EndComments
+%% Astrolabe Generator Postscript file
+%% for Latitude: 56.0
+%% for Longitude: -3.0
+
+mark
+/Astrolabe 10 dict def %local variable dictionary
+Astrolabe begin
+
+mark
+/Quadrant 10 dict def %local variable dictionary
+Quadrant begin
+
+%% setup
+
+%% ================ Draw Registration Marks =================
+% Fill Background
+1 setgray
+newpath
+0 0 moveto
+0 792 lineto
+612 792 lineto
+612 0 lineto
+0 0 lineto
+fill
+0 setgray
+% Registration Marks
+.1 setlinewidth
+36 36 5 0 360 arc stroke
+30 36 moveto
+50 36 lineto stroke
+36 30 moveto
+36 50 lineto stroke
+576 36 5 0 360 arc stroke
+582 36 moveto
+562 36 lineto stroke
+576 30 moveto
+576 50 lineto stroke
+576 756 5 0 360 arc stroke
+582 756 moveto
+562 756 lineto stroke
+576 762 moveto
+576 742 lineto stroke
+36 756 5 0 360 arc stroke
+30 756 moveto
+50 756 lineto stroke
+36 762 moveto
+36 742 lineto stroke
+%% ================ End Registration Marks =================
+72 630 translate
+0.4 setlinewidth
+
+
+%% ================ Set Up Fonts =================
+/NormalFont /Times-Roman findfont
+dup length dict begin {1 index /FID ne {def} {pop pop} ifelse} forall
+/Encoding ISOLatin1Encoding def currentdict end
+/Times-Roman-ISOLatin1 exch definefont
+def
+/NormalFont5 NormalFont 5 scalefont def
+/NormalFont6 NormalFont 6 scalefont def
+/NormalFont7 NormalFont 7 scalefont def
+/NormalFont8 NormalFont 8 scalefont def
+/NormalFont10 NormalFont 10 scalefont def
+/NormalFont12 NormalFont 12 scalefont def
+/NormalFont14 NormalFont 14 scalefont def
+/NormalFont16 NormalFont 16 scalefont def
+/NormalFont18 NormalFont 18 scalefont def
+/NormalFont20 NormalFont 20 scalefont def
+%% ================ End Set Up Fonts =================
+
+%% ================ Set Up Circular Text Routine =================
+/outsidecircletext
+{ circtextdict begin
+/radius exch def
+/centerangle exch def
+/ptsize exch def
+/str exch def
+/xradius radius ptsize 4 div add def
+
+gsave
+centerangle str findhalfangle add rotate
+
+str
+{ /charcode exch def
+( ) dup 0 charcode put outsideplacechar
+} forall
+grestore
+end
+} def
+
+/insidecircletext
+{ circtextdict begin
+/radius exch def /centerangle exch def
+/ptsize exch def /str exch def
+/xradius radius ptsize 3 div sub def
+gsave
+centerangle str findhalfangle sub rotate
+str
+{ /charcode exch def
+( ) dup 0 charcode put insideplacechar
+} forall
+grestore
+end
+} def
+
+/circtextdict 16 dict def
+circtextdict begin
+/findhalfangle
+{ stringwidth pop 2 div
+2 xradius mul pi mul div 360 mul
+} def
+
+/outsideplacechar
+{ /char exch def
+/halfangle char findhalfangle def
+gsave
+halfangle neg rotate
+radius 0 translate
+-90 rotate
+char stringwidth pop 2 div neg 0 moveto
+char show
+grestore
+halfangle 2 mul neg rotate
+} def
+
+/insideplacechar
+{ /char exch def
+/halfangle char findhalfangle def
+gsave
+halfangle rotate
+radius 0 translate
+90 rotate
+char stringwidth pop 2 div neg 0 moveto
+char show
+grestore
+halfangle 2 mul rotate
+} def
+/pi 3.1415923 def
+end
+
+%% ================ End Circular Text Routine =================
+gsave
+
+gsave
+0 setgray
+% draw outlines
+newpath
+508 0 moveto
+508 40 lineto
+-40 40 lineto
+-40 -508 lineto
+0 -508 lineto stroke
+newpath
+0 0 508 270 360 arc stroke
+newpath
+0 0 3 0 360 arc stroke
+grestore
+gsave
+0 setgray
+% draw outlines
+newpath
+504 0 moveto
+504 36 lineto
+-36 36 lineto
+-36 -504 lineto
+0 -504 lineto stroke
+newpath
+0 0 504 270 360 arc stroke
+grestore
+gsave
+0 setgray
+% draw arms
+newpath
+504 0 moveto
+-36 0 lineto stroke
+newpath
+0 36 moveto
+0 -504 lineto stroke
+% draw scales
+newpath
+0 0 504 270 360 arc stroke
+newpath
+0 0 494 270 360 arc stroke
+newpath
+0 0 484 270 360 arc stroke
+newpath
+0 0 469 270 360 arc stroke
+newpath
+0 0 467 270 360 arc stroke
+newpath
+0 0 452 270 360 arc stroke
+newpath
+0 0 437 270 360 arc stroke
+newpath
+0 0 435 270 360 arc stroke
+484 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+484 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+484 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+484 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+484 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+484 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+484 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+484 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+484 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+307.59144981614816 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+484 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+484 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+484 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+484 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+484 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+484 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+484 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+484 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+494 0 moveto
+504 0 lineto stroke
+-1 rotate
+90 rotate
+/Times-Roman findfont 10 scalefont setfont
+
+(+10+) 5.0 -80.0 482.0 insidecircletext
+
+(+20+) 5.0 -70.0 482.0 insidecircletext
+
+(+30+) 5.0 -60.0 482.0 insidecircletext
+
+(+40+) 5.0 -50.0 482.0 insidecircletext
+
+(+50+) 5.0 -40.0 482.0 insidecircletext
+
+(+60+) 5.0 -30.0 482.0 insidecircletext
+
+(+70+) 5.0 -20.0 482.0 insidecircletext
+
+(+80+) 5.0 -10.0 482.0 insidecircletext
+
+(+90) 5.0 -1.2 482.0 insidecircletext
+grestore
+gsave
+0 setgray
+% draw hour lines
+newpath
+217.5 0 217.5 180 360 arc stroke
+newpath
+ 0 0 366.6136086861903 270 327.43591001435254 arc stroke
+newpath
+ 0 0 243.24891300977487 270 304.0 arc stroke
+newpath
+ 0 0 79.75083887188654 270 280.5640899856474 arc stroke
+newpath
+ 0 0 77.75083887188654 270 280.29623491849145 arc stroke
+/Times-Roman findfont 10 scalefont setfont
+
+(11) 5.0 350.9147934356585 448.0 insidecircletext
+
+(1) 5.0 350.9147934356585 463.0 insidecircletext
+
+(12) 5.0 359.0 448.0 insidecircletext
+newpath
+0 0 moveto
+clipsave
+0 0 435.0 270 360 arc clip
+newpath
+219.70694661638885 -3.522491843641023 219.72162206929997 199.99295580416847 342.74760579721465 arc stroke
+
+cliprestore
+/Times-Roman findfont 10 scalefont setfont
+
+(10) 5.0 341.12391311993304 448.0 insidecircletext
+
+(2) 5.0 341.12391311993304 463.0 insidecircletext
+
+(12) 5.0 359.0 448.0 insidecircletext
+newpath
+0 0 moveto
+clipsave
+0 0 435.0 270 360 arc clip
+newpath
+224.93391361571895 -14.697693539417019 225.23577388051302 196.6479194795204 325.9741109837676 arc stroke
+
+cliprestore
+/Times-Roman findfont 10 scalefont setfont
+
+(9) 5.0 331.2986170465774 448.0 insidecircletext
+
+(3) 5.0 331.2986170465774 463.0 insidecircletext
+
+(12) 5.0 359.0 448.0 insidecircletext
+newpath
+0 0 moveto
+clipsave
+0 0 435.0 270 360 arc clip
+newpath
+229.61386263122574 -34.27158355127698 231.48001034952338 191.3196985341791 311.02464323579073 arc stroke
+
+cliprestore
+/Times-Roman findfont 10 scalefont setfont
+
+(8) 5.0 321.7954841972935 448.0 insidecircletext
+
+(4) 5.0 321.7954841972935 463.0 insidecircletext
+
+(12) 5.0 359.0 448.0 insidecircletext
+newpath
+0 0 moveto
+clipsave
+0 0 435.0 270 360 arc clip
+newpath
+229.5309950061929 -61.387243242818826 236.0671789256901 184.40945118382788 298.4044934502569 arc stroke
+
+cliprestore
+/Times-Roman findfont 10 scalefont setfont
+
+(7) 5.0 312.85922294436443 448.0 insidecircletext
+
+(5) 5.0 312.85922294436443 463.0 insidecircletext
+
+(12) 5.0 359.0 448.0 insidecircletext
+newpath
+0 0 moveto
+clipsave
+0 0 435.0 270 360 arc clip
+newpath
+221.53541526451744 -93.08545988239159 237.7085186129215 176.4070985100218 288.2270573721768 arc stroke
+
+cliprestore
+/Times-Roman findfont 10 scalefont setfont
+
+(6) 5.0 304.731016072938 448.0 insidecircletext
+
+(6) 5.0 304.731016072938 463.0 insidecircletext
+
+(12) 5.0 359.0 448.0 insidecircletext
+newpath
+0 0 moveto
+clipsave
+0 0 435.0 270 360 arc clip
+newpath
+204.68621691420174 -125.16509057897171 236.30538824689773 167.81561967879514 280.51990106430014 arc stroke
+
+cliprestore
+/Times-Roman findfont 10 scalefont setfont
+
+(5) 5.0 297.69860946875326 448.0 insidecircletext
+
+(7) 5.0 297.69860946875326 463.0 insidecircletext
+
+(12) 5.0 359.0 448.0 insidecircletext
+newpath
+0 0 moveto
+clipsave
+0 0 435.0 270 360 arc clip
+newpath
+180.47064225333045 -153.55686594209735 232.61112904811273 159.13486767010139 275.3593412138086 arc stroke
+
+cliprestore
+/Times-Roman findfont 10 scalefont setfont
+
+(4) 5.0 292.1194593205314 448.0 insidecircletext
+
+(8) 5.0 292.1194593205314 463.0 insidecircletext
+
+(12) 5.0 359.0 448.0 insidecircletext
+newpath
+0 0 moveto
+clipsave
+0 0 435.0 270 360 arc clip
+newpath
+152.27563996411644 -175.45825250940385 227.8174856544263 150.88431686627064 349.00952543064267 arc stroke
+
+cliprestore
+/Times-Roman findfont 10 scalefont setfont
+
+(3) 5.0 288.41516733459343 448.0 insidecircletext
+
+(9) 5.0 288.41516733459343 463.0 insidecircletext
+
+(12) 5.0 359.0 448.0 insidecircletext
+newpath
+0 0 moveto
+clipsave
+0 0 435.0 270 360 arc clip
+newpath
+124.48473134179284 -189.89988633470054 223.19975757136396 143.62659947293926 333.17045119936216 arc stroke
+
+cliprestore
+grestore

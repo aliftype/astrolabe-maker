@@ -14,6 +14,7 @@ import { RetePrintEngine } from '../src/generator/printengines/svg/RetePrintEngi
 import { RulePrintEngine } from '../src/generator/printengines/svg/RulePrintEngine.ts';
 import { AdvancedHoraryQuadrant } from '../src/generator/printengines/svg/extras/horary/AdvancedHoraryQuadrant.ts';
 import { BasicHoraryQuadrant } from '../src/generator/printengines/svg/extras/horary/BasicHoraryQuadrant.ts';
+import { EqualHours } from '../src/generator/printengines/svg/extras/horary/EqualHours.ts';
 import { SineQuadrant } from '../src/generator/printengines/svg/extras/sine/SineQuadrant.ts';
 import { VernierSineQuadrant } from '../src/generator/printengines/svg/extras/sine/VernierSineQuadrant.ts';
 import { UniversalPrintEngine } from '../src/generator/printengines/svg/extras/universal/UniversalPrintEngine.ts';
@@ -43,6 +44,8 @@ const RENDERERS: Record<string, (font: Font, astrolabe: Astrolabe) => string> = 
   SineQuadrant: (font, astrolabe) => new SineQuadrant(font).printQuadrant(false, astrolabe.epochYear),
   ColorSineQuadrant: (font, astrolabe) => new SineQuadrant(font).printQuadrant(true, astrolabe.epochYear),
   VernierSineQuadrant: (font, astrolabe) => new VernierSineQuadrant(font).printQuadrant(astrolabe.epochYear),
+  EqualHoursQuadrantBack: (font, astrolabe) => new EqualHours(font, astrolabe, false, false).createQuadrantBack(),
+  EqualHoursQuadrantFront: (font, astrolabe) => new EqualHours(font, astrolabe, true, false).createQuadrantFront(),
 };
 
 function dilate(layer: Uint8Array, width: number, height: number): Uint8Array {
