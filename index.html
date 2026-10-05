@@ -12,11 +12,18 @@
   </head>
   <body>
     <header>
-      <h1>Astrolabe Generator</h1>
-      <label title="Name on astrolabe (optional)">Name <input id="userName"></label>
-      <label title="Name of location (optional)">Location name <input id="locationName"></label>
-      <label title="Location coordinates (DDMMSSH DDDMMSSH)">Location <input id="location" spellcheck="false"></label>
-      <p id="locationError" role="alert"></p>
+      <div id="menubar">
+        <details class="menu">
+          <summary>Predefined Astrolabes</summary>
+          <div class="menu-items" id="presets"></div>
+        </details>
+      </div>
+      <div id="toolbar">
+        <label title="Name on astrolabe (optional)">Name <input id="userName"></label>
+        <label title="Name of location (optional)">Location name <input id="locationName"></label>
+        <label title="Location Coordinates (DDMMSSH DDDMMSSH)">Location <input id="location" spellcheck="false"></label>
+        <p id="locationError" role="alert"></p>
+      </div>
     </header>
     <nav id="tabs" role="tablist"></nav>
     <main>

@@ -1,5 +1,6 @@
 import { Astrolabe } from '../Astrolabe.ts';
 import { Location } from '../Location.ts';
+import { Config } from '../generator/config/Config.ts';
 import { BackPrintEngine } from '../generator/printengines/svg/BackPrintEngine.ts';
 import { FrontPrintEngine } from '../generator/printengines/svg/FrontPrintEngine.ts';
 import { RetePrintEngine } from '../generator/printengines/svg/RetePrintEngine.ts';
@@ -21,13 +22,19 @@ import {
   VARIATIONS_CONTROLS,
   withinLimits,
 } from './controls.ts';
+import { applyAstrolabeExample } from './presets.ts';
 
 const LOCATION_ERROR =
   'Location must be in the format: ddmmssh dddmmssh, for example, ' +
   '45 degrees 30 minutes, 25 seconds North, 120 degrees, 40 minutes, 13 seconds West would be: 453025N 1204013W';
 
 const font = new Font(await (await fetch('assets/fonts/urw-base35/NimbusRoman-Regular.otf')).arrayBuffer());
+const config = new Config(new DOMParser().parseFromString(await (await fetch('assets/astrolabe_config.xml')).text(), 'application/xml'));
 const astrolabe = new Astrolabe();
+// The Java generator starts from the default location and the first predefined astrolabe
+astrolabe.location.locationName = config.defaultLocationName;
+astrolabe.location.setLocation(config.defaultLocation);
+applyAstrolabeExample(astrolabe, config.astrolabeExamples[0]);
 const frontEngine = new FrontPrintEngine(font);
 const backEngine = new BackPrintEngine(font);
 const reteEngine = new RetePrintEngine(font);
@@ -157,6 +164,7 @@ const userName = document.querySelector<HTMLInputElement>('#userName')!;
 const locationName = document.querySelector<HTMLInputElement>('#locationName')!;
 const location = document.querySelector<HTMLInputElement>('#location')!;
 const locationError = document.querySelector<HTMLParagraphElement>('#locationError')!;
+const presets = document.querySelector<HTMLDivElement>('#presets')!;
 
 let activeTab = TABS[0];
 
@@ -296,6 +304,31 @@ location.addEventListener('input', () => {
   if (valid) {
     astrolabe.location.setLocation(value);
     render();
+  }
+});
+
+for (const example of config.astrolabeExamples) {
+  const item = document.createElement('button');
+  item.type = 'button';
+  item.textContent = example.name;
+  item.addEventListener('click', () => {
+    applyAstrolabeExample(astrolabe, example);
+    changed();
+  });
+  presets.append(item);
+}
+
+// Close the menu on selection, on an outside click or when another menu opens.
+const menus = [...document.querySelectorAll<HTMLDetailsElement>('details.menu')];
+for (const menu of menus) {
+  menu.addEventListener('toggle', () => {
+    if (menu.open) for (const other of menus) if (other !== menu) other.open = false;
+  });
+}
+document.addEventListener('click', (event) => {
+  const target = event.target as Element;
+  for (const menu of menus) {
+    if (menu.open && (!menu.contains(target) || target.closest('.menu-items button'))) menu.open = false;
   }
 });
 
