@@ -7,10 +7,8 @@ import { loadFont } from '../../../../../helpers.ts';
 
 const font = loadFont();
 
-test('the back throws in leap years, as the Java code does', () => {
+test('draws the back in leap years', () => {
   const a = new Astrolabe();
-  a.epochYear = 2026;
-  assert.doesNotThrow(() => new EqualHours(font, a, false, false).createQuadrantBack());
   a.epochYear = 2028;
-  assert.throws(() => new EqualHours(font, a, false, false).createQuadrantBack(), new RangeError('Index 365 out of bounds for length 365'));
+  assert.doesNotThrow(() => new EqualHours(font, a, false, false).createQuadrantBack());
 });

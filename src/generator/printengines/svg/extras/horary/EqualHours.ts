@@ -444,9 +444,8 @@ export class EqualHours {
     let currentAltitude = 0;
     let newAltitude = 0.0;
     const year = this.myAstrolabe.epochYear;
-    // TODO Handle leap years. The loop reads 366 dates from a table of 365 altitudes.
-    for (let i = 1; i < 366; i++) {
-      //we need 1-365 for this, see Calendar class
+    const days = AstroMath.isLeapYear(year) ? 366 : 365;
+    for (let i = 1; i <= days; i++) {
       newAltitude = AstroMath.solarNoonAltitude(i, year, this.myAstrolabe.location.latitude);
       if (Math.trunc(newAltitude) !== currentAltitude) {
         altitudeList.push('' + Math.trunc(newAltitude));
@@ -462,9 +461,6 @@ export class EqualHours {
       for (let j = 0; j < 31; j++) {
         //test for legal date
         if (AstroMath.isLegalDate(j, i + 1, year)) {
-          if (index >= altitudeList.length) {
-            throw new RangeError(`Index ${index} out of bounds for length ${altitudeList.length}`);
-          }
           SVGToolKit.drawInsideCircularText(ps, altitudeList[index], 5, -180 + j * interval + interval / 2.0, 316.8 + i * 14.4 + 10);
           index++;
         } else {
