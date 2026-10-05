@@ -1,9 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { Astrolabe } from '../src/Astrolabe.ts';
-import { ROOT } from './java.ts';
 
+export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 export const CASES_DIR = path.join(ROOT, 'test', 'cases');
 
 export interface TestCase {

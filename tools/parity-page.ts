@@ -20,8 +20,7 @@ import { SineQuadrant } from '../src/generator/printengines/svg/extras/sine/Sine
 import { VernierSineQuadrant } from '../src/generator/printengines/svg/extras/sine/VernierSineQuadrant.ts';
 import { UniversalPrintEngine } from '../src/generator/printengines/svg/extras/universal/UniversalPrintEngine.ts';
 import { Font } from '../src/generator/printengines/svg/util/Font.ts';
-import { loadCases, makeAstrolabe } from './cases.ts';
-import { ROOT } from './java.ts';
+import { ROOT, loadCases, makeAstrolabe } from './cases.ts';
 import { colorsFromRGB, hasColors, maskFromRGBA, readColors, readMask, writeColors, writeIndexed, writeMask } from './mask.ts';
 
 const GOLDEN_DIR = path.join(ROOT, 'test', 'golden');
