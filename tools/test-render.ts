@@ -1,5 +1,5 @@
-// Compare one page at a time in a separate process. Use --update with <case> or <case>/<component> to replace the
-// selected references.
+// Run test-render-page.js in a fresh process for each page to limit memory use. Use --update with <case> or
+// <case>/<component> to replace the selected references.
 
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 import { loadCases } from './cases.ts';
 
-const PAGE_SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'parity-page.js');
+const PAGE_SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'test-render-page.js');
 
 const args = process.argv.slice(2);
 const update = args.includes('--update');

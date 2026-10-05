@@ -1,6 +1,6 @@
 // Compare one page per process to release resvg's buffers between pages. Pass --update to replace the reference.
 //
-// node parity-page.js <case> <component> [--update]
+// node test-render-page.js <case> <component> [--update]
 
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
