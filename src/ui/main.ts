@@ -177,7 +177,7 @@ location.addEventListener('input', () => {
   locationError.textContent = valid ? '' : LOCATION_ERROR;
   if (valid) {
     astrolabe.location.setLocation(value);
-    render();
+    changed();
   }
 });
 
