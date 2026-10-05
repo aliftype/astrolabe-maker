@@ -35,7 +35,7 @@ const RENDERERS: Record<string, (font: Font, astrolabe: Astrolabe) => string> = 
   AstrolabeBack: (font, astrolabe) => new BackPrintEngine(font).createBack(astrolabe),
   AstrolabeRete: (font, astrolabe) => new RetePrintEngine(font).createRete(astrolabe),
   AstrolabeRules: (font, astrolabe) => new RulePrintEngine(font).createCombinedSheet(astrolabe, true),
-  AstrolabeRulesSheet: (font, astrolabe) => new RulePrintEngine(font).buildRulesSheet(astrolabe, astrolabe.counterChanged),
+  AstrolabeRulesSheet: (font, astrolabe) => new RulePrintEngine(font).buildRulesSheet(astrolabe),
   AstrolabeAlidadeSheet: (font, astrolabe) => new RulePrintEngine(font).buildAlidadeSheet(astrolabe, astrolabe.counterChanged),
   UniversalPlate: (font, astrolabe) => new UniversalPrintEngine(font).createPlate(astrolabe),
   UniversalPlateRete: (font, astrolabe) => new UniversalPrintEngine(font).createRete(astrolabe),

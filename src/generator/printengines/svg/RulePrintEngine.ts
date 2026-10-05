@@ -421,11 +421,10 @@ export class RulePrintEngine {
    * Draws a sheet of 10 rules
    *
    * @param   myAstrolabeIn    the astrolabe object
-   * @param  counterChange   flag indicating whether or not to counterchange
    * @return  returns the svg code for drawing the rules and pointers
    *
    */
-  buildRulesSheet(myAstrolabeIn: Astrolabe, counterChange: boolean): string {
+  buildRulesSheet(myAstrolabeIn: Astrolabe): string {
     this.myAstrolabe = myAstrolabeIn;
     this.ps = new PostScript(this.font);
     const ps = this.ps;
@@ -436,7 +435,7 @@ export class RulePrintEngine {
     for (let i = 1; i <= 10; i++) {
       ps.gSave();
       ps.translate(306, i * 72);
-      this.buildDoubleRule(counterChange, false);
+      this.buildDoubleRule(true, false);
       ps.gRestore();
     }
 

@@ -139,7 +139,7 @@ export function createTabs(font: Font, astrolabe: Astrolabe): Tab[] {
       pages: [
         {
           file: 'AstrolabeRulesSheet.svg',
-          createPage: () => ruleEngine.buildRulesSheet(astrolabe, astrolabe.counterChanged),
+          createPage: () => ruleEngine.buildRulesSheet(astrolabe),
           included: () => astrolabe.printRuleSheet,
         },
         {
