@@ -422,7 +422,7 @@ export class PostScript {
     ];
     if (defs.length) lines.push(`<defs>${defs.join('')}</defs>`);
     lines.push(
-      `<g fill="none" stroke-miterlimit="10" font-family="${FONT_FAMILY}" style="font-kerning: none; font-variant-ligatures: none" xml:space="preserve">`,
+      `<g fill="none" stroke-miterlimit="10" font-family="${FONT_FAMILY}" xml:space="preserve">`,
       ...body,
       '</g>',
       '</svg>',

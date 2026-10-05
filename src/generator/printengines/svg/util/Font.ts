@@ -1,8 +1,5 @@
 import * as hb from 'harfbuzzjs';
 
-// PostScript show skips kerning and ligatures.
-const FEATURES = [new hb.Feature('kern', 0), new hb.Feature('liga', 0)];
-
 export interface Cluster {
   text: string;
   advance: number;
@@ -35,7 +32,7 @@ export class Font {
     buffer.reset();
     buffer.addText(text);
     buffer.guessSegmentProperties();
-    hb.shape(this.font, buffer, FEATURES);
+    hb.shape(this.font, buffer);
     const infos = buffer.getGlyphInfos();
     const positions = buffer.getGlyphPositions();
 
@@ -54,7 +51,7 @@ export class Font {
     buffer.reset();
     buffer.addText(text);
     buffer.guessSegmentProperties();
-    hb.shape(this.font, buffer, FEATURES);
+    hb.shape(this.font, buffer);
     const positions = buffer.getGlyphPositions();
     const box = { left: Infinity, right: -Infinity, bottom: Infinity, top: -Infinity };
     let x = 0;

@@ -13,13 +13,8 @@ test('stringWidth uses the Times-compatible advances', () => {
 test('shape splits text into clusters', () => {
   const clusters = font.shape('Sept', 10);
   assert.deepEqual(clusters.map((c) => c.text), ['S', 'e', 'p', 't']);
-  assert.deepEqual(clusters.map((c) => c.advance), [5.56, 4.44, 5, 2.78]);
-});
-
-test('disables kerning and ligatures to match PostScript show', () => {
-  assert.equal(font.stringWidth('AV', 10), font.stringWidth('A', 10) + font.stringWidth('V', 10));
-  assert.deepEqual(font.shape('fi', 10).map((c) => c.text), ['f', 'i']);
-  assert.equal(font.stringWidth('fi', 10), 3.33 + 2.78);
+  // Se and pt are kerning pairs.
+  assert.deepEqual(clusters.map((c) => c.advance), [5.46, 4.44, 4.95, 2.78]);
 });
 
 test('inkBox encloses the glyph outlines', () => {
