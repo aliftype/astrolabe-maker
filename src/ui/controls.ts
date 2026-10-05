@@ -4,6 +4,7 @@ interface Common {
   label: string;
   title: string;
   enabled?: (a: Astrolabe) => boolean;
+  disabledTitle?: string;
 }
 
 export interface SelectControl extends Common {
@@ -284,6 +285,62 @@ export const VARIATIONS_CONTROLS: Control[] = [
     title: 'Include the files for the Universal Astrolabe',
     get: (a) => a.printUniversalAstrolabe,
     set: (a, v) => (a.printUniversalAstrolabe = v),
+  },
+];
+
+// The advanced and equal-hours quadrants support latitudes from 25°N to 65°N.
+export const withinLimits = (a: Astrolabe) =>
+  a.location.latHemisphere === 'N' && a.location.latitude >= 25.0 && a.location.latitude <= 65.0;
+const LIMITS = 'This quadrant is limited to latitudes between 25 North and 65 North';
+
+export const QUADRANT_CONTROLS: Control[] = [
+  {
+    kind: 'checkbox',
+    label: 'Unequal hours horary quadrant (BASIC)',
+    title: 'Include an unequal hours horary quadrant',
+    get: (a) => a.printBasicHoraryQuadrant,
+    set: (a, v) => (a.printBasicHoraryQuadrant = v),
+  },
+  {
+    kind: 'checkbox',
+    label: 'Unequal hours horary quadrant (ADVANCED)',
+    title: 'Include an advanced unequal hours horary quadrant',
+    get: (a) => a.printAdvancedHoraryQuadrant,
+    set: (a, v) => (a.printAdvancedHoraryQuadrant = v),
+    enabled: withinLimits,
+    disabledTitle: LIMITS,
+  },
+  { kind: 'separator' },
+  {
+    kind: 'checkbox',
+    label: 'Equal hours horary quadrant (front and back)',
+    title: 'Include an equal hours horary quadrant',
+    get: (a) => a.printEqualHoursHoraryQuadrant,
+    set: (a, v) => (a.printEqualHoursHoraryQuadrant = v),
+    enabled: withinLimits,
+    disabledTitle: LIMITS,
+  },
+  { kind: 'separator' },
+  {
+    kind: 'checkbox',
+    label: 'Sine quadrant',
+    title: 'Include a sine quadrant',
+    get: (a) => a.printSineQuadrant,
+    set: (a, v) => (a.printSineQuadrant = v),
+  },
+  {
+    kind: 'checkbox',
+    label: 'Sine quadrant (COLOR)',
+    title: 'Include a color sine quadrant',
+    get: (a) => a.printColorSineQuadrant,
+    set: (a, v) => (a.printColorSineQuadrant = v),
+  },
+  {
+    kind: 'checkbox',
+    label: 'Sine quadrant with vernier scale',
+    title: 'Include a sine quadrant with vernier scale',
+    get: (a) => a.printAdvancedSineQuadrant,
+    set: (a, v) => (a.printAdvancedSineQuadrant = v),
   },
 ];
 

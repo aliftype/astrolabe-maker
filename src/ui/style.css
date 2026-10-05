@@ -148,6 +148,11 @@ main {
   color: var(--muted);
 }
 
+#preview .error {
+  margin: 0;
+  color: var(--error);
+}
+
 footer {
   padding: 8px 16px;
   color: var(--muted);

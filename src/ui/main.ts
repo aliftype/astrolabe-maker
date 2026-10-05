@@ -4,9 +4,23 @@ import { BackPrintEngine } from '../generator/printengines/svg/BackPrintEngine.t
 import { FrontPrintEngine } from '../generator/printengines/svg/FrontPrintEngine.ts';
 import { RetePrintEngine } from '../generator/printengines/svg/RetePrintEngine.ts';
 import { RulePrintEngine } from '../generator/printengines/svg/RulePrintEngine.ts';
+import { AdvancedHoraryQuadrant } from '../generator/printengines/svg/extras/horary/AdvancedHoraryQuadrant.ts';
+import { BasicHoraryQuadrant } from '../generator/printengines/svg/extras/horary/BasicHoraryQuadrant.ts';
+import { EqualHours } from '../generator/printengines/svg/extras/horary/EqualHours.ts';
+import { SineQuadrant } from '../generator/printengines/svg/extras/sine/SineQuadrant.ts';
+import { VernierSineQuadrant } from '../generator/printengines/svg/extras/sine/VernierSineQuadrant.ts';
 import { UniversalPrintEngine } from '../generator/printengines/svg/extras/universal/UniversalPrintEngine.ts';
 import { Font } from '../generator/printengines/svg/util/Font.ts';
-import { BACK_CONTROLS, type Control, EXTRAS_CONTROLS, FRONT_CONTROLS, RETE_CONTROLS, VARIATIONS_CONTROLS } from './controls.ts';
+import {
+  BACK_CONTROLS,
+  type Control,
+  EXTRAS_CONTROLS,
+  FRONT_CONTROLS,
+  QUADRANT_CONTROLS,
+  RETE_CONTROLS,
+  VARIATIONS_CONTROLS,
+  withinLimits,
+} from './controls.ts';
 
 const LOCATION_ERROR =
   'Location must be in the format: ddmmssh dddmmssh, for example, ' +
@@ -19,6 +33,10 @@ const backEngine = new BackPrintEngine(font);
 const reteEngine = new RetePrintEngine(font);
 const ruleEngine = new RulePrintEngine(font);
 const universalEngine = new UniversalPrintEngine(font);
+const basicHoraryQuadrant = new BasicHoraryQuadrant(font);
+const advancedHoraryQuadrant = new AdvancedHoraryQuadrant(font);
+const sineQuadrant = new SineQuadrant(font);
+const vernierSineQuadrant = new VernierSineQuadrant(font);
 
 interface Page {
   file: string;
@@ -74,6 +92,47 @@ const TABS: Tab[] = [
     ],
   },
   {
+    name: 'Quadrants',
+    controls: QUADRANT_CONTROLS,
+    pages: [
+      {
+        file: 'BasicHoraryQuadrant.svg',
+        createPage: () => basicHoraryQuadrant.printQuadrant(),
+        included: () => astrolabe.printBasicHoraryQuadrant,
+      },
+      {
+        file: 'AdvancedHoraryQuadrant.svg',
+        createPage: () => advancedHoraryQuadrant.printQuadrant(astrolabe),
+        included: () => astrolabe.printAdvancedHoraryQuadrant && withinLimits(astrolabe),
+      },
+      {
+        file: 'SineQuadrant.svg',
+        createPage: () => sineQuadrant.printQuadrant(false, astrolabe.epochYear),
+        included: () => astrolabe.printSineQuadrant,
+      },
+      {
+        file: 'ColorSineQuadrant.svg',
+        createPage: () => sineQuadrant.printQuadrant(true, astrolabe.epochYear),
+        included: () => astrolabe.printColorSineQuadrant,
+      },
+      {
+        file: 'VernierSineQuadrant.svg',
+        createPage: () => vernierSineQuadrant.printQuadrant(astrolabe.epochYear),
+        included: () => astrolabe.printAdvancedSineQuadrant,
+      },
+      {
+        file: 'EqualHoursQuadrantBack.svg',
+        createPage: () => new EqualHours(font, astrolabe, false, false).createQuadrantBack(),
+        included: () => astrolabe.printEqualHoursHoraryQuadrant && withinLimits(astrolabe),
+      },
+      {
+        file: 'EqualHoursQuadrantFront.svg',
+        createPage: () => new EqualHours(font, astrolabe, true, false).createQuadrantFront(),
+        included: () => astrolabe.printEqualHoursHoraryQuadrant && withinLimits(astrolabe),
+      },
+    ],
+  },
+  {
     name: 'Extras',
     controls: EXTRAS_CONTROLS,
     pages: [
@@ -113,16 +172,24 @@ function render(): void {
   preview.replaceChildren();
   for (const page of activeTab.pages) {
     if (page.included && !page.included()) continue;
-    const svg = page.createPage();
     const figure = document.createElement('figure');
-    figure.innerHTML = svg;
     const caption = document.createElement('figcaption');
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = 'Download SVG';
-    button.title = `Download ${page.file}`;
-    button.addEventListener('click', () => download(page.file, svg));
-    caption.append(page.file, button);
+    caption.append(page.file);
+    try {
+      const svg = page.createPage();
+      figure.innerHTML = svg;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'Download SVG';
+      button.title = `Download ${page.file}`;
+      button.addEventListener('click', () => download(page.file, svg));
+      caption.append(button);
+    } catch (error) {
+      const message = document.createElement('p');
+      message.className = 'error';
+      message.textContent = `This page could not be drawn: ${error instanceof Error ? error.message : error}`;
+      figure.append(message);
+    }
     figure.prepend(caption);
     preview.append(figure);
   }
@@ -145,6 +212,7 @@ function refresh(): void {
     }
     if (control.kind !== 'separator') {
       input.disabled = control.enabled ? !control.enabled(astrolabe) : false;
+      input.closest('label')!.title = input.disabled && control.disabledTitle ? control.disabledTitle : control.title;
     }
   }
 }
