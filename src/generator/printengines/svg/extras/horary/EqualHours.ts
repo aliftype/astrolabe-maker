@@ -466,6 +466,9 @@ export class EqualHours {
       for (let j = 0; j < 31; j++) {
         //test for legal date
         if (AstroMath.isLegalDate(j, i + 1, year)) {
+          if (index >= altitudeList.length) {
+            throw new RangeError(`Index ${index} out of bounds for length ${altitudeList.length}`);
+          }
           SVGToolKit.drawInsideCircularText(ps, altitudeList[index], 5, -180 + j * interval + interval / 2.0, 316.8 + i * 14.4 + 10);
           index++;
         } else {
