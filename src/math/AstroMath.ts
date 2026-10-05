@@ -134,9 +134,12 @@ export function geolong(T: number): number {
  * @return the declination in degrees
  */
 export function solarDeclination(T: number): number {
-  const time = Astronomy.MakeTime(T * 36525);
-  const sun = Astronomy.RotateVector(Astronomy.Rotation_EQJ_EQD(time), Astronomy.GeoVector(Astronomy.Body.Sun, time, true));
-  return Astronomy.EquatorFromVector(sun).dec;
+  return apparentSun(Astronomy.MakeTime(T * 36525)).dec;
+}
+
+// The Sun's apparent geocentric position relative to the true equator of the given date.
+function apparentSun(time: Astronomy.AstroTime): Astronomy.EquatorialCoordinates {
+  return Astronomy.EquatorFromVector(Astronomy.RotateVector(Astronomy.Rotation_EQJ_EQD(time), Astronomy.GeoVector(Astronomy.Body.Sun, time, true)));
 }
 
 /**
@@ -299,32 +302,17 @@ export function getTimeCorrection(lonDegree: number, lonMin: number, lonSec: num
 }
 
 /**
- * Calculate the Equation of Time from 'day of year'
- * Originally written by Del Smith, 2016-11-29
- * Form "Equation of Time" Wikipedia entry
- * https://en.wikipedia.org/wiki/Equation_of_time#Calculating_the_equation_of_time
- * Downloaded 03 Oct 2017 and modified
+ * Computes the equation of time, apparent minus mean solar time, at 12:00 UT on a day of the year
  *
- * @param day represents the day of the year with 0 being January 1
- * @return value for the Equation of Time in decimal minutes
+ * @param day the day of the year, 0 being January 1
+ * @param T January 1 of the year, in Julian centuries from J2000.0
+ * @return the equation of time in minutes
  */
 export function equationOfTime(day: number, T: number): number {
-  const meanVelocity = toRadians(360.0 / 365.24); // Mean angular orbital velocity of Earth in radians/day
-  const obl = toRadians(obliquity(T)); // Obliquity of the Earth in radians
-  const approxAngle = meanVelocity * (day + 10);
-  // Angle the Earth would move on its orbit at mean velocity from the December solstice until the day specified
-  // 10 comes from the approximate number of days from December solstice to January 1
-  const correctedAngle = approxAngle + toRadians(1.914) * Math.sin(meanVelocity * (day - 2));
-  // Angle the Earth would move from solstice to specified day, with a correction for Earth's orbital eccentricity
-  // 2 is the number of days from January 1 to Earth's perihelion
-  // 1.914 deg is a first-order correction for the Earth's orbital eccentricity, 0.0167 (360/pi * 0.0167)
-  let angleDifference = Math.atan(Math.tan(correctedAngle) / Math.cos(obl));
-  // Difference between the angle moved at mean velocity and at the corrected velocity, projected onto equatorial plane
-  angleDifference = approxAngle - angleDifference; // Split into multiple lines for better readability
-  angleDifference = angleDifference / Math.PI; // Divided by pi to get the value in half-turns
-  return 720 * (angleDifference - Math.round(angleDifference)); // Return the Equation of Time in seconds
-  // Corrected for any excess integer count half turns
-  // 720 comes from the number of minutes it takes for Earth to complete a half turn (12h * 60m)
+  const time = Astronomy.MakeTime(T * 36525 + day + 0.5);
+  // At 12:00 UT the mean Sun is on the Greenwich meridian, so the apparent Sun's hour angle there is the equation of time
+  const hours = Astronomy.SiderealTime(time) - apparentSun(time).ra;
+  return 60 * (hours - 24 * Math.round(hours / 24));
 }
 
 /**

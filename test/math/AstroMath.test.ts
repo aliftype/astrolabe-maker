@@ -118,13 +118,22 @@ test('qiblaAngle and getTimeCorrection', () => {
   }
 });
 
-test('equationOfTime', () => {
-  fixtures.equationOfTime.forEach((r: number, day: number) => near(AstroMath.equationOfTime(day, T), r, 0.2 / 60, `equationOfTime(${day})`));
+// The equation of time in minutes at 12:00 UT on days of 2026, from the Sun's apparent hour angle
+// at Greenwich in JPL Horizons
+const HORIZONS_EQUATION_OF_TIME = [[0, -3.5636], [31, -13.5417], [41, -14.1738], [59, -12.2909], [90, -3.8335], [120, 2.9237], [133, 3.6744], [151, 2.1614], [181, -3.8926], [206, -6.5648], [212, -6.3578], [243, -0.0076], [273, 10.3445], [304, 16.4237], [306, 16.4468], [334, 10.9918]];
+
+test('the equation of time matches JPL Horizons', () => {
+  assert.equal(fixtures.year, 2026);
+  for (const [day, minutes] of HORIZONS_EQUATION_OF_TIME) {
+    near(AstroMath.equationOfTime(day, T), minutes, 0.5 / 60, `equationOfTime(${day})`);
+  }
+});
+
+test('the equation of time graph has one point per day at the corresponding radius', () => {
   const points = AstroMath.equationOfTimePoints(43, 172, T);
-  assert.equal(points.length, fixtures.equationOfTimePoints.length);
+  assert.equal(points.length, 366);
   points.forEach((p, i) => {
-    near(p.x, fixtures.equationOfTimePoints[i][0], 0.01, `equationOfTimePoints[${i}].x`);
-    near(p.y, fixtures.equationOfTimePoints[i][1], 0.01, `equationOfTimePoints[${i}].y`);
+    near(Math.hypot(p.x, p.y), (172 + 43) / 2 - (AstroMath.equationOfTime(i, T) * (172 - 43)) / 34, 1e-9, `radius of point ${i}`);
   });
 });
 
