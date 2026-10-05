@@ -77,7 +77,6 @@ export const FRONT_CONTROLS: Control[] = [
     title: 'Show throne',
     get: (a) => a.showThrone,
     set: (a, v) => (a.showThrone = v),
-    enabled: (a) => !climateOnly(a),
   },
   {
     kind: 'checkbox',
