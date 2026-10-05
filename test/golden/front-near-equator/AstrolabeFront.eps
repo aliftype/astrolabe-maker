@@ -1,0 +1,1753 @@
+%!PS-Adobe-3.0 EPSF-30.
+%%BoundingBox: 0 0 612 792
+%%Title: Astrolabe Front
+%%Creator: Richard Wymarc
+%%EndComments
+%% Astrolabe Generator Postscript file
+%% for Latitude: 0.25
+%% for Longitude: 0.0
+
+mark
+/Astrolabe 10 dict def %local variable dictionary
+Astrolabe begin
+
+%% setup
+%% ================ Draw Registration Marks =================
+% Fill Background
+1 setgray
+newpath
+0 0 moveto
+0 792 lineto
+612 792 lineto
+612 0 lineto
+0 0 lineto
+fill
+0 setgray
+% Registration Marks
+.1 setlinewidth
+36 36 5 0 360 arc stroke
+30 36 moveto
+50 36 lineto stroke
+36 30 moveto
+36 50 lineto stroke
+576 36 5 0 360 arc stroke
+582 36 moveto
+562 36 lineto stroke
+576 30 moveto
+576 50 lineto stroke
+576 756 5 0 360 arc stroke
+582 756 moveto
+562 756 lineto stroke
+576 762 moveto
+576 742 lineto stroke
+36 756 5 0 360 arc stroke
+30 756 moveto
+50 756 lineto stroke
+36 762 moveto
+36 742 lineto stroke
+%% ================ End Registration Marks =================
+306 396 translate
+.1 setlinewidth
+
+%% ================ Set Up Fonts =================
+/NormalFont /Times-Roman findfont
+dup length dict begin {1 index /FID ne {def} {pop pop} ifelse} forall
+/Encoding ISOLatin1Encoding def currentdict end
+/Times-Roman-ISOLatin1 exch definefont
+def
+/NormalFont5 NormalFont 5 scalefont def
+/NormalFont6 NormalFont 6 scalefont def
+/NormalFont7 NormalFont 7 scalefont def
+/NormalFont8 NormalFont 8 scalefont def
+/NormalFont10 NormalFont 10 scalefont def
+/NormalFont12 NormalFont 12 scalefont def
+/NormalFont14 NormalFont 14 scalefont def
+/NormalFont16 NormalFont 16 scalefont def
+/NormalFont18 NormalFont 18 scalefont def
+/NormalFont20 NormalFont 20 scalefont def
+%% ================ End Set Up Fonts =================
+%% ================ Set Up Circular Text Routine =================
+/outsidecircletext
+{ circtextdict begin
+/radius exch def
+/centerangle exch def
+/ptsize exch def
+/str exch def
+/xradius radius ptsize 4 div add def
+
+gsave
+centerangle str findhalfangle add rotate
+
+str
+{ /charcode exch def
+( ) dup 0 charcode put outsideplacechar
+} forall
+grestore
+end
+} def
+
+/insidecircletext
+{ circtextdict begin
+/radius exch def /centerangle exch def
+/ptsize exch def /str exch def
+/xradius radius ptsize 3 div sub def
+gsave
+centerangle str findhalfangle sub rotate
+str
+{ /charcode exch def
+( ) dup 0 charcode put insideplacechar
+} forall
+grestore
+end
+} def
+
+/circtextdict 16 dict def
+circtextdict begin
+/findhalfangle
+{ stringwidth pop 2 div
+2 xradius mul pi mul div 360 mul
+} def
+
+/outsideplacechar
+{ /char exch def
+/halfangle char findhalfangle def
+gsave
+halfangle neg rotate
+radius 0 translate
+-90 rotate
+char stringwidth pop 2 div neg 0 moveto
+char show
+grestore
+halfangle 2 mul neg rotate
+} def
+
+/insideplacechar
+{ /char exch def
+/halfangle char findhalfangle def
+gsave
+halfangle rotate
+radius 0 translate
+90 rotate
+char stringwidth pop 2 div neg 0 moveto
+char show
+grestore
+halfangle 2 mul rotate
+} def
+/pi 3.1415923 def
+end
+
+%% ================ End Circular Text Routine =================
+gsave
+%% ================ Draw Throne =================
+0 272.0 7 0 360 arc stroke
+-60 252.0 moveto
+-30 292.0 lineto
+30 292.0 lineto
+60 252.0 lineto stroke
+.1 setlinewidth
+0 269.0 moveto
+0 275.0 lineto stroke
+-3 272.0 moveto
+3 272.0 lineto stroke
+%% ================ Draw Throne =================
+grestore
+
+gsave
+%% ==================== Create Octagon Limb ====================
+1 setgray
+-22.5 rotate
+newpath
+277.0 0 moveto
+195.86857838867368 195.86857838867365 lineto
+1.6961358168190843E-14 277.0 lineto
+-195.86857838867365 195.86857838867368 lineto
+-277.0 3.3922716336381687E-14 lineto
+-195.8685783886737 -195.86857838867365 lineto
+-5.0884074504572523E-14 -277.0 lineto
+195.86857838867363 -195.8685783886737 lineto
+277.0 -6.784543267276337E-14 lineto fill
+0 setgray
+newpath
+277.0 0 moveto
+195.86857838867368 195.86857838867365 lineto
+1.6961358168190843E-14 277.0 lineto
+-195.86857838867365 195.86857838867368 lineto
+-277.0 3.3922716336381687E-14 lineto
+-195.8685783886737 -195.86857838867365 lineto
+-5.0884074504572523E-14 -277.0 lineto
+195.86857838867363 -195.8685783886737 lineto
+277.0 -6.784543267276337E-14 lineto stroke
+newpath
+274.0 0 moveto
+193.74725804511402 193.747258045114 lineto
+1.6777661148318737E-14 274.0 lineto
+-193.747258045114 193.74725804511402 lineto
+-274.0 3.3555322296637475E-14 lineto
+-193.74725804511405 -193.747258045114 lineto
+-5.0332983444956215E-14 -274.0 lineto
+193.74725804511397 -193.74725804511405 lineto
+274.0 -6.711064459327495E-14 lineto stroke
+22.5 rotate
+%% ==================== End Create Octagon Limb ====================
+
+grestore
+gsave
+%% ==================== Create Mater Limb ====================
+% Draw outer circle
+1 setgray
+0 0 252.0 0 360 arc fill
+0 setgray
+0 0 252.0 0 360 arc stroke
+0 0 216.0 0 360 arc stroke
+0 0 221.0 0 360 arc stroke
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+221.0 0 moveto
+216.0 0 lineto stroke
+1.25 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+226.0 0 moveto
+216.0 0 lineto stroke
+3.75 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+231.0 0 moveto
+216.0 0 lineto stroke
+15.0 rotate
+NormalFont12 setfont
+(XII) 10.0 -90.0 234.0 outsidecircletext
+(XI) 10.0 -75.0 234.0 outsidecircletext
+(X) 10.0 -60.0 234.0 outsidecircletext
+(IX) 10.0 -45.0 234.0 outsidecircletext
+(VIII) 10.0 -30.0 234.0 outsidecircletext
+(VII) 10.0 -15.0 234.0 outsidecircletext
+(VI) 10.0 0.0 234.0 outsidecircletext
+(V) 10.0 15.0 234.0 outsidecircletext
+(IIII) 10.0 30.0 234.0 outsidecircletext
+(III) 10.0 45.0 234.0 outsidecircletext
+(II) 10.0 60.0 234.0 outsidecircletext
+(I) 10.0 75.0 234.0 outsidecircletext
+(XII) 10.0 -270.0 234.0 outsidecircletext
+(XI) 10.0 -255.0 234.0 outsidecircletext
+(X) 10.0 -240.0 234.0 outsidecircletext
+(IX) 10.0 -225.0 234.0 outsidecircletext
+(VIII) 10.0 -210.0 234.0 outsidecircletext
+(VII) 10.0 -195.0 234.0 outsidecircletext
+(VI) 10.0 -180.0 234.0 outsidecircletext
+(V) 10.0 -165.0 234.0 outsidecircletext
+(IIII) 10.0 -150.0 234.0 outsidecircletext
+(III) 10.0 -135.0 234.0 outsidecircletext
+(II) 10.0 -120.0 234.0 outsidecircletext
+(I) 10.0 -105.0 234.0 outsidecircletext
+NormalFont8 setfont
+%% ==================== End Create Mater Limb ====================
+
+grestore
+
+gsave
+%% ==================== Build Plate ====================
+%% Set Clipping
+0 0 202.0 0 360 arc clip
+
+%% Find center of page and mark it
+0 0 5 0 360 arc stroke
+
+%% draw The Tropics
+newpath
+%% ================ Draw Tropics =================
+0 0 202.0 0 360 arc stroke
+0 0 132.58828599945423 0 360 arc stroke
+0 0 87.02798804095579 0 360 arc stroke
+%% ================ End Tropics =================
+
+%% Label the Plate
+newpath
+%% ================ Draw Front Labels =================
+%% Label latitude of plate
+NormalFont12 setfont
+ 0 -167.29414299972711 moveto
+(0\260 15') dup stringwidth pop 2 div neg 0 rmoveto show
+
+%% ================ End Front Labels =================
+
+%% draw The Almucantars
+newpath
+%% ================ Draw Almucantars =================
+newpath
+.1 setlinewidth
+0 1448.736857628142 1443.2377150821076 0 360 arc stroke
+newpath
+.1 setlinewidth
+0 744.8228545527774 733.5143043117672 0 360 arc stroke
+newpath
+.1 setlinewidth
+0 503.78386561370075 486.62247895928897 0 360 arc stroke
+newpath
+.4 setlinewidth
+0 382.77528229287515 359.69453222256027 0 360 arc stroke
+%% Label Almucantar
+NormalFont6 setfont
+0 743.4698145154355 moveto
+(2 0) dup stringwidth pop 2 div neg 0 rmoveto show
+0 24.080750070314878 moveto
+(2 0) dup stringwidth pop 2 div neg 0 rmoveto show
+newpath
+.1 setlinewidth
+0 310.5216544501189 281.4308724907157 0 360 arc stroke
+newpath
+.1 setlinewidth
+0 262.87999426952433 227.66292037103312 0 360 arc stroke
+newpath
+.1 setlinewidth
+0 229.41323010874294 187.9261053515958 0 360 arc stroke
+newpath
+.4 setlinewidth
+0 204.87805852967563 156.947192277816 0 360 arc stroke
+%% Label Almucantar
+NormalFont6 setfont
+0 362.8252508074916 moveto
+(4 0) dup stringwidth pop 2 div neg 0 rmoveto show
+0 48.93086625185964 moveto
+(4 0) dup stringwidth pop 2 div neg 0 rmoveto show
+newpath
+.1 setlinewidth
+0 186.35642682702766 131.77514753151553 0 360 arc stroke
+newpath
+.1 setlinewidth
+0 172.09980486417996 110.62467526334358 0 360 arc stroke
+newpath
+.1 setlinewidth
+0 161.0012773643576 92.34741799947597 0 360 arc stroke
+newpath
+.4 setlinewidth
+0 152.330817097801 76.16613359559679 0 360 arc stroke
+%% Label Almucantar
+NormalFont6 setfont
+0 229.4969506933978 moveto
+(6 0) dup stringwidth pop 2 div neg 0 rmoveto show
+0 77.16468350220421 moveto
+(6 0) dup stringwidth pop 2 div neg 0 rmoveto show
+newpath
+.1 setlinewidth
+0 145.59265621815618 61.53070102105482 0 360 arc stroke
+newpath
+.1 setlinewidth
+0 140.44403475608632 48.03514615648268 0 360 arc stroke
+newpath
+.1 setlinewidth
+0 136.6469220291974 35.36716254569259 0 360 arc stroke
+newpath
+.4 setlinewidth
+0 134.03851862250406 23.27576606449003 0 360 arc stroke
+newpath
+.1 setlinewidth
+0 132.5130805780882 11.549385903393308 0 360 arc stroke
+[4 4] 0 setdash
+0 -435.2057117420935 -413.9091681981509 0 360 arc stroke
+[] 0 setdash
+%% ================ End Almucantars =================
+
+%% draw The Unequal Hour Lines
+newpath
+%% ================ Draw Unequal Hours =================
+-15 rotate
+202.0 0 moveto
+87.02798804095579 0 lineto stroke
+-15 rotate
+202.0 0 moveto
+87.02798804095579 0 lineto stroke
+-15 rotate
+202.0 0 moveto
+87.02798804095579 0 lineto stroke
+-15 rotate
+202.0 0 moveto
+87.02798804095579 0 lineto stroke
+-15 rotate
+202.0 0 moveto
+87.02798804095579 0 lineto stroke
+-15 rotate
+202.0 0 moveto
+87.02798804095579 0 lineto stroke
+-15 rotate
+202.0 0 moveto
+87.02798804095579 0 lineto stroke
+-15 rotate
+202.0 0 moveto
+87.02798804095579 0 lineto stroke
+-15 rotate
+202.0 0 moveto
+87.02798804095579 0 lineto stroke
+-15 rotate
+202.0 0 moveto
+87.02798804095579 0 lineto stroke
+-15 rotate
+202.0 0 moveto
+87.02798804095579 0 lineto stroke
+165 rotate
+%% ================ End Unequal Hours =================
+
+%% draw The azimuth Lines
+newpath
+%% ================ Draw Azimuth Lines =================
+.1 setlinewidth
+-1515.5054702270413 -0.5785292065311012 1521.2944549193628 0.01091525301156715 174.27880798710055 arc stroke
+.1 setlinewidth
+-751.9526939306655 -0.5785292065311012 763.5527762963744 0.02187220031736161 177.14307446778656 arc stroke
+.1 setlinewidth
+-494.8309302722509 -0.5785292065311012 512.286675441024 0.032913175709990784 178.101232253833 arc stroke
+.1 setlinewidth
+-364.2867896153749 -0.5785292065311012 387.6659043152909 0.04408181294058056 178.58224963912707 arc stroke
+.1 setlinewidth
+-284.3392036086155 -0.5785292065311012 313.73359875712634 0.055423749271277946 178.8723574852388 arc stroke
+.1 setlinewidth
+-229.65183395946917 -0.5785292065311012 265.17909631278155 0.06698739675641228 179.06700643461966 arc stroke
+.1 setlinewidth
+-189.35749891438712 -0.5785292065311012 231.1628228661088 0.07882480984671832 179.20711269509513 arc stroke
+.1 setlinewidth
+-158.01407035582176 -0.5785292065311012 206.2727192595532 0.09099268380699625 179.31313778138 arc stroke
+.4 setlinewidth
+-132.58954815639078 -0.5785292065311012 187.50993723168847 0.10355352669746518 179.39645123288176 arc stroke
+.1 setlinewidth
+-111.25584095598973 -0.5785292065311012 173.08336265262574 0.11657705927755412 179.46387633103916 arc stroke
+.1 setlinewidth
+-92.84020110692416 -0.5785292065311012 161.86195112468525 0.1301419131609931 179.51975651797125 arc stroke
+.1 setlinewidth
+-76.55061131982308 -0.5785292065311012 153.10122263964615 0.14433771996323005 179.5669886720905 arc stroke
+.1 setlinewidth
+-61.827521696636005 -0.5785292065311012 146.29637972097558 0.1592677153325816 179.60757951714243 arc stroke
+.1 setlinewidth
+-48.258648903731476 -0.5785292065311012 141.09885001065564 0.17505202611241044 179.64296358720526 arc stroke
+.1 setlinewidth
+-35.527262353312366 -0.5785292065311012 137.26680097764705 0.19183187214695438 179.67419401779472 arc stroke
+.1 setlinewidth
+-23.37911469991601 -0.5785292065311012 134.63495565590574 0.20977500627837867 179.70206180051397 arc stroke
+.1 setlinewidth
+-11.60008236570877 -0.5785292065311012 133.09601869029404 0.22908285177843957 179.7271729573884 arc stroke
+.4 setlinewidth
+0.0 -0.5785292065311012 132.5895481563908 0.24999999999972206 179.75000000000028 arc stroke
+.1 setlinewidth
+11.60008236570877 -0.5785292065311012 133.09601869029404 0.27282704261159535 179.77091714822157 arc stroke
+.1 setlinewidth
+23.37911469991601 -0.5785292065311012 134.63495565590574 0.29793819948602746 179.7902249937216 arc stroke
+.1 setlinewidth
+35.527262353312366 -0.5785292065311012 137.26680097764705 0.32580598220531026 179.80816812785304 arc stroke
+.1 setlinewidth
+48.258648903731476 -0.5785292065311012 141.09885001065564 0.35703641279475284 179.8249479738876 arc stroke
+.1 setlinewidth
+61.827521696636005 -0.5785292065311012 146.29637972097558 0.3924204828575675 179.84073228466744 arc stroke
+.1 setlinewidth
+76.55061131982308 -0.5785292065311012 153.10122263964615 0.43301132790950697 179.85566228003677 arc stroke
+.1 setlinewidth
+92.84020110692416 -0.5785292065311012 161.86195112468525 0.48024348202876793 179.86985808683903 arc stroke
+.1 setlinewidth
+111.25584095598973 -0.5785292065311012 173.08336265262574 0.5361236689608324 179.88342294072245 arc stroke
+.4 setlinewidth
+132.58954815639078 -0.5785292065311012 187.50993723168847 0.6035487671182426 179.89644647330255 arc stroke
+.1 setlinewidth
+158.01407035582176 -0.5785292065311012 206.2727192595532 0.6868622186200003 179.909007316193 arc stroke
+.1 setlinewidth
+189.35749891438712 -0.5785292065311012 231.1628228661088 0.7928873049048717 179.9211751901533 arc stroke
+.1 setlinewidth
+229.65183395946917 -0.5785292065311012 265.17909631278155 0.9329935653803371 179.9330126032436 arc stroke
+.1 setlinewidth
+284.3392036086155 -0.5785292065311012 313.73359875712634 1.1276425147611964 179.94457625072872 arc stroke
+.1 setlinewidth
+364.2867896153749 -0.5785292065311012 387.6659043152909 1.417750360872937 179.95591818705944 arc stroke
+.1 setlinewidth
+494.8309302722509 -0.5785292065311012 512.286675441024 1.8987677461670212 179.96708682429002 arc stroke
+.1 setlinewidth
+751.9526939306655 -0.5785292065311012 763.5527762963744 2.856925532213452 179.97812779968262 arc stroke
+.1 setlinewidth
+1515.5054702270413 -0.5785292065311012 1521.2944549193628 5.721192012899453 179.98908474698845 arc stroke
+%% ================ End Azimuth Lines =================
+
+%% draw The azimuth Lines
+newpath
+%% ================ Draw Houses of Heaven Lines =================
+[2 2] 0 setdash
+30 rotate
+-202.0 0 moveto
+202.0 0 lineto stroke
+30 rotate
+-202.0 0 moveto
+202.0 0 lineto stroke
+30 rotate
+-202.0 0 moveto
+202.0 0 lineto stroke
+30 rotate
+-202.0 0 moveto
+202.0 0 lineto stroke
+30 rotate
+-202.0 0 moveto
+202.0 0 lineto stroke
+30 rotate
+-202.0 0 moveto
+202.0 0 lineto stroke
+-180 rotate
+[] 0 setdash
+%% ================ End Draw Houses of Heaven Lines =================
+%% ================ Label Houses of Heaven =================
+NormalFont12 setfont
+.5 setgray
+(I) 10.0 -165.0 127.58828599945423 outsidecircletext
+(II) 10.0 -135.0 127.58828599945423 outsidecircletext
+(III) 10.0 -105.0 127.58828599945423 outsidecircletext
+(IV) 10.0 -75.0 127.58828599945423 outsidecircletext
+(V) 10.0 -45.0 127.58828599945423 outsidecircletext
+(VI) 10.0 -15.0 127.58828599945423 outsidecircletext
+(VII) 10.0 15.0 127.58828599945423 outsidecircletext
+(VIII) 10.0 45.0 127.58828599945423 outsidecircletext
+(IX) 10.0 75.0 127.58828599945423 outsidecircletext
+(X) 10.0 105.0 127.58828599945423 outsidecircletext
+(XI) 10.0 135.0 127.58828599945423 outsidecircletext
+(XII) 10.0 165.0 127.58828599945423 outsidecircletext
+0 setgray
+%% ================ End Label Houses of Heaven =================
+
+%% Clear zenith circle
+1 setgray
+0 134.03851862250406 23.27576606449003 0 360 arc fill
+0 setgray
+0 134.03851862250406 23.27576606449003 0 360 arc stroke
+.4 setlinewidth
+0.0 -0.5785292065311012 132.5895481563908 0.24999999999972206 179.75000000000028 arc stroke
+.1 setlinewidth
+%% draw compass points
+.4 setlinewidth
+newpath
+-202.0 0 moveto
+202.0 0 lineto
+0 -202.0 moveto
+0 202.0 lineto
+stroke
+.1 setlinewidth
+
+%% ==================== End Build Plate ====================
+
+grestore
+
+%% Mark pivot
+1 setgray
+0 0 5 0 360 arc fill
+0 setgray
+0 0 5 0 360 arc stroke
+newpath
+-5 0 moveto
+5 0 lineto stroke
+newpath
+0 5 moveto
+0 -5 lineto stroke
+
+% Eject the page
+end cleartomark
+showpage
