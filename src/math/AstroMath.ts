@@ -105,60 +105,6 @@ export function julianDay(month: number, day: number, year: number, ut: number):
 }
 
 /**
- * Computes Eccentricity of Earth's orbit from Julian century
- *
- * modified from Morrison
- *
- * @param T double Julian century
- * @return Eccentricity
- */
-export function ecc(T: number): number {
-  return (-1.236e-7 * T - 4.2037e-5) * T + 0.016708617;
-}
-
-/**
- * Computes Sun's eccentric anomaly ( in radians) from Julian century
- * todo rename
- * modified from Morrison
- *
- * @param T double Julian century
- * @return Sun's eccentric anomaly angle in radians
- */
-export function kepler(T: number): number {
-  const m = toRadians(manom(T));
-  let ea = m;
-  const e = ecc(T);
-  let e0: number;
-  do {
-    e0 = ea; ea = m + e * Math.sin(e0);
-  } while (Math.abs(ea - e0) > 1.0e-9);
-  return ea;
-}
-
-/**
- * Computes Sun's True anomaly from eccentric anomaly (degrees)
- * todo change to radians
- * todo check what is input
- * modified from Morrison
- *
- * @param T double Julian century
- * @return Sun's True anomaly angle in degrees
- */
-export function tanom(T: number): number {
-  const ea = kepler(T);
-  const e = ecc(T);
-  let ta = Math.atan(Math.tan(ea / 2.0) * Math.sqrt((1.0 + e) / (1.0 - e)));
-  if (ta < 0.0 || (ta > 0.0 && ea > Math.PI)) {
-    ta = ta + Math.PI;
-  }
-  ta = 2.0 * ta;
-  if (ta < Math.PI && ea >= 3.0 * (Math.PI / 2.0)) {
-    ta = ta + Math.PI;
-  }
-  return toDegrees(ta);
-}
-
-/**
  * Computes Sun's mean anomaly from T (degrees)
  * todo change to radians
  * todo check what is input
@@ -172,42 +118,25 @@ export function manom(T: number): number {
 }
 
 /**
- * Computes Sun's mean longitude from T (degrees)
- * todo change to radians
- * todo check what is input
- * modified from Morrison
+ * Computes the Sun's apparent ecliptic longitude
  *
- * @param T double Julian century
- * @return Sun's mean longitude angle in degrees
- */
-export function mlong(T: number): number {
-  return normal((0.000000021 * T + 0.00030368 * T + 36000.7698231) * T + 280.466449);
-}
-
-/**
- * Computes Sun's geocentric longitude from T (degrees)
- * todo change to radians
- * todo check what is input
- * modified from Morrison
- *
- * @param T double Julian century
- * @return Sun's geocentric longitude angle in degrees
+ * @param T the date, in Julian centuries from J2000.0
+ * @return the longitude in degrees, from the true equinox of date
  */
 export function geolong(T: number): number {
-  return normal(tanom(T) + mlong(T) - manom(T));
+  return Astronomy.SunPosition(Astronomy.MakeTime(T * 36525)).elon;
 }
 
 /**
- * Computes Sun's declination from T (degrees)
- * todo change to radians
- * todo check what is input
- * modified from Morrison
+ * Computes the Sun's apparent declination
  *
- * @param T double Julian century
- * @return Sun's declination angle in radians
+ * @param T the date, in Julian centuries from J2000.0
+ * @return the declination in degrees
  */
 export function solarDeclination(T: number): number {
-  return toDegrees(Math.asin(Math.sin(toRadians(obliquity(T))) * Math.sin(toRadians(geolong(T)))));
+  const time = Astronomy.MakeTime(T * 36525);
+  const sun = Astronomy.RotateVector(Astronomy.Rotation_EQJ_EQD(time), Astronomy.GeoVector(Astronomy.Body.Sun, time, true));
+  return Astronomy.EquatorFromVector(sun).dec;
 }
 
 /**
@@ -240,6 +169,8 @@ export function solarNoonAltitude(
 
   const [month, day, year, latitude] = args;
   //Calculate jday for noon of date to get Sun’s noon altitude
+  // TODO: Use local solar noon. Noon UT is hours away at most longitudes, which can change the Sun's altitude
+  // by a tenth of a degree.
   const jday = julianDay(month, day, year, 12.0); //Julian day for date
   const T = (jday - 2451545.0) / 36525.0; //T for astronomy calc
   //Sun's max altitude for day (in degrees)
@@ -273,16 +204,13 @@ export function polar(num: number, den: number): number {
 }
 
 /**
- * Computes Obliquity of ecliptic from T
- * todo change to radians
- * todo check what is input
- * modified from Morrison
+ * Computes the true obliquity of the ecliptic, including nutation.
  *
- * @param T double Julian century
- * @return Obliquity of ecliptic angle in degrees
+ * @param T the date, in Julian centuries from J2000.0
+ * @return the obliquity in degrees
  */
 export function obliquity(T: number): number {
-  return ((5.036111e-7 * T - 1.638889e-7) * T - 0.013004167) * T + 23.4392911;
+  return Astronomy.e_tilt(Astronomy.MakeTime(T * 36525)).tobl;
 }
 
 /**

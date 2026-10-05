@@ -32,19 +32,60 @@ test('julianDay', () => {
   }
 });
 
+const ARCSECOND = 1 / 3600;
+
+function near(actual: number, expected: number, tolerance: number, message: string): void {
+  assert.ok(Math.abs(actual - expected) <= tolerance, `${message}: expected ${expected} ± ${tolerance}, got ${actual}`);
+}
+
+// The fixtures use the IAU 1980 mean obliquity. The true obliquity includes nutation.
 test('functions of the Julian century', () => {
-  const names = ['ecc', 'kepler', 'tanom', 'manom', 'mlong', 'geolong', 'obliquity', 'solarDeclination', 'angleOfLineOfApsides'] as const;
+  const names = ['manom', 'angleOfLineOfApsides'] as const;
   for (const row of fixtures.century) {
     for (const name of names) close(AstroMath[name](row.T), row[name], `${name}(${row.T})`);
+    near(AstroMath.obliquity(row.T), row.obliquity, 10 * ARCSECOND, `obliquity(${row.T})`);
+  }
+});
+
+// The Sun's apparent geocentric ecliptic longitude and declination at 12:00 UT in 2026, from JPL Horizons
+const HORIZONS_SUN = [
+  [1, 1, 281.0780104, -22.975908586],
+  [2, 1, 312.6320109, -17.015974683],
+  [2, 14, 325.7974065, -12.920086532],
+  [3, 1, 340.9077641, -7.475546871],
+  [4, 1, 11.7692563, 4.653555912],
+  [5, 1, 41.1294841, 15.166747576],
+  [6, 1, 71.017429, 22.093722062],
+  [7, 1, 99.6794651, 23.084706268],
+  [8, 1, 129.2671898, 17.935479945],
+  [9, 1, 159.0768786, 8.166394114],
+  [9, 30, 187.3474891, -2.915607202],
+  [10, 1, 188.330157, -3.303386893],
+  [11, 1, 219.0769557, -14.520647501],
+  [12, 1, 249.2984245, -21.843411376],
+];
+
+function centuryAtNoon(month: number, day: number): number {
+  return (Date.UTC(2026, month - 1, day, 12) / 86400000 + 2440587.5 - 2451545.0) / 36525.0;
+}
+
+test('solar positions match JPL Horizons', () => {
+  for (const [month, day, longitude, declination] of HORIZONS_SUN) {
+    near(AstroMath.geolong(centuryAtNoon(month, day)), longitude, 2 * ARCSECOND, `geolong on ${month}/${day}`);
+    near(AstroMath.solarDeclination(centuryAtNoon(month, day)), declination, 2 * ARCSECOND, `solarDeclination on ${month}/${day}`);
   }
 });
 
 test('solar noon altitude', () => {
-  for (const [m, d, y, lat, r] of fixtures.solarNoonAltitude) {
-    close(AstroMath.solarNoonAltitude(m, d, y, lat), r, `solarNoonAltitude(${m}, ${d}, ${y}, ${lat})`);
-  }
-  for (const [day, y, lat, r] of fixtures.solarNoonAltitudeForDay) {
-    close(AstroMath.solarNoonAltitude(day, y, lat), r, `solarNoonAltitude(${day}, ${y}, ${lat})`);
+  // days on which the altitude at 27°05'N is within seconds of a whole degree, so the label on
+  // the equal hours quadrant depends on it
+  const latitude = 27 + 5 / 60;
+  for (const [dayOfYear, month, day] of [[45, 2, 14], [182, 7, 1], [273, 9, 30]]) {
+    const declination = HORIZONS_SUN.find(([m, d]) => m === month && d === day)![3];
+    const altitude = AstroMath.solarNoonAltitude(dayOfYear, 2026, latitude);
+    near(altitude, 90 - latitude + declination, 2 * ARCSECOND, `solarNoonAltitude on ${month}/${day}`);
+    assert.equal(Math.trunc(altitude), Math.trunc(90 - latitude + declination), `whole degrees on ${month}/${day}`);
+    assert.equal(AstroMath.solarNoonAltitude(month - 1, day, 2026, latitude), altitude, `month ${month - 1} is zero-based`);
   }
   for (const [lat, z, r] of fixtures.sunsNoonAltitude) {
     close(AstroMath.sunsNoonAltitude(lat, z), r, `sunsNoonAltitude(${lat}, ${z})`);
@@ -78,12 +119,12 @@ test('qiblaAngle and getTimeCorrection', () => {
 });
 
 test('equationOfTime', () => {
-  fixtures.equationOfTime.forEach((r: number, day: number) => close(AstroMath.equationOfTime(day, T), r, `equationOfTime(${day})`));
+  fixtures.equationOfTime.forEach((r: number, day: number) => near(AstroMath.equationOfTime(day, T), r, 0.2 / 60, `equationOfTime(${day})`));
   const points = AstroMath.equationOfTimePoints(43, 172, T);
   assert.equal(points.length, fixtures.equationOfTimePoints.length);
   points.forEach((p, i) => {
-    close(p.x, fixtures.equationOfTimePoints[i][0], `equationOfTimePoints[${i}].x`);
-    close(p.y, fixtures.equationOfTimePoints[i][1], `equationOfTimePoints[${i}].y`);
+    near(p.x, fixtures.equationOfTimePoints[i][0], 0.01, `equationOfTimePoints[${i}].x`);
+    near(p.y, fixtures.equationOfTimePoints[i][1], 0.01, `equationOfTimePoints[${i}].y`);
   });
 });
 
