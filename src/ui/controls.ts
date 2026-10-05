@@ -20,7 +20,9 @@ export interface CheckboxControl extends Common {
   set: (a: Astrolabe, checked: boolean) => void;
 }
 
-export type Control = SelectControl | CheckboxControl | { kind: 'separator' };
+export type InputControl = SelectControl | CheckboxControl;
+
+export type Control = InputControl | { kind: 'caption'; label: string } | { kind: 'separator' };
 
 const climateOnly = (a: Astrolabe) => a.frontPrintOption === 1;
 const hasPlate = (a: Astrolabe) => a.frontPrintOption === 0 || a.frontPrintOption === 1;
@@ -148,31 +150,7 @@ export const BACK_CONTROLS: Control[] = [
     get: (a) => a.topLeft,
     set: (a, i) => (a.topLeft = i),
   },
-  {
-    kind: 'select',
-    label: 'Top right',
-    title: 'Select option for top right',
-    options: Astrolabe.TOPRIGHTOPTIONS,
-    get: (a) => a.topRight,
-    set: (a, i) => (a.topRight = i),
-  },
-  {
-    kind: 'select',
-    label: 'Bottom left',
-    title: 'Select option for bottom left',
-    options: Astrolabe.BOTTOMLEFTOPTIONS,
-    get: (a) => a.bottomLeft,
-    set: (a, i) => (a.bottomLeft = i),
-  },
-  {
-    kind: 'select',
-    label: 'Bottom right',
-    title: 'Select option for bottom right',
-    options: Astrolabe.BOTTOMRIGHTOPTIONS,
-    get: (a) => a.bottomRight,
-    set: (a, i) => (a.bottomRight = i),
-  },
-  { kind: 'separator' },
+  { kind: 'caption', label: 'Sine Options:' },
   {
     kind: 'checkbox',
     label: 'Show cosine',
@@ -220,6 +198,31 @@ export const BACK_CONTROLS: Control[] = [
     get: (a) => a.showObliqityArc,
     set: (a, v) => (a.showObliqityArc = v),
     enabled: hasSineScale,
+  },
+  { kind: 'separator' },
+  {
+    kind: 'select',
+    label: 'Top right',
+    title: 'Select option for top right',
+    options: Astrolabe.TOPRIGHTOPTIONS,
+    get: (a) => a.topRight,
+    set: (a, i) => (a.topRight = i),
+  },
+  {
+    kind: 'select',
+    label: 'Bottom left',
+    title: 'Select option for bottom left',
+    options: Astrolabe.BOTTOMLEFTOPTIONS,
+    get: (a) => a.bottomLeft,
+    set: (a, i) => (a.bottomLeft = i),
+  },
+  {
+    kind: 'select',
+    label: 'Bottom right',
+    title: 'Select option for bottom right',
+    options: Astrolabe.BOTTOMRIGHTOPTIONS,
+    get: (a) => a.bottomRight,
+    set: (a, i) => (a.bottomRight = i),
   },
   { kind: 'separator' },
   {
@@ -278,6 +281,7 @@ export const RETE_CONTROLS: Control[] = [
 ];
 
 export const VARIATIONS_CONTROLS: Control[] = [
+  { kind: 'caption', label: 'Variations on the basic astrolabe:' },
   {
     kind: 'checkbox',
     label: 'Universal Astrolabe',
@@ -293,6 +297,7 @@ export const withinLimits = (a: Astrolabe) =>
 const LIMITS = 'This quadrant is limited to latitudes between 25 North and 65 North';
 
 export const QUADRANT_CONTROLS: Control[] = [
+  { kind: 'caption', label: 'A selection of quadrant types can be included:' },
   {
     kind: 'checkbox',
     label: 'Unequal hours horary quadrant (BASIC)',
@@ -344,6 +349,7 @@ export const QUADRANT_CONTROLS: Control[] = [
 ];
 
 export const EXTRAS_CONTROLS: Control[] = [
+  { kind: 'caption', label: 'Multi-piece sheets (handy for making a lot of astrolabes):' },
   {
     kind: 'checkbox',
     label: '10 alidade sheet',

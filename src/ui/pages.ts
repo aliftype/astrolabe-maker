@@ -29,6 +29,7 @@ export interface Page {
 
 export interface Tab {
   name: string;
+  title: string;
   controls: Control[];
   pages: Page[];
 }
@@ -48,16 +49,19 @@ export function createTabs(font: Font, astrolabe: Astrolabe): Tab[] {
   return [
     {
       name: 'Front',
+      title: 'Front options',
       controls: FRONT_CONTROLS,
       pages: [{ file: 'AstrolabeFront.svg', createPage: () => frontEngine.createFront(astrolabe) }],
     },
     {
       name: 'Back',
+      title: 'Back options',
       controls: BACK_CONTROLS,
       pages: [{ file: 'AstrolabeBack.svg', createPage: () => backEngine.createBack(astrolabe) }],
     },
     {
       name: 'Rete and Rules',
+      title: 'Rete and Rules options',
       controls: RETE_CONTROLS,
       pages: [
         { file: 'AstrolabeRete.svg', createPage: () => reteEngine.createRete(astrolabe) },
@@ -66,6 +70,7 @@ export function createTabs(font: Font, astrolabe: Astrolabe): Tab[] {
     },
     {
       name: 'Astrolabe Variations',
+      title: 'Astrolabe Variations',
       controls: VARIATIONS_CONTROLS,
       pages: [
         {
@@ -87,6 +92,7 @@ export function createTabs(font: Font, astrolabe: Astrolabe): Tab[] {
     },
     {
       name: 'Quadrants',
+      title: 'Quadrants options',
       controls: QUADRANT_CONTROLS,
       pages: [
         {
@@ -128,6 +134,7 @@ export function createTabs(font: Font, astrolabe: Astrolabe): Tab[] {
     },
     {
       name: 'Extras',
+      title: 'Extras to add',
       controls: EXTRAS_CONTROLS,
       pages: [
         {

@@ -204,6 +204,10 @@ main {
   justify-content: flex-start;
 }
 
+#options .caption {
+  margin: 0;
+}
+
 #options hr {
   width: 100%;
   border: none;

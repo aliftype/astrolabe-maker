@@ -4,7 +4,7 @@ import { Astrolabe } from '../Astrolabe.ts';
 import { Location } from '../Location.ts';
 import { Config } from '../generator/config/Config.ts';
 import { Font } from '../generator/printengines/svg/util/Font.ts';
-import type { Control } from './controls.ts';
+import type { InputControl } from './controls.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages } from './pages.ts';
 import { applyAstrolabeExample } from './presets.ts';
 
@@ -83,19 +83,17 @@ function render(): void {
   }
 }
 
-const inputs = new Map<Control, HTMLSelectElement | HTMLInputElement>();
+const inputs = new Map<InputControl, HTMLSelectElement | HTMLInputElement>();
 
 function refresh(): void {
   for (const [control, input] of inputs) {
     if (control.kind === 'select') {
       (input as HTMLSelectElement).selectedIndex = control.get(astrolabe);
-    } else if (control.kind === 'checkbox') {
+    } else {
       (input as HTMLInputElement).checked = control.get(astrolabe);
     }
-    if (control.kind !== 'separator') {
-      input.disabled = control.enabled ? !control.enabled(astrolabe) : false;
-      input.closest('label')!.title = input.disabled && control.disabledTitle ? control.disabledTitle : control.title;
-    }
+    input.disabled = control.enabled ? !control.enabled(astrolabe) : false;
+    input.closest('label')!.title = input.disabled && control.disabledTitle ? control.disabledTitle : control.title;
   }
 }
 
@@ -104,7 +102,7 @@ function changed(): void {
   render();
 }
 
-function createControl(control: Exclude<Control, { kind: 'separator' }>): HTMLLabelElement {
+function createControl(control: InputControl): HTMLLabelElement {
   const label = document.createElement('label');
   label.title = control.title;
   if (control.kind === 'select') {
@@ -145,6 +143,7 @@ for (const tab of TABS) {
   button.type = 'button';
   button.setAttribute('role', 'tab');
   button.textContent = tab.name;
+  button.title = tab.title;
   button.addEventListener('click', () => selectTab(tab));
   tabs.append(button);
   tabButtons.set(tab, button);
@@ -152,7 +151,16 @@ for (const tab of TABS) {
   const panel = document.createElement('div');
   panel.setAttribute('role', 'tabpanel');
   for (const control of tab.controls) {
-    panel.append(control.kind === 'separator' ? document.createElement('hr') : createControl(control));
+    if (control.kind === 'separator') {
+      panel.append(document.createElement('hr'));
+    } else if (control.kind === 'caption') {
+      const caption = document.createElement('p');
+      caption.className = 'caption';
+      caption.textContent = control.label;
+      panel.append(caption);
+    } else {
+      panel.append(createControl(control));
+    }
   }
   options.append(panel);
   panels.set(tab, panel);
