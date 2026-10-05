@@ -7,14 +7,18 @@ import { Font } from '../generator/printengines/svg/util/Font.ts';
 import type { InputControl } from './controls.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages } from './pages.ts';
 import { applyAstrolabeExample } from './presets.ts';
+import packageJson from '../../package.json' with { type: 'json' };
+import configXml from '../../assets/astrolabe_config.xml?raw';
+import fontUrl from '../../assets/fonts/urw-base35/NimbusRoman-Regular.otf?url';
+import assemblyUrl from '../../assets/reference/Astrolabe_assembly.pdf?url';
 
 const LOCATION_ERROR =
   'Location must be in the format: ddmmssh dddmmssh, for example, ' +
   '45 degrees 30 minutes, 25 seconds North, 120 degrees, 40 minutes, 13 seconds West would be: 453025N 1204013W';
 
-const font = new Font(await (await fetch('assets/fonts/urw-base35/NimbusRoman-Regular.otf')).arrayBuffer());
-const { version } = await (await fetch('package.json')).json();
-const config = new Config(new DOMParser().parseFromString(await (await fetch('assets/astrolabe_config.xml')).text(), 'application/xml'));
+const font = new Font(await (await fetch(fontUrl)).arrayBuffer());
+const { version } = packageJson;
+const config = new Config(new DOMParser().parseFromString(configXml, 'application/xml'));
 const astrolabe = new Astrolabe();
 // The Java generator starts from the default location and the first predefined astrolabe
 astrolabe.location.locationName = config.defaultLocationName;
@@ -263,6 +267,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-dialog]
   button.addEventListener('click', () => document.querySelector<HTMLDialogElement>(`#${button.dataset.dialog}`)!.showModal());
 }
 for (const element of document.querySelectorAll('.version-number')) element.textContent = version;
+document.querySelector<HTMLAnchorElement>('#assembly')!.href = assemblyUrl;
 
 refresh();
 selectTab(activeTab);

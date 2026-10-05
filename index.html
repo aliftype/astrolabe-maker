@@ -5,15 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Astrolabe Generator</title>
     <link rel="stylesheet" href="src/ui/style.css">
-    <script type="importmap">
-      {
-        "imports": {
-          "fflate": "./node_modules/fflate/esm/browser.js",
-          "harfbuzzjs": "./node_modules/harfbuzzjs/dist/index.mjs"
-        }
-      }
-    </script>
-    <script type="module" src="build/js/src/ui/main.js"></script>
+    <script type="module" src="./src/ui/main.ts"></script>
   </head>
   <body>
     <header>
@@ -36,7 +28,7 @@
             <button type="button" data-dialog="about">About</button>
             <button type="button" data-dialog="help">Program Help</button>
             <button type="button" data-dialog="resources">Astrolabe Resources</button>
-            <a href="assets/reference/Astrolabe_assembly.pdf" download>Assembly Instructions</a>
+            <a id="assembly" download>Assembly Instructions</a>
           </div>
         </details>
       </div>

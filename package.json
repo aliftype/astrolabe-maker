@@ -9,12 +9,13 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && vite build",
+    "dev": "vite",
+    "preview": "vite preview",
     "test": "tsc && node --test \"build/js/test/**/*.test.js\"",
     "fixtures": "tsc && node build/js/tools/fixtures.js",
     "golden": "tsc && node build/js/tools/golden.js",
-    "parity": "tsc && node build/js/tools/parity.js",
-    "serve": "tsc && node build/js/tools/serve.js"
+    "parity": "tsc && node build/js/tools/parity.js"
   },
   "dependencies": {
     "fflate": "^0.8.3",
@@ -23,6 +24,7 @@
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^24.19.1",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vite": "^8.3.2"
   }
 }
