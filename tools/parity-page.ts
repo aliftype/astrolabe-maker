@@ -1,8 +1,9 @@
-// Compare a page with its reference mask. A fresh process per page lets the OS reclaim resvg's native buffers.
+// Compare one page in a separate process so the OS can reclaim resvg's buffers. Pass --approve to replace its
+// reference mask.
 //
-// node parity-page.js <case> <component>
+// node parity-page.js <case> <component> [--approve]
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { Resvg } from '@resvg/resvg-js';
@@ -21,7 +22,7 @@ import { UniversalPrintEngine } from '../src/generator/printengines/svg/extras/u
 import { Font } from '../src/generator/printengines/svg/util/Font.ts';
 import { loadCases, makeAstrolabe } from './cases.ts';
 import { ROOT } from './java.ts';
-import { colorsFromRGB, maskFromRGBA, readColors, readMask, writeColors, writeIndexed, writeMask } from './mask.ts';
+import { colorsFromRGB, hasColors, maskFromRGBA, readColors, readMask, writeColors, writeIndexed, writeMask } from './mask.ts';
 
 const GOLDEN_DIR = path.join(ROOT, 'test', 'golden');
 const OUT_DIR = path.join(ROOT, 'test', 'out');
@@ -61,7 +62,8 @@ function dilate(layer: Uint8Array, width: number, height: number): Uint8Array {
   return out;
 }
 
-const [caseName, component] = process.argv.slice(2);
+const [caseName, component, flag] = process.argv.slice(2);
+const approve = flag === '--approve';
 const render = RENDERERS[component];
 if (!render) {
   console.log(JSON.stringify({ skipped: true }));
@@ -72,9 +74,14 @@ const meta = JSON.parse(readFileSync(path.join(GOLDEN_DIR, 'meta.json'), 'utf8')
 const testCase = loadCases().find((c) => c.name === caseName);
 if (!testCase) throw new Error(`Unknown case ${caseName}`);
 
+// An approved page's golden is the port's own render, drawn for the year it was approved in.
+const goldenDir = path.join(GOLDEN_DIR, caseName);
+const approvedFile = path.join(goldenDir, `${component}.approved.json`);
+const year = !approve && existsSync(approvedFile) ? JSON.parse(readFileSync(approvedFile, 'utf8')).year : meta.year;
+
 const outDir = path.join(OUT_DIR, caseName);
 mkdirSync(outDir, { recursive: true });
-const svg = render(new Font(readFileSync(FONT_FILE)), makeAstrolabe(testCase.settings, meta.year));
+const svg = render(new Font(readFileSync(FONT_FILE)), makeAstrolabe(testCase.settings, year));
 writeFileSync(path.join(outDir, `${component}.svg`), svg);
 
 const rendered = new Resvg(svg, {
@@ -83,15 +90,27 @@ const rendered = new Resvg(svg, {
   font: { fontFiles: [FONT_FILE], loadSystemFonts: false, defaultFontFamily: 'Nimbus Roman' },
 }).render();
 const actual = maskFromRGBA(rendered.width, rendered.height, rendered.pixels, meta);
-const golden = readMask(path.join(GOLDEN_DIR, caseName, `${component}.png`));
+const actualColors = colorsFromRGB(rendered.width, rendered.height, rendered.pixels, 4, meta);
+// Pages without a colours file are monochrome.
+const colorsFile = path.join(goldenDir, `${component}.colors.png`);
+
+if (approve) {
+  mkdirSync(goldenDir, { recursive: true });
+  writeMask(path.join(goldenDir, `${component}.png`), actual);
+  if (hasColors(actualColors)) writeColors(colorsFile, actualColors);
+  else rmSync(colorsFile, { force: true });
+  rmSync(path.join(goldenDir, `${component}.eps`), { force: true });
+  writeFileSync(approvedFile, JSON.stringify({ year }) + '\n');
+  console.log(JSON.stringify({ approved: true }));
+  process.exit(0);
+}
+
+const golden = readMask(path.join(goldenDir, `${component}.png`));
 const { width, height } = golden;
 if (width !== actual.width || height !== actual.height) {
   throw new Error(`size ${actual.width}x${actual.height}, golden ${width}x${height}`);
 }
 
-// Pages without a colours file are monochrome.
-const actualColors = colorsFromRGB(width, height, rendered.pixels, 4, meta);
-const colorsFile = path.join(GOLDEN_DIR, caseName, `${component}.colors.png`);
 const goldenColors = existsSync(colorsFile)
   ? readColors(colorsFile)
   : { width, height, hue: new Uint8Array(width * height), weakHue: new Uint8Array(width * height) };

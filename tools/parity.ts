@@ -1,4 +1,5 @@
-// Run parity-page.js sequentially in a fresh process for each page to limit memory use.
+// Run one process per page to limit memory use. Select <case> or <case>/<component> and use --approve to update
+// those references.
 
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -8,13 +9,27 @@ import { loadCases } from './cases.ts';
 
 const PAGE_SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'parity-page.js');
 
+const args = process.argv.slice(2);
+const approve = args.includes('--approve');
+const picks = args.filter((arg) => arg !== '--approve');
+if (approve && !picks.length) throw new Error('Specify pages to approve with --approve');
+const cases = loadCases();
+const labels = cases.flatMap((testCase) => [testCase.name, ...testCase.components.map((component) => `${testCase.name}/${component}`)]);
+for (const pick of picks) if (!labels.includes(pick)) throw new Error(`Unknown page ${pick}`);
+
 let failures = 0;
-for (const testCase of loadCases()) {
+for (const testCase of cases) {
   for (const component of testCase.components) {
     const label = `${testCase.name}/${component}`;
-    const result = JSON.parse(execFileSync(process.execPath, [PAGE_SCRIPT, testCase.name, component], { encoding: 'utf8' }));
+    if (picks.length && !picks.includes(testCase.name) && !picks.includes(label)) continue;
+    const pageArgs = [PAGE_SCRIPT, testCase.name, component, ...(approve ? ['--approve'] : [])];
+    const result = JSON.parse(execFileSync(process.execPath, pageArgs, { encoding: 'utf8' }));
     if (result.skipped) {
       console.log(`skip  ${label} (not ported)`);
+      continue;
+    }
+    if (result.approved) {
+      console.log(`approved ${label}`);
       continue;
     }
     const { ink, marks, colors } = result;

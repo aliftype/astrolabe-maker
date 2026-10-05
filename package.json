@@ -15,7 +15,8 @@
     "test": "tsc && node --test \"build/js/test/**/*.test.js\"",
     "fixtures": "tsc && node build/js/tools/fixtures.js",
     "golden": "tsc && node build/js/tools/golden.js",
-    "parity": "tsc && node build/js/tools/parity.js"
+    "parity": "tsc && node build/js/tools/parity.js",
+    "approve": "tsc && node build/js/tools/parity.js --approve"
   },
   "dependencies": {
     "fflate": "^0.8.3",

@@ -1,7 +1,7 @@
 // Needs a Java 22+ runtime that includes the jdk.compiler module, and Ghostscript.
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { type TestCase, loadCases } from './cases.ts';
@@ -68,8 +68,8 @@ const JAVA_SETTERS: Record<string, string> = {
 };
 
 // Pass only the settings specified by the case so the Java defaults are tested too.
-function toProperties(testCase: TestCase): string {
-  const lines = [`components=${testCase.components.join(',')}`];
+function toProperties(testCase: TestCase, components: string[]): string {
+  const lines = [`components=${components.join(',')}`];
   for (const [key, value] of Object.entries(testCase.settings)) {
     if (key === 'location' || key === 'locationName') {
       lines.push(`${key}=${value}`);
@@ -86,12 +86,26 @@ const casesDir = path.join(ROOT, 'build', 'golden-cases');
 rmSync(casesDir, { recursive: true, force: true });
 mkdirSync(casesDir, { recursive: true });
 const cases = loadCases();
+
+// Pages approved with `npm run approve` keep their goldens; Java draws all the others.
+const approved = (caseName: string, component: string) =>
+  existsSync(path.join(GOLDEN_DIR, caseName, `${component}.approved.json`));
+mkdirSync(GOLDEN_DIR, { recursive: true });
+for (const entry of readdirSync(GOLDEN_DIR, { withFileTypes: true })) {
+  if (!entry.isDirectory()) continue;
+  const dir = path.join(GOLDEN_DIR, entry.name);
+  const testCase = cases.find((c) => c.name === entry.name);
+  for (const file of readdirSync(dir)) {
+    const component = file.slice(0, file.indexOf('.'));
+    if (!testCase?.components.includes(component) || !approved(entry.name, component)) rmSync(path.join(dir, file));
+  }
+}
 for (const testCase of cases) {
-  writeFileSync(path.join(casesDir, `${testCase.name}.properties`), toProperties(testCase));
+  const components = testCase.components.filter((component) => !approved(testCase.name, component));
+  if (components.length) writeFileSync(path.join(casesDir, `${testCase.name}.properties`), toProperties(testCase, components));
 }
 
 compileJava('Golden.java');
-rmSync(GOLDEN_DIR, { recursive: true, force: true });
 const year = Number(/year=(\d+)/.exec(runJava('Golden', casesDir, GOLDEN_DIR))![1]);
 
 const rendered = path.join(ROOT, 'build', 'golden-render.pnm');
@@ -111,6 +125,7 @@ function render(file: string, device: string, showpage: boolean): ReturnType<typ
 
 for (const testCase of cases) {
   const dir = path.join(GOLDEN_DIR, testCase.name);
+  if (!existsSync(dir)) continue;
   for (const eps of readdirSync(dir).filter((file) => file.endsWith('.eps'))) {
     const file = path.join(dir, eps);
     const text = readFileSync(file, 'latin1').replace(/^%%CreationDate:.*\n/m, '');
