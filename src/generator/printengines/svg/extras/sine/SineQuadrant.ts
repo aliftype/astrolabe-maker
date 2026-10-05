@@ -204,11 +204,11 @@ export class SineQuadrant {
     // draw unit lines
     for (let i = 1; i < 60; i++) {
       if (i === 5 || i === 10 || i === 15 || i === 20 || i === 25 || i === 30 || i === 35 || i === 40 || i === 45 || i === 50 || i === 55) {
-        ctx.setGray(0);
-        ctx.setLineWidth(0.8);
+        ctx.strokeStyle = ctx.fillStyle = '#000000';
+        ctx.lineWidth = 0.8;
       } else {
-        ctx.setLineWidth(0.4);
-        ctx.setGray(0.5);
+        ctx.lineWidth = 0.4;
+        ctx.strokeStyle = ctx.fillStyle = '#808080';
       }
       ctx.beginPath();
       ctx.moveTo(interval1 * i, 0);
@@ -219,7 +219,7 @@ export class SineQuadrant {
       ctx.lineTo(452, -interval1 * i);
       ctx.stroke();
     }
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
 
     // draw 45 line
     ctx.beginPath();
@@ -238,9 +238,9 @@ export class SineQuadrant {
 
     // ================ Draw Asr start Arc  =================
     if (this.color) {
-      ctx.setRGBColor(1, 0, 0);
+      ctx.strokeStyle = ctx.fillStyle = '#ff0000';
     } else {
-      ctx.setGray(0);
+      ctx.strokeStyle = ctx.fillStyle = '#000000';
     }
     let asrLine = AstroMath.defineAsrLine(interval1, 1.0);
     ctx.beginPath();
@@ -261,7 +261,7 @@ export class SineQuadrant {
     ctx.lineTo(asrLine[90].y, -asrLine[90].x);
     ctx.stroke();
 
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     // ================ Draw tangent Line =================
     // draw mystery line
     ctx.beginPath();
@@ -272,22 +272,22 @@ export class SineQuadrant {
     // ================ Draw sine/cosine arcs =================
     // draw sine/cosine arcs
     if (this.color) {
-      ctx.setRGBColor(0, 0, 1);
+      ctx.strokeStyle = ctx.fillStyle = '#0000ff';
     } else {
-      ctx.setGray(0);
+      ctx.strokeStyle = ctx.fillStyle = '#000000';
     }
     ctx.arc(226, 0, 226, 180, 360);
     ctx.stroke();
     ctx.arc(0, -226, 226, 270, 90);
     ctx.stroke();
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     // ================ Draw obliquity arc =================
     // draw obliquity arc
     // radius is the Sine of the obliquity angle times the radius of the scale
     if (this.color) {
-      ctx.setRGBColor(1, 0, 1);
+      ctx.strokeStyle = ctx.fillStyle = '#ff00ff';
     } else {
-      ctx.setGray(0);
+      ctx.strokeStyle = ctx.fillStyle = '#000000';
     }
     const obl = AstroMath.obliquity(AstroMath.getT(this.epochYear));
     const oblRadius = Math.sin(toRadians(obl)) * 452;
@@ -309,7 +309,7 @@ export class SineQuadrant {
     // setup
     SVGToolKit.fillBackground(ctx);
     ctx.translate(36, 626);
-    ctx.setLineWidth(0.4);
+    ctx.lineWidth = 0.4;
 
     ctx.save();
     this.drawOutline();

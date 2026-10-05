@@ -363,7 +363,7 @@ export class RulePrintEngine {
     const ctx = this.ctx;
 
     // setup
-    ctx.setLineWidth(0.1);
+    ctx.lineWidth = 0.1;
     ctx.save();
     ctx.translate(306, 110);
     this.buildSingleRule(true, false);
@@ -406,7 +406,7 @@ export class RulePrintEngine {
     const ctx = this.ctx;
 
     // setup
-    ctx.setLineWidth(0.1);
+    ctx.lineWidth = 0.1;
 
     for (let i = 1; i <= 10; i++) {
       ctx.save();
@@ -431,7 +431,7 @@ export class RulePrintEngine {
     const ctx = this.ctx;
 
     // setup
-    ctx.setLineWidth(0.1);
+    ctx.lineWidth = 0.1;
 
     for (let i = 1; i <= 10; i++) {
       ctx.save();

@@ -28,7 +28,8 @@ interface ClipPath {
 
 interface GraphicsState {
   ctm: Matrix;
-  color: string;
+  strokeStyle: string;
+  fillStyle: string;
   lineWidth: number;
   dash: number[];
   dashOffset: number;
@@ -58,15 +59,6 @@ function multiply(m: Matrix, n: Matrix): Matrix {
   ];
 }
 
-function gray(value: number): string {
-  return rgb(value, value, value);
-}
-
-function rgb(r: number, g: number, b: number): string {
-  const hex = (v: number) => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0');
-  return `#${hex(r)}${hex(g)}${hex(b)}`;
-}
-
 function fmt(value: number): string {
   const s = Number(value.toFixed(3)).toString();
   return s === '-0' ? '0' : s;
@@ -83,7 +75,8 @@ function escapeXml(text: string): string {
 export class GraphicsContext {
   private state: GraphicsState = {
     ctm: [1, 0, 0, 1, 0, 0],
-    color: gray(0),
+    strokeStyle: '#000000',
+    fillStyle: '#000000',
     lineWidth: 1,
     dash: [],
     dashOffset: 0,
@@ -210,7 +203,7 @@ export class GraphicsContext {
     this.items.push({
       kind: 'stroke',
       path: this.state.path,
-      color: this.state.color,
+      color: this.state.strokeStyle,
       lineWidth: this.state.lineWidth * s,
       dash: this.state.dash.map((v) => v * s),
       dashOffset: this.state.dashOffset * s,
@@ -220,7 +213,7 @@ export class GraphicsContext {
   }
 
   fill(): void {
-    this.items.push({ kind: 'fill', path: this.state.path, color: this.state.color, clip: this.state.clip });
+    this.items.push({ kind: 'fill', path: this.state.path, color: this.state.fillStyle, clip: this.state.clip });
     this.beginPath();
   }
 
@@ -255,21 +248,47 @@ export class GraphicsContext {
     this.state.ctm = multiply(this.state.ctm, [sx, 0, 0, sy, 0, 0]);
   }
 
-  setGray(value: number): void {
-    this.state.color = gray(value);
+  get strokeStyle(): string {
+    return this.state.strokeStyle;
   }
 
-  setRGBColor(r: number, g: number, b: number): void {
-    this.state.color = rgb(r, g, b);
+  set strokeStyle(style: string) {
+    this.state.strokeStyle = style;
   }
 
-  setLineWidth(width: number): void {
-    this.state.lineWidth = width;
+  get fillStyle(): string {
+    return this.state.fillStyle;
   }
 
-  setDash(array: number[], offset: number): void {
-    this.state.dash = [...array];
-    this.state.dashOffset = offset;
+  set fillStyle(style: string) {
+    this.state.fillStyle = style;
+  }
+
+  get lineWidth(): number {
+    return this.state.lineWidth;
+  }
+
+  // As in Canvas, widths that are not positive and finite are ignored
+  set lineWidth(width: number) {
+    if (width > 0 && Number.isFinite(width)) this.state.lineWidth = width;
+  }
+
+  // As in Canvas, lists with negative or infinite values are ignored, and lists of an odd length are repeated
+  setLineDash(segments: number[]): void {
+    if (segments.some((v) => v < 0 || !Number.isFinite(v))) return;
+    this.state.dash = segments.length % 2 ? [...segments, ...segments] : [...segments];
+  }
+
+  getLineDash(): number[] {
+    return [...this.state.dash];
+  }
+
+  get lineDashOffset(): number {
+    return this.state.dashOffset;
+  }
+
+  set lineDashOffset(offset: number) {
+    if (Number.isFinite(offset)) this.state.dashOffset = offset;
   }
 
   setFont(size: number): void {
@@ -311,7 +330,7 @@ export class GraphicsContext {
       symbols: this.state.symbols,
       matrix: [m[0], m[1], m[2], m[3], cp.x, cp.y],
       anchor,
-      color: this.state.color,
+      color: this.state.fillStyle,
       clip: this.state.clip,
     });
     const width = this.stringWidth(text);

@@ -139,27 +139,43 @@ test('lineTo without a current point fails', () => {
 test('line width and dashes follow the transformation', () => {
   const ctx = new GraphicsContext(font);
   ctx.scale(2, 2);
-  ctx.setLineWidth(0.5);
-  ctx.setDash([4, 4], 0);
+  ctx.lineWidth = 0.5;
+  ctx.setLineDash([4, 4]);
   ctx.moveTo(0, 0);
   ctx.lineTo(1, 0);
   ctx.stroke();
   assert.match(ctx.toSVG(), /stroke-width="1" stroke-dasharray="8 8"/);
 });
 
-test('colors', () => {
+test('uses stroke style for strokes and fill style for fills and text', () => {
   const ctx = new GraphicsContext(font);
-  ctx.setGray(0.7);
+  ctx.strokeStyle = '#b3b3b3';
+  ctx.fillStyle = '#ff0000';
   ctx.moveTo(0, 0);
   ctx.lineTo(1, 0);
   ctx.stroke();
-  ctx.setRGBColor(1, 0, 0);
   ctx.moveTo(0, 0);
   ctx.lineTo(1, 0);
   ctx.fill();
+  ctx.setFont(10);
+  ctx.moveTo(0, 0);
+  ctx.show('a');
   const svg = ctx.toSVG();
-  assert.match(svg, /stroke="#b3b3b3"/);
-  assert.match(svg, /fill="#ff0000"/);
+  assert.match(svg, /<path d="M0 792L1 792" stroke="#b3b3b3"/);
+  assert.match(svg, /<path d="M0 792L1 792" fill="#ff0000"\/>/);
+  assert.match(svg, /fill="#ff0000">a<\/text>/);
+});
+
+test('line widths and dashes are checked as in Canvas', () => {
+  const ctx = new GraphicsContext(font);
+  ctx.lineWidth = 0.5;
+  ctx.lineWidth = 0;
+  ctx.lineWidth = -1;
+  assert.equal(ctx.lineWidth, 0.5);
+  ctx.setLineDash([1, 2, 3]);
+  assert.deepEqual(ctx.getLineDash(), [1, 2, 3, 1, 2, 3]);
+  ctx.setLineDash([1, -2]);
+  assert.deepEqual(ctx.getLineDash(), [1, 2, 3, 1, 2, 3]);
 });
 
 test('text is written and measured as given', () => {

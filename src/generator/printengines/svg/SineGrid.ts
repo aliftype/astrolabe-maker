@@ -76,9 +76,9 @@ export class SineGrid {
         myX = Math.sqrt(radius * radius - myY * myY); // from circle eq
         ctx.beginPath();
         if (i > 0 && i % 5 === 0) {
-          ctx.setDash([2, 2], 0); //dash every 5th line
+          ctx.setLineDash([2, 2]); //dash every 5th line
         } else {
-          ctx.setDash([], 0);
+          ctx.setLineDash([]);
         }
         ctx.moveTo(0, myY);
         ctx.lineTo(-myX, myY);
@@ -128,9 +128,9 @@ export class SineGrid {
           myY = Math.sqrt(radius * radius - myX * myX); // from circle eq
           ctx.beginPath();
           if (i > 0 && i % 5 === 0) {
-            ctx.setDash([2, 2], 0); //dash every 5th line
+            ctx.setLineDash([2, 2]); //dash every 5th line
           } else {
-            ctx.setDash([], 0);
+            ctx.setLineDash([]);
           }
           ctx.moveTo(-myX, 0);
           ctx.lineTo(-myX, myY);
@@ -138,7 +138,7 @@ export class SineGrid {
         }
       }
     }
-    ctx.setDash([], 0);
+    ctx.setLineDash([]);
 
     // ================ Draw Radials =================
     if (this.myAstrolabe.showRadials) {
@@ -170,10 +170,10 @@ export class SineGrid {
       const angleR = toRadians(obl);
       const r = Math.sin(angleR) * radius;
       ctx.beginPath();
-      ctx.setDash([3, 3], 0);
+      ctx.setLineDash([3, 3]);
       ctx.arc(0, 0, r, 90, 180);
       ctx.stroke();
-      ctx.setDash([], 0);
+      ctx.setLineDash([]);
     }
 
     // todo: Need to add the scales to the axis

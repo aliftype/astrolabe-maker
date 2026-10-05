@@ -57,11 +57,11 @@ export class EqualHours {
   private drawCutLines(orientation: string): void {
     const ctx = this.ctx;
     if (this.forCAD) {
-      ctx.setRGBColor(1, 0, 0); //set red
+      ctx.strokeStyle = ctx.fillStyle = '#ff0000'; //set red
     } else if (this.isColor) {
-      ctx.setGray(0);
+      ctx.strokeStyle = ctx.fillStyle = '#000000';
     } else {
-      ctx.setGray(0);
+      ctx.strokeStyle = ctx.fillStyle = '#000000';
     }
 
     if (orientation === 'right') {
@@ -101,11 +101,11 @@ export class EqualHours {
   private drawOutline(orientation: string): void {
     const ctx = this.ctx;
     if (this.forCAD) {
-      ctx.setRGBColor(1, 0, 0); //set red
+      ctx.strokeStyle = ctx.fillStyle = '#ff0000'; //set red
     } else if (this.isColor) {
-      ctx.setGray(0);
+      ctx.strokeStyle = ctx.fillStyle = '#000000';
     } else {
-      ctx.setGray(0);
+      ctx.strokeStyle = ctx.fillStyle = '#000000';
     }
 
     if (orientation === 'right') {
@@ -141,11 +141,11 @@ export class EqualHours {
     let count: number;
 
     if (this.forCAD) {
-      ctx.setRGBColor(1, 0, 0); //set red
+      ctx.strokeStyle = ctx.fillStyle = '#ff0000'; //set red
     } else if (this.isColor) {
-      ctx.setGray(0);
+      ctx.strokeStyle = ctx.fillStyle = '#000000';
     } else {
-      ctx.setGray(0);
+      ctx.strokeStyle = ctx.fillStyle = '#000000';
     }
 
     // draw arms
@@ -225,11 +225,11 @@ export class EqualHours {
     const noonRadius = this.workingRadius / 2.0;
 
     if (this.forCAD) {
-      ctx.setRGBColor(1, 0, 0); //set red
+      ctx.strokeStyle = ctx.fillStyle = '#ff0000'; //set red
     } else if (this.isColor) {
-      ctx.setGray(0);
+      ctx.strokeStyle = ctx.fillStyle = '#000000';
     } else {
-      ctx.setGray(0);
+      ctx.strokeStyle = ctx.fillStyle = '#000000';
     }
 
     // draw hour lines
@@ -365,11 +365,11 @@ export class EqualHours {
   private drawBackGrid(): void {
     const ctx = this.ctx;
     if (this.forCAD) {
-      ctx.setRGBColor(1, 0, 1); //set red
+      ctx.strokeStyle = ctx.fillStyle = '#ff00ff'; //set red
     } else if (this.isColor) {
-      ctx.setGray(0);
+      ctx.strokeStyle = ctx.fillStyle = '#000000';
     } else {
-      ctx.setGray(0);
+      ctx.strokeStyle = ctx.fillStyle = '#000000';
     }
 
     // draw back arms
@@ -413,11 +413,11 @@ export class EqualHours {
   private labelBackGrid(): void {
     const ctx = this.ctx;
     if (this.forCAD) {
-      ctx.setRGBColor(0, 1, 0); //set red
+      ctx.strokeStyle = ctx.fillStyle = '#00ff00'; //set red
     } else if (this.isColor) {
-      ctx.setGray(0);
+      ctx.strokeStyle = ctx.fillStyle = '#000000';
     } else {
-      ctx.setGray(0);
+      ctx.strokeStyle = ctx.fillStyle = '#000000';
     }
 
     // label back arcs
@@ -661,7 +661,7 @@ export class EqualHours {
       SVGToolKit.registrationMarks(ctx);
     }
     ctx.translate(72, 630);
-    ctx.setLineWidth(this.lineWidth);
+    ctx.lineWidth = this.lineWidth;
     ctx.save();
   }
 

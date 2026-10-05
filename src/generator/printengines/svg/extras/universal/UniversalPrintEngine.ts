@@ -43,7 +43,7 @@ export class UniversalPrintEngine {
     const ctx = this.ctx;
     // ==================== Build Plate ====================
     ctx.beginPath();
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.arc(0, 0, this.myAstrolabe.universalLimbRadius, 0, 360);
     ctx.stroke();
 
@@ -51,7 +51,7 @@ export class UniversalPrintEngine {
     ctx.arc(0, 0, 5, 0, 360);
     ctx.stroke();
     // draw compass points
-    ctx.setLineWidth(0.4);
+    ctx.lineWidth = 0.4;
     ctx.beginPath();
     ctx.moveTo(-this.myAstrolabe.universalLimbRadius, 0);
     ctx.lineTo(this.myAstrolabe.universalLimbRadius, 0);
@@ -101,7 +101,7 @@ export class UniversalPrintEngine {
             ctx.stroke();
           }
         } else {
-          ctx.setGray(0.5);
+          ctx.strokeStyle = ctx.fillStyle = '#808080';
           if (!isRete) {
             ctx.beginPath();
             ctx.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 90, 270);
@@ -117,7 +117,7 @@ export class UniversalPrintEngine {
             ctx.arc(-MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 0, 90);
             ctx.stroke();
           }
-          ctx.setGray(0);
+          ctx.strokeStyle = ctx.fillStyle = '#000000';
         }
       }
     }
@@ -132,14 +132,14 @@ export class UniversalPrintEngine {
     // First clear poles above 86 degrees for neatness
     let y = this.myAstrolabe.universalLimbRadius / Math.sin(toRadians(86));
     let r = this.myAstrolabe.universalLimbRadius / Math.tan(toRadians(86));
-    ctx.setGray(1);
+    ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.arc(0, y, r, 0, 360);
     ctx.fill();
     if (!isRete) {
       ctx.arc(0, -y, r, 0, 360);
       ctx.fill();
     }
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
 
     for (let count = 1; count <= 44; count++) {
       y = this.myAstrolabe.universalLimbRadius / Math.sin(toRadians(count * 2));
@@ -152,14 +152,14 @@ export class UniversalPrintEngine {
           ctx.stroke();
         }
       } else {
-        ctx.setGray(0.5);
+        ctx.strokeStyle = ctx.fillStyle = '#808080';
         ctx.arc(0, y, r, 0, 360);
         ctx.stroke();
         if (!isRete) {
           ctx.arc(0, -y, r, 0, 360);
           ctx.stroke();
         }
-        ctx.setGray(0);
+        ctx.strokeStyle = ctx.fillStyle = '#000000';
       }
     }
 
@@ -205,21 +205,21 @@ export class UniversalPrintEngine {
       y = this.myAstrolabe.universalLimbRadius / Math.sin(toRadians(23.44));
       r = this.myAstrolabe.universalLimbRadius / Math.tan(toRadians(23.44));
       ctx.beginPath();
-      ctx.setDash([4, 4], 0); // set dashed line
-      ctx.setRGBColor(1, 0, 0);
+      ctx.setLineDash([4, 4]); // set dashed line
+      ctx.strokeStyle = ctx.fillStyle = '#ff0000';
       ctx.arc(0, y, r, 0, 360);
       ctx.stroke();
       ctx.arc(0, -y, r, 0, 360);
       ctx.stroke();
-      ctx.setGray(0);
-      ctx.setDash([], 0); // set solid line
+      ctx.strokeStyle = ctx.fillStyle = '#000000';
+      ctx.setLineDash([]); // set solid line
     }
 
     // Draw Ecliptic
     // todo: Divide by degrees and calendar options
     if (!isRete) {
       ctx.rotate(23.44);
-      ctx.setRGBColor(1, 0, 0);
+      ctx.strokeStyle = ctx.fillStyle = '#ff0000';
       //draw line
       ctx.beginPath();
       ctx.moveTo(-this.myAstrolabe.universalLimbRadius, 0);
@@ -270,7 +270,7 @@ export class UniversalPrintEngine {
         SVGToolKit.centerText(ctx, Astrolabe.ZODIAC[5 - i]);
       }
 
-      ctx.setGray(0);
+      ctx.strokeStyle = ctx.fillStyle = '#000000';
     }
 
     // ==================== End Build Saphea ====================
@@ -347,10 +347,10 @@ export class UniversalPrintEngine {
     const ctx = this.ctx;
     // ==================== Create Mater Limb ====================
     // Draw outer circle
-    ctx.setGray(1);
+    ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.arc(0, 0, this.myAstrolabe.materRadius, 0, 360);
     ctx.fill();
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.arc(0, 0, this.myAstrolabe.materRadius, 0, 360);
     ctx.stroke();
     ctx.arc(0, 0, this.myAstrolabe.universalLimbRadius, 0, 360);
@@ -381,7 +381,7 @@ export class UniversalPrintEngine {
     }
 
     ctx.translate(306, 396);
-    ctx.setLineWidth(0.4);
+    ctx.lineWidth = 0.4;
 
     // Draw the Saphea
     ctx.save();
@@ -401,7 +401,7 @@ export class UniversalPrintEngine {
 
     // setup
     ctx.translate(306, 250);
-    ctx.setLineWidth(0.4);
+    ctx.lineWidth = 0.4;
 
     // Draw the Regula
     ctx.save();
@@ -433,10 +433,10 @@ export class UniversalPrintEngine {
     // Mark pivot
     ctx.arc(0, 0, 15, 0, 180);
     ctx.stroke();
-    ctx.setGray(1);
+    ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.arc(0, 0, 5, 0, 360);
     ctx.fill();
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.arc(0, 0, 5, 0, 360);
     ctx.stroke();
     ctx.beginPath();
@@ -632,7 +632,7 @@ export class UniversalPrintEngine {
     }
 
     ctx.translate(306, 396);
-    ctx.setLineWidth(0.4);
+    ctx.lineWidth = 0.4;
 
     if (this.myAstrolabe.showThrone) {
       ctx.save();
@@ -667,10 +667,10 @@ export class UniversalPrintEngine {
 
     // mark pivot point
     // Mark pivot
-    ctx.setGray(1);
+    ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.arc(0, 0, 5, 0, 360);
     ctx.fill();
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.arc(0, 0, 5, 0, 360);
     ctx.stroke();
     ctx.beginPath();

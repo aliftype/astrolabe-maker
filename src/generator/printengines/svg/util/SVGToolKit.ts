@@ -28,7 +28,7 @@ import type { GraphicsContext } from './GraphicsContext.ts';
 export function fillBackground(ctx: GraphicsContext): void {
   // Fills the page (8.5" x 11") with white.
   // Fill Background
-  ctx.setGray(1);
+  ctx.strokeStyle = ctx.fillStyle = '#ffffff';
   ctx.beginPath();
   ctx.moveTo(0, 0);
   ctx.lineTo(0, 792);
@@ -36,7 +36,7 @@ export function fillBackground(ctx: GraphicsContext): void {
   ctx.lineTo(612, 0);
   ctx.lineTo(0, 0);
   ctx.fill();
-  ctx.setGray(0);
+  ctx.strokeStyle = ctx.fillStyle = '#000000';
 }
 
 /**
@@ -49,7 +49,7 @@ export function registrationMarks(ctx: GraphicsContext): void {
 
   // Marks the page (8.5" x 11") with corner Reg marks
   // Registration Marks
-  ctx.setLineWidth(0.1);
+  ctx.lineWidth = 0.1;
   ctx.arc(36, 36, 5, 0, 360);
   ctx.stroke();
   ctx.moveTo(30, 36);
@@ -244,10 +244,10 @@ export function diamond(ctx: GraphicsContext, x: number, y: number): void {
   ctx.restore();
   ctx.save();
   ctx.beginPath();
-  ctx.setGray(1);
+  ctx.strokeStyle = ctx.fillStyle = '#ffffff';
   ctx.arc(x, y, 2, 0, 360);
   ctx.fill();
-  ctx.setGray(0);
+  ctx.strokeStyle = ctx.fillStyle = '#000000';
   ctx.arc(x, y, 2, 0, 360);
   ctx.stroke();
   ctx.restore();
@@ -273,7 +273,7 @@ export function buildMaterThrone(ctx: GraphicsContext, myAstrolabe: Astrolabe): 
   ctx.stroke();
   ctx.arc(38, outerRadius - 10, 38, -90, 90);
   ctx.stroke();
-  ctx.setLineWidth(0.1);
+  ctx.lineWidth = 0.1;
   ctx.moveTo(0, outerRadius + 25);
   ctx.lineTo(0, outerRadius + 31);
   ctx.stroke();
@@ -303,7 +303,7 @@ export function buildMaterThrone2(ctx: GraphicsContext, myAstrolabe: Astrolabe):
   ctx.lineTo(60, outerRadius);
   ctx.stroke();
 
-  ctx.setLineWidth(0.1);
+  ctx.lineWidth = 0.1;
   ctx.moveTo(0, outerRadius + 17);
   ctx.lineTo(0, outerRadius + 23);
   ctx.stroke();
@@ -329,7 +329,7 @@ export function buildOctagon(ctx: GraphicsContext, myAstrolabe: Astrolabe): void
   let radius = myAstrolabe.materRadius + 25;
   const degreeInterval = 45.0;
   // ==================== Create Octagon Limb ====================
-  ctx.setGray(1);
+  ctx.strokeStyle = ctx.fillStyle = '#ffffff';
   ctx.rotate(-degreeInterval / 2.0);
   ctx.beginPath();
   ctx.moveTo(radius, 0);
@@ -337,7 +337,7 @@ export function buildOctagon(ctx: GraphicsContext, myAstrolabe: Astrolabe): void
     ctx.lineTo(radius * Math.cos(toRadians(degreeInterval * i)), radius * Math.sin(toRadians(degreeInterval * i)));
   }
   ctx.fill();
-  ctx.setGray(0);
+  ctx.strokeStyle = ctx.fillStyle = '#000000';
   ctx.beginPath();
   ctx.moveTo(radius, 0);
 

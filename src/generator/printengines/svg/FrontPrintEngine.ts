@@ -118,12 +118,12 @@ export class FrontPrintEngine {
 
       if ((interval === 1 || interval === 2) && (altitude === 10 || altitude === 30 || altitude === 50 || altitude === 70)) {
         // if interval is every 1 or 2 degrees mark every tenth with heavier lines
-        ctx.setLineWidth(0.4);
+        ctx.lineWidth = 0.4;
       } else if (altitude === 0 || altitude === 20 || altitude === 40 || altitude === 60 || altitude === 80) {
         // if interval is every 5 or 10 mark every 20 deg with heavier lines
-        ctx.setLineWidth(0.4);
+        ctx.lineWidth = 0.4;
       } else {
-        ctx.setLineWidth(0.1);
+        ctx.lineWidth = 0.1;
       }
       ctx.arc(0, center, radius, 0, 360);
       ctx.stroke();
@@ -170,7 +170,7 @@ export class FrontPrintEngine {
       ctx.arc(0, 0, myAstrolabe.cancerRadius, 0, 360);
       ctx.clip('evenodd');
       ctx.beginPath();
-      ctx.setDash([4, 4], 0); // set dashed line
+      ctx.setLineDash([4, 4]); // set dashed line
 
       if (myAstrolabe.showAllTwilightLines) {
         for (let count = 1; count <= 3; count++) {
@@ -355,9 +355,9 @@ export class FrontPrintEngine {
 
         // mark 0, 45 and 90 with heavier lines
         if (azimuth === 0 || azimuth === 45 || azimuth === -45) {
-          ctx.setLineWidth(0.4);
+          ctx.lineWidth = 0.4;
         } else {
-          ctx.setLineWidth(0.1);
+          ctx.lineWidth = 0.1;
         }
 
         if (Math.abs(myAstrolabe.location.latitude) === 0.0) {
@@ -392,17 +392,17 @@ export class FrontPrintEngine {
       (Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))) + Math.sin(toRadians(80))));
 
     //draw over zenith
-    ctx.setGray(1);
+    ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.arc(0, zenithCenter, zenithRadius, 0, 360);
     ctx.fill();
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.arc(0, zenithCenter, zenithRadius, 0, 360);
     ctx.stroke();
 
     if (Math.abs(myAstrolabe.location.latitude) < 90.0) {
       // at 90 degrees the zenith is the center of the plate, so no mark is necessary
       //reprint 0 azimuth line
-      ctx.setLineWidth(0.4);
+      ctx.lineWidth = 0.4;
       //Compute center of Horizon Circle
       const hCenter = myAstrolabe.equatorRadius * (Math.cos(toRadians(Math.abs(myAstrolabe.location.latitude))) /
         (Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))) + Math.sin(toRadians(0))));
@@ -427,7 +427,7 @@ export class FrontPrintEngine {
         ctx.stroke();
       }
 
-      ctx.setLineWidth(0.1);
+      ctx.lineWidth = 0.1;
     }
   }
 
@@ -441,7 +441,7 @@ export class FrontPrintEngine {
     if (this.myAstrolabe.frontPrintOption === 1) {
       // if the plate alone is being drawn, draw line for edge (inner rim of limb)
       ctx.beginPath();
-      ctx.setGray(0);
+      ctx.strokeStyle = ctx.fillStyle = '#000000';
       ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius, 0, 360);
       ctx.stroke();
     }
@@ -488,14 +488,14 @@ export class FrontPrintEngine {
       this.clearZenith(this.myAstrolabe);
     }
     // draw compass points
-    ctx.setLineWidth(0.4);
+    ctx.lineWidth = 0.4;
     ctx.beginPath();
     ctx.moveTo(-this.myAstrolabe.capricornRadius, 0);
     ctx.lineTo(this.myAstrolabe.capricornRadius, 0);
     ctx.moveTo(0, -this.myAstrolabe.capricornRadius);
     ctx.lineTo(0, this.myAstrolabe.capricornRadius);
     ctx.stroke();
-    ctx.setLineWidth(0.1);
+    ctx.lineWidth = 0.1;
 
     // ==================== End Build Plate ====================
   }
@@ -711,10 +711,10 @@ export class FrontPrintEngine {
     const ctx = this.ctx;
     // ==================== Create Mater Limb ====================
     // Draw outer circle
-    ctx.setGray(1);
+    ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.arc(0, 0, this.myAstrolabe.materRadius, 0, 360);
     ctx.fill();
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.arc(0, 0, this.myAstrolabe.materRadius, 0, 360);
     ctx.stroke();
     ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius, 0, 360);
@@ -740,7 +740,7 @@ export class FrontPrintEngine {
     let count: number;
     let count1: number;
 
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
 
     //draw box
     currentBoxHalfSide = boxHalfSide;
@@ -930,7 +930,7 @@ export class FrontPrintEngine {
     }
 
     // ================ Draw Houses of Heaven Lines =================
-    ctx.setDash([2, 2], 0); // set dashed line
+    ctx.setLineDash([2, 2]); // set dashed line
 
     if (Math.abs(myAstrolabe.location.latitude) < 1.0) {
       // at the equator the lines are not arcs, but radial lines
@@ -975,11 +975,11 @@ export class FrontPrintEngine {
         }
       }
     }
-    ctx.setDash([], 0); // set solid line
+    ctx.setLineDash([]); // set solid line
     // ================ End Draw Houses of Heaven Lines =================
     // ================ Label Houses of Heaven =================
     ctx.setFont(12);
-    ctx.setGray(0.5);
+    ctx.strokeStyle = ctx.fillStyle = '#808080';
 
     // check for southern hemisphere
     let hourArray: readonly string[];
@@ -992,7 +992,7 @@ export class FrontPrintEngine {
     for (let i = 0; i <= 11; i++) {
       SVGToolKit.drawOutsideCircularText(ctx, hourArray[i], 10, -165 + i * 30, myAstrolabe.equatorRadius - 5);
     }
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     // ================ End Label Houses of Heaven =================
   }
 
@@ -1015,7 +1015,7 @@ export class FrontPrintEngine {
     }
 
     ctx.translate(306, 396);
-    ctx.setLineWidth(0.1);
+    ctx.lineWidth = 0.1;
 
     if (this.myAstrolabe.showThrone && this.myAstrolabe.frontPrintOption !== 1) {
       ctx.save();
@@ -1050,10 +1050,10 @@ export class FrontPrintEngine {
 
     // mark pivot point
     // Mark pivot
-    ctx.setGray(1);
+    ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.arc(0, 0, 5, 0, 360);
     ctx.fill();
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.arc(0, 0, 5, 0, 360);
     ctx.stroke();
     ctx.beginPath();

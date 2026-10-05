@@ -79,7 +79,7 @@ export class AdvancedHoraryQuadrant {
       ctx.stroke();
     }
     ctx.beginPath();
-    ctx.setGray(1);
+    ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide - 12, 0);
     ctx.lineTo(shadowSide - 12, -(shadowSide - 12));
@@ -87,7 +87,7 @@ export class AdvancedHoraryQuadrant {
     ctx.lineTo(0, 0);
     ctx.fill();
     ctx.beginPath();
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide - 12, 0);
     ctx.lineTo(shadowSide - 12, -(shadowSide - 12));
@@ -103,14 +103,14 @@ export class AdvancedHoraryQuadrant {
     ctx.lineTo(shadowSide / 2.0, -shadowSide);
     ctx.stroke();
     ctx.beginPath();
-    ctx.setGray(1);
+    ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide - 24, 0);
     ctx.lineTo(shadowSide - 24, -(shadowSide - 24));
     ctx.lineTo(0, -(shadowSide - 24));
     ctx.lineTo(0, 0);
     ctx.fill();
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
 
     // mark 6 line
     ctx.moveTo(shadowSide / 2.0 - 17, -(shadowSide - 15));
@@ -547,7 +547,7 @@ export class AdvancedHoraryQuadrant {
     // setup
     SVGToolKit.fillBackground(ctx);
     ctx.translate(72, 630);
-    ctx.setLineWidth(0.4);
+    ctx.lineWidth = 0.4;
     ctx.save();
 
     this.drawShadowSquare();

@@ -71,10 +71,10 @@ export class BackPrintEngine {
     ctx.translate(-delta, 0); // center on calendar center
 
     //step 3 draw the ring outlines
-    ctx.setGray(1);
+    ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.arc(0, 0, calendarRadius, 0, 360);
     ctx.fill(); //use fill to remove hidden parts of line of apsides
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.arc(0, 0, calendarRadius, 0, 360);
     ctx.stroke();
     ctx.arc(0, 0, calendarRadius - 5, 0, 360);
@@ -168,10 +168,10 @@ export class BackPrintEngine {
     ctx.rotate(lineOfApsides); // rotate back
 
     // draw the ring outlines
-    ctx.setGray(1);
+    ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.arc(0, 0, calendarRadius, 0, 360);
     ctx.fill(); //use fill to remove hidden parts of line of apsides
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.arc(0, 0, calendarRadius, 0, 360);
     ctx.stroke();
     ctx.arc(0, 0, calendarRadius - 5, 0, 360);
@@ -446,7 +446,7 @@ export class BackPrintEngine {
       }
 
       ctx.beginPath();
-      ctx.setGray(1);
+      ctx.strokeStyle = ctx.fillStyle = '#ffffff';
       ctx.moveTo(0, 0);
       ctx.lineTo(shadowSide - 6, 0);
       ctx.lineTo(shadowSide - 6, -(shadowSide - 6));
@@ -454,7 +454,7 @@ export class BackPrintEngine {
       ctx.lineTo(0, 0);
       ctx.fill();
       ctx.beginPath();
-      ctx.setGray(0);
+      ctx.strokeStyle = ctx.fillStyle = '#000000';
       ctx.moveTo(0, 0);
       ctx.lineTo(shadowSide - 6, 0);
       ctx.lineTo(shadowSide - 6, -(shadowSide - 6));
@@ -472,14 +472,14 @@ export class BackPrintEngine {
         ctx.lineTo(shadowSide / 2.0, -shadowSide);
         ctx.stroke();
         ctx.beginPath();
-        ctx.setGray(1);
+        ctx.strokeStyle = ctx.fillStyle = '#ffffff';
         ctx.moveTo(0, 0);
         ctx.lineTo(shadowSide - 12, 0);
         ctx.lineTo(shadowSide - 12, -(shadowSide - 12));
         ctx.lineTo(0, -(shadowSide - 12));
         ctx.lineTo(0, 0);
         ctx.fill();
-        ctx.setGray(0);
+        ctx.strokeStyle = ctx.fillStyle = '#000000';
         ctx.moveTo(shadowSide / 2.0 - 8, -(shadowSide - 7));
         ctx.setFont(5);
         if (div === 10) {
@@ -556,7 +556,7 @@ export class BackPrintEngine {
       }
 
       ctx.beginPath();
-      ctx.setGray(1);
+      ctx.strokeStyle = ctx.fillStyle = '#ffffff';
       ctx.moveTo(0, 0);
       ctx.lineTo(-(shadowSide - 6), 0);
       ctx.lineTo(-(shadowSide - 6), -(shadowSide - 6));
@@ -564,7 +564,7 @@ export class BackPrintEngine {
       ctx.lineTo(0, 0);
       ctx.fill();
       ctx.beginPath();
-      ctx.setGray(0);
+      ctx.strokeStyle = ctx.fillStyle = '#000000';
       ctx.moveTo(0, 0);
       ctx.lineTo(-(shadowSide - 6), 0);
       ctx.lineTo(-(shadowSide - 6), -(shadowSide - 6));
@@ -581,14 +581,14 @@ export class BackPrintEngine {
         ctx.lineTo(-shadowSide / 2.0, -shadowSide);
         ctx.stroke();
         ctx.beginPath();
-        ctx.setGray(1);
+        ctx.strokeStyle = ctx.fillStyle = '#ffffff';
         ctx.moveTo(0, 0);
         ctx.lineTo(-(shadowSide - 12), 0);
         ctx.lineTo(-(shadowSide - 12), -(shadowSide - 12));
         ctx.lineTo(0, -(shadowSide - 12));
         ctx.lineTo(0, 0);
         ctx.fill();
-        ctx.setGray(0);
+        ctx.strokeStyle = ctx.fillStyle = '#000000';
         // mark mid line
         ctx.moveTo(-(shadowSide / 2.0 - 6), -(shadowSide - 7));
         ctx.setFont(5);
@@ -739,7 +739,7 @@ export class BackPrintEngine {
 
     // ==================== Create Lunar Mansions ====================
     // mark background
-    ctx.setGray(1); // set to white
+    ctx.strokeStyle = ctx.fillStyle = '#ffffff'; // set to white
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(-mansionRadius, 0);
@@ -748,7 +748,7 @@ export class BackPrintEngine {
     ctx.fill();
 
     // Draw circles
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.beginPath();
     ctx.arc(0, 0, mansionRadius, 180, 360);
     ctx.stroke();
@@ -770,7 +770,7 @@ export class BackPrintEngine {
     ctx.stroke();
 
     // Draw zodiac divisons
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     for (count = 1; count < 12; count++) {
       ctx.rotate(15);
       ctx.beginPath();
@@ -782,7 +782,7 @@ export class BackPrintEngine {
     ctx.rotate(-165);
 
     // Draw Lunar House divisons 6.43 degrees each
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     for (count = 1; count < 28; count++) {
       ctx.rotate(6.43);
       ctx.beginPath();
@@ -826,15 +826,15 @@ export class BackPrintEngine {
 
     // ==================== Create Back ====================
     // Draw outer circle
-    ctx.setGray(1);
+    ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.arc(0, 0, outerRadius, 0, 360);
     ctx.fill();
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.arc(0, 0, outerRadius, 0, 360);
     ctx.stroke();
 
     // Draw degree rings
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.arc(0, 0, outerRadius - 5, 0, 360);
     ctx.stroke();
     ctx.arc(0, 0, outerRadius - 10, 0, 360);
@@ -912,7 +912,7 @@ export class BackPrintEngine {
       SVGToolKit.drawOutsideCircularText(ctx, String(count * 10), 5, 180 - count * 10 + 1, outerRadius - 4);
     }
 
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     // ==================== End Create Back ====================
   }
 
@@ -1018,7 +1018,7 @@ export class BackPrintEngine {
     }
 
     ctx.translate(306, 396);
-    ctx.setLineWidth(0.1);
+    ctx.lineWidth = 0.1;
 
     if (this.myAstrolabe.showThrone) {
       ctx.save();
@@ -1093,10 +1093,10 @@ export class BackPrintEngine {
 
     // mark pivot point
     // Mark pivot
-    ctx.setGray(1);
+    ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.arc(0, 0, 5, 0, 360);
     ctx.fill();
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.arc(0, 0, 5, 0, 360);
     ctx.stroke();
     ctx.beginPath();

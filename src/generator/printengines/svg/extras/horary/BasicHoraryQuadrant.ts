@@ -74,7 +74,7 @@ export class BasicHoraryQuadrant {
       ctx.stroke();
     }
     ctx.beginPath();
-    ctx.setGray(1);
+    ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide - 6, 0);
     ctx.lineTo(shadowSide - 6, -(shadowSide - 6));
@@ -82,7 +82,7 @@ export class BasicHoraryQuadrant {
     ctx.lineTo(0, 0);
     ctx.fill();
     ctx.beginPath();
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide - 6, 0);
     ctx.lineTo(shadowSide - 6, -(shadowSide - 6));
@@ -98,14 +98,14 @@ export class BasicHoraryQuadrant {
     ctx.lineTo(shadowSide / 2.0, -shadowSide);
     ctx.stroke();
     ctx.beginPath();
-    ctx.setGray(1);
+    ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide - 12, 0);
     ctx.lineTo(shadowSide - 12, -(shadowSide - 12));
     ctx.lineTo(0, -(shadowSide - 12));
     ctx.lineTo(0, 0);
     ctx.fill();
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.moveTo(shadowSide / 2.0 - 8, -(shadowSide - 7));
     ctx.setFont(5);
 
@@ -142,7 +142,7 @@ export class BasicHoraryQuadrant {
     // setup
     SVGToolKit.fillBackground(ctx);
     ctx.translate(108, 630);
-    ctx.setLineWidth(0.4);
+    ctx.lineWidth = 0.4;
 
     ctx.save();
 

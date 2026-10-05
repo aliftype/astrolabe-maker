@@ -177,14 +177,14 @@ export class VernierSineQuadrant {
     // draw unit lines
     for (let i = 1; i < 60; i++) {
       if (i === 5 || i === 10 || i === 15 || i === 20 || i === 25 || i === 30 || i === 35 || i === 40 || i === 45 || i === 50 || i === 55) {
-        ctx.setGray(0);
-        ctx.setLineWidth(0.8);
+        ctx.strokeStyle = ctx.fillStyle = '#000000';
+        ctx.lineWidth = 0.8;
       } else {
-        ctx.setLineWidth(0.4);
+        ctx.lineWidth = 0.4;
         if (this.color) {
-          ctx.setRGBColor(1, 0, 0);
+          ctx.strokeStyle = ctx.fillStyle = '#ff0000';
         } else {
-          ctx.setGray(0.5);
+          ctx.strokeStyle = ctx.fillStyle = '#808080';
         }
       }
       ctx.beginPath();
@@ -196,7 +196,7 @@ export class VernierSineQuadrant {
       ctx.lineTo(414, -interval1 * i);
       ctx.stroke();
     }
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
 
     // draw 45 line
     ctx.beginPath();
@@ -207,9 +207,9 @@ export class VernierSineQuadrant {
     // ================ Draw asr lines =================
     // draw asr lines
     if (this.color) {
-      ctx.setRGBColor(1, 0, 0);
+      ctx.strokeStyle = ctx.fillStyle = '#ff0000';
     } else {
-      ctx.setGray(0);
+      ctx.strokeStyle = ctx.fillStyle = '#000000';
     }
     for (let i = 0; i < 100; i++) {
       SVGToolKit.drawSmallX(ctx, interval1 * i, -interval1 * 12);
@@ -238,7 +238,7 @@ export class VernierSineQuadrant {
     ctx.lineTo(asrLine[90].y, -asrLine[90].x);
     ctx.stroke();
 
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     // ================ Draw tangent Line =================
     // draw mystery line
     ctx.beginPath();
@@ -249,15 +249,15 @@ export class VernierSineQuadrant {
     // ================ Draw sine/cosine arcs =================
     // draw sine/cosine arcs
     if (this.color) {
-      ctx.setRGBColor(0, 0, 1);
+      ctx.strokeStyle = ctx.fillStyle = '#0000ff';
     } else {
-      ctx.setGray(0);
+      ctx.strokeStyle = ctx.fillStyle = '#000000';
     }
     ctx.arc(207, 0, 207, 180, 360);
     ctx.stroke();
     ctx.arc(0, -207, 207, 270, 90);
     ctx.stroke();
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     // ================ Draw obliquity arc =================
     // draw obliquity arc
     // radius is the Sine of the obliquity angle times the radius of the scale
@@ -327,7 +327,7 @@ export class VernierSineQuadrant {
     // setup
     SVGToolKit.fillBackground(ctx);
     ctx.translate(36, 626);
-    ctx.setLineWidth(0.4);
+    ctx.lineWidth = 0.4;
     ctx.save();
     this.drawOutline();
     ctx.restore();

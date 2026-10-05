@@ -80,7 +80,7 @@ function place(ctx: GraphicsContext, sign: number, location: { x: number; y: num
   if (sign >= 1 && sign <= 12) {
     // U+2648 is Aries. U+FE0E selects the text glyph.
     const text = String.fromCodePoint(0x2647 + sign) + '\uFE0E';
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.setSymbolFont(SIZE);
     const { bottom, top } = ctx.inkBox(text);
     ctx.moveTo(0, -(bottom + top) / 2);

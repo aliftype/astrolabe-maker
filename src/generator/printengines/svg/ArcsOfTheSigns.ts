@@ -87,7 +87,7 @@ export class ArcsOfTheSigns {
 
     //draw 30 degree arcs
     arcInterval = 18.0;
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     for (count = 0; count < 7; count++) {
       ctx.beginPath();
       ctx.arc(0, 0, innerRadius + arcInterval * count, 0, 90);
@@ -128,9 +128,9 @@ export class ArcsOfTheSigns {
     ctx.rotate(-85); // rotate back
 
     //draw 10 degree arcs
-    ctx.setDash([2, 2], 0); // set dashed line
+    ctx.setLineDash([2, 2]); // set dashed line
     arcInterval = 6.0;
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     for (count = 1; count < 18; count++) {
       if (count !== 3 && count !== 6 && count !== 9 && count !== 12 && count !== 15) { // ignore existing lines
         ctx.beginPath();
@@ -138,7 +138,7 @@ export class ArcsOfTheSigns {
         ctx.stroke();
       }
     }
-    ctx.setDash([], 0); // set solid line
+    ctx.setLineDash([]); // set solid line
 
     // draw Noon altitude lines
     const latList = [35, 40, 45, 50]; //target latitudes
@@ -263,7 +263,7 @@ export class ArcsOfTheSigns {
     const innerRadius = radEQ * Math.tan(toRadians((90 - 23.44) / 2.0));
 
     //draw arcs
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
 
     let zodiacPos: number;
     let decl: number;
@@ -274,18 +274,18 @@ export class ArcsOfTheSigns {
       radius = radEQ * Math.tan(toRadians(90 - decl) / 2.0);
       if (count === -9 || count === -6 || count === -3 || count === 0 ||
         count === 3 || count === 6 || count === 9) {
-        ctx.setDash([], 0); // set solid line
+        ctx.setLineDash([]); // set solid line
         ctx.beginPath();
         ctx.arc(0, 0, radius, 0, 90);
         ctx.stroke();
       } else {
-        ctx.setDash([1, 1], 0); // set dashed line
+        ctx.setLineDash([1, 1]); // set dashed line
         ctx.beginPath();
         ctx.arc(0, 0, radius, 10, 80);
         ctx.stroke();
       }
     }
-    ctx.setDash([], 0); // set solid line
+    ctx.setLineDash([]); // set solid line
 
     //draw end lines
     ctx.beginPath();

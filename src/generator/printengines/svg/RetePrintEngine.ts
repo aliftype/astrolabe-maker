@@ -76,10 +76,10 @@ export class RetePrintEngine {
     if (reteType === 0 || reteType === 1) {
       // draw outer circle at radius of Tropic of Capricorn
       // Draw outer circle
-      ctx.setGray(0.7);
+      ctx.strokeStyle = ctx.fillStyle = '#b3b3b3';
       ctx.arc(0, 0, plateEdge, 0, 360);
       ctx.fill();
-      ctx.setGray(1);
+      ctx.strokeStyle = ctx.fillStyle = '#ffffff';
       ctx.arc(0, 0, plateEdge - 15, 0, 360);
       ctx.fill();
 
@@ -92,21 +92,21 @@ export class RetePrintEngine {
       // move center to zodiac center
       ctx.translate(0, deltaY);
       // draw whitespace around zodiac
-      ctx.setGray(1);
+      ctx.strokeStyle = ctx.fillStyle = '#ffffff';
       ctx.arc(0, 0, zodiacRadius + 20, 0, 360);
       ctx.fill();
       // draw zodiac ring and remove center
-      ctx.setGray(0.7);
+      ctx.strokeStyle = ctx.fillStyle = '#b3b3b3';
       ctx.arc(0, 0, zodiacRadius, 0, 360);
       ctx.fill();
-      ctx.setGray(1);
+      ctx.strokeStyle = ctx.fillStyle = '#ffffff';
       ctx.arc(0, 0, zodiacRadius - 25, 0, 360);
       ctx.fill();
       // re-center
       ctx.translate(0, -deltaY);
 
       // Mark center pivot
-      ctx.setGray(0.7);
+      ctx.strokeStyle = ctx.fillStyle = '#b3b3b3';
       // Mark rule pivot
       ctx.beginPath();
       ctx.arc(0, 0, 25, 0, 360);
@@ -123,15 +123,15 @@ export class RetePrintEngine {
       ctx.lineTo(8, plateEdge - 30);
       ctx.lineTo(-8, plateEdge - 30);
       ctx.fill();
-      ctx.setGray(0);
+      ctx.strokeStyle = ctx.fillStyle = '#000000';
       ctx.beginPath();
       ctx.moveTo(0, plateEdge - 7);
       ctx.lineTo(0, plateEdge);
       ctx.stroke();
-      ctx.setGray(0.7);
+      ctx.strokeStyle = ctx.fillStyle = '#b3b3b3';
 
       // mark vertical support
-      ctx.setLineWidth(10);
+      ctx.lineWidth = 10;
       // Mark vertical
       ctx.beginPath();
       ctx.moveTo(5, equator);
@@ -187,14 +187,14 @@ export class RetePrintEngine {
       ctx.lineTo(125, 100);
       ctx.stroke();
 
-      ctx.setLineWidth(0.1);
+      ctx.lineWidth = 0.1;
     }
     // mark pivot point
     // Mark pivot
-    ctx.setGray(1);
+    ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.arc(0, 0, 5, 0, 360);
     ctx.fill();
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.arc(0, 0, 5, 0, 360);
     ctx.stroke();
     ctx.beginPath();
@@ -207,7 +207,7 @@ export class RetePrintEngine {
     ctx.stroke();
 
     //mark rim of rete
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.arc(0, 0, plateEdge, 0, 360);
     ctx.stroke();
 
@@ -317,7 +317,7 @@ export class RetePrintEngine {
     // move center to zodiac center
     ctx.translate(0, deltaY);
     // draw zodiac ring
-    ctx.setGray(0);
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.arc(0, 0, zodiacRadius, 0, 360);
     ctx.stroke();
     // re-center
@@ -585,23 +585,23 @@ export class RetePrintEngine {
     // draw pointer
     if (starPointer.base1.x === 0 && starPointer.base1.y === 0 && starPointer.base2.x === 0 && starPointer.base2.y === 0) {
       // if the star position is over an arm of the rete we need a hole not a pointer
-      ctx.setGray(1); //white
+      ctx.strokeStyle = ctx.fillStyle = '#ffffff'; //white
       ctx.beginPath();
       ctx.arc(starLocation.x, starLocation.y, 3, 0, 360);
       ctx.fill();
-      ctx.setGray(0); //black
+      ctx.strokeStyle = ctx.fillStyle = '#000000'; //black
       ctx.beginPath();
       ctx.arc(starLocation.x, starLocation.y, 1, 0, 360);
       ctx.fill();
     } else {
-      ctx.setGray(0.7); //grey
+      ctx.strokeStyle = ctx.fillStyle = '#b3b3b3'; //grey
       ctx.beginPath();
       ctx.moveTo(starPointer.base1.x, starPointer.base1.y);
       ctx.lineTo(starPointer.base2.x, starPointer.base2.y);
       ctx.lineTo(starLocation.x, starLocation.y);
       ctx.lineTo(starPointer.base1.x, starPointer.base1.y);
       ctx.fill();
-      ctx.setGray(0); //black
+      ctx.strokeStyle = ctx.fillStyle = '#000000'; //black
     }
   }
 
@@ -662,7 +662,7 @@ export class RetePrintEngine {
     const ctx = this.ctx;
 
     // setup
-    ctx.setLineWidth(0.1);
+    ctx.lineWidth = 0.1;
 
     ctx.save();
     if (this.myAstrolabe.showRegistrationMarks) {
