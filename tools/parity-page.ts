@@ -113,17 +113,31 @@ for (const [layer, matcher, both, missing, extra] of [['ink', 'ink', 1, 3, 4], [
 // Match each hue against weak pixels of that hue.
 const present = new Uint8Array(7);
 for (let i = 0; i < diff.length; i++) present[goldenColors.hue[i]] = present[actualColors.hue[i]] = 1;
-for (let h = 1; h <= 6; h++) {
-  if (!present[h]) continue;
-  const goldenHue = goldenColors.hue.map((v) => (v === h ? 1 : 0));
-  const actualHue = actualColors.hue.map((v) => (v === h ? 1 : 0));
-  const nearGolden = dilate(goldenColors.weakHue.map((v) => (v === h ? 1 : 0)), width, height);
-  const nearActual = dilate(actualColors.weakHue.map((v) => (v === h ? 1 : 0)), width, height);
+const hues = [1, 2, 3, 4, 5, 6].filter((h) => present[h]);
+const layer = (values: Uint8Array, h: number) => values.map((v) => (v === h ? 1 : 0));
+// Where lines of different hues cross, each renderer blends them into in-between hues
+// at slightly different pixels, so an image's hues are not checked where it has more
+// than one hue within the matching radius.
+const goldenHues = new Uint8Array(width * height);
+const actualHues = new Uint8Array(width * height);
+for (const h of hues) {
+  const nearGolden = dilate(layer(goldenColors.hue, h), width, height);
+  const nearActual = dilate(layer(actualColors.hue, h), width, height);
   for (let i = 0; i < diff.length; i++) {
-    if (goldenHue[i] && !nearActual[i]) {
+    goldenHues[i] += nearGolden[i];
+    actualHues[i] += nearActual[i];
+  }
+}
+for (const h of hues) {
+  const goldenHue = layer(goldenColors.hue, h);
+  const actualHue = layer(actualColors.hue, h);
+  const nearGolden = dilate(layer(goldenColors.weakHue, h), width, height);
+  const nearActual = dilate(layer(actualColors.weakHue, h), width, height);
+  for (let i = 0; i < diff.length; i++) {
+    if (goldenHue[i] && !nearActual[i] && goldenHues[i] < 2) {
       diff[i] = 7;
       result.colors.missing++;
-    } else if (actualHue[i] && !nearGolden[i]) {
+    } else if (actualHue[i] && !nearGolden[i] && actualHues[i] < 2) {
       diff[i] = 8;
       result.colors.extra++;
     }
