@@ -4,8 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import type { Astrolabe } from '../src/Astrolabe.ts';
-import { loadCases, makeAstrolabe } from './cases.ts';
+import { type TestCase, loadCases } from './cases.ts';
 import { ROOT, compileJava, runJava } from './java.ts';
 import { type MaskSettings, colorsFromRGB, hasColors, maskFromGray, readPNM, writeColors, writeMask } from './mask.ts';
 
@@ -68,20 +67,17 @@ const JAVA_SETTERS: Record<string, string> = {
   printAdvancedSineQuadrant: 'setPrintAdvancedSineQuadrant',
 };
 
-function pad(value: number, width: number): string {
-  return String(value).padStart(width, '0');
-}
-
-function toProperties(astrolabe: Astrolabe, components: string[]): string {
-  const l = astrolabe.location;
-  const lines = [
-    `components=${components.join(',')}`,
-    `location=${pad(l.latDegrees, 2)}${pad(l.latMinutes, 2)}${pad(l.latSeconds, 2)}${l.latHemisphere} ` +
-      `${pad(l.lonDegrees, 3)}${pad(l.lonMinutes, 2)}${pad(l.lonSeconds, 2)}${l.lonHemisphere}`,
-    `locationName=${l.locationName}`,
-  ];
-  for (const [field, setter] of Object.entries(JAVA_SETTERS)) {
-    lines.push(`${setter}=${(astrolabe as unknown as Record<string, unknown>)[field]}`);
+// Pass only the settings specified by the case so the Java defaults are tested too.
+function toProperties(testCase: TestCase): string {
+  const lines = [`components=${testCase.components.join(',')}`];
+  for (const [key, value] of Object.entries(testCase.settings)) {
+    if (key === 'location' || key === 'locationName') {
+      lines.push(`${key}=${value}`);
+    } else if (key in JAVA_SETTERS) {
+      lines.push(`${JAVA_SETTERS[key]}=${value}`);
+    } else {
+      throw new Error(`${testCase.name}: no Java setter for ${key}`);
+    }
   }
   return lines.join('\n') + '\n';
 }
@@ -91,8 +87,7 @@ rmSync(casesDir, { recursive: true, force: true });
 mkdirSync(casesDir, { recursive: true });
 const cases = loadCases();
 for (const testCase of cases) {
-  const astrolabe = makeAstrolabe(testCase.settings, new Date().getFullYear());
-  writeFileSync(path.join(casesDir, `${testCase.name}.properties`), toProperties(astrolabe, testCase.components));
+  writeFileSync(path.join(casesDir, `${testCase.name}.properties`), toProperties(testCase));
 }
 
 compileJava('Golden.java');
