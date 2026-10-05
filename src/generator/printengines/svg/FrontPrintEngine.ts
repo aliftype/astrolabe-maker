@@ -174,11 +174,11 @@ export class FrontPrintEngine {
 
       if (myAstrolabe.showAllTwilightLines) {
         for (let count = 1; count <= 3; count++) {
-          this.drawTwilightLine(myAstrolabe, myAstrolabe.location.latitude, -6 * count);
+          this.drawTwilightLine(myAstrolabe, -6 * count);
         }
       } else {
         // compute and draw just the 18 degree twilight line
-        this.drawTwilightLine(myAstrolabe, Math.abs(myAstrolabe.location.latitude), -18);
+        this.drawTwilightLine(myAstrolabe, -18);
       }
 
       ps.gRestore();
@@ -189,8 +189,9 @@ export class FrontPrintEngine {
   // At altitude −latitude the almucantar passes through the projection pole and projects to a straight line. Nearby
   // circles are too large to draw but deviate from that line by less than 0.02 points across the plate. Both cross
   // the meridian at centre minus radius.
-  private drawTwilightLine(myAstrolabe: Astrolabe, latitude: number, altitude: number): void {
+  private drawTwilightLine(myAstrolabe: Astrolabe, altitude: number): void {
     const ps = this.ps;
+    const latitude = Math.abs(myAstrolabe.location.latitude);
     const denominator = Math.sin(toRadians(latitude)) + Math.sin(toRadians(altitude));
     //Compute center
     const center = myAstrolabe.equatorRadius * (Math.cos(toRadians(latitude)) / denominator);
