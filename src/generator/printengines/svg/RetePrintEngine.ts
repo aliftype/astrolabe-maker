@@ -368,7 +368,7 @@ export class RetePrintEngine {
           marking = '20';
         }
       }
-      if (this.myAstrolabe.zodiacSymbols) {
+      if (this.myAstrolabe.reteType === 1) {
         //Mark Zodiac Symbols
         ps.gSave();
         ps.rotate(-90);
