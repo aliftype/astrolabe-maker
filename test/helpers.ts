@@ -20,7 +20,8 @@ export function close(actual: number, expected: number | string, message: string
 export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 
 export function loadFont(): Font {
-  return new Font(readFileSync(`${ROOT}/assets/fonts/urw-base35/NimbusRoman-Regular.otf`));
+  const symbols = new Font(readFileSync(`${ROOT}/assets/fonts/noto/NotoSansSymbols-Regular.ttf`));
+  return new Font(readFileSync(`${ROOT}/assets/fonts/urw-base35/NimbusRoman-Regular.otf`), symbols);
 }
 
 export function parseLocation(text: string): Location {

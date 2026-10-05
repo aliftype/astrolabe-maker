@@ -21,3 +21,7 @@ test('disables kerning and ligatures to match PostScript show', () => {
   assert.deepEqual(font.shape('fi', 10).map((c) => c.text), ['f', 'i']);
   assert.equal(font.stringWidth('fi', 10), 3.33 + 2.78);
 });
+
+test('inkBox encloses the glyph outlines', () => {
+  assert.deepEqual(font.symbols!.inkBox('\u2648', 1000), { left: 51, right: 879, bottom: 0, top: 725 });
+});

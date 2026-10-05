@@ -3,6 +3,11 @@
   src: url('../../assets/fonts/urw-base35/NimbusRoman-Regular.otf') format('opentype');
 }
 
+@font-face {
+  font-family: 'Noto Sans Symbols';
+  src: url('../../assets/fonts/noto/NotoSansSymbols-Regular.ttf') format('truetype');
+}
+
 :root {
   --border: #c8c8c8;
   --muted: #666;

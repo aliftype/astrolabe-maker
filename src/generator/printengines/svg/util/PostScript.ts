@@ -1,4 +1,4 @@
-import type { Cluster, Font } from './Font.ts';
+import type { Box, Cluster, Font } from './Font.ts';
 
 export type Matrix = [a: number, b: number, c: number, d: number, e: number, f: number];
 
@@ -26,7 +26,7 @@ const ENCODINGS: Record<Encoding, Record<string, string>> = {
 type Item =
   | { kind: 'stroke'; path: Segment[]; color: string; lineWidth: number; dash: number[]; dashOffset: number; clip: number | null }
   | { kind: 'fill'; path: Segment[]; color: string; clip: number | null }
-  | { kind: 'text'; text: string; size: number; matrix: Matrix; anchor: Anchor; color: string; clip: number | null };
+  | { kind: 'text'; text: string; size: number; symbols: boolean; matrix: Matrix; anchor: Anchor; color: string; clip: number | null };
 
 interface ClipPath {
   parent: number | null;
@@ -41,6 +41,7 @@ interface GraphicsState {
   dashOffset: number;
   fontSize: number;
   encoding: Encoding;
+  symbols: boolean;
   clip: number | null;
   path: Segment[];
   currentPoint: Point | null;
@@ -50,6 +51,7 @@ interface GraphicsState {
 export const PAGE_WIDTH = 612;
 export const PAGE_HEIGHT = 792;
 const FONT_FAMILY = "'Nimbus Roman', 'Nimbus Roman No9 L', 'TeX Gyre Termes', 'Times New Roman', Times, serif";
+const SYMBOLS_FAMILY = "'Noto Sans Symbols', 'Segoe UI Symbol', 'Apple Symbols', sans-serif";
 
 const DEGREES_TO_RADIANS = Math.PI / 180;
 
@@ -95,6 +97,7 @@ export class PostScript {
     dashOffset: 0,
     fontSize: 0,
     encoding: 'ISOLatin1Encoding',
+    symbols: false,
     clip: null,
     path: [],
     currentPoint: null,
@@ -291,19 +294,37 @@ export class PostScript {
   setFont(size: number, encoding: Encoding = 'ISOLatin1Encoding'): void {
     this.state.fontSize = size;
     this.state.encoding = encoding;
+    this.state.symbols = false;
+  }
+
+  // Use the symbols font without PostScript encoding.
+  setSymbolFont(size: number): void {
+    this.state.fontSize = size;
+    this.state.symbols = true;
+  }
+
+  private currentFont(): Font {
+    if (!this.state.symbols) return this.font;
+    if (!this.font.symbols) throw new Error('No symbols font');
+    return this.font.symbols;
   }
 
   private encode(text: string): string {
+    if (this.state.symbols) return text;
     const encoding = ENCODINGS[this.state.encoding];
     return [...text].map((char) => encoding[char] ?? char).join('');
   }
 
   shape(text: string): Cluster[] {
-    return this.font.shape(this.encode(text), this.state.fontSize);
+    return this.currentFont().shape(this.encode(text), this.state.fontSize);
   }
 
   stringWidth(text: string): number {
-    return this.font.stringWidth(this.encode(text), this.state.fontSize);
+    return this.currentFont().stringWidth(this.encode(text), this.state.fontSize);
+  }
+
+  inkBox(text: string): Box {
+    return this.currentFont().inkBox(this.encode(text), this.state.fontSize);
   }
 
   show(text: string, anchor: Anchor = 'start'): void {
@@ -314,6 +335,7 @@ export class PostScript {
       kind: 'text',
       text,
       size: this.state.fontSize,
+      symbols: this.state.symbols,
       matrix: [m[0], m[1], m[2], m[3], cp.x, cp.y],
       anchor,
       color: this.state.color,
@@ -323,35 +345,6 @@ export class PostScript {
     const advance = anchor === 'start' ? width : anchor === 'middle' ? width / 2 : 0;
     const d = this.transformDistance(advance, 0);
     this.moveToDevice({ x: cp.x + d.x, y: cp.y + d.y });
-  }
-
-  imageMask(width: number, height: number, polarity: boolean, matrix: Matrix, data: Uint8Array): void {
-    const [a, b, c, d, e, f] = matrix;
-    const det = a * d - b * c;
-    const inverse: Matrix = [d / det, -b / det, -c / det, a / det, (c * f - d * e) / det, (b * e - a * f) / det];
-    const corner = (ix: number, iy: number): Point =>
-      this.transform(inverse[0] * ix + inverse[2] * iy + inverse[4], inverse[1] * ix + inverse[3] * iy + inverse[5]);
-    const bytesPerRow = Math.ceil(width / 8);
-    const painted = (row: number, column: number) =>
-      (((data[row * bytesPerRow + (column >> 3)] >> (7 - (column & 7))) & 1) === 1) === polarity;
-
-    const path: Segment[] = [];
-    for (let row = 0; row < height; row++) {
-      let column = 0;
-      while (column < width) {
-        if (!painted(row, column)) {
-          column++;
-          continue;
-        }
-        const start = column;
-        while (column < width && painted(row, column)) column++;
-        const points = [corner(start, row), corner(column, row), corner(column, row + 1), corner(start, row + 1)];
-        path.push({ type: 'M', ...points[0] }, ...points.slice(1).map((p) => ({ type: 'L' as const, ...p })), { type: 'Z' });
-      }
-    }
-    if (path.length) {
-      this.items.push({ kind: 'fill', path, color: this.state.color, clip: this.state.clip });
-    }
   }
 
   private pathData(path: Segment[]): string {
@@ -393,7 +386,8 @@ export class PostScript {
     const [a, b, c, d, e, f] = item.matrix;
     const matrix = [a, -b, -c, d, e, PAGE_HEIGHT - f].map(fmt).join(' ');
     const anchor = item.anchor === 'start' ? '' : ` text-anchor="${item.anchor}"`;
-    return `<text transform="matrix(${matrix})" font-size="${fmt(item.size)}"${anchor} fill="${item.color}">${escapeXml(item.text)}</text>`;
+    const family = item.symbols ? ` font-family="${SYMBOLS_FAMILY}"` : '';
+    return `<text transform="matrix(${matrix})"${family} font-size="${fmt(item.size)}"${anchor} fill="${item.color}">${escapeXml(item.text)}</text>`;
   }
 
   toSVG(): string {

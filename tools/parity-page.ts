@@ -27,6 +27,7 @@ import { colorsFromRGB, hasColors, maskFromRGBA, readColors, readMask, writeColo
 const GOLDEN_DIR = path.join(ROOT, 'test', 'golden');
 const OUT_DIR = path.join(ROOT, 'test', 'out');
 const FONT_FILE = path.join(ROOT, 'assets', 'fonts', 'urw-base35', 'NimbusRoman-Regular.otf');
+const SYMBOLS_FONT_FILE = path.join(ROOT, 'assets', 'fonts', 'noto', 'NotoSansSymbols-Regular.ttf');
 
 const RADIUS = 2; // pixels an ink pixel may be off and still match
 
@@ -81,13 +82,13 @@ const year = !approve && existsSync(approvedFile) ? JSON.parse(readFileSync(appr
 
 const outDir = path.join(OUT_DIR, caseName);
 mkdirSync(outDir, { recursive: true });
-const svg = render(new Font(readFileSync(FONT_FILE)), makeAstrolabe(testCase.settings, year));
+const svg = render(new Font(readFileSync(FONT_FILE), new Font(readFileSync(SYMBOLS_FONT_FILE))), makeAstrolabe(testCase.settings, year));
 writeFileSync(path.join(outDir, `${component}.svg`), svg);
 
 const rendered = new Resvg(svg, {
   fitTo: { mode: 'width', value: Math.round((612 / 72) * meta.dpi) },
   background: 'white',
-  font: { fontFiles: [FONT_FILE], loadSystemFonts: false, defaultFontFamily: 'Nimbus Roman' },
+  font: { fontFiles: [FONT_FILE, SYMBOLS_FONT_FILE], loadSystemFonts: false, defaultFontFamily: 'Nimbus Roman' },
 }).render();
 const actual = maskFromRGBA(rendered.width, rendered.height, rendered.pixels, meta);
 const actualColors = colorsFromRGB(rendered.width, rendered.height, rendered.pixels, 4, meta);

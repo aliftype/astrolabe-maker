@@ -8,16 +8,26 @@ export interface Cluster {
   advance: number;
 }
 
+export interface Box {
+  left: number;
+  right: number;
+  bottom: number;
+  top: number;
+}
+
 export class Font {
+  // Fallback font for missing symbols, such as zodiac signs.
+  readonly symbols: Font | null;
   private font: hb.Font;
   private upem: number;
   // Reuse one buffer because harfbuzzjs releases buffers only during garbage collection.
   private buffer = new hb.Buffer();
 
-  constructor(data: Uint8Array | ArrayBuffer) {
+  constructor(data: Uint8Array | ArrayBuffer, symbols: Font | null = null) {
     const face = new hb.Face(new hb.Blob(data));
     this.upem = face.upem;
     this.font = new hb.Font(face);
+    this.symbols = symbols;
   }
 
   shape(text: string, size: number): Cluster[] {
@@ -36,6 +46,30 @@ export class Font {
       clusters.get(info.cluster)!.advance += (positions[i].xAdvance * size) / this.upem;
     });
     return [...clusters.values()];
+  }
+
+  // The box around the ink of the text, with x from where the text starts and y from its baseline
+  inkBox(text: string, size: number): Box {
+    const buffer = this.buffer;
+    buffer.reset();
+    buffer.addText(text);
+    buffer.guessSegmentProperties();
+    hb.shape(this.font, buffer, FEATURES);
+    const positions = buffer.getGlyphPositions();
+    const box = { left: Infinity, right: -Infinity, bottom: Infinity, top: -Infinity };
+    let x = 0;
+    buffer.getGlyphInfos().forEach((info, i) => {
+      const extents = this.font.glyphExtents(info.codepoint);
+      if (extents && extents.width && extents.height) {
+        box.left = Math.min(box.left, x + extents.xBearing);
+        box.right = Math.max(box.right, x + extents.xBearing + extents.width);
+        box.top = Math.max(box.top, extents.yBearing);
+        box.bottom = Math.min(box.bottom, extents.yBearing + extents.height);
+      }
+      x += positions[i].xAdvance;
+    });
+    const scale = size / this.upem;
+    return { left: box.left * scale, right: box.right * scale, bottom: box.bottom * scale, top: box.top * scale };
   }
 
   stringWidth(text: string, size: number): number {

@@ -7,41 +7,35 @@ import { loadFont } from '../../../../helpers.ts';
 
 const font = loadFont();
 
-function fills(svg: string): { color: string; points: number[][] }[] {
-  return [...svg.matchAll(/<path d="([^"]*)" fill="(#[0-9a-f]{6})"\/>/g)].map((m) => ({
-    color: m[2],
-    points: [...m[1].matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((p) => [Number(p[1]), Number(p[2])]),
-  }));
+function texts(ps: PostScript): { matrix: number[]; family: string; size: number; text: string }[] {
+  return [...ps.toSVG().matchAll(/<text transform="matrix\(([^)]*)\)" font-family="([^"]*)" font-size="([^"]*)" text-anchor="middle" fill="#000000">([^<]*)<\/text>/g)]
+    .map((m) => ({ matrix: m[1].split(' ').map(Number), family: m[2], size: Number(m[3]), text: m[4] }));
 }
 
-test('every sign decodes into gray layers within its 36 by 28 box', () => {
+test('centres each zodiac glyph at the requested position', () => {
   for (let sign = 1; sign <= 12; sign++) {
     const ps = new PostScript(font);
-    placeSignNumAt(ps, sign, 100, 100, 1, 1);
-    const layers = fills(ps.toSVG());
-    assert.ok(layers.length >= 10, `sign ${sign}: ${layers.length} layers`);
-    assert.equal(layers[0].color, '#000000', `sign ${sign}`);
-    for (const { points } of layers) {
-      for (const [x, y] of points) {
-        assert.ok(x >= 82 && x <= 118, `sign ${sign}: x ${x}`);
-        assert.ok(792 - y >= 86 && 792 - y <= 114, `sign ${sign}: y ${792 - y}`);
-      }
-    }
+    placeSignNumAt(ps, sign, 100, 200, 0.4, 0.4);
+    const [item] = texts(ps);
+    const text = String.fromCodePoint(0x2647 + sign) + '︎';
+    assert.equal(item.text, text, `sign ${sign}`);
+    assert.match(item.family, /^'Noto Sans Symbols'/);
+    assert.deepEqual(item.matrix.slice(0, 5), [0.4, 0, 0, 0.4, 100]);
+    const { bottom, top } = font.symbols!.inkBox(text, item.size * 0.4);
+    assert.ok(Math.abs(792 - item.matrix[5] + (bottom + top) / 2 - 200) < 0.001, `sign ${sign} is centred`);
   }
 });
 
-test('signs by name and number are the same', () => {
-  const byName = new PostScript(font);
-  placeSignAt(byName, 'Gemini', { x: 0, y: 0 }, 0.4, 0.4);
-  const byNumber = new PostScript(font);
-  placeSignNumAt(byNumber, 3, 0, 0, 0.4, 0.4);
-  assert.equal(byName.toSVG(), byNumber.toSVG());
-  assert.equal(fills(byName.toSVG()).length, 13);
+test('signs can be named', () => {
+  const ps = new PostScript(font);
+  placeSignAt(ps, 'Leo', { x: 0, y: 0 }, 1, 1);
+  placeSignAt(ps, 'Pisces', { x: 0, y: 0 }, 1, 1);
+  assert.deepEqual(texts(ps).map((item) => item.text), ['♌︎', '♓︎']);
 });
 
-test('imageMask paints the bits that match the polarity', () => {
+test('an unknown sign draws nothing', () => {
   const ps = new PostScript(font);
-  // 2x2 mask, first row "0 1", second row "1 1"; with polarity false only the 0 bit is painted.
-  ps.imageMask(2, 2, false, [1, 0, 0, -1, 0, 2], Uint8Array.from([0b01000000, 0b11000000]));
-  assert.match(ps.toSVG(), /<path d="M0 790L1 790L1 791L0 791Z" fill="#000000"\/>/);
+  placeSignAt(ps, 'Ophiuchus', { x: 0, y: 0 }, 1, 1);
+  placeSignNumAt(ps, 13, { x: 0, y: 0 }, 1, 1);
+  assert.doesNotMatch(ps.toSVG(), /<text/);
 });

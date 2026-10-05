@@ -10,13 +10,15 @@ import { applyAstrolabeExample } from './presets.ts';
 import packageJson from '../../package.json' with { type: 'json' };
 import configXml from '../../assets/astrolabe_config.xml?raw';
 import fontUrl from '../../assets/fonts/urw-base35/NimbusRoman-Regular.otf?url';
+import symbolsFontUrl from '../../assets/fonts/noto/NotoSansSymbols-Regular.ttf?url';
 import assemblyUrl from '../../assets/reference/Astrolabe_assembly.pdf?url';
 
 const LOCATION_ERROR =
   'Location must be in the format: ddmmssh dddmmssh, for example, ' +
   '45 degrees 30 minutes, 25 seconds North, 120 degrees, 40 minutes, 13 seconds West would be: 453025N 1204013W';
 
-const font = new Font(await (await fetch(fontUrl)).arrayBuffer());
+const symbolsFont = new Font(await (await fetch(symbolsFontUrl)).arrayBuffer());
+const font = new Font(await (await fetch(fontUrl)).arrayBuffer(), symbolsFont);
 const { version } = packageJson;
 const config = new Config(new DOMParser().parseFromString(configXml, 'application/xml'));
 const astrolabe = new Astrolabe();
