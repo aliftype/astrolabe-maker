@@ -1,5 +1,5 @@
-// Compare one page in a separate process so the OS can reclaim resvg's buffers. Pass --approve to replace its
-// reference mask.
+// Compare one page per process to release resvg's buffers between pages. Use --approve to save the current render as
+// the reference.
 //
 // node parity-page.js <case> <component> [--approve]
 
@@ -23,7 +23,7 @@ import { Font } from '../src/generator/printengines/svg/util/Font.ts';
 import { ROOT, loadCases, makeAstrolabe } from './cases.ts';
 import { colorsFromRGB, hasColors, maskFromRGBA, readColors, readMask, writeColors, writeIndexed, writeMask } from './mask.ts';
 
-const GOLDEN_DIR = path.join(ROOT, 'test', 'golden');
+const EXPECTATIONS_DIR = path.join(ROOT, 'test', 'expectations');
 const OUT_DIR = path.join(ROOT, 'test', 'out');
 const FONT_FILE = path.join(ROOT, 'assets', 'fonts', 'urw-base35', 'NimbusRoman-Regular.otf');
 const SYMBOLS_FONT_FILE = path.join(ROOT, 'assets', 'fonts', 'noto', 'NotoSansSymbols-Regular.ttf');
@@ -70,11 +70,11 @@ if (!render) {
   process.exit(0);
 }
 
-const meta = JSON.parse(readFileSync(path.join(GOLDEN_DIR, 'meta.json'), 'utf8'));
+const meta = JSON.parse(readFileSync(path.join(EXPECTATIONS_DIR, 'meta.json'), 'utf8'));
 const testCase = loadCases().find((c) => c.name === caseName);
 if (!testCase) throw new Error(`Unknown case ${caseName}`);
 
-const goldenDir = path.join(GOLDEN_DIR, caseName);
+const expectedDir = path.join(EXPECTATIONS_DIR, caseName);
 
 const outDir = path.join(OUT_DIR, caseName);
 mkdirSync(outDir, { recursive: true });
@@ -89,44 +89,44 @@ const rendered = new Resvg(svg, {
 const actual = maskFromRGBA(rendered.width, rendered.height, rendered.pixels, meta);
 const actualColors = colorsFromRGB(rendered.width, rendered.height, rendered.pixels, 4, meta);
 // Pages without a colours file are monochrome.
-const colorsFile = path.join(goldenDir, `${component}.colors.png`);
+const colorsFile = path.join(expectedDir, `${component}.colors.png`);
 
 if (approve) {
-  mkdirSync(goldenDir, { recursive: true });
-  writeMask(path.join(goldenDir, `${component}.png`), actual);
+  mkdirSync(expectedDir, { recursive: true });
+  writeMask(path.join(expectedDir, `${component}.png`), actual);
   if (hasColors(actualColors)) writeColors(colorsFile, actualColors);
   else rmSync(colorsFile, { force: true });
   console.log(JSON.stringify({ approved: true }));
   process.exit(0);
 }
 
-const golden = readMask(path.join(goldenDir, `${component}.png`));
-const { width, height } = golden;
+const expected = readMask(path.join(expectedDir, `${component}.png`));
+const { width, height } = expected;
 if (width !== actual.width || height !== actual.height) {
-  throw new Error(`size ${actual.width}x${actual.height}, golden ${width}x${height}`);
+  throw new Error(`size ${actual.width}x${actual.height}, expected ${width}x${height}`);
 }
 
-const goldenColors = existsSync(colorsFile)
+const expectedColors = existsSync(colorsFile)
   ? readColors(colorsFile)
   : { width, height, hue: new Uint8Array(width * height), weakHue: new Uint8Array(width * height) };
 
-// palette: 0 white, 1 ink in both, 2 marks in both, 3 golden ink missing from ours,
-// 4 extra ink in ours, 5 golden marks missing from ours, 6 extra marks in ours,
-// 7 golden colour missing from ours, 8 extra colour in ours
+// palette: 0 white, 1 ink in both, 2 marks in both, 3 expected ink missing from ours,
+// 4 extra ink in ours, 5 expected marks missing from ours, 6 extra marks in ours,
+// 7 expected colour missing from ours, 8 extra colour in ours
 const diff = new Uint8Array(width * height);
 const result = { ink: { missing: 0, extra: 0 }, marks: { missing: 0, extra: 0 }, colors: { missing: 0, extra: 0 } };
 // A nearby weak mark in the other image is enough for a match.
 for (const [layer, matcher, both, missing, extra] of [['ink', 'ink', 1, 3, 4], ['marks', 'weakMarks', 2, 5, 6]] as const) {
-  const nearGolden = dilate(golden[matcher], width, height);
+  const nearExpected = dilate(expected[matcher], width, height);
   const nearActual = dilate(actual[matcher], width, height);
   for (let i = 0; i < diff.length; i++) {
-    if (golden[layer][i]) {
+    if (expected[layer][i]) {
       if (nearActual[i]) diff[i] = both;
       else {
         diff[i] = missing;
         result[layer].missing++;
       }
-    } else if (actual[layer][i] && !nearGolden[i]) {
+    } else if (actual[layer][i] && !nearExpected[i]) {
       diff[i] = extra;
       result[layer].extra++;
     }
@@ -134,32 +134,32 @@ for (const [layer, matcher, both, missing, extra] of [['ink', 'ink', 1, 3, 4], [
 }
 // Match each hue against weak pixels of that hue.
 const present = new Uint8Array(7);
-for (let i = 0; i < diff.length; i++) present[goldenColors.hue[i]] = present[actualColors.hue[i]] = 1;
+for (let i = 0; i < diff.length; i++) present[expectedColors.hue[i]] = present[actualColors.hue[i]] = 1;
 const hues = [1, 2, 3, 4, 5, 6].filter((h) => present[h]);
 const layer = (values: Uint8Array, h: number) => values.map((v) => (v === h ? 1 : 0));
 // Where lines of different hues cross, each renderer blends them into in-between hues
 // at slightly different pixels, so an image's hues are not checked where it has more
 // than one hue within the matching radius.
-const goldenHues = new Uint8Array(width * height);
+const expectedHues = new Uint8Array(width * height);
 const actualHues = new Uint8Array(width * height);
 for (const h of hues) {
-  const nearGolden = dilate(layer(goldenColors.hue, h), width, height);
+  const nearExpected = dilate(layer(expectedColors.hue, h), width, height);
   const nearActual = dilate(layer(actualColors.hue, h), width, height);
   for (let i = 0; i < diff.length; i++) {
-    goldenHues[i] += nearGolden[i];
+    expectedHues[i] += nearExpected[i];
     actualHues[i] += nearActual[i];
   }
 }
 for (const h of hues) {
-  const goldenHue = layer(goldenColors.hue, h);
+  const expectedHue = layer(expectedColors.hue, h);
   const actualHue = layer(actualColors.hue, h);
-  const nearGolden = dilate(layer(goldenColors.weakHue, h), width, height);
+  const nearExpected = dilate(layer(expectedColors.weakHue, h), width, height);
   const nearActual = dilate(layer(actualColors.weakHue, h), width, height);
   for (let i = 0; i < diff.length; i++) {
-    if (goldenHue[i] && !nearActual[i] && goldenHues[i] < 2) {
+    if (expectedHue[i] && !nearActual[i] && expectedHues[i] < 2) {
       diff[i] = 7;
       result.colors.missing++;
-    } else if (actualHue[i] && !nearGolden[i] && actualHues[i] < 2) {
+    } else if (actualHue[i] && !nearExpected[i] && actualHues[i] < 2) {
       diff[i] = 8;
       result.colors.extra++;
     }

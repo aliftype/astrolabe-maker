@@ -1,5 +1,5 @@
-// Run one process per page to limit memory use. Select <case> or <case>/<component> and use --approve to update
-// those references.
+// Compare one page at a time in a separate process. Use --approve with <case> or <case>/<component> to replace the
+// selected references.
 
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
