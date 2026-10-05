@@ -43,6 +43,19 @@ function download(file: string, data: Blob): void {
   URL.revokeObjectURL(link.href);
 }
 
+let pagesShown = 0;
+
+// Each page starts at clip0. Prefix IDs to avoid collisions between pages.
+function uniqueIds(container: Element): void {
+  for (const svg of container.querySelectorAll('svg')) {
+    const prefix = `page${pagesShown++}-`;
+    for (const element of svg.querySelectorAll('[id]')) element.id = prefix + element.id;
+    for (const element of svg.querySelectorAll('[clip-path]')) {
+      element.setAttribute('clip-path', element.getAttribute('clip-path')!.replace('url(#', `url(#${prefix}`));
+    }
+  }
+}
+
 function render(): void {
   preview.replaceChildren();
   for (const page of activeTab.pages) {
@@ -52,6 +65,7 @@ function render(): void {
     caption.append(page.file);
     try {
       figure.innerHTML = page.createPage();
+      uniqueIds(figure);
     } catch (error) {
       const message = document.createElement('p');
       message.className = 'error';
@@ -197,6 +211,7 @@ function print(pages: Page[]): void {
   const drawn = createPages(pages);
   if (!drawn?.length) return;
   printArea.innerHTML = drawn.map(({ svg }) => `<div class="page">${svg}</div>`).join('');
+  uniqueIds(printArea);
   window.print();
 }
 window.addEventListener('afterprint', () => printArea.replaceChildren());
