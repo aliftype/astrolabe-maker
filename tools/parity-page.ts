@@ -75,14 +75,11 @@ const meta = JSON.parse(readFileSync(path.join(GOLDEN_DIR, 'meta.json'), 'utf8')
 const testCase = loadCases().find((c) => c.name === caseName);
 if (!testCase) throw new Error(`Unknown case ${caseName}`);
 
-// An approved page's golden is the port's own render, drawn for the year it was approved in.
 const goldenDir = path.join(GOLDEN_DIR, caseName);
-const approvedFile = path.join(goldenDir, `${component}.approved.json`);
-const year = !approve && existsSync(approvedFile) ? JSON.parse(readFileSync(approvedFile, 'utf8')).year : meta.year;
 
 const outDir = path.join(OUT_DIR, caseName);
 mkdirSync(outDir, { recursive: true });
-const svg = render(new Font(readFileSync(FONT_FILE), new Font(readFileSync(SYMBOLS_FONT_FILE))), makeAstrolabe(testCase.settings, year));
+const svg = render(new Font(readFileSync(FONT_FILE), new Font(readFileSync(SYMBOLS_FONT_FILE))), makeAstrolabe(testCase.settings, meta.year));
 writeFileSync(path.join(outDir, `${component}.svg`), svg);
 
 const rendered = new Resvg(svg, {
@@ -100,8 +97,6 @@ if (approve) {
   writeMask(path.join(goldenDir, `${component}.png`), actual);
   if (hasColors(actualColors)) writeColors(colorsFile, actualColors);
   else rmSync(colorsFile, { force: true });
-  rmSync(path.join(goldenDir, `${component}.eps`), { force: true });
-  writeFileSync(approvedFile, JSON.stringify({ year }) + '\n');
   console.log(JSON.stringify({ approved: true }));
   process.exit(0);
 }

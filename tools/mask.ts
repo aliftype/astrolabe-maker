@@ -74,7 +74,7 @@ function topHat(width: number, height: number, gray: Uint8Array, radius: number,
   return out;
 }
 
-export function maskFromGray(width: number, height: number, gray: Uint8Array, settings: MaskSettings): Mask {
+function maskFromGray(width: number, height: number, gray: Uint8Array, settings: MaskSettings): Mask {
   const ink = new Uint8Array(width * height);
   for (let i = 0; i < ink.length; i++) ink[i] = gray[i] < settings.ink ? 1 : 0;
   return {
@@ -115,28 +115,6 @@ export function colorsFromRGB(width: number, height: number, pixels: Uint8Array,
 
 export function hasColors(colors: Colors): boolean {
   return colors.hue.some((h) => h !== 0);
-}
-
-/** Reads a binary 8-bit PGM (P5) or PPM (P6) file, as written by Ghostscript's pgmraw and ppmraw devices. */
-export function readPNM(file: string): { width: number; height: number; channels: number; data: Uint8Array } {
-  const data = readFileSync(file);
-  const fields: string[] = [];
-  let pos = 0;
-  while (fields.length < 4) {
-    while (/\s/.test(String.fromCharCode(data[pos]))) pos++;
-    if (data[pos] === 0x23) {
-      while (data[pos] !== 0x0a) pos++;
-      continue;
-    }
-    const start = pos;
-    while (!/\s/.test(String.fromCharCode(data[pos]))) pos++;
-    fields.push(data.toString('latin1', start, pos));
-  }
-  const [magic, width, height, maxval] = [fields[0], Number(fields[1]), Number(fields[2]), Number(fields[3])];
-  const channels = magic === 'P5' ? 1 : magic === 'P6' ? 3 : 0;
-  if (!channels || maxval !== 255) throw new Error(`${file}: not an 8-bit binary PGM or PPM`);
-  pos++; // Skip the single whitespace character after maxval.
-  return { width, height, channels, data: data.subarray(pos, pos + width * height * channels) };
 }
 
 function chunk(type: string, data: Buffer): Buffer {
