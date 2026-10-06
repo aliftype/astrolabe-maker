@@ -53,10 +53,12 @@ export class VernierSineQuadrant {
     ctx.lineTo(540, 0);
     ctx.lineTo(540, -36);
     ctx.stroke();
+    ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(0, -540);
     ctx.lineTo(36, -540);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(36, -36, 504, toRadians(270), 2 * Math.PI);
     ctx.stroke();
 
@@ -100,16 +102,20 @@ export class VernierSineQuadrant {
     const ctx = this.ctx;
     //504 radius  387
     // ================ Draw Degree Scale =================
+    ctx.beginPath();
     ctx.arc(0, 0, 501, toRadians(270), 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, 477, toRadians(270), 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, 482, toRadians(270), 2 * Math.PI);
     ctx.stroke();
 
     // create 1 degree marks
     for (let count = 1; count < 90; count++) {
       ctx.rotate(toRadians(-1));
+      ctx.beginPath();
       ctx.moveTo(477, 0);
       ctx.lineTo(482, 0);
       ctx.stroke();
@@ -119,6 +125,7 @@ export class VernierSineQuadrant {
     // create 5 degree marks
     for (let count = 1; count < 18; count++) {
       ctx.rotate(toRadians(-5));
+      ctx.beginPath();
       ctx.moveTo(474, 0);
       ctx.lineTo(501, 0);
       ctx.stroke();
@@ -251,8 +258,10 @@ export class VernierSineQuadrant {
     } else {
       ctx.strokeStyle = ctx.fillStyle = '#000000';
     }
+    ctx.beginPath();
     ctx.arc(207, 0, 207, toRadians(180), 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, -207, 207, toRadians(270), toRadians(90));
     ctx.stroke();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
@@ -261,6 +270,7 @@ export class VernierSineQuadrant {
     // radius is the Sine of the obliquity angle times the radius of the scale
     const obl = AstroMath.obliquity(AstroMath.getT(this.epochYear));
     const oblRadius = Math.sin(toRadians(obl)) * 414;
+    ctx.beginPath();
     ctx.arc(0, 0, oblRadius, toRadians(270), 0);
     ctx.stroke();
   }
@@ -268,24 +278,32 @@ export class VernierSineQuadrant {
   private drawVernier(): void {
     const ctx = this.ctx;
     // ================ Draw Vernier Scale =================
+    ctx.beginPath();
     ctx.arc(0, 0, 414, toRadians(270), 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, 424, toRadians(270), 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, 434, toRadians(270), 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, 444, toRadians(270), 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, 454, toRadians(270), 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, 464, toRadians(270), 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, 474, toRadians(270), 2 * Math.PI);
     ctx.stroke();
 
     // create 5 degree marks
     for (let count = 1; count < 18; count++) {
       ctx.rotate(toRadians(-5));
+      ctx.beginPath();
       ctx.moveTo(414, 0);
       ctx.lineTo(474, 0);
       ctx.stroke();
@@ -306,6 +324,7 @@ export class VernierSineQuadrant {
       angle = toRadians(i + 1);
       x2 = Math.sin(angle) * 474.0;
       y2 = Math.cos(angle) * 474.0;
+      ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
       ctx.stroke();

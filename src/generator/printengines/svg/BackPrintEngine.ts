@@ -72,15 +72,20 @@ export class BackPrintEngine {
 
     //step 3 draw the ring outlines
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
     ctx.arc(0, 0, calendarRadius, 0, 2 * Math.PI);
     ctx.fill(); //use fill to remove hidden parts of line of apsides
     ctx.strokeStyle = ctx.fillStyle = '#000000';
+    ctx.beginPath();
     ctx.arc(0, 0, calendarRadius, 0, 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, calendarRadius - 5, 0, 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, calendarRadius - 10, 0, 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, calendarRadius - 20, 0, 2 * Math.PI);
     ctx.stroke();
 
@@ -92,12 +97,14 @@ export class BackPrintEngine {
     //step 5 draw calendar markings and label
     const increment = 360.0 / 365.0; // 360/365 number of degrees for each day tick
     for (count = 1; count <= 365; count++) { // mark days
+      ctx.beginPath();
       ctx.moveTo(calendarRadius - 5, 0);
       ctx.lineTo(calendarRadius, 0);
       ctx.stroke();
       ctx.rotate(toRadians(increment));
     }
     for (count = 0; count <= 11; count++) { // mark months
+      ctx.beginPath();
       ctx.moveTo(calendarRadius - 20, 0);
       ctx.lineTo(calendarRadius, 0);
       ctx.stroke();
@@ -106,11 +113,13 @@ export class BackPrintEngine {
     for (count = 0; count <= 11; count++) { // mark fifth and tenth days
       for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
         if (count2 === 10 || count2 === 20 || count2 === 30) {
+          ctx.beginPath();
           ctx.moveTo(calendarRadius - 10, 0);
           ctx.lineTo(calendarRadius, 0);
           ctx.stroke();
         }
         if (count2 === 5 || count2 === 15 || count2 === 25) {
+          ctx.beginPath();
           ctx.moveTo(calendarRadius - 8, 0);
           ctx.lineTo(calendarRadius, 0);
           ctx.stroke();
@@ -169,15 +178,20 @@ export class BackPrintEngine {
 
     // draw the ring outlines
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
     ctx.arc(0, 0, calendarRadius, 0, 2 * Math.PI);
     ctx.fill(); //use fill to remove hidden parts of line of apsides
     ctx.strokeStyle = ctx.fillStyle = '#000000';
+    ctx.beginPath();
     ctx.arc(0, 0, calendarRadius, 0, 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, calendarRadius - 5, 0, 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, calendarRadius - 10, 0, 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, calendarRadius - 20, 0, 2 * Math.PI);
     ctx.stroke();
 
@@ -187,6 +201,7 @@ export class BackPrintEngine {
     for (count = 0; count < 365; count++) { // mark days
       const rotation = AstroMath.geolong(t + count * jDay);
       ctx.rotate(toRadians(rotation));
+      ctx.beginPath();
       ctx.moveTo(calendarRadius - 5, 0);
       ctx.lineTo(calendarRadius, 0);
       ctx.stroke();
@@ -196,6 +211,7 @@ export class BackPrintEngine {
     for (count = 0; count <= 11; count++) { // mark months
       const rotation = AstroMath.geolong(t + totalDays * jDay);
       ctx.rotate(toRadians(rotation));
+      ctx.beginPath();
       ctx.moveTo(calendarRadius - 20, 0);
       ctx.lineTo(calendarRadius, 0);
       ctx.stroke();
@@ -209,11 +225,13 @@ export class BackPrintEngine {
         const rotation = AstroMath.geolong(t + (totalDays + count2) * jDay);
         ctx.rotate(toRadians(rotation));
         if (count2 === 10 || count2 === 20 || count2 === 30) {
+          ctx.beginPath();
           ctx.moveTo(calendarRadius - 10, 0);
           ctx.lineTo(calendarRadius, 0);
           ctx.stroke();
         }
         if (count2 === 5 || count2 === 15 || count2 === 25) {
+          ctx.beginPath();
           ctx.moveTo(calendarRadius - 8, 0);
           ctx.lineTo(calendarRadius, 0);
           ctx.stroke();
@@ -289,9 +307,11 @@ export class BackPrintEngine {
         Ri = unequalRadius / (2 * Math.sin(toRadians(15 * i)));
         myInterSect = new InterSect(0, Ri, Ri, 0, 0, unequalRadius);
         if (i === 3 || i === 4 || i === 5) {
+          ctx.beginPath();
           ctx.arc(0, Ri, Ri, toRadians(myInterSect.getAngle2()), toRadians(270));
           ctx.stroke();
         } else {
+          ctx.beginPath();
           ctx.arc(0, Ri, Ri, toRadians(myInterSect.getAngle1()), toRadians(270));
           ctx.stroke();
         }
@@ -304,9 +324,11 @@ export class BackPrintEngine {
         Ri = unequalRadius / (2 * Math.sin(toRadians(15 * i)));
         myInterSect = new InterSect(0, Ri, Ri, 0, 0, unequalRadius);
         if (i === 3 || i === 4 || i === 5) {
+          ctx.beginPath();
           ctx.arc(0, Ri, Ri, toRadians(270), toRadians(myInterSect.getAngle1()));
           ctx.stroke();
         } else {
+          ctx.beginPath();
           ctx.arc(0, Ri, Ri, toRadians(270), toRadians(myInterSect.getAngle2()));
           ctx.stroke();
         }
@@ -424,6 +446,7 @@ export class BackPrintEngine {
       ctx.lineTo(0, -shadowSide);
       ctx.lineTo(0, 0);
       ctx.stroke();
+      ctx.beginPath();
       ctx.moveTo(0, 0);
 
       //How many divisons? 7 10 12
@@ -437,9 +460,11 @@ export class BackPrintEngine {
 
       for (count = 1; count < div; count++) {
         // print division lines
+        ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.lineTo(shadowSide, -((shadowSide / div) * count));
         ctx.stroke();
+        ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.lineTo((shadowSide / div) * count, -shadowSide);
         ctx.stroke();
@@ -465,9 +490,11 @@ export class BackPrintEngine {
       if (div === 10 || div === 12) {
         // if side is divided into ten or 12 sections
         //draw 1/2 way mark
+        ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.lineTo(shadowSide, -shadowSide / 2.0);
         ctx.stroke();
+        ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.lineTo(shadowSide / 2.0, -shadowSide);
         ctx.stroke();
@@ -499,6 +526,7 @@ export class BackPrintEngine {
       ctx.lineTo(0, -(shadowSide - 12));
       ctx.lineTo(0, 0);
       ctx.stroke();
+      ctx.beginPath();
       ctx.moveTo(0, 0);
       // mark 45 line
       ctx.lineTo(shadowSide, -shadowSide);
@@ -528,6 +556,7 @@ export class BackPrintEngine {
       ctx.lineTo(0, 0);
       ctx.stroke();
 
+      ctx.beginPath();
       ctx.moveTo(0, 0);
 
       //How many divisons? 7 10 12
@@ -541,9 +570,11 @@ export class BackPrintEngine {
 
       for (count = 1; count < div; count++) {
         // print divison lines
+        ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.lineTo(-shadowSide, -((shadowSide / div) * count));
         ctx.stroke();
+        ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.lineTo(-((shadowSide / div) * count), -shadowSide);
         ctx.stroke();
@@ -568,9 +599,11 @@ export class BackPrintEngine {
 
       if (div === 10 || div === 12) {
         // if side is divided into ten or 12 sections, add a mark at five
+        ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.lineTo(-shadowSide, -shadowSide / 2.0);
         ctx.stroke();
+        ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.lineTo(-shadowSide / 2.0, -shadowSide);
         ctx.stroke();
@@ -601,6 +634,7 @@ export class BackPrintEngine {
       ctx.lineTo(0, -(shadowSide - 12));
       ctx.lineTo(0, 0);
       ctx.stroke();
+      ctx.beginPath();
       ctx.moveTo(0, 0);
       // 45 line
       ctx.lineTo(-shadowSide, -shadowSide);
@@ -812,25 +846,32 @@ export class BackPrintEngine {
     // ==================== Create Back ====================
     // Draw outer circle
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
     ctx.arc(0, 0, outerRadius, 0, 2 * Math.PI);
     ctx.fill();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
+    ctx.beginPath();
     ctx.arc(0, 0, outerRadius, 0, 2 * Math.PI);
     ctx.stroke();
 
     // Draw degree rings
     ctx.strokeStyle = ctx.fillStyle = '#000000';
+    ctx.beginPath();
     ctx.arc(0, 0, outerRadius - 5, 0, 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, outerRadius - 10, 0, 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, outerRadius - 15, 0, 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, outerRadius - 30, 0, 2 * Math.PI);
     ctx.stroke();
 
     // create 30 degree marks
     for (count = 1; count <= 12; count++) {
+      ctx.beginPath();
       ctx.moveTo(outerRadius - 30, 0);
       ctx.lineTo(outerRadius, 0);
       ctx.stroke();
@@ -839,6 +880,7 @@ export class BackPrintEngine {
 
     // create 10 degree marks
     for (count = 1; count <= 36; count++) {
+      ctx.beginPath();
       ctx.moveTo(outerRadius - 15, 0);
       ctx.lineTo(outerRadius, 0);
       ctx.stroke();
@@ -848,6 +890,7 @@ export class BackPrintEngine {
     // create 5 degree marks
     ctx.rotate(toRadians(5)); //we make the 5 deg marks by rotating the 10 deg marks 5 deg
     for (count = 1; count <= 36; count++) {
+      ctx.beginPath();
       ctx.moveTo(outerRadius - 13, 0);
       ctx.lineTo(outerRadius - 2, 0);
       ctx.stroke();
@@ -857,6 +900,7 @@ export class BackPrintEngine {
 
     // create degree marks
     for (count = 1; count <= 360; count++) {
+      ctx.beginPath();
       ctx.moveTo(outerRadius - 10, 0);
       ctx.lineTo(outerRadius - 5, 0);
       ctx.stroke();
@@ -1075,9 +1119,11 @@ export class BackPrintEngine {
     // mark pivot point
     // Mark pivot
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
     ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.fill();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
+    ctx.beginPath();
     ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();

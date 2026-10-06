@@ -215,23 +215,22 @@ export class GraphicsContext {
     }
   }
 
+  // Painting preserves the current path until beginPath(), as in Canvas.
   stroke(): void {
     const s = this.scaleFactor;
     this.items.push({
       kind: 'stroke',
-      path: this.state.path,
+      path: [...this.state.path],
       color: this.state.strokeStyle,
       lineWidth: this.state.lineWidth * s,
       dash: this.state.dash.map((v) => v * s),
       dashOffset: this.state.dashOffset * s,
       clip: this.state.clip,
     });
-    this.beginPath();
   }
 
   fill(): void {
-    this.items.push({ kind: 'fill', path: this.state.path, color: this.state.fillStyle, clip: this.state.clip });
-    this.beginPath();
+    this.items.push({ kind: 'fill', path: [...this.state.path], color: this.state.fillStyle, clip: this.state.clip });
   }
 
   // With 'evenodd', a path of two nested circles clips to the ring between them

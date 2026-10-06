@@ -67,13 +67,16 @@ export class AdvancedHoraryQuadrant {
     ctx.lineTo(0, -shadowSide);
     ctx.lineTo(0, 0);
     ctx.stroke();
+    ctx.beginPath();
     ctx.moveTo(0, 0);
 
     for (let count = 1; count < div; count++) {
       // print division lines
+      ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(shadowSide, -((shadowSide / div) * count));
       ctx.stroke();
+      ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo((shadowSide / div) * count, -shadowSide);
       ctx.stroke();
@@ -96,9 +99,11 @@ export class AdvancedHoraryQuadrant {
     ctx.stroke();
 
     //draw 1/2 way mark
+    ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide, -shadowSide / 2.0);
     ctx.stroke();
+    ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide / 2.0, -shadowSide);
     ctx.stroke();
@@ -124,6 +129,7 @@ export class AdvancedHoraryQuadrant {
     ctx.lineTo(0, -(shadowSide - 24));
     ctx.lineTo(0, 0);
     ctx.stroke();
+    ctx.beginPath();
     ctx.moveTo(0, 0);
 
     // mark 45 line
@@ -172,13 +178,16 @@ export class AdvancedHoraryQuadrant {
 
     // draw arcs
     // degree scale
+    ctx.beginPath();
     ctx.arc(0, 0, 494, toRadians(270), 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, 490, toRadians(270), 2 * Math.PI);
     ctx.stroke();
 
     // create 1 degree marks
     for (let count = 1; count <= 90; count++) {
+      ctx.beginPath();
       ctx.moveTo(490, 0);
       ctx.lineTo(494, 0);
       ctx.stroke();
@@ -188,6 +197,7 @@ export class AdvancedHoraryQuadrant {
 
     // create 5 degree marks
     for (let count = 1; count <= 18; count++) {
+      ctx.beginPath();
       ctx.moveTo(490, 0);
       ctx.lineTo(498, 0);
       ctx.stroke();
@@ -197,6 +207,7 @@ export class AdvancedHoraryQuadrant {
 
     // create 10 degree marks
     for (let count = 1; count <= 9; count++) {
+      ctx.beginPath();
       ctx.moveTo(490, 0);
       ctx.lineTo(504, 0);
       ctx.stroke();
@@ -256,6 +267,7 @@ export class AdvancedHoraryQuadrant {
     const ctx = this.ctx;
 
     ctx.rotate(toRadians(alt));
+    ctx.beginPath();
     ctx.moveTo(0, start);
     ctx.lineTo(0, end);
     ctx.stroke();
@@ -277,6 +289,7 @@ export class AdvancedHoraryQuadrant {
     const year = this.epochYear;
     // draw arcs
     // Calendar scale
+    ctx.beginPath();
     ctx.arc(0, 0, 403, toRadians(270), 2 * Math.PI);
     ctx.stroke();
 
@@ -286,16 +299,22 @@ export class AdvancedHoraryQuadrant {
     alt = AstroMath.solarNoonAltitude(5, 21, year, lat);
     this.drawTick(alt - 177, 423, 455, '');
     const highAngle = alt + 3 + 270;
+    ctx.beginPath();
     ctx.arc(0, 0, 423, toRadians(lowAngle), toRadians(highAngle));
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, 433, toRadians(lowAngle), toRadians(highAngle));
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, 438, toRadians(lowAngle), toRadians(highAngle));
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, 440, toRadians(lowAngle), toRadians(highAngle));
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, 445, toRadians(lowAngle), toRadians(highAngle));
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, 455, toRadians(lowAngle), toRadians(highAngle));
     ctx.stroke();
 
@@ -484,6 +503,7 @@ export class AdvancedHoraryQuadrant {
     let Ri: number;
     for (let count = 1; count <= 6; count++) {
       Ri = 403 / (2 * Math.sin(toRadians(15 * count)));
+      ctx.beginPath();
       ctx.arc(Ri, 0, Ri, toRadians(180), 2 * Math.PI);
       ctx.stroke();
     }
@@ -499,17 +519,20 @@ export class AdvancedHoraryQuadrant {
     const ctx = this.ctx;
     const scaleLength = 403.0;
     // draw box 403
+    ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(0, 15);
     ctx.lineTo(scaleLength, 15);
     ctx.lineTo(scaleLength, 0);
     ctx.stroke();
+    ctx.beginPath();
     ctx.moveTo(0, 5);
     ctx.lineTo(scaleLength, 5);
     ctx.stroke();
     //mark ticks
     const interval = scaleLength / 100.0;
     for (let i = 1; i < 100; i++) {
+      ctx.beginPath();
       ctx.moveTo(interval * i, 0);
       if (i === 10 || i === 20 || i === 30 || i === 40 || i === 50 || i === 60 || i === 70 || i === 80 || i === 90) {
         ctx.lineTo(interval * i, 15);
@@ -523,6 +546,7 @@ export class AdvancedHoraryQuadrant {
     }
 
     // draw cosine curve
+    ctx.beginPath();
     ctx.arc(0, -scaleLength / 2.0, scaleLength / 2.0, toRadians(270), toRadians(90));
     ctx.stroke();
 
@@ -530,6 +554,7 @@ export class AdvancedHoraryQuadrant {
     // radius is the Sine of the obliquity angle times the radius of the scale
     const obl = AstroMath.obliquity(AstroMath.getT(this.epochYear));
     const oblRadius = Math.sin(toRadians(obl)) * scaleLength;
+    ctx.beginPath();
     ctx.arc(0, 0, oblRadius, toRadians(270), 0);
     ctx.stroke();
   }

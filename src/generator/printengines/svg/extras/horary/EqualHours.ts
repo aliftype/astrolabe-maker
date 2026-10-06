@@ -195,11 +195,14 @@ export class EqualHours {
         if (count === 45) {
           //unless it is 45
           const start = Math.sqrt((this.workingRadius / 2.0) * (this.workingRadius / 2.0) * 2);
+          ctx.beginPath();
           ctx.moveTo(start, 0);
         } else {
+          ctx.beginPath();
           ctx.moveTo(484, 0);
         }
       } else {
+        ctx.beginPath();
         ctx.moveTo(494, 0);
       }
       ctx.lineTo(504, 0);
@@ -405,6 +408,7 @@ export class EqualHours {
       ctx.lineTo(-x, 36);
       ctx.stroke();
 
+      ctx.beginPath();
       ctx.arc(0, 0, x, toRadians(180), toRadians(270));
       ctx.stroke();
     }

@@ -52,10 +52,12 @@ export class SineQuadrant {
     ctx.lineTo(540, 0);
     ctx.lineTo(540, -36);
     ctx.stroke();
+    ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(0, -540);
     ctx.lineTo(36, -540);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(36, -36, 504, toRadians(270), 2 * Math.PI);
     ctx.stroke();
 
@@ -112,22 +114,29 @@ export class SineQuadrant {
     const ctx = this.ctx;
     //504 radius  387
     // ================ Draw Degree Scale =================
+    ctx.beginPath();
     ctx.arc(0, 0, 494, toRadians(270), 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, 491, toRadians(270), 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, 467, toRadians(270), 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, 464, toRadians(270), 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, 458, toRadians(270), 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, 452, toRadians(270), 2 * Math.PI);
     ctx.stroke();
 
     // create 1/2 degree marks
     for (let count = 1; count < 180; count++) {
       ctx.rotate(toRadians(-0.5));
+      ctx.beginPath();
       ctx.moveTo(458, 0);
       ctx.lineTo(452, 0);
       ctx.stroke();
@@ -137,6 +146,7 @@ export class SineQuadrant {
     // create 1 degree marks
     for (let count = 1; count < 90; count++) {
       ctx.rotate(toRadians(-1));
+      ctx.beginPath();
       ctx.moveTo(464, 0);
       ctx.lineTo(458, 0);
       ctx.stroke();
@@ -146,6 +156,7 @@ export class SineQuadrant {
     // create 5 degree marks
     for (let count = 1; count < 18; count++) {
       ctx.rotate(toRadians(-5));
+      ctx.beginPath();
       ctx.moveTo(467, 0);
       ctx.lineTo(491, 0);
       ctx.stroke();
@@ -274,8 +285,10 @@ export class SineQuadrant {
     } else {
       ctx.strokeStyle = ctx.fillStyle = '#000000';
     }
+    ctx.beginPath();
     ctx.arc(226, 0, 226, toRadians(180), 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, -226, 226, toRadians(270), toRadians(90));
     ctx.stroke();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
@@ -289,6 +302,7 @@ export class SineQuadrant {
     }
     const obl = AstroMath.obliquity(AstroMath.getT(this.epochYear));
     const oblRadius = Math.sin(toRadians(obl)) * 452;
+    ctx.beginPath();
     ctx.arc(0, 0, oblRadius, toRadians(270), 0);
     ctx.stroke();
   }

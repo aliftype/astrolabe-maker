@@ -77,9 +77,11 @@ export class RetePrintEngine {
       // draw outer circle at radius of Tropic of Capricorn
       // Draw outer circle
       ctx.strokeStyle = ctx.fillStyle = '#b3b3b3';
+      ctx.beginPath();
       ctx.arc(0, 0, plateEdge, 0, 2 * Math.PI);
       ctx.fill();
       ctx.strokeStyle = ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
       ctx.arc(0, 0, plateEdge - 15, 0, 2 * Math.PI);
       ctx.fill();
 
@@ -93,13 +95,16 @@ export class RetePrintEngine {
       ctx.translate(0, deltaY);
       // draw whitespace around zodiac
       ctx.strokeStyle = ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
       ctx.arc(0, 0, zodiacRadius + 20, 0, 2 * Math.PI);
       ctx.fill();
       // draw zodiac ring and remove center
       ctx.strokeStyle = ctx.fillStyle = '#b3b3b3';
+      ctx.beginPath();
       ctx.arc(0, 0, zodiacRadius, 0, 2 * Math.PI);
       ctx.fill();
       ctx.strokeStyle = ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
       ctx.arc(0, 0, zodiacRadius - 25, 0, 2 * Math.PI);
       ctx.fill();
       // re-center
@@ -192,9 +197,11 @@ export class RetePrintEngine {
     // mark pivot point
     // Mark pivot
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
     ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.fill();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
+    ctx.beginPath();
     ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
@@ -208,6 +215,7 @@ export class RetePrintEngine {
 
     //mark rim of rete
     ctx.strokeStyle = ctx.fillStyle = '#000000';
+    ctx.beginPath();
     ctx.arc(0, 0, plateEdge, 0, 2 * Math.PI);
     ctx.stroke();
 

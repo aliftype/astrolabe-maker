@@ -185,6 +185,7 @@ test('uses stroke style for strokes and fill style for fills and text', () => {
   ctx.moveTo(0, 0);
   ctx.lineTo(1, 0);
   ctx.stroke();
+  ctx.beginPath();
   ctx.moveTo(0, 0);
   ctx.lineTo(1, 0);
   ctx.fill();
@@ -194,6 +195,20 @@ test('uses stroke style for strokes and fill style for fills and text', () => {
   assert.match(svg, /<path d="M0 792L1 792" stroke="#b3b3b3"/);
   assert.match(svg, /<path d="M0 792L1 792" fill="#ff0000"\/>/);
   assert.match(svg, /fill="#ff0000">a<\/text>/);
+});
+
+test('stroke and fill keep the path, as in Canvas', () => {
+  const ctx = new GraphicsContext(font);
+  ctx.moveTo(0, 0);
+  ctx.lineTo(1, 0);
+  ctx.stroke();
+  ctx.lineTo(1, 1);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(2, 0);
+  ctx.stroke();
+  assert.deepEqual(paths(ctx), ['M0 792L1 792', 'M0 792L1 792L1 791', 'M0 792L2 792']);
 });
 
 test('line widths and dashes are checked as in Canvas', () => {

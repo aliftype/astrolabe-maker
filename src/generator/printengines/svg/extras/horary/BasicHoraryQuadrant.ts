@@ -62,13 +62,16 @@ export class BasicHoraryQuadrant {
     ctx.lineTo(0, -shadowSide);
     ctx.lineTo(0, 0);
     ctx.stroke();
+    ctx.beginPath();
     ctx.moveTo(0, 0);
 
     for (count = 1; count < div; count++) {
       // print division lines
+      ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(shadowSide, -((shadowSide / div) * count));
       ctx.stroke();
+      ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo((shadowSide / div) * count, -shadowSide);
       ctx.stroke();
@@ -91,9 +94,11 @@ export class BasicHoraryQuadrant {
     ctx.stroke();
 
     //draw 1/2 way mark
+    ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide, -shadowSide / 2.0);
     ctx.stroke();
+    ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide / 2.0, -shadowSide);
     ctx.stroke();
@@ -118,6 +123,7 @@ export class BasicHoraryQuadrant {
     ctx.lineTo(0, -(shadowSide - 12));
     ctx.lineTo(0, 0);
     ctx.stroke();
+    ctx.beginPath();
     ctx.moveTo(0, 0);
 
     // mark 45 line
@@ -158,17 +164,22 @@ export class BasicHoraryQuadrant {
     // draw quadrants
     // quadrants
     ctx.translate(36, -36);
+    ctx.beginPath();
     ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, 396, toRadians(270), 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, 386, toRadians(270), 2 * Math.PI);
     ctx.stroke();
+    ctx.beginPath();
     ctx.arc(0, 0, 382, toRadians(270), 2 * Math.PI);
     ctx.stroke();
 
     // create 1 degree marks
     for (count = 1; count <= 90; count++) {
+      ctx.beginPath();
       ctx.moveTo(382, 0);
       ctx.lineTo(386, 0);
       ctx.stroke();
@@ -178,6 +189,7 @@ export class BasicHoraryQuadrant {
 
     // create 5 degree marks
     for (count = 1; count <= 18; count++) {
+      ctx.beginPath();
       ctx.moveTo(382, 0);
       ctx.lineTo(390, 0);
       ctx.stroke();
@@ -187,6 +199,7 @@ export class BasicHoraryQuadrant {
 
     // create 10 degree marks
     for (count = 1; count <= 9; count++) {
+      ctx.beginPath();
       ctx.moveTo(382, 0);
       ctx.lineTo(396, 0);
       ctx.stroke();
@@ -212,6 +225,7 @@ export class BasicHoraryQuadrant {
     ctx.clip();
     for (count = 1; count <= 6; count++) {
       Ri = 382 / (2 * Math.sin(toRadians(15 * count)));
+      ctx.beginPath();
       ctx.arc(Ri, 0, Ri, toRadians(180), 2 * Math.PI);
       ctx.stroke();
     }
