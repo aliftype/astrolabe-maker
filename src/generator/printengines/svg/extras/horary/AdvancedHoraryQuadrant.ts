@@ -113,11 +113,9 @@ export class AdvancedHoraryQuadrant {
     ctx.strokeStyle = ctx.fillStyle = '#000000';
 
     // mark 6 line
-    ctx.moveTo(shadowSide / 2.0 - 17, -(shadowSide - 15));
-    ctx.setFont(10);
-    ctx.show('6');
-    ctx.moveTo(shadowSide - 20, -(shadowSide / 2.0 - 12));
-    ctx.show('6');
+    ctx.font = '10px serif';
+    ctx.fillText('6', shadowSide / 2.0 - 17, -(shadowSide - 15));
+    ctx.fillText('6', shadowSide - 20, -(shadowSide / 2.0 - 12));
 
     ctx.beginPath();
     ctx.moveTo(0, 0);
@@ -131,9 +129,8 @@ export class AdvancedHoraryQuadrant {
     // mark 45 line
     ctx.lineTo(shadowSide, -shadowSide); // 45 line
     ctx.stroke();
-    ctx.moveTo(shadowSide - 31, -(shadowSide - 15));
-    ctx.setFont(10);
-    ctx.show('12');
+    ctx.font = '10px serif';
+    ctx.fillText('12', shadowSide - 31, -(shadowSide - 15));
 
     // =============== End Right Shadow Square =================
   }
@@ -155,8 +152,7 @@ export class AdvancedHoraryQuadrant {
     ctx.beginPath();
     ctx.arc(36, -36, 504, toRadians(270), 2 * Math.PI);
     ctx.stroke();
-    ctx.moveTo(72, -490);
-    ctx.setFont(10);
+    ctx.font = '10px serif';
 
     const latDegrees = myAstrolabe.location.latDegrees;
     const latMinutes = myAstrolabe.location.latMinutes;
@@ -168,7 +164,7 @@ export class AdvancedHoraryQuadrant {
       minuteString = latMinutes + '’';
     }
     const label = degreeString + minuteString;
-    ctx.show(label);
+    ctx.fillText(label, 72, -490);
   }
 
   private drawDegreeScale(): void {
@@ -209,7 +205,7 @@ export class AdvancedHoraryQuadrant {
     ctx.rotate(toRadians(90));
 
     //Mark degrees
-    ctx.setFont(8);
+    ctx.font = '8px serif';
     for (let count = 1; count <= 9; count++) {
       SVGToolKit.drawInsideCircularText(ctx, String(count * 10), 5, -90 + count * 10 - 0.75, 502);
     }
@@ -239,7 +235,7 @@ export class AdvancedHoraryQuadrant {
       ctx.stroke();
       if (i <= 10 || i === 12 || i === 14 || i === 16 || i === 18 || i === 20 || i === 24 || i === 28 ||
         i === 32 || i === 36 || i === 40 || i === 44 || i === 48) {
-        ctx.setFont(8);
+        ctx.font = '8px serif';
         SVGToolKit.drawInsideCircularText(ctx, String(i), 8, 0, cotangentRadius + 13);
       }
       ctx.rotate(toRadians(-angle));
@@ -265,7 +261,7 @@ export class AdvancedHoraryQuadrant {
     ctx.stroke();
     ctx.rotate(toRadians(-alt));
     if (text !== '') {
-      ctx.setFont(8);
+      ctx.font = '8px serif';
       const test = alt + 180;
       if (end === 438) {
         SVGToolKit.drawInsideCircularText(ctx, text, 8, -89.4 + test, 430);
@@ -493,7 +489,7 @@ export class AdvancedHoraryQuadrant {
     }
 
     //Mark unequal hours
-    ctx.setFont(8);
+    ctx.font = '8px serif';
     for (let count = 1; count <= 5; count++) {
       SVGToolKit.drawInsideCircularText(ctx, String(count), 5, -90 + count * 15 + 0.5, 398);
     }
@@ -518,9 +514,8 @@ export class AdvancedHoraryQuadrant {
       if (i === 10 || i === 20 || i === 30 || i === 40 || i === 50 || i === 60 || i === 70 || i === 80 || i === 90) {
         ctx.lineTo(interval * i, 15);
         ctx.stroke();
-        ctx.setFont(8);
-        ctx.moveTo(interval * i, 7);
-        SVGToolKit.centerText(ctx, String(i));
+        ctx.font = '8px serif';
+        SVGToolKit.centerText(ctx, String(i), interval * i, 7);
       } else {
         ctx.lineTo(interval * i, 5);
         ctx.stroke();

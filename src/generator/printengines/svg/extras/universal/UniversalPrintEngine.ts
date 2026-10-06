@@ -170,7 +170,7 @@ export class UniversalPrintEngine {
       r = this.myAstrolabe.universalLimbRadius / Math.tan(toRadians(30.5));
       const fontSize = 7.0;
       ctx.beginPath();
-      ctx.setFont(7);
+      ctx.font = '7px serif';
       // define angles kludge
       const angles = [3.7, 8.0, 12.4, 17.2, 23.0];
       const anglesLeft = [4.4, 8.7, 13.2, 18.2, 23.9];
@@ -186,7 +186,7 @@ export class UniversalPrintEngine {
 
       ctx.rotate(toRadians(180));
       ctx.beginPath();
-      ctx.setFont(7);
+      ctx.font = '7px serif';
       // define angles kludge
       ctx.translate(0, y);
       SVGToolKit.drawInsideCircularText(ctx, '6', fontSize, 270.5, r);
@@ -251,23 +251,19 @@ export class UniversalPrintEngine {
       }
 
       //label signs
-      ctx.setFont(10);
+      ctx.font = '10px serif';
       for (let i = 0; i < 3; i++) {
         const loc = [15, 45, 75];
         x = this.myAstrolabe.universalLimbRadius * Math.tan(toRadians(loc[i] / 2.0));
-        ctx.moveTo(x, 5);
-        SVGToolKit.centerText(ctx, Astrolabe.ZODIAC[i]);
-        ctx.moveTo(-x, 5);
-        SVGToolKit.centerText(ctx, Astrolabe.ZODIAC[11 - i]);
+        SVGToolKit.centerText(ctx, Astrolabe.ZODIAC[i], x, 5);
+        SVGToolKit.centerText(ctx, Astrolabe.ZODIAC[11 - i], -x, 5);
       }
       ctx.rotate(toRadians(180)); // flip
       for (let i = 0; i < 3; i++) {
         const loc = [15, 45, 75];
         x = this.myAstrolabe.universalLimbRadius * Math.tan(toRadians(loc[i] / 2.0));
-        ctx.moveTo(x, 5);
-        SVGToolKit.centerText(ctx, Astrolabe.ZODIAC[i + 6]);
-        ctx.moveTo(-x, 5);
-        SVGToolKit.centerText(ctx, Astrolabe.ZODIAC[5 - i]);
+        SVGToolKit.centerText(ctx, Astrolabe.ZODIAC[i + 6], x, 5);
+        SVGToolKit.centerText(ctx, Astrolabe.ZODIAC[5 - i], -x, 5);
       }
 
       ctx.strokeStyle = ctx.fillStyle = '#000000';
@@ -326,7 +322,7 @@ export class UniversalPrintEngine {
 
     labelRadius = this.myAstrolabe.universalLimbRadius + 10;
     fontSize = 8.0;
-    ctx.setFont(8);
+    ctx.font = '8px serif';
 
     //Mark degrees
     for (let i = 0; i < 4; i++) {
@@ -502,27 +498,23 @@ export class UniversalPrintEngine {
     //label ticks
     for (let i = 1; i <= 9; i++) {
       x = this.myAstrolabe.universalLimbRadius * Math.tan(toRadians((i * 10) / 2.0));
-      ctx.setFont(7);
-      ctx.moveTo(x - 1, -10);
-      SVGToolKit.rightJustifyText(ctx, String(i * 10));
+      ctx.font = '7px serif';
+      SVGToolKit.rightJustifyText(ctx, String(i * 10), x - 1, -10);
       if (i < 9) {
         // We will do 270 later
-        ctx.moveTo(-(x + 1), -10);
-        SVGToolKit.rightJustifyText(ctx, String(360 - i * 10));
+        SVGToolKit.rightJustifyText(ctx, String(360 - i * 10), -(x + 1), -10);
       }
     }
     for (let i = 0; i <= 9; i++) {
       x = this.myAstrolabe.universalLimbRadius * Math.tan(toRadians((i * 10) / 2.0));
-      ctx.setFont(7);
+      ctx.font = '7px serif';
       if (i < 9) {
         // don't need 90
-        ctx.moveTo(x, -18);
-        ctx.show(' ' + (180 - i * 10));
+        ctx.fillText(' ' + (180 - i * 10), x, -18);
       }
       if (i > 0) {
         // We only need one 0
-        ctx.moveTo(-x, -18);
-        ctx.show(' ' + (180 + i * 10));
+        ctx.fillText(' ' + (180 + i * 10), -x, -18);
       }
     }
 

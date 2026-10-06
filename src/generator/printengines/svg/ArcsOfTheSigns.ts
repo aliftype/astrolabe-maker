@@ -164,9 +164,8 @@ export class ArcsOfTheSigns {
       }
       // Label noon altitude lines
       ctx.rotate(toRadians(noonAlt - 90));
-      ctx.setFont(5);
-      ctx.moveTo(0, outerRadius + 2);
-      ctx.show(String(latList[count1]));
+      ctx.font = '5px serif';
+      ctx.fillText(String(latList[count1]), 0, outerRadius + 2);
       ctx.rotate(toRadians(-(noonAlt - 90)));
     }
 
@@ -187,9 +186,8 @@ export class ArcsOfTheSigns {
       }
       // Label Qibla arcs
       ctx.rotate(toRadians(qiblaAlt));
-      ctx.setFont(5);
-      ctx.moveTo(outerRadius - 15, 0);
-      ctx.show(cities[count1].locationName);
+      ctx.font = '5px serif';
+      ctx.fillText(cities[count1].locationName, outerRadius - 15, 0);
       ctx.rotate(toRadians(-qiblaAlt));
     }
 
@@ -344,9 +342,8 @@ export class ArcsOfTheSigns {
       }
       // Label Noon altitude lines
       ctx.rotate(toRadians(noonAlt - 90));
-      ctx.setFont(5);
-      ctx.moveTo(0, outerRadius + 2);
-      ctx.show(String(latList[count1]));
+      ctx.font = '5px serif';
+      ctx.fillText(String(latList[count1]), 0, outerRadius + 2);
       ctx.rotate(toRadians(-(noonAlt - 90)));
     }
 
@@ -369,9 +366,8 @@ export class ArcsOfTheSigns {
       }
       // Label Qibla lines
       ctx.rotate(toRadians(qiblaAlt));
-      ctx.setFont(5);
-      ctx.moveTo(outerRadius - 15, 0);
-      ctx.show(cities[count1].locationName);
+      ctx.font = '5px serif';
+      ctx.fillText(cities[count1].locationName, outerRadius - 15, 0);
       ctx.rotate(toRadians(-qiblaAlt));
     }
 

@@ -209,7 +209,7 @@ export class EqualHours {
     ctx.rotate(toRadians(90));
 
     //Mark degrees
-    ctx.setFont(10);
+    ctx.font = '10px serif';
     for (count = 1; count <= 9; count++) {
       if (count === 9) {
         // 90 is offset
@@ -335,7 +335,7 @@ export class EqualHours {
         const labelAngle2 = interSect3.getAngle2();
 
         // label
-        ctx.setFont(10);
+        ctx.font = '10px serif';
         if (labelAngle1 > 270) {
           SVGToolKit.drawInsideCircularText(ctx, String(12 - i), 5, labelAngle1, this.workingRadius + 13);
           SVGToolKit.drawInsideCircularText(ctx, String(i), 5, labelAngle1, this.workingRadius + 28);
@@ -424,12 +424,11 @@ export class EqualHours {
 
     ctx.translate(468, 0);
     // Add months
-    ctx.setFont(10);
+    ctx.font = '10px serif';
     ctx.rotate(toRadians(-90));
     for (let i = 0; i < 12; i++) {
       const x = 489.6 - i * 14.4 - 3;
-      ctx.moveTo(-30, -x);
-      ctx.show(Astrolabe.MONTHS[11 - i].substring(0, 3).toUpperCase());
+      ctx.fillText(Astrolabe.MONTHS[11 - i].substring(0, 3).toUpperCase(), -30, -x);
     }
     ctx.rotate(toRadians(90));
 
@@ -505,10 +504,9 @@ export class EqualHours {
 
     // label medallion as "Tabula Bisexti"
     // Label Tabula Bisexti
-    ctx.setFont(20);
+    ctx.font = '20px serif';
     ctx.beginPath();
-    ctx.moveTo(0, -5);
-    SVGToolKit.centerText(ctx, 'Tabula Bisexti');
+    SVGToolKit.centerText(ctx, 'Tabula Bisexti', 0, -5);
 
     // draw box for ribbon
     ctx.beginPath();
@@ -556,25 +554,21 @@ export class EqualHours {
 
     // Label location, Latitude, time correction
     // Label location and latitude
-    ctx.setFont(12);
+    ctx.font = '12px serif';
     ctx.beginPath();
-    ctx.moveTo(0, 40);
-    SVGToolKit.centerText(ctx, this.latitudeLabel());
+    SVGToolKit.centerText(ctx, this.latitudeLabel(), 0, 40);
     ctx.beginPath();
-    ctx.moveTo(0, -60);
-    SVGToolKit.centerText(ctx, this.myAstrolabe.location.locationName);
-    ctx.setFont(10);
+    SVGToolKit.centerText(ctx, this.myAstrolabe.location.locationName, 0, -60);
+    ctx.font = '10px serif';
     ctx.beginPath();
-    ctx.moveTo(0, -40);
     SVGToolKit.centerText(ctx, AstroMath.getTimeCorrection(this.myAstrolabe.location.lonDegrees, this.myAstrolabe.location.lonMinutes,
-      this.myAstrolabe.location.lonSeconds, this.myAstrolabe.location.lonHemisphere));
+      this.myAstrolabe.location.lonSeconds, this.myAstrolabe.location.lonHemisphere), 0, -40);
 
     // label year
     // Label year
     ctx.rotate(toRadians(-90));
-    ctx.setFont(18);
-    ctx.moveTo(-170, -6);
-    ctx.show(String(year));
+    ctx.font = '18px serif';
+    ctx.fillText(String(year), -170, -6);
     ctx.beginPath();
     ctx.moveTo(-175, -10);
     ctx.lineTo(-128, -10);
@@ -591,14 +585,12 @@ export class EqualHours {
       const rotation = (360.0 / 28.0) * i;
       ctx.rotate(toRadians(-rotation));
       ctx.beginPath();
-      ctx.setFont(12);
+      ctx.font = '12px serif';
       if (dominicalSeguenceList[i].length > 1) {
         ctx.beginPath();
-        ctx.moveTo(0, medallionRadius - 33);
-        SVGToolKit.centerText(ctx, dominicalSeguenceList[i].substring(0, 1));
+        SVGToolKit.centerText(ctx, dominicalSeguenceList[i].substring(0, 1), 0, medallionRadius - 33);
         ctx.beginPath();
-        ctx.moveTo(0, medallionRadius - 18);
-        SVGToolKit.centerText(ctx, dominicalSeguenceList[i].substring(1));
+        SVGToolKit.centerText(ctx, dominicalSeguenceList[i].substring(1), 0, medallionRadius - 18);
 
         ctx.rotate(toRadians(-markRotation));
         ctx.beginPath();
@@ -607,8 +599,7 @@ export class EqualHours {
         ctx.stroke();
         ctx.rotate(toRadians(markRotation));
       } else {
-        ctx.moveTo(0, medallionRadius - 18);
-        SVGToolKit.centerText(ctx, dominicalSeguenceList[i]);
+        SVGToolKit.centerText(ctx, dominicalSeguenceList[i], 0, medallionRadius - 18);
 
         let markIndex = i;
         if (markIndex === 0) {

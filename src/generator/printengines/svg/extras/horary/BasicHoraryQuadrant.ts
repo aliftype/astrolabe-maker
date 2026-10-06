@@ -106,13 +106,11 @@ export class BasicHoraryQuadrant {
     ctx.lineTo(0, 0);
     ctx.fill();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
-    ctx.moveTo(shadowSide / 2.0 - 8, -(shadowSide - 7));
-    ctx.setFont(5);
+    ctx.font = '5px serif';
 
     // mark 6 line
-    ctx.show('6');
-    ctx.moveTo(shadowSide - 10, -(shadowSide / 2.0));
-    ctx.show('6');
+    ctx.fillText('6', shadowSide / 2.0 - 8, -(shadowSide - 7));
+    ctx.fillText('6', shadowSide - 10, -(shadowSide / 2.0));
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide - 12, 0);
@@ -125,9 +123,8 @@ export class BasicHoraryQuadrant {
     // mark 45 line
     ctx.lineTo(shadowSide, -shadowSide); // 45 line
     ctx.stroke();
-    ctx.moveTo(shadowSide - 16, -(shadowSide - 7));
-    ctx.setFont(5);
-    ctx.show('12');
+    ctx.font = '5px serif';
+    ctx.fillText('12', shadowSide - 16, -(shadowSide - 7));
 
     // =============== End Right Shadow Square =================
   }
@@ -198,7 +195,7 @@ export class BasicHoraryQuadrant {
     ctx.rotate(toRadians(90));
 
     //Mark degrees
-    ctx.setFont(5);
+    ctx.font = '5px serif';
     for (count = 1; count <= 9; count++) {
       SVGToolKit.drawInsideCircularText(ctx, String(count * 10), 5, -90 + count * 10 - 0.5, 392);
     }
@@ -220,7 +217,7 @@ export class BasicHoraryQuadrant {
     }
 
     //Mark unequal hours
-    ctx.setFont(5);
+    ctx.font = '5px serif';
     for (count = 1; count <= 5; count++) {
       SVGToolKit.drawInsideCircularText(ctx, String(count), 5, -90 + count * 15 + 0.5, 380);
     }

@@ -92,32 +92,39 @@ export function formatNumber(value: number): string {
 }
 
 /**
- * Centers a given text string at the current point
+ * Centers a given text string on a point
  *
  * @param textString String to be centered
  */
-export function centerText(ctx: GraphicsContext, textString: string): void {
-  ctx.show(textString, 'middle');
+export function centerText(ctx: GraphicsContext, textString: string, x: number, y: number): void {
+  const align = ctx.textAlign;
+  ctx.textAlign = 'center';
+  ctx.fillText(textString, x, y);
+  ctx.textAlign = align;
 }
 
 /**
- * Right justifies given text string at the current point
+ * Right justifies given text string at a point
  *
  * @param textString String to be printed
  */
-export function rightJustifyText(ctx: GraphicsContext, textString: string): void {
-  ctx.show(textString, 'end');
+export function rightJustifyText(ctx: GraphicsContext, textString: string, x: number, y: number): void {
+  const align = ctx.textAlign;
+  ctx.textAlign = 'right';
+  ctx.fillText(textString, x, y);
+  ctx.textAlign = align;
 }
 
 // text rotation function
 // x y fontsize rotation (text) outputtext
 // ex: 20 300 12 80 (text1) outputtext
 export function outputText(ctx: GraphicsContext, x1: number, y1: number, xfont: number, rot: number, data: string): void {
-  ctx.setFont(xfont);
-  ctx.moveTo(x1, y1);
+  ctx.font = `${xfont}px serif`;
+  ctx.save();
+  ctx.translate(x1, y1);
   ctx.rotate(toRadians(rot));
-  ctx.show(data);
-  ctx.rotate(toRadians(-rot));
+  ctx.fillText(data, 0, 0);
+  ctx.restore();
 }
 
 /**
@@ -154,8 +161,7 @@ export function drawOutsideCircularText(ctx: GraphicsContext, textIn: string, po
     ctx.rotate(toRadians(-halfangle));
     ctx.translate(radius, 0);
     ctx.rotate(toRadians(-90));
-    ctx.moveTo(0, 0);
-    centerText(ctx, char.text);
+    centerText(ctx, char.text, 0, 0);
     ctx.restore();
     ctx.rotate(toRadians(-2 * halfangle));
   }
@@ -184,8 +190,7 @@ export function drawInsideCircularText(ctx: GraphicsContext, textIn: string, poi
     ctx.rotate(toRadians(halfangle));
     ctx.translate(radius, 0);
     ctx.rotate(toRadians(90));
-    ctx.moveTo(0, 0);
-    centerText(ctx, char.text);
+    centerText(ctx, char.text, 0, 0);
     ctx.restore();
     ctx.rotate(toRadians(2 * halfangle));
   }

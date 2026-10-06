@@ -152,7 +152,7 @@ export class SineQuadrant {
     }
     ctx.rotate(toRadians(85));
 
-    ctx.setFont(20);
+    ctx.font = '20px serif';
     //Mark degrees
     for (let count = 5; count <= 85; count = count + 5) {
       let text = String(count);
@@ -169,29 +169,27 @@ export class SineQuadrant {
     // ================ Draw Sine Scale =================
     const interval1 = 452.0 / 60.0;
     const interval5 = 452.0 / 12.0;
-    ctx.setFont(12);
+    ctx.font = '12px serif';
     for (let i = 1; i <= 12; i++) {
       ctx.beginPath();
       ctx.moveTo(interval5 * i, 3);
       ctx.lineTo(interval5 * i, 23);
       ctx.stroke();
       if (i > 1) {
-        ctx.moveTo(interval5 * i - 14, 5);
+        ctx.fillText(String(i * 5), interval5 * i - 14, 5);
       } else {
-        ctx.moveTo(interval5 * i - 8, 5);
+        ctx.fillText(String(i * 5), interval5 * i - 8, 5);
       }
-      ctx.show(String(i * 5));
 
       ctx.beginPath();
       ctx.moveTo(-3, -interval5 * i);
       ctx.lineTo(-23, -interval5 * i);
       ctx.stroke();
       if (i > 1) {
-        ctx.moveTo(-17, -interval5 * i + 2);
+        ctx.fillText(String(i * 5), -17, -interval5 * i + 2);
       } else {
-        ctx.moveTo(-11, -interval5 * i + 2);
+        ctx.fillText(String(i * 5), -11, -interval5 * i + 2);
       }
-      ctx.show(String(i * 5));
     }
 
     ctx.beginPath();

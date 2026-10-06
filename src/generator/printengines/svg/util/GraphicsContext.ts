@@ -1,4 +1,4 @@
-import type { Box, Cluster, Font } from './Font.ts';
+import type { Cluster, Font } from './Font.ts';
 
 export type Matrix = [a: number, b: number, c: number, d: number, e: number, f: number];
 
@@ -14,6 +14,18 @@ type Segment =
   | { type: 'Z' };
 
 type Anchor = 'start' | 'middle' | 'end';
+
+type TextAlign = 'start' | 'end' | 'left' | 'right' | 'center';
+
+const ANCHORS: Record<TextAlign, Anchor> = { start: 'start', left: 'start', center: 'middle', end: 'end', right: 'end' };
+
+export interface TextMetrics {
+  width: number;
+  actualBoundingBoxLeft: number;
+  actualBoundingBoxRight: number;
+  actualBoundingBoxAscent: number;
+  actualBoundingBoxDescent: number;
+}
 
 type Item =
   | { kind: 'stroke'; path: Segment[]; color: string; lineWidth: number; dash: number[]; dashOffset: number; clip: number | null }
@@ -33,8 +45,10 @@ interface GraphicsState {
   lineWidth: number;
   dash: number[];
   dashOffset: number;
+  font: string;
   fontSize: number;
   symbols: boolean;
+  textAlign: TextAlign;
   clip: number | null;
   path: Segment[];
   currentPoint: Point | null;
@@ -78,8 +92,10 @@ export class GraphicsContext {
     lineWidth: 1,
     dash: [],
     dashOffset: 0,
-    fontSize: 0,
+    font: '10px serif',
+    fontSize: 10,
     symbols: false,
+    textAlign: 'start',
     clip: null,
     path: [],
     currentPoint: null,
@@ -89,10 +105,10 @@ export class GraphicsContext {
   private items: Item[] = [];
   private clipPaths: ClipPath[] = [];
 
-  private font: Font;
+  private textFont: Font;
 
   constructor(font: Font) {
-    this.font = font;
+    this.textFont = font;
   }
 
   private transform(x: number, y: number): Point {
@@ -292,52 +308,67 @@ export class GraphicsContext {
     if (Number.isFinite(offset)) this.state.dashOffset = offset;
   }
 
-  setFont(size: number): void {
-    this.state.fontSize = size;
-    this.state.symbols = false;
+  get font(): string {
+    return this.state.font;
   }
 
-  // Selects the font's symbols font
-  setSymbolFont(size: number): void {
-    this.state.fontSize = size;
-    this.state.symbols = true;
+  // Font sizes are in px. 'serif' selects the text font and 'Noto Sans Symbols' selects the symbols font.
+  set font(value: string) {
+    const match = /^(\d*\.?\d+(?:e[-+]?\d+)?)px (serif|Noto Sans Symbols)$/.exec(value);
+    if (!match) throw new Error(`Unknown font ${value}`);
+    this.state.font = value;
+    this.state.fontSize = Number(match[1]);
+    this.state.symbols = match[2] === 'Noto Sans Symbols';
+  }
+
+  get textAlign(): TextAlign {
+    return this.state.textAlign;
+  }
+
+  set textAlign(value: TextAlign) {
+    this.state.textAlign = value;
   }
 
   private currentFont(): Font {
-    if (!this.state.symbols) return this.font;
-    if (!this.font.symbols) throw new Error('No symbols font');
-    return this.font.symbols;
+    if (!this.state.symbols) return this.textFont;
+    if (!this.textFont.symbols) throw new Error('No symbols font');
+    return this.textFont.symbols;
   }
 
   shape(text: string): Cluster[] {
     return this.currentFont().shape(text, this.state.fontSize);
   }
 
-  stringWidth(text: string): number {
-    return this.currentFont().stringWidth(text, this.state.fontSize);
+  // As in Canvas, measure the bounding box from the text's alignment point. Left and descent are positive to the
+  // left and downward, respectively.
+  measureText(text: string): TextMetrics {
+    const font = this.currentFont();
+    const width = font.stringWidth(text, this.state.fontSize);
+    const ink = font.inkBox(text, this.state.fontSize);
+    const anchor = ANCHORS[this.state.textAlign];
+    const origin = anchor === 'start' ? 0 : anchor === 'middle' ? width / 2 : width;
+    return {
+      width,
+      actualBoundingBoxLeft: origin - ink.left,
+      actualBoundingBoxRight: ink.right - origin,
+      actualBoundingBoxAscent: ink.top,
+      actualBoundingBoxDescent: -ink.bottom,
+    };
   }
 
-  inkBox(text: string): Box {
-    return this.currentFont().inkBox(text, this.state.fontSize);
-  }
-
-  show(text: string, anchor: Anchor = 'start'): void {
-    const cp = this.currentPoint();
+  fillText(text: string, x: number, y: number): void {
+    const p = this.transform(x, y);
     const m = this.state.ctm;
     this.items.push({
       kind: 'text',
       text,
       size: this.state.fontSize,
       symbols: this.state.symbols,
-      matrix: [m[0], m[1], m[2], m[3], cp.x, cp.y],
-      anchor,
+      matrix: [m[0], m[1], m[2], m[3], p.x, p.y],
+      anchor: ANCHORS[this.state.textAlign],
       color: this.state.fillStyle,
       clip: this.state.clip,
     });
-    const width = this.stringWidth(text);
-    const advance = anchor === 'start' ? width : anchor === 'middle' ? width / 2 : 0;
-    const d = this.transformDistance(advance, 0);
-    this.moveToDevice({ x: cp.x + d.x, y: cp.y + d.y });
   }
 
   private pathData(path: Segment[]): string {

@@ -84,9 +84,8 @@ export class FrontPrintEngine {
 
     // ================ Draw Front Labels =================
     // Label latitude of plate
-    ctx.setFont(12);
-    ctx.moveTo(0, y);
-    SVGToolKit.centerText(ctx, label);
+    ctx.font = '12px serif';
+    SVGToolKit.centerText(ctx, label, 0, y);
     // ================ End Front Labels =================
   }
 
@@ -151,11 +150,9 @@ export class FrontPrintEngine {
         }
         //mark altitude
         // Label Almucantar
-        ctx.setFont(6);
-        ctx.moveTo(0, center + radius + 1);
-        SVGToolKit.centerText(ctx, label);
-        ctx.moveTo(0, center - radius + 1);
-        SVGToolKit.centerText(ctx, label);
+        ctx.font = '6px serif';
+        SVGToolKit.centerText(ctx, label, 0, center + radius + 1);
+        SVGToolKit.centerText(ctx, label, 0, center - radius + 1);
       }
       altitude = altitude + interval;
     }
@@ -243,9 +240,8 @@ export class FrontPrintEngine {
         }
         //mark altitude
         // Label Almucantar
-        ctx.setFont(6);
-        ctx.moveTo(0, center - radius - 2);
-        SVGToolKit.centerText(ctx, label);
+        ctx.font = '6px serif';
+        SVGToolKit.centerText(ctx, label, 0, center - radius - 2);
       }
       latitude = latitude + interval;
     }
@@ -624,7 +620,7 @@ export class FrontPrintEngine {
         hourArray = Astrolabe.ROMANHOURS;
       }
 
-      ctx.setFont(fontSizeText);
+      ctx.font = `${fontSizeText}px serif`;
       for (count = 0; count <= 11; count++) {
         SVGToolKit.drawOutsideCircularText(ctx, hourArray[count], 10, -90 + count * 15, this.myAstrolabe.materRadius - radiusOffset);
       }
@@ -640,7 +636,7 @@ export class FrontPrintEngine {
       }
 
       // mark hours
-      ctx.setFont(fontSizeText);
+      ctx.font = `${fontSizeText}px serif`;
       for (count = 0; count <= 11; count++) {
         SVGToolKit.drawOutsideCircularText(ctx, hourArray[count], 10, -90 + count * 15, this.myAstrolabe.materRadius - radiusOffset);
       }
@@ -648,7 +644,7 @@ export class FrontPrintEngine {
         SVGToolKit.drawOutsideCircularText(ctx, hourArray[count], 10, -270 + count * 15, this.myAstrolabe.materRadius - radiusOffset);
       }
     } else if (this.myAstrolabe.hourMarkings === 2) { //symbol
-      ctx.setFont(12);
+      ctx.font = '12px serif';
       // draw cross at noon
       SVGToolKit.cross(ctx, 0, this.myAstrolabe.materRadius - 14);
       for (count = 0; count < 23; count++) {
@@ -669,11 +665,11 @@ export class FrontPrintEngine {
     if (this.myAstrolabe.hourMarkings !== 3) { //if there is a visible Hour Scale
       labelRadius = this.myAstrolabe.innerLimbRadius + 5;
       fontSize = 8.0;
-      ctx.setFont(8);
+      ctx.font = '8px serif';
     } else {
       labelRadius = this.myAstrolabe.materRadius - 18;
       fontSize = 10.0;
-      ctx.setFont(12);
+      ctx.font = '12px serif';
     }
 
     if (this.myAstrolabe.degreeScaleType === 1) { //0-90
@@ -827,9 +823,8 @@ export class FrontPrintEngine {
         ctx.lineTo(count * degreeInterval, currentBoxHalfSide + 16);
         ctx.stroke();
         if (count > 0) { // mark tens
-          ctx.moveTo(count * degreeInterval, currentBoxHalfSide + 8);
-          ctx.setFont(5);
-          SVGToolKit.centerText(ctx, String(count * 10));
+          ctx.font = '5px serif';
+          SVGToolKit.centerText(ctx, String(count * 10), count * degreeInterval, currentBoxHalfSide + 8);
         }
 
         if (count === 3 || count === 6) { //draw grid at 30 and 60
@@ -844,9 +839,8 @@ export class FrontPrintEngine {
         ctx.lineTo(-(count * degreeInterval), currentBoxHalfSide + 16);
         ctx.stroke();
         if (count > 0) { // mark tens
-          ctx.moveTo(-(count * degreeInterval), currentBoxHalfSide + 8);
-          ctx.setFont(5);
-          SVGToolKit.centerText(ctx, String(count * 10));
+          ctx.font = '5px serif';
+          SVGToolKit.centerText(ctx, String(count * 10), -(count * degreeInterval), currentBoxHalfSide + 8);
         }
       }
       ctx.rotate(toRadians(90));
@@ -899,20 +893,16 @@ export class FrontPrintEngine {
     }
 
     // Label
-    ctx.moveTo(0, boxHalfSide + 10);
-    ctx.setFont(20);
-    SVGToolKit.centerText(ctx, 'SEPTENTRIO');
-    ctx.moveTo(0, -(boxHalfSide + 20));
-    ctx.setFont(20);
-    SVGToolKit.centerText(ctx, 'MERIDIES');
+    ctx.font = '20px serif';
+    SVGToolKit.centerText(ctx, 'SEPTENTRIO', 0, boxHalfSide + 10);
+    ctx.font = '20px serif';
+    SVGToolKit.centerText(ctx, 'MERIDIES', 0, -(boxHalfSide + 20));
     ctx.rotate(toRadians(90));
-    ctx.moveTo(0, boxHalfSide + 10);
-    ctx.setFont(20);
-    SVGToolKit.centerText(ctx, 'OCCIDENS');
+    ctx.font = '20px serif';
+    SVGToolKit.centerText(ctx, 'OCCIDENS', 0, boxHalfSide + 10);
     ctx.rotate(toRadians(180));
-    ctx.moveTo(0, boxHalfSide + 10);
-    ctx.setFont(20);
-    SVGToolKit.centerText(ctx, 'ORIENS');
+    ctx.font = '20px serif';
+    SVGToolKit.centerText(ctx, 'ORIENS', 0, boxHalfSide + 10);
     ctx.rotate(toRadians(90));
   }
 
@@ -978,7 +968,7 @@ export class FrontPrintEngine {
     ctx.setLineDash([]); // set solid line
     // ================ End Draw Houses of Heaven Lines =================
     // ================ Label Houses of Heaven =================
-    ctx.setFont(12);
+    ctx.font = '12px serif';
     ctx.strokeStyle = ctx.fillStyle = '#808080';
 
     // check for southern hemisphere

@@ -81,9 +81,8 @@ export class RulePrintEngine {
     if (showLabel) {
       // label rule
       ctx.beginPath();
-      ctx.setFont(20);
-      ctx.moveTo(0, -55);
-      ctx.show('Single Rule');
+      ctx.font = '20px serif';
+      ctx.fillText('Single Rule', 0, -55);
     }
 
     // ==================== End Create Single Rule ====================
@@ -147,9 +146,8 @@ export class RulePrintEngine {
     if (showLabel) {
       // label rule
       ctx.beginPath();
-      ctx.setFont(20);
-      ctx.moveTo(0, -55);
-      ctx.show('Double Rule');
+      ctx.font = '20px serif';
+      ctx.fillText('Double Rule', 0, -55);
     }
 
     // ==================== End Create Double Rule ====================
@@ -179,14 +177,13 @@ export class RulePrintEngine {
       ctx.stroke();
       if (label) {
         ctx.beginPath();
-        ctx.setFont(6);
-        ctx.moveTo(r - 5, 10);
+        ctx.font = '6px serif';
         if (this.myAstrolabe.location.latHemisphere === 'S') {
           labelNum = -i; //invert scale if southern Hemisphere
         } else {
           labelNum = i;
         }
-        ctx.show(' ' + SVGToolKit.formatNumber(labelNum));
+        ctx.fillText(' ' + SVGToolKit.formatNumber(labelNum), r - 5, 10);
       }
     }
   }
@@ -283,9 +280,8 @@ export class RulePrintEngine {
           if (label) {
             //todo, southern herishere?
             ctx.beginPath();
-            ctx.setFont(6);
-            ctx.moveTo(r - 5, 10);
-            ctx.show(' ' + SVGToolKit.formatNumber(i));
+            ctx.font = '6px serif';
+            ctx.fillText(' ' + SVGToolKit.formatNumber(i), r - 5, 10);
           }
         } else {
           ctx.beginPath();
@@ -296,9 +292,8 @@ export class RulePrintEngine {
           if (label) {
             //todo, southern herishere?
             ctx.beginPath();
-            ctx.setFont(6);
-            ctx.moveTo(r - 5, -10);
-            ctx.show(' ' + SVGToolKit.formatNumber(i));
+            ctx.font = '6px serif';
+            ctx.fillText(' ' + SVGToolKit.formatNumber(i), r - 5, -10);
           }
         }
       }
@@ -331,9 +326,8 @@ export class RulePrintEngine {
 
         if (label) {
           ctx.beginPath();
-          ctx.setFont(6);
-          ctx.moveTo(-(r + 5), -15);
-          ctx.show(' ' + SVGToolKit.formatNumber(i));
+          ctx.font = '6px serif';
+          ctx.fillText(' ' + SVGToolKit.formatNumber(i), -(r + 5), -15);
         }
       }
     }
@@ -341,9 +335,8 @@ export class RulePrintEngine {
     if (showLabel) {
       // label on the sheet
       ctx.beginPath();
-      ctx.setFont(20);
-      ctx.moveTo(0, -55);
-      ctx.show('Alidade');
+      ctx.font = '20px serif';
+      ctx.fillText('Alidade', 0, -55);
     }
 
     // ==================== End Create Alidade ====================

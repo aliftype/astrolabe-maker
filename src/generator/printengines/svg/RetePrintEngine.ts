@@ -357,7 +357,7 @@ export class RetePrintEngine {
     // center on ecliptic
     ctx.translate(0, deltaY);
     if (this.myAstrolabe.location.latHemisphere === 'S') {
-      ctx.setFont(5);
+      ctx.font = '5px serif';
       //mark ten degree lines
       marking = '20';
       for (i = 0; i < 24; i++) {
@@ -381,13 +381,13 @@ export class RetePrintEngine {
         ctx.restore();
       } else {
         // place sign names
-        ctx.setFont(8);
+        ctx.font = '8px serif';
         for (i = 0; i < 12; i++) {
           SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.ZODIAC[11 - i], 10, name[i].angle, zodiacRadius - 20);
         }
       }
     } else {
-      ctx.setFont(5);
+      ctx.font = '5px serif';
       //mark ten degree lines
       marking = '10';
       for (i = 0; i < 24; i++) {
@@ -413,7 +413,7 @@ export class RetePrintEngine {
         ctx.restore();
       } else {
         // place sign names
-        ctx.setFont(8);
+        ctx.font = '8px serif';
         for (i = 0; i < 12; i++) {
           SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.ZODIAC[i], 10, name[i].angle, zodiacRadius - 20);
         }
@@ -545,9 +545,8 @@ export class RetePrintEngine {
     ctx.fill();
     ctx.beginPath();
     // Label Star
-    ctx.setFont(6);
-    ctx.moveTo(starLocation.x, starLocation.y);
-    ctx.show(' ' + star.name);
+    ctx.font = '6px serif';
+    ctx.fillText(' ' + star.name, starLocation.x, starLocation.y);
   }
 
   private drawStars(): void {

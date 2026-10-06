@@ -118,7 +118,7 @@ export class BackPrintEngine {
         ctx.rotate(toRadians(increment));
       }
     }
-    ctx.setFont(10); // label months
+    ctx.font = '10px serif'; // label months
     totalDays = 0;
 
     for (count = 0; count <= 11; count++) {
@@ -126,7 +126,7 @@ export class BackPrintEngine {
         (totalDays + Math.trunc(Astrolabe.MONTHSDAYS[count] / 2)) * increment, calendarRadius - 18);
       totalDays += Astrolabe.MONTHSDAYS[count];
     }
-    ctx.setFont(5); // label tens of days
+    ctx.font = '5px serif'; // label tens of days
     totalDays = 0;
     for (count = 0; count <= 11; count++) {
       for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
@@ -222,7 +222,7 @@ export class BackPrintEngine {
       }
       totalDays = totalDays + Astrolabe.MONTHSDAYS[count];
     }
-    ctx.setFont(10); // label months
+    ctx.font = '10px serif'; // label months
     totalDays = 0;
 
     for (count = 0; count <= 11; count++) {
@@ -230,7 +230,7 @@ export class BackPrintEngine {
       SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.MONTHS[count], 10, rotation, calendarRadius - 18);
       totalDays += Astrolabe.MONTHSDAYS[count];
     }
-    ctx.setFont(5); // label tens of days
+    ctx.font = '5px serif'; // label tens of days
     totalDays = 0;
     for (count = 0; count <= 11; count++) {
       for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
@@ -315,17 +315,17 @@ export class BackPrintEngine {
 
     if ((this.myAstrolabe.topLeft === 1 || this.myAstrolabe.topLeft === 3) && this.myAstrolabe.topRight === 1) {
       //both first and second quadrants unequal hours
-      ctx.setFont(5);
+      ctx.font = '5px serif';
       for (i = 1; i <= 11; i++) {
         SVGToolKit.drawOutsideCircularText(ctx, String(i), 5, 180 - i * 15, unequalRadius + 2);
       }
     } else if (this.myAstrolabe.topLeft === 1 || this.myAstrolabe.topLeft === 3) {
-      ctx.setFont(5);
+      ctx.font = '5px serif';
       for (i = 1; i <= 6; i++) {
         SVGToolKit.drawOutsideCircularText(ctx, String(7 - i), 5, 90 + (i - 1) * 15, unequalRadius + 2);
       }
     } else if (this.myAstrolabe.topRight === 1) {
-      ctx.setFont(5);
+      ctx.font = '5px serif';
       for (i = 1; i <= 6; i++) {
         SVGToolKit.drawOutsideCircularText(ctx, String(i), 5, i * 15, unequalRadius + 2);
       }
@@ -363,7 +363,7 @@ export class BackPrintEngine {
       ctx.lineTo(cotangentRadius + 7, 0);
       ctx.stroke();
       if (i <= 12 || i === 14 || i === 16 || i === 18 || i === 21) {
-        ctx.setFont(5);
+        ctx.font = '5px serif';
         SVGToolKit.drawInsideCircularText(ctx, String(i), 5, 0, cotangentRadius + 10);
       }
       ctx.rotate(toRadians(angle));
@@ -377,7 +377,7 @@ export class BackPrintEngine {
       ctx.lineTo(cotangentRadius + 7, 0);
       ctx.stroke();
       if (i <= 10 || i === 12 || i === 14 || i === 16 || i === 18 || i === 20 || i === 24 || i === 28 || i === 32) {
-        ctx.setFont(5);
+        ctx.font = '5px serif';
         SVGToolKit.drawInsideCircularText(ctx, String(i), 5, 0, cotangentRadius + 10);
       }
       ctx.rotate(toRadians(-angle));
@@ -480,19 +480,16 @@ export class BackPrintEngine {
         ctx.lineTo(0, 0);
         ctx.fill();
         ctx.strokeStyle = ctx.fillStyle = '#000000';
-        ctx.moveTo(shadowSide / 2.0 - 8, -(shadowSide - 7));
-        ctx.setFont(5);
+        ctx.font = '5px serif';
         if (div === 10) {
           // mark 5 line
-          ctx.show('5');
-          ctx.moveTo(shadowSide - 10, -(shadowSide / 2.0));
-          ctx.show('5');
+          ctx.fillText('5', shadowSide / 2.0 - 8, -(shadowSide - 7));
+          ctx.fillText('5', shadowSide - 10, -(shadowSide / 2.0));
         }
         if (div === 12) {
           // mark 6 line
-          ctx.show('6');
-          ctx.moveTo(shadowSide - 10, -(shadowSide / 2.0));
-          ctx.show('6');
+          ctx.fillText('6', shadowSide / 2.0 - 8, -(shadowSide - 7));
+          ctx.fillText('6', shadowSide - 10, -(shadowSide / 2.0));
         }
       }
       ctx.beginPath();
@@ -506,19 +503,16 @@ export class BackPrintEngine {
       // mark 45 line
       ctx.lineTo(shadowSide, -shadowSide);
       ctx.stroke(); // 45 line
-      ctx.moveTo(shadowSide - 16, -(shadowSide - 7));
-      ctx.setFont(5);
-      ctx.show(String(Math.round(div))); // round to get rid of decimal
+      ctx.font = '5px serif';
+      ctx.fillText(String(Math.round(div)), shadowSide - 16, -(shadowSide - 7)); // round to get rid of decimal
 
       // Label
-      ctx.moveTo(shadowSide / 2.0, -(shadowSide - 15));
-      ctx.setFont(8);
-      SVGToolKit.centerText(ctx, 'Umbra Recta');
+      ctx.font = '8px serif';
+      SVGToolKit.centerText(ctx, 'Umbra Recta', shadowSide / 2.0, -(shadowSide - 15));
 
       ctx.rotate(toRadians(90));
-      ctx.moveTo(-(shadowSide / 2.0), -(shadowSide - 15));
-      ctx.setFont(8);
-      SVGToolKit.centerText(ctx, 'Umbra Versa');
+      ctx.font = '8px serif';
+      SVGToolKit.centerText(ctx, 'Umbra Versa', -(shadowSide / 2.0), -(shadowSide - 15));
       ctx.rotate(toRadians(-90));
       // =============== End Right Shadow Square =================
     }
@@ -590,17 +584,14 @@ export class BackPrintEngine {
         ctx.fill();
         ctx.strokeStyle = ctx.fillStyle = '#000000';
         // mark mid line
-        ctx.moveTo(-(shadowSide / 2.0 - 6), -(shadowSide - 7));
-        ctx.setFont(5);
+        ctx.font = '5px serif';
         if (div === 10) {
-          ctx.show('5');
-          ctx.moveTo(-(shadowSide - 8), -(shadowSide / 2.0));
-          ctx.show('5');
+          ctx.fillText('5', -(shadowSide / 2.0 - 6), -(shadowSide - 7));
+          ctx.fillText('5', -(shadowSide - 8), -(shadowSide / 2.0));
         }
         if (div === 12) {
-          ctx.show('6');
-          ctx.moveTo(-(shadowSide - 8), -(shadowSide / 2.0));
-          ctx.show('6');
+          ctx.fillText('6', -(shadowSide / 2.0 - 6), -(shadowSide - 7));
+          ctx.fillText('6', -(shadowSide - 8), -(shadowSide / 2.0));
         }
       }
       ctx.beginPath();
@@ -615,19 +606,16 @@ export class BackPrintEngine {
       ctx.lineTo(-shadowSide, -shadowSide);
       ctx.stroke();
       // mark 45 line
-      ctx.moveTo(-(shadowSide - 9), -(shadowSide - 7));
-      ctx.setFont(5);
-      ctx.show(String(Math.round(div)));
+      ctx.font = '5px serif';
+      ctx.fillText(String(Math.round(div)), -(shadowSide - 9), -(shadowSide - 7));
 
       // Label
-      ctx.moveTo(-(shadowSide / 2.0), -(shadowSide - 15));
-      ctx.setFont(8);
-      SVGToolKit.centerText(ctx, 'Umbra Recta');
+      ctx.font = '8px serif';
+      SVGToolKit.centerText(ctx, 'Umbra Recta', -(shadowSide / 2.0), -(shadowSide - 15));
 
       ctx.rotate(toRadians(-90));
-      ctx.moveTo(shadowSide / 2.0, -(shadowSide - 15));
-      ctx.setFont(8);
-      SVGToolKit.centerText(ctx, 'Umbra Versa');
+      ctx.font = '8px serif';
+      SVGToolKit.centerText(ctx, 'Umbra Versa', shadowSide / 2.0, -(shadowSide - 15));
       ctx.rotate(toRadians(90));
       // =============== End Left Shadow Square =================
     }
@@ -665,9 +653,8 @@ export class BackPrintEngine {
 
       for (count = 1; count < 7; count++) {
         // label
-        ctx.moveTo(-(count * 28 + 4), -19);
-        ctx.setFont(5);
-        SVGToolKit.centerText(ctx, String(count));
+        ctx.font = '5px serif';
+        SVGToolKit.centerText(ctx, String(count), -(count * 28 + 4), -19);
       }
 
       // =============== End Left Horz Shadow scale =================
@@ -705,9 +692,8 @@ export class BackPrintEngine {
       }
 
       for (count = 1; count < 7; count++) { // label
-        ctx.moveTo(count * 28 + 4, -19);
-        ctx.setFont(5);
-        SVGToolKit.centerText(ctx, String(count));
+        ctx.font = '5px serif';
+        SVGToolKit.centerText(ctx, String(count), count * 28 + 4, -19);
       }
 
       // =============== End Right Horz Shadow scale =================
@@ -797,7 +783,7 @@ export class BackPrintEngine {
     //Mark Zodiac Labels
     ctx.save();
     ctx.rotate(toRadians(-97.5));
-    ctx.setFont(5);
+    ctx.font = '5px serif';
     for (count = 0; count <= 11; count++) {
       ctx.rotate(toRadians(15));
       ZodiacSigns.placeSignNumAt(ctx, count + 1, { x: 0, y: -(mansionRadius - 8) }, 0.35, 0.35);
@@ -805,10 +791,9 @@ export class BackPrintEngine {
     ctx.restore();
 
     //Mark Mansions Labels
-    ctx.setFont(5);
+    ctx.font = '5px serif';
     for (count = 0; count < 28; count++) {
-      ctx.moveTo(-(mansionRadius - 25), -5);
-      ctx.show(Astrolabe.LUNARHOUSESNAMES[count]);
+      ctx.fillText(Astrolabe.LUNARHOUSESNAMES[count], -(mansionRadius - 25), -5);
       ctx.rotate(toRadians(6.43));
     }
     ctx.rotate(toRadians(-180));
@@ -889,14 +874,14 @@ export class BackPrintEngine {
       ctx.restore();
     } else {
       //Mark Zodiac Labels
-      ctx.setFont(10);
+      ctx.font = '10px serif';
       for (count = 0; count <= 11; count++) {
         SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.ZODIAC[count], 10, count * 30 + 15, outerRadius - 25);
       }
     }
 
     //Mark Zodiac Degrees
-    ctx.setFont(5);
+    ctx.font = '5px serif';
     for (count = 0; count <= 11; count++) {
       for (count1 = 1; count1 <= 3; count1++) {
         SVGToolKit.drawOutsideCircularText(ctx, String(count1 * 10), 5, count * 30 + count1 * 10 - 1, outerRadius - 14);
@@ -904,7 +889,7 @@ export class BackPrintEngine {
     }
 
     //Mark degrees
-    ctx.setFont(5);
+    ctx.font = '5px serif';
     for (count = 1; count <= 9; count++) {
       SVGToolKit.drawOutsideCircularText(ctx, String(count * 10), 5, count * 10 - 1, outerRadius - 4);
     }
@@ -959,28 +944,24 @@ export class BackPrintEngine {
       lonLabelPos = myAstrolabe.materRadius - 98;
       localPos = myAstrolabe.materRadius - 108;
     }
-    ctx.setFont(5);
+    ctx.font = '5px serif';
     SVGToolKit.drawInsideCircularText(ctx, meFecit, 5, -90, fecitPos);
 
-    ctx.setFont(7);
+    ctx.font = '7px serif';
 
     if (owner.length > 0 && owner !== 'Your Name') {
-      ctx.moveTo(0, -ownerPos);
-      SVGToolKit.centerText(ctx, owner);
+      SVGToolKit.centerText(ctx, owner, 0, -ownerPos);
     }
 
     if (myAstrolabe.showTimeCorrection) {
-      ctx.moveTo(0, -correctionPos);
       SVGToolKit.centerText(ctx, AstroMath.getTimeCorrection(myAstrolabe.location.lonDegrees, myAstrolabe.location.lonMinutes,
-        myAstrolabe.location.lonSeconds, myAstrolabe.location.lonHemisphere));
+        myAstrolabe.location.lonSeconds, myAstrolabe.location.lonHemisphere), 0, -correctionPos);
     }
 
-    ctx.moveTo(0, -lonLabelPos);
-    SVGToolKit.centerText(ctx, longitudeLabel);
+    SVGToolKit.centerText(ctx, longitudeLabel, 0, -lonLabelPos);
 
     if (local.length > 0) {
-      ctx.moveTo(0, -localPos);
-      SVGToolKit.centerText(ctx, local);
+      SVGToolKit.centerText(ctx, local, 0, -localPos);
     }
   }
 

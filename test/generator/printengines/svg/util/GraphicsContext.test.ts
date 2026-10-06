@@ -108,34 +108,58 @@ test('rotations that add up to a whole turn return to the start', () => {
   assert.deepEqual(paths(ctx), ['M10 792L20 792']);
 });
 
-test('show advances the current point by the text width', () => {
+test('fillText preserves the current path', () => {
   const ctx = new GraphicsContext(font);
-  ctx.setFont(10);
-  ctx.moveTo(0, 0);
-  ctx.show('XII');
-  ctx.rLineTo(0, 10);
+  ctx.font = '10px serif';
+  ctx.moveTo(5, 5);
+  ctx.fillText('XII', 0, 0);
+  ctx.lineTo(5, 15);
   ctx.stroke();
-  assert.deepEqual(paths(ctx), ['M13.88 792L13.88 782']);
+  assert.deepEqual(paths(ctx), ['M5 787L5 777']);
   assert.match(ctx.toSVG(), /<text transform="matrix\(1 0 0 1 0 792\)" font-size="10" fill="#000000">XII<\/text>/);
 });
 
-test('centered text is anchored in the middle', () => {
+test('textAlign anchors the text', () => {
   const ctx = new GraphicsContext(font);
-  ctx.setFont(10);
-  ctx.moveTo(100, 100);
-  ctx.show('XII', 'middle');
-  ctx.rLineTo(0, 10);
-  ctx.stroke();
-  assert.deepEqual(paths(ctx), ['M106.94 692L106.94 682']);
-  assert.match(ctx.toSVG(), /text-anchor="middle"/);
+  ctx.font = '10px serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('XII', 100, 100);
+  ctx.textAlign = 'right';
+  ctx.fillText('XII', 100, 100);
+  const anchors = [...ctx.toSVG().matchAll(/text-anchor="([^"]*)"/g)].map((m) => m[1]);
+  assert.deepEqual(anchors, ['middle', 'end']);
+});
+
+test('font picks the text font or the symbols font', () => {
+  const ctx = new GraphicsContext(font);
+  ctx.font = '10px serif';
+  assert.equal(ctx.measureText('XII').width, 13.88);
+  ctx.font = '30px Noto Sans Symbols';
+  ctx.fillText('\u2648', 0, 0);
+  assert.match(ctx.toSVG(), /font-family="'Noto Sans Symbols'[^"]*" font-size="30"/);
+  assert.throws(() => {
+    ctx.font = '10px Times';
+  }, /Unknown font 10px Times/);
+  assert.equal(ctx.font, '30px Noto Sans Symbols');
+});
+
+test('measureText measures ink relative to the alignment point', () => {
+  const ctx = new GraphicsContext(font);
+  ctx.font = '1000px Noto Sans Symbols';
+  ctx.textAlign = 'center';
+  const ink = font.symbols!.inkBox('\u2648', 1000);
+  const m = ctx.measureText('\u2648');
+  assert.equal(m.actualBoundingBoxLeft, m.width / 2 - ink.left);
+  assert.equal(m.actualBoundingBoxRight, ink.right - m.width / 2);
+  assert.equal(m.actualBoundingBoxAscent, ink.top);
+  assert.equal(m.actualBoundingBoxDescent, -ink.bottom);
 });
 
 test('rotated text', () => {
   const ctx = new GraphicsContext(font);
-  ctx.setFont(10);
+  ctx.font = '10px serif';
   ctx.rotate(Math.PI / 2);
-  ctx.moveTo(10, 0);
-  ctx.show('A&B');
+  ctx.fillText('A&B', 10, 0);
   assert.match(ctx.toSVG(), /<text transform="matrix\(0 -1 1 0 0 782\)" font-size="10" fill="#000000">A&amp;B<\/text>/);
 });
 
@@ -164,9 +188,8 @@ test('uses stroke style for strokes and fill style for fills and text', () => {
   ctx.moveTo(0, 0);
   ctx.lineTo(1, 0);
   ctx.fill();
-  ctx.setFont(10);
-  ctx.moveTo(0, 0);
-  ctx.show('a');
+  ctx.font = '10px serif';
+  ctx.fillText('a', 0, 0);
   const svg = ctx.toSVG();
   assert.match(svg, /<path d="M0 792L1 792" stroke="#b3b3b3"/);
   assert.match(svg, /<path d="M0 792L1 792" fill="#ff0000"\/>/);
@@ -187,13 +210,12 @@ test('line widths and dashes are checked as in Canvas', () => {
 
 test('text is written and measured as given', () => {
   const ctx = new GraphicsContext(font);
-  ctx.setFont(10);
-  ctx.moveTo(0, 0);
-  ctx.show("-2 0' −2 0’");
+  ctx.font = '10px serif';
+  ctx.fillText("-2 0' −2 0’", 0, 0);
   const texts = [...ctx.toSVG().matchAll(/>([^<]*)<\/text>/g)].map((m) => m[1]);
   assert.deepEqual(texts, ["-2 0' −2 0’"]);
-  assert.equal(ctx.stringWidth('-'), 3.33);
-  assert.equal(ctx.stringWidth('−'), 5.64);
+  assert.equal(ctx.measureText('-').width, 3.33);
+  assert.equal(ctx.measureText('−').width, 5.64);
 });
 
 test('restore goes back to the saved clip', () => {
