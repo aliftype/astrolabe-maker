@@ -140,7 +140,7 @@ export class BasicHoraryQuadrant {
     const ctx = this.ctx;
 
     let count: number;
-    let Ri: number;
+    let ri: number;
 
     // setup
     SVGToolKit.fillBackground(ctx);
@@ -224,9 +224,9 @@ export class BasicHoraryQuadrant {
     ctx.arc(0, 0, 382, toRadians(-270), -2 * Math.PI, true);
     ctx.clip();
     for (count = 1; count <= 6; count++) {
-      Ri = 382 / (2 * Math.sin(toRadians(15 * count)));
+      ri = 382 / (2 * Math.sin(toRadians(15 * count)));
       ctx.beginPath();
-      ctx.arc(Ri, 0, Ri, toRadians(-180), -2 * Math.PI, true);
+      ctx.arc(ri, 0, ri, toRadians(-180), -2 * Math.PI, true);
       ctx.stroke();
     }
 

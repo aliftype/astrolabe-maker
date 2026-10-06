@@ -87,8 +87,8 @@ export class BackPrintEngine {
     ctx.stroke();
 
     //step 4 compute rotation to start with
-    const MeanAnomaly = AstroMath.manom(t); // compute Mean Anomaly
-    const calRotation = MeanAnomaly + this.myAstrolabe.location.longitude / 365.0; //todo test for 0 long
+    const meanAnomaly = AstroMath.manom(t); // compute Mean Anomaly
+    const calRotation = meanAnomaly + this.myAstrolabe.location.longitude / 365.0; //todo test for 0 long
     ctx.rotate(toRadians(-calRotation)); // line up calendar to proper orientation
 
     //step 5 draw calendar markings and label
@@ -284,7 +284,7 @@ export class BackPrintEngine {
     // the remaining radius
     const unequalRadius = this.myAstrolabe.materRadius - 67;
     let i: number;
-    let Ri: number;
+    let ri: number;
     let myInterSect: InterSect;
 
     // ================ Draw Unequal Hours =================
@@ -315,15 +315,15 @@ export class BackPrintEngine {
     if (this.myAstrolabe.topLeft === 1 || this.myAstrolabe.topLeft === 3) {
       // draw unequal hour lines
       for (i = 1; i <= 6; i++) {
-        Ri = unequalRadius / (2 * Math.sin(toRadians(15 * i)));
-        myInterSect = new InterSect(0, Ri, Ri, 0, 0, unequalRadius);
+        ri = unequalRadius / (2 * Math.sin(toRadians(15 * i)));
+        myInterSect = new InterSect(0, ri, ri, 0, 0, unequalRadius);
         if (i === 3 || i === 4 || i === 5) {
           ctx.beginPath();
-          ctx.arc(0, -Ri, Ri, toRadians(-myInterSect.getAngle2()), toRadians(-270), true);
+          ctx.arc(0, -ri, ri, toRadians(-myInterSect.getAngle2()), toRadians(-270), true);
           ctx.stroke();
         } else {
           ctx.beginPath();
-          ctx.arc(0, -Ri, Ri, toRadians(-myInterSect.getAngle1()), toRadians(-270), true);
+          ctx.arc(0, -ri, ri, toRadians(-myInterSect.getAngle1()), toRadians(-270), true);
           ctx.stroke();
         }
       }
@@ -332,15 +332,15 @@ export class BackPrintEngine {
     if (this.myAstrolabe.topRight === 1) {
       // draw unequal hour lines
       for (i = 1; i <= 6; i++) {
-        Ri = unequalRadius / (2 * Math.sin(toRadians(15 * i)));
-        myInterSect = new InterSect(0, Ri, Ri, 0, 0, unequalRadius);
+        ri = unequalRadius / (2 * Math.sin(toRadians(15 * i)));
+        myInterSect = new InterSect(0, ri, ri, 0, 0, unequalRadius);
         if (i === 3 || i === 4 || i === 5) {
           ctx.beginPath();
-          ctx.arc(0, -Ri, Ri, toRadians(-270), toRadians(-myInterSect.getAngle1()), true);
+          ctx.arc(0, -ri, ri, toRadians(-270), toRadians(-myInterSect.getAngle1()), true);
           ctx.stroke();
         } else {
           ctx.beginPath();
-          ctx.arc(0, -Ri, Ri, toRadians(-270), toRadians(-myInterSect.getAngle2()), true);
+          ctx.arc(0, -ri, ri, toRadians(-270), toRadians(-myInterSect.getAngle2()), true);
           ctx.stroke();
         }
       }

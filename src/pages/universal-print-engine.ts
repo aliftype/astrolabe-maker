@@ -81,42 +81,42 @@ export class UniversalPrintEngine {
     const northPoint = { x: 0, y: this.myAstrolabe.universalLimbRadius };
     const southPoint = { x: 0, y: -this.myAstrolabe.universalLimbRadius };
     const equatorPoint = { x: 0, y: 0 };
-    let MyCircle: ThreePointCenter;
+    let myCircle: ThreePointCenter;
     for (let count = 1; count < 36; count++) {
       equatorPoint.x = this.myAstrolabe.universalLimbRadius * Math.tan(toRadians((count * 5) / 2.0));
-      MyCircle = new ThreePointCenter(northPoint, southPoint, equatorPoint);
-      if (MyCircle.isCircle) {
+      myCircle = new ThreePointCenter(northPoint, southPoint, equatorPoint);
+      if (myCircle.isCircle) {
         if (count % 2 === 0) {
           if (!isRete) {
             ctx.beginPath();
-            ctx.arc(MyCircle.center.x, -MyCircle.center.y, MyCircle.radius, toRadians(-90), toRadians(-270), true);
+            ctx.arc(myCircle.center.x, -myCircle.center.y, myCircle.radius, toRadians(-90), toRadians(-270), true);
             ctx.stroke();
             ctx.beginPath();
-            ctx.arc(-MyCircle.center.x, -MyCircle.center.y, MyCircle.radius, toRadians(-270), toRadians(-90), true);
+            ctx.arc(-myCircle.center.x, -myCircle.center.y, myCircle.radius, toRadians(-270), toRadians(-90), true);
             ctx.stroke();
           } else {
             ctx.beginPath();
-            ctx.arc(MyCircle.center.x, -MyCircle.center.y, MyCircle.radius, toRadians(-90), toRadians(-180), true);
+            ctx.arc(myCircle.center.x, -myCircle.center.y, myCircle.radius, toRadians(-90), toRadians(-180), true);
             ctx.stroke();
             ctx.beginPath();
-            ctx.arc(-MyCircle.center.x, -MyCircle.center.y, MyCircle.radius, 0, toRadians(-90), true);
+            ctx.arc(-myCircle.center.x, -myCircle.center.y, myCircle.radius, 0, toRadians(-90), true);
             ctx.stroke();
           }
         } else {
           ctx.strokeStyle = ctx.fillStyle = '#808080';
           if (!isRete) {
             ctx.beginPath();
-            ctx.arc(MyCircle.center.x, -MyCircle.center.y, MyCircle.radius, toRadians(-90), toRadians(-270), true);
+            ctx.arc(myCircle.center.x, -myCircle.center.y, myCircle.radius, toRadians(-90), toRadians(-270), true);
             ctx.stroke();
             ctx.beginPath();
-            ctx.arc(-MyCircle.center.x, -MyCircle.center.y, MyCircle.radius, toRadians(-270), toRadians(-90), true);
+            ctx.arc(-myCircle.center.x, -myCircle.center.y, myCircle.radius, toRadians(-270), toRadians(-90), true);
             ctx.stroke();
           } else {
             ctx.beginPath();
-            ctx.arc(MyCircle.center.x, -MyCircle.center.y, MyCircle.radius, toRadians(-90), toRadians(-180), true);
+            ctx.arc(myCircle.center.x, -myCircle.center.y, myCircle.radius, toRadians(-90), toRadians(-180), true);
             ctx.stroke();
             ctx.beginPath();
-            ctx.arc(-MyCircle.center.x, -MyCircle.center.y, MyCircle.radius, 0, toRadians(-90), true);
+            ctx.arc(-myCircle.center.x, -myCircle.center.y, myCircle.radius, 0, toRadians(-90), true);
             ctx.stroke();
           }
           ctx.strokeStyle = ctx.fillStyle = '#000000';

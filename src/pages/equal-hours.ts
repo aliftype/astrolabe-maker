@@ -330,14 +330,14 @@ export class EqualHours {
       const point3 = { x, y };
 
       // compute center and radius of the circle defined by these three points and draw
-      const MyCircle = new ThreePointCenter(point1, point2, point3);
+      const myCircle = new ThreePointCenter(point1, point2, point3);
 
-      if (MyCircle.isCircle) {
-        const interSect1 = new InterSect(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 0, 0, winterRadius);
+      if (myCircle.isCircle) {
+        const interSect1 = new InterSect(myCircle.center.x, myCircle.center.y, myCircle.radius, 0, 0, winterRadius);
         const interSect2 = new InterSect(
-          MyCircle.center.x,
-          MyCircle.center.y,
-          MyCircle.radius,
+          myCircle.center.x,
+          myCircle.center.y,
+          myCircle.radius,
           0,
           0,
           this.workingRadius,
@@ -347,9 +347,9 @@ export class EqualHours {
           0,
           0,
           this.workingRadius,
-          MyCircle.center.x,
-          MyCircle.center.y,
-          MyCircle.radius,
+          myCircle.center.x,
+          myCircle.center.y,
+          myCircle.radius,
         );
 
         const angle1 = interSect1.getAngle2();
@@ -376,7 +376,7 @@ export class EqualHours {
         ctx.clip();
 
         ctx.beginPath();
-        ctx.arc(MyCircle.center.x, -MyCircle.center.y, MyCircle.radius, toRadians(-angle1), toRadians(-angle2), true);
+        ctx.arc(myCircle.center.x, -myCircle.center.y, myCircle.radius, toRadians(-angle1), toRadians(-angle2), true);
         ctx.stroke();
 
         //remove clipping

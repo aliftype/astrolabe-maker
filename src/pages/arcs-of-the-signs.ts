@@ -209,22 +209,22 @@ export class ArcsOfTheSigns {
     ctx.save();
     ctx.rotate(toRadians(2.5));
 
-    const ZodiacLabels = ['Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius'];
-    const ZodiacLabels2 = ['Gemini', 'Taurus', 'Aries', 'Pisces', 'Aquarius', 'Capricorn'];
+    const zodiacLabels = ['Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius'];
+    const zodiacLabels2 = ['Gemini', 'Taurus', 'Aries', 'Pisces', 'Aquarius', 'Capricorn'];
     let y: number;
     let scale = 0.3;
 
     for (let i = 0; i < 6; i++) {
       y = outerRadius - 9 - i * 18;
       scale = scale - 0.02;
-      ZodiacSigns.placeSignAt(ctx, ZodiacLabels[i], { x: 0, y: -y }, scale, scale);
+      ZodiacSigns.placeSignAt(ctx, zodiacLabels[i], { x: 0, y: -y }, scale, scale);
     }
     ctx.rotate(toRadians(5));
     scale = 0.3;
     for (let i = 0; i < 6; i++) {
       y = outerRadius - 9 - i * 18;
       scale = scale - 0.02;
-      ZodiacSigns.placeSignAt(ctx, ZodiacLabels2[i], { x: 0, y: -y }, scale, scale);
+      ZodiacSigns.placeSignAt(ctx, zodiacLabels2[i], { x: 0, y: -y }, scale, scale);
     }
 
     // End Label Vertical
@@ -240,14 +240,14 @@ export class ArcsOfTheSigns {
     for (let i = 0; i < 6; i++) {
       x = outerRadius - 9 - i * 18;
       scale = scale - 0.02;
-      ZodiacSigns.placeSignAt(ctx, ZodiacLabels[5 - i], { x, y: 0 }, scale, scale);
+      ZodiacSigns.placeSignAt(ctx, zodiacLabels[5 - i], { x, y: 0 }, scale, scale);
     }
     ctx.rotate(toRadians(-5));
     scale = 0.3;
     for (let i = 0; i < 6; i++) {
       x = outerRadius - 9 - i * 18;
       scale = scale - 0.02;
-      ZodiacSigns.placeSignAt(ctx, ZodiacLabels2[5 - i], { x, y: 0 }, scale, scale);
+      ZodiacSigns.placeSignAt(ctx, zodiacLabels2[5 - i], { x, y: 0 }, scale, scale);
     }
 
     // End Label Horiz
@@ -412,22 +412,22 @@ export class ArcsOfTheSigns {
     ctx.save();
     ctx.rotate(toRadians(2.5));
 
-    const ZodiacLabels = ['Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius'];
-    const ZodiacLabels2 = ['Gemini', 'Taurus', 'Aries', 'Pisces', 'Aquarius', 'Capricorn'];
+    const zodiacLabels = ['Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius'];
+    const zodiacLabels2 = ['Gemini', 'Taurus', 'Aries', 'Pisces', 'Aquarius', 'Capricorn'];
     let y: number;
     let scale = 0.3;
 
     for (let i = 0; i < 6; i++) {
       y = zodiacRadialPos[i];
       scale = scale - 0.025;
-      ZodiacSigns.placeSignAt(ctx, ZodiacLabels[i], { x: 0, y: -y }, scale, scale);
+      ZodiacSigns.placeSignAt(ctx, zodiacLabels[i], { x: 0, y: -y }, scale, scale);
     }
     ctx.rotate(toRadians(5));
     scale = 0.3;
     for (let i = 0; i < 6; i++) {
       y = zodiacRadialPos[i];
       scale = scale - 0.025;
-      ZodiacSigns.placeSignAt(ctx, ZodiacLabels2[i], { x: 0, y: -y }, scale, scale);
+      ZodiacSigns.placeSignAt(ctx, zodiacLabels2[i], { x: 0, y: -y }, scale, scale);
     }
 
     // End Label Vertical
@@ -443,14 +443,14 @@ export class ArcsOfTheSigns {
     for (let i = 0; i < 6; i++) {
       x = zodiacRadialPos[i];
       scale = scale - 0.025;
-      ZodiacSigns.placeSignAt(ctx, ZodiacLabels[5 - i], { x, y: 0 }, scale, scale);
+      ZodiacSigns.placeSignAt(ctx, zodiacLabels[5 - i], { x, y: 0 }, scale, scale);
     }
     ctx.rotate(toRadians(-5));
     scale = 0.3;
     for (let i = 0; i < 6; i++) {
       x = zodiacRadialPos[i];
       scale = scale - 0.025;
-      ZodiacSigns.placeSignAt(ctx, ZodiacLabels2[5 - i], { x, y: 0 }, scale, scale);
+      ZodiacSigns.placeSignAt(ctx, zodiacLabels2[5 - i], { x, y: 0 }, scale, scale);
     }
 
     // End Label Horiz

@@ -1079,20 +1079,20 @@ export class FrontPrintEngine {
       southPoint.y = center + radius;
       southPoint.x = 0.0;
 
-      let MyCircle: ThreePointCenter;
+      let myCircle: ThreePointCenter;
 
       for (let i = 0; i <= 2; i++) {
         equatorPoint.x = Math.cos(toRadians(30 * i)) * myAstrolabe.equatorRadius;
         equatorPoint.y = Math.sin(toRadians(30 * i)) * myAstrolabe.equatorRadius;
 
-        MyCircle = new ThreePointCenter(northPoint, southPoint, equatorPoint);
+        myCircle = new ThreePointCenter(northPoint, southPoint, equatorPoint);
 
-        if (MyCircle.isCircle) {
+        if (myCircle.isCircle) {
           ctx.beginPath();
-          ctx.arc(MyCircle.center.x, -MyCircle.center.y, MyCircle.radius, 0, 2 * Math.PI);
+          ctx.arc(myCircle.center.x, -myCircle.center.y, myCircle.radius, 0, 2 * Math.PI);
           ctx.stroke();
           ctx.beginPath();
-          ctx.arc(-MyCircle.center.x, -MyCircle.center.y, MyCircle.radius, 0, 2 * Math.PI);
+          ctx.arc(-myCircle.center.x, -myCircle.center.y, myCircle.radius, 0, 2 * Math.PI);
           ctx.stroke();
         }
       }

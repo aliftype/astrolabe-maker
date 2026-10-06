@@ -513,11 +513,11 @@ export class AdvancedHoraryQuadrant {
     ctx.lineTo(0, 382);
     ctx.arc(0, 0, 403, toRadians(-270), -2 * Math.PI, true);
     ctx.clip();
-    let Ri: number;
+    let ri: number;
     for (let count = 1; count <= 6; count++) {
-      Ri = 403 / (2 * Math.sin(toRadians(15 * count)));
+      ri = 403 / (2 * Math.sin(toRadians(15 * count)));
       ctx.beginPath();
-      ctx.arc(Ri, 0, Ri, toRadians(-180), -2 * Math.PI, true);
+      ctx.arc(ri, 0, ri, toRadians(-180), -2 * Math.PI, true);
       ctx.stroke();
     }
 
