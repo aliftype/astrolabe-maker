@@ -126,7 +126,7 @@ export class RetePrintEngine {
       ctx.lineTo(4, plateEdge);
       ctx.lineTo(8, plateEdge - 4);
       ctx.lineTo(8, plateEdge - 30);
-      ctx.lineTo(-8, plateEdge - 30);
+      ctx.closePath();
       ctx.fill();
       ctx.strokeStyle = ctx.fillStyle = '#000000';
       ctx.beginPath();
@@ -606,7 +606,7 @@ export class RetePrintEngine {
       ctx.moveTo(starPointer.base1.x, starPointer.base1.y);
       ctx.lineTo(starPointer.base2.x, starPointer.base2.y);
       ctx.lineTo(starLocation.x, starLocation.y);
-      ctx.lineTo(starPointer.base1.x, starPointer.base1.y);
+      ctx.closePath();
       ctx.fill();
       ctx.strokeStyle = ctx.fillStyle = '#000000'; //black
     }

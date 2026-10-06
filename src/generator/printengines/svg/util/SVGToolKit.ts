@@ -34,7 +34,7 @@ export function fillBackground(ctx: GraphicsContext): void {
   ctx.lineTo(0, 792);
   ctx.lineTo(612, 792);
   ctx.lineTo(612, 0);
-  ctx.lineTo(0, 0);
+  ctx.closePath();
   ctx.fill();
   ctx.strokeStyle = ctx.fillStyle = '#000000';
 }
@@ -238,7 +238,7 @@ export function cross(ctx: GraphicsContext, x: number, y: number): void {
   ctx.rLineTo(4, 6);
   ctx.rLineTo(-6, -4);
   ctx.rLineTo(0, 8);
-  ctx.rLineTo(+6, -4);
+  ctx.closePath();
   ctx.fill();
   ctx.restore();
 }
@@ -252,7 +252,7 @@ export function diamond(ctx: GraphicsContext, x: number, y: number): void {
   ctx.rLineTo(6, -6);
   ctx.rLineTo(-6, -6);
   ctx.rLineTo(-6, 6);
-  ctx.rLineTo(6, 6);
+  ctx.closePath();
   ctx.rMoveTo(-3, -3);
   ctx.rLineTo(6, -6);
   ctx.rMoveTo(0, 6);
@@ -361,17 +361,19 @@ export function buildOctagon(ctx: GraphicsContext, myAstrolabe: Astrolabe): void
   ctx.rotate(toRadians(-degreeInterval / 2.0));
   ctx.beginPath();
   ctx.moveTo(radius, 0);
-  for (let i = 1; i <= 8; i++) {
+  for (let i = 1; i < 8; i++) {
     ctx.lineTo(radius * Math.cos(toRadians(degreeInterval * i)), radius * Math.sin(toRadians(degreeInterval * i)));
   }
+  ctx.closePath();
   ctx.fill();
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   ctx.beginPath();
   ctx.moveTo(radius, 0);
 
-  for (let i = 1; i <= 8; i++) {
+  for (let i = 1; i < 8; i++) {
     ctx.lineTo(radius * Math.cos(toRadians(degreeInterval * i)), radius * Math.sin(toRadians(degreeInterval * i)));
   }
+  ctx.closePath();
   ctx.stroke();
 
   radius = radius - 3;
@@ -379,9 +381,10 @@ export function buildOctagon(ctx: GraphicsContext, myAstrolabe: Astrolabe): void
   ctx.beginPath();
   ctx.moveTo(radius, 0);
 
-  for (let i = 1; i <= 8; i++) {
+  for (let i = 1; i < 8; i++) {
     ctx.lineTo(radius * Math.cos(toRadians(degreeInterval * i)), radius * Math.sin(toRadians(degreeInterval * i)));
   }
+  ctx.closePath();
   ctx.stroke();
   ctx.rotate(toRadians(degreeInterval / 2.0));
 

@@ -31,7 +31,7 @@ export class SineGrid {
     ctx.moveTo(0, 0);
     ctx.lineTo(0, radius);
     ctx.arc(0, 0, radius, toRadians(90), toRadians(180));
-    ctx.lineTo(0, 0);
+    ctx.closePath();
     ctx.stroke();
 
     // By default we show just the Sine Scale

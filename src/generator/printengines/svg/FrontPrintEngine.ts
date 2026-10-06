@@ -777,7 +777,7 @@ export class FrontPrintEngine {
     ctx.lineTo(currentBoxHalfSide, -currentBoxHalfSide);
     ctx.lineTo(-currentBoxHalfSide, -currentBoxHalfSide);
     ctx.lineTo(-currentBoxHalfSide, currentBoxHalfSide);
-    ctx.lineTo(currentBoxHalfSide, currentBoxHalfSide);
+    ctx.closePath();
     ctx.stroke();
 
     currentBoxHalfSide = currentBoxHalfSide - 4;
@@ -786,7 +786,7 @@ export class FrontPrintEngine {
     ctx.lineTo(currentBoxHalfSide, -currentBoxHalfSide);
     ctx.lineTo(-currentBoxHalfSide, -currentBoxHalfSide);
     ctx.lineTo(-currentBoxHalfSide, currentBoxHalfSide);
-    ctx.lineTo(currentBoxHalfSide, currentBoxHalfSide);
+    ctx.closePath();
     ctx.stroke();
 
     currentBoxHalfSide = currentBoxHalfSide - 12;
@@ -795,7 +795,7 @@ export class FrontPrintEngine {
     ctx.lineTo(currentBoxHalfSide, -currentBoxHalfSide);
     ctx.lineTo(-currentBoxHalfSide, -currentBoxHalfSide);
     ctx.lineTo(-currentBoxHalfSide, currentBoxHalfSide);
-    ctx.lineTo(currentBoxHalfSide, currentBoxHalfSide);
+    ctx.closePath();
     ctx.stroke();
 
     currentBoxHalfSide = currentBoxHalfSide - 4;
@@ -804,7 +804,7 @@ export class FrontPrintEngine {
     ctx.lineTo(currentBoxHalfSide, -currentBoxHalfSide);
     ctx.lineTo(-currentBoxHalfSide, -currentBoxHalfSide);
     ctx.lineTo(-currentBoxHalfSide, currentBoxHalfSide);
-    ctx.lineTo(currentBoxHalfSide, currentBoxHalfSide);
+    ctx.closePath();
     ctx.stroke();
 
     // draw degrees

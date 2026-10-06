@@ -60,7 +60,7 @@ export class BasicHoraryQuadrant {
     ctx.lineTo(shadowSide, 0);
     ctx.lineTo(shadowSide, -shadowSide);
     ctx.lineTo(0, -shadowSide);
-    ctx.lineTo(0, 0);
+    ctx.closePath();
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(0, 0);
@@ -82,7 +82,7 @@ export class BasicHoraryQuadrant {
     ctx.lineTo(shadowSide - 6, 0);
     ctx.lineTo(shadowSide - 6, -(shadowSide - 6));
     ctx.lineTo(0, -(shadowSide - 6));
-    ctx.lineTo(0, 0);
+    ctx.closePath();
     ctx.fill();
     ctx.beginPath();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
@@ -90,7 +90,7 @@ export class BasicHoraryQuadrant {
     ctx.lineTo(shadowSide - 6, 0);
     ctx.lineTo(shadowSide - 6, -(shadowSide - 6));
     ctx.lineTo(0, -(shadowSide - 6));
-    ctx.lineTo(0, 0);
+    ctx.closePath();
     ctx.stroke();
 
     //draw 1/2 way mark
@@ -108,7 +108,7 @@ export class BasicHoraryQuadrant {
     ctx.lineTo(shadowSide - 12, 0);
     ctx.lineTo(shadowSide - 12, -(shadowSide - 12));
     ctx.lineTo(0, -(shadowSide - 12));
-    ctx.lineTo(0, 0);
+    ctx.closePath();
     ctx.fill();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.font = '5px serif';
@@ -121,7 +121,7 @@ export class BasicHoraryQuadrant {
     ctx.lineTo(shadowSide - 12, 0);
     ctx.lineTo(shadowSide - 12, -(shadowSide - 12));
     ctx.lineTo(0, -(shadowSide - 12));
-    ctx.lineTo(0, 0);
+    ctx.closePath();
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(0, 0);
@@ -158,7 +158,7 @@ export class BasicHoraryQuadrant {
     ctx.rLineTo(0, 396);
     ctx.rLineTo(396, 0);
     ctx.rLineTo(0, 36);
-    ctx.rLineTo(-432, 0);
+    ctx.closePath();
     ctx.stroke();
 
     // draw quadrants

@@ -290,14 +290,14 @@ export class BackPrintEngine {
       ctx.moveTo(0, 0);
       ctx.lineTo(0, unequalRadius);
       ctx.arc(0, 0, unequalRadius, toRadians(90), toRadians(180));
-      ctx.lineTo(0, 0);
+      ctx.closePath();
       ctx.stroke();
     } else if (this.myAstrolabe.topRight === 1) {
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(unequalRadius, 0);
       ctx.arc(0, 0, unequalRadius, 0, toRadians(90));
-      ctx.lineTo(0, 0);
+      ctx.closePath();
       ctx.stroke();
     }
 
@@ -444,7 +444,7 @@ export class BackPrintEngine {
       ctx.lineTo(shadowSide, 0);
       ctx.lineTo(shadowSide, -shadowSide);
       ctx.lineTo(0, -shadowSide);
-      ctx.lineTo(0, 0);
+      ctx.closePath();
       ctx.stroke();
       ctx.beginPath();
       ctx.moveTo(0, 0);
@@ -476,7 +476,7 @@ export class BackPrintEngine {
       ctx.lineTo(shadowSide - 6, 0);
       ctx.lineTo(shadowSide - 6, -(shadowSide - 6));
       ctx.lineTo(0, -(shadowSide - 6));
-      ctx.lineTo(0, 0);
+      ctx.closePath();
       ctx.fill();
       ctx.beginPath();
       ctx.strokeStyle = ctx.fillStyle = '#000000';
@@ -484,7 +484,7 @@ export class BackPrintEngine {
       ctx.lineTo(shadowSide - 6, 0);
       ctx.lineTo(shadowSide - 6, -(shadowSide - 6));
       ctx.lineTo(0, -(shadowSide - 6));
-      ctx.lineTo(0, 0);
+      ctx.closePath();
       ctx.stroke();
 
       if (div === 10 || div === 12) {
@@ -504,7 +504,7 @@ export class BackPrintEngine {
         ctx.lineTo(shadowSide - 12, 0);
         ctx.lineTo(shadowSide - 12, -(shadowSide - 12));
         ctx.lineTo(0, -(shadowSide - 12));
-        ctx.lineTo(0, 0);
+        ctx.closePath();
         ctx.fill();
         ctx.strokeStyle = ctx.fillStyle = '#000000';
         ctx.font = '5px serif';
@@ -524,7 +524,7 @@ export class BackPrintEngine {
       ctx.lineTo(shadowSide - 12, 0);
       ctx.lineTo(shadowSide - 12, -(shadowSide - 12));
       ctx.lineTo(0, -(shadowSide - 12));
-      ctx.lineTo(0, 0);
+      ctx.closePath();
       ctx.stroke();
       ctx.beginPath();
       ctx.moveTo(0, 0);
@@ -553,7 +553,7 @@ export class BackPrintEngine {
       ctx.lineTo(-shadowSide, 0);
       ctx.lineTo(-shadowSide, -shadowSide);
       ctx.lineTo(0, -shadowSide);
-      ctx.lineTo(0, 0);
+      ctx.closePath();
       ctx.stroke();
 
       ctx.beginPath();
@@ -586,7 +586,7 @@ export class BackPrintEngine {
       ctx.lineTo(-(shadowSide - 6), 0);
       ctx.lineTo(-(shadowSide - 6), -(shadowSide - 6));
       ctx.lineTo(0, -(shadowSide - 6));
-      ctx.lineTo(0, 0);
+      ctx.closePath();
       ctx.fill();
       ctx.beginPath();
       ctx.strokeStyle = ctx.fillStyle = '#000000';
@@ -594,7 +594,7 @@ export class BackPrintEngine {
       ctx.lineTo(-(shadowSide - 6), 0);
       ctx.lineTo(-(shadowSide - 6), -(shadowSide - 6));
       ctx.lineTo(0, -(shadowSide - 6));
-      ctx.lineTo(0, 0);
+      ctx.closePath();
       ctx.stroke();
 
       if (div === 10 || div === 12) {
@@ -613,7 +613,7 @@ export class BackPrintEngine {
         ctx.lineTo(-(shadowSide - 12), 0);
         ctx.lineTo(-(shadowSide - 12), -(shadowSide - 12));
         ctx.lineTo(0, -(shadowSide - 12));
-        ctx.lineTo(0, 0);
+        ctx.closePath();
         ctx.fill();
         ctx.strokeStyle = ctx.fillStyle = '#000000';
         // mark mid line
@@ -632,7 +632,7 @@ export class BackPrintEngine {
       ctx.lineTo(-(shadowSide - 12), 0);
       ctx.lineTo(-(shadowSide - 12), -(shadowSide - 12));
       ctx.lineTo(0, -(shadowSide - 12));
-      ctx.lineTo(0, 0);
+      ctx.closePath();
       ctx.stroke();
       ctx.beginPath();
       ctx.moveTo(0, 0);
@@ -663,7 +663,7 @@ export class BackPrintEngine {
       ctx.lineTo(-182, 0);
       ctx.lineTo(-182, -28);
       ctx.lineTo(0, -28);
-      ctx.lineTo(0, 0);
+      ctx.closePath();
       ctx.stroke();
 
       ctx.beginPath();
@@ -703,7 +703,7 @@ export class BackPrintEngine {
       ctx.lineTo(182, 0);
       ctx.lineTo(182, -28);
       ctx.lineTo(0, -28);
-      ctx.lineTo(0, 0);
+      ctx.closePath();
       ctx.stroke();
 
       ctx.beginPath();
@@ -764,7 +764,7 @@ export class BackPrintEngine {
     ctx.moveTo(0, 0);
     ctx.lineTo(-mansionRadius, 0);
     ctx.arc(0, 0, mansionRadius, toRadians(180), 2 * Math.PI);
-    ctx.lineTo(0, 0);
+    ctx.closePath();
     ctx.fill();
 
     // Draw circles

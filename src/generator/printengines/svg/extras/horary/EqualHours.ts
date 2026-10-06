@@ -519,7 +519,7 @@ export class EqualHours {
     ctx.rLineTo(2 * length, 0);
     ctx.rLineTo(0, -30);
     ctx.rLineTo(-2 * length, 0);
-    ctx.rLineTo(0, 30);
+    ctx.closePath();
     ctx.stroke();
 
     //left ribbon
