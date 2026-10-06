@@ -1,5 +1,5 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { test } from 'vitest';
 
 import { Astrolabe } from '../../../../src/Astrolabe.ts';
 import { FrontPrintEngine } from '../../../../src/generator/printengines/svg/FrontPrintEngine.ts';

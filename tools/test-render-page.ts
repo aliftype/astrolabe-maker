@@ -1,6 +1,6 @@
 // Compare one page per process to release resvg's buffers between pages. Pass --update to replace the reference.
 //
-// node test-render-page.js <case> <component> [--update]
+// node --import tsx test-render-page.ts <case> <component> [--update]
 
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -99,7 +99,14 @@ if (update) {
   process.exit(0);
 }
 
-const expected = readMask(path.join(expectedDir, `${component}.png`));
+const expectedFile = path.join(expectedDir, `${component}.png`);
+if (!existsSync(expectedFile)) {
+  writeMask(path.join(outDir, `${component}.png`), actual);
+  writeColors(path.join(outDir, `${component}.colors.png`), actualColors);
+  console.log(JSON.stringify({ missing: true }));
+  process.exit(0);
+}
+const expected = readMask(expectedFile);
 const { width, height } = expected;
 if (width !== actual.width || height !== actual.height) {
   throw new Error(`size ${actual.width}x${actual.height}, expected ${width}x${height}`);

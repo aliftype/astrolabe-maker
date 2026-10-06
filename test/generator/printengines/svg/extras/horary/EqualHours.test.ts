@@ -1,5 +1,5 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { test } from 'vitest';
 
 import { Astrolabe } from '../../../../../../src/Astrolabe.ts';
 import { EqualHours } from '../../../../../../src/generator/printengines/svg/extras/horary/EqualHours.ts';

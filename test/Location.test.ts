@@ -1,5 +1,5 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { test } from 'vitest';
 
 import { Location } from '../src/Location.ts';
 import { close, fixtures, parseLocation } from './helpers.ts';

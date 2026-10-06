@@ -6,15 +6,16 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12"
   },
   "scripts": {
     "build": "tsc && vite build",
     "dev": "vite",
     "preview": "vite preview",
-    "test": "tsc && node --test \"build/js/test/**/*.test.js\"",
-    "test-render": "tsc && node build/js/tools/test-render.js",
-    "update-expectations": "tsc && node build/js/tools/test-render.js --update"
+    "test": "vitest run",
+    "test-render": "tsx tools/test-render.ts",
+    "typecheck": "tsc",
+    "update-expectations": "tsx tools/test-render.ts --update"
   },
   "dependencies": {
     "astronomy-engine": "^2.1.19",
@@ -24,7 +25,9 @@
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^24.19.1",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vite": "^8.3.2"
+    "vite": "^8.3.2",
+    "vitest": "^5.0.3"
   }
 }

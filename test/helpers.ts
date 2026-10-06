@@ -17,7 +17,7 @@ export function close(actual: number, expected: number | string, message: string
   assert.ok(Math.abs(actual - value) <= tolerance * scale, `${message}: expected ${value}, got ${actual}`);
 }
 
-export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+export const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
 export function loadFont(): Font {
   const symbols = new Font(readFileSync(`${ROOT}/assets/fonts/noto/NotoSansSymbols-Regular.ttf`));

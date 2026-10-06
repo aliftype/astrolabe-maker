@@ -2,17 +2,16 @@
   "compilerOptions": {
     "target": "es2023",
     "lib": ["es2023", "dom"],
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "types": ["node", "vite/client"],
     "strict": true,
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
-    "rewriteRelativeImportExtensions": true,
+    "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
     "skipLibCheck": true,
-    "rootDir": ".",
-    "outDir": "build/js"
+    "noEmit": true
   },
-  "include": ["src", "test", "tools"]
+  "include": ["src", "test", "tools", "vite.config.ts"]
 }

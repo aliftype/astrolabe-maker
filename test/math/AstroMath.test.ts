@@ -1,5 +1,5 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { test } from 'vitest';
 
 import * as AstroMath from '../../src/math/AstroMath.ts';
 import { close, fixtures, parseLocation } from '../helpers.ts';

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import { Astrolabe } from '../src/Astrolabe.ts';
 
-export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+export const ROOT = fileURLToPath(new URL('../', import.meta.url));
 export const CASES_DIR = path.join(ROOT, 'test', 'cases');
 
 export interface TestCase {

@@ -1,5 +1,5 @@
-// Run test-render-page.js in a fresh process for each page to limit memory use. Use --update with <case> or
-// <case>/<component> to replace the selected references.
+// Run test-render-page.ts sequentially in separate processes to limit memory use. Use --update with <case> or
+// <case>/<component> to replace those references.
 
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 import { loadCases } from './cases.ts';
 
-const PAGE_SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'test-render-page.js');
+const PAGE_SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'test-render-page.ts');
 
 const args = process.argv.slice(2);
 const update = args.includes('--update');
@@ -22,10 +22,15 @@ for (const testCase of cases) {
   for (const component of testCase.components) {
     const label = `${testCase.name}/${component}`;
     if (picks.length && !picks.includes(testCase.name) && !picks.includes(label)) continue;
-    const pageArgs = [PAGE_SCRIPT, testCase.name, component, ...(update ? ['--update'] : [])];
+    const pageArgs = ['--import', import.meta.resolve('tsx'), PAGE_SCRIPT, testCase.name, component, ...(update ? ['--update'] : [])];
     const result = JSON.parse(execFileSync(process.execPath, pageArgs, { encoding: 'utf8' }));
     if (result.skipped) {
       console.log(`skip  ${label} (not ported)`);
+      continue;
+    }
+    if (result.missing) {
+      failures++;
+      console.log(`FAIL ${label} missing reference`);
       continue;
     }
     if (result.updated) {

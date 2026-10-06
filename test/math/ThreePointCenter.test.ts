@@ -1,5 +1,5 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { test } from 'vitest';
 
 import { ThreePointCenter } from '../../src/math/ThreePointCenter.ts';
 import { fixtures, close } from '../helpers.ts';
