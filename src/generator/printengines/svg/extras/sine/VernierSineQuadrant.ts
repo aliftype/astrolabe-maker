@@ -57,7 +57,7 @@ export class VernierSineQuadrant {
     ctx.lineTo(0, -540);
     ctx.lineTo(36, -540);
     ctx.stroke();
-    ctx.arc(36, -36, 504, 270, 360);
+    ctx.arc(36, -36, 504, toRadians(270), 2 * Math.PI);
     ctx.stroke();
 
     ctx.beginPath();
@@ -100,30 +100,30 @@ export class VernierSineQuadrant {
     const ctx = this.ctx;
     //504 radius  387
     // ================ Draw Degree Scale =================
-    ctx.arc(0, 0, 501, 270, 360);
+    ctx.arc(0, 0, 501, toRadians(270), 2 * Math.PI);
     ctx.stroke();
-    ctx.arc(0, 0, 477, 270, 360);
+    ctx.arc(0, 0, 477, toRadians(270), 2 * Math.PI);
     ctx.stroke();
-    ctx.arc(0, 0, 482, 270, 360);
+    ctx.arc(0, 0, 482, toRadians(270), 2 * Math.PI);
     ctx.stroke();
 
     // create 1 degree marks
     for (let count = 1; count < 90; count++) {
-      ctx.rotate(-1);
+      ctx.rotate(toRadians(-1));
       ctx.moveTo(477, 0);
       ctx.lineTo(482, 0);
       ctx.stroke();
     }
-    ctx.rotate(89);
+    ctx.rotate(toRadians(89));
 
     // create 5 degree marks
     for (let count = 1; count < 18; count++) {
-      ctx.rotate(-5);
+      ctx.rotate(toRadians(-5));
       ctx.moveTo(474, 0);
       ctx.lineTo(501, 0);
       ctx.stroke();
     }
-    ctx.rotate(85);
+    ctx.rotate(toRadians(85));
 
     ctx.setFont(20);
     //Mark degrees
@@ -171,7 +171,7 @@ export class VernierSineQuadrant {
     ctx.moveTo(452, 0);
     ctx.lineTo(0, 0);
     ctx.lineTo(0, -452);
-    ctx.arc(0, 0, 414, 270, 360);
+    ctx.arc(0, 0, 414, toRadians(270), 2 * Math.PI);
     ctx.clip(); // set clipping
 
     // draw unit lines
@@ -253,9 +253,9 @@ export class VernierSineQuadrant {
     } else {
       ctx.strokeStyle = ctx.fillStyle = '#000000';
     }
-    ctx.arc(207, 0, 207, 180, 360);
+    ctx.arc(207, 0, 207, toRadians(180), 2 * Math.PI);
     ctx.stroke();
-    ctx.arc(0, -207, 207, 270, 90);
+    ctx.arc(0, -207, 207, toRadians(270), toRadians(90));
     ctx.stroke();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     // ================ Draw obliquity arc =================
@@ -263,36 +263,36 @@ export class VernierSineQuadrant {
     // radius is the Sine of the obliquity angle times the radius of the scale
     const obl = AstroMath.obliquity(AstroMath.getT(this.epochYear));
     const oblRadius = Math.sin(toRadians(obl)) * 414;
-    ctx.arc(0, 0, oblRadius, 270, 0);
+    ctx.arc(0, 0, oblRadius, toRadians(270), 0);
     ctx.stroke();
   }
 
   private drawVernier(): void {
     const ctx = this.ctx;
     // ================ Draw Vernier Scale =================
-    ctx.arc(0, 0, 414, 270, 360);
+    ctx.arc(0, 0, 414, toRadians(270), 2 * Math.PI);
     ctx.stroke();
-    ctx.arc(0, 0, 424, 270, 360);
+    ctx.arc(0, 0, 424, toRadians(270), 2 * Math.PI);
     ctx.stroke();
-    ctx.arc(0, 0, 434, 270, 360);
+    ctx.arc(0, 0, 434, toRadians(270), 2 * Math.PI);
     ctx.stroke();
-    ctx.arc(0, 0, 444, 270, 360);
+    ctx.arc(0, 0, 444, toRadians(270), 2 * Math.PI);
     ctx.stroke();
-    ctx.arc(0, 0, 454, 270, 360);
+    ctx.arc(0, 0, 454, toRadians(270), 2 * Math.PI);
     ctx.stroke();
-    ctx.arc(0, 0, 464, 270, 360);
+    ctx.arc(0, 0, 464, toRadians(270), 2 * Math.PI);
     ctx.stroke();
-    ctx.arc(0, 0, 474, 270, 360);
+    ctx.arc(0, 0, 474, toRadians(270), 2 * Math.PI);
     ctx.stroke();
 
     // create 5 degree marks
     for (let count = 1; count < 18; count++) {
-      ctx.rotate(-5);
+      ctx.rotate(toRadians(-5));
       ctx.moveTo(414, 0);
       ctx.lineTo(474, 0);
       ctx.stroke();
     }
-    ctx.rotate(85);
+    ctx.rotate(toRadians(85));
 
     // draw vernier lines
     let x1: number;

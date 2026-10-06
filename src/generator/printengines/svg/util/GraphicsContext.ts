@@ -10,7 +10,7 @@ interface Point {
 type Segment =
   | { type: 'M'; x: number; y: number }
   | { type: 'L'; x: number; y: number }
-  | { type: 'A'; cx: number; cy: number; r: number; a1: number; a2: number; x: number; y: number }
+  | { type: 'A'; cx: number; cy: number; r: number; start: number; sweep: number; x: number; y: number }
   | { type: 'Z' };
 
 type Anchor = 'start' | 'middle' | 'end';
@@ -45,8 +45,6 @@ export const PAGE_WIDTH = 612;
 export const PAGE_HEIGHT = 792;
 const FONT_FAMILY = "'Nimbus Roman', 'Nimbus Roman No9 L', 'TeX Gyre Termes', 'Times New Roman', Times, serif";
 const SYMBOLS_FAMILY = "'Noto Sans Symbols', 'Segoe UI Symbol', 'Apple Symbols', sans-serif";
-
-const DEGREES_TO_RADIANS = Math.PI / 180;
 
 function multiply(m: Matrix, n: Matrix): Matrix {
   return [
@@ -161,30 +159,33 @@ export class GraphicsContext {
     this.lineToDevice({ x: cp.x + d.x, y: cp.y + d.y });
   }
 
-  arc(x: number, y: number, r: number, angle1: number, angle2: number): void {
+  // As in Canvas, angles are in radians. Arcs follow increasing angles, or decreasing angles when counterclockwise.
+  // Sweeps of one turn or more draw a full circle.
+  arc(x: number, y: number, r: number, startAngle: number, endAngle: number, counterclockwise = false): void {
     const m = this.state.ctm;
     if (Math.abs(m[0] - m[3]) > 1e-9 || Math.abs(m[1] + m[2]) > 1e-9) {
       throw new Error('arc needs a transformation without shearing, reflection or uneven scaling');
     }
-    while (angle2 < angle1) {
-      angle2 += 360;
-    }
-    const start = this.transform(x + r * Math.cos(angle1 * DEGREES_TO_RADIANS), y + r * Math.sin(angle1 * DEGREES_TO_RADIANS));
-    const end = this.transform(x + r * Math.cos(angle2 * DEGREES_TO_RADIANS), y + r * Math.sin(angle2 * DEGREES_TO_RADIANS));
+    const turn = 2 * Math.PI;
+    const span = counterclockwise ? startAngle - endAngle : endAngle - startAngle;
+    const sweep = (span >= turn ? turn : ((span % turn) + turn) % turn) * (counterclockwise ? -1 : 1);
+    const endAngleOnCircle = Math.abs(sweep) === turn ? startAngle : endAngle;
+    const start = this.transform(x + r * Math.cos(startAngle), y + r * Math.sin(startAngle));
+    const end = this.transform(x + r * Math.cos(endAngleOnCircle), y + r * Math.sin(endAngleOnCircle));
     if (this.state.currentPoint) {
       this.lineToDevice(start);
     } else {
       this.moveToDevice(start);
     }
     const center = this.transform(x, y);
-    const rotation = Math.atan2(m[1], m[0]) / DEGREES_TO_RADIANS;
+    const rotation = Math.atan2(m[1], m[0]);
     this.state.path.push({
       type: 'A',
       cx: center.x,
       cy: center.y,
       r: r * this.scaleFactor,
-      a1: angle1 + rotation,
-      a2: angle2 + rotation,
+      start: startAngle + rotation,
+      sweep,
       x: end.x,
       y: end.y,
     });
@@ -239,8 +240,8 @@ export class GraphicsContext {
   }
 
   rotate(angle: number): void {
-    const c = Math.cos(angle * DEGREES_TO_RADIANS);
-    const s = Math.sin(angle * DEGREES_TO_RADIANS);
+    const c = Math.cos(angle);
+    const s = Math.sin(angle);
     this.state.ctm = multiply(this.state.ctm, [c, s, -s, c, 0, 0]);
   }
 
@@ -348,16 +349,18 @@ export class GraphicsContext {
       } else if (segment.type === 'Z') {
         d.push('Z');
       } else {
-        const sweep = segment.a2 - segment.a1;
+        const sweep = Math.abs(segment.sweep);
+        // the page's y is flipped, so increasing angles go the negative way in SVG
+        const direction = segment.sweep < 0 ? 1 : 0;
         const r = fmt(Math.abs(segment.r));
-        if (sweep >= 360 - 1e-9) {
-          const mid = (segment.a1 + 180) * DEGREES_TO_RADIANS;
+        if (sweep >= 2 * Math.PI - 1e-11) {
+          const mid = segment.start + Math.sign(segment.sweep) * Math.PI;
           const mx = segment.cx + segment.r * Math.cos(mid);
           const my = segment.cy + segment.r * Math.sin(mid);
-          d.push(`A${r} ${r} 0 0 0 ${fmt(mx)} ${y(my)}`);
-          d.push(`A${r} ${r} 0 0 0 ${fmt(segment.x)} ${y(segment.y)}`);
+          d.push(`A${r} ${r} 0 0 ${direction} ${fmt(mx)} ${y(my)}`);
+          d.push(`A${r} ${r} 0 0 ${direction} ${fmt(segment.x)} ${y(segment.y)}`);
         } else if (sweep > 0) {
-          d.push(`A${r} ${r} 0 ${sweep > 180 ? 1 : 0} 0 ${fmt(segment.x)} ${y(segment.y)}`);
+          d.push(`A${r} ${r} 0 ${sweep > Math.PI ? 1 : 0} ${direction} ${fmt(segment.x)} ${y(segment.y)}`);
         }
       }
     }

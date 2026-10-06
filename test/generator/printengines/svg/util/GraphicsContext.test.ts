@@ -13,37 +13,44 @@ function paths(ctx: GraphicsContext): string[] {
 test('arc draws a line from the current point', () => {
   const ctx = new GraphicsContext(font);
   ctx.moveTo(0, 0);
-  ctx.arc(0, 0, 10, 0, 90);
+  ctx.arc(0, 0, 10, 0, Math.PI / 2);
   ctx.stroke();
   assert.deepEqual(paths(ctx), ['M0 792L10 792A10 10 0 0 0 0 782']);
 });
 
-test('arc goes counterclockwise when angle2 is smaller than angle1', () => {
+test('wraps the arc past 360° when the end angle precedes the start angle', () => {
   const ctx = new GraphicsContext(font);
-  ctx.arc(0, 0, 10, 270, 90);
+  ctx.arc(0, 0, 10, 1.5 * Math.PI, Math.PI / 2);
   ctx.stroke();
   assert.deepEqual(paths(ctx), ['M0 802A10 10 0 0 0 0 782']);
 });
 
+test('counterclockwise arcs go towards decreasing angles', () => {
+  const ctx = new GraphicsContext(font);
+  ctx.arc(0, 0, 10, 0, Math.PI / 2, true);
+  ctx.stroke();
+  assert.deepEqual(paths(ctx), ['M10 792A10 10 0 1 1 0 782']);
+});
+
 test('full circles are written as two arcs', () => {
   const ctx = new GraphicsContext(font);
-  ctx.arc(100, 100, 10, 0, 360);
+  ctx.arc(100, 100, 10, 0, 2 * Math.PI);
   ctx.stroke();
   assert.deepEqual(paths(ctx), ['M110 692A10 10 0 0 0 90 692A10 10 0 0 0 110 692']);
 });
 
 test('converts negative arc radii to positive radii', () => {
   const ctx = new GraphicsContext(font);
-  ctx.arc(0, 0, -10, 0, 90);
+  ctx.arc(0, 0, -10, 0, Math.PI / 2);
   ctx.stroke();
   assert.deepEqual(paths(ctx), ['M-10 792A10 10 0 0 0 0 802']);
 });
 
 test('clip keeps the current path', () => {
   const ctx = new GraphicsContext(font);
-  ctx.arc(0, 0, 10, 0, 360);
+  ctx.arc(0, 0, 10, 0, 2 * Math.PI);
   ctx.clip();
-  ctx.arc(0, 0, 5, 0, 360);
+  ctx.arc(0, 0, 5, 0, 2 * Math.PI);
   ctx.stroke();
   const svg = ctx.toSVG();
   assert.match(svg, /<clipPath id="clip0"><path d="M10 792A10 10 0 0 0 -10 792A10 10 0 0 0 10 792"\/><\/clipPath>/);
@@ -52,10 +59,10 @@ test('clip keeps the current path', () => {
 
 test('nested clips are intersected', () => {
   const ctx = new GraphicsContext(font);
-  ctx.arc(0, 0, 10, 0, 360);
+  ctx.arc(0, 0, 10, 0, 2 * Math.PI);
   ctx.clip();
   ctx.beginPath();
-  ctx.arc(5, 0, 10, 0, 360);
+  ctx.arc(5, 0, 10, 0, 2 * Math.PI);
   ctx.clip();
   ctx.beginPath();
   ctx.moveTo(0, 0);
@@ -66,9 +73,9 @@ test('nested clips are intersected', () => {
 
 test("clip('evenodd') clips to the ring between two circles", () => {
   const ctx = new GraphicsContext(font);
-  ctx.arc(0, 0, 10, 0, 360);
+  ctx.arc(0, 0, 10, 0, 2 * Math.PI);
   ctx.moveTo(5, 0);
-  ctx.arc(0, 0, 5, 0, 360);
+  ctx.arc(0, 0, 5, 0, 2 * Math.PI);
   ctx.clip('evenodd');
   ctx.beginPath();
   ctx.moveTo(0, 0);
@@ -92,9 +99,9 @@ test('restore restores the path and the transformation', () => {
   assert.deepEqual(paths(ctx), ['M0 792L1 792']);
 });
 
-test('rotations that add up to 360 degrees return to the start', () => {
+test('rotations that add up to a whole turn return to the start', () => {
   const ctx = new GraphicsContext(font);
-  for (let i = 0; i < 360; i++) ctx.rotate(1);
+  for (let i = 0; i < 360; i++) ctx.rotate(Math.PI / 180);
   ctx.moveTo(10, 0);
   ctx.lineTo(20, 0);
   ctx.stroke();
@@ -126,7 +133,7 @@ test('centered text is anchored in the middle', () => {
 test('rotated text', () => {
   const ctx = new GraphicsContext(font);
   ctx.setFont(10);
-  ctx.rotate(90);
+  ctx.rotate(Math.PI / 2);
   ctx.moveTo(10, 0);
   ctx.show('A&B');
   assert.match(ctx.toSVG(), /<text transform="matrix\(0 -1 1 0 0 782\)" font-size="10" fill="#000000">A&amp;B<\/text>/);
@@ -191,11 +198,11 @@ test('text is written and measured as given', () => {
 
 test('restore goes back to the saved clip', () => {
   const ctx = new GraphicsContext(font);
-  ctx.arc(0, 0, 10, 0, 360);
+  ctx.arc(0, 0, 10, 0, 2 * Math.PI);
   ctx.clip();
   ctx.beginPath();
   ctx.save();
-  ctx.arc(5, 0, 10, 0, 360);
+  ctx.arc(5, 0, 10, 0, 2 * Math.PI);
   ctx.clip();
   ctx.beginPath();
   ctx.moveTo(0, 0);

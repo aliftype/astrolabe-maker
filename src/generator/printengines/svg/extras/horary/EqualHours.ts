@@ -74,10 +74,10 @@ export class EqualHours {
       ctx.lineTo(0, -508);
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(0, 0, 508, 270, 360);
+      ctx.arc(0, 0, 508, toRadians(270), 2 * Math.PI);
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(0, 0, 3, 0, 360);
+      ctx.arc(0, 0, 3, 0, 2 * Math.PI);
       ctx.stroke();
     } else if (orientation === 'left') {
       // draw outlines
@@ -90,10 +90,10 @@ export class EqualHours {
       ctx.lineTo(0, -508);
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(0, 0, 508, 180, 270);
+      ctx.arc(0, 0, 508, toRadians(180), toRadians(270));
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(0, 0, 3, 0, 360);
+      ctx.arc(0, 0, 3, 0, 2 * Math.PI);
       ctx.stroke();
     }
   }
@@ -118,7 +118,7 @@ export class EqualHours {
       ctx.lineTo(0, -504);
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(0, 0, 504, 270, 360);
+      ctx.arc(0, 0, 504, toRadians(270), 2 * Math.PI);
       ctx.stroke();
     } else if (orientation === 'left') {
       // draw outlines
@@ -131,7 +131,7 @@ export class EqualHours {
       ctx.lineTo(0, -504);
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(0, 0, 504, 180, 270);
+      ctx.arc(0, 0, 504, toRadians(180), toRadians(270));
       ctx.stroke();
     }
   }
@@ -161,31 +161,31 @@ export class EqualHours {
 
     // draw scales
     ctx.beginPath();
-    ctx.arc(0, 0, 504, 270, 360);
+    ctx.arc(0, 0, 504, toRadians(270), 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 494, 270, 360);
+    ctx.arc(0, 0, 494, toRadians(270), 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 484, 270, 360);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(0, 0, 469, 270, 360);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, 0, 467, 270, 360);
+    ctx.arc(0, 0, 484, toRadians(270), 2 * Math.PI);
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.arc(0, 0, 452, 270, 360);
+    ctx.arc(0, 0, 469, toRadians(270), 2 * Math.PI);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 467, toRadians(270), 2 * Math.PI);
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.arc(0, 0, 437, 270, 360);
+    ctx.arc(0, 0, 452, toRadians(270), 2 * Math.PI);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 437, toRadians(270), 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 435, 270, 360);
+    ctx.arc(0, 0, 435, toRadians(270), 2 * Math.PI);
     ctx.stroke();
 
     // create 1 degree marks
@@ -204,9 +204,9 @@ export class EqualHours {
       }
       ctx.lineTo(504, 0);
       ctx.stroke();
-      ctx.rotate(-1);
+      ctx.rotate(toRadians(-1));
     }
-    ctx.rotate(90);
+    ctx.rotate(toRadians(90));
 
     //Mark degrees
     ctx.setFont(10);
@@ -235,7 +235,7 @@ export class EqualHours {
     // draw hour lines
     // draw noon line
     ctx.beginPath();
-    ctx.arc(noonRadius, 0, noonRadius, 180, 360);
+    ctx.arc(noonRadius, 0, noonRadius, toRadians(180), 2 * Math.PI);
     ctx.stroke();
 
     //draw equinox and solstice lines
@@ -257,16 +257,16 @@ export class EqualHours {
     const interSectWS2 = new InterSect(0, 0, winterRadius2, noonRadius, 0, noonRadius);
 
     ctx.beginPath();
-    ctx.arc(0, 0, summerRadius, 270, interSectSS.getAngle2());
+    ctx.arc(0, 0, summerRadius, toRadians(270), toRadians(interSectSS.getAngle2()));
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, equinoxRadius, 270, interSectEq.getAngle2());
+    ctx.arc(0, 0, equinoxRadius, toRadians(270), toRadians(interSectEq.getAngle2()));
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, winterRadius, 270, interSectWS.getAngle2());
+    ctx.arc(0, 0, winterRadius, toRadians(270), toRadians(interSectWS.getAngle2()));
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, winterRadius2, 270, interSectWS2.getAngle2());
+    ctx.arc(0, 0, winterRadius2, toRadians(270), toRadians(interSectWS2.getAngle2()));
     ctx.stroke();
 
     let count = 8;
@@ -349,11 +349,11 @@ export class EqualHours {
         ctx.beginPath();
         ctx.save();
         ctx.moveTo(0, 0);
-        ctx.arc(0, 0, this.workingRadius, 270, 360);
+        ctx.arc(0, 0, this.workingRadius, toRadians(270), 2 * Math.PI);
         ctx.clip();
 
         ctx.beginPath();
-        ctx.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, angle1, angle2);
+        ctx.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, toRadians(angle1), toRadians(angle2));
         ctx.stroke();
 
         //remove clipping
@@ -389,12 +389,12 @@ export class EqualHours {
     // draw 31 radials
     for (let i = 1; i < 31; i++) {
       const rotation = (90.0 / 31.0) * i;
-      ctx.rotate(-rotation);
+      ctx.rotate(toRadians(-rotation));
       ctx.beginPath();
       ctx.moveTo(0, -316.8);
       ctx.lineTo(0, -504);
       ctx.stroke();
-      ctx.rotate(rotation);
+      ctx.rotate(toRadians(rotation));
     }
 
     // draw arcs
@@ -405,7 +405,7 @@ export class EqualHours {
       ctx.lineTo(-x, 36);
       ctx.stroke();
 
-      ctx.arc(0, 0, x, 180, 270);
+      ctx.arc(0, 0, x, toRadians(180), toRadians(270));
       ctx.stroke();
     }
   }
@@ -425,13 +425,13 @@ export class EqualHours {
     ctx.translate(468, 0);
     // Add months
     ctx.setFont(10);
-    ctx.rotate(-90);
+    ctx.rotate(toRadians(-90));
     for (let i = 0; i < 12; i++) {
       const x = 489.6 - i * 14.4 - 3;
       ctx.moveTo(-30, -x);
       ctx.show(Astrolabe.MONTHS[11 - i].substring(0, 3).toUpperCase());
     }
-    ctx.rotate(90);
+    ctx.rotate(toRadians(90));
 
     // add days
     const interval = 90.0 / 31.0;
@@ -480,20 +480,20 @@ export class EqualHours {
     ctx.translate(468 - medallionRadius, -medallionRadius);
 
     //set initial rotation
-    ctx.rotate(-45);
+    ctx.rotate(toRadians(-45));
 
     //draw circles
     ctx.beginPath();
-    ctx.arc(0, 0, medallionRadius - 5, 0, 360);
+    ctx.arc(0, 0, medallionRadius - 5, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, medallionRadius - 7, 0, 360);
+    ctx.arc(0, 0, medallionRadius - 7, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, medallionRadius - 22, 0, 360);
+    ctx.arc(0, 0, medallionRadius - 22, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, medallionRadius - 37, 0, 360);
+    ctx.arc(0, 0, medallionRadius - 37, 0, 2 * Math.PI);
     ctx.stroke();
 
     // label segments
@@ -571,7 +571,7 @@ export class EqualHours {
 
     // label year
     // Label year
-    ctx.rotate(-90);
+    ctx.rotate(toRadians(-90));
     ctx.setFont(18);
     ctx.moveTo(-170, -6);
     ctx.show(String(year));
@@ -583,13 +583,13 @@ export class EqualHours {
     ctx.moveTo(-175, +10);
     ctx.lineTo(-128, +10);
     ctx.stroke();
-    ctx.rotate(90);
+    ctx.rotate(toRadians(90));
 
     // mark segments
     const markRotation = 360.0 / 28.0 / 2.0;
     for (let i = 0; i < 28; i++) {
       const rotation = (360.0 / 28.0) * i;
-      ctx.rotate(-rotation);
+      ctx.rotate(toRadians(-rotation));
       ctx.beginPath();
       ctx.setFont(12);
       if (dominicalSeguenceList[i].length > 1) {
@@ -600,12 +600,12 @@ export class EqualHours {
         ctx.moveTo(0, medallionRadius - 18);
         SVGToolKit.centerText(ctx, dominicalSeguenceList[i].substring(1));
 
-        ctx.rotate(-markRotation);
+        ctx.rotate(toRadians(-markRotation));
         ctx.beginPath();
         ctx.moveTo(medallionRadius - 7, 0);
         ctx.lineTo(medallionRadius - 37, 0);
         ctx.stroke();
-        ctx.rotate(markRotation);
+        ctx.rotate(toRadians(markRotation));
       } else {
         ctx.moveTo(0, medallionRadius - 18);
         SVGToolKit.centerText(ctx, dominicalSeguenceList[i]);
@@ -619,23 +619,23 @@ export class EqualHours {
 
         // if the previous letter was doubled, Mark the tick long
         if (dominicalSeguenceList[markIndex].length === 1) {
-          ctx.rotate(-markRotation);
+          ctx.rotate(toRadians(-markRotation));
           ctx.beginPath();
           ctx.moveTo(medallionRadius - 7, 0);
           ctx.lineTo(medallionRadius - 22, 0);
           ctx.stroke();
-          ctx.rotate(markRotation);
+          ctx.rotate(toRadians(markRotation));
         } else {
-          ctx.rotate(-markRotation);
+          ctx.rotate(toRadians(-markRotation));
           ctx.beginPath();
           ctx.moveTo(medallionRadius - 7, 0);
           ctx.lineTo(medallionRadius - 37, 0);
           ctx.stroke();
-          ctx.rotate(markRotation);
+          ctx.rotate(toRadians(markRotation));
         }
       }
 
-      ctx.rotate(rotation);
+      ctx.rotate(toRadians(rotation));
     }
   }
 

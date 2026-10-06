@@ -47,11 +47,11 @@ export class FrontPrintEngine {
     const ctx = this.ctx;
     // draws the circles for the tropics and equator
     // ================ Draw Tropics =================
-    ctx.arc(0, 0, myAstrolabe.capricornRadius, 0, 360);
+    ctx.arc(0, 0, myAstrolabe.capricornRadius, 0, 2 * Math.PI);
     ctx.stroke();
-    ctx.arc(0, 0, myAstrolabe.equatorRadius, 0, 360);
+    ctx.arc(0, 0, myAstrolabe.equatorRadius, 0, 2 * Math.PI);
     ctx.stroke();
-    ctx.arc(0, 0, myAstrolabe.cancerRadius, 0, 360);
+    ctx.arc(0, 0, myAstrolabe.cancerRadius, 0, 2 * Math.PI);
     ctx.stroke();
     // ================ End Tropics =================
   }
@@ -125,7 +125,7 @@ export class FrontPrintEngine {
       } else {
         ctx.lineWidth = 0.1;
       }
-      ctx.arc(0, center, radius, 0, 360);
+      ctx.arc(0, center, radius, 0, 2 * Math.PI);
       ctx.stroke();
       if (altitude === 20 || altitude === 40 || altitude === 60) {
         if (altitude === 20) {
@@ -165,9 +165,9 @@ export class FrontPrintEngine {
       ctx.save();
       // Limit twilight lines to the region the Sun can reach between the tropics.
       ctx.beginPath();
-      ctx.arc(0, 0, myAstrolabe.capricornRadius, 0, 360);
+      ctx.arc(0, 0, myAstrolabe.capricornRadius, 0, 2 * Math.PI);
       ctx.moveTo(myAstrolabe.cancerRadius, 0);
-      ctx.arc(0, 0, myAstrolabe.cancerRadius, 0, 360);
+      ctx.arc(0, 0, myAstrolabe.cancerRadius, 0, 2 * Math.PI);
       ctx.clip('evenodd');
       ctx.beginPath();
       ctx.setLineDash([4, 4]); // set dashed line
@@ -198,7 +198,7 @@ export class FrontPrintEngine {
     //compute radius
     const radius = myAstrolabe.equatorRadius * (Math.cos(toRadians(altitude)) / denominator);
     if (Math.abs(radius) < 1e6) {
-      ctx.arc(0, center, Math.abs(radius), 0, 360);
+      ctx.arc(0, center, Math.abs(radius), 0, 2 * Math.PI);
     } else {
       const y = -myAstrolabe.equatorRadius * Math.tan(toRadians((latitude - altitude) / 2));
       ctx.moveTo(-myAstrolabe.capricornRadius, y);
@@ -229,7 +229,7 @@ export class FrontPrintEngine {
       //compute radius
       radius = myAstrolabe.equatorRadius * (Math.cos(toRadians(0)) / (Math.sin(toRadians(latitude)) + Math.sin(toRadians(0))));
       //draw
-      ctx.arc(0, center, radius, 0, 360);
+      ctx.arc(0, center, radius, 0, 2 * Math.PI);
       ctx.stroke();
       if (latitude === 20 || latitude === 40 || latitude === 60) {
         if (latitude === 20) {
@@ -271,12 +271,12 @@ export class FrontPrintEngine {
       // at the equator the unequal hour lines are not arcs, but radial lines
       // Below a half degree latitude they don't draw properly, so substitute radial lines
       for (let i = 1; i < 12; i++) {
-        ctx.rotate(-15);
+        ctx.rotate(toRadians(-15));
         ctx.moveTo(myAstrolabe.capricornRadius, 0);
         ctx.lineTo(myAstrolabe.cancerRadius, 0);
         ctx.stroke();
       }
-      ctx.rotate(165);
+      ctx.rotate(toRadians(165));
     } else {
       let temp = Math.tan(toRadians(Math.abs(myAstrolabe.location.latitude))) * Math.tan(toRadians(23.44));
       if (temp > 1) {
@@ -295,9 +295,9 @@ export class FrontPrintEngine {
         //compute clipping
         const myInterSect = new InterSect(centerX, centerY, radius, 0, 0, myAstrolabe.cancerRadius);
         const myInterSect2 = new InterSect(-centerX, centerY, radius, 0, 0, myAstrolabe.cancerRadius);
-        ctx.arc(centerX, centerY, radius, myInterSect.getAngle2(), 360);
+        ctx.arc(centerX, centerY, radius, toRadians(myInterSect.getAngle2()), 2 * Math.PI);
         ctx.stroke();
-        ctx.arc(-centerX, centerY, radius, 90, myInterSect2.getAngle1());
+        ctx.arc(-centerX, centerY, radius, toRadians(90), toRadians(myInterSect2.getAngle1()));
         ctx.stroke();
       }
     }
@@ -322,7 +322,7 @@ export class FrontPrintEngine {
         ctx.moveTo(-myAstrolabe.equatorRadius, 0);
         ctx.lineTo(myAstrolabe.equatorRadius, 0);
         ctx.stroke();
-        ctx.rotate(myAstrolabe.azimuthInterval);
+        ctx.rotate(toRadians(myAstrolabe.azimuthInterval));
       }
     } else {
       // draw circles for azimuths
@@ -363,12 +363,12 @@ export class FrontPrintEngine {
         if (Math.abs(myAstrolabe.location.latitude) === 0.0) {
           // there is no horizon circle at 0 degrees, so intersecting will not work
           // use hardcoded 0-180 instead
-          ctx.arc(centerX, centerY, radius, 0, 180);
+          ctx.arc(centerX, centerY, radius, 0, toRadians(180));
           ctx.stroke();
         } else {
           //compute intersection with horizon circle
           const myInterSect = new InterSect(centerX, centerY, radius, 0, hCenter, hRadius);
-          ctx.arc(centerX, centerY, radius, myInterSect.getAngle1(), myInterSect.getAngle2());
+          ctx.arc(centerX, centerY, radius, toRadians(myInterSect.getAngle1()), toRadians(myInterSect.getAngle2()));
           ctx.stroke();
         }
         azimuth = azimuth + myAstrolabe.azimuthInterval;
@@ -393,10 +393,10 @@ export class FrontPrintEngine {
 
     //draw over zenith
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-    ctx.arc(0, zenithCenter, zenithRadius, 0, 360);
+    ctx.arc(0, zenithCenter, zenithRadius, 0, 2 * Math.PI);
     ctx.fill();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
-    ctx.arc(0, zenithCenter, zenithRadius, 0, 360);
+    ctx.arc(0, zenithCenter, zenithRadius, 0, 2 * Math.PI);
     ctx.stroke();
 
     if (Math.abs(myAstrolabe.location.latitude) < 90.0) {
@@ -418,12 +418,12 @@ export class FrontPrintEngine {
       if (Math.abs(myAstrolabe.location.latitude) === 0.0) {
         // there is no horizon circle at 0 degrees, so intersecting will not work
         // use hardcoded 0-180 instead
-        ctx.arc(centerX, centerY, radius, 0, 180);
+        ctx.arc(centerX, centerY, radius, 0, toRadians(180));
         ctx.stroke();
       } else {
         //compute intersection with horizon circle
         const myInterSect = new InterSect(centerX, centerY, radius, 0, hCenter, hRadius);
-        ctx.arc(centerX, centerY, radius, myInterSect.getAngle1(), myInterSect.getAngle2());
+        ctx.arc(centerX, centerY, radius, toRadians(myInterSect.getAngle1()), toRadians(myInterSect.getAngle2()));
         ctx.stroke();
       }
 
@@ -442,15 +442,15 @@ export class FrontPrintEngine {
       // if the plate alone is being drawn, draw line for edge (inner rim of limb)
       ctx.beginPath();
       ctx.strokeStyle = ctx.fillStyle = '#000000';
-      ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius, 0, 360);
+      ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius, 0, 2 * Math.PI);
       ctx.stroke();
     }
     // Set Clipping
-    ctx.arc(0, 0, this.myAstrolabe.capricornRadius, 0, 360);
+    ctx.arc(0, 0, this.myAstrolabe.capricornRadius, 0, 2 * Math.PI);
     ctx.clip();
 
     // Find center of page and mark it
-    ctx.arc(0, 0, 5, 0, 360);
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.stroke();
 
     // draw The Tropics
@@ -512,9 +512,9 @@ export class FrontPrintEngine {
     if (this.myAstrolabe.degreeScaleType === 1 || this.myAstrolabe.degreeScaleType === 2) { // If the scale is in degrees, not minutes
       if (this.myAstrolabe.hourMarkings === 2 || this.myAstrolabe.hourMarkings === 3) { // Symbol markings
         // show the front degree scale
-        ctx.arc(0, 0, this.myAstrolabe.materRadius - 4, 0, 360);
+        ctx.arc(0, 0, this.myAstrolabe.materRadius - 4, 0, 2 * Math.PI);
         ctx.stroke();
-        ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius + 10, 0, 360);
+        ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius + 10, 0, 2 * Math.PI);
         ctx.stroke();
         rotationIncrement = 1.0;
         // create degree marks
@@ -522,18 +522,18 @@ export class FrontPrintEngine {
           ctx.moveTo(this.myAstrolabe.innerLimbRadius + 5, 0);
           ctx.lineTo(this.myAstrolabe.innerLimbRadius + 10, 0);
           ctx.stroke();
-          ctx.rotate(rotationIncrement);
+          ctx.rotate(toRadians(rotationIncrement));
         }
         // create 5 degree marks
         for (count = 1; count <= 72; count++) {
           ctx.moveTo(this.myAstrolabe.innerLimbRadius, 0);
           ctx.lineTo(this.myAstrolabe.innerLimbRadius + 10, 0);
           ctx.stroke();
-          ctx.rotate(5 * rotationIncrement);
+          ctx.rotate(toRadians(5 * rotationIncrement));
         }
       } else { // anything else
         // show the front degree scale
-        ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius + 20, 0, 360);
+        ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius + 20, 0, 2 * Math.PI);
         ctx.stroke();
         rotationIncrement = 1.0;
         // create degree marks
@@ -541,34 +541,34 @@ export class FrontPrintEngine {
           ctx.moveTo(this.myAstrolabe.innerLimbRadius + 15, 0);
           ctx.lineTo(this.myAstrolabe.innerLimbRadius + 20, 0);
           ctx.stroke();
-          ctx.rotate(rotationIncrement);
+          ctx.rotate(toRadians(rotationIncrement));
         }
         // create 10 degree marks
         for (count = 1; count <= 36; count++) {
           ctx.moveTo(this.myAstrolabe.innerLimbRadius + 20, 0);
           ctx.lineTo(this.myAstrolabe.innerLimbRadius, 0);
           ctx.stroke();
-          ctx.rotate(10 * rotationIncrement);
+          ctx.rotate(toRadians(10 * rotationIncrement));
         }
         // create 5 degree marks
-        ctx.rotate(5);
+        ctx.rotate(toRadians(5));
         for (count = 1; count <= 36; count++) {
           ctx.moveTo(this.myAstrolabe.innerLimbRadius + 10, 0);
           ctx.lineTo(this.myAstrolabe.innerLimbRadius + 20, 0);
           ctx.stroke();
-          ctx.rotate(10 * rotationIncrement);
+          ctx.rotate(toRadians(10 * rotationIncrement));
         }
-        ctx.rotate(-5);
+        ctx.rotate(toRadians(-5));
         // create hour marks 15 degree
         for (count = 1; count <= 24; count++) {
           ctx.moveTo(this.myAstrolabe.innerLimbRadius + 20, 0);
           ctx.lineTo(this.myAstrolabe.innerLimbRadius + 25, 0);
           ctx.stroke();
-          ctx.rotate(15 * rotationIncrement);
+          ctx.rotate(toRadians(15 * rotationIncrement));
         }
       }
     } else { // Scale is in minutes not degrees
-      ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius + 5, 0, 360);
+      ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius + 5, 0, 2 * Math.PI);
       ctx.stroke();
       // create 5 minute marks
       rotationIncrement = 360 / 1440; //degrees per minute
@@ -576,21 +576,21 @@ export class FrontPrintEngine {
         ctx.moveTo(this.myAstrolabe.innerLimbRadius + 5, 0);
         ctx.lineTo(this.myAstrolabe.innerLimbRadius, 0);
         ctx.stroke();
-        ctx.rotate(5 * rotationIncrement);
+        ctx.rotate(toRadians(5 * rotationIncrement));
       }
       // create 15 minute marks
       for (count = 1; count <= 96; count++) {
         ctx.moveTo(this.myAstrolabe.innerLimbRadius + 10, 0);
         ctx.lineTo(this.myAstrolabe.innerLimbRadius, 0);
         ctx.stroke();
-        ctx.rotate(15 * rotationIncrement);
+        ctx.rotate(toRadians(15 * rotationIncrement));
       }
       // create hour marks
       for (count = 1; count <= 24; count++) {
         ctx.moveTo(this.myAstrolabe.innerLimbRadius + 15, 0);
         ctx.lineTo(this.myAstrolabe.innerLimbRadius, 0);
         ctx.stroke();
-        ctx.rotate(60 * rotationIncrement);
+        ctx.rotate(toRadians(60 * rotationIncrement));
       }
     }
   }
@@ -654,12 +654,12 @@ export class FrontPrintEngine {
       for (count = 0; count < 23; count++) {
         SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.SYMBOLLETTERS[count], 10, -(-90 + (count + 1) * 15), this.myAstrolabe.materRadius - 18);
       }
-      ctx.rotate(7.5);
+      ctx.rotate(toRadians(7.5));
       for (count = 0; count <= 23; count++) {
         SVGToolKit.diamond(ctx, this.myAstrolabe.materRadius - 14, 0);
-        ctx.rotate(15);
+        ctx.rotate(toRadians(15));
       }
-      ctx.rotate(-7.5);
+      ctx.rotate(toRadians(-7.5));
     }
 
     // Label the degree scale, if any
@@ -712,12 +712,12 @@ export class FrontPrintEngine {
     // ==================== Create Mater Limb ====================
     // Draw outer circle
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-    ctx.arc(0, 0, this.myAstrolabe.materRadius, 0, 360);
+    ctx.arc(0, 0, this.myAstrolabe.materRadius, 0, 2 * Math.PI);
     ctx.fill();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
-    ctx.arc(0, 0, this.myAstrolabe.materRadius, 0, 360);
+    ctx.arc(0, 0, this.myAstrolabe.materRadius, 0, 2 * Math.PI);
     ctx.stroke();
-    ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius, 0, 360);
+    ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius, 0, 2 * Math.PI);
     ctx.stroke();
 
     this.drawLimbScale();
@@ -795,7 +795,7 @@ export class FrontPrintEngine {
         ctx.lineTo(-(count * degreeInterval), currentBoxHalfSide + 4);
         ctx.stroke();
       }
-      ctx.rotate(90);
+      ctx.rotate(toRadians(90));
     }
 
     // draw 5 degree marks
@@ -813,7 +813,7 @@ export class FrontPrintEngine {
         ctx.lineTo(-(count * degreeInterval), currentBoxHalfSide + 8);
         ctx.stroke();
       }
-      ctx.rotate(90);
+      ctx.rotate(toRadians(90));
     }
 
     // draw 10 degree marks
@@ -849,7 +849,7 @@ export class FrontPrintEngine {
           SVGToolKit.centerText(ctx, String(count * 10));
         }
       }
-      ctx.rotate(90);
+      ctx.rotate(toRadians(90));
     }
 
     // draw diagonal divisions
@@ -873,13 +873,13 @@ export class FrontPrintEngine {
     // draw wind rose
     const windRose = boxHalfSide / 2.0;
     ctx.beginPath();
-    ctx.arc(0, 0, windRose, 0, 360);
+    ctx.arc(0, 0, windRose, 0, 2 * Math.PI);
     ctx.stroke();
-    ctx.arc(0, 0, windRose - 4, 0, 360);
+    ctx.arc(0, 0, windRose - 4, 0, 2 * Math.PI);
     ctx.stroke();
-    ctx.arc(0, 0, windRose - 16, 0, 360);
+    ctx.arc(0, 0, windRose - 16, 0, 2 * Math.PI);
     ctx.stroke();
-    ctx.arc(0, 0, windRose - 20, 0, 360);
+    ctx.arc(0, 0, windRose - 20, 0, 2 * Math.PI);
     ctx.stroke();
 
     for (count = 0; count < 32; count++) {
@@ -887,7 +887,7 @@ export class FrontPrintEngine {
       ctx.moveTo(0, windRose - 4);
       ctx.lineTo(0, windRose - 16);
       ctx.stroke();
-      ctx.rotate(11.25);
+      ctx.rotate(toRadians(11.25));
     }
 
     for (count = 0; count < 16; count++) {
@@ -895,7 +895,7 @@ export class FrontPrintEngine {
       ctx.moveTo(0, 0);
       ctx.lineTo(0, windRose - 16);
       ctx.stroke();
-      ctx.rotate(22.5);
+      ctx.rotate(toRadians(22.5));
     }
 
     // Label
@@ -905,15 +905,15 @@ export class FrontPrintEngine {
     ctx.moveTo(0, -(boxHalfSide + 20));
     ctx.setFont(20);
     SVGToolKit.centerText(ctx, 'MERIDIES');
-    ctx.rotate(90);
+    ctx.rotate(toRadians(90));
     ctx.moveTo(0, boxHalfSide + 10);
     ctx.setFont(20);
     SVGToolKit.centerText(ctx, 'OCCIDENS');
-    ctx.rotate(180);
+    ctx.rotate(toRadians(180));
     ctx.moveTo(0, boxHalfSide + 10);
     ctx.setFont(20);
     SVGToolKit.centerText(ctx, 'ORIENS');
-    ctx.rotate(90);
+    ctx.rotate(toRadians(90));
   }
 
   /**
@@ -936,12 +936,12 @@ export class FrontPrintEngine {
       // at the equator the lines are not arcs, but radial lines
       // Below a half degree latitude they don't draw properly, so substitute radial lines
       for (let i = 0; i <= 5; i++) {
-        ctx.rotate(30);
+        ctx.rotate(toRadians(30));
         ctx.moveTo(-myAstrolabe.capricornRadius, 0);
         ctx.lineTo(myAstrolabe.capricornRadius, 0);
         ctx.stroke();
       }
-      ctx.rotate(-180);
+      ctx.rotate(toRadians(-180));
     } else {
       const northPoint = { x: 0, y: 0 };
       const southPoint = { x: 0, y: 0 };
@@ -968,9 +968,9 @@ export class FrontPrintEngine {
         MyCircle = new ThreePointCenter(northPoint, southPoint, equatorPoint);
 
         if (MyCircle.isCircle) {
-          ctx.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 0, 360);
+          ctx.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 0, 2 * Math.PI);
           ctx.stroke();
-          ctx.arc(-MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 0, 360);
+          ctx.arc(-MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 0, 2 * Math.PI);
           ctx.stroke();
         }
       }
@@ -1051,10 +1051,10 @@ export class FrontPrintEngine {
     // mark pivot point
     // Mark pivot
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-    ctx.arc(0, 0, 5, 0, 360);
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.fill();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
-    ctx.arc(0, 0, 5, 0, 360);
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(-5, 0);

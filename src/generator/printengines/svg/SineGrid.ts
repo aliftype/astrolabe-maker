@@ -30,7 +30,7 @@ export class SineGrid {
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(0, radius);
-    ctx.arc(0, 0, radius, 90, 180);
+    ctx.arc(0, 0, radius, toRadians(90), toRadians(180));
     ctx.lineTo(0, 0);
     ctx.stroke();
 
@@ -159,7 +159,7 @@ export class SineGrid {
         const angleR = toRadians(j * 10.0);
         const r = Math.sin(angleR) * radius;
         ctx.beginPath();
-        ctx.arc(0, 0, r, 90, 180);
+        ctx.arc(0, 0, r, toRadians(90), toRadians(180));
         ctx.stroke();
       }
     }
@@ -171,7 +171,7 @@ export class SineGrid {
       const r = Math.sin(angleR) * radius;
       ctx.beginPath();
       ctx.setLineDash([3, 3]);
-      ctx.arc(0, 0, r, 90, 180);
+      ctx.arc(0, 0, r, toRadians(90), toRadians(180));
       ctx.stroke();
       ctx.setLineDash([]);
     }

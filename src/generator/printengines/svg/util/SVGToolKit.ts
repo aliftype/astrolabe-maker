@@ -50,7 +50,7 @@ export function registrationMarks(ctx: GraphicsContext): void {
   // Marks the page (8.5" x 11") with corner Reg marks
   // Registration Marks
   ctx.lineWidth = 0.1;
-  ctx.arc(36, 36, 5, 0, 360);
+  ctx.arc(36, 36, 5, 0, 2 * Math.PI);
   ctx.stroke();
   ctx.moveTo(30, 36);
   ctx.lineTo(50, 36);
@@ -58,7 +58,7 @@ export function registrationMarks(ctx: GraphicsContext): void {
   ctx.moveTo(36, 30);
   ctx.lineTo(36, 50);
   ctx.stroke();
-  ctx.arc(576, 36, 5, 0, 360);
+  ctx.arc(576, 36, 5, 0, 2 * Math.PI);
   ctx.stroke();
   ctx.moveTo(582, 36);
   ctx.lineTo(562, 36);
@@ -66,7 +66,7 @@ export function registrationMarks(ctx: GraphicsContext): void {
   ctx.moveTo(576, 30);
   ctx.lineTo(576, 50);
   ctx.stroke();
-  ctx.arc(576, 756, 5, 0, 360);
+  ctx.arc(576, 756, 5, 0, 2 * Math.PI);
   ctx.stroke();
   ctx.moveTo(582, 756);
   ctx.lineTo(562, 756);
@@ -74,7 +74,7 @@ export function registrationMarks(ctx: GraphicsContext): void {
   ctx.moveTo(576, 762);
   ctx.lineTo(576, 742);
   ctx.stroke();
-  ctx.arc(36, 756, 5, 0, 360);
+  ctx.arc(36, 756, 5, 0, 2 * Math.PI);
   ctx.stroke();
   ctx.moveTo(30, 756);
   ctx.lineTo(50, 756);
@@ -115,9 +115,9 @@ export function rightJustifyText(ctx: GraphicsContext, textString: string): void
 export function outputText(ctx: GraphicsContext, x1: number, y1: number, xfont: number, rot: number, data: string): void {
   ctx.setFont(xfont);
   ctx.moveTo(x1, y1);
-  ctx.rotate(rot);
+  ctx.rotate(toRadians(rot));
   ctx.show(data);
-  ctx.rotate(-rot);
+  ctx.rotate(toRadians(-rot));
 }
 
 /**
@@ -146,18 +146,18 @@ export function drawOutsideCircularText(ctx: GraphicsContext, textIn: string, po
   const width = chars.reduce((sum, char) => sum + char.advance, 0);
 
   ctx.save();
-  ctx.rotate(angle + findHalfAngle(width, xradius));
+  ctx.rotate(toRadians(angle + findHalfAngle(width, xradius)));
 
   for (const char of chars) {
     const halfangle = findHalfAngle(char.advance, xradius);
     ctx.save();
-    ctx.rotate(-halfangle);
+    ctx.rotate(toRadians(-halfangle));
     ctx.translate(radius, 0);
-    ctx.rotate(-90);
+    ctx.rotate(toRadians(-90));
     ctx.moveTo(0, 0);
     centerText(ctx, char.text);
     ctx.restore();
-    ctx.rotate(-2 * halfangle);
+    ctx.rotate(toRadians(-2 * halfangle));
   }
   ctx.restore();
 }
@@ -176,18 +176,18 @@ export function drawInsideCircularText(ctx: GraphicsContext, textIn: string, poi
   const width = chars.reduce((sum, char) => sum + char.advance, 0);
 
   ctx.save();
-  ctx.rotate(angle - findHalfAngle(width, xradius));
+  ctx.rotate(toRadians(angle - findHalfAngle(width, xradius)));
 
   for (const char of chars) {
     const halfangle = findHalfAngle(char.advance, xradius);
     ctx.save();
-    ctx.rotate(halfangle);
+    ctx.rotate(toRadians(halfangle));
     ctx.translate(radius, 0);
-    ctx.rotate(90);
+    ctx.rotate(toRadians(90));
     ctx.moveTo(0, 0);
     centerText(ctx, char.text);
     ctx.restore();
-    ctx.rotate(2 * halfangle);
+    ctx.rotate(toRadians(2 * halfangle));
   }
   ctx.restore();
 }
@@ -245,10 +245,10 @@ export function diamond(ctx: GraphicsContext, x: number, y: number): void {
   ctx.save();
   ctx.beginPath();
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-  ctx.arc(x, y, 2, 0, 360);
+  ctx.arc(x, y, 2, 0, 2 * Math.PI);
   ctx.fill();
   ctx.strokeStyle = ctx.fillStyle = '#000000';
-  ctx.arc(x, y, 2, 0, 360);
+  ctx.arc(x, y, 2, 0, 2 * Math.PI);
   ctx.stroke();
   ctx.restore();
 }
@@ -265,13 +265,13 @@ export function buildMaterThrone(ctx: GraphicsContext, myAstrolabe: Astrolabe): 
   const outerRadius = innerRadius + limb;
 
   // ================ Draw Throne =================
-  ctx.arc(0, outerRadius + 28, 7, 0, 360);
+  ctx.arc(0, outerRadius + 28, 7, 0, 2 * Math.PI);
   ctx.stroke();
-  ctx.arc(0, outerRadius + 28, 38, 0, 180);
+  ctx.arc(0, outerRadius + 28, 38, 0, toRadians(180));
   ctx.stroke();
-  ctx.arc(-38, outerRadius - 10, 38, 90, 270);
+  ctx.arc(-38, outerRadius - 10, 38, toRadians(90), toRadians(270));
   ctx.stroke();
-  ctx.arc(38, outerRadius - 10, 38, -90, 90);
+  ctx.arc(38, outerRadius - 10, 38, toRadians(-90), toRadians(90));
   ctx.stroke();
   ctx.lineWidth = 0.1;
   ctx.moveTo(0, outerRadius + 25);
@@ -295,7 +295,7 @@ export function buildMaterThrone2(ctx: GraphicsContext, myAstrolabe: Astrolabe):
   const outerRadius = innerRadius + limb;
 
   // ================ Draw Throne =================
-  ctx.arc(0, outerRadius + 20, 7, 0, 360);
+  ctx.arc(0, outerRadius + 20, 7, 0, 2 * Math.PI);
   ctx.stroke();
   ctx.moveTo(-60, outerRadius);
   ctx.lineTo(-30, outerRadius + 40);
@@ -330,7 +330,7 @@ export function buildOctagon(ctx: GraphicsContext, myAstrolabe: Astrolabe): void
   const degreeInterval = 45.0;
   // ==================== Create Octagon Limb ====================
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-  ctx.rotate(-degreeInterval / 2.0);
+  ctx.rotate(toRadians(-degreeInterval / 2.0));
   ctx.beginPath();
   ctx.moveTo(radius, 0);
   for (let i = 1; i <= 8; i++) {
@@ -355,7 +355,7 @@ export function buildOctagon(ctx: GraphicsContext, myAstrolabe: Astrolabe): void
     ctx.lineTo(radius * Math.cos(toRadians(degreeInterval * i)), radius * Math.sin(toRadians(degreeInterval * i)));
   }
   ctx.stroke();
-  ctx.rotate(degreeInterval / 2.0);
+  ctx.rotate(toRadians(degreeInterval / 2.0));
 
   // ==================== End Create Octagon Limb ====================
 }

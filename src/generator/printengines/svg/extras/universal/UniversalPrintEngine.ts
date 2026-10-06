@@ -44,11 +44,11 @@ export class UniversalPrintEngine {
     // ==================== Build Plate ====================
     ctx.beginPath();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
-    ctx.arc(0, 0, this.myAstrolabe.universalLimbRadius, 0, 360);
+    ctx.arc(0, 0, this.myAstrolabe.universalLimbRadius, 0, 2 * Math.PI);
     ctx.stroke();
 
     // Find center of page and mark it
-    ctx.arc(0, 0, 5, 0, 360);
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.stroke();
     // draw compass points
     ctx.lineWidth = 0.4;
@@ -68,7 +68,7 @@ export class UniversalPrintEngine {
     const ctx = this.ctx;
     // ==================== Build Saphea ====================
     // Set Clipping
-    ctx.arc(0, 0, this.myAstrolabe.universalLimbRadius, 0, 360);
+    ctx.arc(0, 0, this.myAstrolabe.universalLimbRadius, 0, 2 * Math.PI);
     ctx.clip();
 
     // Draw Polar arcs
@@ -87,34 +87,34 @@ export class UniversalPrintEngine {
         if (count % 2 === 0) {
           if (!isRete) {
             ctx.beginPath();
-            ctx.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 90, 270);
+            ctx.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, toRadians(90), toRadians(270));
             ctx.stroke();
             ctx.beginPath();
-            ctx.arc(-MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 270, 90);
+            ctx.arc(-MyCircle.center.x, MyCircle.center.y, MyCircle.radius, toRadians(270), toRadians(90));
             ctx.stroke();
           } else {
             ctx.beginPath();
-            ctx.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 90, 180);
+            ctx.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, toRadians(90), toRadians(180));
             ctx.stroke();
             ctx.beginPath();
-            ctx.arc(-MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 0, 90);
+            ctx.arc(-MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 0, toRadians(90));
             ctx.stroke();
           }
         } else {
           ctx.strokeStyle = ctx.fillStyle = '#808080';
           if (!isRete) {
             ctx.beginPath();
-            ctx.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 90, 270);
+            ctx.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, toRadians(90), toRadians(270));
             ctx.stroke();
             ctx.beginPath();
-            ctx.arc(-MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 270, 90);
+            ctx.arc(-MyCircle.center.x, MyCircle.center.y, MyCircle.radius, toRadians(270), toRadians(90));
             ctx.stroke();
           } else {
             ctx.beginPath();
-            ctx.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 90, 180);
+            ctx.arc(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, toRadians(90), toRadians(180));
             ctx.stroke();
             ctx.beginPath();
-            ctx.arc(-MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 0, 90);
+            ctx.arc(-MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 0, toRadians(90));
             ctx.stroke();
           }
           ctx.strokeStyle = ctx.fillStyle = '#000000';
@@ -133,10 +133,10 @@ export class UniversalPrintEngine {
     let y = this.myAstrolabe.universalLimbRadius / Math.sin(toRadians(86));
     let r = this.myAstrolabe.universalLimbRadius / Math.tan(toRadians(86));
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-    ctx.arc(0, y, r, 0, 360);
+    ctx.arc(0, y, r, 0, 2 * Math.PI);
     ctx.fill();
     if (!isRete) {
-      ctx.arc(0, -y, r, 0, 360);
+      ctx.arc(0, -y, r, 0, 2 * Math.PI);
       ctx.fill();
     }
     ctx.strokeStyle = ctx.fillStyle = '#000000';
@@ -145,18 +145,18 @@ export class UniversalPrintEngine {
       y = this.myAstrolabe.universalLimbRadius / Math.sin(toRadians(count * 2));
       r = this.myAstrolabe.universalLimbRadius / Math.tan(toRadians(count * 2));
       if (count % 5 === 0) {
-        ctx.arc(0, y, r, 0, 360);
+        ctx.arc(0, y, r, 0, 2 * Math.PI);
         ctx.stroke();
         if (!isRete) {
-          ctx.arc(0, -y, r, 0, 360);
+          ctx.arc(0, -y, r, 0, 2 * Math.PI);
           ctx.stroke();
         }
       } else {
         ctx.strokeStyle = ctx.fillStyle = '#808080';
-        ctx.arc(0, y, r, 0, 360);
+        ctx.arc(0, y, r, 0, 2 * Math.PI);
         ctx.stroke();
         if (!isRete) {
-          ctx.arc(0, -y, r, 0, 360);
+          ctx.arc(0, -y, r, 0, 2 * Math.PI);
           ctx.stroke();
         }
         ctx.strokeStyle = ctx.fillStyle = '#000000';
@@ -184,7 +184,7 @@ export class UniversalPrintEngine {
       }
       ctx.translate(0, -y);
 
-      ctx.rotate(180);
+      ctx.rotate(toRadians(180));
       ctx.beginPath();
       ctx.setFont(7);
       // define angles kludge
@@ -197,7 +197,7 @@ export class UniversalPrintEngine {
         SVGToolKit.drawInsideCircularText(ctx, String(5 - i), fontSize, 270.0 - anglesLeft[i], r);
       }
       ctx.translate(0, -y);
-      ctx.rotate(-180);
+      ctx.rotate(toRadians(-180));
     }
 
     // Draw tropics
@@ -207,9 +207,9 @@ export class UniversalPrintEngine {
       ctx.beginPath();
       ctx.setLineDash([4, 4]); // set dashed line
       ctx.strokeStyle = ctx.fillStyle = '#ff0000';
-      ctx.arc(0, y, r, 0, 360);
+      ctx.arc(0, y, r, 0, 2 * Math.PI);
       ctx.stroke();
-      ctx.arc(0, -y, r, 0, 360);
+      ctx.arc(0, -y, r, 0, 2 * Math.PI);
       ctx.stroke();
       ctx.strokeStyle = ctx.fillStyle = '#000000';
       ctx.setLineDash([]); // set solid line
@@ -218,7 +218,7 @@ export class UniversalPrintEngine {
     // Draw Ecliptic
     // todo: Divide by degrees and calendar options
     if (!isRete) {
-      ctx.rotate(23.44);
+      ctx.rotate(toRadians(23.44));
       ctx.strokeStyle = ctx.fillStyle = '#ff0000';
       //draw line
       ctx.beginPath();
@@ -260,7 +260,7 @@ export class UniversalPrintEngine {
         ctx.moveTo(-x, 5);
         SVGToolKit.centerText(ctx, Astrolabe.ZODIAC[11 - i]);
       }
-      ctx.rotate(180); // flip
+      ctx.rotate(toRadians(180)); // flip
       for (let i = 0; i < 3; i++) {
         const loc = [15, 45, 75];
         x = this.myAstrolabe.universalLimbRadius * Math.tan(toRadians(loc[i] / 2.0));
@@ -292,24 +292,24 @@ export class UniversalPrintEngine {
       ctx.moveTo(this.myAstrolabe.universalLimbRadius, 0);
       ctx.lineTo(this.myAstrolabe.universalLimbRadius + 5, 0);
       ctx.stroke();
-      ctx.rotate(rotationIncrement);
+      ctx.rotate(toRadians(rotationIncrement));
     }
     // create 10 degree marks
     for (count = 1; count <= 36; count++) {
       ctx.moveTo(this.myAstrolabe.universalLimbRadius, 0);
       ctx.lineTo(this.myAstrolabe.universalLimbRadius + 10, 0);
       ctx.stroke();
-      ctx.rotate(10 * rotationIncrement);
+      ctx.rotate(toRadians(10 * rotationIncrement));
     }
     // create 5 degree marks
-    ctx.rotate(5);
+    ctx.rotate(toRadians(5));
     for (count = 1; count <= 36; count++) {
       ctx.moveTo(this.myAstrolabe.universalLimbRadius, 0);
       ctx.lineTo(this.myAstrolabe.universalLimbRadius + 7, 0);
       ctx.stroke();
-      ctx.rotate(10 * rotationIncrement);
+      ctx.rotate(toRadians(10 * rotationIncrement));
     }
-    ctx.rotate(-5);
+    ctx.rotate(toRadians(-5));
   }
 
   /**
@@ -333,7 +333,7 @@ export class UniversalPrintEngine {
       for (count = 1; count <= 9; count++) {
         SVGToolKit.drawOutsideCircularText(ctx, String(count * 10), fontSize, count * 10, labelRadius);
       }
-      ctx.rotate(90);
+      ctx.rotate(toRadians(90));
     }
   }
 
@@ -348,12 +348,12 @@ export class UniversalPrintEngine {
     // ==================== Create Mater Limb ====================
     // Draw outer circle
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-    ctx.arc(0, 0, this.myAstrolabe.materRadius, 0, 360);
+    ctx.arc(0, 0, this.myAstrolabe.materRadius, 0, 2 * Math.PI);
     ctx.fill();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
-    ctx.arc(0, 0, this.myAstrolabe.materRadius, 0, 360);
+    ctx.arc(0, 0, this.myAstrolabe.materRadius, 0, 2 * Math.PI);
     ctx.stroke();
-    ctx.arc(0, 0, this.myAstrolabe.universalLimbRadius, 0, 360);
+    ctx.arc(0, 0, this.myAstrolabe.universalLimbRadius, 0, 2 * Math.PI);
     ctx.stroke();
 
     this.drawLimbScale();
@@ -415,14 +415,14 @@ export class UniversalPrintEngine {
     ctx.lineTo(-regulaLength, -20);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(-regulaLength, 0, 20, 180, 270);
+    ctx.arc(-regulaLength, 0, 20, toRadians(180), toRadians(270));
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(-(regulaLength + 20), 0);
     ctx.lineTo(regulaLength + 20, 0);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(regulaLength, 0, 20, 270, 360);
+    ctx.arc(regulaLength, 0, 20, toRadians(270), 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(regulaLength, -20);
@@ -431,13 +431,13 @@ export class UniversalPrintEngine {
 
     // draw rule pivot
     // Mark pivot
-    ctx.arc(0, 0, 15, 0, 180);
+    ctx.arc(0, 0, 15, 0, toRadians(180));
     ctx.stroke();
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-    ctx.arc(0, 0, 5, 0, 360);
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.fill();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
-    ctx.arc(0, 0, 5, 0, 360);
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(-5, 0);
@@ -532,7 +532,7 @@ export class UniversalPrintEngine {
 
     //right pivot
     ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, 360);
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(-5, 0);
@@ -544,7 +544,7 @@ export class UniversalPrintEngine {
     ctx.stroke();
 
     //left pivot
-    ctx.arc(-sectionLength, 0, 5, 0, 360);
+    ctx.arc(-sectionLength, 0, 5, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(-(sectionLength + 5), 0);
@@ -556,7 +556,7 @@ export class UniversalPrintEngine {
     ctx.stroke();
 
     //outline
-    ctx.arc(0, 0, 15, 270, 90);
+    ctx.arc(0, 0, 15, toRadians(270), toRadians(90));
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(0, 15);
@@ -567,7 +567,7 @@ export class UniversalPrintEngine {
     ctx.lineTo(-(bar + 45), 15);
     ctx.lineTo(-(bar + 50), 15);
     ctx.stroke();
-    ctx.arc(-sectionLength, 0, 15, 90, 270);
+    ctx.arc(-sectionLength, 0, 15, toRadians(90), toRadians(270));
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(-(bar + 50), -15);
@@ -582,7 +582,7 @@ export class UniversalPrintEngine {
     ctx.translate(0, 75);
 
     //pivot
-    ctx.arc(0, 0, 5, 0, 360);
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(-5, 0);
@@ -594,7 +594,7 @@ export class UniversalPrintEngine {
     ctx.stroke();
 
     //outline
-    ctx.arc(0, 0, 15, 90, 270);
+    ctx.arc(0, 0, 15, toRadians(90), toRadians(270));
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(0, 15);
@@ -668,10 +668,10 @@ export class UniversalPrintEngine {
     // mark pivot point
     // Mark pivot
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-    ctx.arc(0, 0, 5, 0, 360);
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.fill();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
-    ctx.arc(0, 0, 5, 0, 360);
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(-5, 0);

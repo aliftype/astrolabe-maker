@@ -161,13 +161,13 @@ export class BasicHoraryQuadrant {
     // draw quadrants
     // quadrants
     ctx.translate(36, -36);
-    ctx.arc(0, 0, 5, 0, 360);
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.stroke();
-    ctx.arc(0, 0, 396, 270, 360);
+    ctx.arc(0, 0, 396, toRadians(270), 2 * Math.PI);
     ctx.stroke();
-    ctx.arc(0, 0, 386, 270, 360);
+    ctx.arc(0, 0, 386, toRadians(270), 2 * Math.PI);
     ctx.stroke();
-    ctx.arc(0, 0, 382, 270, 360);
+    ctx.arc(0, 0, 382, toRadians(270), 2 * Math.PI);
     ctx.stroke();
 
     // create 1 degree marks
@@ -175,27 +175,27 @@ export class BasicHoraryQuadrant {
       ctx.moveTo(382, 0);
       ctx.lineTo(386, 0);
       ctx.stroke();
-      ctx.rotate(-1);
+      ctx.rotate(toRadians(-1));
     }
-    ctx.rotate(90);
+    ctx.rotate(toRadians(90));
 
     // create 5 degree marks
     for (count = 1; count <= 18; count++) {
       ctx.moveTo(382, 0);
       ctx.lineTo(390, 0);
       ctx.stroke();
-      ctx.rotate(-5);
+      ctx.rotate(toRadians(-5));
     }
-    ctx.rotate(90);
+    ctx.rotate(toRadians(90));
 
     // create 10 degree marks
     for (count = 1; count <= 9; count++) {
       ctx.moveTo(382, 0);
       ctx.lineTo(396, 0);
       ctx.stroke();
-      ctx.rotate(-10);
+      ctx.rotate(toRadians(-10));
     }
-    ctx.rotate(90);
+    ctx.rotate(toRadians(90));
 
     //Mark degrees
     ctx.setFont(5);
@@ -211,11 +211,11 @@ export class BasicHoraryQuadrant {
     ctx.moveTo(382, 0);
     ctx.lineTo(0, 0);
     ctx.lineTo(0, -382);
-    ctx.arc(0, 0, 382, 270, 360);
+    ctx.arc(0, 0, 382, toRadians(270), 2 * Math.PI);
     ctx.clip();
     for (count = 1; count <= 6; count++) {
       Ri = 382 / (2 * Math.sin(toRadians(15 * count)));
-      ctx.arc(Ri, 0, Ri, 180, 360);
+      ctx.arc(Ri, 0, Ri, toRadians(180), 2 * Math.PI);
       ctx.stroke();
     }
 

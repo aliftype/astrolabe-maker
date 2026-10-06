@@ -153,7 +153,7 @@ export class AdvancedHoraryQuadrant {
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.arc(36, -36, 504, 270, 360);
+    ctx.arc(36, -36, 504, toRadians(270), 2 * Math.PI);
     ctx.stroke();
     ctx.moveTo(72, -490);
     ctx.setFont(10);
@@ -176,9 +176,9 @@ export class AdvancedHoraryQuadrant {
 
     // draw arcs
     // degree scale
-    ctx.arc(0, 0, 494, 270, 360);
+    ctx.arc(0, 0, 494, toRadians(270), 2 * Math.PI);
     ctx.stroke();
-    ctx.arc(0, 0, 490, 270, 360);
+    ctx.arc(0, 0, 490, toRadians(270), 2 * Math.PI);
     ctx.stroke();
 
     // create 1 degree marks
@@ -186,27 +186,27 @@ export class AdvancedHoraryQuadrant {
       ctx.moveTo(490, 0);
       ctx.lineTo(494, 0);
       ctx.stroke();
-      ctx.rotate(-1);
+      ctx.rotate(toRadians(-1));
     }
-    ctx.rotate(90);
+    ctx.rotate(toRadians(90));
 
     // create 5 degree marks
     for (let count = 1; count <= 18; count++) {
       ctx.moveTo(490, 0);
       ctx.lineTo(498, 0);
       ctx.stroke();
-      ctx.rotate(-5);
+      ctx.rotate(toRadians(-5));
     }
-    ctx.rotate(90);
+    ctx.rotate(toRadians(90));
 
     // create 10 degree marks
     for (let count = 1; count <= 9; count++) {
       ctx.moveTo(490, 0);
       ctx.lineTo(504, 0);
       ctx.stroke();
-      ctx.rotate(-10);
+      ctx.rotate(toRadians(-10));
     }
-    ctx.rotate(90);
+    ctx.rotate(toRadians(90));
 
     //Mark degrees
     ctx.setFont(8);
@@ -223,7 +223,7 @@ export class AdvancedHoraryQuadrant {
     // cotangent scale
 
     // rotate to place center of scale at 0 degrees and mark
-    ctx.rotate(-90);
+    ctx.rotate(toRadians(-90));
     ctx.beginPath();
     ctx.moveTo(cotangentRadius, 0);
     ctx.lineTo(cotangentRadius + 10, 0);
@@ -232,7 +232,7 @@ export class AdvancedHoraryQuadrant {
     let angle: number;
     for (let i = 1; i <= 48; i++) {
       angle = toDegrees(Math.atan(i / 12));
-      ctx.rotate(angle);
+      ctx.rotate(toRadians(angle));
       ctx.beginPath();
       ctx.moveTo(cotangentRadius, 0);
       ctx.lineTo(cotangentRadius + 7, 0);
@@ -242,28 +242,28 @@ export class AdvancedHoraryQuadrant {
         ctx.setFont(8);
         SVGToolKit.drawInsideCircularText(ctx, String(i), 8, 0, cotangentRadius + 13);
       }
-      ctx.rotate(-angle);
+      ctx.rotate(toRadians(-angle));
     }
     //rotate back
-    ctx.rotate(90);
+    ctx.rotate(toRadians(90));
 
     // draw scale rings
     ctx.beginPath();
-    ctx.arc(0, 0, cotangentRadius, 270, 360);
+    ctx.arc(0, 0, cotangentRadius, toRadians(270), 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, cotangentRadius + 5, 270, 360);
+    ctx.arc(0, 0, cotangentRadius + 5, toRadians(270), 2 * Math.PI);
     ctx.stroke();
   }
 
   private drawTick(alt: number, start: number, end: number, text: string): void {
     const ctx = this.ctx;
 
-    ctx.rotate(alt);
+    ctx.rotate(toRadians(alt));
     ctx.moveTo(0, start);
     ctx.lineTo(0, end);
     ctx.stroke();
-    ctx.rotate(-alt);
+    ctx.rotate(toRadians(-alt));
     if (text !== '') {
       ctx.setFont(8);
       const test = alt + 180;
@@ -281,7 +281,7 @@ export class AdvancedHoraryQuadrant {
     const year = this.epochYear;
     // draw arcs
     // Calendar scale
-    ctx.arc(0, 0, 403, 270, 360);
+    ctx.arc(0, 0, 403, toRadians(270), 2 * Math.PI);
     ctx.stroke();
 
     alt = AstroMath.solarNoonAltitude(11, 22, year, lat);
@@ -290,17 +290,17 @@ export class AdvancedHoraryQuadrant {
     alt = AstroMath.solarNoonAltitude(5, 21, year, lat);
     this.drawTick(alt - 177, 423, 455, '');
     const highAngle = alt + 3 + 270;
-    ctx.arc(0, 0, 423, lowAngle, highAngle);
+    ctx.arc(0, 0, 423, toRadians(lowAngle), toRadians(highAngle));
     ctx.stroke();
-    ctx.arc(0, 0, 433, lowAngle, highAngle);
+    ctx.arc(0, 0, 433, toRadians(lowAngle), toRadians(highAngle));
     ctx.stroke();
-    ctx.arc(0, 0, 438, lowAngle, highAngle);
+    ctx.arc(0, 0, 438, toRadians(lowAngle), toRadians(highAngle));
     ctx.stroke();
-    ctx.arc(0, 0, 440, lowAngle, highAngle);
+    ctx.arc(0, 0, 440, toRadians(lowAngle), toRadians(highAngle));
     ctx.stroke();
-    ctx.arc(0, 0, 445, lowAngle, highAngle);
+    ctx.arc(0, 0, 445, toRadians(lowAngle), toRadians(highAngle));
     ctx.stroke();
-    ctx.arc(0, 0, 455, lowAngle, highAngle);
+    ctx.arc(0, 0, 455, toRadians(lowAngle), toRadians(highAngle));
     ctx.stroke();
 
     alt = AstroMath.solarNoonAltitude(0, 1, year, lat) - 180;
@@ -483,12 +483,12 @@ export class AdvancedHoraryQuadrant {
     ctx.moveTo(382, 0);
     ctx.lineTo(0, 0);
     ctx.lineTo(0, -382);
-    ctx.arc(0, 0, 403, 270, 360);
+    ctx.arc(0, 0, 403, toRadians(270), 2 * Math.PI);
     ctx.clip();
     let Ri: number;
     for (let count = 1; count <= 6; count++) {
       Ri = 403 / (2 * Math.sin(toRadians(15 * count)));
-      ctx.arc(Ri, 0, Ri, 180, 360);
+      ctx.arc(Ri, 0, Ri, toRadians(180), 2 * Math.PI);
       ctx.stroke();
     }
 
@@ -528,14 +528,14 @@ export class AdvancedHoraryQuadrant {
     }
 
     // draw cosine curve
-    ctx.arc(0, -scaleLength / 2.0, scaleLength / 2.0, 270, 90);
+    ctx.arc(0, -scaleLength / 2.0, scaleLength / 2.0, toRadians(270), toRadians(90));
     ctx.stroke();
 
     // draw obliquity arc
     // radius is the Sine of the obliquity angle times the radius of the scale
     const obl = AstroMath.obliquity(AstroMath.getT(this.epochYear));
     const oblRadius = Math.sin(toRadians(obl)) * scaleLength;
-    ctx.arc(0, 0, oblRadius, 270, 0);
+    ctx.arc(0, 0, oblRadius, toRadians(270), 0);
     ctx.stroke();
   }
 
