@@ -12,7 +12,6 @@ export class SineGrid {
 
   /**
    * computes and draws the Sin/Cos scale on the first quarter (top left)
-   *
    */
   buildSineGrid(ctx: GraphicsContext): void {
     let myX: number;

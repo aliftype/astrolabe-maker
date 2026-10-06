@@ -37,8 +37,7 @@ export class RulePrintEngine {
   /**
    * Draws a single Rule
    *
-   * @param   scale    Is the scale wanted?
-   *
+   * @param scale Is the scale wanted?
    */
   private buildSingleRule(scale: boolean, showLabel: boolean): void {
     const ctx = this.ctx;
@@ -93,8 +92,7 @@ export class RulePrintEngine {
   /**
    * Draws a double Rule
    *
-   * @param   scale    Is the scale wanted?
-   *
+   * @param scale Is the scale wanted?
    */
   private buildDoubleRule(scale: boolean, showLabel: boolean): void {
     const ctx = this.ctx;
@@ -195,8 +193,7 @@ export class RulePrintEngine {
   /**
    * Draws the alidade
    *
-   * @param   counterChange    Is the alidade counter-changed?
-   *
+   * @param counterChange Is the alidade counter-changed?
    */
   private buildAlidade(counterChange: boolean, showLabel: boolean): void {
     const ctx = this.ctx;
@@ -351,10 +348,9 @@ export class RulePrintEngine {
   /**
    * Draws the alidade and rules
    *
-   * @param   myAstrolabeIn    the astrolabe object
-   * @param   showLabel       is the sheet labeled
-   * @return  returns the svg code for drawing the rules and pointers
-   *
+   * @param myAstrolabeIn the astrolabe object
+   * @param showLabel is the sheet labeled
+   * @returns returns the svg code for drawing the rules and pointers
    */
   createCombinedSheet(myAstrolabeIn: Astrolabe, showLabel: boolean): string {
     this.myAstrolabe = myAstrolabeIn;
@@ -394,10 +390,9 @@ export class RulePrintEngine {
   /**
    * Draws a sheet of ten alidades
    *
-   * @param   myAstrolabeIn    the astrolabe object
-   * @param  counterChange   flag indicating whether or not to counterchange
-   * @return  returns the svg code for drawing the rules and pointers     *
-   *
+   * @param myAstrolabeIn the astrolabe object
+   * @param counterChange flag indicating whether or not to counterchange
+   * @returns returns the svg code for drawing the rules and pointers
    */
   buildAlidadeSheet(myAstrolabeIn: Astrolabe, counterChange: boolean): string {
     this.myAstrolabe = myAstrolabeIn;
@@ -420,9 +415,8 @@ export class RulePrintEngine {
   /**
    * Draws a sheet of 10 rules
    *
-   * @param   myAstrolabeIn    the astrolabe object
-   * @return  returns the svg code for drawing the rules and pointers
-   *
+   * @param myAstrolabeIn the astrolabe object
+   * @returns returns the svg code for drawing the rules and pointers
    */
   buildRulesSheet(myAstrolabeIn: Astrolabe): string {
     this.myAstrolabe = myAstrolabeIn;

@@ -42,7 +42,6 @@ export class BasicHoraryQuadrant {
 
   /**
    * computes and draws the shadow squares
-   *
    */
   private buildShadowSquare(): void {
     const ctx = this.ctx;

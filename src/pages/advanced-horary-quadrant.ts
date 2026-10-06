@@ -48,7 +48,6 @@ export class AdvancedHoraryQuadrant {
 
   /**
    * computes and draws the shadow squares
-   *
    */
   private drawShadowSquare(): void {
     const ctx = this.ctx;

@@ -36,7 +36,8 @@ const OUT_DIR = path.join(ROOT, 'test', 'out');
 const FONT_FILE = path.join(ROOT, 'assets', 'fonts', 'urw-base35', 'NimbusRoman-Regular.otf');
 const SYMBOLS_FONT_FILE = path.join(ROOT, 'assets', 'fonts', 'noto', 'NotoSansSymbols-Regular.ttf');
 
-const RADIUS = 2; // pixels an ink pixel may be off and still match
+/** pixels an ink pixel may be off and still match */
+const RADIUS = 2;
 
 const RENDERERS: Record<string, (font: Font, astrolabe: Astrolabe) => string> = {
   AstrolabeFront: (font, astrolabe) => new FrontPrintEngine(font).createFront(astrolabe),

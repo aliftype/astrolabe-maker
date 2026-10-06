@@ -18,7 +18,7 @@ function fmt(v: number): string {
   return String(Math.round(v * 1000) / 1000);
 }
 
-// The paths drawn under the even-odd clip of the twilight lines
+/** The paths drawn under the even-odd clip of the twilight lines */
 function twilightLines(svg: string): string {
   const id = svg.match(/<clipPath id="(clip\d+)"[^>]*><path d="[^"]*" clip-rule="evenodd"\/>/)?.[1];
   assert.ok(id, 'the twilight clip');
@@ -80,9 +80,11 @@ test('uses the same twilight curves at equal northern and southern latitudes', (
   }
 });
 
-// The Sun's apparent declination and local hour angle in degrees at 33°39'S 151°12'E, from JPL Horizons,
-// at the moments its centre is 6, 12 and 18 degrees below the horizon (Horizons has the elevation within
-// 0.0005 degrees of that) on the evenings of 20 March, 21 June and 21 December 2026
+/**
+ * The Sun's apparent declination and local hour angle in degrees at 33°39'S 151°12'E, from JPL Horizons,
+ * at the moments its centre is 6, 12 and 18 degrees below the horizon (Horizons has the elevation within
+ * 0.0005 degrees of that) on the evenings of 20 March, 21 June and 21 December 2026
+ */
 const SOUTHERN_TWILIGHT = [
   [-0.10131, 97.28205, 6],
   [-0.09335, 104.52812, 12],

@@ -47,7 +47,7 @@ test('functions of the Julian century', () => {
   }
 });
 
-// The Sun's apparent geocentric ecliptic longitude and declination at 12:00 UT in 2026, from JPL Horizons
+/** The Sun's apparent geocentric ecliptic longitude and declination at 12:00 UT in 2026, from JPL Horizons */
 const HORIZONS_SUN = [
   [1, 1, 281.0780104, -22.975908586],
   [2, 1, 312.6320109, -17.015974683],
@@ -135,8 +135,10 @@ test('qiblaAngle and getTimeCorrection', () => {
   }
 });
 
-// The equation of time in minutes at 12:00 UT on days of 2026, from the Sun's apparent hour angle
-// at Greenwich in JPL Horizons
+/**
+ * The equation of time in minutes at 12:00 UT on days of 2026, from the Sun's apparent hour angle
+ * at Greenwich in JPL Horizons
+ */
 const HORIZONS_EQUATION_OF_TIME = [
   [0, -3.5636],
   [31, -13.5417],

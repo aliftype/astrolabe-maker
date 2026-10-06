@@ -291,7 +291,7 @@ export const VARIATIONS_CONTROLS: Control[] = [
   },
 ];
 
-// The advanced and equal-hours quadrants support latitudes from 25°N to 65°N.
+/** The advanced and equal-hours quadrants support latitudes from 25°N to 65°N. */
 export const withinLimits = (a: Astrolabe) =>
   a.location.latHemisphere === 'N' && a.location.latitude >= 25.0 && a.location.latitude <= 65.0;
 const LIMITS = 'This quadrant is limited to latitudes between 25 North and 65 North';

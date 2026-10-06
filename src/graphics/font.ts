@@ -13,11 +13,11 @@ export interface Box {
 }
 
 export class Font {
-  // Fallback font for missing symbols, such as zodiac signs.
+  /** Fallback font for missing symbols, such as zodiac signs. */
   readonly symbols: Font | null;
   private font: hb.Font;
   private upem: number;
-  // Reuse one buffer because harfbuzzjs releases buffers only during garbage collection.
+  /** Reuse one buffer because harfbuzzjs releases buffers only during garbage collection. */
   private buffer = new hb.Buffer();
 
   constructor(data: Uint8Array | ArrayBuffer, symbols: Font | null = null) {
@@ -49,7 +49,7 @@ export class Font {
     return [...clusters.values()];
   }
 
-  // The box around the ink of the text, with x from where the text starts and y from its baseline
+  /** The box around the ink of the text, with x from where the text starts and y from its baseline */
   inkBox(text: string, size: number): Box {
     const buffer = this.buffer;
     buffer.reset();

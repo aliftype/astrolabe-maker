@@ -346,7 +346,7 @@ export class VernierSineQuadrant {
   /**
    * The original is 6 3/8" across one limb, this translates to 459 points
    *
-   * @return SVG code for printing quadrant
+   * @returns SVG code for printing quadrant
    */
   printQuadrant(epochYear: number): string {
     this.epochYear = epochYear;

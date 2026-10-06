@@ -127,9 +127,11 @@ export function rightJustifyText(ctx: GraphicsContext, textString: string, x: nu
   ctx.textAlign = align;
 }
 
-// text rotation function
-// x y fontsize rotation (text) outputtext
-// ex: 20 300 12 80 (text1) outputtext
+/**
+ * text rotation function
+ * x y fontsize rotation (text) outputtext
+ * ex: 20 300 12 80 (text1) outputtext
+ */
 export function outputText(
   ctx: GraphicsContext,
   x1: number,
@@ -161,10 +163,10 @@ function findHalfAngle(width: number, xradius: number): number {
 /**
  * Calls PS routine to print circular text: outsidecircletext
  *
- * @param   textIn    	String to be printed
- * @param   pointSize   Pointsize the string was set to
- * @param   angle    	Angle the text is to be centered on
- * @param   radius    	Radius of the circle
+ * @param textIn String to be printed
+ * @param pointSize Pointsize the string was set to
+ * @param angle Angle the text is to be centered on
+ * @param radius Radius of the circle
  */
 export function drawOutsideCircularText(
   ctx: GraphicsContext,
@@ -196,10 +198,10 @@ export function drawOutsideCircularText(
 /**
  * Calls PS routine to print circular text: Center Above
  *
- * @param   textIn    	String to be printed
- * @param   pointSize   Pointsize the string was set to
- * @param   angle    	Angle the text is to be centered on
- * @param   radius    	Radius of the circle
+ * @param textIn String to be printed
+ * @param pointSize Pointsize the string was set to
+ * @param angle Angle the text is to be centered on
+ * @param radius Radius of the circle
  */
 export function drawInsideCircularText(
   ctx: GraphicsContext,
@@ -228,7 +230,7 @@ export function drawInsideCircularText(
   ctx.restore();
 }
 
-// call as "x y drawSmallX"
+/** call as "x y drawSmallX" */
 export function drawSmallX(ctx: GraphicsContext, x: number, y: number): void {
   ctx.save();
   ctx.beginPath();
@@ -240,7 +242,7 @@ export function drawSmallX(ctx: GraphicsContext, x: number, y: number): void {
   ctx.restore();
 }
 
-// call as "x y cross"
+/** call as "x y cross" */
 export function cross(ctx: GraphicsContext, x: number, y: number): void {
   ctx.save();
   ctx.beginPath();
@@ -261,7 +263,7 @@ export function cross(ctx: GraphicsContext, x: number, y: number): void {
   ctx.restore();
 }
 
-// call as "x y diamond"
+/** call as "x y diamond" */
 export function diamond(ctx: GraphicsContext, x: number, y: number): void {
   ctx.save();
   ctx.beginPath();
@@ -292,7 +294,6 @@ export function diamond(ctx: GraphicsContext, x: number, y: number): void {
  * Draws the astrolabe throne
  *
  * since   0.1
- *
  */
 export function buildMaterThrone(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   const innerRadius = (72 * myAstrolabe.plateDiameter) / 2;
@@ -328,7 +329,6 @@ export function buildMaterThrone(ctx: GraphicsContext, myAstrolabe: Astrolabe): 
  * Draws alternatee astrolabe throne
  *
  * since   2.0
- *
  */
 export function buildMaterThrone2(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   const innerRadius = (72 * myAstrolabe.plateDiameter) / 2;
@@ -362,7 +362,6 @@ export function buildMaterThrone2(ctx: GraphicsContext, myAstrolabe: Astrolabe):
  * Draws an decorative octagonal frame around the limb
  *
  * Since 2.0
- *
  */
 export function buildOctagon(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   /**

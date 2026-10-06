@@ -15,12 +15,17 @@ export interface Mask {
 }
 
 export interface MaskSettings {
-  ink: number; // gray levels darker than this are ink
-  markRadius: number; // features narrower than 2 * markRadius + 1 pixels can be marks
-  markContrast: number; // Minimum contrast between a mark and its surroundings.
+  /** gray levels darker than this are ink */
+  ink: number;
+  /** features narrower than 2 * markRadius + 1 pixels can be marks */
+  markRadius: number;
+  /** Minimum contrast between a mark and its surroundings. */
+  markContrast: number;
   weakMarkRadius: number;
-  weakMarkContrast: number; // Keep the threshold at 10 or above so weak marks still count as ink.
-  color: number; // Chroma threshold for assigning a hue, measured as the range of the RGB channels.
+  /** Keep the threshold at 10 or above so weak marks still count as ink. */
+  weakMarkContrast: number;
+  /** Chroma threshold for assigning a hue, measured as the range of the RGB channels. */
+  color: number;
   weakColor: number;
 }
 
@@ -36,7 +41,7 @@ export interface Colors {
   weakHue: Uint8Array;
 }
 
-// Apply the square min or max filter to rows first, then columns.
+/** Apply the square min or max filter to rows first, then columns. */
 function rankFilter(src: Uint8Array, width: number, height: number, radius: number, max: boolean): Uint8Array {
   const rows = new Uint8Array(src.length);
   for (let y = 0; y < height; y++) {
@@ -154,7 +159,7 @@ function writePNG(
   writeFileSync(file, Buffer.concat(chunks));
 }
 
-// Reads a single-channel PNG written by writePNG, checking its format; returns the unfiltered rows.
+/** Reads a single-channel PNG written by writePNG, checking its format; returns the unfiltered rows. */
 function readPNG(
   file: string,
   bitDepth: number,
@@ -188,7 +193,7 @@ function readPNG(
   return { width, height, rows, rowBytes };
 }
 
-// Mask pixels as 2-bit gray levels
+/** Mask pixels as 2-bit gray levels */
 const MARK = 0;
 const WEAK_MARK = 1;
 const INK = 2;
@@ -227,7 +232,7 @@ export function readMask(file: string): Mask {
   return { width, height, ink, marks, weakMarks };
 }
 
-// The hues, red to magenta, as drawn in colors files
+/** The hues, red to magenta, as drawn in colors files */
 const HUE_COLORS = [
   [220, 0, 0],
   [190, 160, 0],

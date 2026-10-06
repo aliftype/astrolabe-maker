@@ -37,7 +37,6 @@
  * this can cause a divide-by-zero error in the code
  *
  * 	2. If all three points lie on the same line, there is no circle that they define.
- *
  */
 export class ThreePointCenter {
   center: { x: number; y: number } = { x: 0, y: 0 };

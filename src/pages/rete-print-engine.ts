@@ -29,7 +29,6 @@ import * as ZodiacSigns from '../graphics/zodiac-signs.ts';
 
 /**
  * Class object to define a line on the ecliptic
- *
  */
 class EclipticLine {
   start: { x: number; y: number };
@@ -40,7 +39,6 @@ class EclipticLine {
    *
    * @param start Beginning point
    * @param end Beginning point
-   *
    */
   constructor(start: { x: number; y: number }, end: { x: number; y: number }) {
     this.start = { x: start.x, y: start.y };
@@ -60,7 +58,6 @@ export class RetePrintEngine {
 
   /**
    * Draws the Rete outlines
-   *
    */
   private buildRete(): void {
     const ctx = this.ctx;
@@ -231,7 +228,6 @@ export class RetePrintEngine {
    *  The coordinates of the inner end of the lines at 10 and 20 deg are stored in
    *  the array "label" to define the position of the labels. The ecliptic divisions
    *  are the same for north and south latitudes.
-   *
    */
   private zodiac(): void {
     const ctx = this.ctx;
@@ -666,7 +662,7 @@ export class RetePrintEngine {
   /**
    * Draws the rete and rules
    * @param myAstrolabeIn Astrolabe containing settings
-   * @return returns String containing SVG code for Rete printing
+   * @returns returns String containing SVG code for Rete printing
    */
   createRete(myAstrolabeIn: Astrolabe): string {
     this.myAstrolabe = myAstrolabeIn;

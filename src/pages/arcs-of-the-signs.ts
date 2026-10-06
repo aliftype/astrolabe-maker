@@ -32,9 +32,9 @@ export class ArcsOfTheSigns {
    * Computes the great circle azimuth to Mecca(Qibla)for a given location
    * and then returns the angle of the sun when it is at that azimuth
    *
-   * @param   observer: a Location defining the given location
-   * @param   zodiacAngle: the location of the sum on the zodiac rel to Aries 0
-   * @return sun's altitude
+   * @param observer a Location defining the given location
+   * @param zodiacAngle the location of the sum on the zodiac rel to Aries 0
+   * @returns sun's altitude
    */
   private sunsAltitudeAtQiblaAngle(observer: Location, zodiacAngle: number): number {
     const qibla = AstroMath.qiblaAngle(observer);
@@ -66,7 +66,7 @@ export class ArcsOfTheSigns {
    * Returns an list of city names and locations
    * Todo: replace with call to config file
    *
-   * @return list of city locations
+   * @returns list of city locations
    */
   private getCities(): Location[] {
     const citys: Location[] = [];
@@ -81,7 +81,6 @@ export class ArcsOfTheSigns {
   /**
    * computes and draws the Arcs of the Signs equally spaced
    * and then computes and adds the Noon Sun lines and the Qibla Lines
-   *
    */
   buildArcsOfSignsEqual(ctx: GraphicsContext): void {
     let count: number;
@@ -257,7 +256,6 @@ export class ArcsOfTheSigns {
   /**
    * computes and draws the Arcs of the Signs projected
    * and then computes and adds the Noon Sun lines and the Qibla Lines
-   *
    */
   buildArcsOfSignsProjected(ctx: GraphicsContext): void {
     let count: number;

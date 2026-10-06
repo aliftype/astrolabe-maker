@@ -37,7 +37,6 @@ export class UniversalPrintEngine {
 
   /**
    * Draws the plate and its lines
-   *
    */
   private buildPlate(): void {
     const ctx = this.ctx;
@@ -283,7 +282,6 @@ export class UniversalPrintEngine {
 
   /**
    * Draws the limb of the Astrolabe and labels it
-   *
    */
   private drawLimbScale(): void {
     const ctx = this.ctx;
@@ -321,7 +319,6 @@ export class UniversalPrintEngine {
 
   /**
    * Labels the limb of the Astrolabe
-   *
    */
   private labelLimbScale(): void {
     const ctx = this.ctx;
@@ -345,7 +342,6 @@ export class UniversalPrintEngine {
    * Draws the limb of the Astrolabe and labels it
    *
    * since   0.1
-   *
    */
   private buildMaterLimb(): void {
     const ctx = this.ctx;
@@ -372,9 +368,8 @@ export class UniversalPrintEngine {
   /**
    * Draws the front of an astrolabe
    *
-   *@param myAstrolabeIn the astrolabe object
-   *@return  returns the svg code for drawing the front of the astrolabe
-   *
+   * @param myAstrolabeIn the astrolabe object
+   * @returns returns the svg code for drawing the front of the astrolabe
    */
   createRete(myAstrolabeIn: Astrolabe): string {
     this.myAstrolabe = myAstrolabeIn;
@@ -627,9 +622,8 @@ export class UniversalPrintEngine {
   /**
    * Draws the front of an astrolabe
    *
-   *@param myAstrolabeIn the astrolabe object
-   *@return  returns the svg code for drawing the front of the astrolabe
-   *
+   * @param myAstrolabeIn the astrolabe object
+   * @returns returns the svg code for drawing the front of the astrolabe
    */
   createPlate(myAstrolabeIn: Astrolabe): string {
     this.myAstrolabe = myAstrolabeIn;

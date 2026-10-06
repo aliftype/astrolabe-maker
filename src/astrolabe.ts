@@ -151,75 +151,129 @@ export class Astrolabe {
     'Albotham',
   ];
 
-  userName: string; // name of user
-  location: Location; // location of astrolabe
+  /** name of user */
+  userName: string;
+  /** location of astrolabe */
+  location: Location;
   epochYear: number;
 
-  plateDiameter: number; // diameter of the plate in inches
-  limbWidth: number; // width of limb in inches
-  degreeInterval: number; // in degrees
-  azimuthInterval: number; // in degrees
-  almucanterInterval: number; // in degrees
-  degreeScaleType: number; // show/hide Front degree scale
-  showAzimuthLines: boolean; // show/hide azimuth lines
-  showTwilightLines: boolean; // show/hide twilight lines
-  showAllTwilightLines: boolean; // show all three twilight lines
-  showUnequalHoursLines: boolean; // show/hide unequal hour lines on plate
-  showHousesofHeavenLines: boolean; // show/hide houses lines on plate
-  showThrone: boolean; // print the mater throne
-  shapeOption: number; // selects shape of mater and throne
-  zodiacSymbols: boolean; // Use zodiac symbols on ecliptic instead of labels
-  hourMarkings: number; // use roman numerals/arabic/alphabet
+  /** diameter of the plate in inches */
+  plateDiameter: number;
+  /** width of limb in inches */
+  limbWidth: number;
+  /** in degrees */
+  degreeInterval: number;
+  /** in degrees */
+  azimuthInterval: number;
+  /** in degrees */
+  almucanterInterval: number;
+  /** show/hide Front degree scale */
+  degreeScaleType: number;
+  /** show/hide azimuth lines */
+  showAzimuthLines: boolean;
+  /** show/hide twilight lines */
+  showTwilightLines: boolean;
+  /** show all three twilight lines */
+  showAllTwilightLines: boolean;
+  /** show/hide unequal hour lines on plate */
+  showUnequalHoursLines: boolean;
+  /** show/hide houses lines on plate */
+  showHousesofHeavenLines: boolean;
+  /** print the mater throne */
+  showThrone: boolean;
+  /** selects shape of mater and throne */
+  shapeOption: number;
+  /** Use zodiac symbols on ecliptic instead of labels */
+  zodiacSymbols: boolean;
+  /** use roman numerals/arabic/alphabet */
+  hourMarkings: number;
 
-  showCosine = false; // show the cosine scale on the sine quadrant scale
-  use100 = false; // show the 100 scale as opposed to the 60 scale
-  gridPerDegree = false; // show the grid lines for every degree
-  showRadials = false; // show the 15 degree radial lines
-  showArcs = false; // show 20 degree arcs
-  showObliqityArc = false; // show the obliqity arc
+  /** show the cosine scale on the sine quadrant scale */
+  showCosine = false;
+  /** show the 100 scale as opposed to the 60 scale */
+  use100 = false;
+  /** show the grid lines for every degree */
+  gridPerDegree = false;
+  /** show the 15 degree radial lines */
+  showRadials = false;
+  /** show 20 degree arcs */
+  showArcs = false;
+  /** show the obliqity arc */
+  showObliqityArc = false;
 
-  showTimeCorrection: boolean; // Print time correction on back
-  showCotangentScale: boolean; // Print cotangent scale on back
-  concentricCalendar: boolean; // use the concentric calendar
-  frontPrintOption: number; // 0 print both, 1 print Mater only, 2 print Climate only
-  showHorizonPlate: boolean; // show horizon plate
-  showLunarMansions: boolean; // show lunar mansions
-  showEquationOfTime: boolean; // show Equation of Time scale
+  /** Print time correction on back */
+  showTimeCorrection: boolean;
+  /** Print cotangent scale on back */
+  showCotangentScale: boolean;
+  /** use the concentric calendar */
+  concentricCalendar: boolean;
+  /** 0 print both, 1 print Mater only, 2 print Climate only */
+  frontPrintOption: number;
+  /** show horizon plate */
+  showHorizonPlate: boolean;
+  /** show lunar mansions */
+  showLunarMansions: boolean;
+  /** show Equation of Time scale */
+  showEquationOfTime: boolean;
 
-  showRegistrationMarks: boolean; // print registation marks for assembly
+  /** print registation marks for assembly */
+  showRegistrationMarks: boolean;
 
-  reteType: number; // rete type
+  /** rete type */
+  reteType: number;
 
-  capricornRadius: number; // radius of the tropic of capricorn in points
-  equatorRadius: number; // radius of the equator in points
-  cancerRadius: number; // radius of the tropic of cancer in points
-  materRadius: number; // radius of the tropic of cancer plus limb width in points
-  innerLimbRadius: number; // radius of the inner limb edge in points
-  universalLimbRadius: number; // radius of the inner limb edge in points for the universal astrolabe
-  plateGap: number; // width of the space on the edge of the plates in points
+  /** radius of the tropic of capricorn in points */
+  capricornRadius: number;
+  /** radius of the equator in points */
+  equatorRadius: number;
+  /** radius of the tropic of cancer in points */
+  cancerRadius: number;
+  /** radius of the tropic of cancer plus limb width in points */
+  materRadius: number;
+  /** radius of the inner limb edge in points */
+  innerLimbRadius: number;
+  /** radius of the inner limb edge in points for the universal astrolabe */
+  universalLimbRadius: number;
+  /** width of the space on the edge of the plates in points */
+  plateGap: number;
 
-  topLeft: number; // contents of back
+  /** contents of back */
+  topLeft: number;
   topRight: number;
   bottomLeft: number;
   bottomRight: number;
 
-  printUniversalAstrolabe: boolean; // print Universal Astrolabe sheets
-  printAlidadeSheet: boolean; // print alidadeSheet page
-  printRuleSheet: boolean; // print ruleSheet page
-  counterChanged: boolean; // print alidadeSheet and ruleSheet counterchanged
+  /** print Universal Astrolabe sheets */
+  printUniversalAstrolabe: boolean;
+  /** print alidadeSheet page */
+  printAlidadeSheet: boolean;
+  /** print ruleSheet page */
+  printRuleSheet: boolean;
+  /** print alidadeSheet and ruleSheet counterchanged */
+  counterChanged: boolean;
 
-  printBasicHoraryQuadrant = false; //print the basic type horary quadrant as an extra
-  printAdvancedHoraryQuadrant = false; //print the adv type horary quadrant as an extra
-  printEqualHoursHoraryQuadrant = false; //print the equal hours type horary quadrant as an extra
-  printSineQuadrant = false; //print the sine quadrant as an extra
-  printColorSineQuadrant = false; //print the colored sine quadrant as an extra
-  printAdvancedSineQuadrant = false; //print the advanced sine quadrant as an extra
+  /** print the basic type horary quadrant as an extra */
+  printBasicHoraryQuadrant = false;
+  /** print the adv type horary quadrant as an extra */
+  printAdvancedHoraryQuadrant = false;
+  /** print the equal hours type horary quadrant as an extra */
+  printEqualHoursHoraryQuadrant = false;
+  /** print the sine quadrant as an extra */
+  printSineQuadrant = false;
+  /** print the colored sine quadrant as an extra */
+  printColorSineQuadrant = false;
+  /** print the advanced sine quadrant as an extra */
+  printAdvancedSineQuadrant = false;
 
   // rete ecliptic lines
-  LONGL = 20; // marks between signs
-  MED = 7; // 5 degree marks
-  SHORT = 5; //degree ticks
-  TENL = 10; // 10 degree marks
+  /** marks between signs */
+  LONGL = 20;
+  /** 5 degree marks */
+  MED = 7;
+  /** degree ticks */
+  SHORT = 5;
+  /** 10 degree marks */
+  TENL = 10;
 
   setDegreeInterval(degreeInterval: number): void {
     this.degreeInterval = degreeInterval;

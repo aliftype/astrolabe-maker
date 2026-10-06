@@ -51,7 +51,7 @@ function download(file: string, data: Blob): void {
 
 let pagesShown = 0;
 
-// Each page starts at clip0. Prefix IDs to avoid collisions between pages.
+/** Each page starts at clip0. Prefix IDs to avoid collisions between pages. */
 function uniqueIds(container: Element): void {
   for (const svg of container.querySelectorAll('svg')) {
     const prefix = `page${pagesShown++}-`;
@@ -195,7 +195,7 @@ location.addEventListener('input', () => {
   }
 });
 
-// Check the location before drawing pages for export or printing, as in Java.
+/** Check the location before drawing pages for export or printing, as in Java. */
 function createPages(pages: Page[]): { file: string; svg: string }[] | null {
   status.textContent = '';
   if (!Location.isValidLocation(location.value.trim().toUpperCase())) {

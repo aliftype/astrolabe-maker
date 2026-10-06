@@ -39,8 +39,10 @@ export class EqualHours {
   //todo add colors, add latitude
 
   private myAstrolabe: Astrolabe = new Astrolabe();
-  private isColor = false; // color version toggle
-  private forCAD = false; // Each layer a separate color for using with CAD/cutting software
+  /** color version toggle */
+  private isColor = false;
+  /** Each layer a separate color for using with CAD/cutting software */
+  private forCAD = false;
   private lineWidth = 0.4;
   private workingRadius = 435.0;
   private font: Font;
@@ -704,7 +706,7 @@ export class EqualHours {
   /**
    * Draws the quadrant front
    *
-   * @return returns the svg code for drawing the quadrant
+   * @returns returns the svg code for drawing the quadrant
    */
   createQuadrantFront(): string {
     this.ctx = new GraphicsContext(this.font);
@@ -739,7 +741,7 @@ export class EqualHours {
   /**
    * Draws the quadrant front
    *
-   * @return returns the svg code for drawing the quadrant
+   * @returns returns the svg code for drawing the quadrant
    */
   createQuadrantBack(): string {
     this.ctx = new GraphicsContext(this.font);

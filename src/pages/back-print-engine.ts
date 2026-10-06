@@ -41,7 +41,6 @@ export class BackPrintEngine {
 
   /**
    * Builds the default offset calendar ring
-   *
    */
   private buildCalendarRing(): void {
     const ctx = this.ctx;
@@ -165,7 +164,6 @@ export class BackPrintEngine {
 
   /**
    * Builds the concentric calendar ring
-   *
    */
   private buildConcentricCalendarRing(): void {
     const ctx = this.ctx;
@@ -275,7 +273,6 @@ export class BackPrintEngine {
 
   /**
    * computes and draws the Unequal Hours scales
-   *
    */
   private buildUnequalHoursBack(): void {
     const ctx = this.ctx;
@@ -370,8 +367,7 @@ export class BackPrintEngine {
   /**
    * computes and draws the cotangent scale
    *
-   * @param   myAstrolabe    the astrolabe object
-   *
+   * @param myAstrolabe the astrolabe object
    */
   private buildCotangentScale(myAstrolabe: Astrolabe): void {
     const ctx = this.ctx;
@@ -431,7 +427,6 @@ export class BackPrintEngine {
 
   /**
    * computes and draws the shadow squares
-   *
    */
   private buildShadowSquare(): void {
     const ctx = this.ctx;
@@ -758,7 +753,6 @@ export class BackPrintEngine {
 
   /**
    * computes and draws the Lunar Mansions
-   *
    */
   private buildLunarMansions(): void {
     const ctx = this.ctx;
@@ -851,7 +845,6 @@ export class BackPrintEngine {
 
   /**
    * Computes the markings for the back bezel
-   *
    */
   private buildBackLimb(): void {
     const ctx = this.ctx;
@@ -970,8 +963,7 @@ export class BackPrintEngine {
   /**
    * Labels the back of the Astrolabe
    *
-   * @param   myAstrolabe    the astrolabe object
-   *
+   * @param myAstrolabe the astrolabe object
    */
   labelBack(myAstrolabe: Astrolabe): void {
     const ctx = this.ctx;
@@ -1057,10 +1049,8 @@ export class BackPrintEngine {
   /**
    * Draws the back of the Astrolabe
    *
-   * @param   myAstrolabeIn    the astrolabe object
-   * @return  returns the svg code for drawing the back of the astrolabe
-   *
-   *
+   * @param myAstrolabeIn the astrolabe object
+   * @returns returns the svg code for drawing the back of the astrolabe
    */
   createBack(myAstrolabeIn: Astrolabe): string {
     this.myAstrolabe = myAstrolabeIn;

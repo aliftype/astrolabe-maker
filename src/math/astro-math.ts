@@ -35,7 +35,7 @@ export const toDegrees = (angrad: number): number => angrad * RADIANS_TO_DEGREES
  * modified from Morrison
  *
  * @param angle double decimal angle to be normalized
- * @return normalized angle
+ * @returns normalized angle
  */
 export function normal(angle: number): number {
   while (angle < 0) {
@@ -47,7 +47,7 @@ export function normal(angle: number): number {
 /**
  * Returns the angle of the line of apsides
  * @param t Julian Century
- * @return angle of the line of apsides
+ * @returns angle of the line of apsides
  */
 export function angleOfLineOfApsides(t: number): number {
   return 180 - (102.937348 + 1.7195269 * t + 0.00045962 * (t * t) + 0.000000499 * (t * t * t));
@@ -58,7 +58,7 @@ export function angleOfLineOfApsides(t: number): number {
  *
  * modified from Morrison
  *
- * @return Julian century
+ * @returns Julian century
  */
 export function getT(year: number): number {
   const calMidniteJan1 = Date.UTC(year, 0, 1); // remember January is 0
@@ -77,7 +77,7 @@ export function getT(year: number): number {
  * @param day int day of month (1-31)
  * @param year int Year (4 digit)
  * @param ut double time as decimal (ex 1300.15)
- * @return Julian century
+ * @returns Julian century
  */
 export function julianDay(month: number, day: number, year: number, ut: number): number {
   let jMonth: number;
@@ -112,7 +112,7 @@ export function julianDay(month: number, day: number, year: number, ut: number):
  * modified from Morrison
  *
  * @param T double Julian century
- * @return Sun's mean anomaly angle in degrees
+ * @returns Sun's mean anomaly angle in degrees
  */
 export function manom(T: number): number {
   return normal(((-4.8e-7 * T - 0.0001559) * T + 35999.0503) * T + 357.5291);
@@ -122,7 +122,7 @@ export function manom(T: number): number {
  * Computes the Sun's apparent ecliptic longitude
  *
  * @param T the date, in Julian centuries from J2000.0
- * @return the longitude in degrees, from the true equinox of date
+ * @returns the longitude in degrees, from the true equinox of date
  */
 export function geolong(T: number): number {
   return Astronomy.SunPosition(Astronomy.MakeTime(T * 36525)).elon;
@@ -132,13 +132,13 @@ export function geolong(T: number): number {
  * Computes the Sun's apparent declination
  *
  * @param T the date, in Julian centuries from J2000.0
- * @return the declination in degrees
+ * @returns the declination in degrees
  */
 export function solarDeclination(T: number): number {
   return apparentSun(Astronomy.MakeTime(T * 36525)).dec;
 }
 
-// The Sun's apparent geocentric position relative to the true equator of the given date.
+/** The Sun's apparent geocentric position relative to the true equator of the given date. */
 function apparentSun(time: Astronomy.AstroTime): Astronomy.EquatorialCoordinates {
   return Astronomy.EquatorFromVector(
     Astronomy.RotateVector(Astronomy.Rotation_EQJ_EQD(time), Astronomy.GeoVector(Astronomy.Body.Sun, time, true)),
@@ -152,7 +152,7 @@ function apparentSun(time: Astronomy.AstroTime): Astronomy.EquatorialCoordinates
  * @param day int day of month number (1-31)
  * @param year int 4 digit year
  * @param latitude of observer in decimal degrees
- * @return  solar altitude at noon in decimal degrees
+ * @returns solar altitude at noon in decimal degrees
  */
 export function solarNoonAltitude(month: number, day: number, year: number, latitude: number): number;
 /**
@@ -161,7 +161,7 @@ export function solarNoonAltitude(month: number, day: number, year: number, lati
  * @param dayOfYear int day of year number (0-365)
  * @param year int 4 digit year
  * @param latitude of observer in decimal degrees
- * @return  solar altitude at noon in decimal degrees
+ * @returns solar altitude at noon in decimal degrees
  */
 export function solarNoonAltitude(dayOfYear: number, year: number, latitude: number): number;
 export function solarNoonAltitude(
@@ -191,7 +191,7 @@ export function solarNoonAltitude(
  * @param day day of month (1-31)
  * @param month month (1-12)
  * @param year (4 digit)
- * @return validity of date
+ * @returns validity of date
  */
 export function isLegalDate(day: number, month: number, year: number): boolean {
   const dateDay = day + 1;
@@ -201,7 +201,7 @@ export function isLegalDate(day: number, month: number, year: number): boolean {
   return dateDay >= 1 && dateDay <= new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
 
-// Polar arctangent todo
+/** Polar arctangent todo */
 export function polar(num: number, den: number): number {
   let ang = Math.atan2(num, den);
   if (ang < 0.0) {
@@ -214,7 +214,7 @@ export function polar(num: number, den: number): number {
  * Computes the true obliquity of the ecliptic, including nutation.
  *
  * @param T the date, in Julian centuries from J2000.0
- * @return the obliquity in degrees
+ * @returns the obliquity in degrees
  */
 export function obliquity(T: number): number {
   return Astronomy.e_tilt(Astronomy.MakeTime(T * 36525)).tobl;
@@ -226,7 +226,7 @@ export function obliquity(T: number): number {
  * @param ra right ascension in hours
  * @param decl declination in degrees
  * @param T the date, in Julian centuries from J2000.0
- * @return right ascension in hours and declination in degrees for the given date
+ * @returns right ascension in hours and declination in degrees for the given date
  */
 export function precess(ra: number, decl: number, T: number): { precessedRA: number; precessedDec: number } {
   const time = Astronomy.MakeTime(T * 36525);
@@ -239,10 +239,10 @@ export function precess(ra: number, decl: number, T: number): { precessedRA: num
  * Computes the angle of the sun at local noon for a given location and date
  * and then returns it
  *
- * @param   latitude: The latitude of the observer
- * @param   zodiacAngle: the location of the sum on the zodiac rel to Aries 0
+ * @param latitude The latitude of the observer
+ * @param zodiacAngle the location of the sum on the zodiac rel to Aries 0
  *
- * @return angle
+ * @returns angle
  */
 export function sunsNoonAltitude(latitude: number, zodiacAngle: number): number {
   const declination = toDegrees(Math.asin(Math.sin(toRadians(23.44)) * Math.sin(toRadians(zodiacAngle))));
@@ -252,8 +252,8 @@ export function sunsNoonAltitude(latitude: number, zodiacAngle: number): number 
 /**
  * Computes the great circle azimuth to Mecca(Qibla)for a given location
  *
- * @param   observer: a Location defining the given location
- * @return Qibla direction
+ * @param observer a Location defining the given location
+ * @returns Qibla direction
  */
 export function qiblaAngle(observer: Location): number {
   //Equation taken from page 141 of Morrison's The Astrolabe:
@@ -285,7 +285,7 @@ export function qiblaAngle(observer: Location): number {
  * @param lonMin double longitude minutes
  * @param lonSec double longitude seconds
  * @param lonDir String longitude direction (E/W)
- * @return time correct string
+ * @returns time correct string
  */
 export function getTimeCorrection(lonDegree: number, lonMin: number, lonSec: number, lonDir: string | null): string {
   let longitude = lonDegree + lonMin / 60.0 + lonSec / 3600.0;
@@ -311,7 +311,7 @@ export function getTimeCorrection(lonDegree: number, lonMin: number, lonSec: num
  *
  * @param day the day of the year, 0 being January 1
  * @param T January 1 of the year, in Julian centuries from J2000.0
- * @return the equation of time in minutes
+ * @returns the equation of time in minutes
  */
 export function equationOfTime(day: number, T: number): number {
   const time = Astronomy.MakeTime(T * 36525 + day + 0.5);
@@ -325,7 +325,7 @@ export function equationOfTime(day: number, T: number): number {
  *
  * @param innerLimit Innermost limit of the graph from the center
  * @param outerlimit Outermost limit of the graph from the center
- * @return An ArrayList of Point2D
+ * @returns An ArrayList of Point2D
  */
 export function equationOfTimePoints(innerLimit: number, outerlimit: number, T: number): { x: number; y: number }[] {
   const points: { x: number; y: number }[] = [];
@@ -355,7 +355,7 @@ export function equationOfTimePoints(innerLimit: number, outerlimit: number, T: 
  * modified from Morrison
  *
  * @param x double decimal number in todo: is this needed instead of Math.floor?
- * @return integer part of x
+ * @returns integer part of x
  */
 export function integerPart(x: number): number {
   return x >= 0 ? Math.floor(x) : Math.ceil(x);
@@ -371,9 +371,9 @@ export function integerPart(x: number): number {
  *
  * @param interval double
  *
- * @param  multiplier 1 gives the start of Asr (+ the gnomon length), 2 gives the end (+ twice the gnomon length)
+ * @param multiplier 1 gives the start of Asr (+ the gnomon length), 2 gives the end (+ twice the gnomon length)
  *
- * @return  Array of Point2d objects defining the Asr line
+ * @returns Array of Point2d objects defining the Asr line
  */
 export function defineAsrLine(interval: number, multiplier: number): { x: number; y: number }[] {
   const lineDef: { x: number; y: number }[] = [];
@@ -403,8 +403,8 @@ function asrPoint(meridianAlt: number, interval: number, multiplier: number): { 
 
 /**
  * Given the year, returns the Dominical letter for the that year
- * @param year  an integer representing the year
- * @return   The Dominical letter or letters for the year
+ * @param year an integer representing the year
+ * @returns The Dominical letter or letters for the year
  */
 export function getDominicalLetter(year: number): string {
   const century = Math.trunc(year / 100);
@@ -420,7 +420,7 @@ export function getDominicalLetter(year: number): string {
  * Determines if a given year is a leap year
  *
  * @param year an integer representing the year
- * @return true if a leap teat, false if not
+ * @returns true if a leap teat, false if not
  */
 export function isLeapYear(year: number): boolean {
   // The year is a leap year if:

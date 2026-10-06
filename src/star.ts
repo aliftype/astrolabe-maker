@@ -32,7 +32,7 @@ type StarParts = [
 ];
 
 /**
- * provides a source of star position data *
+ * provides a source of star position data
  */
 export class Star {
   name = '';
@@ -55,7 +55,7 @@ export class Star {
    *      labelOrient (double) label orientation
    *
    * @param hemiSphere N or S
-   * @return Filled array of Star objects
+   * @returns Filled array of Star objects
    */
   static getStarsList(hemiSphere: string | null): Star[] {
     const starsList: Star[] = [];
@@ -115,12 +115,10 @@ export class Star {
    * @param labelPosx x coordinate of label position
    * @param labelPosy y coordinate of label position
    * @param labelOrient Orientation of label 0-359
-   *
    */
   constructor(...args: StarParts);
   /**
    * Default Constructor for the Star object
-   *
    */
   constructor();
   constructor(...args: [] | StarParts) {

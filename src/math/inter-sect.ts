@@ -74,7 +74,6 @@ export class InterSect {
    * @param x1 clipping circle center X
    * @param y1 clipping circle center Y
    * @param r1 clipping circle radius
-   *
    */
   constructor(x0: number, y0: number, r0: number, x1: number, y1: number, r1: number) {
     /* dx and dy are the vertical and horizontal distances between

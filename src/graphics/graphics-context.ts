@@ -236,7 +236,7 @@ export class GraphicsContext {
     this.items.push({ kind: 'fill', path: [...this.path], color: this.state.fillStyle, clip: this.state.clip });
   }
 
-  // With 'evenodd', a path of two nested circles clips to the ring between them
+  /** With 'evenodd', a path of two nested circles clips to the ring between them */
   clip(fillRule: 'nonzero' | 'evenodd' = 'nonzero'): void {
     this.clipPaths.push({ parent: this.state.clip, path: [...this.path], evenOdd: fillRule === 'evenodd' });
     this.state.clip = this.clipPaths.length - 1;
@@ -312,7 +312,7 @@ export class GraphicsContext {
     return this.state.font;
   }
 
-  // Font sizes are in px. 'serif' selects the text font and 'Noto Sans Symbols' selects the symbols font.
+  /** Font sizes are in px. 'serif' selects the text font and 'Noto Sans Symbols' selects the symbols font. */
   set font(value: string) {
     const match = /^(\d*\.?\d+(?:e[-+]?\d+)?)px (serif|Noto Sans Symbols)$/.exec(value);
     if (!match) throw new Error(`Unknown font ${value}`);

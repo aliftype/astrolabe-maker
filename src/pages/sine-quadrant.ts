@@ -322,7 +322,7 @@ export class SineQuadrant {
   /**
    * The original is 6 3/8" across one limb, this translates to 459 points
    * @param useColor boolean
-   * @return svg code to print out sine quadrant
+   * @returns svg code to print out sine quadrant
    */
   printQuadrant(useColor: boolean, epochYear: number): string {
     this.color = useColor;

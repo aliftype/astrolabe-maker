@@ -40,8 +40,7 @@ export class FrontPrintEngine {
    * computes the circles for the tropics and equator
    * given the diameter of the plate
    *
-   * @param   myAstrolabe    the astrolabe object
-   *
+   * @param myAstrolabe the astrolabe object
    */
   private computeTropics(myAstrolabe: Astrolabe): void {
     const ctx = this.ctx;
@@ -62,7 +61,6 @@ export class FrontPrintEngine {
    * places the latitude label on the plate
    *
    * @param myAstrolabe The astrolabe object
-   *
    */
   private labelPlate(myAstrolabe: Astrolabe): void {
     const ctx = this.ctx;
@@ -94,8 +92,7 @@ export class FrontPrintEngine {
   /**
    * Computes the almucantars
    *
-   * @param   myAstrolabe    the astrolabe object
-   *
+   * @param myAstrolabe the astrolabe object
    */
   private computeAlmucantars(myAstrolabe: Astrolabe): void {
     const ctx = this.ctx;
@@ -195,9 +192,11 @@ export class FrontPrintEngine {
     // ================ End Almucantars =================
   }
 
-  // At altitude −latitude the almucantar passes through the projection pole and projects to a straight line. Nearby
-  // circles are too large to draw but deviate from that line by less than 0.02 points across the plate. Both cross
-  // the meridian at centre minus radius.
+  /**
+   * At altitude −latitude the almucantar passes through the projection pole and projects to a straight line. Nearby
+   * circles are too large to draw but deviate from that line by less than 0.02 points across the plate. Both cross
+   * the meridian at centre minus radius.
+   */
   private drawTwilightLine(myAstrolabe: Astrolabe, altitude: number): void {
     const ctx = this.ctx;
     const latitude = Math.abs(myAstrolabe.location.latitude);
@@ -221,8 +220,7 @@ export class FrontPrintEngine {
   /**
    * Computes the horizon plate
    *
-   * @param   myAstrolabe    the astrolabe object
-   *
+   * @param myAstrolabe the astrolabe object
    */
   private computeHorizonPlate(myAstrolabe: Astrolabe): void {
     const ctx = this.ctx;
@@ -270,8 +268,7 @@ export class FrontPrintEngine {
   /**
    * Computes the unequal hour lines
    *
-   * @param   myAstrolabe    the astrolabe object
-   *
+   * @param myAstrolabe the astrolabe object
    */
   private computeUnequalHours(myAstrolabe: Astrolabe): void {
     const ctx = this.ctx;
@@ -326,8 +323,7 @@ export class FrontPrintEngine {
   /**
    * Computes the azimuth lines
    *
-   * @param   myAstrolabe    the astrolabe object
-   *
+   * @param myAstrolabe the astrolabe object
    */
   private computeAzimuthLines(myAstrolabe: Astrolabe): void {
     const ctx = this.ctx; // todo problem with azimuth intervals less than 5 at less the 1 degree
@@ -410,8 +406,7 @@ export class FrontPrintEngine {
   /**
    * Overwrites the zenith with a 10 deg circle and places an X at zenith
    *
-   * @param   myAstrolabe    the astrolabe object
-   *
+   * @param myAstrolabe the astrolabe object
    */
   private clearZenith(myAstrolabe: Astrolabe): void {
     const ctx = this.ctx;
@@ -485,7 +480,6 @@ export class FrontPrintEngine {
 
   /**
    * Draws the plate and its lines
-   *
    */
   private buildPlate(): void {
     const ctx = this.ctx;
@@ -557,7 +551,6 @@ export class FrontPrintEngine {
 
   /**
    * Draws the limb of the Astrolabe and labels it
-   *
    */
   private drawLimbScale(): void {
     const ctx = this.ctx;
@@ -669,7 +662,6 @@ export class FrontPrintEngine {
 
   /**
    * Labels the limb of the Astrolabe
-   *
    */
   private labelLimbScale(): void {
     const ctx = this.ctx;
@@ -815,7 +807,6 @@ export class FrontPrintEngine {
    * Draws the limb of the Astrolabe and labels it
    *
    * since   0.1
-   *
    */
   private buildMaterLimb(): void {
     const ctx = this.ctx;
@@ -841,7 +832,6 @@ export class FrontPrintEngine {
 
   /**
    * Draws the Quadratum Nauticum of an astrolabe
-   *
    */
   buildNauticum(): void {
     const ctx = this.ctx;
@@ -1032,8 +1022,7 @@ export class FrontPrintEngine {
   /**
    * Draws the houses of heaven of an astrolabe
    *
-   * @param   myAstrolabe    the astrolabe object
-   *
+   * @param myAstrolabe the astrolabe object
    */
   private computeHousesofHeaven(myAstrolabe: Astrolabe): void {
     const ctx = this.ctx;
@@ -1121,9 +1110,8 @@ export class FrontPrintEngine {
   /**
    * Draws the front of an astrolabe
    *
-   *@param myAstrolabeIn the astrolabe object
-   *@return  returns the svg code for drawing the front of the astrolabe
-   *
+   * @param myAstrolabeIn the astrolabe object
+   * @returns returns the svg code for drawing the front of the astrolabe
    */
   createFront(myAstrolabeIn: Astrolabe): string {
     this.myAstrolabe = myAstrolabeIn;

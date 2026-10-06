@@ -5,7 +5,7 @@ import mathFixtures from './fixtures/math.json' with { type: 'json' };
 import { Location } from '../src/location.ts';
 import { Font } from '../src/graphics/font.ts';
 
-// Use tuples for fixture rows containing different types.
+/** Use tuples for fixture rows containing different types. */
 interface Fixtures extends Omit<typeof mathFixtures, 'isValidLocation' | 'isLegalDate' | 'dominicalLetter'> {
   isValidLocation: [string, boolean][];
   isLegalDate: [number, number, number, boolean][];

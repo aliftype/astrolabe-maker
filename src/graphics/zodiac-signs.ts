@@ -35,7 +35,7 @@ const SIGNS = [
   'Pisces',
 ];
 
-// Scale the tallest sign to fit the original 28-unit bitmap height.
+/** Scale the tallest sign to fit the original 28-unit bitmap height. */
 const SIZE = 30;
 
 /**

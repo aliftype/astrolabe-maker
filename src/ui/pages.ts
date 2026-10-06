@@ -152,7 +152,7 @@ export function createTabs(font: Font, astrolabe: Astrolabe): Tab[] {
   ];
 }
 
-// Tabs included in "all pages", in the Java generator's export order.
+/** Tabs included in "all pages", in the Java generator's export order. */
 const ALL = ['Front', 'Back', 'Rete and Rules', 'Astrolabe Variations', 'Extras', 'Quadrants'];
 
 export function includedPages(tabs: Tab[]): Page[] {
