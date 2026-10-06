@@ -1,15 +1,15 @@
-import type { Astrolabe } from '../Astrolabe.ts';
-import { BackPrintEngine } from '../generator/printengines/svg/BackPrintEngine.ts';
-import { FrontPrintEngine } from '../generator/printengines/svg/FrontPrintEngine.ts';
-import { RetePrintEngine } from '../generator/printengines/svg/RetePrintEngine.ts';
-import { RulePrintEngine } from '../generator/printengines/svg/RulePrintEngine.ts';
-import { AdvancedHoraryQuadrant } from '../generator/printengines/svg/extras/horary/AdvancedHoraryQuadrant.ts';
-import { BasicHoraryQuadrant } from '../generator/printengines/svg/extras/horary/BasicHoraryQuadrant.ts';
-import { EqualHours } from '../generator/printengines/svg/extras/horary/EqualHours.ts';
-import { SineQuadrant } from '../generator/printengines/svg/extras/sine/SineQuadrant.ts';
-import { VernierSineQuadrant } from '../generator/printengines/svg/extras/sine/VernierSineQuadrant.ts';
-import { UniversalPrintEngine } from '../generator/printengines/svg/extras/universal/UniversalPrintEngine.ts';
-import type { Font } from '../generator/printengines/svg/util/Font.ts';
+import type { Astrolabe } from '../astrolabe.ts';
+import { BackPrintEngine } from '../pages/back-print-engine.ts';
+import { FrontPrintEngine } from '../pages/front-print-engine.ts';
+import { RetePrintEngine } from '../pages/rete-print-engine.ts';
+import { RulePrintEngine } from '../pages/rule-print-engine.ts';
+import { AdvancedHoraryQuadrant } from '../pages/advanced-horary-quadrant.ts';
+import { BasicHoraryQuadrant } from '../pages/basic-horary-quadrant.ts';
+import { EqualHours } from '../pages/equal-hours.ts';
+import { SineQuadrant } from '../pages/sine-quadrant.ts';
+import { VernierSineQuadrant } from '../pages/vernier-sine-quadrant.ts';
+import { UniversalPrintEngine } from '../pages/universal-print-engine.ts';
+import type { Font } from '../graphics/font.ts';
 import {
   BACK_CONTROLS,
   type Control,

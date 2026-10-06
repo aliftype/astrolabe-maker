@@ -1,5 +1,5 @@
-import type { Astrolabe } from '../Astrolabe.ts';
-import type { AstrolabeExample } from '../generator/config/AstrolabeExample.ts';
+import type { Astrolabe } from '../astrolabe.ts';
+import type { AstrolabeExample } from '../config/astrolabe-example.ts';
 
 export function applyAstrolabeExample(astrolabe: Astrolabe, example: AstrolabeExample): void {
   astrolabe.showThrone = example.showThrone;

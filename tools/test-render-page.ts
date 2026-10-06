@@ -7,18 +7,18 @@ import path from 'node:path';
 
 import { Resvg } from '@resvg/resvg-js';
 
-import type { Astrolabe } from '../src/Astrolabe.ts';
-import { BackPrintEngine } from '../src/generator/printengines/svg/BackPrintEngine.ts';
-import { FrontPrintEngine } from '../src/generator/printengines/svg/FrontPrintEngine.ts';
-import { RetePrintEngine } from '../src/generator/printengines/svg/RetePrintEngine.ts';
-import { RulePrintEngine } from '../src/generator/printengines/svg/RulePrintEngine.ts';
-import { AdvancedHoraryQuadrant } from '../src/generator/printengines/svg/extras/horary/AdvancedHoraryQuadrant.ts';
-import { BasicHoraryQuadrant } from '../src/generator/printengines/svg/extras/horary/BasicHoraryQuadrant.ts';
-import { EqualHours } from '../src/generator/printengines/svg/extras/horary/EqualHours.ts';
-import { SineQuadrant } from '../src/generator/printengines/svg/extras/sine/SineQuadrant.ts';
-import { VernierSineQuadrant } from '../src/generator/printengines/svg/extras/sine/VernierSineQuadrant.ts';
-import { UniversalPrintEngine } from '../src/generator/printengines/svg/extras/universal/UniversalPrintEngine.ts';
-import { Font } from '../src/generator/printengines/svg/util/Font.ts';
+import type { Astrolabe } from '../src/astrolabe.ts';
+import { BackPrintEngine } from '../src/pages/back-print-engine.ts';
+import { FrontPrintEngine } from '../src/pages/front-print-engine.ts';
+import { RetePrintEngine } from '../src/pages/rete-print-engine.ts';
+import { RulePrintEngine } from '../src/pages/rule-print-engine.ts';
+import { AdvancedHoraryQuadrant } from '../src/pages/advanced-horary-quadrant.ts';
+import { BasicHoraryQuadrant } from '../src/pages/basic-horary-quadrant.ts';
+import { EqualHours } from '../src/pages/equal-hours.ts';
+import { SineQuadrant } from '../src/pages/sine-quadrant.ts';
+import { VernierSineQuadrant } from '../src/pages/vernier-sine-quadrant.ts';
+import { UniversalPrintEngine } from '../src/pages/universal-print-engine.ts';
+import { Font } from '../src/graphics/font.ts';
 import { ROOT, loadCases, makeAstrolabe } from './cases.ts';
 import {
   colorsFromRGB,

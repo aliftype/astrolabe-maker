@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import mathFixtures from './fixtures/math.json' with { type: 'json' };
-import { Location } from '../src/Location.ts';
-import { Font } from '../src/generator/printengines/svg/util/Font.ts';
+import { Location } from '../src/location.ts';
+import { Font } from '../src/graphics/font.ts';
 
 // Use tuples for fixture rows containing different types.
 interface Fixtures extends Omit<typeof mathFixtures, 'isValidLocation' | 'isLegalDate' | 'dominicalLetter'> {

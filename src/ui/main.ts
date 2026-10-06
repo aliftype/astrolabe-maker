@@ -1,9 +1,9 @@
 import { strToU8, zipSync } from 'fflate';
 
-import { Astrolabe } from '../Astrolabe.ts';
-import { Location } from '../Location.ts';
-import { Config } from '../generator/config/Config.ts';
-import { Font } from '../generator/printengines/svg/util/Font.ts';
+import { Astrolabe } from '../astrolabe.ts';
+import { Location } from '../location.ts';
+import { Config } from '../config/config.ts';
+import { Font } from '../graphics/font.ts';
 import type { InputControl } from './controls.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages } from './pages.ts';
 import { applyAstrolabeExample } from './presets.ts';

@@ -1,4 +1,4 @@
-import { Astrolabe } from '../Astrolabe.ts';
+import { Astrolabe } from '../astrolabe.ts';
 
 interface Common {
   label: string;
