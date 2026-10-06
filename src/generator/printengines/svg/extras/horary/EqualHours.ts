@@ -77,7 +77,7 @@ export class EqualHours {
       ctx.arc(0, 0, 508, toRadians(-270), -2 * Math.PI, true);
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(0, 0, 3, 0, -2 * Math.PI, true);
+      ctx.arc(0, 0, 3, 0, 2 * Math.PI);
       ctx.stroke();
     } else if (orientation === 'left') {
       // draw outlines
@@ -93,7 +93,7 @@ export class EqualHours {
       ctx.arc(0, 0, 508, toRadians(-180), toRadians(-270), true);
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(0, 0, 3, 0, -2 * Math.PI, true);
+      ctx.arc(0, 0, 3, 0, 2 * Math.PI);
       ctx.stroke();
     }
   }
@@ -487,16 +487,16 @@ export class EqualHours {
 
     //draw circles
     ctx.beginPath();
-    ctx.arc(0, 0, medallionRadius - 5, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, medallionRadius - 5, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, medallionRadius - 7, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, medallionRadius - 7, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, medallionRadius - 22, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, medallionRadius - 22, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, medallionRadius - 37, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, medallionRadius - 37, 0, 2 * Math.PI);
     ctx.stroke();
 
     // label segments

@@ -165,7 +165,7 @@ export class BasicHoraryQuadrant {
     // quadrants
     ctx.translate(36, 36);
     ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
     ctx.arc(0, 0, 396, toRadians(-270), -2 * Math.PI, true);

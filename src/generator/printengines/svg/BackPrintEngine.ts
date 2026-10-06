@@ -73,20 +73,20 @@ export class BackPrintEngine {
     //step 3 draw the ring outlines
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(0, 0, calendarRadius, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, calendarRadius, 0, 2 * Math.PI);
     ctx.fill(); //use fill to remove hidden parts of line of apsides
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.beginPath();
-    ctx.arc(0, 0, calendarRadius, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, calendarRadius, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, calendarRadius - 5, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, calendarRadius - 5, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, calendarRadius - 10, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, calendarRadius - 10, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, calendarRadius - 20, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, calendarRadius - 20, 0, 2 * Math.PI);
     ctx.stroke();
 
     //step 4 compute rotation to start with
@@ -179,20 +179,20 @@ export class BackPrintEngine {
     // draw the ring outlines
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(0, 0, calendarRadius, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, calendarRadius, 0, 2 * Math.PI);
     ctx.fill(); //use fill to remove hidden parts of line of apsides
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.beginPath();
-    ctx.arc(0, 0, calendarRadius, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, calendarRadius, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, calendarRadius - 5, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, calendarRadius - 5, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, calendarRadius - 10, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, calendarRadius - 10, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, calendarRadius - 20, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, calendarRadius - 20, 0, 2 * Math.PI);
     ctx.stroke();
 
     const jDay = 1.0 / 36525.0; // change in T per day
@@ -847,26 +847,26 @@ export class BackPrintEngine {
     // Draw outer circle
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(0, 0, outerRadius, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, outerRadius, 0, 2 * Math.PI);
     ctx.fill();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.beginPath();
-    ctx.arc(0, 0, outerRadius, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, outerRadius, 0, 2 * Math.PI);
     ctx.stroke();
 
     // Draw degree rings
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.beginPath();
-    ctx.arc(0, 0, outerRadius - 5, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, outerRadius - 5, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, outerRadius - 10, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, outerRadius - 10, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, outerRadius - 15, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, outerRadius - 15, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, outerRadius - 30, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, outerRadius - 30, 0, 2 * Math.PI);
     ctx.stroke();
 
     // create 30 degree marks
@@ -1120,11 +1120,11 @@ export class BackPrintEngine {
     // Mark pivot
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.fill();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(-5, 0);

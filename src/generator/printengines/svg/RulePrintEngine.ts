@@ -61,10 +61,10 @@ export class RulePrintEngine {
     // draw rule pivot
     // Mark pivot
     ctx.beginPath();
-    ctx.arc(0, 0, 25, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, 25, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(-5, 0);
@@ -128,10 +128,10 @@ export class RulePrintEngine {
     // draw rule pivot
     // Mark pivot
     ctx.beginPath();
-    ctx.arc(0, 0, 25, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, 25, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(-5, 0);
@@ -244,10 +244,10 @@ export class RulePrintEngine {
     // draw Alidade pivot
     // Mark pivot
     ctx.beginPath();
-    ctx.arc(0, 0, 25, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, 25, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(-5, 0);

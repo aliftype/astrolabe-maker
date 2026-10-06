@@ -51,7 +51,7 @@ export function registrationMarks(ctx: GraphicsContext): void {
   // Registration Marks
   ctx.lineWidth = 0.1;
   ctx.beginPath();
-  ctx.arc(36, 756, 5, 0, -2 * Math.PI, true);
+  ctx.arc(36, 756, 5, 0, 2 * Math.PI);
   ctx.stroke();
   ctx.beginPath();
   ctx.moveTo(30, 756);
@@ -62,7 +62,7 @@ export function registrationMarks(ctx: GraphicsContext): void {
   ctx.lineTo(36, 742);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(576, 756, 5, 0, -2 * Math.PI, true);
+  ctx.arc(576, 756, 5, 0, 2 * Math.PI);
   ctx.stroke();
   ctx.beginPath();
   ctx.moveTo(582, 756);
@@ -73,7 +73,7 @@ export function registrationMarks(ctx: GraphicsContext): void {
   ctx.lineTo(576, 742);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(576, 36, 5, 0, -2 * Math.PI, true);
+  ctx.arc(576, 36, 5, 0, 2 * Math.PI);
   ctx.stroke();
   ctx.beginPath();
   ctx.moveTo(582, 36);
@@ -84,7 +84,7 @@ export function registrationMarks(ctx: GraphicsContext): void {
   ctx.lineTo(576, 50);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(36, 36, 5, 0, -2 * Math.PI, true);
+  ctx.arc(36, 36, 5, 0, 2 * Math.PI);
   ctx.stroke();
   ctx.beginPath();
   ctx.moveTo(30, 36);
@@ -260,11 +260,11 @@ export function diamond(ctx: GraphicsContext, x: number, y: number): void {
   ctx.save();
   ctx.beginPath();
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-  ctx.arc(x, y, 2, 0, -2 * Math.PI, true);
+  ctx.arc(x, y, 2, 0, 2 * Math.PI);
   ctx.fill();
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   ctx.beginPath();
-  ctx.arc(x, y, 2, 0, -2 * Math.PI, true);
+  ctx.arc(x, y, 2, 0, 2 * Math.PI);
   ctx.stroke();
   ctx.restore();
 }
@@ -282,7 +282,7 @@ export function buildMaterThrone(ctx: GraphicsContext, myAstrolabe: Astrolabe): 
 
   // ================ Draw Throne =================
   ctx.beginPath();
-  ctx.arc(0, -(outerRadius + 28), 7, 0, -2 * Math.PI, true);
+  ctx.arc(0, -(outerRadius + 28), 7, 0, 2 * Math.PI);
   ctx.stroke();
   ctx.beginPath();
   ctx.arc(0, -(outerRadius + 28), 38, 0, toRadians(-180), true);
@@ -318,7 +318,7 @@ export function buildMaterThrone2(ctx: GraphicsContext, myAstrolabe: Astrolabe):
 
   // ================ Draw Throne =================
   ctx.beginPath();
-  ctx.arc(0, -(outerRadius + 20), 7, 0, -2 * Math.PI, true);
+  ctx.arc(0, -(outerRadius + 20), 7, 0, 2 * Math.PI);
   ctx.stroke();
   ctx.beginPath();
   ctx.moveTo(-60, -outerRadius);

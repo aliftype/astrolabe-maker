@@ -78,11 +78,11 @@ export class RetePrintEngine {
       // Draw outer circle
       ctx.strokeStyle = ctx.fillStyle = '#b3b3b3';
       ctx.beginPath();
-      ctx.arc(0, 0, plateEdge, 0, -2 * Math.PI, true);
+      ctx.arc(0, 0, plateEdge, 0, 2 * Math.PI);
       ctx.fill();
       ctx.strokeStyle = ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(0, 0, plateEdge - 15, 0, -2 * Math.PI, true);
+      ctx.arc(0, 0, plateEdge - 15, 0, 2 * Math.PI);
       ctx.fill();
 
       // compute locaton of zodiac ring and draw it
@@ -96,16 +96,16 @@ export class RetePrintEngine {
       // draw whitespace around zodiac
       ctx.strokeStyle = ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(0, 0, zodiacRadius + 20, 0, -2 * Math.PI, true);
+      ctx.arc(0, 0, zodiacRadius + 20, 0, 2 * Math.PI);
       ctx.fill();
       // draw zodiac ring and remove center
       ctx.strokeStyle = ctx.fillStyle = '#b3b3b3';
       ctx.beginPath();
-      ctx.arc(0, 0, zodiacRadius, 0, -2 * Math.PI, true);
+      ctx.arc(0, 0, zodiacRadius, 0, 2 * Math.PI);
       ctx.fill();
       ctx.strokeStyle = ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(0, 0, zodiacRadius - 25, 0, -2 * Math.PI, true);
+      ctx.arc(0, 0, zodiacRadius - 25, 0, 2 * Math.PI);
       ctx.fill();
       // re-center
       ctx.translate(0, deltaY);
@@ -114,7 +114,7 @@ export class RetePrintEngine {
       ctx.strokeStyle = ctx.fillStyle = '#b3b3b3';
       // Mark rule pivot
       ctx.beginPath();
-      ctx.arc(0, 0, 25, 0, -2 * Math.PI, true);
+      ctx.arc(0, 0, 25, 0, 2 * Math.PI);
       ctx.fill();
 
       // mark index
@@ -198,11 +198,11 @@ export class RetePrintEngine {
     // Mark pivot
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.fill();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(-5, 0);
@@ -216,7 +216,7 @@ export class RetePrintEngine {
     //mark rim of rete
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.beginPath();
-    ctx.arc(0, 0, plateEdge, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, plateEdge, 0, 2 * Math.PI);
     ctx.stroke();
 
     // ==================== End Create Rete ====================
@@ -326,7 +326,7 @@ export class RetePrintEngine {
     ctx.translate(0, -deltaY);
     // draw zodiac ring
     ctx.strokeStyle = ctx.fillStyle = '#000000';
-    ctx.arc(0, 0, zodiacRadius, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, zodiacRadius, 0, 2 * Math.PI);
     ctx.stroke();
     // re-center
     ctx.translate(0, deltaY);
@@ -549,7 +549,7 @@ export class RetePrintEngine {
     const starLocation = { x: radius * Math.cos(toRadians(angle)), y: radius * Math.sin(toRadians(angle)) };
 
     ctx.beginPath();
-    ctx.arc(starLocation.x, -starLocation.y, 1, 0, -2 * Math.PI, true);
+    ctx.arc(starLocation.x, -starLocation.y, 1, 0, 2 * Math.PI);
     ctx.fill();
     ctx.beginPath();
     // Label Star
@@ -594,11 +594,11 @@ export class RetePrintEngine {
       // if the star position is over an arm of the rete we need a hole not a pointer
       ctx.strokeStyle = ctx.fillStyle = '#ffffff'; //white
       ctx.beginPath();
-      ctx.arc(starLocation.x, -starLocation.y, 3, 0, -2 * Math.PI, true);
+      ctx.arc(starLocation.x, -starLocation.y, 3, 0, 2 * Math.PI);
       ctx.fill();
       ctx.strokeStyle = ctx.fillStyle = '#000000'; //black
       ctx.beginPath();
-      ctx.arc(starLocation.x, -starLocation.y, 1, 0, -2 * Math.PI, true);
+      ctx.arc(starLocation.x, -starLocation.y, 1, 0, 2 * Math.PI);
       ctx.fill();
     } else {
       ctx.strokeStyle = ctx.fillStyle = '#b3b3b3'; //grey

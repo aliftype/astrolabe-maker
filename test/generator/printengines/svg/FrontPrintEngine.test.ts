@@ -27,7 +27,7 @@ function twilightLines(svg: string): string {
 }
 
 function circle(r: number): string {
-  return `M${fmt(306 + r)} 396L${fmt(306 + r)} 396A${fmt(r)} ${fmt(r)} 0 0 0 ${fmt(306 - r)} 396A${fmt(r)} ${fmt(r)} 0 0 0 ${fmt(306 + r)} 396`;
+  return `M${fmt(306 + r)} 396L${fmt(306 + r)} 396A${fmt(r)} ${fmt(r)} 0 0 1 ${fmt(306 - r)} 396A${fmt(r)} ${fmt(r)} 0 0 1 ${fmt(306 + r)} 396`;
 }
 
 // Twilight lines stay between the tropics, the limits of the Sun's path.
@@ -81,7 +81,7 @@ const SOUTHERN_TWILIGHT = [
 
 test('the Sun is on the southern twilight lines when twilight ends', () => {
   const { a, svg } = front('333900S 1511200E', true);
-  const lines = [...twilightLines(svg).matchAll(/d="M(\S+) (\S+)A(\S+) \S+ 0 0 0 (\S+) \S+A/g)]
+  const lines = [...twilightLines(svg).matchAll(/d="M(\S+) (\S+)A(\S+) \S+ 0 0 1 (\S+) \S+A/g)]
     .map(([, x0, y0, r, x1]) => ({ x: (Number(x0) + Number(x1)) / 2, y: Number(y0), r: Number(r) }));
   for (const [declination, hourAngle, depression] of SOUTHERN_TWILIGHT) {
     // where the southern rete puts the Sun

@@ -47,13 +47,13 @@ export class FrontPrintEngine {
     const ctx = this.ctx;
     // draws the circles for the tropics and equator
     // ================ Draw Tropics =================
-    ctx.arc(0, 0, myAstrolabe.capricornRadius, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, myAstrolabe.capricornRadius, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, myAstrolabe.equatorRadius, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, myAstrolabe.equatorRadius, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, myAstrolabe.cancerRadius, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, myAstrolabe.cancerRadius, 0, 2 * Math.PI);
     ctx.stroke();
     // ================ End Tropics =================
   }
@@ -126,7 +126,7 @@ export class FrontPrintEngine {
       } else {
         ctx.lineWidth = 0.1;
       }
-      ctx.arc(0, -center, radius, 0, -2 * Math.PI, true);
+      ctx.arc(0, -center, radius, 0, 2 * Math.PI);
       ctx.stroke();
       if (altitude === 20 || altitude === 40 || altitude === 60) {
         if (altitude === 20) {
@@ -164,9 +164,9 @@ export class FrontPrintEngine {
       ctx.save();
       // Limit twilight lines to the region the Sun can reach between the tropics.
       ctx.beginPath();
-      ctx.arc(0, 0, myAstrolabe.capricornRadius, 0, -2 * Math.PI, true);
+      ctx.arc(0, 0, myAstrolabe.capricornRadius, 0, 2 * Math.PI);
       ctx.moveTo(myAstrolabe.cancerRadius, 0);
-      ctx.arc(0, 0, myAstrolabe.cancerRadius, 0, -2 * Math.PI, true);
+      ctx.arc(0, 0, myAstrolabe.cancerRadius, 0, 2 * Math.PI);
       ctx.clip('evenodd');
       ctx.beginPath();
       ctx.setLineDash([4, 4]); // set dashed line
@@ -198,7 +198,7 @@ export class FrontPrintEngine {
     const radius = myAstrolabe.equatorRadius * (Math.cos(toRadians(altitude)) / denominator);
     if (Math.abs(radius) < 1e6) {
       ctx.beginPath();
-      ctx.arc(0, -center, Math.abs(radius), 0, -2 * Math.PI, true);
+      ctx.arc(0, -center, Math.abs(radius), 0, 2 * Math.PI);
     } else {
       const y = -myAstrolabe.equatorRadius * Math.tan(toRadians((latitude - altitude) / 2));
       ctx.beginPath();
@@ -230,7 +230,7 @@ export class FrontPrintEngine {
       //compute radius
       radius = myAstrolabe.equatorRadius * (Math.cos(toRadians(0)) / (Math.sin(toRadians(latitude)) + Math.sin(toRadians(0))));
       //draw
-      ctx.arc(0, -center, radius, 0, -2 * Math.PI, true);
+      ctx.arc(0, -center, radius, 0, 2 * Math.PI);
       ctx.stroke();
       if (latitude === 20 || latitude === 40 || latitude === 60) {
         if (latitude === 20) {
@@ -400,11 +400,11 @@ export class FrontPrintEngine {
     //draw over zenith
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(0, -zenithCenter, zenithRadius, 0, -2 * Math.PI, true);
+    ctx.arc(0, -zenithCenter, zenithRadius, 0, 2 * Math.PI);
     ctx.fill();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.beginPath();
-    ctx.arc(0, -zenithCenter, zenithRadius, 0, -2 * Math.PI, true);
+    ctx.arc(0, -zenithCenter, zenithRadius, 0, 2 * Math.PI);
     ctx.stroke();
 
     if (Math.abs(myAstrolabe.location.latitude) < 90.0) {
@@ -452,16 +452,16 @@ export class FrontPrintEngine {
       // if the plate alone is being drawn, draw line for edge (inner rim of limb)
       ctx.beginPath();
       ctx.strokeStyle = ctx.fillStyle = '#000000';
-      ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius, 0, -2 * Math.PI, true);
+      ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius, 0, 2 * Math.PI);
       ctx.stroke();
     }
     // Set Clipping
     ctx.beginPath();
-    ctx.arc(0, 0, this.myAstrolabe.capricornRadius, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, this.myAstrolabe.capricornRadius, 0, 2 * Math.PI);
     ctx.clip();
 
     // Find center of page and mark it
-    ctx.arc(0, 0, 5, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.stroke();
 
     // draw The Tropics
@@ -524,10 +524,10 @@ export class FrontPrintEngine {
       if (this.myAstrolabe.hourMarkings === 2 || this.myAstrolabe.hourMarkings === 3) { // Symbol markings
         // show the front degree scale
         ctx.beginPath();
-        ctx.arc(0, 0, this.myAstrolabe.materRadius - 4, 0, -2 * Math.PI, true);
+        ctx.arc(0, 0, this.myAstrolabe.materRadius - 4, 0, 2 * Math.PI);
         ctx.stroke();
         ctx.beginPath();
-        ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius + 10, 0, -2 * Math.PI, true);
+        ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius + 10, 0, 2 * Math.PI);
         ctx.stroke();
         rotationIncrement = 1.0;
         // create degree marks
@@ -549,7 +549,7 @@ export class FrontPrintEngine {
       } else { // anything else
         // show the front degree scale
         ctx.beginPath();
-        ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius + 20, 0, -2 * Math.PI, true);
+        ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius + 20, 0, 2 * Math.PI);
         ctx.stroke();
         rotationIncrement = 1.0;
         // create degree marks
@@ -589,7 +589,7 @@ export class FrontPrintEngine {
       }
     } else { // Scale is in minutes not degrees
       ctx.beginPath();
-      ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius + 5, 0, -2 * Math.PI, true);
+      ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius + 5, 0, 2 * Math.PI);
       ctx.stroke();
       // create 5 minute marks
       rotationIncrement = 360 / 1440; //degrees per minute
@@ -737,14 +737,14 @@ export class FrontPrintEngine {
     // Draw outer circle
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(0, 0, this.myAstrolabe.materRadius, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, this.myAstrolabe.materRadius, 0, 2 * Math.PI);
     ctx.fill();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.beginPath();
-    ctx.arc(0, 0, this.myAstrolabe.materRadius, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, this.myAstrolabe.materRadius, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius, 0, 2 * Math.PI);
     ctx.stroke();
 
     this.drawLimbScale();
@@ -898,16 +898,16 @@ export class FrontPrintEngine {
     // draw wind rose
     const windRose = boxHalfSide / 2.0;
     ctx.beginPath();
-    ctx.arc(0, 0, windRose, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, windRose, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, windRose - 4, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, windRose - 4, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, windRose - 16, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, windRose - 16, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, windRose - 20, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, windRose - 20, 0, 2 * Math.PI);
     ctx.stroke();
 
     for (count = 0; count < 32; count++) {
@@ -994,10 +994,10 @@ export class FrontPrintEngine {
 
         if (MyCircle.isCircle) {
           ctx.beginPath();
-          ctx.arc(MyCircle.center.x, -MyCircle.center.y, MyCircle.radius, 0, -2 * Math.PI, true);
+          ctx.arc(MyCircle.center.x, -MyCircle.center.y, MyCircle.radius, 0, 2 * Math.PI);
           ctx.stroke();
           ctx.beginPath();
-          ctx.arc(-MyCircle.center.x, -MyCircle.center.y, MyCircle.radius, 0, -2 * Math.PI, true);
+          ctx.arc(-MyCircle.center.x, -MyCircle.center.y, MyCircle.radius, 0, 2 * Math.PI);
           ctx.stroke();
         }
       }
@@ -1079,11 +1079,11 @@ export class FrontPrintEngine {
     // Mark pivot
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.fill();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, -2 * Math.PI, true);
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(-5, 0);
