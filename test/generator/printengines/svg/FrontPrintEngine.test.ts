@@ -93,3 +93,16 @@ test('the Sun is on the southern twilight lines when twilight ends', () => {
     assert.ok(Math.abs(off) < 0.01, `-${depression}° at declination ${declination}: the Sun is ${off} pt off the line`);
   }
 });
+
+// Starting at -90° with a 10° interval gave the meridian an infinite arc radius.
+test('azimuth lines skip the meridian', () => {
+  for (const latitude of ['000000N', '500000N', '590000N', '590000S', '820000N', '860000S']) {
+    const a = new Astrolabe();
+    a.location.setLocation(`${latitude} 0800809W`);
+    a.setDegreeInterval(3);
+    const svg = new FrontPrintEngine(font).createFront(a);
+    assert.doesNotMatch(svg, /NaN/, latitude);
+    const radii = [...svg.matchAll(/A([\d.e+]+) /g)].map((m) => Number(m[1]));
+    assert.ok(Math.max(...radii) < 1e6, `${latitude}: largest arc radius ${Math.max(...radii)}`);
+  }
+});

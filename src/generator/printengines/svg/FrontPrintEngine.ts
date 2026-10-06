@@ -342,14 +342,8 @@ export class FrontPrintEngine {
       const hRadius = myAstrolabe.equatorRadius * (Math.cos(toRadians(0)) /
         (Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))) + Math.sin(toRadians(0))));
 
-      let azimuth: number;
-
-      // TODO Skip the meridian at −90°. With a 10° interval, the first azimuth has an infinite radius.
-      if (myAstrolabe.azimuthInterval === 5) {
-        azimuth = -85;
-      } else {
-        azimuth = -90;
-      }
+      // Azimuths of -90° and 90° lie on the meridian, which is drawn separately.
+      let azimuth = -90 + myAstrolabe.azimuthInterval;
 
       while (azimuth <= 89) {
         //Compute center
