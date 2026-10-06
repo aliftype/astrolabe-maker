@@ -5,7 +5,14 @@ import mathFixtures from './fixtures/math.json' with { type: 'json' };
 import { Location } from '../src/Location.ts';
 import { Font } from '../src/generator/printengines/svg/util/Font.ts';
 
-export const fixtures: any = mathFixtures;
+// Use tuples for fixture rows containing different types.
+interface Fixtures extends Omit<typeof mathFixtures, 'isValidLocation' | 'isLegalDate' | 'dominicalLetter'> {
+  isValidLocation: [string, boolean][];
+  isLegalDate: [number, number, number, boolean][];
+  dominicalLetter: [number, string, boolean][];
+}
+
+export const fixtures = mathFixtures as unknown as Fixtures;
 
 export function close(actual: number, expected: number | string, message: string, tolerance = 1e-9): void {
   if (expected === 'NaN') {

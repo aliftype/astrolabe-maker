@@ -450,8 +450,7 @@ export class RetePrintEngine {
     let b1: number;
     let b2: number;
 
-    let t: number; //Time in Julian centuries from J2000.0
-    t = AstroMath.getT(this.myAstrolabe.epochYear);
+    const t = AstroMath.getT(this.myAstrolabe.epochYear); //Time in Julian centuries from J2000.0
 
     const rec = (this.myAstrolabe.capricornRadius + this.myAstrolabe.cancerRadius) / 2.0;
     const yec = this.myAstrolabe.capricornRadius - rec;

@@ -288,10 +288,9 @@ export class UniversalPrintEngine {
   private drawLimbScale(): void {
     const ctx = this.ctx;
     let count: number;
-    let rotationIncrement: number;
 
     // show the front degree scale
-    rotationIncrement = 1.0;
+    const rotationIncrement = 1.0;
     // create degree marks
     for (count = 1; count <= 360; count++) {
       ctx.beginPath();
@@ -329,11 +328,8 @@ export class UniversalPrintEngine {
     let count: number;
 
     // Label the degree scale
-    let labelRadius: number;
-    let fontSize: number;
-
-    labelRadius = this.myAstrolabe.universalLimbRadius + 10;
-    fontSize = 8.0;
+    const labelRadius = this.myAstrolabe.universalLimbRadius + 10;
+    const fontSize = 8.0;
     ctx.font = '8px serif';
 
     //Mark degrees

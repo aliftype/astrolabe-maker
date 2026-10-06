@@ -465,7 +465,7 @@ export class EqualHours {
     // compute and add data
     const altitudeList: string[] = []; //todo test for accuracy
     let currentAltitude = 0;
-    let newAltitude = 0.0;
+    let newAltitude: number;
     const year = this.myAstrolabe.epochYear;
     const days = AstroMath.isLeapYear(year) ? 366 : 365;
     for (let i = 1; i <= days; i++) {

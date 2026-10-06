@@ -48,15 +48,11 @@ export class BackPrintEngine {
     let calendarRadius = this.myAstrolabe.materRadius - 32; //astrolabe radius - width of zodiac ring
     let count: number;
     let count2: number; // counters
-    let lineOfApsides: number; //angle of line of apsides
-    let eccentricityOfOrbit: number; //orbital eccentricity for this date
-    let t: number; //Time in Julian centuries from J2000.0
-    let delta: number; //offset of calendar ring
 
     let totalDays: number; //counter
     // ================ Draw Offset Calendar Ring =================
-    t = AstroMath.getT(this.myAstrolabe.epochYear);
-    lineOfApsides = AstroMath.angleOfLineOfApsides(t);
+    const t = AstroMath.getT(this.myAstrolabe.epochYear); //Time in Julian centuries from J2000.0
+    const lineOfApsides = AstroMath.angleOfLineOfApsides(t); //angle of line of apsides
     ctx.rotate(toRadians(lineOfApsides)); // rotate to line up line of apsides with 0 degrees
     // draw Line of Apsides
     ctx.beginPath();
@@ -65,8 +61,9 @@ export class BackPrintEngine {
     ctx.stroke();
 
     //step 2 find the offset and set the origin to it
-    eccentricityOfOrbit = 0.01670862 - 0.000042037 * t - 0.0000001236 * (t * t) + 0.00000000004 * (t * t * t);
-    delta = 2 * eccentricityOfOrbit * calendarRadius;
+    //orbital eccentricity for this date
+    const eccentricityOfOrbit = 0.01670862 - 0.000042037 * t - 0.0000001236 * (t * t) + 0.00000000004 * (t * t * t);
+    const delta = 2 * eccentricityOfOrbit * calendarRadius; //offset of calendar ring
     calendarRadius = calendarRadius - delta; // fit ring iside zodiac ring
     ctx.translate(-delta, 0); // center on calendar center
 
@@ -175,12 +172,10 @@ export class BackPrintEngine {
     const calendarRadius = this.myAstrolabe.materRadius - 37; //astrolabe radius - width of zodiac ring
     let count: number;
     let count2: number; // counters
-    let lineOfApsides: number; //angle of line of apsides
-    let t: number; //Time in Julian centuries from J2000.0
 
     // ================ Draw Concentric Calendar Ring =================
-    t = AstroMath.getT(this.myAstrolabe.epochYear);
-    lineOfApsides = AstroMath.angleOfLineOfApsides(t);
+    const t = AstroMath.getT(this.myAstrolabe.epochYear); //Time in Julian centuries from J2000.0
+    const lineOfApsides = AstroMath.angleOfLineOfApsides(t); //angle of line of apsides
     ctx.rotate(toRadians(lineOfApsides)); // rotate to line up line of apsides with 0 degrees
     // draw Line of Apsides
     ctx.beginPath();

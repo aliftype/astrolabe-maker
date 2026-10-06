@@ -262,8 +262,8 @@ export class RulePrintEngine {
     if (this.myAstrolabe.showEquationOfTime) {
       const outerlimit = this.myAstrolabe.materRadius - 80;
       const innerLimit = outerlimit / 4.0;
-      let h = 0;
-      let label = false;
+      let h: number;
+      let label: boolean;
       const scaling = (outerlimit - innerLimit) / 34.0;
       for (let i = -17; i < 17; i++) {
         if (i === 0 || i % 10 === 0) {
@@ -313,8 +313,8 @@ export class RulePrintEngine {
       const scaleLength = radius - pivotRadius;
       const step = scaleLength / 60.0; // 60 divisions
 
-      let h = 5;
-      let label = false;
+      let h: number;
+      let label: boolean;
 
       for (let i = 0; i < 61; i++) {
         if (i === 0 || i % 5 === 0) {
