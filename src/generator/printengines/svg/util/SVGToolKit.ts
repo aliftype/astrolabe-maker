@@ -30,10 +30,10 @@ export function fillBackground(ctx: GraphicsContext): void {
   // Fill Background
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
   ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(0, 792);
-  ctx.lineTo(612, 792);
+  ctx.moveTo(0, 792);
+  ctx.lineTo(0, 0);
   ctx.lineTo(612, 0);
+  ctx.lineTo(612, 792);
   ctx.closePath();
   ctx.fill();
   ctx.strokeStyle = ctx.fillStyle = '#000000';
@@ -51,29 +51,18 @@ export function registrationMarks(ctx: GraphicsContext): void {
   // Registration Marks
   ctx.lineWidth = 0.1;
   ctx.beginPath();
-  ctx.arc(36, 36, 5, 0, 2 * Math.PI);
+  ctx.arc(36, 756, 5, 0, -2 * Math.PI, true);
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(30, 36);
-  ctx.lineTo(50, 36);
+  ctx.moveTo(30, 756);
+  ctx.lineTo(50, 756);
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(36, 30);
-  ctx.lineTo(36, 50);
+  ctx.moveTo(36, 762);
+  ctx.lineTo(36, 742);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(576, 36, 5, 0, 2 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(582, 36);
-  ctx.lineTo(562, 36);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(576, 30);
-  ctx.lineTo(576, 50);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(576, 756, 5, 0, 2 * Math.PI);
+  ctx.arc(576, 756, 5, 0, -2 * Math.PI, true);
   ctx.stroke();
   ctx.beginPath();
   ctx.moveTo(582, 756);
@@ -84,15 +73,26 @@ export function registrationMarks(ctx: GraphicsContext): void {
   ctx.lineTo(576, 742);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(36, 756, 5, 0, 2 * Math.PI);
+  ctx.arc(576, 36, 5, 0, -2 * Math.PI, true);
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(30, 756);
-  ctx.lineTo(50, 756);
+  ctx.moveTo(582, 36);
+  ctx.lineTo(562, 36);
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(36, 762);
-  ctx.lineTo(36, 742);
+  ctx.moveTo(576, 30);
+  ctx.lineTo(576, 50);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(36, 36, 5, 0, -2 * Math.PI, true);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(30, 36);
+  ctx.lineTo(50, 36);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(36, 30);
+  ctx.lineTo(36, 50);
   ctx.stroke();
   //612 x 792
   // ================ End Registration Marks =================
@@ -165,17 +165,17 @@ export function drawOutsideCircularText(ctx: GraphicsContext, textIn: string, po
   const width = chars.reduce((sum, char) => sum + char.advance, 0);
 
   ctx.save();
-  ctx.rotate(toRadians(angle + findHalfAngle(width, xradius)));
+  ctx.rotate(toRadians(angle - findHalfAngle(width, xradius)));
 
   for (const char of chars) {
     const halfangle = findHalfAngle(char.advance, xradius);
     ctx.save();
-    ctx.rotate(toRadians(-halfangle));
+    ctx.rotate(toRadians(halfangle));
     ctx.translate(radius, 0);
-    ctx.rotate(toRadians(-90));
+    ctx.rotate(toRadians(90));
     centerText(ctx, char.text, 0, 0);
     ctx.restore();
-    ctx.rotate(toRadians(-2 * halfangle));
+    ctx.rotate(toRadians(2 * halfangle));
   }
   ctx.restore();
 }
@@ -194,17 +194,17 @@ export function drawInsideCircularText(ctx: GraphicsContext, textIn: string, poi
   const width = chars.reduce((sum, char) => sum + char.advance, 0);
 
   ctx.save();
-  ctx.rotate(toRadians(angle - findHalfAngle(width, xradius)));
+  ctx.rotate(toRadians(angle + findHalfAngle(width, xradius)));
 
   for (const char of chars) {
     const halfangle = findHalfAngle(char.advance, xradius);
     ctx.save();
-    ctx.rotate(toRadians(halfangle));
+    ctx.rotate(toRadians(-halfangle));
     ctx.translate(radius, 0);
-    ctx.rotate(toRadians(90));
+    ctx.rotate(toRadians(-90));
     centerText(ctx, char.text, 0, 0);
     ctx.restore();
-    ctx.rotate(toRadians(2 * halfangle));
+    ctx.rotate(toRadians(-2 * halfangle));
   }
   ctx.restore();
 }
@@ -213,10 +213,10 @@ export function drawInsideCircularText(ctx: GraphicsContext, textIn: string, poi
 export function drawSmallX(ctx: GraphicsContext, x: number, y: number): void {
   ctx.save();
   ctx.beginPath();
-  ctx.moveTo(x - 1, y - 1);
-  ctx.lineTo(x + 1, y + 1);
   ctx.moveTo(x - 1, y + 1);
   ctx.lineTo(x + 1, y - 1);
+  ctx.moveTo(x - 1, y - 1);
+  ctx.lineTo(x + 1, y + 1);
   ctx.stroke();
   ctx.restore();
 }
@@ -226,17 +226,17 @@ export function cross(ctx: GraphicsContext, x: number, y: number): void {
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(x, y);
-  ctx.lineTo(x - 4, y + 6);
-  ctx.lineTo(x + 4, y + 6);
-  ctx.lineTo(x, y);
-  ctx.lineTo(x + 6, y + 4);
-  ctx.lineTo(x + 6, y - 4);
-  ctx.lineTo(x, y);
-  ctx.lineTo(x + 4, y - 6);
   ctx.lineTo(x - 4, y - 6);
+  ctx.lineTo(x + 4, y - 6);
   ctx.lineTo(x, y);
-  ctx.lineTo(x - 6, y - 4);
+  ctx.lineTo(x + 6, y - 4);
+  ctx.lineTo(x + 6, y + 4);
+  ctx.lineTo(x, y);
+  ctx.lineTo(x + 4, y + 6);
+  ctx.lineTo(x - 4, y + 6);
+  ctx.lineTo(x, y);
   ctx.lineTo(x - 6, y + 4);
+  ctx.lineTo(x - 6, y - 4);
   ctx.closePath();
   ctx.fill();
   ctx.restore();
@@ -246,25 +246,25 @@ export function cross(ctx: GraphicsContext, x: number, y: number): void {
 export function diamond(ctx: GraphicsContext, x: number, y: number): void {
   ctx.save();
   ctx.beginPath();
-  ctx.moveTo(x, y + 6);
+  ctx.moveTo(x, y - 6);
   ctx.lineTo(x + 6, y);
-  ctx.lineTo(x, y - 6);
+  ctx.lineTo(x, y + 6);
   ctx.lineTo(x - 6, y);
   ctx.closePath();
-  ctx.moveTo(x - 3, y + 3);
-  ctx.lineTo(x + 3, y - 3);
-  ctx.moveTo(x + 3, y + 3);
-  ctx.lineTo(x - 3, y - 3);
+  ctx.moveTo(x - 3, y - 3);
+  ctx.lineTo(x + 3, y + 3);
+  ctx.moveTo(x + 3, y - 3);
+  ctx.lineTo(x - 3, y + 3);
   ctx.stroke();
   ctx.restore();
   ctx.save();
   ctx.beginPath();
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-  ctx.arc(x, y, 2, 0, 2 * Math.PI);
+  ctx.arc(x, y, 2, 0, -2 * Math.PI, true);
   ctx.fill();
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   ctx.beginPath();
-  ctx.arc(x, y, 2, 0, 2 * Math.PI);
+  ctx.arc(x, y, 2, 0, -2 * Math.PI, true);
   ctx.stroke();
   ctx.restore();
 }
@@ -282,25 +282,25 @@ export function buildMaterThrone(ctx: GraphicsContext, myAstrolabe: Astrolabe): 
 
   // ================ Draw Throne =================
   ctx.beginPath();
-  ctx.arc(0, outerRadius + 28, 7, 0, 2 * Math.PI);
+  ctx.arc(0, -(outerRadius + 28), 7, 0, -2 * Math.PI, true);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(0, outerRadius + 28, 38, 0, toRadians(180));
+  ctx.arc(0, -(outerRadius + 28), 38, 0, toRadians(-180), true);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(-38, outerRadius - 10, 38, toRadians(90), toRadians(270));
+  ctx.arc(-38, -(outerRadius - 10), 38, toRadians(-90), toRadians(-270), true);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(38, outerRadius - 10, 38, toRadians(-90), toRadians(90));
+  ctx.arc(38, -(outerRadius - 10), 38, toRadians(90), toRadians(-90), true);
   ctx.stroke();
   ctx.lineWidth = 0.1;
   ctx.beginPath();
-  ctx.moveTo(0, outerRadius + 25);
-  ctx.lineTo(0, outerRadius + 31);
+  ctx.moveTo(0, -(outerRadius + 25));
+  ctx.lineTo(0, -(outerRadius + 31));
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(-3, outerRadius + 28);
-  ctx.lineTo(3, outerRadius + 28);
+  ctx.moveTo(-3, -(outerRadius + 28));
+  ctx.lineTo(3, -(outerRadius + 28));
   ctx.stroke();
   // ================ Draw Throne =================
 }
@@ -318,23 +318,23 @@ export function buildMaterThrone2(ctx: GraphicsContext, myAstrolabe: Astrolabe):
 
   // ================ Draw Throne =================
   ctx.beginPath();
-  ctx.arc(0, outerRadius + 20, 7, 0, 2 * Math.PI);
+  ctx.arc(0, -(outerRadius + 20), 7, 0, -2 * Math.PI, true);
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(-60, outerRadius);
-  ctx.lineTo(-30, outerRadius + 40);
-  ctx.lineTo(30, outerRadius + 40);
-  ctx.lineTo(60, outerRadius);
+  ctx.moveTo(-60, -outerRadius);
+  ctx.lineTo(-30, -(outerRadius + 40));
+  ctx.lineTo(30, -(outerRadius + 40));
+  ctx.lineTo(60, -outerRadius);
   ctx.stroke();
 
   ctx.lineWidth = 0.1;
   ctx.beginPath();
-  ctx.moveTo(0, outerRadius + 17);
-  ctx.lineTo(0, outerRadius + 23);
+  ctx.moveTo(0, -(outerRadius + 17));
+  ctx.lineTo(0, -(outerRadius + 23));
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(-3, outerRadius + 20);
-  ctx.lineTo(3, outerRadius + 20);
+  ctx.moveTo(-3, -(outerRadius + 20));
+  ctx.lineTo(3, -(outerRadius + 20));
   ctx.stroke();
   // ================ Draw Throne =================
 }
@@ -356,11 +356,11 @@ export function buildOctagon(ctx: GraphicsContext, myAstrolabe: Astrolabe): void
   const degreeInterval = 45.0;
   // ==================== Create Octagon Limb ====================
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-  ctx.rotate(toRadians(-degreeInterval / 2.0));
+  ctx.rotate(toRadians(degreeInterval / 2.0));
   ctx.beginPath();
   ctx.moveTo(radius, 0);
   for (let i = 1; i < 8; i++) {
-    ctx.lineTo(radius * Math.cos(toRadians(degreeInterval * i)), radius * Math.sin(toRadians(degreeInterval * i)));
+    ctx.lineTo(radius * Math.cos(toRadians(degreeInterval * i)), -radius * Math.sin(toRadians(degreeInterval * i)));
   }
   ctx.closePath();
   ctx.fill();
@@ -369,7 +369,7 @@ export function buildOctagon(ctx: GraphicsContext, myAstrolabe: Astrolabe): void
   ctx.moveTo(radius, 0);
 
   for (let i = 1; i < 8; i++) {
-    ctx.lineTo(radius * Math.cos(toRadians(degreeInterval * i)), radius * Math.sin(toRadians(degreeInterval * i)));
+    ctx.lineTo(radius * Math.cos(toRadians(degreeInterval * i)), -radius * Math.sin(toRadians(degreeInterval * i)));
   }
   ctx.closePath();
   ctx.stroke();
@@ -380,11 +380,11 @@ export function buildOctagon(ctx: GraphicsContext, myAstrolabe: Astrolabe): void
   ctx.moveTo(radius, 0);
 
   for (let i = 1; i < 8; i++) {
-    ctx.lineTo(radius * Math.cos(toRadians(degreeInterval * i)), radius * Math.sin(toRadians(degreeInterval * i)));
+    ctx.lineTo(radius * Math.cos(toRadians(degreeInterval * i)), -radius * Math.sin(toRadians(degreeInterval * i)));
   }
   ctx.closePath();
   ctx.stroke();
-  ctx.rotate(toRadians(degreeInterval / 2.0));
+  ctx.rotate(toRadians(-degreeInterval / 2.0));
 
   // ==================== End Create Octagon Limb ====================
 }

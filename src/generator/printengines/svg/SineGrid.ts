@@ -29,8 +29,8 @@ export class SineGrid {
     // ================ Draw Sin/Cos Scale =================
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(0, radius);
-    ctx.arc(0, 0, radius, toRadians(90), toRadians(180));
+    ctx.lineTo(0, -radius);
+    ctx.arc(0, 0, radius, toRadians(-90), toRadians(-180), true);
     ctx.closePath();
     ctx.stroke();
 
@@ -43,8 +43,8 @@ export class SineGrid {
         const x = Math.sin(angleR) * radius;
         const y = Math.cos(angleR) * radius;
         ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(-x, y);
+        ctx.moveTo(0, -y);
+        ctx.lineTo(-x, -y);
         ctx.stroke();
       }
       // mark sine divisions
@@ -58,8 +58,8 @@ export class SineGrid {
         if (i > 0 && i % 5 === 0) {
           myY = step * i;
           ctx.beginPath();
-          ctx.moveTo(0, myY);
-          ctx.lineTo(2, myY);
+          ctx.moveTo(0, -myY);
+          ctx.lineTo(2, -myY);
           ctx.stroke();
         }
       }
@@ -80,8 +80,8 @@ export class SineGrid {
         } else {
           ctx.setLineDash([]);
         }
-        ctx.moveTo(0, myY);
-        ctx.lineTo(-myX, myY);
+        ctx.moveTo(0, -myY);
+        ctx.lineTo(-myX, -myY);
         ctx.stroke();
       }
     }
@@ -96,7 +96,7 @@ export class SineGrid {
           const y = Math.cos(angleR) * radius;
           ctx.beginPath();
           ctx.moveTo(-x, 0);
-          ctx.lineTo(-x, y);
+          ctx.lineTo(-x, -y);
           ctx.stroke();
         }
         // mark cosine divisions
@@ -111,7 +111,7 @@ export class SineGrid {
             myX = step * i;
             ctx.beginPath();
             ctx.moveTo(-myX, 0);
-            ctx.lineTo(-myX, -2);
+            ctx.lineTo(-myX, 2);
             ctx.stroke();
           }
         }
@@ -133,7 +133,7 @@ export class SineGrid {
             ctx.setLineDash([]);
           }
           ctx.moveTo(-myX, 0);
-          ctx.lineTo(-myX, myY);
+          ctx.lineTo(-myX, -myY);
           ctx.stroke();
         }
       }
@@ -148,7 +148,7 @@ export class SineGrid {
         const y = Math.cos(angleR) * radius;
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.lineTo(-x, y);
+        ctx.lineTo(-x, -y);
         ctx.stroke();
       }
     }
@@ -159,7 +159,7 @@ export class SineGrid {
         const angleR = toRadians(j * 10.0);
         const r = Math.sin(angleR) * radius;
         ctx.beginPath();
-        ctx.arc(0, 0, r, toRadians(90), toRadians(180));
+        ctx.arc(0, 0, r, toRadians(-90), toRadians(-180), true);
         ctx.stroke();
       }
     }
@@ -171,7 +171,7 @@ export class SineGrid {
       const r = Math.sin(angleR) * radius;
       ctx.beginPath();
       ctx.setLineDash([3, 3]);
-      ctx.arc(0, 0, r, toRadians(90), toRadians(180));
+      ctx.arc(0, 0, r, toRadians(-90), toRadians(-180), true);
       ctx.stroke();
       ctx.setLineDash([]);
     }

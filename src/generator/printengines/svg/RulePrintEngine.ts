@@ -21,7 +21,7 @@
 import { Astrolabe } from '../../../Astrolabe.ts';
 import { toRadians } from '../../../math/AstroMath.ts';
 import type { Font } from './util/Font.ts';
-import { GraphicsContext } from './util/GraphicsContext.ts';
+import { GraphicsContext, PAGE_HEIGHT } from './util/GraphicsContext.ts';
 import * as SVGToolKit from './util/SVGToolKit.ts';
 
 export class RulePrintEngine {
@@ -49,30 +49,30 @@ export class RulePrintEngine {
     // draw right rule
     // Draw rule
     ctx.beginPath();
-    ctx.moveTo(0, 25);
-    ctx.lineTo(ruleLength - 30, 25);
-    ctx.lineTo(ruleLength, 5);
+    ctx.moveTo(0, -25);
+    ctx.lineTo(ruleLength - 30, -25);
+    ctx.lineTo(ruleLength, -5);
     ctx.lineTo(ruleLength, 0);
     ctx.lineTo(25, 0);
-    ctx.lineTo(25, 5);
-    ctx.lineTo(ruleLength, 5);
+    ctx.lineTo(25, -5);
+    ctx.lineTo(ruleLength, -5);
     ctx.stroke();
 
     // draw rule pivot
     // Mark pivot
     ctx.beginPath();
-    ctx.arc(0, 0, 25, 0, 2 * Math.PI);
+    ctx.arc(0, 0, 25, 0, -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
+    ctx.arc(0, 0, 5, 0, -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(-5, 0);
     ctx.lineTo(5, 0);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(0, 5);
-    ctx.lineTo(0, -5);
+    ctx.moveTo(0, -5);
+    ctx.lineTo(0, 5);
     ctx.stroke();
 
     if (scale) {
@@ -84,7 +84,7 @@ export class RulePrintEngine {
       // label rule
       ctx.beginPath();
       ctx.font = '20px serif';
-      ctx.fillText('Single Rule', 0, -55);
+      ctx.fillText('Single Rule', 0, 55);
     }
 
     // ==================== End Create Single Rule ====================
@@ -104,42 +104,42 @@ export class RulePrintEngine {
 
     // draw left rule
     ctx.beginPath();
-    ctx.moveTo(0, -25);
-    ctx.lineTo(-(ruleLength - 30), -25);
-    ctx.lineTo(-ruleLength, -5);
+    ctx.moveTo(0, 25);
+    ctx.lineTo(-(ruleLength - 30), 25);
+    ctx.lineTo(-ruleLength, 5);
     ctx.lineTo(-ruleLength, 0);
     ctx.lineTo(-25, 0);
-    ctx.lineTo(-25, -5);
-    ctx.lineTo(-ruleLength, -5);
+    ctx.lineTo(-25, 5);
+    ctx.lineTo(-ruleLength, 5);
     ctx.stroke();
 
     // draw right rule
     // Draw rule
     ctx.beginPath();
-    ctx.moveTo(0, 25);
-    ctx.lineTo(ruleLength - 30, 25);
-    ctx.lineTo(ruleLength, 5);
+    ctx.moveTo(0, -25);
+    ctx.lineTo(ruleLength - 30, -25);
+    ctx.lineTo(ruleLength, -5);
     ctx.lineTo(ruleLength, 0);
     ctx.lineTo(25, 0);
-    ctx.lineTo(25, 5);
-    ctx.lineTo(ruleLength, 5);
+    ctx.lineTo(25, -5);
+    ctx.lineTo(ruleLength, -5);
     ctx.stroke();
 
     // draw rule pivot
     // Mark pivot
     ctx.beginPath();
-    ctx.arc(0, 0, 25, 0, 2 * Math.PI);
+    ctx.arc(0, 0, 25, 0, -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
+    ctx.arc(0, 0, 5, 0, -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(-5, 0);
     ctx.lineTo(5, 0);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(0, 5);
-    ctx.lineTo(0, -5);
+    ctx.moveTo(0, -5);
+    ctx.lineTo(0, 5);
     ctx.stroke();
 
     if (scale) {
@@ -151,7 +151,7 @@ export class RulePrintEngine {
       // label rule
       ctx.beginPath();
       ctx.font = '20px serif';
-      ctx.fillText('Double Rule', 0, -55);
+      ctx.fillText('Double Rule', 0, 55);
     }
 
     // ==================== End Create Double Rule ====================
@@ -177,7 +177,7 @@ export class RulePrintEngine {
       }
       ctx.beginPath();
       ctx.moveTo(r, 0);
-      ctx.lineTo(r, h);
+      ctx.lineTo(r, -h);
       ctx.stroke();
       if (label) {
         ctx.beginPath();
@@ -187,7 +187,7 @@ export class RulePrintEngine {
         } else {
           labelNum = i;
         }
-        ctx.fillText(' ' + SVGToolKit.formatNumber(labelNum), r - 5, 10);
+        ctx.fillText(' ' + SVGToolKit.formatNumber(labelNum), r - 5, -10);
       }
     }
   }
@@ -206,29 +206,17 @@ export class RulePrintEngine {
 
     // draw left Alidade
     ctx.beginPath();
-    ctx.moveTo(0, -25);
-    ctx.lineTo(-(ruleLength - 30), -25);
-    ctx.lineTo(-ruleLength, -5);
+    ctx.moveTo(0, 25);
+    ctx.lineTo(-(ruleLength - 30), 25);
+    ctx.lineTo(-ruleLength, 5);
     ctx.lineTo(-ruleLength, 0);
     ctx.lineTo(-25, 0);
-    ctx.lineTo(-25, -5);
-    ctx.lineTo(-ruleLength, -5);
+    ctx.lineTo(-25, 5);
+    ctx.lineTo(-ruleLength, 5);
     ctx.stroke();
 
     if (counterChange) {
       // draw right Alidade arm counterchanged
-      // Draw rule
-      ctx.beginPath();
-      ctx.moveTo(0, 25);
-      ctx.lineTo(ruleLength - 30, 25);
-      ctx.lineTo(ruleLength, 5);
-      ctx.lineTo(ruleLength, 0);
-      ctx.lineTo(25, 0);
-      ctx.lineTo(25, 5);
-      ctx.lineTo(ruleLength, 5);
-      ctx.stroke();
-    } else {
-      // do not counterchange the Alidade
       // Draw rule
       ctx.beginPath();
       ctx.moveTo(0, -25);
@@ -239,23 +227,35 @@ export class RulePrintEngine {
       ctx.lineTo(25, -5);
       ctx.lineTo(ruleLength, -5);
       ctx.stroke();
+    } else {
+      // do not counterchange the Alidade
+      // Draw rule
+      ctx.beginPath();
+      ctx.moveTo(0, 25);
+      ctx.lineTo(ruleLength - 30, 25);
+      ctx.lineTo(ruleLength, 5);
+      ctx.lineTo(ruleLength, 0);
+      ctx.lineTo(25, 0);
+      ctx.lineTo(25, 5);
+      ctx.lineTo(ruleLength, 5);
+      ctx.stroke();
     }
 
     // draw Alidade pivot
     // Mark pivot
     ctx.beginPath();
-    ctx.arc(0, 0, 25, 0, 2 * Math.PI);
+    ctx.arc(0, 0, 25, 0, -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
+    ctx.arc(0, 0, 5, 0, -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(-5, 0);
     ctx.lineTo(5, 0);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(0, 5);
-    ctx.lineTo(0, -5);
+    ctx.moveTo(0, -5);
+    ctx.lineTo(0, 5);
     ctx.stroke();
 
     // Equation of time scale
@@ -280,18 +280,6 @@ export class RulePrintEngine {
         if (counterChange) {
           ctx.beginPath();
           ctx.moveTo(r, 0);
-          ctx.lineTo(r, h);
-          ctx.stroke();
-
-          if (label) {
-            //todo, southern herishere?
-            ctx.beginPath();
-            ctx.font = '6px serif';
-            ctx.fillText(' ' + SVGToolKit.formatNumber(i), r - 5, 10);
-          }
-        } else {
-          ctx.beginPath();
-          ctx.moveTo(r, 0);
           ctx.lineTo(r, -h);
           ctx.stroke();
 
@@ -300,6 +288,18 @@ export class RulePrintEngine {
             ctx.beginPath();
             ctx.font = '6px serif';
             ctx.fillText(' ' + SVGToolKit.formatNumber(i), r - 5, -10);
+          }
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(r, 0);
+          ctx.lineTo(r, h);
+          ctx.stroke();
+
+          if (label) {
+            //todo, southern herishere?
+            ctx.beginPath();
+            ctx.font = '6px serif';
+            ctx.fillText(' ' + SVGToolKit.formatNumber(i), r - 5, 10);
           }
         }
       }
@@ -327,13 +327,13 @@ export class RulePrintEngine {
         const r = pivotRadius + step * i;
         ctx.beginPath();
         ctx.moveTo(-r, 0);
-        ctx.lineTo(-r, -h);
+        ctx.lineTo(-r, h);
         ctx.stroke();
 
         if (label) {
           ctx.beginPath();
           ctx.font = '6px serif';
-          ctx.fillText(' ' + SVGToolKit.formatNumber(i), -(r + 5), -15);
+          ctx.fillText(' ' + SVGToolKit.formatNumber(i), -(r + 5), 15);
         }
       }
     }
@@ -342,7 +342,7 @@ export class RulePrintEngine {
       // label on the sheet
       ctx.beginPath();
       ctx.font = '20px serif';
-      ctx.fillText('Alidade', 0, -55);
+      ctx.fillText('Alidade', 0, 55);
     }
 
     // ==================== End Create Alidade ====================
@@ -364,27 +364,27 @@ export class RulePrintEngine {
     // setup
     ctx.lineWidth = 0.1;
     ctx.save();
-    ctx.translate(306, 110);
+    ctx.translate(306, 682);
     this.buildSingleRule(true, false);
     ctx.restore();
     ctx.save();
-    ctx.translate(306, 220);
+    ctx.translate(306, 572);
     this.buildSingleRule(false, showLabel);
     ctx.restore();
     ctx.save();
-    ctx.translate(306, 330);
+    ctx.translate(306, 462);
     this.buildDoubleRule(true, false);
     ctx.restore();
     ctx.save();
-    ctx.translate(306, 440);
+    ctx.translate(306, 352);
     this.buildDoubleRule(false, showLabel);
     ctx.restore();
     ctx.save();
-    ctx.translate(306, 550);
+    ctx.translate(306, 242);
     this.buildAlidade(true, false);
     ctx.restore();
     ctx.save();
-    ctx.translate(306, 660);
+    ctx.translate(306, 132);
     this.buildAlidade(false, showLabel);
     ctx.restore();
 
@@ -409,7 +409,7 @@ export class RulePrintEngine {
 
     for (let i = 1; i <= 10; i++) {
       ctx.save();
-      ctx.translate(306, i * 72);
+      ctx.translate(306, PAGE_HEIGHT - i * 72);
       this.buildAlidade(counterChange, false);
       ctx.restore();
     }
@@ -434,7 +434,7 @@ export class RulePrintEngine {
 
     for (let i = 1; i <= 10; i++) {
       ctx.save();
-      ctx.translate(306, i * 72);
+      ctx.translate(306, PAGE_HEIGHT - i * 72);
       this.buildDoubleRule(true, false);
       ctx.restore();
     }

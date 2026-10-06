@@ -90,7 +90,7 @@ export class ArcsOfTheSigns {
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     for (count = 0; count < 7; count++) {
       ctx.beginPath();
-      ctx.arc(0, 0, innerRadius + arcInterval * count, 0, toRadians(90));
+      ctx.arc(0, 0, innerRadius + arcInterval * count, 0, toRadians(-90), true);
       ctx.stroke();
     }
 
@@ -100,32 +100,32 @@ export class ArcsOfTheSigns {
     ctx.lineTo(outerRadius, 0);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(0, innerRadius);
-    ctx.lineTo(0, outerRadius);
+    ctx.moveTo(0, -innerRadius);
+    ctx.lineTo(0, -outerRadius);
     ctx.stroke();
 
     //mark off space for labels (2x5 degrees)
-    ctx.rotate(toRadians(5));
+    ctx.rotate(toRadians(-5));
     ctx.beginPath();
     ctx.moveTo(innerRadius, 0);
     ctx.lineTo(outerRadius, 0);
     ctx.stroke();
-    ctx.rotate(toRadians(5));
+    ctx.rotate(toRadians(-5));
     ctx.beginPath();
     ctx.moveTo(innerRadius, 0);
     ctx.lineTo(outerRadius, 0);
     ctx.stroke();
-    ctx.rotate(toRadians(70));
+    ctx.rotate(toRadians(-70));
     ctx.beginPath();
     ctx.moveTo(innerRadius, 0);
     ctx.lineTo(outerRadius, 0);
     ctx.stroke();
-    ctx.rotate(toRadians(5));
+    ctx.rotate(toRadians(-5));
     ctx.beginPath();
     ctx.moveTo(innerRadius, 0);
     ctx.lineTo(outerRadius, 0);
     ctx.stroke();
-    ctx.rotate(toRadians(-85)); // rotate back
+    ctx.rotate(toRadians(85)); // rotate back
 
     //draw 10 degree arcs
     ctx.setLineDash([2, 2]); // set dashed line
@@ -134,7 +134,7 @@ export class ArcsOfTheSigns {
     for (count = 1; count < 18; count++) {
       if (count !== 3 && count !== 6 && count !== 9 && count !== 12 && count !== 15) { // ignore existing lines
         ctx.beginPath();
-        ctx.arc(0, 0, innerRadius + arcInterval * count, toRadians(10), toRadians(80));
+        ctx.arc(0, 0, innerRadius + arcInterval * count, toRadians(-10), toRadians(-80), true);
         ctx.stroke();
       }
     }
@@ -157,16 +157,16 @@ export class ArcsOfTheSigns {
         radius = innerRadius + (count + 90) * interval;
         currentPoint = { x: radius * Math.cos(toRadians(noonAlt)), y: radius * Math.sin(toRadians(noonAlt)) };
         ctx.beginPath();
-        ctx.moveTo(previousPoint.x, previousPoint.y);
-        ctx.lineTo(currentPoint.x, currentPoint.y);
+        ctx.moveTo(previousPoint.x, -previousPoint.y);
+        ctx.lineTo(currentPoint.x, -currentPoint.y);
         ctx.stroke();
         previousPoint = currentPoint;
       }
       // Label noon altitude lines
-      ctx.rotate(toRadians(noonAlt - 90));
-      ctx.font = '5px serif';
-      ctx.fillText(String(latList[count1]), 0, outerRadius + 2);
       ctx.rotate(toRadians(-(noonAlt - 90)));
+      ctx.font = '5px serif';
+      ctx.fillText(String(latList[count1]), 0, -(outerRadius + 2));
+      ctx.rotate(toRadians(noonAlt - 90));
     }
 
     //Qibla lines
@@ -179,22 +179,22 @@ export class ArcsOfTheSigns {
         radius = innerRadius + (count + 90) * interval;
         currentPoint = { x: radius * Math.cos(toRadians(qiblaAlt)), y: radius * Math.sin(toRadians(qiblaAlt)) };
         ctx.beginPath();
-        ctx.moveTo(previousPoint.x, previousPoint.y);
-        ctx.lineTo(currentPoint.x, currentPoint.y);
+        ctx.moveTo(previousPoint.x, -previousPoint.y);
+        ctx.lineTo(currentPoint.x, -currentPoint.y);
         ctx.stroke();
         previousPoint = currentPoint;
       }
       // Label Qibla arcs
-      ctx.rotate(toRadians(qiblaAlt));
+      ctx.rotate(toRadians(-qiblaAlt));
       ctx.font = '5px serif';
       ctx.fillText(cities[count1].locationName, outerRadius - 15, 0);
-      ctx.rotate(toRadians(-qiblaAlt));
+      ctx.rotate(toRadians(qiblaAlt));
     }
 
     // label arcs with the correct Zodiac symbols
     // Label Vertical
     ctx.save();
-    ctx.rotate(toRadians(-2.5));
+    ctx.rotate(toRadians(2.5));
 
     const ZodiacLabels = ['Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius'];
     const ZodiacLabels2 = ['Gemini', 'Taurus', 'Aries', 'Pisces', 'Aquarius', 'Capricorn'];
@@ -204,14 +204,14 @@ export class ArcsOfTheSigns {
     for (let i = 0; i < 6; i++) {
       y = outerRadius - 9 - i * 18;
       scale = scale - 0.02;
-      ZodiacSigns.placeSignAt(ctx, ZodiacLabels[i], { x: 0, y }, scale, scale);
+      ZodiacSigns.placeSignAt(ctx, ZodiacLabels[i], { x: 0, y: -y }, scale, scale);
     }
-    ctx.rotate(toRadians(-5));
+    ctx.rotate(toRadians(5));
     scale = 0.3;
     for (let i = 0; i < 6; i++) {
       y = outerRadius - 9 - i * 18;
       scale = scale - 0.02;
-      ZodiacSigns.placeSignAt(ctx, ZodiacLabels2[i], { x: 0, y }, scale, scale);
+      ZodiacSigns.placeSignAt(ctx, ZodiacLabels2[i], { x: 0, y: -y }, scale, scale);
     }
 
     // End Label Vertical
@@ -219,7 +219,7 @@ export class ArcsOfTheSigns {
 
     // Label Horiz
     ctx.save();
-    ctx.rotate(toRadians(2.5));
+    ctx.rotate(toRadians(-2.5));
 
     let x: number;
     scale = 0.3;
@@ -229,7 +229,7 @@ export class ArcsOfTheSigns {
       scale = scale - 0.02;
       ZodiacSigns.placeSignAt(ctx, ZodiacLabels[5 - i], { x, y: 0 }, scale, scale);
     }
-    ctx.rotate(toRadians(5));
+    ctx.rotate(toRadians(-5));
     scale = 0.3;
     for (let i = 0; i < 6; i++) {
       x = outerRadius - 9 - i * 18;
@@ -274,12 +274,12 @@ export class ArcsOfTheSigns {
         count === 3 || count === 6 || count === 9) {
         ctx.setLineDash([]); // set solid line
         ctx.beginPath();
-        ctx.arc(0, 0, radius, 0, toRadians(90));
+        ctx.arc(0, 0, radius, 0, toRadians(-90), true);
         ctx.stroke();
       } else {
         ctx.setLineDash([1, 1]); // set dashed line
         ctx.beginPath();
-        ctx.arc(0, 0, radius, toRadians(10), toRadians(80));
+        ctx.arc(0, 0, radius, toRadians(-10), toRadians(-80), true);
         ctx.stroke();
       }
     }
@@ -291,32 +291,32 @@ export class ArcsOfTheSigns {
     ctx.lineTo(outerRadius, 0);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(0, innerRadius);
-    ctx.lineTo(0, outerRadius);
+    ctx.moveTo(0, -innerRadius);
+    ctx.lineTo(0, -outerRadius);
     ctx.stroke();
 
     //mark off space for labels (2x5 degrees)
-    ctx.rotate(toRadians(5));
+    ctx.rotate(toRadians(-5));
     ctx.beginPath();
     ctx.moveTo(innerRadius, 0);
     ctx.lineTo(outerRadius, 0);
     ctx.stroke();
-    ctx.rotate(toRadians(5));
+    ctx.rotate(toRadians(-5));
     ctx.beginPath();
     ctx.moveTo(innerRadius, 0);
     ctx.lineTo(outerRadius, 0);
     ctx.stroke();
-    ctx.rotate(toRadians(70));
+    ctx.rotate(toRadians(-70));
     ctx.beginPath();
     ctx.moveTo(innerRadius, 0);
     ctx.lineTo(outerRadius, 0);
     ctx.stroke();
-    ctx.rotate(toRadians(5));
+    ctx.rotate(toRadians(-5));
     ctx.beginPath();
     ctx.moveTo(innerRadius, 0);
     ctx.lineTo(outerRadius, 0);
     ctx.stroke();
-    ctx.rotate(toRadians(-85)); // rotate back
+    ctx.rotate(toRadians(85)); // rotate back
 
     // draw Noon altitude lines for 35,40,45,50 deg lat
     const latList = [35, 40, 45, 50]; //target latitudes
@@ -335,16 +335,16 @@ export class ArcsOfTheSigns {
         noonAlt = AstroMath.sunsNoonAltitude(latList[count1], count);
         currentPoint = { x: radius * Math.cos(toRadians(noonAlt)), y: radius * Math.sin(toRadians(noonAlt)) };
         ctx.beginPath();
-        ctx.moveTo(previousPoint.x, previousPoint.y);
-        ctx.lineTo(currentPoint.x, currentPoint.y);
+        ctx.moveTo(previousPoint.x, -previousPoint.y);
+        ctx.lineTo(currentPoint.x, -currentPoint.y);
         ctx.stroke();
         previousPoint = currentPoint;
       }
       // Label Noon altitude lines
-      ctx.rotate(toRadians(noonAlt - 90));
-      ctx.font = '5px serif';
-      ctx.fillText(String(latList[count1]), 0, outerRadius + 2);
       ctx.rotate(toRadians(-(noonAlt - 90)));
+      ctx.font = '5px serif';
+      ctx.fillText(String(latList[count1]), 0, -(outerRadius + 2));
+      ctx.rotate(toRadians(noonAlt - 90));
     }
 
     //Qibla lines
@@ -359,16 +359,16 @@ export class ArcsOfTheSigns {
         qiblaAlt = this.sunsAltitudeAtQiblaAngle(cities[count1], count);
         currentPoint = { x: radius * Math.cos(toRadians(qiblaAlt)), y: radius * Math.sin(toRadians(qiblaAlt)) };
         ctx.beginPath();
-        ctx.moveTo(previousPoint.x, previousPoint.y);
-        ctx.lineTo(currentPoint.x, currentPoint.y);
+        ctx.moveTo(previousPoint.x, -previousPoint.y);
+        ctx.lineTo(currentPoint.x, -currentPoint.y);
         ctx.stroke();
         previousPoint = currentPoint;
       }
       // Label Qibla lines
-      ctx.rotate(toRadians(qiblaAlt));
+      ctx.rotate(toRadians(-qiblaAlt));
       ctx.font = '5px serif';
       ctx.fillText(cities[count1].locationName, outerRadius - 15, 0);
-      ctx.rotate(toRadians(-qiblaAlt));
+      ctx.rotate(toRadians(qiblaAlt));
     }
 
     // compute radial locations for zodiac symbols use variation of code to project lines
@@ -396,7 +396,7 @@ export class ArcsOfTheSigns {
     // label arcs with the correct Zodiac symbols
     // Label Vertical
     ctx.save();
-    ctx.rotate(toRadians(-2.5));
+    ctx.rotate(toRadians(2.5));
 
     const ZodiacLabels = ['Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius'];
     const ZodiacLabels2 = ['Gemini', 'Taurus', 'Aries', 'Pisces', 'Aquarius', 'Capricorn'];
@@ -406,14 +406,14 @@ export class ArcsOfTheSigns {
     for (let i = 0; i < 6; i++) {
       y = zodiacRadialPos[i];
       scale = scale - 0.025;
-      ZodiacSigns.placeSignAt(ctx, ZodiacLabels[i], { x: 0, y }, scale, scale);
+      ZodiacSigns.placeSignAt(ctx, ZodiacLabels[i], { x: 0, y: -y }, scale, scale);
     }
-    ctx.rotate(toRadians(-5));
+    ctx.rotate(toRadians(5));
     scale = 0.3;
     for (let i = 0; i < 6; i++) {
       y = zodiacRadialPos[i];
       scale = scale - 0.025;
-      ZodiacSigns.placeSignAt(ctx, ZodiacLabels2[i], { x: 0, y }, scale, scale);
+      ZodiacSigns.placeSignAt(ctx, ZodiacLabels2[i], { x: 0, y: -y }, scale, scale);
     }
 
     // End Label Vertical
@@ -421,7 +421,7 @@ export class ArcsOfTheSigns {
 
     // Label Horiz
     ctx.save();
-    ctx.rotate(toRadians(2.5));
+    ctx.rotate(toRadians(-2.5));
 
     let x: number;
     scale = 0.3;
@@ -431,7 +431,7 @@ export class ArcsOfTheSigns {
       scale = scale - 0.025;
       ZodiacSigns.placeSignAt(ctx, ZodiacLabels[5 - i], { x, y: 0 }, scale, scale);
     }
-    ctx.rotate(toRadians(5));
+    ctx.rotate(toRadians(-5));
     scale = 0.3;
     for (let i = 0; i < 6; i++) {
       x = zodiacRadialPos[i];

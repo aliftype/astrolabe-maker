@@ -63,8 +63,8 @@ export class AdvancedHoraryQuadrant {
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide, 0);
-    ctx.lineTo(shadowSide, -shadowSide);
-    ctx.lineTo(0, -shadowSide);
+    ctx.lineTo(shadowSide, shadowSide);
+    ctx.lineTo(0, shadowSide);
     ctx.closePath();
     ctx.stroke();
     ctx.beginPath();
@@ -74,69 +74,69 @@ export class AdvancedHoraryQuadrant {
       // print division lines
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.lineTo(shadowSide, -((shadowSide / div) * count));
+      ctx.lineTo(shadowSide, (shadowSide / div) * count);
       ctx.stroke();
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.lineTo((shadowSide / div) * count, -shadowSide);
+      ctx.lineTo((shadowSide / div) * count, shadowSide);
       ctx.stroke();
     }
     ctx.beginPath();
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide - 12, 0);
-    ctx.lineTo(shadowSide - 12, -(shadowSide - 12));
-    ctx.lineTo(0, -(shadowSide - 12));
+    ctx.lineTo(shadowSide - 12, shadowSide - 12);
+    ctx.lineTo(0, shadowSide - 12);
     ctx.closePath();
     ctx.fill();
     ctx.beginPath();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide - 12, 0);
-    ctx.lineTo(shadowSide - 12, -(shadowSide - 12));
-    ctx.lineTo(0, -(shadowSide - 12));
+    ctx.lineTo(shadowSide - 12, shadowSide - 12);
+    ctx.lineTo(0, shadowSide - 12);
     ctx.closePath();
     ctx.stroke();
 
     //draw 1/2 way mark
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(shadowSide, -shadowSide / 2.0);
+    ctx.lineTo(shadowSide, shadowSide / 2.0);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(shadowSide / 2.0, -shadowSide);
+    ctx.lineTo(shadowSide / 2.0, shadowSide);
     ctx.stroke();
     ctx.beginPath();
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide - 24, 0);
-    ctx.lineTo(shadowSide - 24, -(shadowSide - 24));
-    ctx.lineTo(0, -(shadowSide - 24));
+    ctx.lineTo(shadowSide - 24, shadowSide - 24);
+    ctx.lineTo(0, shadowSide - 24);
     ctx.closePath();
     ctx.fill();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
 
     // mark 6 line
     ctx.font = '10px serif';
-    ctx.fillText('6', shadowSide / 2.0 - 17, -(shadowSide - 15));
-    ctx.fillText('6', shadowSide - 20, -(shadowSide / 2.0 - 12));
+    ctx.fillText('6', shadowSide / 2.0 - 17, shadowSide - 15);
+    ctx.fillText('6', shadowSide - 20, shadowSide / 2.0 - 12);
 
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(shadowSide - 24, 0);
-    ctx.lineTo(shadowSide - 24, -(shadowSide - 24));
-    ctx.lineTo(0, -(shadowSide - 24));
+    ctx.lineTo(shadowSide - 24, shadowSide - 24);
+    ctx.lineTo(0, shadowSide - 24);
     ctx.closePath();
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(0, 0);
 
     // mark 45 line
-    ctx.lineTo(shadowSide, -shadowSide); // 45 line
+    ctx.lineTo(shadowSide, shadowSide); // 45 line
     ctx.stroke();
     ctx.font = '10px serif';
-    ctx.fillText('12', shadowSide - 31, -(shadowSide - 15));
+    ctx.fillText('12', shadowSide - 31, shadowSide - 15);
 
     // =============== End Right Shadow Square =================
   }
@@ -144,19 +144,19 @@ export class AdvancedHoraryQuadrant {
   private drawOutline(myAstrolabe: Astrolabe): void {
     const ctx = this.ctx;
     // draw outlines
-    ctx.translate(-36, 36);
+    ctx.translate(-36, -36);
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(540, 0);
-    ctx.lineTo(540, -36);
-    ctx.lineTo(36, -36);
-    ctx.lineTo(36, -540);
-    ctx.lineTo(0, -540);
+    ctx.lineTo(540, 36);
+    ctx.lineTo(36, 36);
+    ctx.lineTo(36, 540);
+    ctx.lineTo(0, 540);
     ctx.closePath();
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.arc(36, -36, 504, toRadians(270), 2 * Math.PI);
+    ctx.arc(36, 36, 504, toRadians(-270), -2 * Math.PI, true);
     ctx.stroke();
     ctx.font = '10px serif';
 
@@ -170,7 +170,7 @@ export class AdvancedHoraryQuadrant {
       minuteString = latMinutes + '’';
     }
     const label = degreeString + minuteString;
-    ctx.fillText(label, 72, -490);
+    ctx.fillText(label, 72, 490);
   }
 
   private drawDegreeScale(): void {
@@ -179,10 +179,10 @@ export class AdvancedHoraryQuadrant {
     // draw arcs
     // degree scale
     ctx.beginPath();
-    ctx.arc(0, 0, 494, toRadians(270), 2 * Math.PI);
+    ctx.arc(0, 0, 494, toRadians(-270), -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 490, toRadians(270), 2 * Math.PI);
+    ctx.arc(0, 0, 490, toRadians(-270), -2 * Math.PI, true);
     ctx.stroke();
 
     // create 1 degree marks
@@ -191,9 +191,9 @@ export class AdvancedHoraryQuadrant {
       ctx.moveTo(490, 0);
       ctx.lineTo(494, 0);
       ctx.stroke();
-      ctx.rotate(toRadians(-1));
+      ctx.rotate(toRadians(1));
     }
-    ctx.rotate(toRadians(90));
+    ctx.rotate(toRadians(-90));
 
     // create 5 degree marks
     for (let count = 1; count <= 18; count++) {
@@ -201,9 +201,9 @@ export class AdvancedHoraryQuadrant {
       ctx.moveTo(490, 0);
       ctx.lineTo(498, 0);
       ctx.stroke();
-      ctx.rotate(toRadians(-5));
+      ctx.rotate(toRadians(5));
     }
-    ctx.rotate(toRadians(90));
+    ctx.rotate(toRadians(-90));
 
     // create 10 degree marks
     for (let count = 1; count <= 9; count++) {
@@ -211,14 +211,14 @@ export class AdvancedHoraryQuadrant {
       ctx.moveTo(490, 0);
       ctx.lineTo(504, 0);
       ctx.stroke();
-      ctx.rotate(toRadians(-10));
+      ctx.rotate(toRadians(10));
     }
-    ctx.rotate(toRadians(90));
+    ctx.rotate(toRadians(-90));
 
     //Mark degrees
     ctx.font = '8px serif';
     for (let count = 1; count <= 9; count++) {
-      SVGToolKit.drawInsideCircularText(ctx, String(count * 10), 5, -90 + count * 10 - 0.75, 502);
+      SVGToolKit.drawInsideCircularText(ctx, String(count * 10), 5, -(-90 + count * 10 - 0.75), 502);
     }
   }
 
@@ -230,7 +230,7 @@ export class AdvancedHoraryQuadrant {
     // cotangent scale
 
     // rotate to place center of scale at 0 degrees and mark
-    ctx.rotate(toRadians(-90));
+    ctx.rotate(toRadians(90));
     ctx.beginPath();
     ctx.moveTo(cotangentRadius, 0);
     ctx.lineTo(cotangentRadius + 10, 0);
@@ -239,7 +239,7 @@ export class AdvancedHoraryQuadrant {
     let angle: number;
     for (let i = 1; i <= 48; i++) {
       angle = toDegrees(Math.atan(i / 12));
-      ctx.rotate(toRadians(angle));
+      ctx.rotate(toRadians(-angle));
       ctx.beginPath();
       ctx.moveTo(cotangentRadius, 0);
       ctx.lineTo(cotangentRadius + 7, 0);
@@ -249,36 +249,36 @@ export class AdvancedHoraryQuadrant {
         ctx.font = '8px serif';
         SVGToolKit.drawInsideCircularText(ctx, String(i), 8, 0, cotangentRadius + 13);
       }
-      ctx.rotate(toRadians(-angle));
+      ctx.rotate(toRadians(angle));
     }
     //rotate back
-    ctx.rotate(toRadians(90));
+    ctx.rotate(toRadians(-90));
 
     // draw scale rings
     ctx.beginPath();
-    ctx.arc(0, 0, cotangentRadius, toRadians(270), 2 * Math.PI);
+    ctx.arc(0, 0, cotangentRadius, toRadians(-270), -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, cotangentRadius + 5, toRadians(270), 2 * Math.PI);
+    ctx.arc(0, 0, cotangentRadius + 5, toRadians(-270), -2 * Math.PI, true);
     ctx.stroke();
   }
 
   private drawTick(alt: number, start: number, end: number, text: string): void {
     const ctx = this.ctx;
 
-    ctx.rotate(toRadians(alt));
-    ctx.beginPath();
-    ctx.moveTo(0, start);
-    ctx.lineTo(0, end);
-    ctx.stroke();
     ctx.rotate(toRadians(-alt));
+    ctx.beginPath();
+    ctx.moveTo(0, -start);
+    ctx.lineTo(0, -end);
+    ctx.stroke();
+    ctx.rotate(toRadians(alt));
     if (text !== '') {
       ctx.font = '8px serif';
       const test = alt + 180;
       if (end === 438) {
-        SVGToolKit.drawInsideCircularText(ctx, text, 8, -89.4 + test, 430);
+        SVGToolKit.drawInsideCircularText(ctx, text, 8, -(-89.4 + test), 430);
       } else if (start === 440) {
-        SVGToolKit.drawInsideCircularText(ctx, text, 8, -90.6 + test, 453);
+        SVGToolKit.drawInsideCircularText(ctx, text, 8, -(-90.6 + test), 453);
       }
     }
   }
@@ -290,7 +290,7 @@ export class AdvancedHoraryQuadrant {
     // draw arcs
     // Calendar scale
     ctx.beginPath();
-    ctx.arc(0, 0, 403, toRadians(270), 2 * Math.PI);
+    ctx.arc(0, 0, 403, toRadians(-270), -2 * Math.PI, true);
     ctx.stroke();
 
     alt = AstroMath.solarNoonAltitude(11, 22, year, lat);
@@ -300,22 +300,22 @@ export class AdvancedHoraryQuadrant {
     this.drawTick(alt - 177, 423, 455, '');
     const highAngle = alt + 3 + 270;
     ctx.beginPath();
-    ctx.arc(0, 0, 423, toRadians(lowAngle), toRadians(highAngle));
+    ctx.arc(0, 0, 423, toRadians(-lowAngle), toRadians(-highAngle), true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 433, toRadians(lowAngle), toRadians(highAngle));
+    ctx.arc(0, 0, 433, toRadians(-lowAngle), toRadians(-highAngle), true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 438, toRadians(lowAngle), toRadians(highAngle));
+    ctx.arc(0, 0, 438, toRadians(-lowAngle), toRadians(-highAngle), true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 440, toRadians(lowAngle), toRadians(highAngle));
+    ctx.arc(0, 0, 440, toRadians(-lowAngle), toRadians(-highAngle), true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 445, toRadians(lowAngle), toRadians(highAngle));
+    ctx.arc(0, 0, 445, toRadians(-lowAngle), toRadians(-highAngle), true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 455, toRadians(lowAngle), toRadians(highAngle));
+    ctx.arc(0, 0, 455, toRadians(-lowAngle), toRadians(-highAngle), true);
     ctx.stroke();
 
     alt = AstroMath.solarNoonAltitude(0, 1, year, lat) - 180;
@@ -497,21 +497,21 @@ export class AdvancedHoraryQuadrant {
     ctx.beginPath();
     ctx.moveTo(382, 0);
     ctx.lineTo(0, 0);
-    ctx.lineTo(0, -382);
-    ctx.arc(0, 0, 403, toRadians(270), 2 * Math.PI);
+    ctx.lineTo(0, 382);
+    ctx.arc(0, 0, 403, toRadians(-270), -2 * Math.PI, true);
     ctx.clip();
     let Ri: number;
     for (let count = 1; count <= 6; count++) {
       Ri = 403 / (2 * Math.sin(toRadians(15 * count)));
       ctx.beginPath();
-      ctx.arc(Ri, 0, Ri, toRadians(180), 2 * Math.PI);
+      ctx.arc(Ri, 0, Ri, toRadians(-180), -2 * Math.PI, true);
       ctx.stroke();
     }
 
     //Mark unequal hours
     ctx.font = '8px serif';
     for (let count = 1; count <= 5; count++) {
-      SVGToolKit.drawInsideCircularText(ctx, String(count), 5, -90 + count * 15 + 0.5, 398);
+      SVGToolKit.drawInsideCircularText(ctx, String(count), 5, -(-90 + count * 15 + 0.5), 398);
     }
   }
 
@@ -521,13 +521,13 @@ export class AdvancedHoraryQuadrant {
     // draw box 403
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(0, 15);
-    ctx.lineTo(scaleLength, 15);
+    ctx.lineTo(0, -15);
+    ctx.lineTo(scaleLength, -15);
     ctx.lineTo(scaleLength, 0);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(0, 5);
-    ctx.lineTo(scaleLength, 5);
+    ctx.moveTo(0, -5);
+    ctx.lineTo(scaleLength, -5);
     ctx.stroke();
     //mark ticks
     const interval = scaleLength / 100.0;
@@ -535,19 +535,19 @@ export class AdvancedHoraryQuadrant {
       ctx.beginPath();
       ctx.moveTo(interval * i, 0);
       if (i === 10 || i === 20 || i === 30 || i === 40 || i === 50 || i === 60 || i === 70 || i === 80 || i === 90) {
-        ctx.lineTo(interval * i, 15);
+        ctx.lineTo(interval * i, -15);
         ctx.stroke();
         ctx.font = '8px serif';
-        SVGToolKit.centerText(ctx, String(i), interval * i, 7);
+        SVGToolKit.centerText(ctx, String(i), interval * i, -7);
       } else {
-        ctx.lineTo(interval * i, 5);
+        ctx.lineTo(interval * i, -5);
         ctx.stroke();
       }
     }
 
     // draw cosine curve
     ctx.beginPath();
-    ctx.arc(0, -scaleLength / 2.0, scaleLength / 2.0, toRadians(270), toRadians(90));
+    ctx.arc(0, scaleLength / 2.0, scaleLength / 2.0, toRadians(-270), toRadians(-90), true);
     ctx.stroke();
 
     // draw obliquity arc
@@ -555,7 +555,7 @@ export class AdvancedHoraryQuadrant {
     const obl = AstroMath.obliquity(AstroMath.getT(this.epochYear));
     const oblRadius = Math.sin(toRadians(obl)) * scaleLength;
     ctx.beginPath();
-    ctx.arc(0, 0, oblRadius, toRadians(270), 0);
+    ctx.arc(0, 0, oblRadius, toRadians(-270), 0, true);
     ctx.stroke();
   }
 
@@ -566,7 +566,7 @@ export class AdvancedHoraryQuadrant {
 
     // setup
     SVGToolKit.fillBackground(ctx);
-    ctx.translate(72, 630);
+    ctx.translate(72, 162);
     ctx.lineWidth = 0.4;
     ctx.save();
 

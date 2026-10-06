@@ -15,35 +15,35 @@ test('arc draws a line from the current point', () => {
   ctx.moveTo(0, 0);
   ctx.arc(0, 0, 10, 0, Math.PI / 2);
   ctx.stroke();
-  assert.deepEqual(paths(ctx), ['M0 792L10 792A10 10 0 0 0 0 782']);
+  assert.deepEqual(paths(ctx), ['M0 0L10 0A10 10 0 0 1 0 10']);
 });
 
 test('wraps the arc past 360° when the end angle precedes the start angle', () => {
   const ctx = new GraphicsContext(font);
   ctx.arc(0, 0, 10, 1.5 * Math.PI, Math.PI / 2);
   ctx.stroke();
-  assert.deepEqual(paths(ctx), ['M0 802A10 10 0 0 0 0 782']);
+  assert.deepEqual(paths(ctx), ['M0 -10A10 10 0 0 1 0 10']);
 });
 
 test('counterclockwise arcs go towards decreasing angles', () => {
   const ctx = new GraphicsContext(font);
   ctx.arc(0, 0, 10, 0, Math.PI / 2, true);
   ctx.stroke();
-  assert.deepEqual(paths(ctx), ['M10 792A10 10 0 1 1 0 782']);
+  assert.deepEqual(paths(ctx), ['M10 0A10 10 0 1 0 0 10']);
 });
 
 test('full circles are written as two arcs', () => {
   const ctx = new GraphicsContext(font);
   ctx.arc(100, 100, 10, 0, 2 * Math.PI);
   ctx.stroke();
-  assert.deepEqual(paths(ctx), ['M110 692A10 10 0 0 0 90 692A10 10 0 0 0 110 692']);
+  assert.deepEqual(paths(ctx), ['M110 100A10 10 0 0 1 90 100A10 10 0 0 1 110 100']);
 });
 
 test('converts negative arc radii to positive radii', () => {
   const ctx = new GraphicsContext(font);
   ctx.arc(0, 0, -10, 0, Math.PI / 2);
   ctx.stroke();
-  assert.deepEqual(paths(ctx), ['M-10 792A10 10 0 0 0 0 802']);
+  assert.deepEqual(paths(ctx), ['M-10 0A10 10 0 0 1 0 -10']);
 });
 
 test('clip keeps the current path', () => {
@@ -53,8 +53,8 @@ test('clip keeps the current path', () => {
   ctx.arc(0, 0, 5, 0, 2 * Math.PI);
   ctx.stroke();
   const svg = ctx.toSVG();
-  assert.match(svg, /<clipPath id="clip0"><path d="M10 792A10 10 0 0 0 -10 792A10 10 0 0 0 10 792"\/><\/clipPath>/);
-  assert.match(svg, /<g clip-path="url\(#clip0\)">\n<path d="M10 792A10 10 0 0 0 -10 792A10 10 0 0 0 10 792L5 792A5 5 0 0 0 -5 792A5 5 0 0 0 5 792"/);
+  assert.match(svg, /<clipPath id="clip0"><path d="M10 0A10 10 0 0 1 -10 0A10 10 0 0 1 10 0"\/><\/clipPath>/);
+  assert.match(svg, /<g clip-path="url\(#clip0\)">\n<path d="M10 0A10 10 0 0 1 -10 0A10 10 0 0 1 10 0L5 0A5 5 0 0 1 -5 0A5 5 0 0 1 5 0"/);
 });
 
 test('nested clips are intersected', () => {
@@ -82,8 +82,8 @@ test("clip('evenodd') clips to the ring between two circles", () => {
   ctx.lineTo(10, 0);
   ctx.stroke();
   const svg = ctx.toSVG();
-  assert.match(svg, /<clipPath id="clip0"><path d="M10 792A10 10 0 0 0 -10 792A10 10 0 0 0 10 792M5 792L5 792A5 5 0 0 0 -5 792A5 5 0 0 0 5 792" clip-rule="evenodd"\/><\/clipPath>/);
-  assert.match(svg, /<g clip-path="url\(#clip0\)">\n<path d="M0 792L10 792"/);
+  assert.match(svg, /<clipPath id="clip0"><path d="M10 0A10 10 0 0 1 -10 0A10 10 0 0 1 10 0M5 0L5 0A5 5 0 0 1 -5 0A5 5 0 0 1 5 0" clip-rule="evenodd"\/><\/clipPath>/);
+  assert.match(svg, /<g clip-path="url\(#clip0\)">\n<path d="M0 0L10 0"/);
 });
 
 test('restore resets the transform and preserves the current path', () => {
@@ -94,7 +94,7 @@ test('restore resets the transform and preserves the current path', () => {
   ctx.restore();
   ctx.lineTo(1, 0);
   ctx.stroke();
-  assert.deepEqual(paths(ctx), ['M10 782L1 792']);
+  assert.deepEqual(paths(ctx), ['M10 10L1 0']);
 });
 
 test('rotations that add up to a whole turn return to the start', () => {
@@ -103,7 +103,7 @@ test('rotations that add up to a whole turn return to the start', () => {
   ctx.moveTo(10, 0);
   ctx.lineTo(20, 0);
   ctx.stroke();
-  assert.deepEqual(paths(ctx), ['M10 792L20 792']);
+  assert.deepEqual(paths(ctx), ['M10 0L20 0']);
 });
 
 test('fillText preserves the current path', () => {
@@ -113,8 +113,8 @@ test('fillText preserves the current path', () => {
   ctx.fillText('XII', 0, 0);
   ctx.lineTo(5, 15);
   ctx.stroke();
-  assert.deepEqual(paths(ctx), ['M5 787L5 777']);
-  assert.match(ctx.toSVG(), /<text transform="matrix\(1 0 0 1 0 792\)" font-size="10" fill="#000000">XII<\/text>/);
+  assert.deepEqual(paths(ctx), ['M5 5L5 15']);
+  assert.match(ctx.toSVG(), /<text transform="matrix\(1 0 0 1 0 0\)" font-size="10" fill="#000000">XII<\/text>/);
 });
 
 test('textAlign anchors the text', () => {
@@ -158,7 +158,7 @@ test('rotated text', () => {
   ctx.font = '10px serif';
   ctx.rotate(Math.PI / 2);
   ctx.fillText('A&B', 10, 0);
-  assert.match(ctx.toSVG(), /<text transform="matrix\(0 -1 1 0 0 782\)" font-size="10" fill="#000000">A&amp;B<\/text>/);
+  assert.match(ctx.toSVG(), /<text transform="matrix\(0 1 -1 0 0 10\)" font-size="10" fill="#000000">A&amp;B<\/text>/);
 });
 
 test('lineTo without a current point fails', () => {
@@ -190,12 +190,12 @@ test('uses stroke style for strokes and fill style for fills and text', () => {
   ctx.font = '10px serif';
   ctx.fillText('a', 0, 0);
   const svg = ctx.toSVG();
-  assert.match(svg, /<path d="M0 792L1 792" stroke="#b3b3b3"/);
-  assert.match(svg, /<path d="M0 792L1 792" fill="#ff0000"\/>/);
+  assert.match(svg, /<path d="M0 0L1 0" stroke="#b3b3b3"/);
+  assert.match(svg, /<path d="M0 0L1 0" fill="#ff0000"\/>/);
   assert.match(svg, /fill="#ff0000">a<\/text>/);
 });
 
-test('stroke and fill keep the path, as in Canvas', () => {
+test('stroke and fill keep the path', () => {
   const ctx = new GraphicsContext(font);
   ctx.moveTo(0, 0);
   ctx.lineTo(1, 0);
@@ -206,10 +206,10 @@ test('stroke and fill keep the path, as in Canvas', () => {
   ctx.moveTo(0, 0);
   ctx.lineTo(2, 0);
   ctx.stroke();
-  assert.deepEqual(paths(ctx), ['M0 792L1 792', 'M0 792L1 792L1 791', 'M0 792L2 792']);
+  assert.deepEqual(paths(ctx), ['M0 0L1 0', 'M0 0L1 0L1 1', 'M0 0L2 0']);
 });
 
-test('line widths and dashes are checked as in Canvas', () => {
+test('invalid line widths and dashes are ignored', () => {
   const ctx = new GraphicsContext(font);
   ctx.lineWidth = 0.5;
   ctx.lineWidth = 0;
@@ -249,6 +249,6 @@ test('restore goes back to the saved clip', () => {
   ctx.lineTo(2, 0);
   ctx.stroke();
   const svg = ctx.toSVG();
-  assert.match(svg, /<g clip-path="url\(#clip1\)">\n<path d="M0 792L1 792"/);
-  assert.match(svg, /<\/g>\n<g clip-path="url\(#clip0\)">\n<path d="M0 792L2 792"/);
+  assert.match(svg, /<g clip-path="url\(#clip1\)">\n<path d="M0 0L1 0"/);
+  assert.match(svg, /<\/g>\n<g clip-path="url\(#clip0\)">\n<path d="M0 0L2 0"/);
 });

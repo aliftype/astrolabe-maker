@@ -57,7 +57,7 @@ export class BackPrintEngine {
     // ================ Draw Offset Calendar Ring =================
     t = AstroMath.getT(this.myAstrolabe.epochYear);
     lineOfApsides = AstroMath.angleOfLineOfApsides(t);
-    ctx.rotate(toRadians(-lineOfApsides)); // rotate to line up line of apsides with 0 degrees
+    ctx.rotate(toRadians(lineOfApsides)); // rotate to line up line of apsides with 0 degrees
     // draw Line of Apsides
     ctx.beginPath();
     ctx.moveTo(-(this.myAstrolabe.materRadius - 30), 0);
@@ -73,26 +73,26 @@ export class BackPrintEngine {
     //step 3 draw the ring outlines
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(0, 0, calendarRadius, 0, 2 * Math.PI);
+    ctx.arc(0, 0, calendarRadius, 0, -2 * Math.PI, true);
     ctx.fill(); //use fill to remove hidden parts of line of apsides
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.beginPath();
-    ctx.arc(0, 0, calendarRadius, 0, 2 * Math.PI);
+    ctx.arc(0, 0, calendarRadius, 0, -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, calendarRadius - 5, 0, 2 * Math.PI);
+    ctx.arc(0, 0, calendarRadius - 5, 0, -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, calendarRadius - 10, 0, 2 * Math.PI);
+    ctx.arc(0, 0, calendarRadius - 10, 0, -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, calendarRadius - 20, 0, 2 * Math.PI);
+    ctx.arc(0, 0, calendarRadius - 20, 0, -2 * Math.PI, true);
     ctx.stroke();
 
     //step 4 compute rotation to start with
     const MeanAnomaly = AstroMath.manom(t); // compute Mean Anomaly
     const calRotation = MeanAnomaly + this.myAstrolabe.location.longitude / 365.0; //todo test for 0 long
-    ctx.rotate(toRadians(calRotation)); // line up calendar to proper orientation
+    ctx.rotate(toRadians(-calRotation)); // line up calendar to proper orientation
 
     //step 5 draw calendar markings and label
     const increment = 360.0 / 365.0; // 360/365 number of degrees for each day tick
@@ -101,14 +101,14 @@ export class BackPrintEngine {
       ctx.moveTo(calendarRadius - 5, 0);
       ctx.lineTo(calendarRadius, 0);
       ctx.stroke();
-      ctx.rotate(toRadians(increment));
+      ctx.rotate(toRadians(-increment));
     }
     for (count = 0; count <= 11; count++) { // mark months
       ctx.beginPath();
       ctx.moveTo(calendarRadius - 20, 0);
       ctx.lineTo(calendarRadius, 0);
       ctx.stroke();
-      ctx.rotate(toRadians(increment * Astrolabe.MONTHSDAYS[count]));
+      ctx.rotate(toRadians(-increment * Astrolabe.MONTHSDAYS[count]));
     }
     for (count = 0; count <= 11; count++) { // mark fifth and tenth days
       for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
@@ -124,7 +124,7 @@ export class BackPrintEngine {
           ctx.lineTo(calendarRadius, 0);
           ctx.stroke();
         }
-        ctx.rotate(toRadians(increment));
+        ctx.rotate(toRadians(-increment));
       }
     }
     ctx.font = '10px serif'; // label months
@@ -132,7 +132,7 @@ export class BackPrintEngine {
 
     for (count = 0; count <= 11; count++) {
       SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.MONTHS[count], 10,
-        (totalDays + Math.trunc(Astrolabe.MONTHSDAYS[count] / 2)) * increment, calendarRadius - 18);
+        -(totalDays + Math.trunc(Astrolabe.MONTHSDAYS[count] / 2)) * increment, calendarRadius - 18);
       totalDays += Astrolabe.MONTHSDAYS[count];
     }
     ctx.font = '5px serif'; // label tens of days
@@ -141,7 +141,7 @@ export class BackPrintEngine {
       for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
         if (count2 === 10 || count2 === 20 || count2 === 30) {
           SVGToolKit.drawOutsideCircularText(ctx, String(count2), 5,
-            totalDays * increment + count2 * increment - 1, calendarRadius - 9);
+            -(totalDays * increment + count2 * increment - 1), calendarRadius - 9);
         }
       }
       totalDays += Astrolabe.MONTHSDAYS[count];
@@ -149,7 +149,7 @@ export class BackPrintEngine {
 
     //step 5 rotate back and re-center
     ctx.translate(delta, 0);
-    ctx.rotate(toRadians(lineOfApsides));
+    ctx.rotate(toRadians(-lineOfApsides));
     // ================ End Draw Offset Calendar Ring =================
   }
 
@@ -168,31 +168,31 @@ export class BackPrintEngine {
     // ================ Draw Concentric Calendar Ring =================
     t = AstroMath.getT(this.myAstrolabe.epochYear);
     lineOfApsides = AstroMath.angleOfLineOfApsides(t);
-    ctx.rotate(toRadians(-lineOfApsides)); // rotate to line up line of apsides with 0 degrees
+    ctx.rotate(toRadians(lineOfApsides)); // rotate to line up line of apsides with 0 degrees
     // draw Line of Apsides
     ctx.beginPath();
     ctx.moveTo(-(this.myAstrolabe.materRadius - 30), 0);
     ctx.lineTo(this.myAstrolabe.materRadius - 30, 0);
     ctx.stroke();
-    ctx.rotate(toRadians(lineOfApsides)); // rotate back
+    ctx.rotate(toRadians(-lineOfApsides)); // rotate back
 
     // draw the ring outlines
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(0, 0, calendarRadius, 0, 2 * Math.PI);
+    ctx.arc(0, 0, calendarRadius, 0, -2 * Math.PI, true);
     ctx.fill(); //use fill to remove hidden parts of line of apsides
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.beginPath();
-    ctx.arc(0, 0, calendarRadius, 0, 2 * Math.PI);
+    ctx.arc(0, 0, calendarRadius, 0, -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, calendarRadius - 5, 0, 2 * Math.PI);
+    ctx.arc(0, 0, calendarRadius - 5, 0, -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, calendarRadius - 10, 0, 2 * Math.PI);
+    ctx.arc(0, 0, calendarRadius - 10, 0, -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, calendarRadius - 20, 0, 2 * Math.PI);
+    ctx.arc(0, 0, calendarRadius - 20, 0, -2 * Math.PI, true);
     ctx.stroke();
 
     const jDay = 1.0 / 36525.0; // change in T per day
@@ -200,22 +200,22 @@ export class BackPrintEngine {
     // draw calendar markings and label
     for (count = 0; count < 365; count++) { // mark days
       const rotation = AstroMath.geolong(t + count * jDay);
-      ctx.rotate(toRadians(rotation));
+      ctx.rotate(toRadians(-rotation));
       ctx.beginPath();
       ctx.moveTo(calendarRadius - 5, 0);
       ctx.lineTo(calendarRadius, 0);
       ctx.stroke();
-      ctx.rotate(toRadians(-rotation));
+      ctx.rotate(toRadians(rotation));
     }
     let totalDays = 0;
     for (count = 0; count <= 11; count++) { // mark months
       const rotation = AstroMath.geolong(t + totalDays * jDay);
-      ctx.rotate(toRadians(rotation));
+      ctx.rotate(toRadians(-rotation));
       ctx.beginPath();
       ctx.moveTo(calendarRadius - 20, 0);
       ctx.lineTo(calendarRadius, 0);
       ctx.stroke();
-      ctx.rotate(toRadians(-rotation));
+      ctx.rotate(toRadians(rotation));
       totalDays = totalDays + Astrolabe.MONTHSDAYS[count];
     }
 
@@ -223,7 +223,7 @@ export class BackPrintEngine {
     for (count = 0; count <= 11; count++) { // mark fifth and tenth days
       for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
         const rotation = AstroMath.geolong(t + (totalDays + count2) * jDay);
-        ctx.rotate(toRadians(rotation));
+        ctx.rotate(toRadians(-rotation));
         if (count2 === 10 || count2 === 20 || count2 === 30) {
           ctx.beginPath();
           ctx.moveTo(calendarRadius - 10, 0);
@@ -236,7 +236,7 @@ export class BackPrintEngine {
           ctx.lineTo(calendarRadius, 0);
           ctx.stroke();
         }
-        ctx.rotate(toRadians(-rotation));
+        ctx.rotate(toRadians(rotation));
       }
       totalDays = totalDays + Astrolabe.MONTHSDAYS[count];
     }
@@ -245,7 +245,7 @@ export class BackPrintEngine {
 
     for (count = 0; count <= 11; count++) {
       const rotation = AstroMath.geolong(t + (totalDays + Math.trunc(Astrolabe.MONTHSDAYS[count] / 2)) * jDay);
-      SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.MONTHS[count], 10, rotation, calendarRadius - 18);
+      SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.MONTHS[count], 10, -rotation, calendarRadius - 18);
       totalDays += Astrolabe.MONTHSDAYS[count];
     }
     ctx.font = '5px serif'; // label tens of days
@@ -254,7 +254,7 @@ export class BackPrintEngine {
       for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
         const rotation = AstroMath.geolong(t + (totalDays + count2) * jDay);
         if (count2 === 10 || count2 === 20 || count2 === 30) {
-          SVGToolKit.drawOutsideCircularText(ctx, String(count2), 5, rotation, calendarRadius - 9);
+          SVGToolKit.drawOutsideCircularText(ctx, String(count2), 5, -rotation, calendarRadius - 9);
         }
       }
       totalDays += Astrolabe.MONTHSDAYS[count];
@@ -283,20 +283,20 @@ export class BackPrintEngine {
       ctx.beginPath();
       ctx.moveTo(-unequalRadius, 0);
       ctx.lineTo(unequalRadius, 0);
-      ctx.arc(0, 0, unequalRadius, 0, toRadians(180));
+      ctx.arc(0, 0, unequalRadius, 0, toRadians(-180), true);
       ctx.stroke();
     } else if (this.myAstrolabe.topLeft === 1 || this.myAstrolabe.topLeft === 3) {
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.lineTo(0, unequalRadius);
-      ctx.arc(0, 0, unequalRadius, toRadians(90), toRadians(180));
+      ctx.lineTo(0, -unequalRadius);
+      ctx.arc(0, 0, unequalRadius, toRadians(-90), toRadians(-180), true);
       ctx.closePath();
       ctx.stroke();
     } else if (this.myAstrolabe.topRight === 1) {
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(unequalRadius, 0);
-      ctx.arc(0, 0, unequalRadius, 0, toRadians(90));
+      ctx.arc(0, 0, unequalRadius, 0, toRadians(-90), true);
       ctx.closePath();
       ctx.stroke();
     }
@@ -308,11 +308,11 @@ export class BackPrintEngine {
         myInterSect = new InterSect(0, Ri, Ri, 0, 0, unequalRadius);
         if (i === 3 || i === 4 || i === 5) {
           ctx.beginPath();
-          ctx.arc(0, Ri, Ri, toRadians(myInterSect.getAngle2()), toRadians(270));
+          ctx.arc(0, -Ri, Ri, toRadians(-myInterSect.getAngle2()), toRadians(-270), true);
           ctx.stroke();
         } else {
           ctx.beginPath();
-          ctx.arc(0, Ri, Ri, toRadians(myInterSect.getAngle1()), toRadians(270));
+          ctx.arc(0, -Ri, Ri, toRadians(-myInterSect.getAngle1()), toRadians(-270), true);
           ctx.stroke();
         }
       }
@@ -325,11 +325,11 @@ export class BackPrintEngine {
         myInterSect = new InterSect(0, Ri, Ri, 0, 0, unequalRadius);
         if (i === 3 || i === 4 || i === 5) {
           ctx.beginPath();
-          ctx.arc(0, Ri, Ri, toRadians(270), toRadians(myInterSect.getAngle1()));
+          ctx.arc(0, -Ri, Ri, toRadians(-270), toRadians(-myInterSect.getAngle1()), true);
           ctx.stroke();
         } else {
           ctx.beginPath();
-          ctx.arc(0, Ri, Ri, toRadians(270), toRadians(myInterSect.getAngle2()));
+          ctx.arc(0, -Ri, Ri, toRadians(-270), toRadians(-myInterSect.getAngle2()), true);
           ctx.stroke();
         }
       }
@@ -339,17 +339,17 @@ export class BackPrintEngine {
       //both first and second quadrants unequal hours
       ctx.font = '5px serif';
       for (i = 1; i <= 11; i++) {
-        SVGToolKit.drawOutsideCircularText(ctx, String(i), 5, 180 - i * 15, unequalRadius + 2);
+        SVGToolKit.drawOutsideCircularText(ctx, String(i), 5, -(180 - i * 15), unequalRadius + 2);
       }
     } else if (this.myAstrolabe.topLeft === 1 || this.myAstrolabe.topLeft === 3) {
       ctx.font = '5px serif';
       for (i = 1; i <= 6; i++) {
-        SVGToolKit.drawOutsideCircularText(ctx, String(7 - i), 5, 90 + (i - 1) * 15, unequalRadius + 2);
+        SVGToolKit.drawOutsideCircularText(ctx, String(7 - i), 5, -(90 + (i - 1) * 15), unequalRadius + 2);
       }
     } else if (this.myAstrolabe.topRight === 1) {
       ctx.font = '5px serif';
       for (i = 1; i <= 6; i++) {
-        SVGToolKit.drawOutsideCircularText(ctx, String(i), 5, i * 15, unequalRadius + 2);
+        SVGToolKit.drawOutsideCircularText(ctx, String(i), 5, -i * 15, unequalRadius + 2);
       }
     }
 
@@ -368,7 +368,7 @@ export class BackPrintEngine {
     const cotangentRadius = myAstrolabe.materRadius - 80;
 
     // rotate to place center of scale at 0 degrees and mark
-    ctx.rotate(toRadians(-90));
+    ctx.rotate(toRadians(90));
     ctx.beginPath();
     ctx.moveTo(cotangentRadius, 0);
     ctx.lineTo(cotangentRadius + 10, 0);
@@ -379,7 +379,7 @@ export class BackPrintEngine {
 
     for (i = 1; i <= 21; i++) {
       angle = AstroMath.toDegrees(Math.atan(i / 7));
-      ctx.rotate(toRadians(-angle));
+      ctx.rotate(toRadians(angle));
       ctx.beginPath();
       ctx.moveTo(cotangentRadius, 0);
       ctx.lineTo(cotangentRadius + 7, 0);
@@ -388,12 +388,12 @@ export class BackPrintEngine {
         ctx.font = '5px serif';
         SVGToolKit.drawInsideCircularText(ctx, String(i), 5, 0, cotangentRadius + 10);
       }
-      ctx.rotate(toRadians(angle));
+      ctx.rotate(toRadians(-angle));
     }
 
     for (i = 1; i <= 32; i++) {
       angle = AstroMath.toDegrees(Math.atan(i / 12));
-      ctx.rotate(toRadians(angle));
+      ctx.rotate(toRadians(-angle));
       ctx.beginPath();
       ctx.moveTo(cotangentRadius, 0);
       ctx.lineTo(cotangentRadius + 7, 0);
@@ -402,19 +402,19 @@ export class BackPrintEngine {
         ctx.font = '5px serif';
         SVGToolKit.drawInsideCircularText(ctx, String(i), 5, 0, cotangentRadius + 10);
       }
-      ctx.rotate(toRadians(-angle));
+      ctx.rotate(toRadians(angle));
     }
     //rotate back
-    ctx.rotate(toRadians(+90));
+    ctx.rotate(toRadians(-(+90)));
 
     // draw scale rings
     const startAngle = 270 - AstroMath.toDegrees(Math.atan(21 / 7));
     const endAngle = 270 + AstroMath.toDegrees(Math.atan(32 / 12));
     ctx.beginPath();
-    ctx.arc(0, 0, cotangentRadius, toRadians(startAngle), toRadians(endAngle));
+    ctx.arc(0, 0, cotangentRadius, toRadians(-startAngle), toRadians(-endAngle), true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, cotangentRadius + 5, toRadians(startAngle), toRadians(endAngle));
+    ctx.arc(0, 0, cotangentRadius + 5, toRadians(-startAngle), toRadians(-endAngle), true);
     ctx.stroke();
   }
 
@@ -442,8 +442,8 @@ export class BackPrintEngine {
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(shadowSide, 0);
-      ctx.lineTo(shadowSide, -shadowSide);
-      ctx.lineTo(0, -shadowSide);
+      ctx.lineTo(shadowSide, shadowSide);
+      ctx.lineTo(0, shadowSide);
       ctx.closePath();
       ctx.stroke();
       ctx.beginPath();
@@ -462,11 +462,11 @@ export class BackPrintEngine {
         // print division lines
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.lineTo(shadowSide, -((shadowSide / div) * count));
+        ctx.lineTo(shadowSide, (shadowSide / div) * count);
         ctx.stroke();
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.lineTo((shadowSide / div) * count, -shadowSide);
+        ctx.lineTo((shadowSide / div) * count, shadowSide);
         ctx.stroke();
       }
 
@@ -474,16 +474,16 @@ export class BackPrintEngine {
       ctx.strokeStyle = ctx.fillStyle = '#ffffff';
       ctx.moveTo(0, 0);
       ctx.lineTo(shadowSide - 6, 0);
-      ctx.lineTo(shadowSide - 6, -(shadowSide - 6));
-      ctx.lineTo(0, -(shadowSide - 6));
+      ctx.lineTo(shadowSide - 6, shadowSide - 6);
+      ctx.lineTo(0, shadowSide - 6);
       ctx.closePath();
       ctx.fill();
       ctx.beginPath();
       ctx.strokeStyle = ctx.fillStyle = '#000000';
       ctx.moveTo(0, 0);
       ctx.lineTo(shadowSide - 6, 0);
-      ctx.lineTo(shadowSide - 6, -(shadowSide - 6));
-      ctx.lineTo(0, -(shadowSide - 6));
+      ctx.lineTo(shadowSide - 6, shadowSide - 6);
+      ctx.lineTo(0, shadowSide - 6);
       ctx.closePath();
       ctx.stroke();
 
@@ -492,56 +492,56 @@ export class BackPrintEngine {
         //draw 1/2 way mark
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.lineTo(shadowSide, -shadowSide / 2.0);
+        ctx.lineTo(shadowSide, shadowSide / 2.0);
         ctx.stroke();
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.lineTo(shadowSide / 2.0, -shadowSide);
+        ctx.lineTo(shadowSide / 2.0, shadowSide);
         ctx.stroke();
         ctx.beginPath();
         ctx.strokeStyle = ctx.fillStyle = '#ffffff';
         ctx.moveTo(0, 0);
         ctx.lineTo(shadowSide - 12, 0);
-        ctx.lineTo(shadowSide - 12, -(shadowSide - 12));
-        ctx.lineTo(0, -(shadowSide - 12));
+        ctx.lineTo(shadowSide - 12, shadowSide - 12);
+        ctx.lineTo(0, shadowSide - 12);
         ctx.closePath();
         ctx.fill();
         ctx.strokeStyle = ctx.fillStyle = '#000000';
         ctx.font = '5px serif';
         if (div === 10) {
           // mark 5 line
-          ctx.fillText('5', shadowSide / 2.0 - 8, -(shadowSide - 7));
-          ctx.fillText('5', shadowSide - 10, -(shadowSide / 2.0));
+          ctx.fillText('5', shadowSide / 2.0 - 8, shadowSide - 7);
+          ctx.fillText('5', shadowSide - 10, shadowSide / 2.0);
         }
         if (div === 12) {
           // mark 6 line
-          ctx.fillText('6', shadowSide / 2.0 - 8, -(shadowSide - 7));
-          ctx.fillText('6', shadowSide - 10, -(shadowSide / 2.0));
+          ctx.fillText('6', shadowSide / 2.0 - 8, shadowSide - 7);
+          ctx.fillText('6', shadowSide - 10, shadowSide / 2.0);
         }
       }
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(shadowSide - 12, 0);
-      ctx.lineTo(shadowSide - 12, -(shadowSide - 12));
-      ctx.lineTo(0, -(shadowSide - 12));
+      ctx.lineTo(shadowSide - 12, shadowSide - 12);
+      ctx.lineTo(0, shadowSide - 12);
       ctx.closePath();
       ctx.stroke();
       ctx.beginPath();
       ctx.moveTo(0, 0);
       // mark 45 line
-      ctx.lineTo(shadowSide, -shadowSide);
+      ctx.lineTo(shadowSide, shadowSide);
       ctx.stroke(); // 45 line
       ctx.font = '5px serif';
-      ctx.fillText(String(Math.round(div)), shadowSide - 16, -(shadowSide - 7)); // round to get rid of decimal
+      ctx.fillText(String(Math.round(div)), shadowSide - 16, shadowSide - 7); // round to get rid of decimal
 
       // Label
       ctx.font = '8px serif';
-      SVGToolKit.centerText(ctx, 'Umbra Recta', shadowSide / 2.0, -(shadowSide - 15));
+      SVGToolKit.centerText(ctx, 'Umbra Recta', shadowSide / 2.0, shadowSide - 15);
 
-      ctx.rotate(toRadians(90));
-      ctx.font = '8px serif';
-      SVGToolKit.centerText(ctx, 'Umbra Versa', -(shadowSide / 2.0), -(shadowSide - 15));
       ctx.rotate(toRadians(-90));
+      ctx.font = '8px serif';
+      SVGToolKit.centerText(ctx, 'Umbra Versa', -(shadowSide / 2.0), shadowSide - 15);
+      ctx.rotate(toRadians(90));
       // =============== End Right Shadow Square =================
     }
 
@@ -551,8 +551,8 @@ export class BackPrintEngine {
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(-shadowSide, 0);
-      ctx.lineTo(-shadowSide, -shadowSide);
-      ctx.lineTo(0, -shadowSide);
+      ctx.lineTo(-shadowSide, shadowSide);
+      ctx.lineTo(0, shadowSide);
       ctx.closePath();
       ctx.stroke();
 
@@ -572,11 +572,11 @@ export class BackPrintEngine {
         // print divison lines
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.lineTo(-shadowSide, -((shadowSide / div) * count));
+        ctx.lineTo(-shadowSide, (shadowSide / div) * count);
         ctx.stroke();
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.lineTo(-((shadowSide / div) * count), -shadowSide);
+        ctx.lineTo(-((shadowSide / div) * count), shadowSide);
         ctx.stroke();
       }
 
@@ -584,16 +584,16 @@ export class BackPrintEngine {
       ctx.strokeStyle = ctx.fillStyle = '#ffffff';
       ctx.moveTo(0, 0);
       ctx.lineTo(-(shadowSide - 6), 0);
-      ctx.lineTo(-(shadowSide - 6), -(shadowSide - 6));
-      ctx.lineTo(0, -(shadowSide - 6));
+      ctx.lineTo(-(shadowSide - 6), shadowSide - 6);
+      ctx.lineTo(0, shadowSide - 6);
       ctx.closePath();
       ctx.fill();
       ctx.beginPath();
       ctx.strokeStyle = ctx.fillStyle = '#000000';
       ctx.moveTo(0, 0);
       ctx.lineTo(-(shadowSide - 6), 0);
-      ctx.lineTo(-(shadowSide - 6), -(shadowSide - 6));
-      ctx.lineTo(0, -(shadowSide - 6));
+      ctx.lineTo(-(shadowSide - 6), shadowSide - 6);
+      ctx.lineTo(0, shadowSide - 6);
       ctx.closePath();
       ctx.stroke();
 
@@ -601,56 +601,56 @@ export class BackPrintEngine {
         // if side is divided into ten or 12 sections, add a mark at five
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.lineTo(-shadowSide, -shadowSide / 2.0);
+        ctx.lineTo(-shadowSide, shadowSide / 2.0);
         ctx.stroke();
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.lineTo(-shadowSide / 2.0, -shadowSide);
+        ctx.lineTo(-shadowSide / 2.0, shadowSide);
         ctx.stroke();
         ctx.beginPath();
         ctx.strokeStyle = ctx.fillStyle = '#ffffff';
         ctx.moveTo(0, 0);
         ctx.lineTo(-(shadowSide - 12), 0);
-        ctx.lineTo(-(shadowSide - 12), -(shadowSide - 12));
-        ctx.lineTo(0, -(shadowSide - 12));
+        ctx.lineTo(-(shadowSide - 12), shadowSide - 12);
+        ctx.lineTo(0, shadowSide - 12);
         ctx.closePath();
         ctx.fill();
         ctx.strokeStyle = ctx.fillStyle = '#000000';
         // mark mid line
         ctx.font = '5px serif';
         if (div === 10) {
-          ctx.fillText('5', -(shadowSide / 2.0 - 6), -(shadowSide - 7));
-          ctx.fillText('5', -(shadowSide - 8), -(shadowSide / 2.0));
+          ctx.fillText('5', -(shadowSide / 2.0 - 6), shadowSide - 7);
+          ctx.fillText('5', -(shadowSide - 8), shadowSide / 2.0);
         }
         if (div === 12) {
-          ctx.fillText('6', -(shadowSide / 2.0 - 6), -(shadowSide - 7));
-          ctx.fillText('6', -(shadowSide - 8), -(shadowSide / 2.0));
+          ctx.fillText('6', -(shadowSide / 2.0 - 6), shadowSide - 7);
+          ctx.fillText('6', -(shadowSide - 8), shadowSide / 2.0);
         }
       }
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(-(shadowSide - 12), 0);
-      ctx.lineTo(-(shadowSide - 12), -(shadowSide - 12));
-      ctx.lineTo(0, -(shadowSide - 12));
+      ctx.lineTo(-(shadowSide - 12), shadowSide - 12);
+      ctx.lineTo(0, shadowSide - 12);
       ctx.closePath();
       ctx.stroke();
       ctx.beginPath();
       ctx.moveTo(0, 0);
       // 45 line
-      ctx.lineTo(-shadowSide, -shadowSide);
+      ctx.lineTo(-shadowSide, shadowSide);
       ctx.stroke();
       // mark 45 line
       ctx.font = '5px serif';
-      ctx.fillText(String(Math.round(div)), -(shadowSide - 9), -(shadowSide - 7));
+      ctx.fillText(String(Math.round(div)), -(shadowSide - 9), shadowSide - 7);
 
       // Label
       ctx.font = '8px serif';
-      SVGToolKit.centerText(ctx, 'Umbra Recta', -(shadowSide / 2.0), -(shadowSide - 15));
+      SVGToolKit.centerText(ctx, 'Umbra Recta', -(shadowSide / 2.0), shadowSide - 15);
 
-      ctx.rotate(toRadians(-90));
-      ctx.font = '8px serif';
-      SVGToolKit.centerText(ctx, 'Umbra Versa', shadowSide / 2.0, -(shadowSide - 15));
       ctx.rotate(toRadians(90));
+      ctx.font = '8px serif';
+      SVGToolKit.centerText(ctx, 'Umbra Versa', shadowSide / 2.0, shadowSide - 15);
+      ctx.rotate(toRadians(-90));
       // =============== End Left Shadow Square =================
     }
 
@@ -661,34 +661,34 @@ export class BackPrintEngine {
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(-182, 0);
-      ctx.lineTo(-182, -28);
-      ctx.lineTo(0, -28);
+      ctx.lineTo(-182, 28);
+      ctx.lineTo(0, 28);
       ctx.closePath();
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.moveTo(0, -23);
-      ctx.lineTo(-182, -23);
+      ctx.moveTo(0, 23);
+      ctx.lineTo(-182, 23);
       ctx.stroke();
 
       for (count = 0; count < 7; count++) {
         ctx.beginPath();
         ctx.moveTo(-count * 28, 0);
-        ctx.lineTo(-count * 28, -28);
+        ctx.lineTo(-count * 28, 28);
         ctx.stroke();
       }
 
       for (count = 0; count < 26; count++) {
         ctx.beginPath();
-        ctx.moveTo(-count * 7, -23);
-        ctx.lineTo(-count * 7, -28);
+        ctx.moveTo(-count * 7, 23);
+        ctx.lineTo(-count * 7, 28);
         ctx.stroke();
       }
 
       for (count = 1; count < 7; count++) {
         // label
         ctx.font = '5px serif';
-        SVGToolKit.centerText(ctx, String(count), -(count * 28 + 4), -19);
+        SVGToolKit.centerText(ctx, String(count), -(count * 28 + 4), 19);
       }
 
       // =============== End Left Horz Shadow scale =================
@@ -701,33 +701,33 @@ export class BackPrintEngine {
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(182, 0);
-      ctx.lineTo(182, -28);
-      ctx.lineTo(0, -28);
+      ctx.lineTo(182, 28);
+      ctx.lineTo(0, 28);
       ctx.closePath();
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.moveTo(0, -23);
-      ctx.lineTo(182, -23);
+      ctx.moveTo(0, 23);
+      ctx.lineTo(182, 23);
       ctx.stroke();
 
       for (count = 0; count < 7; count++) {
         ctx.beginPath();
         ctx.moveTo(count * 28, 0);
-        ctx.lineTo(count * 28, -28);
+        ctx.lineTo(count * 28, 28);
         ctx.stroke();
       }
 
       for (count = 0; count < 26; count++) {
         ctx.beginPath();
-        ctx.moveTo(count * 7, -23);
-        ctx.lineTo(count * 7, -28);
+        ctx.moveTo(count * 7, 23);
+        ctx.lineTo(count * 7, 28);
         ctx.stroke();
       }
 
       for (count = 1; count < 7; count++) { // label
         ctx.font = '5px serif';
-        SVGToolKit.centerText(ctx, String(count), count * 28 + 4, -19);
+        SVGToolKit.centerText(ctx, String(count), count * 28 + 4, 19);
       }
 
       // =============== End Right Horz Shadow scale =================
@@ -763,26 +763,26 @@ export class BackPrintEngine {
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(-mansionRadius, 0);
-    ctx.arc(0, 0, mansionRadius, toRadians(180), 2 * Math.PI);
+    ctx.arc(0, 0, mansionRadius, toRadians(-180), -2 * Math.PI, true);
     ctx.closePath();
     ctx.fill();
 
     // Draw circles
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.beginPath();
-    ctx.arc(0, 0, mansionRadius, toRadians(180), 2 * Math.PI);
+    ctx.arc(0, 0, mansionRadius, toRadians(-180), -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, mansionRadius - 16, toRadians(180), 2 * Math.PI);
+    ctx.arc(0, 0, mansionRadius - 16, toRadians(-180), -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, mansionRadius - 20, toRadians(180), 2 * Math.PI);
+    ctx.arc(0, 0, mansionRadius - 20, toRadians(-180), -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, mansionRadius - 55, toRadians(180), 2 * Math.PI);
+    ctx.arc(0, 0, mansionRadius - 55, toRadians(-180), -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, mansionRadius - 59, toRadians(180), 2 * Math.PI);
+    ctx.arc(0, 0, mansionRadius - 59, toRadians(-180), -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(mansionRadius, 0);
@@ -792,45 +792,45 @@ export class BackPrintEngine {
     // Draw zodiac divisons
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     for (count = 1; count < 12; count++) {
-      ctx.rotate(toRadians(15));
+      ctx.rotate(toRadians(-15));
       ctx.beginPath();
       ctx.moveTo(-mansionRadius, 0);
       ctx.lineTo(-(mansionRadius - 16), 0);
       ctx.stroke();
     }
     // rotate back
-    ctx.rotate(toRadians(-165));
+    ctx.rotate(toRadians(165));
 
     // Draw Lunar House divisons 6.43 degrees each
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     for (count = 1; count < 28; count++) {
-      ctx.rotate(toRadians(6.43));
+      ctx.rotate(toRadians(-6.43));
       ctx.beginPath();
       ctx.moveTo(-(mansionRadius - 20), 0);
       ctx.lineTo(-(mansionRadius - 55), 0);
       ctx.stroke();
     }
     // rotate back
-    ctx.rotate(toRadians(-173.61));
+    ctx.rotate(toRadians(173.61));
 
     // Label
     //Mark Zodiac Labels
     ctx.save();
-    ctx.rotate(toRadians(-97.5));
+    ctx.rotate(toRadians(97.5));
     ctx.font = '5px serif';
     for (count = 0; count <= 11; count++) {
-      ctx.rotate(toRadians(15));
-      ZodiacSigns.placeSignNumAt(ctx, count + 1, { x: 0, y: -(mansionRadius - 8) }, 0.35, 0.35);
+      ctx.rotate(toRadians(-15));
+      ZodiacSigns.placeSignNumAt(ctx, count + 1, { x: 0, y: mansionRadius - 8 }, 0.35, 0.35);
     }
     ctx.restore();
 
     //Mark Mansions Labels
     ctx.font = '5px serif';
     for (count = 0; count < 28; count++) {
-      ctx.fillText(Astrolabe.LUNARHOUSESNAMES[count], -(mansionRadius - 25), -5);
-      ctx.rotate(toRadians(6.43));
+      ctx.fillText(Astrolabe.LUNARHOUSESNAMES[count], -(mansionRadius - 25), 5);
+      ctx.rotate(toRadians(-6.43));
     }
-    ctx.rotate(toRadians(-180));
+    ctx.rotate(toRadians(180));
   }
 
   /**
@@ -847,26 +847,26 @@ export class BackPrintEngine {
     // Draw outer circle
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(0, 0, outerRadius, 0, 2 * Math.PI);
+    ctx.arc(0, 0, outerRadius, 0, -2 * Math.PI, true);
     ctx.fill();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.beginPath();
-    ctx.arc(0, 0, outerRadius, 0, 2 * Math.PI);
+    ctx.arc(0, 0, outerRadius, 0, -2 * Math.PI, true);
     ctx.stroke();
 
     // Draw degree rings
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.beginPath();
-    ctx.arc(0, 0, outerRadius - 5, 0, 2 * Math.PI);
+    ctx.arc(0, 0, outerRadius - 5, 0, -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, outerRadius - 10, 0, 2 * Math.PI);
+    ctx.arc(0, 0, outerRadius - 10, 0, -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, outerRadius - 15, 0, 2 * Math.PI);
+    ctx.arc(0, 0, outerRadius - 15, 0, -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, outerRadius - 30, 0, 2 * Math.PI);
+    ctx.arc(0, 0, outerRadius - 30, 0, -2 * Math.PI, true);
     ctx.stroke();
 
     // create 30 degree marks
@@ -875,7 +875,7 @@ export class BackPrintEngine {
       ctx.moveTo(outerRadius - 30, 0);
       ctx.lineTo(outerRadius, 0);
       ctx.stroke();
-      ctx.rotate(toRadians(30));
+      ctx.rotate(toRadians(-30));
     }
 
     // create 10 degree marks
@@ -884,19 +884,19 @@ export class BackPrintEngine {
       ctx.moveTo(outerRadius - 15, 0);
       ctx.lineTo(outerRadius, 0);
       ctx.stroke();
-      ctx.rotate(toRadians(10));
+      ctx.rotate(toRadians(-10));
     }
 
     // create 5 degree marks
-    ctx.rotate(toRadians(5)); //we make the 5 deg marks by rotating the 10 deg marks 5 deg
+    ctx.rotate(toRadians(-5)); //we make the 5 deg marks by rotating the 10 deg marks 5 deg
     for (count = 1; count <= 36; count++) {
       ctx.beginPath();
       ctx.moveTo(outerRadius - 13, 0);
       ctx.lineTo(outerRadius - 2, 0);
       ctx.stroke();
-      ctx.rotate(toRadians(10));
+      ctx.rotate(toRadians(-10));
     }
-    ctx.rotate(toRadians(-5)); //rotate back
+    ctx.rotate(toRadians(5)); //rotate back
 
     // create degree marks
     for (count = 1; count <= 360; count++) {
@@ -904,23 +904,23 @@ export class BackPrintEngine {
       ctx.moveTo(outerRadius - 10, 0);
       ctx.lineTo(outerRadius - 5, 0);
       ctx.stroke();
-      ctx.rotate(toRadians(1));
+      ctx.rotate(toRadians(-1));
     }
 
     if (this.myAstrolabe.zodiacSymbols) {
       //Mark Zodiac symbols
       ctx.save();
-      ctx.rotate(toRadians(-75));
+      ctx.rotate(toRadians(75));
       for (count = 0; count <= 11; count++) {
-        ZodiacSigns.placeSignNumAt(ctx, count + 1, { x: 0, y: outerRadius - 22 }, 0.35, 0.35);
-        ctx.rotate(toRadians(30));
+        ZodiacSigns.placeSignNumAt(ctx, count + 1, { x: 0, y: -(outerRadius - 22) }, 0.35, 0.35);
+        ctx.rotate(toRadians(-30));
       }
       ctx.restore();
     } else {
       //Mark Zodiac Labels
       ctx.font = '10px serif';
       for (count = 0; count <= 11; count++) {
-        SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.ZODIAC[count], 10, count * 30 + 15, outerRadius - 25);
+        SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.ZODIAC[count], 10, -(count * 30 + 15), outerRadius - 25);
       }
     }
 
@@ -928,17 +928,17 @@ export class BackPrintEngine {
     ctx.font = '5px serif';
     for (count = 0; count <= 11; count++) {
       for (count1 = 1; count1 <= 3; count1++) {
-        SVGToolKit.drawOutsideCircularText(ctx, String(count1 * 10), 5, count * 30 + count1 * 10 - 1, outerRadius - 14);
+        SVGToolKit.drawOutsideCircularText(ctx, String(count1 * 10), 5, -(count * 30 + count1 * 10 - 1), outerRadius - 14);
       }
     }
 
     //Mark degrees
     ctx.font = '5px serif';
     for (count = 1; count <= 9; count++) {
-      SVGToolKit.drawOutsideCircularText(ctx, String(count * 10), 5, count * 10 - 1, outerRadius - 4);
+      SVGToolKit.drawOutsideCircularText(ctx, String(count * 10), 5, -(count * 10 - 1), outerRadius - 4);
     }
     for (count = 1; count <= 9; count++) {
-      SVGToolKit.drawOutsideCircularText(ctx, String(count * 10), 5, 180 - count * 10 + 1, outerRadius - 4);
+      SVGToolKit.drawOutsideCircularText(ctx, String(count * 10), 5, -(180 - count * 10 + 1), outerRadius - 4);
     }
 
     ctx.strokeStyle = ctx.fillStyle = '#000000';
@@ -989,23 +989,23 @@ export class BackPrintEngine {
       localPos = myAstrolabe.materRadius - 108;
     }
     ctx.font = '5px serif';
-    SVGToolKit.drawInsideCircularText(ctx, meFecit, 5, -90, fecitPos);
+    SVGToolKit.drawInsideCircularText(ctx, meFecit, 5, 90, fecitPos);
 
     ctx.font = '7px serif';
 
     if (owner.length > 0 && owner !== 'Your Name') {
-      SVGToolKit.centerText(ctx, owner, 0, -ownerPos);
+      SVGToolKit.centerText(ctx, owner, 0, ownerPos);
     }
 
     if (myAstrolabe.showTimeCorrection) {
       SVGToolKit.centerText(ctx, AstroMath.getTimeCorrection(myAstrolabe.location.lonDegrees, myAstrolabe.location.lonMinutes,
-        myAstrolabe.location.lonSeconds, myAstrolabe.location.lonHemisphere), 0, -correctionPos);
+        myAstrolabe.location.lonSeconds, myAstrolabe.location.lonHemisphere), 0, correctionPos);
     }
 
-    SVGToolKit.centerText(ctx, longitudeLabel, 0, -lonLabelPos);
+    SVGToolKit.centerText(ctx, longitudeLabel, 0, lonLabelPos);
 
     if (local.length > 0) {
-      SVGToolKit.centerText(ctx, local, 0, -localPos);
+      SVGToolKit.centerText(ctx, local, 0, localPos);
     }
   }
 
@@ -1016,9 +1016,9 @@ export class BackPrintEngine {
 
     const points = AstroMath.equationOfTimePoints(innerRadius, outerRadius, AstroMath.getT(this.myAstrolabe.epochYear));
     ctx.beginPath();
-    ctx.moveTo(points[0].x, points[0].y);
+    ctx.moveTo(points[0].x, -points[0].y);
     for (const point of points) {
-      ctx.lineTo(point.x, point.y);
+      ctx.lineTo(point.x, -point.y);
     }
     ctx.stroke();
   }
@@ -1120,19 +1120,19 @@ export class BackPrintEngine {
     // Mark pivot
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
+    ctx.arc(0, 0, 5, 0, -2 * Math.PI, true);
     ctx.fill();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
+    ctx.arc(0, 0, 5, 0, -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(-5, 0);
     ctx.lineTo(5, 0);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(0, 5);
-    ctx.lineTo(0, -5);
+    ctx.moveTo(0, -5);
+    ctx.lineTo(0, 5);
     ctx.stroke();
 
     return ctx.toSVG();

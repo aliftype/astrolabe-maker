@@ -51,49 +51,49 @@ export class VernierSineQuadrant {
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(540, 0);
-    ctx.lineTo(540, -36);
+    ctx.lineTo(540, 36);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(0, -540);
-    ctx.lineTo(36, -540);
+    ctx.lineTo(0, 540);
+    ctx.lineTo(36, 540);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(36, -36, 504, toRadians(270), 2 * Math.PI);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(10, -10);
-    ctx.lineTo(540, -10);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(13, -13);
-    ctx.lineTo(540, -13);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(13, -33);
-    ctx.lineTo(540, -33);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(13, -36);
-    ctx.lineTo(540, -36);
+    ctx.arc(36, 36, 504, toRadians(-270), -2 * Math.PI, true);
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.moveTo(10, -10);
-    ctx.lineTo(10, -540);
+    ctx.moveTo(10, 10);
+    ctx.lineTo(540, 10);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(13, -13);
-    ctx.lineTo(13, -540);
+    ctx.moveTo(13, 13);
+    ctx.lineTo(540, 13);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(33, -13);
-    ctx.lineTo(33, -540);
+    ctx.moveTo(13, 33);
+    ctx.lineTo(540, 33);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(36, -13);
-    ctx.lineTo(36, -540);
+    ctx.moveTo(13, 36);
+    ctx.lineTo(540, 36);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(10, 10);
+    ctx.lineTo(10, 540);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(13, 13);
+    ctx.lineTo(13, 540);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(33, 13);
+    ctx.lineTo(33, 540);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(36, 13);
+    ctx.lineTo(36, 540);
     ctx.stroke();
     // ================ End Draw Outlines =================
   }
@@ -103,34 +103,34 @@ export class VernierSineQuadrant {
     //504 radius  387
     // ================ Draw Degree Scale =================
     ctx.beginPath();
-    ctx.arc(0, 0, 501, toRadians(270), 2 * Math.PI);
+    ctx.arc(0, 0, 501, toRadians(-270), -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 477, toRadians(270), 2 * Math.PI);
+    ctx.arc(0, 0, 477, toRadians(-270), -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 482, toRadians(270), 2 * Math.PI);
+    ctx.arc(0, 0, 482, toRadians(-270), -2 * Math.PI, true);
     ctx.stroke();
 
     // create 1 degree marks
     for (let count = 1; count < 90; count++) {
-      ctx.rotate(toRadians(-1));
+      ctx.rotate(toRadians(1));
       ctx.beginPath();
       ctx.moveTo(477, 0);
       ctx.lineTo(482, 0);
       ctx.stroke();
     }
-    ctx.rotate(toRadians(89));
+    ctx.rotate(toRadians(-89));
 
     // create 5 degree marks
     for (let count = 1; count < 18; count++) {
-      ctx.rotate(toRadians(-5));
+      ctx.rotate(toRadians(5));
       ctx.beginPath();
       ctx.moveTo(474, 0);
       ctx.lineTo(501, 0);
       ctx.stroke();
     }
-    ctx.rotate(toRadians(85));
+    ctx.rotate(toRadians(-85));
 
     ctx.font = '20px serif';
     //Mark degrees
@@ -139,7 +139,7 @@ export class VernierSineQuadrant {
       if (count === 5) {
         text = '  ' + text;
       }
-      SVGToolKit.drawInsideCircularText(ctx, text, 20, -90 + count, 497);
+      SVGToolKit.drawInsideCircularText(ctx, text, 20, -(-90 + count), 497);
     }
     // ================ End Draw Degree Scale =================
   }
@@ -152,31 +152,31 @@ export class VernierSineQuadrant {
     ctx.font = '12px serif';
     for (let i = 1; i <= 12; i++) {
       ctx.beginPath();
-      ctx.moveTo(interval5 * i, 3);
-      ctx.lineTo(interval5 * i, 23);
+      ctx.moveTo(interval5 * i, -3);
+      ctx.lineTo(interval5 * i, -23);
       ctx.stroke();
       if (i > 1) {
-        ctx.fillText(String(i * 5), interval5 * i - 14, 5);
+        ctx.fillText(String(i * 5), interval5 * i - 14, -5);
       } else {
-        ctx.fillText(String(i * 5), interval5 * i - 8, 5);
+        ctx.fillText(String(i * 5), interval5 * i - 8, -5);
       }
 
       ctx.beginPath();
-      ctx.moveTo(-3, -interval5 * i);
-      ctx.lineTo(-23, -interval5 * i);
+      ctx.moveTo(-3, interval5 * i);
+      ctx.lineTo(-23, interval5 * i);
       ctx.stroke();
       if (i > 1) {
-        ctx.fillText(String(i * 5), -17, -interval5 * i + 2);
+        ctx.fillText(String(i * 5), -17, -(-interval5 * i + 2));
       } else {
-        ctx.fillText(String(i * 5), -11, -interval5 * i + 2);
+        ctx.fillText(String(i * 5), -11, -(-interval5 * i + 2));
       }
     }
 
     ctx.beginPath();
     ctx.moveTo(452, 0);
     ctx.lineTo(0, 0);
-    ctx.lineTo(0, -452);
-    ctx.arc(0, 0, 414, toRadians(270), 2 * Math.PI);
+    ctx.lineTo(0, 452);
+    ctx.arc(0, 0, 414, toRadians(-270), -2 * Math.PI, true);
     ctx.clip(); // set clipping
 
     // draw unit lines
@@ -194,11 +194,11 @@ export class VernierSineQuadrant {
       }
       ctx.beginPath();
       ctx.moveTo(interval1 * i, 0);
-      ctx.lineTo(interval1 * i, -414);
+      ctx.lineTo(interval1 * i, 414);
       ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(0, -interval1 * i);
-      ctx.lineTo(414, -interval1 * i);
+      ctx.moveTo(0, interval1 * i);
+      ctx.lineTo(414, interval1 * i);
       ctx.stroke();
     }
     ctx.strokeStyle = ctx.fillStyle = '#000000';
@@ -206,7 +206,7 @@ export class VernierSineQuadrant {
     // draw 45 line
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(414, -414);
+    ctx.lineTo(414, 414);
     ctx.stroke();
 
     // ================ Draw asr lines =================
@@ -217,30 +217,30 @@ export class VernierSineQuadrant {
       ctx.strokeStyle = ctx.fillStyle = '#000000';
     }
     for (let i = 0; i < 100; i++) {
-      SVGToolKit.drawSmallX(ctx, interval1 * i, -interval1 * 12);
-      SVGToolKit.drawSmallX(ctx, interval1 * 12, -interval1 * i);
-      SVGToolKit.drawSmallX(ctx, interval1 * i, -interval1 * 7);
-      SVGToolKit.drawSmallX(ctx, interval1 * 7, -interval1 * i);
+      SVGToolKit.drawSmallX(ctx, interval1 * i, interval1 * 12);
+      SVGToolKit.drawSmallX(ctx, interval1 * 12, interval1 * i);
+      SVGToolKit.drawSmallX(ctx, interval1 * i, interval1 * 7);
+      SVGToolKit.drawSmallX(ctx, interval1 * 7, interval1 * i);
     }
 
     // ================ Draw Asr start Arc  =================
     let asrLine = AstroMath.defineAsrLine(interval1, 1.0);
     ctx.beginPath();
-    ctx.moveTo(asrLine[0].y, -asrLine[0].x); //todo fix this so it isn't reversed yx
+    ctx.moveTo(asrLine[0].y, asrLine[0].x); //todo fix this so it isn't reversed yx
     for (let i = 1; i < 90; i++) {
-      ctx.lineTo(asrLine[i].y, -asrLine[i].x);
+      ctx.lineTo(asrLine[i].y, asrLine[i].x);
     }
-    ctx.lineTo(asrLine[90].y, -asrLine[90].x);
+    ctx.lineTo(asrLine[90].y, asrLine[90].x);
     ctx.stroke();
 
     // ================ Draw Asr End arc =================
     asrLine = AstroMath.defineAsrLine(interval1, 2.0);
     ctx.beginPath();
-    ctx.moveTo(asrLine[0].y, -asrLine[0].x); //todo fix this so it isn't reversed yx
+    ctx.moveTo(asrLine[0].y, asrLine[0].x); //todo fix this so it isn't reversed yx
     for (let i = 1; i < 90; i++) {
-      ctx.lineTo(asrLine[i].y, -asrLine[i].x);
+      ctx.lineTo(asrLine[i].y, asrLine[i].x);
     }
-    ctx.lineTo(asrLine[90].y, -asrLine[90].x);
+    ctx.lineTo(asrLine[90].y, asrLine[90].x);
     ctx.stroke();
 
     ctx.strokeStyle = ctx.fillStyle = '#000000';
@@ -248,7 +248,7 @@ export class VernierSineQuadrant {
     // draw mystery line
     ctx.beginPath();
     ctx.moveTo(414, 0);
-    ctx.lineTo(0, -414);
+    ctx.lineTo(0, 414);
     ctx.stroke();
 
     // ================ Draw sine/cosine arcs =================
@@ -259,10 +259,10 @@ export class VernierSineQuadrant {
       ctx.strokeStyle = ctx.fillStyle = '#000000';
     }
     ctx.beginPath();
-    ctx.arc(207, 0, 207, toRadians(180), 2 * Math.PI);
+    ctx.arc(207, 0, 207, toRadians(-180), -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, -207, 207, toRadians(270), toRadians(90));
+    ctx.arc(0, 207, 207, toRadians(-270), toRadians(-90), true);
     ctx.stroke();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     // ================ Draw obliquity arc =================
@@ -271,7 +271,7 @@ export class VernierSineQuadrant {
     const obl = AstroMath.obliquity(AstroMath.getT(this.epochYear));
     const oblRadius = Math.sin(toRadians(obl)) * 414;
     ctx.beginPath();
-    ctx.arc(0, 0, oblRadius, toRadians(270), 0);
+    ctx.arc(0, 0, oblRadius, toRadians(-270), 0, true);
     ctx.stroke();
   }
 
@@ -279,36 +279,36 @@ export class VernierSineQuadrant {
     const ctx = this.ctx;
     // ================ Draw Vernier Scale =================
     ctx.beginPath();
-    ctx.arc(0, 0, 414, toRadians(270), 2 * Math.PI);
+    ctx.arc(0, 0, 414, toRadians(-270), -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 424, toRadians(270), 2 * Math.PI);
+    ctx.arc(0, 0, 424, toRadians(-270), -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 434, toRadians(270), 2 * Math.PI);
+    ctx.arc(0, 0, 434, toRadians(-270), -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 444, toRadians(270), 2 * Math.PI);
+    ctx.arc(0, 0, 444, toRadians(-270), -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 454, toRadians(270), 2 * Math.PI);
+    ctx.arc(0, 0, 454, toRadians(-270), -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 464, toRadians(270), 2 * Math.PI);
+    ctx.arc(0, 0, 464, toRadians(-270), -2 * Math.PI, true);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 474, toRadians(270), 2 * Math.PI);
+    ctx.arc(0, 0, 474, toRadians(-270), -2 * Math.PI, true);
     ctx.stroke();
 
     // create 5 degree marks
     for (let count = 1; count < 18; count++) {
-      ctx.rotate(toRadians(-5));
+      ctx.rotate(toRadians(5));
       ctx.beginPath();
       ctx.moveTo(414, 0);
       ctx.lineTo(474, 0);
       ctx.stroke();
     }
-    ctx.rotate(toRadians(85));
+    ctx.rotate(toRadians(-85));
 
     // draw vernier lines
     let x1: number;
@@ -325,8 +325,8 @@ export class VernierSineQuadrant {
       x2 = Math.sin(angle) * 474.0;
       y2 = Math.cos(angle) * 474.0;
       ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
+      ctx.moveTo(x1, -y1);
+      ctx.lineTo(x2, -y2);
       ctx.stroke();
     }
   }
@@ -343,12 +343,12 @@ export class VernierSineQuadrant {
 
     // setup
     SVGToolKit.fillBackground(ctx);
-    ctx.translate(36, 626);
+    ctx.translate(36, 166);
     ctx.lineWidth = 0.4;
     ctx.save();
     this.drawOutline();
     ctx.restore();
-    ctx.translate(36, -36);
+    ctx.translate(36, 36);
     ctx.save();
     this.drawDegreeScale();
     ctx.restore();

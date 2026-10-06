@@ -22,7 +22,7 @@ test('centres each zodiac glyph at the requested position', () => {
     assert.match(item.family, /^'Noto Sans Symbols'/);
     assert.deepEqual(item.matrix.slice(0, 5), [0.4, 0, 0, 0.4, 100]);
     const { bottom, top } = font.symbols!.inkBox(text, item.size * 0.4);
-    assert.ok(Math.abs(792 - item.matrix[5] + (bottom + top) / 2 - 200) < 0.001, `sign ${sign} is centred`);
+    assert.ok(Math.abs(item.matrix[5] - (bottom + top) / 2 - 200) < 0.001, `sign ${sign} is centred`);
   }
 });
 

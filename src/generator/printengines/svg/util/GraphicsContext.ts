@@ -78,12 +78,11 @@ function escapeXml(text: string): string {
 }
 
 /**
- * A drawing context that follows the PostScript imaging model, recording
- * what is painted so it can be written out as SVG.
+ * A drawing context that records Canvas 2D drawing operations and writes them as SVG.
  */
 export class GraphicsContext {
   private state: GraphicsState = {
-    ctm: [1, 0, 0, 1, 0, 0],
+    ctm: [1, 0, 0, -1, 0, PAGE_HEIGHT],
     strokeStyle: '#000000',
     fillStyle: '#000000',
     lineWidth: 1,
@@ -98,7 +97,6 @@ export class GraphicsContext {
   private stack: GraphicsState[] = [];
   private items: Item[] = [];
   private clipPaths: ClipPath[] = [];
-  // Like Canvas, save() and restore() leave the current path unchanged.
   private path: Segment[] = [];
   private point: Point | null = null;
   private subpathStart: Point | null = null;
@@ -156,12 +154,14 @@ export class GraphicsContext {
     this.lineToDevice(this.transform(x, y));
   }
 
-  // As in Canvas, angles are in radians. Arcs follow increasing angles, or decreasing angles when counterclockwise.
-  // Sweeps of one turn or more draw a full circle.
   arc(x: number, y: number, r: number, startAngle: number, endAngle: number, counterclockwise = false): void {
     const m = this.state.ctm;
-    if (Math.abs(m[0] - m[3]) > 1e-9 || Math.abs(m[1] + m[2]) > 1e-9) {
-      throw new Error('arc needs a transformation without shearing, reflection or uneven scaling');
+    const reflected = m[0] * m[3] - m[1] * m[2] < 0;
+    const similar = reflected
+      ? Math.abs(m[0] + m[3]) <= 1e-9 && Math.abs(m[1] - m[2]) <= 1e-9
+      : Math.abs(m[0] - m[3]) <= 1e-9 && Math.abs(m[1] + m[2]) <= 1e-9;
+    if (!similar) {
+      throw new Error('Arcs require a uniform scale without shear');
     }
     const turn = 2 * Math.PI;
     const span = counterclockwise ? startAngle - endAngle : endAngle - startAngle;
@@ -181,8 +181,8 @@ export class GraphicsContext {
       cx: center.x,
       cy: center.y,
       r: r * this.scaleFactor,
-      start: startAngle + rotation,
-      sweep,
+      start: reflected ? rotation - startAngle : startAngle + rotation,
+      sweep: reflected ? -sweep : sweep,
       x: end.x,
       y: end.y,
     });
@@ -196,7 +196,6 @@ export class GraphicsContext {
     }
   }
 
-  // Painting preserves the current path until beginPath(), as in Canvas.
   stroke(): void {
     const s = this.scaleFactor;
     this.items.push({
@@ -265,12 +264,10 @@ export class GraphicsContext {
     return this.state.lineWidth;
   }
 
-  // As in Canvas, widths that are not positive and finite are ignored
   set lineWidth(width: number) {
     if (width > 0 && Number.isFinite(width)) this.state.lineWidth = width;
   }
 
-  // As in Canvas, lists with negative or infinite values are ignored, and lists of an odd length are repeated
   setLineDash(segments: number[]): void {
     if (segments.some((v) => v < 0 || !Number.isFinite(v))) return;
     this.state.dash = segments.length % 2 ? [...segments, ...segments] : [...segments];
@@ -319,8 +316,6 @@ export class GraphicsContext {
     return this.currentFont().shape(text, this.state.fontSize);
   }
 
-  // As in Canvas, measure the bounding box from the text's alignment point. Left and descent are positive to the
-  // left and downward, respectively.
   measureText(text: string): TextMetrics {
     const font = this.currentFont();
     const width = font.stringWidth(text, this.state.fontSize);
@@ -388,9 +383,8 @@ export class GraphicsContext {
     if (item.kind === 'fill') {
       return `<path d="${this.pathData(item.path)}" fill="${item.color}"/>`;
     }
-    // Text space is y-down in SVG and y-up in PostScript, and the page is flipped too.
     const [a, b, c, d, e, f] = item.matrix;
-    const matrix = [a, -b, -c, d, e, PAGE_HEIGHT - f].map(fmt).join(' ');
+    const matrix = [a, -b, c, -d, e, PAGE_HEIGHT - f].map(fmt).join(' ');
     const anchor = item.anchor === 'start' ? '' : ` text-anchor="${item.anchor}"`;
     const family = item.symbols ? ` font-family="${SYMBOLS_FAMILY}"` : '';
     return `<text transform="matrix(${matrix})"${family} font-size="${fmt(item.size)}"${anchor} fill="${item.color}">${escapeXml(item.text)}</text>`;
