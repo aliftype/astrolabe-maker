@@ -16,15 +16,15 @@ test('radii match the Java constructor', () => {
 
 test('setDegreeInterval sets the almucanter and azimuth intervals', () => {
   const expected = [
-    [1, 5],
-    [2, 5],
-    [5, 5],
-    [10, 10],
-  ];
+    [1, [1, 5]],
+    [2, [2, 5]],
+    [5, [5, 5]],
+    [10, [10, 10]],
+  ] as const;
   const a = new Astrolabe();
-  expected.forEach((intervals, degreeInterval) => {
+  for (const [degreeInterval, intervals] of expected) {
     a.setDegreeInterval(degreeInterval);
     assert.equal(a.degreeInterval, degreeInterval);
     assert.deepEqual([a.almucanterInterval, a.azimuthInterval], intervals);
-  });
+  }
 });

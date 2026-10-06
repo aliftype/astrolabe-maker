@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { Astrolabe } from '../src/astrolabe.ts';
+import { Astrolabe, type DegreeInterval } from '../src/astrolabe.ts';
 
 export const ROOT = fileURLToPath(new URL('../', import.meta.url));
 export const CASES_DIR = path.join(ROOT, 'test', 'cases');
@@ -32,7 +32,7 @@ export function makeAstrolabe(settings: TestCase['settings'], epochYear: number)
     } else if (key === 'locationName') {
       astrolabe.location.locationName = String(value);
     } else if (key === 'degreeInterval') {
-      astrolabe.setDegreeInterval(Number(value));
+      astrolabe.setDegreeInterval(value as DegreeInterval);
     } else if (key in astrolabe) {
       (astrolabe as unknown as Record<string, unknown>)[key] = value;
     } else {

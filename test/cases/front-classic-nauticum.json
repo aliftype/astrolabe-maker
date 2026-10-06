@@ -1,1 +1,1 @@
-{ "components": ["AstrolabeFront"], "settings": { "shapeOption": 0, "frontPrintOption": 3 } }
+{ "components": ["AstrolabeFront"], "settings": { "shapeOption": "classic", "frontPrintOption": "mater-and-nauticum" } }

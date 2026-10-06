@@ -1,4 +1,16 @@
-import { Astrolabe } from '../astrolabe.ts';
+import {
+  Astrolabe,
+  type BottomLeft,
+  type BottomRight,
+  type DegreeInterval,
+  type DegreeScaleType,
+  type FrontPrintOption,
+  type HourMarkings,
+  type ReteType,
+  type ShapeOption,
+  type TopLeft,
+  type TopRight,
+} from '../astrolabe.ts';
 
 interface Common {
   label: string;
@@ -9,9 +21,11 @@ interface Common {
 
 export interface SelectControl extends Common {
   kind: 'select';
-  options: readonly string[];
-  get: (a: Astrolabe) => number;
-  set: (a: Astrolabe, index: number) => void;
+  /** the values and labels of the options */
+  options: readonly (readonly [value: string | number, label: string])[];
+  get: (a: Astrolabe) => string | number;
+  // Use a method so each control's setter can accept its own option type.
+  set(a: Astrolabe, value: string | number): void;
 }
 
 export interface CheckboxControl extends Common {
@@ -24,8 +38,8 @@ export type InputControl = SelectControl | CheckboxControl;
 
 export type Control = InputControl | { kind: 'caption'; label: string } | { kind: 'separator' };
 
-const climateOnly = (a: Astrolabe) => a.frontPrintOption === 1;
-const hasPlate = (a: Astrolabe) => a.frontPrintOption === 0 || a.frontPrintOption === 1;
+const climateOnly = (a: Astrolabe) => a.frontPrintOption === 'climate-only';
+const hasPlate = (a: Astrolabe) => a.frontPrintOption === 'climate-and-mater' || a.frontPrintOption === 'climate-only';
 const hasClimatePlate = (a: Astrolabe) => hasPlate(a) && !a.showHorizonPlate;
 
 export const FRONT_CONTROLS: Control[] = [
@@ -35,7 +49,7 @@ export const FRONT_CONTROLS: Control[] = [
     title: 'Select what parts to print',
     options: Astrolabe.SHOWOPTIONS,
     get: (a) => a.frontPrintOption,
-    set: (a, i) => (a.frontPrintOption = i),
+    set: (a, value: FrontPrintOption) => (a.frontPrintOption = value),
   },
   {
     kind: 'select',
@@ -43,7 +57,7 @@ export const FRONT_CONTROLS: Control[] = [
     title: 'Select shape of astrolabe',
     options: Astrolabe.SHAPEOPTIONS,
     get: (a) => a.shapeOption,
-    set: (a, i) => (a.shapeOption = i),
+    set: (a, value: ShapeOption) => (a.shapeOption = value),
     enabled: (a) => !climateOnly(a),
   },
   {
@@ -52,7 +66,7 @@ export const FRONT_CONTROLS: Control[] = [
     title: 'Select hour markings',
     options: Astrolabe.HOUROPTIONS,
     get: (a) => a.hourMarkings,
-    set: (a, i) => (a.hourMarkings = i),
+    set: (a, value: HourMarkings) => (a.hourMarkings = value),
     enabled: (a) => !climateOnly(a),
   },
   {
@@ -61,7 +75,7 @@ export const FRONT_CONTROLS: Control[] = [
     title: 'Show degree scale',
     options: Astrolabe.DEGREESCALEOPTIONS,
     get: (a) => a.degreeScaleType,
-    set: (a, i) => (a.degreeScaleType = i),
+    set: (a, value: DegreeScaleType) => (a.degreeScaleType = value),
     enabled: (a) => !climateOnly(a),
   },
   {
@@ -70,7 +84,7 @@ export const FRONT_CONTROLS: Control[] = [
     title: 'Set altitude angle interval',
     options: Astrolabe.ALTITUDEINTERVALOPTIONS,
     get: (a) => a.degreeInterval,
-    set: (a, i) => a.setDegreeInterval(i),
+    set: (a, value: DegreeInterval) => a.setDegreeInterval(value),
     enabled: hasClimatePlate,
   },
   {
@@ -139,7 +153,7 @@ export const FRONT_CONTROLS: Control[] = [
   },
 ];
 
-const hasSineScale = (a: Astrolabe) => a.topLeft === 2 || a.topLeft === 3;
+const hasSineScale = (a: Astrolabe) => a.topLeft === 'sine-scale' || a.topLeft === 'both';
 
 export const BACK_CONTROLS: Control[] = [
   {
@@ -148,7 +162,7 @@ export const BACK_CONTROLS: Control[] = [
     title: 'Select option for top left',
     options: Astrolabe.TOPLEFTOPTIONS,
     get: (a) => a.topLeft,
-    set: (a, i) => (a.topLeft = i),
+    set: (a, value: TopLeft) => (a.topLeft = value),
   },
   { kind: 'caption', label: 'Sine Options:' },
   {
@@ -206,7 +220,7 @@ export const BACK_CONTROLS: Control[] = [
     title: 'Select option for top right',
     options: Astrolabe.TOPRIGHTOPTIONS,
     get: (a) => a.topRight,
-    set: (a, i) => (a.topRight = i),
+    set: (a, value: TopRight) => (a.topRight = value),
   },
   {
     kind: 'select',
@@ -214,7 +228,7 @@ export const BACK_CONTROLS: Control[] = [
     title: 'Select option for bottom left',
     options: Astrolabe.BOTTOMLEFTOPTIONS,
     get: (a) => a.bottomLeft,
-    set: (a, i) => (a.bottomLeft = i),
+    set: (a, value: BottomLeft) => (a.bottomLeft = value),
   },
   {
     kind: 'select',
@@ -222,7 +236,7 @@ export const BACK_CONTROLS: Control[] = [
     title: 'Select option for bottom right',
     options: Astrolabe.BOTTOMRIGHTOPTIONS,
     get: (a) => a.bottomRight,
-    set: (a, i) => (a.bottomRight = i),
+    set: (a, value: BottomRight) => (a.bottomRight = value),
   },
   { kind: 'separator' },
   {
@@ -276,7 +290,7 @@ export const RETE_CONTROLS: Control[] = [
     title: 'Select type of rete',
     options: Astrolabe.RETEOPTIONS,
     get: (a) => a.reteType,
-    set: (a, i) => (a.reteType = i),
+    set: (a, value: ReteType) => (a.reteType = value),
   },
 ];
 

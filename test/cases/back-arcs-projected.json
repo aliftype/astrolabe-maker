@@ -1,1 +1,1 @@
-{ "components": ["AstrolabeBack"], "settings": { "topLeft": 2, "topRight": 3 } }
+{ "components": ["AstrolabeBack"], "settings": { "topLeft": "sine-scale", "topRight": "arcs-of-the-signs-projected" } }

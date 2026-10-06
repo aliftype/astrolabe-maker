@@ -1,8 +1,8 @@
 {
   "components": ["AstrolabeBack"],
   "settings": {
-    "topLeft": 2,
-    "topRight": 0,
+    "topLeft": "sine-scale",
+    "topRight": "blank",
     "showCosine": true,
     "use100": true,
     "showRadials": true,

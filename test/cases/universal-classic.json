@@ -1,1 +1,1 @@
-{ "components": ["UniversalPlate"], "settings": { "shapeOption": 0 } }
+{ "components": ["UniversalPlate"], "settings": { "shapeOption": "classic" } }

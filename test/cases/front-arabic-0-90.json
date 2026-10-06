@@ -1,9 +1,9 @@
 {
   "components": ["AstrolabeFront"],
   "settings": {
-    "hourMarkings": 1,
-    "degreeScaleType": 1,
-    "degreeInterval": 0,
+    "hourMarkings": "arabic",
+    "degreeScaleType": "0-90",
+    "degreeInterval": 1,
     "showUnequalHoursLines": true,
     "showAllTwilightLines": true
   }

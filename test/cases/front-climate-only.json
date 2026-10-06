@@ -1,1 +1,1 @@
-{ "components": ["AstrolabeFront"], "settings": { "frontPrintOption": 1 } }
+{ "components": ["AstrolabeFront"], "settings": { "frontPrintOption": "climate-only" } }

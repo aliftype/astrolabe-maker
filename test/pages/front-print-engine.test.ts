@@ -118,7 +118,7 @@ test('azimuth lines skip the meridian', () => {
   for (const latitude of ['000000N', '500000N', '590000N', '590000S', '820000N', '860000S']) {
     const a = new Astrolabe();
     a.location.setLocation(`${latitude} 0800809W`);
-    a.setDegreeInterval(3);
+    a.setDegreeInterval(10);
     const svg = FrontPrintEngine.createFront(font, a);
     assert.doesNotMatch(svg, /NaN/, latitude);
     const radii = [...svg.matchAll(/A([\d.e+]+) /g)].map((m) => Number(m[1]));

@@ -1,1 +1,1 @@
-{ "components": ["AstrolabeBack"], "settings": { "bottomRight": 1 } }
+{ "components": ["AstrolabeBack"], "settings": { "bottomRight": "7-shadow-square" } }

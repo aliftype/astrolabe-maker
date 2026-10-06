@@ -1,1 +1,1 @@
-{ "components": ["AstrolabeFront"], "settings": { "degreeInterval": 3 } }
+{ "components": ["AstrolabeFront"], "settings": { "degreeInterval": 10 } }

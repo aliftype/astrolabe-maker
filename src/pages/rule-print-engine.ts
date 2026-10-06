@@ -288,7 +288,7 @@ function buildAlidade(ctx: GraphicsContext, myAstrolabe: Astrolabe, counterChang
   }
 
   // reference scale for Sine Quadrant and unequal hours
-  if (myAstrolabe.topLeft !== 0) {
+  if (myAstrolabe.topLeft !== 'blank') {
     // mark the left arm with an arbitrary scale for reference
     const radius = myAstrolabe.materRadius - 67;
     const pivotRadius = 25;

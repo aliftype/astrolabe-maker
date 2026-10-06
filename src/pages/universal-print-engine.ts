@@ -620,7 +620,7 @@ export function createPlate(font: Font, myAstrolabe: Astrolabe): string {
 
   if (myAstrolabe.showThrone) {
     ctx.save();
-    if (myAstrolabe.shapeOption === 1) {
+    if (myAstrolabe.shapeOption === 'octagonal') {
       SVGToolKit.buildMaterThrone2(ctx, myAstrolabe);
     } else {
       SVGToolKit.buildMaterThrone(ctx, myAstrolabe);
@@ -628,7 +628,7 @@ export function createPlate(font: Font, myAstrolabe: Astrolabe): string {
     ctx.restore();
   }
 
-  if (myAstrolabe.shapeOption === 1) {
+  if (myAstrolabe.shapeOption === 'octagonal') {
     ctx.save();
     SVGToolKit.buildOctagon(ctx, myAstrolabe);
     ctx.restore();

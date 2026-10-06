@@ -94,7 +94,9 @@ const inputs = new Map<InputControl, HTMLSelectElement | HTMLInputElement>();
 function refresh(): void {
   for (const [control, input] of inputs) {
     if (control.kind === 'select') {
-      (input as HTMLSelectElement).selectedIndex = control.get(astrolabe);
+      (input as HTMLSelectElement).selectedIndex = control.options.findIndex(
+        ([value]) => value === control.get(astrolabe),
+      );
     } else {
       (input as HTMLInputElement).checked = control.get(astrolabe);
     }
@@ -113,9 +115,9 @@ function createControl(control: InputControl): HTMLLabelElement {
   label.title = control.title;
   if (control.kind === 'select') {
     const select = document.createElement('select');
-    for (const option of control.options) select.append(new Option(option));
+    for (const [, label] of control.options) select.append(new Option(label));
     select.addEventListener('change', () => {
-      control.set(astrolabe, select.selectedIndex);
+      control.set(astrolabe, control.options[select.selectedIndex][0]);
       changed();
     });
     label.append(control.label, select);

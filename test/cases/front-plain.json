@@ -1,4 +1,4 @@
 {
   "components": ["AstrolabeFront"],
-  "settings": { "shapeOption": 0, "showThrone": false, "showRegistrationMarks": false }
+  "settings": { "shapeOption": "classic", "showThrone": false, "showRegistrationMarks": false }
 }

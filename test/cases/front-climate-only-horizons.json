@@ -1,1 +1,1 @@
-{ "components": ["AstrolabeFront"], "settings": { "frontPrintOption": 1, "showHorizonPlate": true } }
+{ "components": ["AstrolabeFront"], "settings": { "frontPrintOption": "climate-only", "showHorizonPlate": true } }

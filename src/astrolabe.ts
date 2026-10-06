@@ -21,37 +21,79 @@
 import { Location } from './location.ts';
 import { toRadians } from './math/astro-math.ts';
 
+export type FrontPrintOption = (typeof Astrolabe.SHOWOPTIONS)[number][0];
+export type ShapeOption = (typeof Astrolabe.SHAPEOPTIONS)[number][0];
+/** The interface never selects 'none', which hides the hour labels. */
+export type HourMarkings = (typeof Astrolabe.HOUROPTIONS)[number][0] | 'none';
+export type DegreeScaleType = (typeof Astrolabe.DEGREESCALEOPTIONS)[number][0];
+export type DegreeInterval = (typeof Astrolabe.ALTITUDEINTERVALOPTIONS)[number][0];
+export type TopLeft = (typeof Astrolabe.TOPLEFTOPTIONS)[number][0];
+export type TopRight = (typeof Astrolabe.TOPRIGHTOPTIONS)[number][0];
+export type BottomLeft = (typeof Astrolabe.BOTTOMLEFTOPTIONS)[number][0];
+export type BottomRight = (typeof Astrolabe.BOTTOMRIGHTOPTIONS)[number][0];
+export type ReteType = (typeof Astrolabe.RETEOPTIONS)[number][0];
+
 /**
  * This class exists to serve as a holder for settings and common functions
  */
 export class Astrolabe {
-  static readonly SHOWOPTIONS = ['Climate and mater', 'Climate only', 'Mater only', 'Mater and nauticum'];
-  static readonly SHAPEOPTIONS = ['Classic', 'Octagonal'];
-  static readonly HOUROPTIONS = ['Roman', 'Arabic', 'Alphabet'];
-  static readonly DEGREESCALEOPTIONS = ['None', '0-90', '0-360'];
-  static readonly ALTITUDEINTERVALOPTIONS = ['1', '2', '5', '10'];
-  static readonly TOPLEFTOPTIONS = ['Blank', 'Unequal hours', 'Sine scale', 'Both'];
+  static readonly SHOWOPTIONS = [
+    ['climate-and-mater', 'Climate and mater'],
+    ['climate-only', 'Climate only'],
+    ['mater-only', 'Mater only'],
+    ['mater-and-nauticum', 'Mater and nauticum'],
+  ] as const;
+  static readonly SHAPEOPTIONS = [
+    ['classic', 'Classic'],
+    ['octagonal', 'Octagonal'],
+  ] as const;
+  static readonly HOUROPTIONS = [
+    ['roman', 'Roman'],
+    ['arabic', 'Arabic'],
+    ['alphabet', 'Alphabet'],
+  ] as const;
+  static readonly DEGREESCALEOPTIONS = [
+    ['none', 'None'],
+    ['0-90', '0-90'],
+    ['0-360', '0-360'],
+  ] as const;
+  static readonly ALTITUDEINTERVALOPTIONS = [
+    [1, '1'],
+    [2, '2'],
+    [5, '5'],
+    [10, '10'],
+  ] as const;
+  static readonly TOPLEFTOPTIONS = [
+    ['blank', 'Blank'],
+    ['unequal-hours', 'Unequal hours'],
+    ['sine-scale', 'Sine scale'],
+    ['both', 'Both'],
+  ] as const;
   static readonly TOPRIGHTOPTIONS = [
-    'Blank',
-    'Unequal hours',
-    'Arcs of the signs (equal)',
-    'Arcs of the signs (projected)',
-  ];
+    ['blank', 'Blank'],
+    ['unequal-hours', 'Unequal hours'],
+    ['arcs-of-the-signs-equal', 'Arcs of the signs (equal)'],
+    ['arcs-of-the-signs-projected', 'Arcs of the signs (projected)'],
+  ] as const;
   static readonly BOTTOMLEFTOPTIONS = [
-    'Blank',
-    '7 Shadow square',
-    '10 Shadow square',
-    '12 Shadow square',
-    'Horizontal shadow scale',
-  ];
+    ['blank', 'Blank'],
+    ['7-shadow-square', '7 Shadow square'],
+    ['10-shadow-square', '10 Shadow square'],
+    ['12-shadow-square', '12 Shadow square'],
+    ['horizontal-shadow-scale', 'Horizontal shadow scale'],
+  ] as const;
   static readonly BOTTOMRIGHTOPTIONS = [
-    'Blank',
-    '7 shadow square',
-    '10 shadow square',
-    '12 shadow square',
-    'Horizontal shadow scale',
-  ];
-  static readonly RETEOPTIONS = ['Classic rete', 'Classic rete with zodiac', 'Modern rete'];
+    ['blank', 'Blank'],
+    ['7-shadow-square', '7 shadow square'],
+    ['10-shadow-square', '10 shadow square'],
+    ['12-shadow-square', '12 shadow square'],
+    ['horizontal-shadow-scale', 'Horizontal shadow scale'],
+  ] as const;
+  static readonly RETEOPTIONS = [
+    ['classic', 'Classic rete'],
+    ['classic-with-zodiac', 'Classic rete with zodiac'],
+    ['modern', 'Modern rete'],
+  ] as const;
 
   static readonly ROMANHOURS = ['XII', 'XI', 'X', 'IX', 'VIII', 'VII', 'VI', 'V', 'IIII', 'III', 'II', 'I'];
   static readonly S_ROMANHOURS = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
@@ -162,13 +204,13 @@ export class Astrolabe {
   /** width of limb in inches */
   limbWidth: number;
   /** in degrees */
-  degreeInterval: number;
+  degreeInterval: DegreeInterval;
   /** in degrees */
   azimuthInterval: number;
   /** in degrees */
   almucanterInterval: number;
   /** show/hide Front degree scale */
-  degreeScaleType: number;
+  degreeScaleType: DegreeScaleType;
   /** show/hide azimuth lines */
   showAzimuthLines: boolean;
   /** show/hide twilight lines */
@@ -182,11 +224,11 @@ export class Astrolabe {
   /** print the mater throne */
   showThrone: boolean;
   /** selects shape of mater and throne */
-  shapeOption: number;
+  shapeOption: ShapeOption;
   /** Use zodiac symbols on ecliptic instead of labels */
   zodiacSymbols: boolean;
   /** use roman numerals/arabic/alphabet */
-  hourMarkings: number;
+  hourMarkings: HourMarkings;
 
   /** show the cosine scale on the sine quadrant scale */
   showCosine = false;
@@ -207,8 +249,7 @@ export class Astrolabe {
   showCotangentScale: boolean;
   /** use the concentric calendar */
   concentricCalendar: boolean;
-  /** 0 print both, 1 print Mater only, 2 print Climate only */
-  frontPrintOption: number;
+  frontPrintOption: FrontPrintOption;
   /** show horizon plate */
   showHorizonPlate: boolean;
   /** show lunar mansions */
@@ -220,7 +261,7 @@ export class Astrolabe {
   showRegistrationMarks: boolean;
 
   /** rete type */
-  reteType: number;
+  reteType: ReteType;
 
   /** radius of the tropic of capricorn in points */
   capricornRadius: number;
@@ -238,10 +279,10 @@ export class Astrolabe {
   plateGap: number;
 
   /** contents of back */
-  topLeft: number;
-  topRight: number;
-  bottomLeft: number;
-  bottomRight: number;
+  topLeft: TopLeft;
+  topRight: TopRight;
+  bottomLeft: BottomLeft;
+  bottomRight: BottomRight;
 
   /** print Universal Astrolabe sheets */
   printUniversalAstrolabe: boolean;
@@ -275,16 +316,16 @@ export class Astrolabe {
   /** 10 degree marks */
   TENL = 10;
 
-  setDegreeInterval(degreeInterval: number): void {
+  setDegreeInterval(degreeInterval: DegreeInterval): void {
     this.degreeInterval = degreeInterval;
 
-    if (degreeInterval === 0) {
+    if (degreeInterval === 1) {
       this.almucanterInterval = 1;
       this.azimuthInterval = 5;
-    } else if (degreeInterval === 1) {
+    } else if (degreeInterval === 2) {
       this.almucanterInterval = 2;
       this.azimuthInterval = 5;
-    } else if (degreeInterval === 2) {
+    } else if (degreeInterval === 5) {
       this.almucanterInterval = 5;
       this.azimuthInterval = 5;
     } else {
@@ -301,19 +342,19 @@ export class Astrolabe {
     this.plateDiameter = 6;
     this.plateGap = 14; //gap on edge of plate
     this.limbWidth = 0.5;
-    this.degreeInterval = 2; // 5 Degrees
+    this.degreeInterval = 5; // 5 Degrees
     this.azimuthInterval = 5;
     this.almucanterInterval = 5;
-    this.degreeScaleType = 0;
+    this.degreeScaleType = 'none';
     this.showAzimuthLines = true;
     this.showTwilightLines = true;
     this.showAllTwilightLines = false;
     this.showHousesofHeavenLines = true;
     this.showUnequalHoursLines = false;
     this.showThrone = true;
-    this.shapeOption = 1;
+    this.shapeOption = 'octagonal';
     this.zodiacSymbols = false;
-    this.hourMarkings = 0;
+    this.hourMarkings = 'roman';
 
     this.showRegistrationMarks = true;
     this.showTimeCorrection = true;
@@ -321,15 +362,15 @@ export class Astrolabe {
     this.concentricCalendar = false;
     this.showLunarMansions = false;
     this.showEquationOfTime = false;
-    this.frontPrintOption = 0; // default to printing both
+    this.frontPrintOption = 'climate-and-mater'; // default to printing both
     this.showHorizonPlate = false;
 
-    this.reteType = 0;
+    this.reteType = 'classic';
 
-    this.topLeft = 1; // Unequal hours
-    this.topRight = 1; // Unequal hours
-    this.bottomLeft = 1; // 7 Shadow Square
-    this.bottomRight = 2; // 12 Shadow Square
+    this.topLeft = 'unequal-hours'; // Unequal hours
+    this.topRight = 'unequal-hours'; // Unequal hours
+    this.bottomLeft = '7-shadow-square'; // 7 Shadow Square
+    this.bottomRight = '10-shadow-square';
     this.printUniversalAstrolabe = false;
     this.printAlidadeSheet = false;
     this.printRuleSheet = false;

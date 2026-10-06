@@ -1,1 +1,1 @@
-{ "components": ["AstrolabeFront"], "settings": { "location": "333900S 1511200E", "hourMarkings": 1 } }
+{ "components": ["AstrolabeFront"], "settings": { "location": "333900S 1511200E", "hourMarkings": "arabic" } }

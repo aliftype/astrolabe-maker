@@ -1,1 +1,1 @@
-{ "components": ["AstrolabeBack"], "settings": { "shapeOption": 0, "showThrone": false } }
+{ "components": ["AstrolabeBack"], "settings": { "shapeOption": "classic", "showThrone": false } }

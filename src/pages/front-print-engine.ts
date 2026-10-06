@@ -464,7 +464,7 @@ function clearZenith(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
  */
 function buildPlate(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   // ==================== Build Plate ====================
-  if (myAstrolabe.frontPrintOption === 1) {
+  if (myAstrolabe.frontPrintOption === 'climate-only') {
     // if the plate alone is being drawn, draw line for edge (inner rim of limb)
     ctx.beginPath();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
@@ -536,9 +536,9 @@ function drawLimbScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   let count: number;
   let rotationIncrement: number;
 
-  if (myAstrolabe.degreeScaleType === 1 || myAstrolabe.degreeScaleType === 2) {
+  if (myAstrolabe.degreeScaleType === '0-90' || myAstrolabe.degreeScaleType === '0-360') {
     // If the scale is in degrees, not minutes
-    if (myAstrolabe.hourMarkings === 2 || myAstrolabe.hourMarkings === 3) {
+    if (myAstrolabe.hourMarkings === 'alphabet' || myAstrolabe.hourMarkings === 'none') {
       // Symbol markings
       // show the front degree scale
       ctx.beginPath();
@@ -649,7 +649,7 @@ function labelLimbScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   let hourArray: readonly string[];
 
   // check for degree scale
-  if (myAstrolabe.degreeScaleType !== 0) {
+  if (myAstrolabe.degreeScaleType !== 'none') {
     //There is a Degree scale
     radiusOffset = 8;
     fontSizeText = 8;
@@ -660,7 +660,7 @@ function labelLimbScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   }
 
   //Mark Hours
-  if (myAstrolabe.hourMarkings === 0) {
+  if (myAstrolabe.hourMarkings === 'roman') {
     //Roman
     // check for southern hemisphere
     if (myAstrolabe.location.latHemisphere === 'S') {
@@ -688,7 +688,7 @@ function labelLimbScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
         myAstrolabe.materRadius - radiusOffset,
       );
     }
-  } else if (myAstrolabe.hourMarkings === 1) {
+  } else if (myAstrolabe.hourMarkings === 'arabic') {
     //Arabic
     // check for southern hemisphere
     if (myAstrolabe.location.latHemisphere === 'S') {
@@ -717,7 +717,7 @@ function labelLimbScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
         myAstrolabe.materRadius - radiusOffset,
       );
     }
-  } else if (myAstrolabe.hourMarkings === 2) {
+  } else if (myAstrolabe.hourMarkings === 'alphabet') {
     //symbol
     ctx.font = '12px serif';
     // draw cross at noon
@@ -743,7 +743,7 @@ function labelLimbScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   let labelRadius: number;
   let fontSize: number;
 
-  if (myAstrolabe.hourMarkings !== 3) {
+  if (myAstrolabe.hourMarkings !== 'none') {
     //if there is a visible Hour Scale
     labelRadius = myAstrolabe.innerLimbRadius + 5;
     fontSize = 8.0;
@@ -754,7 +754,7 @@ function labelLimbScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     ctx.font = '12px serif';
   }
 
-  if (myAstrolabe.degreeScaleType === 1) {
+  if (myAstrolabe.degreeScaleType === '0-90') {
     //0-90
     //Mark degrees
     for (count = 1; count <= 9; count++) {
@@ -772,7 +772,7 @@ function labelLimbScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     //Mark 00
     SVGToolKit.drawOutsideCircularText(ctx, '00', fontSize, 0, labelRadius);
     SVGToolKit.drawOutsideCircularText(ctx, '00', fontSize, -180, labelRadius);
-  } else if (myAstrolabe.degreeScaleType === 2) {
+  } else if (myAstrolabe.degreeScaleType === '0-360') {
     //0-360
     // draw cross at noon
     for (count = 0; count < 36; count++) {
@@ -1100,18 +1100,18 @@ export function createFront(font: Font, myAstrolabe: Astrolabe): string {
   ctx.translate(306, 396);
   ctx.lineWidth = 0.1;
 
-  if (myAstrolabe.showThrone && myAstrolabe.frontPrintOption !== 1) {
+  if (myAstrolabe.showThrone && myAstrolabe.frontPrintOption !== 'climate-only') {
     ctx.save();
-    if (myAstrolabe.shapeOption === 1) {
+    if (myAstrolabe.shapeOption === 'octagonal') {
       SVGToolKit.buildMaterThrone2(ctx, myAstrolabe);
     } else {
       SVGToolKit.buildMaterThrone(ctx, myAstrolabe);
     }
     ctx.restore();
   }
-  if (myAstrolabe.frontPrintOption !== 1) {
+  if (myAstrolabe.frontPrintOption !== 'climate-only') {
     // not just the plate
-    if (myAstrolabe.shapeOption === 1) {
+    if (myAstrolabe.shapeOption === 'octagonal') {
       ctx.save();
       SVGToolKit.buildOctagon(ctx, myAstrolabe);
       ctx.restore();
@@ -1121,13 +1121,13 @@ export function createFront(font: Font, myAstrolabe: Astrolabe): string {
     ctx.restore();
   }
 
-  if (myAstrolabe.frontPrintOption === 3) {
+  if (myAstrolabe.frontPrintOption === 'mater-and-nauticum') {
     // if the mater and quad
     ctx.save();
     buildNauticum(ctx, myAstrolabe);
     ctx.restore();
   }
-  if (myAstrolabe.frontPrintOption === 0 || myAstrolabe.frontPrintOption === 1) {
+  if (myAstrolabe.frontPrintOption === 'climate-and-mater' || myAstrolabe.frontPrintOption === 'climate-only') {
     // if not just the mater
     ctx.save();
     buildPlate(ctx, myAstrolabe);

@@ -273,21 +273,24 @@ function buildUnequalHoursBack(ctx: GraphicsContext, myAstrolabe: Astrolabe): vo
 
   // ================ Draw Unequal Hours =================
 
-  if ((myAstrolabe.topLeft === 1 || myAstrolabe.topLeft === 3) && myAstrolabe.topRight === 1) {
+  if (
+    (myAstrolabe.topLeft === 'unequal-hours' || myAstrolabe.topLeft === 'both') &&
+    myAstrolabe.topRight === 'unequal-hours'
+  ) {
     //both first and second quadrants unequal hours
     ctx.beginPath();
     ctx.moveTo(-unequalRadius, 0);
     ctx.lineTo(unequalRadius, 0);
     ctx.arc(0, 0, unequalRadius, 0, toRadians(-180), true);
     ctx.stroke();
-  } else if (myAstrolabe.topLeft === 1 || myAstrolabe.topLeft === 3) {
+  } else if (myAstrolabe.topLeft === 'unequal-hours' || myAstrolabe.topLeft === 'both') {
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(0, -unequalRadius);
     ctx.arc(0, 0, unequalRadius, toRadians(-90), toRadians(-180), true);
     ctx.closePath();
     ctx.stroke();
-  } else if (myAstrolabe.topRight === 1) {
+  } else if (myAstrolabe.topRight === 'unequal-hours') {
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(unequalRadius, 0);
@@ -296,7 +299,7 @@ function buildUnequalHoursBack(ctx: GraphicsContext, myAstrolabe: Astrolabe): vo
     ctx.stroke();
   }
 
-  if (myAstrolabe.topLeft === 1 || myAstrolabe.topLeft === 3) {
+  if (myAstrolabe.topLeft === 'unequal-hours' || myAstrolabe.topLeft === 'both') {
     // draw unequal hour lines
     for (i = 1; i <= 6; i++) {
       ri = unequalRadius / (2 * Math.sin(toRadians(15 * i)));
@@ -313,7 +316,7 @@ function buildUnequalHoursBack(ctx: GraphicsContext, myAstrolabe: Astrolabe): vo
     }
   }
 
-  if (myAstrolabe.topRight === 1) {
+  if (myAstrolabe.topRight === 'unequal-hours') {
     // draw unequal hour lines
     for (i = 1; i <= 6; i++) {
       ri = unequalRadius / (2 * Math.sin(toRadians(15 * i)));
@@ -330,18 +333,21 @@ function buildUnequalHoursBack(ctx: GraphicsContext, myAstrolabe: Astrolabe): vo
     }
   }
 
-  if ((myAstrolabe.topLeft === 1 || myAstrolabe.topLeft === 3) && myAstrolabe.topRight === 1) {
+  if (
+    (myAstrolabe.topLeft === 'unequal-hours' || myAstrolabe.topLeft === 'both') &&
+    myAstrolabe.topRight === 'unequal-hours'
+  ) {
     //both first and second quadrants unequal hours
     ctx.font = '5px serif';
     for (i = 1; i <= 11; i++) {
       SVGToolKit.drawOutsideCircularText(ctx, String(i), 5, -(180 - i * 15), unequalRadius + 2);
     }
-  } else if (myAstrolabe.topLeft === 1 || myAstrolabe.topLeft === 3) {
+  } else if (myAstrolabe.topLeft === 'unequal-hours' || myAstrolabe.topLeft === 'both') {
     ctx.font = '5px serif';
     for (i = 1; i <= 6; i++) {
       SVGToolKit.drawOutsideCircularText(ctx, String(7 - i), 5, -(90 + (i - 1) * 15), unequalRadius + 2);
     }
-  } else if (myAstrolabe.topRight === 1) {
+  } else if (myAstrolabe.topRight === 'unequal-hours') {
     ctx.font = '5px serif';
     for (i = 1; i <= 6; i++) {
       SVGToolKit.drawOutsideCircularText(ctx, String(i), 5, -i * 15, unequalRadius + 2);
@@ -427,7 +433,11 @@ function buildShadowSquare(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   let count: number;
   let div = 0.0;
 
-  if (myAstrolabe.bottomRight === 1 || myAstrolabe.bottomRight === 2 || myAstrolabe.bottomRight === 3) {
+  if (
+    myAstrolabe.bottomRight === '7-shadow-square' ||
+    myAstrolabe.bottomRight === '10-shadow-square' ||
+    myAstrolabe.bottomRight === '12-shadow-square'
+  ) {
     //Draw bottom right
     // =============== Create Right Shadow Square =================
     ctx.beginPath();
@@ -441,11 +451,11 @@ function buildShadowSquare(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     ctx.moveTo(0, 0);
 
     //How many divisons? 7 10 12
-    if (myAstrolabe.bottomRight === 1) {
+    if (myAstrolabe.bottomRight === '7-shadow-square') {
       div = 7.0;
-    } else if (myAstrolabe.bottomRight === 2) {
+    } else if (myAstrolabe.bottomRight === '10-shadow-square') {
       div = 10.0;
-    } else if (myAstrolabe.bottomRight === 3) {
+    } else if (myAstrolabe.bottomRight === '12-shadow-square') {
       div = 12.0;
     }
 
@@ -536,7 +546,11 @@ function buildShadowSquare(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     // =============== End Right Shadow Square =================
   }
 
-  if (myAstrolabe.bottomLeft === 1 || myAstrolabe.bottomLeft === 2 || myAstrolabe.bottomLeft === 3) {
+  if (
+    myAstrolabe.bottomLeft === '7-shadow-square' ||
+    myAstrolabe.bottomLeft === '10-shadow-square' ||
+    myAstrolabe.bottomLeft === '12-shadow-square'
+  ) {
     //Draw bottomleft
     // =============== Create Left Shadow Square =================
     ctx.beginPath();
@@ -551,11 +565,11 @@ function buildShadowSquare(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     ctx.moveTo(0, 0);
 
     //How many divisons? 7 10 12
-    if (myAstrolabe.bottomLeft === 1) {
+    if (myAstrolabe.bottomLeft === '7-shadow-square') {
       div = 7.0;
-    } else if (myAstrolabe.bottomLeft === 2) {
+    } else if (myAstrolabe.bottomLeft === '10-shadow-square') {
       div = 10.0;
-    } else if (myAstrolabe.bottomLeft === 3) {
+    } else if (myAstrolabe.bottomLeft === '12-shadow-square') {
       div = 12.0;
     }
 
@@ -645,7 +659,7 @@ function buildShadowSquare(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     // =============== End Left Shadow Square =================
   }
 
-  if (myAstrolabe.bottomLeft === 4) {
+  if (myAstrolabe.bottomLeft === 'horizontal-shadow-scale') {
     //Draw bottomleft horz shadow scale
     // =============== Create Left Horz Shadow scale =================
     // draw box
@@ -685,7 +699,7 @@ function buildShadowSquare(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     // =============== End Left Horz Shadow scale =================
   }
 
-  if (myAstrolabe.bottomRight === 4) {
+  if (myAstrolabe.bottomRight === 'horizontal-shadow-scale') {
     //Draw bottom right horz shadow scale
     // =============== Create Right Horz Shadow scale =================
     // draw box
@@ -1043,14 +1057,14 @@ export function createBack(font: Font, myAstrolabe: Astrolabe): string {
 
   if (myAstrolabe.showThrone) {
     ctx.save();
-    if (myAstrolabe.shapeOption === 1) {
+    if (myAstrolabe.shapeOption === 'octagonal') {
       SVGToolKit.buildMaterThrone2(ctx, myAstrolabe);
     } else {
       SVGToolKit.buildMaterThrone(ctx, myAstrolabe);
     }
     ctx.restore();
   }
-  if (myAstrolabe.shapeOption === 1) {
+  if (myAstrolabe.shapeOption === 'octagonal') {
     ctx.save();
     SVGToolKit.buildOctagon(ctx, myAstrolabe);
     ctx.restore();
@@ -1083,7 +1097,7 @@ export function createBack(font: Font, myAstrolabe: Astrolabe): string {
 
   //print first and second quadrant
   ctx.save();
-  if (myAstrolabe.topLeft === 2 || myAstrolabe.topLeft === 3) {
+  if (myAstrolabe.topLeft === 'sine-scale' || myAstrolabe.topLeft === 'both') {
     //Sin cos grid
     ctx.save();
     SineGrid.buildSineGrid(ctx, myAstrolabe);
@@ -1093,10 +1107,10 @@ export function createBack(font: Font, myAstrolabe: Astrolabe): string {
   ctx.save();
   buildUnequalHoursBack(ctx, myAstrolabe);
   ctx.restore();
-  if (myAstrolabe.topRight === 2 || myAstrolabe.topRight === 3) {
+  if (myAstrolabe.topRight === 'arcs-of-the-signs-equal' || myAstrolabe.topRight === 'arcs-of-the-signs-projected') {
     //Arcs
     ctx.save();
-    if (myAstrolabe.topRight === 2) {
+    if (myAstrolabe.topRight === 'arcs-of-the-signs-equal') {
       ArcsOfTheSigns.buildArcsOfSignsEqual(ctx, myAstrolabe);
     } else {
       ArcsOfTheSigns.buildArcsOfSignsProjected(ctx, myAstrolabe);

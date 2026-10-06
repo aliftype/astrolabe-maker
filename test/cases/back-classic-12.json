@@ -1,4 +1,9 @@
 {
   "components": ["AstrolabeBack"],
-  "settings": { "shapeOption": 0, "bottomLeft": 3, "bottomRight": 3, "showCotangentScale": false }
+  "settings": {
+    "shapeOption": "classic",
+    "bottomLeft": "12-shadow-square",
+    "bottomRight": "12-shadow-square",
+    "showCotangentScale": false
+  }
 }

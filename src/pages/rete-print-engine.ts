@@ -58,7 +58,7 @@ function buildRete(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
 
   // ==================== Create Rete ====================
 
-  if (reteType === 0 || reteType === 1) {
+  if (reteType === 'classic' || reteType === 'classic-with-zodiac') {
     // draw outer circle at radius of Tropic of Capricorn
     // Draw outer circle
     ctx.strokeStyle = ctx.fillStyle = '#b3b3b3';
@@ -359,7 +359,7 @@ function zodiac(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
         marking = '20';
       }
     }
-    if (myAstrolabe.reteType === 1) {
+    if (myAstrolabe.reteType === 'classic-with-zodiac') {
       //Mark Zodiac Symbols
       ctx.save();
       ctx.rotate(toRadians(90));
@@ -390,7 +390,7 @@ function zodiac(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
       }
     }
 
-    if (myAstrolabe.reteType === 1) {
+    if (myAstrolabe.reteType === 'classic-with-zodiac') {
       // we want zodiac symbols
       //Mark Zodiac Symbols
       ctx.save();
@@ -664,7 +664,7 @@ export function createRete(font: Font, myAstrolabe: Astrolabe): string {
 
   buildRete(ctx, myAstrolabe);
 
-  if (myAstrolabe.reteType === 0 || myAstrolabe.reteType === 1) {
+  if (myAstrolabe.reteType === 'classic' || myAstrolabe.reteType === 'classic-with-zodiac') {
     drawStarPointers(ctx, myAstrolabe);
   } else {
     drawStars(ctx, myAstrolabe);

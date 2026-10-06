@@ -1,4 +1,10 @@
 {
   "components": ["AstrolabeBack"],
-  "settings": { "topLeft": 2, "showCosine": true, "showRadials": true, "showArcs": true, "showObliqityArc": true }
+  "settings": {
+    "topLeft": "sine-scale",
+    "showCosine": true,
+    "showRadials": true,
+    "showArcs": true,
+    "showObliqityArc": true
+  }
 }

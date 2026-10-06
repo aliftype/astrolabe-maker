@@ -1,1 +1,1 @@
-{ "components": ["AstrolabeBack"], "settings": { "topLeft": 3, "gridPerDegree": true, "showCosine": true } }
+{ "components": ["AstrolabeBack"], "settings": { "topLeft": "both", "gridPerDegree": true, "showCosine": true } }

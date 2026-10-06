@@ -1,1 +1,1 @@
-{ "components": ["AstrolabeBack"], "settings": { "topLeft": 2, "topRight": 1 } }
+{ "components": ["AstrolabeBack"], "settings": { "topLeft": "sine-scale", "topRight": "unequal-hours" } }
