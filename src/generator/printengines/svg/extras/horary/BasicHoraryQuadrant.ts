@@ -153,11 +153,11 @@ export class BasicHoraryQuadrant {
     // draw Limb
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.rLineTo(0, -432);
-    ctx.rLineTo(36, 0);
-    ctx.rLineTo(0, 396);
-    ctx.rLineTo(396, 0);
-    ctx.rLineTo(0, 36);
+    ctx.lineTo(0, -432);
+    ctx.lineTo(36, -432);
+    ctx.lineTo(36, -36);
+    ctx.lineTo(432, -36);
+    ctx.lineTo(432, 0);
     ctx.closePath();
     ctx.stroke();
 

@@ -114,11 +114,6 @@ export class GraphicsContext {
     return { x: m[0] * x + m[2] * y + m[4], y: m[1] * x + m[3] * y + m[5] };
   }
 
-  private transformDistance(dx: number, dy: number): Point {
-    const m = this.state.ctm;
-    return { x: m[0] * dx + m[2] * dy, y: m[1] * dx + m[3] * dy };
-  }
-
   private get scaleFactor(): number {
     const m = this.state.ctm;
     return Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2]));
@@ -157,20 +152,8 @@ export class GraphicsContext {
     this.moveToDevice(this.transform(x, y));
   }
 
-  rMoveTo(dx: number, dy: number): void {
-    const cp = this.currentPoint();
-    const d = this.transformDistance(dx, dy);
-    this.moveToDevice({ x: cp.x + d.x, y: cp.y + d.y });
-  }
-
   lineTo(x: number, y: number): void {
     this.lineToDevice(this.transform(x, y));
-  }
-
-  rLineTo(dx: number, dy: number): void {
-    const cp = this.currentPoint();
-    const d = this.transformDistance(dx, dy);
-    this.lineToDevice({ x: cp.x + d.x, y: cp.y + d.y });
   }
 
   // As in Canvas, angles are in radians. Arcs follow increasing angles, or decreasing angles when counterclockwise.

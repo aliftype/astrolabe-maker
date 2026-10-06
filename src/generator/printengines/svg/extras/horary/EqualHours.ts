@@ -516,44 +516,44 @@ export class EqualHours {
     ctx.beginPath();
     const length = medallionRadius - 65;
     ctx.moveTo(-length, 15);
-    ctx.rLineTo(2 * length, 0);
-    ctx.rLineTo(0, -30);
-    ctx.rLineTo(-2 * length, 0);
+    ctx.lineTo(length, 15);
+    ctx.lineTo(length, -15);
+    ctx.lineTo(-length, -15);
     ctx.closePath();
     ctx.stroke();
 
     //left ribbon
     ctx.beginPath();
     ctx.moveTo(-(length - 15), 15);
-    ctx.rLineTo(0, 10);
-    ctx.rLineTo(-30, 0);
-    ctx.rLineTo(5, -10);
-    ctx.rLineTo(-10, 5);
-    ctx.rLineTo(0, -20);
-    ctx.rLineTo(10, 5);
-    ctx.rLineTo(-5, -10);
-    ctx.rLineTo(15, 0);
+    ctx.lineTo(-(length - 15), 25);
+    ctx.lineTo(-(length + 15), 25);
+    ctx.lineTo(-(length + 10), 15);
+    ctx.lineTo(-(length + 20), 20);
+    ctx.lineTo(-(length + 20), 0);
+    ctx.lineTo(-(length + 10), 5);
+    ctx.lineTo(-(length + 15), -5);
+    ctx.lineTo(-length, -5);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(-length, 15);
-    ctx.rLineTo(15, 10);
+    ctx.lineTo(-(length - 15), 25);
     ctx.stroke();
 
     //right ribbon
     ctx.beginPath();
     ctx.moveTo(length - 15, -15);
-    ctx.rLineTo(0, -10);
-    ctx.rLineTo(30, 0);
-    ctx.rLineTo(-5, 10);
-    ctx.rLineTo(10, -5);
-    ctx.rLineTo(0, 20);
-    ctx.rLineTo(-10, -5);
-    ctx.rLineTo(5, 10);
-    ctx.rLineTo(-15, 0);
+    ctx.lineTo(length - 15, -25);
+    ctx.lineTo(length + 15, -25);
+    ctx.lineTo(length + 10, -15);
+    ctx.lineTo(length + 20, -20);
+    ctx.lineTo(length + 20, 0);
+    ctx.lineTo(length + 10, -5);
+    ctx.lineTo(length + 15, 5);
+    ctx.lineTo(length, 5);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(length, -15);
-    ctx.rLineTo(-15, -10);
+    ctx.lineTo(length - 15, -25);
     ctx.stroke();
 
     // Label location, Latitude, time correction
