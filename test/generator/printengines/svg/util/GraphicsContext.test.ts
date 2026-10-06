@@ -86,17 +86,15 @@ test("clip('evenodd') clips to the ring between two circles", () => {
   assert.match(svg, /<g clip-path="url\(#clip0\)">\n<path d="M0 792L10 792"/);
 });
 
-test('restore restores the path and the transformation', () => {
+test('restore resets the transform and preserves the current path', () => {
   const ctx = new GraphicsContext(font);
   ctx.save();
   ctx.translate(10, 10);
   ctx.moveTo(0, 0);
   ctx.restore();
-  assert.throws(() => ctx.lineTo(1, 1), /No current point/);
-  ctx.moveTo(0, 0);
   ctx.lineTo(1, 0);
   ctx.stroke();
-  assert.deepEqual(paths(ctx), ['M0 792L1 792']);
+  assert.deepEqual(paths(ctx), ['M10 782L1 792']);
 });
 
 test('rotations that add up to a whole turn return to the start', () => {
@@ -246,6 +244,7 @@ test('restore goes back to the saved clip', () => {
   ctx.lineTo(1, 0);
   ctx.stroke();
   ctx.restore();
+  ctx.beginPath();
   ctx.moveTo(0, 0);
   ctx.lineTo(2, 0);
   ctx.stroke();

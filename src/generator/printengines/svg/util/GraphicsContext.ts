@@ -50,9 +50,6 @@ interface GraphicsState {
   symbols: boolean;
   textAlign: TextAlign;
   clip: number | null;
-  path: Segment[];
-  currentPoint: Point | null;
-  subpathStart: Point | null;
 }
 
 export const PAGE_WIDTH = 612;
@@ -97,13 +94,14 @@ export class GraphicsContext {
     symbols: false,
     textAlign: 'start',
     clip: null,
-    path: [],
-    currentPoint: null,
-    subpathStart: null,
   };
   private stack: GraphicsState[] = [];
   private items: Item[] = [];
   private clipPaths: ClipPath[] = [];
+  // Like Canvas, save() and restore() leave the current path unchanged.
+  private path: Segment[] = [];
+  private point: Point | null = null;
+  private subpathStart: Point | null = null;
 
   private textFont: Font;
 
@@ -127,32 +125,32 @@ export class GraphicsContext {
   }
 
   private currentPoint(): Point {
-    if (!this.state.currentPoint) {
+    if (!this.point) {
       throw new Error('No current point');
     }
-    return this.state.currentPoint;
+    return this.point;
   }
 
   private moveToDevice(p: Point): void {
-    const path = this.state.path;
+    const path = this.path;
     if (path.length && path[path.length - 1].type === 'M') {
       path.pop();
     }
     path.push({ type: 'M', x: p.x, y: p.y });
-    this.state.currentPoint = p;
-    this.state.subpathStart = p;
+    this.point = p;
+    this.subpathStart = p;
   }
 
   private lineToDevice(p: Point): void {
     this.currentPoint();
-    this.state.path.push({ type: 'L', x: p.x, y: p.y });
-    this.state.currentPoint = p;
+    this.path.push({ type: 'L', x: p.x, y: p.y });
+    this.point = p;
   }
 
   beginPath(): void {
-    this.state.path = [];
-    this.state.currentPoint = null;
-    this.state.subpathStart = null;
+    this.path = [];
+    this.point = null;
+    this.subpathStart = null;
   }
 
   moveTo(x: number, y: number): void {
@@ -188,14 +186,14 @@ export class GraphicsContext {
     const endAngleOnCircle = Math.abs(sweep) === turn ? startAngle : endAngle;
     const start = this.transform(x + r * Math.cos(startAngle), y + r * Math.sin(startAngle));
     const end = this.transform(x + r * Math.cos(endAngleOnCircle), y + r * Math.sin(endAngleOnCircle));
-    if (this.state.currentPoint) {
+    if (this.point) {
       this.lineToDevice(start);
     } else {
       this.moveToDevice(start);
     }
     const center = this.transform(x, y);
     const rotation = Math.atan2(m[1], m[0]);
-    this.state.path.push({
+    this.path.push({
       type: 'A',
       cx: center.x,
       cy: center.y,
@@ -205,13 +203,13 @@ export class GraphicsContext {
       x: end.x,
       y: end.y,
     });
-    this.state.currentPoint = end;
+    this.point = end;
   }
 
   closePath(): void {
-    if (this.state.subpathStart) {
-      this.state.path.push({ type: 'Z' });
-      this.state.currentPoint = this.state.subpathStart;
+    if (this.subpathStart) {
+      this.path.push({ type: 'Z' });
+      this.point = this.subpathStart;
     }
   }
 
@@ -220,7 +218,7 @@ export class GraphicsContext {
     const s = this.scaleFactor;
     this.items.push({
       kind: 'stroke',
-      path: [...this.state.path],
+      path: [...this.path],
       color: this.state.strokeStyle,
       lineWidth: this.state.lineWidth * s,
       dash: this.state.dash.map((v) => v * s),
@@ -230,17 +228,17 @@ export class GraphicsContext {
   }
 
   fill(): void {
-    this.items.push({ kind: 'fill', path: [...this.state.path], color: this.state.fillStyle, clip: this.state.clip });
+    this.items.push({ kind: 'fill', path: [...this.path], color: this.state.fillStyle, clip: this.state.clip });
   }
 
   // With 'evenodd', a path of two nested circles clips to the ring between them
   clip(fillRule: 'nonzero' | 'evenodd' = 'nonzero'): void {
-    this.clipPaths.push({ parent: this.state.clip, path: [...this.state.path], evenOdd: fillRule === 'evenodd' });
+    this.clipPaths.push({ parent: this.state.clip, path: [...this.path], evenOdd: fillRule === 'evenodd' });
     this.state.clip = this.clipPaths.length - 1;
   }
 
   save(): void {
-    this.stack.push({ ...this.state, path: [...this.state.path] });
+    this.stack.push({ ...this.state });
   }
 
   restore(): void {
