@@ -165,9 +165,9 @@ export class AdvancedHoraryQuadrant {
     const degreeString = latDegrees + '° '; //260 is degree symbol
     let minuteString: string;
     if (latMinutes < 10) {
-      minuteString = '0' + latMinutes + '’';
+      minuteString = '0' + latMinutes + '′';
     } else {
-      minuteString = latMinutes + '’';
+      minuteString = latMinutes + '′';
     }
     const label = degreeString + minuteString;
     ctx.fillText(label, 72, 490);
