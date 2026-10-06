@@ -96,7 +96,8 @@ export function julianDay(month: number, day: number, year: number, ut: number):
   const dayJ = day + ut / 24.0;
   const jDay = integerPart(365.25 * jYear) + integerPart(30.6001 * jMonth) + dayJ + 1720994.5;
 
-  if (jDay <= 2361220) { // if date prior to 9/2/1752 return julian day
+  if (jDay <= 2361220) {
+    // if date prior to 9/2/1752 return julian day
     return jDay;
   } else {
     const wv = integerPart(0.01 * year);
@@ -139,7 +140,9 @@ export function solarDeclination(T: number): number {
 
 // The Sun's apparent geocentric position relative to the true equator of the given date.
 function apparentSun(time: Astronomy.AstroTime): Astronomy.EquatorialCoordinates {
-  return Astronomy.EquatorFromVector(Astronomy.RotateVector(Astronomy.Rotation_EQJ_EQD(time), Astronomy.GeoVector(Astronomy.Body.Sun, time, true)));
+  return Astronomy.EquatorFromVector(
+    Astronomy.RotateVector(Astronomy.Rotation_EQJ_EQD(time), Astronomy.GeoVector(Astronomy.Body.Sun, time, true)),
+  );
 }
 
 /**
@@ -162,7 +165,8 @@ export function solarNoonAltitude(month: number, day: number, year: number, lati
  */
 export function solarNoonAltitude(dayOfYear: number, year: number, latitude: number): number;
 export function solarNoonAltitude(
-  ...args: [month: number, day: number, year: number, latitude: number] | [dayOfYear: number, year: number, latitude: number]
+  ...args:
+    [month: number, day: number, year: number, latitude: number] | [dayOfYear: number, year: number, latitude: number]
 ): number {
   if (args.length === 3) {
     const [dayOfYear, year, latitude] = args;
@@ -296,7 +300,8 @@ export function getTimeCorrection(lonDegree: number, lonMin: number, lonSec: num
   const offset = (Math.abs(longitude) - timeZone * 15) * 4;
   const minutes = Math.trunc(offset);
   const seconds = Math.abs(Math.trunc((offset - minutes) * 60));
-  const correction = 'Time correction: ' + (minutes < 0 ? '\u2212' : '') + Math.abs(minutes) + ' Minutes ' + seconds + ' Seconds';
+  const correction =
+    'Time correction: ' + (minutes < 0 ? '\u2212' : '') + Math.abs(minutes) + ' Minutes ' + seconds + ' Seconds';
 
   return correction;
 }
@@ -405,11 +410,9 @@ export function getDominicalLetter(year: number): string {
   const century = Math.trunc(year / 100);
   const yearOfCentury = year % 100;
   let sum = 2 * century - Math.trunc(century / 4) - yearOfCentury - Math.trunc(yearOfCentury / 4);
-  while (sum < 0)
-    sum = sum + 7;
+  while (sum < 0) sum = sum + 7;
   let letter = String.fromCharCode((sum % 7) + 'A'.charCodeAt(0));
-  if (isLeapYear(year))
-    letter = String.fromCharCode(((sum + 1) % 7) + 'A'.charCodeAt(0)) + letter;
+  if (isLeapYear(year)) letter = String.fromCharCode(((sum + 1) % 7) + 'A'.charCodeAt(0)) + letter;
   return letter;
 }
 

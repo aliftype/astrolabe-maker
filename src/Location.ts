@@ -139,7 +139,8 @@ export class Location {
       direction = 'W';
     }
     let lon = this.convertToDMS(lonIn) + direction;
-    if (lon.length < 7) { //1202020W
+    if (lon.length < 7) {
+      //1202020W
       lon = '00' + lon;
     } else if (lon.length < 8) {
       lon = '0' + lon;
@@ -183,7 +184,8 @@ export class Location {
   }
 
   static isValidLocation(locationIn: string): boolean {
-    const regex = /^([0-8][0-9]|[9][0])([0-5][0-9]|[6][0])([0-5][0-9]|[6][0])[NS] ([0][0-9][0-9]|[0-1][0-8][0-9]|[1][8][0])([0-5][0-9]|[6][0])([0-5][0-9]|[6][0])[EW]$/;
+    const regex =
+      /^([0-8][0-9]|[9][0])([0-5][0-9]|[6][0])([0-5][0-9]|[6][0])[NS] ([0][0-9][0-9]|[0-1][0-8][0-9]|[1][8][0])([0-5][0-9]|[6][0])([0-5][0-9]|[6][0])[EW]$/;
     // first check format
     if (!regex.test(locationIn)) {
       return false;

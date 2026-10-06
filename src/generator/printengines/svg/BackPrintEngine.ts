@@ -96,21 +96,24 @@ export class BackPrintEngine {
 
     //step 5 draw calendar markings and label
     const increment = 360.0 / 365.0; // 360/365 number of degrees for each day tick
-    for (count = 1; count <= 365; count++) { // mark days
+    for (count = 1; count <= 365; count++) {
+      // mark days
       ctx.beginPath();
       ctx.moveTo(calendarRadius - 5, 0);
       ctx.lineTo(calendarRadius, 0);
       ctx.stroke();
       ctx.rotate(toRadians(-increment));
     }
-    for (count = 0; count <= 11; count++) { // mark months
+    for (count = 0; count <= 11; count++) {
+      // mark months
       ctx.beginPath();
       ctx.moveTo(calendarRadius - 20, 0);
       ctx.lineTo(calendarRadius, 0);
       ctx.stroke();
       ctx.rotate(toRadians(-increment * Astrolabe.MONTHSDAYS[count]));
     }
-    for (count = 0; count <= 11; count++) { // mark fifth and tenth days
+    for (count = 0; count <= 11; count++) {
+      // mark fifth and tenth days
       for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
         if (count2 === 10 || count2 === 20 || count2 === 30) {
           ctx.beginPath();
@@ -131,8 +134,13 @@ export class BackPrintEngine {
     totalDays = 0;
 
     for (count = 0; count <= 11; count++) {
-      SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.MONTHS[count], 10,
-        -(totalDays + Math.trunc(Astrolabe.MONTHSDAYS[count] / 2)) * increment, calendarRadius - 18);
+      SVGToolKit.drawOutsideCircularText(
+        ctx,
+        Astrolabe.MONTHS[count],
+        10,
+        -(totalDays + Math.trunc(Astrolabe.MONTHSDAYS[count] / 2)) * increment,
+        calendarRadius - 18,
+      );
       totalDays += Astrolabe.MONTHSDAYS[count];
     }
     ctx.font = '5px serif'; // label tens of days
@@ -140,8 +148,13 @@ export class BackPrintEngine {
     for (count = 0; count <= 11; count++) {
       for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
         if (count2 === 10 || count2 === 20 || count2 === 30) {
-          SVGToolKit.drawOutsideCircularText(ctx, String(count2), 5,
-            -(totalDays * increment + count2 * increment - 1), calendarRadius - 9);
+          SVGToolKit.drawOutsideCircularText(
+            ctx,
+            String(count2),
+            5,
+            -(totalDays * increment + count2 * increment - 1),
+            calendarRadius - 9,
+          );
         }
       }
       totalDays += Astrolabe.MONTHSDAYS[count];
@@ -198,7 +211,8 @@ export class BackPrintEngine {
     const jDay = 1.0 / 36525.0; // change in T per day
 
     // draw calendar markings and label
-    for (count = 0; count < 365; count++) { // mark days
+    for (count = 0; count < 365; count++) {
+      // mark days
       const rotation = AstroMath.geolong(t + count * jDay);
       ctx.rotate(toRadians(-rotation));
       ctx.beginPath();
@@ -208,7 +222,8 @@ export class BackPrintEngine {
       ctx.rotate(toRadians(rotation));
     }
     let totalDays = 0;
-    for (count = 0; count <= 11; count++) { // mark months
+    for (count = 0; count <= 11; count++) {
+      // mark months
       const rotation = AstroMath.geolong(t + totalDays * jDay);
       ctx.rotate(toRadians(-rotation));
       ctx.beginPath();
@@ -220,7 +235,8 @@ export class BackPrintEngine {
     }
 
     totalDays = 0;
-    for (count = 0; count <= 11; count++) { // mark fifth and tenth days
+    for (count = 0; count <= 11; count++) {
+      // mark fifth and tenth days
       for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
         const rotation = AstroMath.geolong(t + (totalDays + count2) * jDay);
         ctx.rotate(toRadians(-rotation));
@@ -405,7 +421,7 @@ export class BackPrintEngine {
       ctx.rotate(toRadians(angle));
     }
     //rotate back
-    ctx.rotate(toRadians(-(+90)));
+    ctx.rotate(toRadians(-+90));
 
     // draw scale rings
     const startAngle = 270 - AstroMath.toDegrees(Math.atan(21 / 7));
@@ -436,7 +452,11 @@ export class BackPrintEngine {
     let count: number;
     let div = 0.0;
 
-    if (this.myAstrolabe.bottomRight === 1 || this.myAstrolabe.bottomRight === 2 || this.myAstrolabe.bottomRight === 3) {
+    if (
+      this.myAstrolabe.bottomRight === 1 ||
+      this.myAstrolabe.bottomRight === 2 ||
+      this.myAstrolabe.bottomRight === 3
+    ) {
       //Draw bottom right
       // =============== Create Right Shadow Square =================
       ctx.beginPath();
@@ -725,7 +745,8 @@ export class BackPrintEngine {
         ctx.stroke();
       }
 
-      for (count = 1; count < 7; count++) { // label
+      for (count = 1; count < 7; count++) {
+        // label
         ctx.font = '5px serif';
         SVGToolKit.centerText(ctx, String(count), count * 28 + 4, 19);
       }
@@ -928,7 +949,13 @@ export class BackPrintEngine {
     ctx.font = '5px serif';
     for (count = 0; count <= 11; count++) {
       for (count1 = 1; count1 <= 3; count1++) {
-        SVGToolKit.drawOutsideCircularText(ctx, String(count1 * 10), 5, -(count * 30 + count1 * 10 - 1), outerRadius - 14);
+        SVGToolKit.drawOutsideCircularText(
+          ctx,
+          String(count1 * 10),
+          5,
+          -(count * 30 + count1 * 10 - 1),
+          outerRadius - 14,
+        );
       }
     }
 
@@ -998,8 +1025,17 @@ export class BackPrintEngine {
     }
 
     if (myAstrolabe.showTimeCorrection) {
-      SVGToolKit.centerText(ctx, AstroMath.getTimeCorrection(myAstrolabe.location.lonDegrees, myAstrolabe.location.lonMinutes,
-        myAstrolabe.location.lonSeconds, myAstrolabe.location.lonHemisphere), 0, correctionPos);
+      SVGToolKit.centerText(
+        ctx,
+        AstroMath.getTimeCorrection(
+          myAstrolabe.location.lonDegrees,
+          myAstrolabe.location.lonMinutes,
+          myAstrolabe.location.lonSeconds,
+          myAstrolabe.location.lonHemisphere,
+        ),
+        0,
+        correctionPos,
+      );
     }
 
     SVGToolKit.centerText(ctx, longitudeLabel, 0, lonLabelPos);

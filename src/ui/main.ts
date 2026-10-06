@@ -266,7 +266,9 @@ document.addEventListener('click', (event) => {
 });
 
 for (const button of document.querySelectorAll<HTMLButtonElement>('[data-dialog]')) {
-  button.addEventListener('click', () => document.querySelector<HTMLDialogElement>(`#${button.dataset.dialog}`)!.showModal());
+  button.addEventListener('click', () =>
+    document.querySelector<HTMLDialogElement>(`#${button.dataset.dialog}`)!.showModal(),
+  );
 }
 for (const element of document.querySelectorAll('.version-number')) element.textContent = version;
 document.querySelector<HTMLAnchorElement>('#assembly')!.href = assemblyUrl;

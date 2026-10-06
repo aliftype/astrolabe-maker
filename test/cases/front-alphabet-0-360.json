@@ -1,1 +1,10 @@
-{ "components": ["AstrolabeFront"], "settings": { "hourMarkings": 2, "degreeScaleType": 2, "degreeInterval": 3, "showAzimuthLines": false, "showTwilightLines": false } }
+{
+  "components": ["AstrolabeFront"],
+  "settings": {
+    "hourMarkings": 2,
+    "degreeScaleType": 2,
+    "degreeInterval": 3,
+    "showAzimuthLines": false,
+    "showTwilightLines": false
+  }
+}

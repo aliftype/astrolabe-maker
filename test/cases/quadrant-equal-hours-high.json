@@ -1,1 +1,4 @@
-{ "components": ["EqualHoursQuadrantFront", "EqualHoursQuadrantBack"], "settings": { "location": "640000N 0220000W", "showRegistrationMarks": false } }
+{
+  "components": ["EqualHoursQuadrantFront", "EqualHoursQuadrantBack"],
+  "settings": { "location": "640000N 0220000W", "showRegistrationMarks": false }
+}

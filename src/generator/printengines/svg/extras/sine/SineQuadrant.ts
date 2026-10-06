@@ -212,7 +212,19 @@ export class SineQuadrant {
 
     // draw unit lines
     for (let i = 1; i < 60; i++) {
-      if (i === 5 || i === 10 || i === 15 || i === 20 || i === 25 || i === 30 || i === 35 || i === 40 || i === 45 || i === 50 || i === 55) {
+      if (
+        i === 5 ||
+        i === 10 ||
+        i === 15 ||
+        i === 20 ||
+        i === 25 ||
+        i === 30 ||
+        i === 35 ||
+        i === 40 ||
+        i === 45 ||
+        i === 50 ||
+        i === 55
+      ) {
         ctx.strokeStyle = ctx.fillStyle = '#000000';
         ctx.lineWidth = 0.8;
       } else {

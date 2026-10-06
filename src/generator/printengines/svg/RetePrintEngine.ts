@@ -463,7 +463,8 @@ export class RetePrintEngine {
     if (gl % 90 === 0) {
       //Points at quadrants
       result.b = toRadians(gl);
-      result.xb = this.myAstrolabe.equatorRadius * Math.sign(90 - gl) + this.myAstrolabe.equatorRadius * (gl === 270 ? 1 : 0);
+      result.xb =
+        this.myAstrolabe.equatorRadius * Math.sign(90 - gl) + this.myAstrolabe.equatorRadius * (gl === 270 ? 1 : 0);
 
       if (gl === 180 || gl === 0) {
         result.yb = 0.0;
@@ -540,10 +541,10 @@ export class RetePrintEngine {
     let radius: number;
     if (this.myAstrolabe.location.latHemisphere === 'S') {
       //southern hemisphere
-      angle = (-star.ra * 15) + 180;
-      radius = this.myAstrolabe.equatorRadius * Math.tan(toRadians(90 - (-star.dec)) / 2.0);
+      angle = -star.ra * 15 + 180;
+      radius = this.myAstrolabe.equatorRadius * Math.tan(toRadians(90 - -star.dec) / 2.0);
     } else {
-      angle = (star.ra * 15) + 180;
+      angle = star.ra * 15 + 180;
       radius = this.myAstrolabe.equatorRadius * Math.tan(toRadians(90 - star.dec) / 2.0);
     }
     const starLocation = { x: radius * Math.cos(toRadians(angle)), y: radius * Math.sin(toRadians(angle)) };
@@ -581,16 +582,21 @@ export class RetePrintEngine {
     let radius: number;
     if (this.myAstrolabe.location.latHemisphere === 'S') {
       //southern hemisphere
-      angle = (-starPointer.ra * 15) + 180;
-      radius = this.myAstrolabe.equatorRadius * Math.tan(toRadians(90 - (-starPointer.dec)) / 2.0);
+      angle = -starPointer.ra * 15 + 180;
+      radius = this.myAstrolabe.equatorRadius * Math.tan(toRadians(90 - -starPointer.dec) / 2.0);
     } else {
-      angle = (starPointer.ra * 15) + 180;
+      angle = starPointer.ra * 15 + 180;
       radius = this.myAstrolabe.equatorRadius * Math.tan(toRadians(90 - starPointer.dec) / 2.0);
     }
     const starLocation = { x: radius * Math.cos(toRadians(angle)), y: radius * Math.sin(toRadians(angle)) };
 
     // draw pointer
-    if (starPointer.base1.x === 0 && starPointer.base1.y === 0 && starPointer.base2.x === 0 && starPointer.base2.y === 0) {
+    if (
+      starPointer.base1.x === 0 &&
+      starPointer.base1.y === 0 &&
+      starPointer.base2.x === 0 &&
+      starPointer.base2.y === 0
+    ) {
       // if the star position is over an arm of the rete we need a hole not a pointer
       ctx.strokeStyle = ctx.fillStyle = '#ffffff'; //white
       ctx.beginPath();

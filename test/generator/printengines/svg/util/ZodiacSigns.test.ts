@@ -8,8 +8,13 @@ import { loadFont } from '../../../../helpers.ts';
 const font = loadFont();
 
 function texts(ctx: GraphicsContext): { matrix: number[]; family: string; size: number; text: string }[] {
-  return [...ctx.toSVG().matchAll(/<text transform="matrix\(([^)]*)\)" font-family="([^"]*)" font-size="([^"]*)" text-anchor="middle" fill="#000000">([^<]*)<\/text>/g)]
-    .map((m) => ({ matrix: m[1].split(' ').map(Number), family: m[2], size: Number(m[3]), text: m[4] }));
+  return [
+    ...ctx
+      .toSVG()
+      .matchAll(
+        /<text transform="matrix\(([^)]*)\)" font-family="([^"]*)" font-size="([^"]*)" text-anchor="middle" fill="#000000">([^<]*)<\/text>/g,
+      ),
+  ].map((m) => ({ matrix: m[1].split(' ').map(Number), family: m[2], size: Number(m[3]), text: m[4] }));
 }
 
 test('centres each zodiac glyph at the requested position', () => {
@@ -30,7 +35,10 @@ test('signs can be named', () => {
   const ctx = new GraphicsContext(font);
   placeSignAt(ctx, 'Leo', { x: 0, y: 0 }, 1, 1);
   placeSignAt(ctx, 'Pisces', { x: 0, y: 0 }, 1, 1);
-  assert.deepEqual(texts(ctx).map((item) => item.text), ['♌︎', '♓︎']);
+  assert.deepEqual(
+    texts(ctx).map((item) => item.text),
+    ['♌︎', '♓︎'],
+  );
 });
 
 test('an unknown sign draws nothing', () => {

@@ -244,8 +244,21 @@ export class AdvancedHoraryQuadrant {
       ctx.moveTo(cotangentRadius, 0);
       ctx.lineTo(cotangentRadius + 7, 0);
       ctx.stroke();
-      if (i <= 10 || i === 12 || i === 14 || i === 16 || i === 18 || i === 20 || i === 24 || i === 28 ||
-        i === 32 || i === 36 || i === 40 || i === 44 || i === 48) {
+      if (
+        i <= 10 ||
+        i === 12 ||
+        i === 14 ||
+        i === 16 ||
+        i === 18 ||
+        i === 20 ||
+        i === 24 ||
+        i === 28 ||
+        i === 32 ||
+        i === 36 ||
+        i === 40 ||
+        i === 44 ||
+        i === 48
+      ) {
         ctx.font = '8px serif';
         SVGToolKit.drawInsideCircularText(ctx, String(i), 8, 0, cotangentRadius + 13);
       }

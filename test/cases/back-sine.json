@@ -1,1 +1,12 @@
-{ "components": ["AstrolabeBack"], "settings": { "topLeft": 2, "topRight": 0, "showCosine": true, "use100": true, "showRadials": true, "showArcs": true, "showObliqityArc": true } }
+{
+  "components": ["AstrolabeBack"],
+  "settings": {
+    "topLeft": 2,
+    "topRight": 0,
+    "showCosine": true,
+    "use100": true,
+    "showRadials": true,
+    "showArcs": true,
+    "showObliqityArc": true
+  }
+}

@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Astrolabe Generator</title>
-    <link rel="stylesheet" href="src/ui/style.css">
+    <link rel="stylesheet" href="src/ui/style.css" />
     <script type="module" src="./src/ui/main.ts"></script>
   </head>
   <body>
@@ -33,12 +33,18 @@
         </details>
       </div>
       <div id="toolbar">
-        <button type="button" class="icon" data-action="save" title="Save" aria-label="Save"><img src="assets/icons/Save24.gif" alt=""></button>
-        <button type="button" class="icon" data-action="print-all" title="Print" aria-label="Print"><img src="assets/icons/Print24.gif" alt=""></button>
+        <button type="button" class="icon" data-action="save" title="Save" aria-label="Save">
+          <img src="assets/icons/Save24.gif" alt="" />
+        </button>
+        <button type="button" class="icon" data-action="print-all" title="Print" aria-label="Print">
+          <img src="assets/icons/Print24.gif" alt="" />
+        </button>
         <span class="separator"></span>
-        <label title="Name on astrolabe (optional)">Name <input id="userName"></label>
-        <label title="Name of location (optional)">Location name <input id="locationName"></label>
-        <label title="Location Coordinates (DDMMSSH DDDMMSSH)">Location <input id="location" spellcheck="false"></label>
+        <label title="Name on astrolabe (optional)">Name <input id="userName" /></label>
+        <label title="Name of location (optional)">Location name <input id="locationName" /></label>
+        <label title="Location Coordinates (DDMMSSH DDDMMSSH)"
+          >Location <input id="location" spellcheck="false"
+        /></label>
         <p id="locationError" role="alert"></p>
       </div>
     </header>
@@ -49,29 +55,43 @@
     </main>
     <footer>
       <span id="status" role="status"></span>
-      <span>v<span class="version-number"></span> <a href="http://www.astrolabeproject.com" target="_blank">astrolabeproject.com</a></span>
+      <span
+        >v<span class="version-number"></span>
+        <a href="http://www.astrolabeproject.com" target="_blank">astrolabeproject.com</a></span
+      >
     </footer>
     <div id="print"></div>
     <dialog id="about" class="info" aria-label="About">
       <form method="dialog">
         <div class="info-body">
-          <img src="assets/images/logo.png" alt="">
+          <img src="assets/images/logo.png" alt="" />
           <div>
             <h2>The Astrolabe Generator</h2>
             <p class="version">Version <span class="version-number"></span></p>
-            <p><i>Dedicated to the memory of James E. Morrison<br>author of <b>The Astrolabe</b></i></p>
-            <p>The Astrolabe Generator is free software; you can redistribute it and/or modify it under the terms of the
+            <p>
+              <i>Dedicated to the memory of James E. Morrison<br />author of <b>The Astrolabe</b></i>
+            </p>
+            <p>
+              The Astrolabe Generator is free software; you can redistribute it and/or modify it under the terms of the
               GNU General Public License as published by the Free Software Foundation; either version 2 of the License,
-              or (at your option) any later version.</p>
-            <p>The Astrolabe Generator is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
-              even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public
-              License for more details.</p>
+              or (at your option) any later version.
+            </p>
+            <p>
+              The Astrolabe Generator is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+              without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+              General Public License for more details.
+            </p>
             <p class="version">Copyright(c) 2014 - 2017 Timothy J . Mitchell</p>
           </div>
         </div>
         <div class="info-footer">
-          <p>Project page: <a href="http://sourceforge.net/projects/astrolabegenera" target="_blank">http://sourceforge.net/projects/astrolabegenera</a><br>
-            Home page: <a href="http://astrolabeproject.com" target="_blank">http://astrolabeproject.com</a></p>
+          <p>
+            Project page:
+            <a href="http://sourceforge.net/projects/astrolabegenera" target="_blank"
+              >http://sourceforge.net/projects/astrolabegenera</a
+            ><br />
+            Home page: <a href="http://astrolabeproject.com" target="_blank">http://astrolabeproject.com</a>
+          </p>
           <button>OK</button>
         </div>
       </form>
@@ -79,17 +99,24 @@
     <dialog id="help" class="info" aria-label="Help">
       <form method="dialog">
         <div class="info-body">
-          <img src="assets/images/logo.png" alt="">
+          <img src="assets/images/logo.png" alt="" />
           <div>
             <h2>The Astrolabe Generator</h2>
             <p class="version">Version <span class="version-number"></span></p>
-            <p>This program will generate a set of SVG files for printing or other use. You will need to know your current
-              location in degrees, minutes and seconds (454545N 1232323E for example).</p>
+            <p>
+              This program will generate a set of SVG files for printing or other use. You will need to know your
+              current location in degrees, minutes and seconds (454545N 1232323E for example).
+            </p>
           </div>
         </div>
         <div class="info-footer">
-          <p>Project page: <a href="http://sourceforge.net/projects/astrolabegenera" target="_blank">http://sourceforge.net/projects/astrolabegenera</a><br>
-            Home page: <a href="http://astrolabeproject.com" target="_blank">http://astrolabeproject.com</a></p>
+          <p>
+            Project page:
+            <a href="http://sourceforge.net/projects/astrolabegenera" target="_blank"
+              >http://sourceforge.net/projects/astrolabegenera</a
+            ><br />
+            Home page: <a href="http://astrolabeproject.com" target="_blank">http://astrolabeproject.com</a>
+          </p>
           <button>OK</button>
         </div>
       </form>
@@ -97,18 +124,31 @@
     <dialog id="resources" class="info" aria-label="Resources">
       <form method="dialog">
         <div class="info-body">
-          <img src="assets/images/logo.png" alt="">
+          <img src="assets/images/logo.png" alt="" />
           <div>
             <h2>The Astrolabe Generator</h2>
             <p class="version">Version <span class="version-number"></span></p>
             <p><b>Useful Links:</b></p>
-            <p><i>Project Page:</i><br><a href="http://sourceforge.net/projects/astrolabegenera/" target="_blank">http://sourceforge.net/projects/astrolabegenera/</a></p>
-            <p><i>The Astrolabe Project website:</i><br><a href="http://www.astrolabeproject.com" target="_blank">http://www.astrolabeproject.com</a></p>
+            <p>
+              <i>Project Page:</i><br /><a href="http://sourceforge.net/projects/astrolabegenera/" target="_blank"
+                >http://sourceforge.net/projects/astrolabegenera/</a
+              >
+            </p>
+            <p>
+              <i>The Astrolabe Project website:</i><br /><a href="http://www.astrolabeproject.com" target="_blank"
+                >http://www.astrolabeproject.com</a
+              >
+            </p>
           </div>
         </div>
         <div class="info-footer">
-          <p>Project page: <a href="http://sourceforge.net/projects/astrolabegenera" target="_blank">http://sourceforge.net/projects/astrolabegenera</a><br>
-            Home page: <a href="http://astrolabeproject.com" target="_blank">http://astrolabeproject.com</a></p>
+          <p>
+            Project page:
+            <a href="http://sourceforge.net/projects/astrolabegenera" target="_blank"
+              >http://sourceforge.net/projects/astrolabegenera</a
+            ><br />
+            Home page: <a href="http://astrolabeproject.com" target="_blank">http://astrolabeproject.com</a>
+          </p>
           <button>OK</button>
         </div>
       </form>

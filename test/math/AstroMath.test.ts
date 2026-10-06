@@ -72,7 +72,12 @@ function centuryAtNoon(month: number, day: number): number {
 test('solar positions match JPL Horizons', () => {
   for (const [month, day, longitude, declination] of HORIZONS_SUN) {
     near(AstroMath.geolong(centuryAtNoon(month, day)), longitude, 2 * ARCSECOND, `geolong on ${month}/${day}`);
-    near(AstroMath.solarDeclination(centuryAtNoon(month, day)), declination, 2 * ARCSECOND, `solarDeclination on ${month}/${day}`);
+    near(
+      AstroMath.solarDeclination(centuryAtNoon(month, day)),
+      declination,
+      2 * ARCSECOND,
+      `solarDeclination on ${month}/${day}`,
+    );
   }
 });
 
@@ -80,12 +85,20 @@ test('solar noon altitude', () => {
   // days on which the altitude at 27°05'N is within seconds of a whole degree, so the label on
   // the equal hours quadrant depends on it
   const latitude = 27 + 5 / 60;
-  for (const [dayOfYear, month, day] of [[45, 2, 14], [182, 7, 1], [273, 9, 30]]) {
+  for (const [dayOfYear, month, day] of [
+    [45, 2, 14],
+    [182, 7, 1],
+    [273, 9, 30],
+  ]) {
     const declination = HORIZONS_SUN.find(([m, d]) => m === month && d === day)![3];
     const altitude = AstroMath.solarNoonAltitude(dayOfYear, 2026, latitude);
     near(altitude, 90 - latitude + declination, 2 * ARCSECOND, `solarNoonAltitude on ${month}/${day}`);
     assert.equal(Math.trunc(altitude), Math.trunc(90 - latitude + declination), `whole degrees on ${month}/${day}`);
-    assert.equal(AstroMath.solarNoonAltitude(month - 1, day, 2026, latitude), altitude, `month ${month - 1} is zero-based`);
+    assert.equal(
+      AstroMath.solarNoonAltitude(month - 1, day, 2026, latitude),
+      altitude,
+      `month ${month - 1} is zero-based`,
+    );
   }
   for (const [lat, z, r] of fixtures.sunsNoonAltitude) {
     close(AstroMath.sunsNoonAltitude(lat, z), r, `sunsNoonAltitude(${lat}, ${z})`);
@@ -103,9 +116,10 @@ test('precess is within 15 arcseconds of the mean positions of date', () => {
   const radians = Math.PI / 180;
   for (const [ra, dec, pra, pdec] of fixtures.precess) {
     const p = AstroMath.precess(ra, dec, T);
-    const cos = Math.sin(pdec * radians) * Math.sin(p.precessedDec * radians) +
+    const cos =
+      Math.sin(pdec * radians) * Math.sin(p.precessedDec * radians) +
       Math.cos(pdec * radians) * Math.cos(p.precessedDec * radians) * Math.cos((pra - p.precessedRA) * 15 * radians);
-    const separation = Math.acos(Math.min(1, cos)) / radians * 3600;
+    const separation = (Math.acos(Math.min(1, cos)) / radians) * 3600;
     assert.ok(separation < 15, `precess(${ra}, ${dec}) is ${separation.toFixed(1)} arcseconds away`);
   }
 });
@@ -114,13 +128,33 @@ test('qiblaAngle and getTimeCorrection', () => {
   for (const row of fixtures.locations) {
     const loc = parseLocation(row.text);
     close(AstroMath.qiblaAngle(loc), row.qibla, `qiblaAngle(${row.text})`);
-    assert.equal(AstroMath.getTimeCorrection(loc.lonDegrees, loc.lonMinutes, loc.lonSeconds, loc.lonHemisphere), row.timeCorrection.replace('-', '\u2212'));
+    assert.equal(
+      AstroMath.getTimeCorrection(loc.lonDegrees, loc.lonMinutes, loc.lonSeconds, loc.lonHemisphere),
+      row.timeCorrection.replace('-', '\u2212'),
+    );
   }
 });
 
 // The equation of time in minutes at 12:00 UT on days of 2026, from the Sun's apparent hour angle
 // at Greenwich in JPL Horizons
-const HORIZONS_EQUATION_OF_TIME = [[0, -3.5636], [31, -13.5417], [41, -14.1738], [59, -12.2909], [90, -3.8335], [120, 2.9237], [133, 3.6744], [151, 2.1614], [181, -3.8926], [206, -6.5648], [212, -6.3578], [243, -0.0076], [273, 10.3445], [304, 16.4237], [306, 16.4468], [334, 10.9918]];
+const HORIZONS_EQUATION_OF_TIME = [
+  [0, -3.5636],
+  [31, -13.5417],
+  [41, -14.1738],
+  [59, -12.2909],
+  [90, -3.8335],
+  [120, 2.9237],
+  [133, 3.6744],
+  [151, 2.1614],
+  [181, -3.8926],
+  [206, -6.5648],
+  [212, -6.3578],
+  [243, -0.0076],
+  [273, 10.3445],
+  [304, 16.4237],
+  [306, 16.4468],
+  [334, 10.9918],
+];
 
 test('the equation of time matches JPL Horizons', () => {
   assert.equal(fixtures.year, 2026);
@@ -133,7 +167,12 @@ test('the equation of time graph has one point per day at the corresponding radi
   const points = AstroMath.equationOfTimePoints(43, 172, T);
   assert.equal(points.length, 366);
   points.forEach((p, i) => {
-    near(Math.hypot(p.x, p.y), (172 + 43) / 2 - (AstroMath.equationOfTime(i, T) * (172 - 43)) / 34, 1e-9, `radius of point ${i}`);
+    near(
+      Math.hypot(p.x, p.y),
+      (172 + 43) / 2 - (AstroMath.equationOfTime(i, T) * (172 - 43)) / 34,
+      1e-9,
+      `radius of point ${i}`,
+    );
   });
 });
 

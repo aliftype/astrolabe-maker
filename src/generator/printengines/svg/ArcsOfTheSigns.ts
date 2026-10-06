@@ -42,13 +42,22 @@ export class ArcsOfTheSigns {
     //Compute Sun's altitude when it is at that azimuth
     // Too complicated to discuss here. See Morrison[141,142]
     // tan alt0 = cos qibla/tan observer.latitude	Morrison[142]
-    const alt0 = AstroMath.normal(toDegrees(Math.atan(Math.cos(toRadians(qibla)) / Math.tan(toRadians(observer.latitude)))));
+    const alt0 = AstroMath.normal(
+      toDegrees(Math.atan(Math.cos(toRadians(qibla)) / Math.tan(toRadians(observer.latitude)))),
+    );
 
-    const declination = AstroMath.normal(toDegrees(Math.asin(Math.sin(toRadians(23.44)) * Math.sin(toRadians(zodiacAngle)))));
+    const declination = AstroMath.normal(
+      toDegrees(Math.asin(Math.sin(toRadians(23.44)) * Math.sin(toRadians(zodiacAngle)))),
+    );
 
     // sin alt1 = cos alt0 sin declination/sin observer.latitude   Morrison[142]
-    const alt1 = AstroMath.normal(toDegrees(Math.asin((Math.cos(toRadians(alt0)) * Math.sin(toRadians(declination))) /
-      Math.sin(toRadians(observer.latitude)))));
+    const alt1 = AstroMath.normal(
+      toDegrees(
+        Math.asin(
+          (Math.cos(toRadians(alt0)) * Math.sin(toRadians(declination))) / Math.sin(toRadians(observer.latitude)),
+        ),
+      ),
+    );
 
     return alt0 - alt1;
   }
@@ -132,7 +141,8 @@ export class ArcsOfTheSigns {
     arcInterval = 6.0;
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     for (count = 1; count < 18; count++) {
-      if (count !== 3 && count !== 6 && count !== 9 && count !== 12 && count !== 15) { // ignore existing lines
+      if (count !== 3 && count !== 6 && count !== 9 && count !== 12 && count !== 15) {
+        // ignore existing lines
         ctx.beginPath();
         ctx.arc(0, 0, innerRadius + arcInterval * count, toRadians(-10), toRadians(-80), true);
         ctx.stroke();
@@ -173,7 +183,10 @@ export class ArcsOfTheSigns {
     const cities = this.getCities();
     for (count1 = 0; count1 < cities.length; count1++) {
       let qiblaAlt = this.sunsAltitudeAtQiblaAngle(cities[count1], -90.0);
-      previousPoint = { x: innerRadius * Math.cos(toRadians(qiblaAlt)), y: innerRadius * Math.sin(toRadians(qiblaAlt)) }; // set start
+      previousPoint = {
+        x: innerRadius * Math.cos(toRadians(qiblaAlt)),
+        y: innerRadius * Math.sin(toRadians(qiblaAlt)),
+      }; // set start
       for (count = -85; count <= 90; count = count + 5) {
         qiblaAlt = this.sunsAltitudeAtQiblaAngle(cities[count1], count);
         radius = innerRadius + (count + 90) * interval;
@@ -270,8 +283,7 @@ export class ArcsOfTheSigns {
       zodiacPos = count * 10;
       decl = toDegrees(Math.asin(Math.sin(toRadians(23.44)) * Math.sin(toRadians(zodiacPos))));
       radius = radEQ * Math.tan(toRadians(90 - decl) / 2.0);
-      if (count === -9 || count === -6 || count === -3 || count === 0 ||
-        count === 3 || count === 6 || count === 9) {
+      if (count === -9 || count === -6 || count === -3 || count === 0 || count === 3 || count === 6 || count === 9) {
         ctx.setLineDash([]); // set solid line
         ctx.beginPath();
         ctx.arc(0, 0, radius, 0, toRadians(-90), true);
@@ -351,7 +363,10 @@ export class ArcsOfTheSigns {
     const cities = this.getCities();
     for (count1 = 0; count1 < cities.length; count1++) {
       let qiblaAlt = this.sunsAltitudeAtQiblaAngle(cities[count1], -90.0);
-      previousPoint = { x: innerRadius * Math.cos(toRadians(qiblaAlt)), y: innerRadius * Math.sin(toRadians(qiblaAlt)) }; // set start
+      previousPoint = {
+        x: innerRadius * Math.cos(toRadians(qiblaAlt)),
+        y: innerRadius * Math.sin(toRadians(qiblaAlt)),
+      }; // set start
       for (count = -85; count <= 90; count = count + 5) {
         zodiacPos = -count;
         decl = toDegrees(Math.asin(Math.sin(toRadians(23.44)) * Math.sin(toRadians(zodiacPos))));
@@ -382,8 +397,7 @@ export class ArcsOfTheSigns {
       zodiacPos = count * 10;
       decl = toDegrees(Math.asin(Math.sin(toRadians(23.44)) * Math.sin(toRadians(zodiacPos))));
       radius = radEQ * Math.tan(toRadians(90 - decl) / 2.0);
-      if (count === -9 || count === -6 || count === -3 || count === 0 ||
-        count === 3 || count === 6 || count === 9) {
+      if (count === -9 || count === -6 || count === -3 || count === 0 || count === 3 || count === 6 || count === 9) {
         dividerRadialPos[index] = radius;
         index++;
       }

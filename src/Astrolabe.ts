@@ -31,9 +31,26 @@ export class Astrolabe {
   static readonly DEGREESCALEOPTIONS = ['None', '0-90', '0-360'];
   static readonly ALTITUDEINTERVALOPTIONS = ['1', '2', '5', '10'];
   static readonly TOPLEFTOPTIONS = ['Blank', 'Unequal hours', 'Sine scale', 'Both'];
-  static readonly TOPRIGHTOPTIONS = ['Blank', 'Unequal hours', 'Arcs of the signs (equal)', 'Arcs of the signs (projected)'];
-  static readonly BOTTOMLEFTOPTIONS = ['Blank', '7 Shadow square', '10 Shadow square', '12 Shadow square', 'Horizontal shadow scale'];
-  static readonly BOTTOMRIGHTOPTIONS = ['Blank', '7 shadow square', '10 shadow square', '12 shadow square', 'Horizontal shadow scale'];
+  static readonly TOPRIGHTOPTIONS = [
+    'Blank',
+    'Unequal hours',
+    'Arcs of the signs (equal)',
+    'Arcs of the signs (projected)',
+  ];
+  static readonly BOTTOMLEFTOPTIONS = [
+    'Blank',
+    '7 Shadow square',
+    '10 Shadow square',
+    '12 Shadow square',
+    'Horizontal shadow scale',
+  ];
+  static readonly BOTTOMRIGHTOPTIONS = [
+    'Blank',
+    '7 shadow square',
+    '10 shadow square',
+    '12 shadow square',
+    'Horizontal shadow scale',
+  ];
   static readonly RETEOPTIONS = ['Classic rete', 'Classic rete with zodiac', 'Modern rete'];
 
   static readonly ROMANHOURS = ['XII', 'XI', 'X', 'IX', 'VIII', 'VII', 'VI', 'V', 'IIII', 'III', 'II', 'I'];
@@ -45,89 +62,162 @@ export class Astrolabe {
   static readonly ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
   static readonly S_ROMAN = ['I', 'XII', 'XI', 'X', 'IX', 'VIII', 'VII', 'VI', 'V', 'IV', 'III', 'II'];
 
-  static readonly SYMBOLLETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'K', 'L', 'M',
-    'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'V', 'X', 'Y', 'Z'];
+  static readonly SYMBOLLETTERS = [
+    'A',
+    'B',
+    'C',
+    'D',
+    'E',
+    'F',
+    'G',
+    'H',
+    'I',
+    'K',
+    'L',
+    'M',
+    'N',
+    'O',
+    'P',
+    'Q',
+    'R',
+    'S',
+    'T',
+    'V',
+    'X',
+    'Y',
+    'Z',
+  ];
 
-  static readonly ZODIAC = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra',
-    'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
+  static readonly ZODIAC = [
+    'Aries',
+    'Taurus',
+    'Gemini',
+    'Cancer',
+    'Leo',
+    'Virgo',
+    'Libra',
+    'Scorpio',
+    'Sagittarius',
+    'Capricorn',
+    'Aquarius',
+    'Pisces',
+  ];
 
-  static readonly MONTHS = ['January', 'February', 'March', 'April', 'May',
-    'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  static readonly MONTHS = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
 
   static readonly MONTHSDAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
-  static readonly LUNARHOUSESNAMES = ['Alnath', 'Allothaim', 'Achaomazon', 'Aldebaram',
-    'Alchatay', 'Alhanna', 'Aldimiach', 'Alnaza', 'Archaam', 'Algelioche', 'Azobra', 'Alzarpha',
-    'Alhaire', 'Achureth', 'Agrapha', 'Azubene', 'Alchil', 'Alchas', 'Allatha', 'Abnahaya',
-    'Abeda', 'Sadahacha', 'Zabadola', 'Sadabath', 'Sadalbracha', 'Alpharg', 'Alcharya', 'Albotham'];
+  static readonly LUNARHOUSESNAMES = [
+    'Alnath',
+    'Allothaim',
+    'Achaomazon',
+    'Aldebaram',
+    'Alchatay',
+    'Alhanna',
+    'Aldimiach',
+    'Alnaza',
+    'Archaam',
+    'Algelioche',
+    'Azobra',
+    'Alzarpha',
+    'Alhaire',
+    'Achureth',
+    'Agrapha',
+    'Azubene',
+    'Alchil',
+    'Alchas',
+    'Allatha',
+    'Abnahaya',
+    'Abeda',
+    'Sadahacha',
+    'Zabadola',
+    'Sadabath',
+    'Sadalbracha',
+    'Alpharg',
+    'Alcharya',
+    'Albotham',
+  ];
 
-  userName: string;                      // name of user
-  location: Location;                    // location of astrolabe
+  userName: string; // name of user
+  location: Location; // location of astrolabe
   epochYear: number;
 
-  plateDiameter: number;                 // diameter of the plate in inches
-  limbWidth: number;                     // width of limb in inches
-  degreeInterval: number;                // in degrees
-  azimuthInterval: number;               // in degrees
-  almucanterInterval: number;            // in degrees
-  degreeScaleType: number;               // show/hide Front degree scale
-  showAzimuthLines: boolean;             // show/hide azimuth lines
-  showTwilightLines: boolean;            // show/hide twilight lines
-  showAllTwilightLines: boolean;         // show all three twilight lines
-  showUnequalHoursLines: boolean;        // show/hide unequal hour lines on plate
-  showHousesofHeavenLines: boolean;      // show/hide houses lines on plate
-  showThrone: boolean;                   // print the mater throne
-  shapeOption: number;                   // selects shape of mater and throne
-  zodiacSymbols: boolean;                // Use zodiac symbols on ecliptic instead of labels
-  hourMarkings: number;                  // use roman numerals/arabic/alphabet
+  plateDiameter: number; // diameter of the plate in inches
+  limbWidth: number; // width of limb in inches
+  degreeInterval: number; // in degrees
+  azimuthInterval: number; // in degrees
+  almucanterInterval: number; // in degrees
+  degreeScaleType: number; // show/hide Front degree scale
+  showAzimuthLines: boolean; // show/hide azimuth lines
+  showTwilightLines: boolean; // show/hide twilight lines
+  showAllTwilightLines: boolean; // show all three twilight lines
+  showUnequalHoursLines: boolean; // show/hide unequal hour lines on plate
+  showHousesofHeavenLines: boolean; // show/hide houses lines on plate
+  showThrone: boolean; // print the mater throne
+  shapeOption: number; // selects shape of mater and throne
+  zodiacSymbols: boolean; // Use zodiac symbols on ecliptic instead of labels
+  hourMarkings: number; // use roman numerals/arabic/alphabet
 
-  showCosine = false;                    // show the cosine scale on the sine quadrant scale
-  use100 = false;                        // show the 100 scale as opposed to the 60 scale
-  gridPerDegree = false;                 // show the grid lines for every degree
-  showRadials = false;                   // show the 15 degree radial lines
-  showArcs = false;                      // show 20 degree arcs
-  showObliqityArc = false;               // show the obliqity arc
+  showCosine = false; // show the cosine scale on the sine quadrant scale
+  use100 = false; // show the 100 scale as opposed to the 60 scale
+  gridPerDegree = false; // show the grid lines for every degree
+  showRadials = false; // show the 15 degree radial lines
+  showArcs = false; // show 20 degree arcs
+  showObliqityArc = false; // show the obliqity arc
 
-  showTimeCorrection: boolean;           // Print time correction on back
-  showCotangentScale: boolean;           // Print cotangent scale on back
-  concentricCalendar: boolean;           // use the concentric calendar
-  frontPrintOption: number;              // 0 print both, 1 print Mater only, 2 print Climate only
-  showHorizonPlate: boolean;             // show horizon plate
-  showLunarMansions: boolean;            // show lunar mansions
-  showEquationOfTime: boolean;           // show Equation of Time scale
+  showTimeCorrection: boolean; // Print time correction on back
+  showCotangentScale: boolean; // Print cotangent scale on back
+  concentricCalendar: boolean; // use the concentric calendar
+  frontPrintOption: number; // 0 print both, 1 print Mater only, 2 print Climate only
+  showHorizonPlate: boolean; // show horizon plate
+  showLunarMansions: boolean; // show lunar mansions
+  showEquationOfTime: boolean; // show Equation of Time scale
 
-  showRegistrationMarks: boolean;        // print registation marks for assembly
+  showRegistrationMarks: boolean; // print registation marks for assembly
 
-  reteType: number;                      // rete type
+  reteType: number; // rete type
 
-  capricornRadius: number;               // radius of the tropic of capricorn in points
-  equatorRadius: number;                 // radius of the equator in points
-  cancerRadius: number;                  // radius of the tropic of cancer in points
-  materRadius: number;                   // radius of the tropic of cancer plus limb width in points
-  innerLimbRadius: number;               // radius of the inner limb edge in points
-  universalLimbRadius: number;           // radius of the inner limb edge in points for the universal astrolabe
-  plateGap: number;                      // width of the space on the edge of the plates in points
+  capricornRadius: number; // radius of the tropic of capricorn in points
+  equatorRadius: number; // radius of the equator in points
+  cancerRadius: number; // radius of the tropic of cancer in points
+  materRadius: number; // radius of the tropic of cancer plus limb width in points
+  innerLimbRadius: number; // radius of the inner limb edge in points
+  universalLimbRadius: number; // radius of the inner limb edge in points for the universal astrolabe
+  plateGap: number; // width of the space on the edge of the plates in points
 
-  topLeft: number;                       // contents of back
+  topLeft: number; // contents of back
   topRight: number;
   bottomLeft: number;
   bottomRight: number;
 
-  printUniversalAstrolabe: boolean;      // print Universal Astrolabe sheets
-  printAlidadeSheet: boolean;            // print alidadeSheet page
-  printRuleSheet: boolean;               // print ruleSheet page
-  counterChanged: boolean;               // print alidadeSheet and ruleSheet counterchanged
+  printUniversalAstrolabe: boolean; // print Universal Astrolabe sheets
+  printAlidadeSheet: boolean; // print alidadeSheet page
+  printRuleSheet: boolean; // print ruleSheet page
+  counterChanged: boolean; // print alidadeSheet and ruleSheet counterchanged
 
-  printBasicHoraryQuadrant = false;      //print the basic type horary quadrant as an extra
-  printAdvancedHoraryQuadrant = false;   //print the adv type horary quadrant as an extra
+  printBasicHoraryQuadrant = false; //print the basic type horary quadrant as an extra
+  printAdvancedHoraryQuadrant = false; //print the adv type horary quadrant as an extra
   printEqualHoursHoraryQuadrant = false; //print the equal hours type horary quadrant as an extra
-  printSineQuadrant = false;             //print the sine quadrant as an extra
-  printColorSineQuadrant = false;        //print the colored sine quadrant as an extra
-  printAdvancedSineQuadrant = false;     //print the advanced sine quadrant as an extra
+  printSineQuadrant = false; //print the sine quadrant as an extra
+  printColorSineQuadrant = false; //print the colored sine quadrant as an extra
+  printAdvancedSineQuadrant = false; //print the advanced sine quadrant as an extra
 
   // rete ecliptic lines
   LONGL = 20; // marks between signs
-  MED = 7;	// 5 degree marks
+  MED = 7; // 5 degree marks
   SHORT = 5; //degree ticks
   TENL = 10; // 10 degree marks
 

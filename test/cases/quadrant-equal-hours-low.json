@@ -1,1 +1,4 @@
-{ "components": ["EqualHoursQuadrantFront", "EqualHoursQuadrantBack"], "settings": { "location": "270500N 0800000W", "locationName": "Low" } }
+{
+  "components": ["EqualHoursQuadrantFront", "EqualHoursQuadrantBack"],
+  "settings": { "location": "270500N 0800000W", "locationName": "Low" }
+}

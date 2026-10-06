@@ -11,6 +11,8 @@
   "scripts": {
     "build": "tsc && vite build",
     "dev": "vite",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "preview": "vite preview",
     "test": "vitest run",
     "test-render": "tsx tools/test-render.ts",
@@ -25,6 +27,7 @@
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^24.19.1",
+    "prettier": "^3.9.9",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.3.2",

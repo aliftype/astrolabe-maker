@@ -12,9 +12,15 @@ test('stringWidth uses the Times-compatible advances', () => {
 
 test('shape splits text into clusters', () => {
   const clusters = font.shape('Sept', 10);
-  assert.deepEqual(clusters.map((c) => c.text), ['S', 'e', 'p', 't']);
+  assert.deepEqual(
+    clusters.map((c) => c.text),
+    ['S', 'e', 'p', 't'],
+  );
   // Se and pt are kerning pairs.
-  assert.deepEqual(clusters.map((c) => c.advance), [5.46, 4.44, 4.95, 2.78]);
+  assert.deepEqual(
+    clusters.map((c) => c.advance),
+    [5.46, 4.44, 4.95, 2.78],
+  );
 });
 
 test('inkBox encloses the glyph outlines', () => {

@@ -130,7 +130,14 @@ export function rightJustifyText(ctx: GraphicsContext, textString: string, x: nu
 // text rotation function
 // x y fontsize rotation (text) outputtext
 // ex: 20 300 12 80 (text1) outputtext
-export function outputText(ctx: GraphicsContext, x1: number, y1: number, xfont: number, rot: number, data: string): void {
+export function outputText(
+  ctx: GraphicsContext,
+  x1: number,
+  y1: number,
+  xfont: number,
+  rot: number,
+  data: string,
+): void {
   ctx.font = `${xfont}px serif`;
   ctx.save();
   ctx.translate(x1, y1);
@@ -159,7 +166,13 @@ function findHalfAngle(width: number, xradius: number): number {
  * @param   angle    	Angle the text is to be centered on
  * @param   radius    	Radius of the circle
  */
-export function drawOutsideCircularText(ctx: GraphicsContext, textIn: string, pointSize: number, angle: number, radius: number): void {
+export function drawOutsideCircularText(
+  ctx: GraphicsContext,
+  textIn: string,
+  pointSize: number,
+  angle: number,
+  radius: number,
+): void {
   const xradius = radius + pointSize / 4;
   const chars = ctx.shape(textIn);
   const width = chars.reduce((sum, char) => sum + char.advance, 0);
@@ -188,7 +201,13 @@ export function drawOutsideCircularText(ctx: GraphicsContext, textIn: string, po
  * @param   angle    	Angle the text is to be centered on
  * @param   radius    	Radius of the circle
  */
-export function drawInsideCircularText(ctx: GraphicsContext, textIn: string, pointSize: number, angle: number, radius: number): void {
+export function drawInsideCircularText(
+  ctx: GraphicsContext,
+  textIn: string,
+  pointSize: number,
+  angle: number,
+  radius: number,
+): void {
   const xradius = radius - pointSize / 3;
   const chars = ctx.shape(textIn);
   const width = chars.reduce((sum, char) => sum + char.advance, 0);

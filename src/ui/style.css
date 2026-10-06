@@ -120,13 +120,19 @@ dialog.info::backdrop {
 
 dialog.info h2 {
   margin: 0;
-  font: italic bold 20px 'Times New Roman', Times, serif;
+  font:
+    italic bold 20px 'Times New Roman',
+    Times,
+    serif;
   color: #00f;
 }
 
 dialog.info .version,
 .info-footer {
-  font: 12px 'Times New Roman', Times, serif;
+  font:
+    12px 'Times New Roman',
+    Times,
+    serif;
 }
 
 dialog.info .version {

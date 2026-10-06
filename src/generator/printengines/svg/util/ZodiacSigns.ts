@@ -20,7 +20,20 @@
 
 import type { GraphicsContext } from './GraphicsContext.ts';
 
-const SIGNS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
+const SIGNS = [
+  'Aries',
+  'Taurus',
+  'Gemini',
+  'Cancer',
+  'Leo',
+  'Virgo',
+  'Libra',
+  'Scorpio',
+  'Sagittarius',
+  'Capricorn',
+  'Aquarius',
+  'Pisces',
+];
 
 // Scale the tallest sign to fit the original 28-unit bitmap height.
 const SIZE = 30;
@@ -33,7 +46,14 @@ const SIZE = 30;
  * @param scaleX Size scaling for X
  * @param scaleY Size scaling for Y
  */
-export function placeSignNumAt(ctx: GraphicsContext, sign: number, x: number, y: number, scaleX: number, scaleY: number): void;
+export function placeSignNumAt(
+  ctx: GraphicsContext,
+  sign: number,
+  x: number,
+  y: number,
+  scaleX: number,
+  scaleY: number,
+): void;
 /**
  * Retrieves the requested glyph by number and passes the data to the print function
  * @param sign Sign number
@@ -41,11 +61,19 @@ export function placeSignNumAt(ctx: GraphicsContext, sign: number, x: number, y:
  * @param scaleX Size scaling for X
  * @param scaleY Size scaling for Y
  */
-export function placeSignNumAt(ctx: GraphicsContext, sign: number, location: { x: number; y: number }, scaleX: number, scaleY: number): void;
 export function placeSignNumAt(
   ctx: GraphicsContext,
   sign: number,
-  ...args: [x: number, y: number, scaleX: number, scaleY: number] | [location: { x: number; y: number }, scaleX: number, scaleY: number]
+  location: { x: number; y: number },
+  scaleX: number,
+  scaleY: number,
+): void;
+export function placeSignNumAt(
+  ctx: GraphicsContext,
+  sign: number,
+  ...args:
+    | [x: number, y: number, scaleX: number, scaleY: number]
+    | [location: { x: number; y: number }, scaleX: number, scaleY: number]
 ): void {
   if (args.length === 4) {
     const [x, y, scaleX, scaleY] = args;
@@ -65,14 +93,26 @@ export function placeSignNumAt(
  * @param scaleX Size scaling for X
  * @param scaleY Size scaling for Y
  */
-export function placeSignAt(ctx: GraphicsContext, sign: string, location: { x: number; y: number }, scaleX: number, scaleY: number): void {
+export function placeSignAt(
+  ctx: GraphicsContext,
+  sign: string,
+  location: { x: number; y: number },
+  scaleX: number,
+  scaleY: number,
+): void {
   place(ctx, SIGNS.indexOf(sign) + 1, location, scaleX, scaleY);
 }
 
 /**
  * Draws the requested sign centered on given location at given scale
  */
-function place(ctx: GraphicsContext, sign: number, location: { x: number; y: number }, scaleX: number, scaleY: number): void {
+function place(
+  ctx: GraphicsContext,
+  sign: number,
+  location: { x: number; y: number },
+  scaleX: number,
+  scaleY: number,
+): void {
   ctx.save();
   ctx.beginPath();
   ctx.translate(location.x, location.y);

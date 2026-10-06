@@ -37,8 +37,12 @@ export class Font {
     const positions = buffer.getGlyphPositions();
 
     const starts = [...new Set(infos.map((info) => info.cluster))];
-    const ends = new Map([...starts].sort((a, b) => a - b).map((start, i, sorted) => [start, sorted[i + 1] ?? text.length]));
-    const clusters = new Map<number, Cluster>(starts.map((start) => [start, { text: text.slice(start, ends.get(start)), advance: 0 }]));
+    const ends = new Map(
+      [...starts].sort((a, b) => a - b).map((start, i, sorted) => [start, sorted[i + 1] ?? text.length]),
+    );
+    const clusters = new Map<number, Cluster>(
+      starts.map((start) => [start, { text: text.slice(start, ends.get(start)), advance: 0 }]),
+    );
     infos.forEach((info, i) => {
       clusters.get(info.cluster)!.advance += (positions[i].xAdvance * size) / this.upem;
     });

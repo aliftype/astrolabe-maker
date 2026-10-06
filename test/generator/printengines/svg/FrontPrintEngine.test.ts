@@ -32,10 +32,15 @@ function circle(r: number): string {
 
 // Twilight lines stay between the tropics, the limits of the Sun's path.
 test('twilight lines are clipped to the ring between the tropics', () => {
-  for (const [all, lines] of [[false, 1], [true, 3]] as const) {
+  for (const [all, lines] of [
+    [false, 1],
+    [true, 3],
+  ] as const) {
     const { a, svg } = front('400000N 0800809W', all);
     const ring = circle(a.capricornRadius).replace(/^M\S+ 396L/, 'M') + circle(a.cancerRadius);
-    const id = svg.match(new RegExp(`<clipPath id="(clip\\d+)" clip-path="url\\(#clip0\\)"><path d="${ring}" clip-rule="evenodd"/>`))?.[1];
+    const id = svg.match(
+      new RegExp(`<clipPath id="(clip\\d+)" clip-path="url\\(#clip0\\)"><path d="${ring}" clip-rule="evenodd"/>`),
+    )?.[1];
     assert.ok(id, 'the ring clip');
     const group = svg.slice(svg.indexOf(`<g clip-path="url(#${id})">`)).split('</g>')[0];
     assert.equal(group.match(/stroke-dasharray="4 4"/g)?.length, lines);
@@ -44,7 +49,12 @@ test('twilight lines are clipped to the ring between the tropics', () => {
 
 // At altitude −latitude the almucantar passes through the projection pole and projects to a straight line.
 test('a twilight line through the south celestial pole is straight', () => {
-  const cases = [['180000N 0800809W', false, 18], ['180000S 0800809W', false, 18], ['120000N 0800809W', true, 12], ['060000N 0800809W', true, 6]] as const;
+  const cases = [
+    ['180000N 0800809W', false, 18],
+    ['180000S 0800809W', false, 18],
+    ['120000N 0800809W', true, 12],
+    ['060000N 0800809W', true, 6],
+  ] as const;
   for (const [location, all, latitude] of cases) {
     const { a, svg } = front(location, all);
     assert.doesNotMatch(svg, /NaN|Infinity/, location);
@@ -57,7 +67,7 @@ test('approximates twilight arcs near the south celestial pole with straight lin
   for (const location of ['175959N 0800809W', '180001N 0800809W']) {
     const { a, svg } = front(location, false);
     assert.doesNotMatch(svg, /NaN|Infinity/, location);
-    const y = fmt(396 + a.equatorRadius * Math.tan(((a.location.latitude + 18) / 2) * Math.PI / 180));
+    const y = fmt(396 + a.equatorRadius * Math.tan((((a.location.latitude + 18) / 2) * Math.PI) / 180));
     assert.ok(svg.includes(`d="M${fmt(306 - a.capricornRadius)} ${y}L${fmt(306 + a.capricornRadius)} ${y}"`), location);
   }
 });
@@ -74,15 +84,22 @@ test('uses the same twilight curves at equal northern and southern latitudes', (
 // at the moments its centre is 6, 12 and 18 degrees below the horizon (Horizons has the elevation within
 // 0.0005 degrees of that) on the evenings of 20 March, 21 June and 21 December 2026
 const SOUTHERN_TWILIGHT = [
-  [-0.10131, 97.28205, 6], [-0.09335, 104.52812, 12], [-0.08531, 111.8525, 18],
-  [23.43929, 81.27211, 6], [23.43919, 89.0616, 12], [23.43909, 96.66142, 18],
-  [-23.43498, 115.17553, 6], [-23.43495, 124.10782, 12], [-23.43493, 133.87833, 18],
+  [-0.10131, 97.28205, 6],
+  [-0.09335, 104.52812, 12],
+  [-0.08531, 111.8525, 18],
+  [23.43929, 81.27211, 6],
+  [23.43919, 89.0616, 12],
+  [23.43909, 96.66142, 18],
+  [-23.43498, 115.17553, 6],
+  [-23.43495, 124.10782, 12],
+  [-23.43493, 133.87833, 18],
 ];
 
 test('the Sun is on the southern twilight lines when twilight ends', () => {
   const { a, svg } = front('333900S 1511200E', true);
-  const lines = [...twilightLines(svg).matchAll(/d="M(\S+) (\S+)A(\S+) \S+ 0 0 1 (\S+) \S+A/g)]
-    .map(([, x0, y0, r, x1]) => ({ x: (Number(x0) + Number(x1)) / 2, y: Number(y0), r: Number(r) }));
+  const lines = [...twilightLines(svg).matchAll(/d="M(\S+) (\S+)A(\S+) \S+ 0 0 1 (\S+) \S+A/g)].map(
+    ([, x0, y0, r, x1]) => ({ x: (Number(x0) + Number(x1)) / 2, y: Number(y0), r: Number(r) }),
+  );
   for (const [declination, hourAngle, depression] of SOUTHERN_TWILIGHT) {
     // where the southern rete puts the Sun
     const radius = a.equatorRadius * Math.tan((((90 + declination) / 2) * Math.PI) / 180);

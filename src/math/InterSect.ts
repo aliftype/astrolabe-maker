@@ -135,7 +135,8 @@ export class InterSect {
     const yiPrime1 = this.yiPrime - y0;
 
     let A1: number;
-    if (xi1 !== 0.0) { //Calculate first angle
+    if (xi1 !== 0.0) {
+      //Calculate first angle
       A1 = this.polar(yi1, xi1);
     } else {
       if (yi1 > 0.0) {
@@ -146,7 +147,8 @@ export class InterSect {
     }
 
     let A2: number;
-    if (xiPrime1 !== 0.0) { //Calculate second angle
+    if (xiPrime1 !== 0.0) {
+      //Calculate second angle
       A2 = this.polar(yiPrime1, xiPrime1);
     } else {
       if (yiPrime1 > 0.0) A2 = Math.PI / 2.0;

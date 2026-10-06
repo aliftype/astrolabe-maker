@@ -292,17 +292,26 @@ export class EqualHours {
 
     for (let i = 1; i < count; i++) {
       // get angles for each arc
-      const solarAltitude1 = toDegrees(Math.acos(Math.cos(toRadians(i * 15)) *
-        Math.cos(toRadians(obl)) * Math.cos(toRadians(lat)) +
-        Math.sin(toRadians(obl)) * Math.sin(toRadians(lat))));
+      const solarAltitude1 = toDegrees(
+        Math.acos(
+          Math.cos(toRadians(i * 15)) * Math.cos(toRadians(obl)) * Math.cos(toRadians(lat)) +
+            Math.sin(toRadians(obl)) * Math.sin(toRadians(lat)),
+        ),
+      );
 
-      const solarAltitude2 = toDegrees(Math.acos(Math.cos(toRadians(i * 15)) *
-        Math.cos(toRadians(0)) * Math.cos(toRadians(lat)) +
-        Math.sin(toRadians(0)) * Math.sin(toRadians(lat))));
+      const solarAltitude2 = toDegrees(
+        Math.acos(
+          Math.cos(toRadians(i * 15)) * Math.cos(toRadians(0)) * Math.cos(toRadians(lat)) +
+            Math.sin(toRadians(0)) * Math.sin(toRadians(lat)),
+        ),
+      );
 
-      const solarAltitude3 = toDegrees(Math.acos(Math.cos(toRadians(i * 15)) *
-        Math.cos(toRadians(-obl)) * Math.cos(toRadians(lat)) +
-        Math.sin(toRadians(-obl)) * Math.sin(toRadians(lat))));
+      const solarAltitude3 = toDegrees(
+        Math.acos(
+          Math.cos(toRadians(i * 15)) * Math.cos(toRadians(-obl)) * Math.cos(toRadians(lat)) +
+            Math.sin(toRadians(-obl)) * Math.sin(toRadians(lat)),
+        ),
+      );
 
       //find intersection point for each angle/arc pair to get three points
       let x: number;
@@ -324,13 +333,24 @@ export class EqualHours {
       const MyCircle = new ThreePointCenter(point1, point2, point3);
 
       if (MyCircle.isCircle) {
-        const interSect1 = new InterSect(MyCircle.center.x, MyCircle.center.y,
-          MyCircle.radius, 0, 0, winterRadius);
-        const interSect2 = new InterSect(MyCircle.center.x, MyCircle.center.y,
-          MyCircle.radius, 0, 0, this.workingRadius);
+        const interSect1 = new InterSect(MyCircle.center.x, MyCircle.center.y, MyCircle.radius, 0, 0, winterRadius);
+        const interSect2 = new InterSect(
+          MyCircle.center.x,
+          MyCircle.center.y,
+          MyCircle.radius,
+          0,
+          0,
+          this.workingRadius,
+        );
 
-        const interSect3 = new InterSect(0, 0, this.workingRadius, MyCircle.center.x, MyCircle.center.y,
-          MyCircle.radius);
+        const interSect3 = new InterSect(
+          0,
+          0,
+          this.workingRadius,
+          MyCircle.center.x,
+          MyCircle.center.y,
+          MyCircle.radius,
+        );
 
         const angle1 = interSect1.getAngle2();
         const angle2 = interSect2.getAngle2();
@@ -464,10 +484,22 @@ export class EqualHours {
       for (let j = 0; j < 31; j++) {
         //test for legal date
         if (AstroMath.isLegalDate(j, i + 1, year)) {
-          SVGToolKit.drawInsideCircularText(ctx, altitudeList[index], 5, -(-180 + j * interval + interval / 2.0), 316.8 + i * 14.4 + 10);
+          SVGToolKit.drawInsideCircularText(
+            ctx,
+            altitudeList[index],
+            5,
+            -(-180 + j * interval + interval / 2.0),
+            316.8 + i * 14.4 + 10,
+          );
           index++;
         } else {
-          SVGToolKit.drawInsideCircularText(ctx, 'o', 5, -(-180 + j * interval + interval / 2.0), 316.8 + i * 14.4 + 10);
+          SVGToolKit.drawInsideCircularText(
+            ctx,
+            'o',
+            5,
+            -(-180 + j * interval + interval / 2.0),
+            316.8 + i * 14.4 + 10,
+          );
         }
       }
     }
@@ -565,8 +597,17 @@ export class EqualHours {
     SVGToolKit.centerText(ctx, this.myAstrolabe.location.locationName, 0, 60);
     ctx.font = '10px serif';
     ctx.beginPath();
-    SVGToolKit.centerText(ctx, AstroMath.getTimeCorrection(this.myAstrolabe.location.lonDegrees, this.myAstrolabe.location.lonMinutes,
-      this.myAstrolabe.location.lonSeconds, this.myAstrolabe.location.lonHemisphere), 0, 40);
+    SVGToolKit.centerText(
+      ctx,
+      AstroMath.getTimeCorrection(
+        this.myAstrolabe.location.lonDegrees,
+        this.myAstrolabe.location.lonMinutes,
+        this.myAstrolabe.location.lonSeconds,
+        this.myAstrolabe.location.lonHemisphere,
+      ),
+      0,
+      40,
+    );
 
     // label year
     // Label year
@@ -578,8 +619,8 @@ export class EqualHours {
     ctx.lineTo(-128, 10);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(-175, -(+10));
-    ctx.lineTo(-128, -(+10));
+    ctx.moveTo(-175, -+10);
+    ctx.lineTo(-128, -+10);
     ctx.stroke();
     ctx.rotate(toRadians(-90));
 

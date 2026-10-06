@@ -17,7 +17,13 @@ type Anchor = 'start' | 'middle' | 'end';
 
 type TextAlign = 'start' | 'end' | 'left' | 'right' | 'center';
 
-const ANCHORS: Record<TextAlign, Anchor> = { start: 'start', left: 'start', center: 'middle', end: 'end', right: 'end' };
+const ANCHORS: Record<TextAlign, Anchor> = {
+  start: 'start',
+  left: 'start',
+  center: 'middle',
+  end: 'end',
+  right: 'end',
+};
 
 export interface TextMetrics {
   width: number;
@@ -28,9 +34,26 @@ export interface TextMetrics {
 }
 
 type Item =
-  | { kind: 'stroke'; path: Segment[]; color: string; lineWidth: number; dash: number[]; dashOffset: number; clip: number | null }
+  | {
+      kind: 'stroke';
+      path: Segment[];
+      color: string;
+      lineWidth: number;
+      dash: number[];
+      dashOffset: number;
+      clip: number | null;
+    }
   | { kind: 'fill'; path: Segment[]; color: string; clip: number | null }
-  | { kind: 'text'; text: string; size: number; symbols: boolean; matrix: Matrix; anchor: Anchor; color: string; clip: number | null };
+  | {
+      kind: 'text';
+      text: string;
+      size: number;
+      symbols: boolean;
+      matrix: Matrix;
+      anchor: Anchor;
+      color: string;
+      clip: number | null;
+    };
 
 interface ClipPath {
   parent: number | null;
@@ -376,7 +399,8 @@ export class GraphicsContext {
   private itemElement(item: Item): string {
     if (item.kind === 'stroke') {
       const dash = item.dash.length
-        ? ` stroke-dasharray="${item.dash.map(fmt).join(' ')}"` + (item.dashOffset ? ` stroke-dashoffset="${fmt(item.dashOffset)}"` : '')
+        ? ` stroke-dasharray="${item.dash.map(fmt).join(' ')}"` +
+          (item.dashOffset ? ` stroke-dashoffset="${fmt(item.dashOffset)}"` : '')
         : '';
       return `<path d="${this.pathData(item.path)}" stroke="${item.color}" stroke-width="${fmt(item.lineWidth)}"${dash}/>`;
     }

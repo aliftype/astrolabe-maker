@@ -1,1 +1,4 @@
-{ "components": ["AstrolabeBack"], "settings": { "concentricCalendar": true, "showEquationOfTime": true, "showCotangentScale": false } }
+{
+  "components": ["AstrolabeBack"],
+  "settings": { "concentricCalendar": true, "showEquationOfTime": true, "showCotangentScale": false }
+}

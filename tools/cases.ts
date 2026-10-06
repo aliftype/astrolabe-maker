@@ -17,7 +17,10 @@ export function loadCases(): TestCase[] {
   return readdirSync(CASES_DIR)
     .filter((file) => file.endsWith('.json'))
     .sort()
-    .map((file) => ({ name: path.basename(file, '.json'), ...JSON.parse(readFileSync(path.join(CASES_DIR, file), 'utf8')) }));
+    .map((file) => ({
+      name: path.basename(file, '.json'),
+      ...JSON.parse(readFileSync(path.join(CASES_DIR, file), 'utf8')),
+    }));
 }
 
 export function makeAstrolabe(settings: TestCase['settings'], epochYear: number): Astrolabe {

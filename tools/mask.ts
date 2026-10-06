@@ -94,7 +94,13 @@ export function maskFromRGBA(width: number, height: number, rgba: Uint8Array, se
   return maskFromGray(width, height, gray, settings);
 }
 
-export function colorsFromRGB(width: number, height: number, pixels: Uint8Array, channels: number, settings: MaskSettings): Colors {
+export function colorsFromRGB(
+  width: number,
+  height: number,
+  pixels: Uint8Array,
+  channels: number,
+  settings: MaskSettings,
+): Colors {
   const hue = new Uint8Array(width * height);
   const weakHue = new Uint8Array(width * height);
   for (let i = 0; i < hue.length; i++) {
@@ -128,7 +134,15 @@ function chunk(type: string, data: Buffer): Buffer {
 
 const SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
-function writePNG(file: string, width: number, height: number, bitDepth: number, colorType: number, rows: Buffer, palette?: Buffer): void {
+function writePNG(
+  file: string,
+  width: number,
+  height: number,
+  bitDepth: number,
+  colorType: number,
+  rows: Buffer,
+  palette?: Buffer,
+): void {
   const header = Buffer.alloc(13);
   header.writeUInt32BE(width, 0);
   header.writeUInt32BE(height, 4);
@@ -141,13 +155,17 @@ function writePNG(file: string, width: number, height: number, bitDepth: number,
 }
 
 // Reads a single-channel PNG written by writePNG, checking its format; returns the unfiltered rows.
-function readPNG(file: string, bitDepth: number, colorType: number): { width: number; height: number; rows: Buffer; rowBytes: number } {
+function readPNG(
+  file: string,
+  bitDepth: number,
+  colorType: number,
+): { width: number; height: number; rows: Buffer; rowBytes: number } {
   const data = readFileSync(file);
   if (!data.subarray(0, 8).equals(SIGNATURE)) throw new Error(`${file}: not a PNG`);
   let width = 0;
   let height = 0;
   const idat: Buffer[] = [];
-  for (let pos = 8; pos < data.length; ) {
+  for (let pos = 8; pos < data.length;) {
     const length = data.readUInt32BE(pos);
     const type = data.toString('latin1', pos + 4, pos + 8);
     const body = data.subarray(pos + 8, pos + 8 + length);
@@ -210,7 +228,14 @@ export function readMask(file: string): Mask {
 }
 
 // The hues, red to magenta, as drawn in colors files
-const HUE_COLORS = [[220, 0, 0], [190, 160, 0], [0, 150, 0], [0, 160, 180], [0, 0, 220], [190, 0, 190]];
+const HUE_COLORS = [
+  [220, 0, 0],
+  [190, 160, 0],
+  [0, 150, 0],
+  [0, 160, 180],
+  [0, 0, 220],
+  [190, 0, 190],
+];
 
 /** Writes colours as a 4-bit palette PNG: 0 neutral, 1-6 hues, 7-12 weak hues (pale). */
 export function writeColors(file: string, colors: Colors): void {
@@ -225,7 +250,15 @@ export function writeColors(file: string, colors: Colors): void {
     }
   }
   const pale = HUE_COLORS.map((color) => color.map((v) => Math.round(255 - (255 - v) * 0.3)));
-  writePNG(file, colors.width, colors.height, 4, 3, rows, Buffer.from([[255, 255, 255], ...HUE_COLORS, ...pale].flat()));
+  writePNG(
+    file,
+    colors.width,
+    colors.height,
+    4,
+    3,
+    rows,
+    Buffer.from([[255, 255, 255], ...HUE_COLORS, ...pale].flat()),
+  );
 }
 
 /** Reads colours written by writeColors. */
@@ -245,7 +278,13 @@ export function readColors(file: string): Colors {
 }
 
 /** Each entry in `indices` is the palette index for one pixel. */
-export function writeIndexed(file: string, width: number, height: number, palette: number[][], indices: Uint8Array): void {
+export function writeIndexed(
+  file: string,
+  width: number,
+  height: number,
+  palette: number[][],
+  indices: Uint8Array,
+): void {
   const rows = Buffer.alloc((width + 1) * height, 0);
   for (let y = 0; y < height; y++) {
     rows.set(indices.subarray(y * width, (y + 1) * width), y * (width + 1) + 1);

@@ -20,7 +20,16 @@ import { VernierSineQuadrant } from '../src/generator/printengines/svg/extras/si
 import { UniversalPrintEngine } from '../src/generator/printengines/svg/extras/universal/UniversalPrintEngine.ts';
 import { Font } from '../src/generator/printengines/svg/util/Font.ts';
 import { ROOT, loadCases, makeAstrolabe } from './cases.ts';
-import { colorsFromRGB, hasColors, maskFromRGBA, readColors, readMask, writeColors, writeIndexed, writeMask } from './mask.ts';
+import {
+  colorsFromRGB,
+  hasColors,
+  maskFromRGBA,
+  readColors,
+  readMask,
+  writeColors,
+  writeIndexed,
+  writeMask,
+} from './mask.ts';
 
 const EXPECTATIONS_DIR = path.join(ROOT, 'test', 'expectations');
 const OUT_DIR = path.join(ROOT, 'test', 'out');
@@ -35,7 +44,8 @@ const RENDERERS: Record<string, (font: Font, astrolabe: Astrolabe) => string> = 
   AstrolabeRete: (font, astrolabe) => new RetePrintEngine(font).createRete(astrolabe),
   AstrolabeRules: (font, astrolabe) => new RulePrintEngine(font).createCombinedSheet(astrolabe, true),
   AstrolabeRulesSheet: (font, astrolabe) => new RulePrintEngine(font).buildRulesSheet(astrolabe),
-  AstrolabeAlidadeSheet: (font, astrolabe) => new RulePrintEngine(font).buildAlidadeSheet(astrolabe, astrolabe.counterChanged),
+  AstrolabeAlidadeSheet: (font, astrolabe) =>
+    new RulePrintEngine(font).buildAlidadeSheet(astrolabe, astrolabe.counterChanged),
   UniversalPlate: (font, astrolabe) => new UniversalPrintEngine(font).createPlate(astrolabe),
   UniversalPlateRete: (font, astrolabe) => new UniversalPrintEngine(font).createRete(astrolabe),
   UniversalPlateRegula: (font, astrolabe) => new UniversalPrintEngine(font).createRegula(astrolabe),
@@ -77,7 +87,10 @@ const expectedDir = path.join(EXPECTATIONS_DIR, caseName);
 
 const outDir = path.join(OUT_DIR, caseName);
 mkdirSync(outDir, { recursive: true });
-const svg = render(new Font(readFileSync(FONT_FILE), new Font(readFileSync(SYMBOLS_FONT_FILE))), makeAstrolabe(testCase.settings, meta.year));
+const svg = render(
+  new Font(readFileSync(FONT_FILE), new Font(readFileSync(SYMBOLS_FONT_FILE))),
+  makeAstrolabe(testCase.settings, meta.year),
+);
 writeFileSync(path.join(outDir, `${component}.svg`), svg);
 
 const rendered = new Resvg(svg, {
@@ -122,7 +135,10 @@ const expectedColors = existsSync(colorsFile)
 const diff = new Uint8Array(width * height);
 const result = { ink: { missing: 0, extra: 0 }, marks: { missing: 0, extra: 0 }, colors: { missing: 0, extra: 0 } };
 // A nearby weak mark in the other image is enough for a match.
-for (const [layer, matcher, both, missing, extra] of [['ink', 'ink', 1, 3, 4], ['marks', 'weakMarks', 2, 5, 6]] as const) {
+for (const [layer, matcher, both, missing, extra] of [
+  ['ink', 'ink', 1, 3, 4],
+  ['marks', 'weakMarks', 2, 5, 6],
+] as const) {
   const nearExpected = dilate(expected[matcher], width, height);
   const nearActual = dilate(actual[matcher], width, height);
   for (let i = 0; i < diff.length; i++) {
@@ -174,7 +190,22 @@ for (const h of hues) {
 if (Object.values(result).some(({ missing, extra }) => missing || extra)) {
   writeMask(path.join(outDir, `${component}.png`), actual);
   writeColors(path.join(outDir, `${component}.colors.png`), actualColors);
-  writeIndexed(path.join(outDir, `${component}.diff.png`), width, height,
-    [[255, 255, 255], [210, 210, 210], [120, 120, 120], [255, 60, 60], [60, 60, 255], [150, 0, 0], [0, 0, 150], [255, 140, 0], [150, 0, 255]], diff);
+  writeIndexed(
+    path.join(outDir, `${component}.diff.png`),
+    width,
+    height,
+    [
+      [255, 255, 255],
+      [210, 210, 210],
+      [120, 120, 120],
+      [255, 60, 60],
+      [60, 60, 255],
+      [150, 0, 0],
+      [0, 0, 150],
+      [255, 140, 0],
+      [150, 0, 255],
+    ],
+    diff,
+  );
 }
 console.log(JSON.stringify(result));

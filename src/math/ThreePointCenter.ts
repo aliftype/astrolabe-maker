@@ -76,7 +76,8 @@ export class ThreePointCenter {
     const slope = (point2.y - point1.y) / (point2.x - point1.x);
     const intercept = point1.y - slope * point1.x;
 
-    if (point3.y === slope * point3.x + intercept) { //y = mx+b
+    if (point3.y === slope * point3.x + intercept) {
+      //y = mx+b
       //all three points on one line
       this.isCircle = false;
       return;
@@ -115,6 +116,8 @@ export class ThreePointCenter {
     // solve for Y
     this.center.y = (temp1 - deltaX1 * this.center.x) / deltaY1;
 
-    this.radius = Math.sqrt((this.center.x - point1.x) * (this.center.x - point1.x) + (this.center.y - point1.y) * (this.center.y - point1.y));
+    this.radius = Math.sqrt(
+      (this.center.x - point1.x) * (this.center.x - point1.x) + (this.center.y - point1.y) * (this.center.y - point1.y),
+    );
   }
 }

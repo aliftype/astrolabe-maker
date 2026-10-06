@@ -109,15 +109,25 @@ export class FrontPrintEngine {
       altitude = interval; // fixes issue with equator
     }
     // ================ Draw Almucantars =================
-    while (altitude <= 85) { //stop at 85 deg
+    while (altitude <= 85) {
+      //stop at 85 deg
       ctx.beginPath();
 
       //Compute center
-      center = myAstrolabe.equatorRadius * (Math.cos(toRadians(Math.abs(myAstrolabe.location.latitude))) / (Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))) + Math.sin(toRadians(altitude))));
+      center =
+        myAstrolabe.equatorRadius *
+        (Math.cos(toRadians(Math.abs(myAstrolabe.location.latitude))) /
+          (Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))) + Math.sin(toRadians(altitude))));
       //compute radius
-      radius = myAstrolabe.equatorRadius * (Math.cos(toRadians(altitude)) / (Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))) + Math.sin(toRadians(altitude))));
+      radius =
+        myAstrolabe.equatorRadius *
+        (Math.cos(toRadians(altitude)) /
+          (Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))) + Math.sin(toRadians(altitude))));
 
-      if ((interval === 1 || interval === 2) && (altitude === 10 || altitude === 30 || altitude === 50 || altitude === 70)) {
+      if (
+        (interval === 1 || interval === 2) &&
+        (altitude === 10 || altitude === 30 || altitude === 50 || altitude === 70)
+      ) {
         // if interval is every 1 or 2 degrees mark every tenth with heavier lines
         ctx.lineWidth = 0.4;
       } else if (altitude === 0 || altitude === 20 || altitude === 40 || altitude === 60 || altitude === 80) {
@@ -223,12 +233,16 @@ export class FrontPrintEngine {
     let label = '';
 
     // ================ Draw Horizons =================
-    while (latitude <= 70) { //10 to 70
+    while (latitude <= 70) {
+      //10 to 70
       ctx.beginPath();
       //Compute center
-      center = myAstrolabe.equatorRadius * (Math.cos(toRadians(latitude)) / (Math.sin(toRadians(latitude)) + Math.sin(toRadians(0))));
+      center =
+        myAstrolabe.equatorRadius *
+        (Math.cos(toRadians(latitude)) / (Math.sin(toRadians(latitude)) + Math.sin(toRadians(0))));
       //compute radius
-      radius = myAstrolabe.equatorRadius * (Math.cos(toRadians(0)) / (Math.sin(toRadians(latitude)) + Math.sin(toRadians(0))));
+      radius =
+        myAstrolabe.equatorRadius * (Math.cos(toRadians(0)) / (Math.sin(toRadians(latitude)) + Math.sin(toRadians(0))));
       //draw
       ctx.arc(0, -center, radius, 0, 2 * Math.PI);
       ctx.stroke();
@@ -289,7 +303,9 @@ export class FrontPrintEngine {
       let centerX: number;
       let centerY: number;
       for (let i = 1; i <= 6; i++) {
-        x = (Math.pow(myAstrolabe.equatorRadius, 2) - Math.pow(myAstrolabe.cancerRadius, 2)) / (2 * myAstrolabe.cancerRadius * Math.sin(toRadians(15 * i - cI * i)));
+        x =
+          (Math.pow(myAstrolabe.equatorRadius, 2) - Math.pow(myAstrolabe.cancerRadius, 2)) /
+          (2 * myAstrolabe.cancerRadius * Math.sin(toRadians(15 * i - cI * i)));
         radius = Math.sqrt(Math.pow(myAstrolabe.equatorRadius, 2) + Math.pow(x, 2));
         centerX = x * Math.cos(toRadians(15.0 * i));
         centerY = x * Math.sin(toRadians(15.0 * i));
@@ -331,16 +347,23 @@ export class FrontPrintEngine {
     } else {
       // draw circles for azimuths
       const azLine = myAstrolabe.equatorRadius / Math.cos(toRadians(Math.abs(myAstrolabe.location.latitude)));
-      const centerY = -(azLine - myAstrolabe.equatorRadius * Math.tan(toRadians((90 - Math.abs(myAstrolabe.location.latitude)) / 2.0)));
+      const centerY = -(
+        azLine -
+        myAstrolabe.equatorRadius * Math.tan(toRadians((90 - Math.abs(myAstrolabe.location.latitude)) / 2.0))
+      );
       let centerX: number;
       let radius: number;
 
       //Compute center of Horizon Circle
-      const hCenter = myAstrolabe.equatorRadius * (Math.cos(toRadians(Math.abs(myAstrolabe.location.latitude))) /
-        (Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))) + Math.sin(toRadians(0))));
+      const hCenter =
+        myAstrolabe.equatorRadius *
+        (Math.cos(toRadians(Math.abs(myAstrolabe.location.latitude))) /
+          (Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))) + Math.sin(toRadians(0))));
       //Compute radius of Horizon Circle
-      const hRadius = myAstrolabe.equatorRadius * (Math.cos(toRadians(0)) /
-        (Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))) + Math.sin(toRadians(0))));
+      const hRadius =
+        myAstrolabe.equatorRadius *
+        (Math.cos(toRadians(0)) /
+          (Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))) + Math.sin(toRadians(0))));
 
       // Azimuths of -90° and 90° lie on the meridian, which is drawn separately.
       let azimuth = -90 + myAstrolabe.azimuthInterval;
@@ -368,7 +391,14 @@ export class FrontPrintEngine {
           //compute intersection with horizon circle
           const myInterSect = new InterSect(centerX, centerY, radius, 0, hCenter, hRadius);
           ctx.beginPath();
-          ctx.arc(centerX, -centerY, radius, toRadians(-myInterSect.getAngle1()), toRadians(-myInterSect.getAngle2()), true);
+          ctx.arc(
+            centerX,
+            -centerY,
+            radius,
+            toRadians(-myInterSect.getAngle1()),
+            toRadians(-myInterSect.getAngle2()),
+            true,
+          );
           ctx.stroke();
         }
         azimuth = azimuth + myAstrolabe.azimuthInterval;
@@ -386,10 +416,14 @@ export class FrontPrintEngine {
   private clearZenith(myAstrolabe: Astrolabe): void {
     const ctx = this.ctx;
 
-    const zenithCenter = myAstrolabe.equatorRadius * (Math.cos(toRadians(Math.abs(myAstrolabe.location.latitude))) /
-      (Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))) + Math.sin(toRadians(80))));
-    const zenithRadius = myAstrolabe.equatorRadius * (Math.cos(toRadians(80)) /
-      (Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))) + Math.sin(toRadians(80))));
+    const zenithCenter =
+      myAstrolabe.equatorRadius *
+      (Math.cos(toRadians(Math.abs(myAstrolabe.location.latitude))) /
+        (Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))) + Math.sin(toRadians(80))));
+    const zenithRadius =
+      myAstrolabe.equatorRadius *
+      (Math.cos(toRadians(80)) /
+        (Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))) + Math.sin(toRadians(80))));
 
     //draw over zenith
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
@@ -406,14 +440,21 @@ export class FrontPrintEngine {
       //reprint 0 azimuth line
       ctx.lineWidth = 0.4;
       //Compute center of Horizon Circle
-      const hCenter = myAstrolabe.equatorRadius * (Math.cos(toRadians(Math.abs(myAstrolabe.location.latitude))) /
-        (Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))) + Math.sin(toRadians(0))));
+      const hCenter =
+        myAstrolabe.equatorRadius *
+        (Math.cos(toRadians(Math.abs(myAstrolabe.location.latitude))) /
+          (Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))) + Math.sin(toRadians(0))));
       //Compute radius of Horizon Circle
-      const hRadius = myAstrolabe.equatorRadius * (Math.cos(toRadians(0)) /
-        (Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))) + Math.sin(toRadians(0))));
+      const hRadius =
+        myAstrolabe.equatorRadius *
+        (Math.cos(toRadians(0)) /
+          (Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))) + Math.sin(toRadians(0))));
 
       const azLine = myAstrolabe.equatorRadius / Math.cos(toRadians(Math.abs(myAstrolabe.location.latitude)));
-      const centerY = -(azLine - myAstrolabe.equatorRadius * Math.tan(toRadians((90 - Math.abs(myAstrolabe.location.latitude)) / 2.0)));
+      const centerY = -(
+        azLine -
+        myAstrolabe.equatorRadius * Math.tan(toRadians((90 - Math.abs(myAstrolabe.location.latitude)) / 2.0))
+      );
       const centerX = azLine * Math.tan(toRadians(0));
       const radius = azLine / Math.cos(toRadians(0));
 
@@ -427,7 +468,14 @@ export class FrontPrintEngine {
         //compute intersection with horizon circle
         const myInterSect = new InterSect(centerX, centerY, radius, 0, hCenter, hRadius);
         ctx.beginPath();
-        ctx.arc(centerX, -centerY, radius, toRadians(-myInterSect.getAngle1()), toRadians(-myInterSect.getAngle2()), true);
+        ctx.arc(
+          centerX,
+          -centerY,
+          radius,
+          toRadians(-myInterSect.getAngle1()),
+          toRadians(-myInterSect.getAngle2()),
+          true,
+        );
         ctx.stroke();
       }
 
@@ -462,10 +510,12 @@ export class FrontPrintEngine {
     ctx.beginPath();
     this.computeTropics(this.myAstrolabe);
 
-    if (this.myAstrolabe.showHorizonPlate) { // if we want the horizon plate
+    if (this.myAstrolabe.showHorizonPlate) {
+      // if we want the horizon plate
       ctx.beginPath();
       this.computeHorizonPlate(this.myAstrolabe);
-    } else { // otherwise...
+    } else {
+      // otherwise...
       // Label the Plate
       ctx.beginPath();
       this.labelPlate(this.myAstrolabe);
@@ -514,8 +564,10 @@ export class FrontPrintEngine {
     let count: number;
     let rotationIncrement: number;
 
-    if (this.myAstrolabe.degreeScaleType === 1 || this.myAstrolabe.degreeScaleType === 2) { // If the scale is in degrees, not minutes
-      if (this.myAstrolabe.hourMarkings === 2 || this.myAstrolabe.hourMarkings === 3) { // Symbol markings
+    if (this.myAstrolabe.degreeScaleType === 1 || this.myAstrolabe.degreeScaleType === 2) {
+      // If the scale is in degrees, not minutes
+      if (this.myAstrolabe.hourMarkings === 2 || this.myAstrolabe.hourMarkings === 3) {
+        // Symbol markings
         // show the front degree scale
         ctx.beginPath();
         ctx.arc(0, 0, this.myAstrolabe.materRadius - 4, 0, 2 * Math.PI);
@@ -540,7 +592,8 @@ export class FrontPrintEngine {
           ctx.stroke();
           ctx.rotate(toRadians(-5 * rotationIncrement));
         }
-      } else { // anything else
+      } else {
+        // anything else
         // show the front degree scale
         ctx.beginPath();
         ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius + 20, 0, 2 * Math.PI);
@@ -581,7 +634,8 @@ export class FrontPrintEngine {
           ctx.rotate(toRadians(-15 * rotationIncrement));
         }
       }
-    } else { // Scale is in minutes not degrees
+    } else {
+      // Scale is in minutes not degrees
       ctx.beginPath();
       ctx.arc(0, 0, this.myAstrolabe.innerLimbRadius + 5, 0, 2 * Math.PI);
       ctx.stroke();
@@ -625,16 +679,19 @@ export class FrontPrintEngine {
     let hourArray: readonly string[];
 
     // check for degree scale
-    if (this.myAstrolabe.degreeScaleType !== 0) { //There is a Degree scale
+    if (this.myAstrolabe.degreeScaleType !== 0) {
+      //There is a Degree scale
       radiusOffset = 8;
       fontSizeText = 8;
-    } else { // no degree scale
+    } else {
+      // no degree scale
       radiusOffset = 18;
       fontSizeText = 12;
     }
 
     //Mark Hours
-    if (this.myAstrolabe.hourMarkings === 0) { //Roman
+    if (this.myAstrolabe.hourMarkings === 0) {
+      //Roman
       // check for southern hemisphere
       if (this.myAstrolabe.location.latHemisphere === 'S') {
         hourArray = Astrolabe.S_ROMANHOURS;
@@ -644,12 +701,25 @@ export class FrontPrintEngine {
 
       ctx.font = `${fontSizeText}px serif`;
       for (count = 0; count <= 11; count++) {
-        SVGToolKit.drawOutsideCircularText(ctx, hourArray[count], 10, -(-90 + count * 15), this.myAstrolabe.materRadius - radiusOffset);
+        SVGToolKit.drawOutsideCircularText(
+          ctx,
+          hourArray[count],
+          10,
+          -(-90 + count * 15),
+          this.myAstrolabe.materRadius - radiusOffset,
+        );
       }
       for (count = 0; count <= 11; count++) {
-        SVGToolKit.drawOutsideCircularText(ctx, hourArray[count], 10, -(-270 + count * 15), this.myAstrolabe.materRadius - radiusOffset);
+        SVGToolKit.drawOutsideCircularText(
+          ctx,
+          hourArray[count],
+          10,
+          -(-270 + count * 15),
+          this.myAstrolabe.materRadius - radiusOffset,
+        );
       }
-    } else if (this.myAstrolabe.hourMarkings === 1) { //Arabic
+    } else if (this.myAstrolabe.hourMarkings === 1) {
+      //Arabic
       // check for southern hemisphere
       if (this.myAstrolabe.location.latHemisphere === 'S') {
         hourArray = Astrolabe.S_ARABICHOURS;
@@ -660,17 +730,36 @@ export class FrontPrintEngine {
       // mark hours
       ctx.font = `${fontSizeText}px serif`;
       for (count = 0; count <= 11; count++) {
-        SVGToolKit.drawOutsideCircularText(ctx, hourArray[count], 10, -(-90 + count * 15), this.myAstrolabe.materRadius - radiusOffset);
+        SVGToolKit.drawOutsideCircularText(
+          ctx,
+          hourArray[count],
+          10,
+          -(-90 + count * 15),
+          this.myAstrolabe.materRadius - radiusOffset,
+        );
       }
       for (count = 0; count <= 11; count++) {
-        SVGToolKit.drawOutsideCircularText(ctx, hourArray[count], 10, -(-270 + count * 15), this.myAstrolabe.materRadius - radiusOffset);
+        SVGToolKit.drawOutsideCircularText(
+          ctx,
+          hourArray[count],
+          10,
+          -(-270 + count * 15),
+          this.myAstrolabe.materRadius - radiusOffset,
+        );
       }
-    } else if (this.myAstrolabe.hourMarkings === 2) { //symbol
+    } else if (this.myAstrolabe.hourMarkings === 2) {
+      //symbol
       ctx.font = '12px serif';
       // draw cross at noon
       SVGToolKit.cross(ctx, 0, -(this.myAstrolabe.materRadius - 14));
       for (count = 0; count < 23; count++) {
-        SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.SYMBOLLETTERS[count], 10, -90 + (count + 1) * 15, this.myAstrolabe.materRadius - 18);
+        SVGToolKit.drawOutsideCircularText(
+          ctx,
+          Astrolabe.SYMBOLLETTERS[count],
+          10,
+          -90 + (count + 1) * 15,
+          this.myAstrolabe.materRadius - 18,
+        );
       }
       ctx.rotate(toRadians(-7.5));
       for (count = 0; count <= 23; count++) {
@@ -684,7 +773,8 @@ export class FrontPrintEngine {
     let labelRadius: number;
     let fontSize: number;
 
-    if (this.myAstrolabe.hourMarkings !== 3) { //if there is a visible Hour Scale
+    if (this.myAstrolabe.hourMarkings !== 3) {
+      //if there is a visible Hour Scale
       labelRadius = this.myAstrolabe.innerLimbRadius + 5;
       fontSize = 8.0;
       ctx.font = '8px serif';
@@ -694,7 +784,8 @@ export class FrontPrintEngine {
       ctx.font = '12px serif';
     }
 
-    if (this.myAstrolabe.degreeScaleType === 1) { //0-90
+    if (this.myAstrolabe.degreeScaleType === 1) {
+      //0-90
       //Mark degrees
       for (count = 1; count <= 9; count++) {
         SVGToolKit.drawOutsideCircularText(ctx, String(count * 10), fontSize, -count * 10, labelRadius);
@@ -711,7 +802,8 @@ export class FrontPrintEngine {
       //Mark 00
       SVGToolKit.drawOutsideCircularText(ctx, '00', fontSize, 0, labelRadius);
       SVGToolKit.drawOutsideCircularText(ctx, '00', fontSize, -180, labelRadius);
-    } else if (this.myAstrolabe.degreeScaleType === 2) { //0-360
+    } else if (this.myAstrolabe.degreeScaleType === 2) {
+      //0-360
       // draw cross at noon
       for (count = 0; count < 36; count++) {
         SVGToolKit.drawOutsideCircularText(ctx, String(count * 10), fontSize, -90 + count * 10, labelRadius);
@@ -847,12 +939,14 @@ export class FrontPrintEngine {
         ctx.moveTo(count * degreeInterval, -currentBoxHalfSide);
         ctx.lineTo(count * degreeInterval, -(currentBoxHalfSide + 16));
         ctx.stroke();
-        if (count > 0) { // mark tens
+        if (count > 0) {
+          // mark tens
           ctx.font = '5px serif';
           SVGToolKit.centerText(ctx, String(count * 10), count * degreeInterval, -(currentBoxHalfSide + 8));
         }
 
-        if (count === 3 || count === 6) { //draw grid at 30 and 60
+        if (count === 3 || count === 6) {
+          //draw grid at 30 and 60
           ctx.beginPath();
           ctx.moveTo(count * degreeInterval, -currentBoxHalfSide);
           ctx.lineTo(count * degreeInterval, currentBoxHalfSide);
@@ -863,7 +957,8 @@ export class FrontPrintEngine {
         ctx.moveTo(-(count * degreeInterval), -currentBoxHalfSide);
         ctx.lineTo(-(count * degreeInterval), -(currentBoxHalfSide + 16));
         ctx.stroke();
-        if (count > 0) { // mark tens
+        if (count > 0) {
+          // mark tens
           ctx.font = '5px serif';
           SVGToolKit.centerText(ctx, String(count * 10), -(count * degreeInterval), -(currentBoxHalfSide + 8));
         }
@@ -942,7 +1037,8 @@ export class FrontPrintEngine {
    */
   private computeHousesofHeaven(myAstrolabe: Astrolabe): void {
     const ctx = this.ctx;
-    if (Math.abs(myAstrolabe.location.latitude) > 60.0) { //todo remove multiple calls to myAstrolabe.getLocation()
+    if (Math.abs(myAstrolabe.location.latitude) > 60.0) {
+      //todo remove multiple calls to myAstrolabe.getLocation()
       // Houses do not draw properly above about 60 degrees
       return;
     }
@@ -967,9 +1063,14 @@ export class FrontPrintEngine {
       const equatorPoint = { x: 0, y: 0 };
 
       //Compute center of horizon
-      const center = myAstrolabe.equatorRadius * (Math.cos(toRadians(Math.abs(myAstrolabe.location.latitude))) / Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))));
+      const center =
+        myAstrolabe.equatorRadius *
+        (Math.cos(toRadians(Math.abs(myAstrolabe.location.latitude))) /
+          Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))));
       //compute radius of horizon
-      const radius = myAstrolabe.equatorRadius * (Math.cos(toRadians(0)) / Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))));
+      const radius =
+        myAstrolabe.equatorRadius *
+        (Math.cos(toRadians(0)) / Math.sin(toRadians(Math.abs(myAstrolabe.location.latitude))));
 
       // Locate North point
       northPoint.y = center - radius;
@@ -1047,7 +1148,8 @@ export class FrontPrintEngine {
       }
       ctx.restore();
     }
-    if (this.myAstrolabe.frontPrintOption !== 1) { // not just the plate
+    if (this.myAstrolabe.frontPrintOption !== 1) {
+      // not just the plate
       if (this.myAstrolabe.shapeOption === 1) {
         ctx.save();
         SVGToolKit.buildOctagon(ctx, this.myAstrolabe);
@@ -1058,12 +1160,14 @@ export class FrontPrintEngine {
       ctx.restore();
     }
 
-    if (this.myAstrolabe.frontPrintOption === 3) { // if the mater and quad
+    if (this.myAstrolabe.frontPrintOption === 3) {
+      // if the mater and quad
       ctx.save();
       this.buildNauticum();
       ctx.restore();
     }
-    if (this.myAstrolabe.frontPrintOption === 0 || this.myAstrolabe.frontPrintOption === 1) { // if not just the mater
+    if (this.myAstrolabe.frontPrintOption === 0 || this.myAstrolabe.frontPrintOption === 1) {
+      // if not just the mater
       ctx.save();
       this.buildPlate();
       ctx.restore();

@@ -54,7 +54,10 @@ test('clip keeps the current path', () => {
   ctx.stroke();
   const svg = ctx.toSVG();
   assert.match(svg, /<clipPath id="clip0"><path d="M10 0A10 10 0 0 1 -10 0A10 10 0 0 1 10 0"\/><\/clipPath>/);
-  assert.match(svg, /<g clip-path="url\(#clip0\)">\n<path d="M10 0A10 10 0 0 1 -10 0A10 10 0 0 1 10 0L5 0A5 5 0 0 1 -5 0A5 5 0 0 1 5 0"/);
+  assert.match(
+    svg,
+    /<g clip-path="url\(#clip0\)">\n<path d="M10 0A10 10 0 0 1 -10 0A10 10 0 0 1 10 0L5 0A5 5 0 0 1 -5 0A5 5 0 0 1 5 0"/,
+  );
 });
 
 test('nested clips are intersected', () => {
@@ -82,7 +85,10 @@ test("clip('evenodd') clips to the ring between two circles", () => {
   ctx.lineTo(10, 0);
   ctx.stroke();
   const svg = ctx.toSVG();
-  assert.match(svg, /<clipPath id="clip0"><path d="M10 0A10 10 0 0 1 -10 0A10 10 0 0 1 10 0M5 0L5 0A5 5 0 0 1 -5 0A5 5 0 0 1 5 0" clip-rule="evenodd"\/><\/clipPath>/);
+  assert.match(
+    svg,
+    /<clipPath id="clip0"><path d="M10 0A10 10 0 0 1 -10 0A10 10 0 0 1 10 0M5 0L5 0A5 5 0 0 1 -5 0A5 5 0 0 1 5 0" clip-rule="evenodd"\/><\/clipPath>/,
+  );
   assert.match(svg, /<g clip-path="url\(#clip0\)">\n<path d="M0 0L10 0"/);
 });
 

@@ -1,1 +1,4 @@
-{ "components": ["AstrolabeBack"], "settings": { "location": "333900S 1511200E", "locationName": "Sydney", "userName": "Test Owner" } }
+{
+  "components": ["AstrolabeBack"],
+  "settings": { "location": "333900S 1511200E", "locationName": "Sydney", "userName": "Test Owner" }
+}
