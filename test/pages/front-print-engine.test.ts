@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 
 import { Astrolabe } from '../../src/astrolabe.ts';
-import { FrontPrintEngine } from '../../src/pages/front-print-engine.ts';
+import * as FrontPrintEngine from '../../src/pages/front-print-engine.ts';
 import { loadFont } from '../helpers.ts';
 
 const font = loadFont();
@@ -11,7 +11,7 @@ function front(location: string, showAllTwilightLines: boolean): { a: Astrolabe;
   const a = new Astrolabe();
   a.location.setLocation(location);
   a.showAllTwilightLines = showAllTwilightLines;
-  return { a, svg: new FrontPrintEngine(font).createFront(a) };
+  return { a, svg: FrontPrintEngine.createFront(font, a) };
 }
 
 function fmt(v: number): string {
@@ -119,7 +119,7 @@ test('azimuth lines skip the meridian', () => {
     const a = new Astrolabe();
     a.location.setLocation(`${latitude} 0800809W`);
     a.setDegreeInterval(3);
-    const svg = new FrontPrintEngine(font).createFront(a);
+    const svg = FrontPrintEngine.createFront(font, a);
     assert.doesNotMatch(svg, /NaN/, latitude);
     const radii = [...svg.matchAll(/A([\d.e+]+) /g)].map((m) => Number(m[1]));
     assert.ok(Math.max(...radii) < 1e6, `${latitude}: largest arc radius ${Math.max(...radii)}`);

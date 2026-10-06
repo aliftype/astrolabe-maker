@@ -8,16 +8,16 @@ import path from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 
 import type { Astrolabe } from '../src/astrolabe.ts';
-import { BackPrintEngine } from '../src/pages/back-print-engine.ts';
-import { FrontPrintEngine } from '../src/pages/front-print-engine.ts';
-import { RetePrintEngine } from '../src/pages/rete-print-engine.ts';
-import { RulePrintEngine } from '../src/pages/rule-print-engine.ts';
-import { AdvancedHoraryQuadrant } from '../src/pages/advanced-horary-quadrant.ts';
-import { BasicHoraryQuadrant } from '../src/pages/basic-horary-quadrant.ts';
-import { EqualHours } from '../src/pages/equal-hours.ts';
-import { SineQuadrant } from '../src/pages/sine-quadrant.ts';
-import { VernierSineQuadrant } from '../src/pages/vernier-sine-quadrant.ts';
-import { UniversalPrintEngine } from '../src/pages/universal-print-engine.ts';
+import * as BackPrintEngine from '../src/pages/back-print-engine.ts';
+import * as FrontPrintEngine from '../src/pages/front-print-engine.ts';
+import * as RetePrintEngine from '../src/pages/rete-print-engine.ts';
+import * as RulePrintEngine from '../src/pages/rule-print-engine.ts';
+import * as AdvancedHoraryQuadrant from '../src/pages/advanced-horary-quadrant.ts';
+import * as BasicHoraryQuadrant from '../src/pages/basic-horary-quadrant.ts';
+import * as EqualHours from '../src/pages/equal-hours.ts';
+import * as SineQuadrant from '../src/pages/sine-quadrant.ts';
+import * as VernierSineQuadrant from '../src/pages/vernier-sine-quadrant.ts';
+import * as UniversalPrintEngine from '../src/pages/universal-print-engine.ts';
 import { Font } from '../src/graphics/font.ts';
 import { ROOT, loadCases, makeAstrolabe } from './cases.ts';
 import {
@@ -40,23 +40,23 @@ const SYMBOLS_FONT_FILE = path.join(ROOT, 'assets', 'fonts', 'noto', 'NotoSansSy
 const RADIUS = 2;
 
 const RENDERERS: Record<string, (font: Font, astrolabe: Astrolabe) => string> = {
-  AstrolabeFront: (font, astrolabe) => new FrontPrintEngine(font).createFront(astrolabe),
-  AstrolabeBack: (font, astrolabe) => new BackPrintEngine(font).createBack(astrolabe),
-  AstrolabeRete: (font, astrolabe) => new RetePrintEngine(font).createRete(astrolabe),
-  AstrolabeRules: (font, astrolabe) => new RulePrintEngine(font).createCombinedSheet(astrolabe, true),
-  AstrolabeRulesSheet: (font, astrolabe) => new RulePrintEngine(font).buildRulesSheet(astrolabe),
+  AstrolabeFront: (font, astrolabe) => FrontPrintEngine.createFront(font, astrolabe),
+  AstrolabeBack: (font, astrolabe) => BackPrintEngine.createBack(font, astrolabe),
+  AstrolabeRete: (font, astrolabe) => RetePrintEngine.createRete(font, astrolabe),
+  AstrolabeRules: (font, astrolabe) => RulePrintEngine.createCombinedSheet(font, astrolabe, true),
+  AstrolabeRulesSheet: (font, astrolabe) => RulePrintEngine.buildRulesSheet(font, astrolabe),
   AstrolabeAlidadeSheet: (font, astrolabe) =>
-    new RulePrintEngine(font).buildAlidadeSheet(astrolabe, astrolabe.counterChanged),
-  UniversalPlate: (font, astrolabe) => new UniversalPrintEngine(font).createPlate(astrolabe),
-  UniversalPlateRete: (font, astrolabe) => new UniversalPrintEngine(font).createRete(astrolabe),
-  UniversalPlateRegula: (font, astrolabe) => new UniversalPrintEngine(font).createRegula(astrolabe),
-  BasicHoraryQuadrant: (font) => new BasicHoraryQuadrant(font).printQuadrant(),
-  AdvancedHoraryQuadrant: (font, astrolabe) => new AdvancedHoraryQuadrant(font).printQuadrant(astrolabe),
-  SineQuadrant: (font, astrolabe) => new SineQuadrant(font).printQuadrant(false, astrolabe.epochYear),
-  ColorSineQuadrant: (font, astrolabe) => new SineQuadrant(font).printQuadrant(true, astrolabe.epochYear),
-  VernierSineQuadrant: (font, astrolabe) => new VernierSineQuadrant(font).printQuadrant(astrolabe.epochYear),
-  EqualHoursQuadrantBack: (font, astrolabe) => new EqualHours(font, astrolabe, false, false).createQuadrantBack(),
-  EqualHoursQuadrantFront: (font, astrolabe) => new EqualHours(font, astrolabe, true, false).createQuadrantFront(),
+    RulePrintEngine.buildAlidadeSheet(font, astrolabe, astrolabe.counterChanged),
+  UniversalPlate: (font, astrolabe) => UniversalPrintEngine.createPlate(font, astrolabe),
+  UniversalPlateRete: (font, astrolabe) => UniversalPrintEngine.createRete(font, astrolabe),
+  UniversalPlateRegula: (font, astrolabe) => UniversalPrintEngine.createRegula(font, astrolabe),
+  BasicHoraryQuadrant: (font) => BasicHoraryQuadrant.printQuadrant(font),
+  AdvancedHoraryQuadrant: (font, astrolabe) => AdvancedHoraryQuadrant.printQuadrant(font, astrolabe),
+  SineQuadrant: (font, astrolabe) => SineQuadrant.printQuadrant(font, false, astrolabe.epochYear),
+  ColorSineQuadrant: (font, astrolabe) => SineQuadrant.printQuadrant(font, true, astrolabe.epochYear),
+  VernierSineQuadrant: (font, astrolabe) => VernierSineQuadrant.printQuadrant(font, astrolabe.epochYear),
+  EqualHoursQuadrantBack: (font, astrolabe) => EqualHours.createQuadrantBack(font, astrolabe, false, false),
+  EqualHoursQuadrantFront: (font, astrolabe) => EqualHours.createQuadrantFront(font, astrolabe, true, false),
 };
 
 function dilate(layer: Uint8Array, width: number, height: number): Uint8Array {

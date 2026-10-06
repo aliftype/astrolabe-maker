@@ -18,11 +18,6 @@
  * Ported from src/main/java/com/wymarc/astrolabe/generator/printengines/postscript/extras/horary/BasicHoraryQuadrant.java
  */
 
-import { toRadians } from '../math/astro-math.ts';
-import type { Font } from '../graphics/font.ts';
-import { GraphicsContext } from '../graphics/graphics-context.ts';
-import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
-
 /**
  * This Plugin will calculate the components of Horary Quadrant and
  * print the results to an SVG file. Note that
@@ -31,210 +26,204 @@ import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
  * link      http://astrolabeproject.com.com
  * link      http://www.astrolabes.org
  */
-export class BasicHoraryQuadrant {
-  private font: Font;
-  private ctx: GraphicsContext;
 
-  constructor(font: Font) {
-    this.font = font;
-    this.ctx = new GraphicsContext(font);
+import { toRadians } from '../math/astro-math.ts';
+import type { Font } from '../graphics/font.ts';
+import { GraphicsContext } from '../graphics/graphics-context.ts';
+import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
+
+/**
+ * computes and draws the shadow squares
+ */
+function buildShadowSquare(ctx: GraphicsContext): void {
+  //compute size of box
+  // note eventually this will be done by looking at what rings are drawn and figuring
+  // the remaining radius
+  const shadowSide = 191;
+  let count: number;
+  const div = 12.0;
+
+  //Draw bottom right
+  // =============== Create Right Shadow Square =================
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(shadowSide, 0);
+  ctx.lineTo(shadowSide, shadowSide);
+  ctx.lineTo(0, shadowSide);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+
+  for (count = 1; count < div; count++) {
+    // print division lines
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(shadowSide, (shadowSide / div) * count);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo((shadowSide / div) * count, shadowSide);
+    ctx.stroke();
   }
+  ctx.beginPath();
+  ctx.strokeStyle = ctx.fillStyle = '#ffffff';
+  ctx.moveTo(0, 0);
+  ctx.lineTo(shadowSide - 6, 0);
+  ctx.lineTo(shadowSide - 6, shadowSide - 6);
+  ctx.lineTo(0, shadowSide - 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.strokeStyle = ctx.fillStyle = '#000000';
+  ctx.moveTo(0, 0);
+  ctx.lineTo(shadowSide - 6, 0);
+  ctx.lineTo(shadowSide - 6, shadowSide - 6);
+  ctx.lineTo(0, shadowSide - 6);
+  ctx.closePath();
+  ctx.stroke();
 
-  /**
-   * computes and draws the shadow squares
-   */
-  private buildShadowSquare(): void {
-    const ctx = this.ctx;
-    //compute size of box
-    // note eventually this will be done by looking at what rings are drawn and figuring
-    // the remaining radius
-    const shadowSide = 191;
-    let count: number;
-    const div = 12.0;
+  //draw 1/2 way mark
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(shadowSide, shadowSide / 2.0);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(shadowSide / 2.0, shadowSide);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.strokeStyle = ctx.fillStyle = '#ffffff';
+  ctx.moveTo(0, 0);
+  ctx.lineTo(shadowSide - 12, 0);
+  ctx.lineTo(shadowSide - 12, shadowSide - 12);
+  ctx.lineTo(0, shadowSide - 12);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = ctx.fillStyle = '#000000';
+  ctx.font = '5px serif';
 
-    //Draw bottom right
-    // =============== Create Right Shadow Square =================
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(shadowSide, 0);
-    ctx.lineTo(shadowSide, shadowSide);
-    ctx.lineTo(0, shadowSide);
-    ctx.closePath();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
+  // mark 6 line
+  ctx.fillText('6', shadowSide / 2.0 - 8, shadowSide - 7);
+  ctx.fillText('6', shadowSide - 10, shadowSide / 2.0);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(shadowSide - 12, 0);
+  ctx.lineTo(shadowSide - 12, shadowSide - 12);
+  ctx.lineTo(0, shadowSide - 12);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
 
-    for (count = 1; count < div; count++) {
-      // print division lines
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(shadowSide, (shadowSide / div) * count);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo((shadowSide / div) * count, shadowSide);
-      ctx.stroke();
-    }
-    ctx.beginPath();
-    ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-    ctx.moveTo(0, 0);
-    ctx.lineTo(shadowSide - 6, 0);
-    ctx.lineTo(shadowSide - 6, shadowSide - 6);
-    ctx.lineTo(0, shadowSide - 6);
-    ctx.closePath();
-    ctx.fill();
-    ctx.beginPath();
-    ctx.strokeStyle = ctx.fillStyle = '#000000';
-    ctx.moveTo(0, 0);
-    ctx.lineTo(shadowSide - 6, 0);
-    ctx.lineTo(shadowSide - 6, shadowSide - 6);
-    ctx.lineTo(0, shadowSide - 6);
-    ctx.closePath();
-    ctx.stroke();
+  // mark 45 line
+  ctx.lineTo(shadowSide, shadowSide); // 45 line
+  ctx.stroke();
+  ctx.font = '5px serif';
+  ctx.fillText('12', shadowSide - 16, shadowSide - 7);
 
-    //draw 1/2 way mark
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(shadowSide, shadowSide / 2.0);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(shadowSide / 2.0, shadowSide);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-    ctx.moveTo(0, 0);
-    ctx.lineTo(shadowSide - 12, 0);
-    ctx.lineTo(shadowSide - 12, shadowSide - 12);
-    ctx.lineTo(0, shadowSide - 12);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = ctx.fillStyle = '#000000';
-    ctx.font = '5px serif';
+  // =============== End Right Shadow Square =================
+}
 
-    // mark 6 line
-    ctx.fillText('6', shadowSide / 2.0 - 8, shadowSide - 7);
-    ctx.fillText('6', shadowSide - 10, shadowSide / 2.0);
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(shadowSide - 12, 0);
-    ctx.lineTo(shadowSide - 12, shadowSide - 12);
-    ctx.lineTo(0, shadowSide - 12);
-    ctx.closePath();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
+export function printQuadrant(font: Font): string {
+  const ctx = new GraphicsContext(font);
 
-    // mark 45 line
-    ctx.lineTo(shadowSide, shadowSide); // 45 line
-    ctx.stroke();
-    ctx.font = '5px serif';
-    ctx.fillText('12', shadowSide - 16, shadowSide - 7);
+  let count: number;
+  let ri: number;
 
-    // =============== End Right Shadow Square =================
-  }
+  // setup
+  SVGToolKit.fillBackground(ctx);
+  ctx.translate(108, 162);
+  ctx.lineWidth = 0.4;
 
-  printQuadrant(): string {
-    this.ctx = new GraphicsContext(this.font);
-    const ctx = this.ctx;
+  ctx.save();
 
-    let count: number;
-    let ri: number;
+  // draw limbs
+  // draw Limb
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(0, 432);
+  ctx.lineTo(36, 432);
+  ctx.lineTo(36, 36);
+  ctx.lineTo(432, 36);
+  ctx.lineTo(432, 0);
+  ctx.closePath();
+  ctx.stroke();
 
-    // setup
-    SVGToolKit.fillBackground(ctx);
-    ctx.translate(108, 162);
-    ctx.lineWidth = 0.4;
+  // draw quadrants
+  // quadrants
+  ctx.translate(36, 36);
+  ctx.beginPath();
+  ctx.arc(0, 0, 5, 0, 2 * Math.PI);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, 0, 396, toRadians(-270), -2 * Math.PI, true);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, 0, 386, toRadians(-270), -2 * Math.PI, true);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, 0, 382, toRadians(-270), -2 * Math.PI, true);
+  ctx.stroke();
 
-    ctx.save();
-
-    // draw limbs
-    // draw Limb
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(0, 432);
-    ctx.lineTo(36, 432);
-    ctx.lineTo(36, 36);
-    ctx.lineTo(432, 36);
-    ctx.lineTo(432, 0);
-    ctx.closePath();
-    ctx.stroke();
-
-    // draw quadrants
-    // quadrants
-    ctx.translate(36, 36);
-    ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, 0, 396, toRadians(-270), -2 * Math.PI, true);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, 0, 386, toRadians(-270), -2 * Math.PI, true);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, 0, 382, toRadians(-270), -2 * Math.PI, true);
-    ctx.stroke();
-
-    // create 1 degree marks
-    for (count = 1; count <= 90; count++) {
-      ctx.beginPath();
-      ctx.moveTo(382, 0);
-      ctx.lineTo(386, 0);
-      ctx.stroke();
-      ctx.rotate(toRadians(1));
-    }
-    ctx.rotate(toRadians(-90));
-
-    // create 5 degree marks
-    for (count = 1; count <= 18; count++) {
-      ctx.beginPath();
-      ctx.moveTo(382, 0);
-      ctx.lineTo(390, 0);
-      ctx.stroke();
-      ctx.rotate(toRadians(5));
-    }
-    ctx.rotate(toRadians(-90));
-
-    // create 10 degree marks
-    for (count = 1; count <= 9; count++) {
-      ctx.beginPath();
-      ctx.moveTo(382, 0);
-      ctx.lineTo(396, 0);
-      ctx.stroke();
-      ctx.rotate(toRadians(10));
-    }
-    ctx.rotate(toRadians(-90));
-
-    //Mark degrees
-    ctx.font = '5px serif';
-    for (count = 1; count <= 9; count++) {
-      SVGToolKit.drawInsideCircularText(ctx, String(count * 10), 5, -(-90 + count * 10 - 0.5), 392);
-    }
-
-    //Shadow Square
-    this.buildShadowSquare();
-
-    // mark unequal hour lines
+  // create 1 degree marks
+  for (count = 1; count <= 90; count++) {
     ctx.beginPath();
     ctx.moveTo(382, 0);
-    ctx.lineTo(0, 0);
-    ctx.lineTo(0, 382);
-    ctx.arc(0, 0, 382, toRadians(-270), -2 * Math.PI, true);
-    ctx.clip();
-    for (count = 1; count <= 6; count++) {
-      ri = 382 / (2 * Math.sin(toRadians(15 * count)));
-      ctx.beginPath();
-      ctx.arc(ri, 0, ri, toRadians(-180), -2 * Math.PI, true);
-      ctx.stroke();
-    }
-
-    //Mark unequal hours
-    ctx.font = '5px serif';
-    for (count = 1; count <= 5; count++) {
-      SVGToolKit.drawInsideCircularText(ctx, String(count), 5, -(-90 + count * 15 + 0.5), 380);
-    }
-
-    return ctx.toSVG();
+    ctx.lineTo(386, 0);
+    ctx.stroke();
+    ctx.rotate(toRadians(1));
   }
+  ctx.rotate(toRadians(-90));
+
+  // create 5 degree marks
+  for (count = 1; count <= 18; count++) {
+    ctx.beginPath();
+    ctx.moveTo(382, 0);
+    ctx.lineTo(390, 0);
+    ctx.stroke();
+    ctx.rotate(toRadians(5));
+  }
+  ctx.rotate(toRadians(-90));
+
+  // create 10 degree marks
+  for (count = 1; count <= 9; count++) {
+    ctx.beginPath();
+    ctx.moveTo(382, 0);
+    ctx.lineTo(396, 0);
+    ctx.stroke();
+    ctx.rotate(toRadians(10));
+  }
+  ctx.rotate(toRadians(-90));
+
+  //Mark degrees
+  ctx.font = '5px serif';
+  for (count = 1; count <= 9; count++) {
+    SVGToolKit.drawInsideCircularText(ctx, String(count * 10), 5, -(-90 + count * 10 - 0.5), 392);
+  }
+
+  //Shadow Square
+  buildShadowSquare(ctx);
+
+  // mark unequal hour lines
+  ctx.beginPath();
+  ctx.moveTo(382, 0);
+  ctx.lineTo(0, 0);
+  ctx.lineTo(0, 382);
+  ctx.arc(0, 0, 382, toRadians(-270), -2 * Math.PI, true);
+  ctx.clip();
+  for (count = 1; count <= 6; count++) {
+    ri = 382 / (2 * Math.sin(toRadians(15 * count)));
+    ctx.beginPath();
+    ctx.arc(ri, 0, ri, toRadians(-180), -2 * Math.PI, true);
+    ctx.stroke();
+  }
+
+  //Mark unequal hours
+  ctx.font = '5px serif';
+  for (count = 1; count <= 5; count++) {
+    SVGToolKit.drawInsideCircularText(ctx, String(count), 5, -(-90 + count * 15 + 0.5), 380);
+  }
+
+  return ctx.toSVG();
 }
