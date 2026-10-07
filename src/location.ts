@@ -149,38 +149,12 @@ export class Location {
   }
 
   private convertToDMS(d: number): string {
-    let deg = '';
-    let min = '';
-    let sec = '';
-
-    d = Math.abs(d);
-
-    //degrees
-    let i = Math.floor(d);
-    if (i < 10) {
-      deg = '0';
-    }
-    deg = deg + i;
-
-    //minutes
-    d = d - i;
-    d = d * 60;
-    i = Math.floor(d);
-    if (i < 10) {
-      min = '0';
-    }
-    min = min + i;
-
-    //seconds
-    d = d - i;
-    d = d * 60;
-    i = Math.floor(d);
-    if (i < 10) {
-      sec = '0';
-    }
-    sec = sec + i;
-
-    return deg + min + sec;
+    // Round before splitting into degrees, minutes, and seconds to avoid floating-point errors.
+    const totalSeconds = Math.round(Math.abs(d) * 3600);
+    const deg = Math.floor(totalSeconds / 3600);
+    const min = Math.floor(totalSeconds / 60) % 60;
+    const sec = totalSeconds % 60;
+    return [deg, min, sec].map((n) => String(n).padStart(2, '0')).join('');
   }
 
   static isValidLocation(locationIn: string): boolean {
