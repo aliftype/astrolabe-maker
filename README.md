@@ -1,0 +1,25 @@
+# The Astrolabe Generator
+
+A web-based tool for generating SVG files for constructing astrolabes and related tools
+
+This is a port of the [Java version](https://github.com/wymarc/astrolabe-generator) to TypeScript, running in the browser and generating SVG instead of EPS.
+
+## Features:
+
+- Allows customization of the astrolabe with a wide variety of options.
+- Additional related instruments are available:
+  - The Universal Astrolabe.
+  - The Sine Quadrant.
+  - The Horary Quadrant.
+- Web based (runs in the browser).
+- Generates SVG files.
+- Saves to zip.
+- Prints from the browser.
+
+## Related projects:
+
+[HTML5 Simulators](https://github.com/wymarc/html5-simulators): Simulations of the astrolabe and sine quadrant.
+
+For more information visit:
+
+[The Astrolabe Project](http://www.astrolabeproject.com/)
