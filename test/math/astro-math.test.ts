@@ -81,23 +81,42 @@ test('solar positions match JPL Horizons', () => {
   }
 });
 
+/**
+ * The Sun's apparent geocentric declination in degrees from JPL Horizons
+ * at transit times calculated by astronomy-engine for dates in 2026.
+ * Horizons gives a local hour angle within 0.14 seconds of zero at each time.
+ */
+const HORIZONS_NOON = [
+  ['405835N 0800809W', 1, 1, -22.956671856],
+  ['405835N 0800809W', 2, 1, -16.949531294],
+  ['405835N 0800809W', 2, 14, -12.840704062],
+  ['405835N 0800809W', 3, 1, -7.387597117],
+  ['405835N 0800809W', 4, 1, 4.740318907],
+  ['405835N 0800809W', 5, 1, 15.233077874],
+  ['405835N 0800809W', 6, 1, 22.123152196],
+  ['405835N 0800809W', 7, 1, 23.06892963],
+  ['405835N 0800809W', 8, 1, 17.87791346],
+  ['405835N 0800809W', 9, 1, 8.085532541],
+  ['405835N 0800809W', 9, 30, -2.999251732],
+  ['405835N 0800809W', 10, 1, -3.386832127],
+  ['405835N 0800809W', 11, 1, -14.587951355],
+  ['405835N 0800809W', 12, 1, -21.876268083],
+  ['354100N 1394100E', 3, 1, -7.619735413],
+  ['354100N 1394100E', 9, 1, 8.30707419],
+] as const;
+
 test('solar noon altitude', () => {
-  // days on which the altitude at 27°05'N is within seconds of a whole degree, so the label on
-  // the equal hours quadrant depends on it
-  const latitude = 27 + 5 / 60;
-  for (const [dayOfYear, month, day] of [
-    [45, 2, 14],
-    [182, 7, 1],
-    [273, 9, 30],
-  ]) {
-    const declination = HORIZONS_SUN.find(([m, d]) => m === month && d === day)![3];
-    const altitude = AstroMath.solarNoonAltitude(dayOfYear, 2026, latitude);
-    near(altitude, 90 - latitude + declination, 2 * ARCSECOND, `solarNoonAltitude on ${month}/${day}`);
-    assert.equal(Math.trunc(altitude), Math.trunc(90 - latitude + declination), `whole degrees on ${month}/${day}`);
+  // Solar noon is about five hours after 12:00 UT at 80°W and nine hours before it at 140°E.
+  for (const [text, month, day, declination] of HORIZONS_NOON) {
+    const location = parseLocation(text);
+    const dayOfYear = (Date.UTC(2026, month - 1, day) - Date.UTC(2026, 0, 0)) / 86400000;
+    const altitude = AstroMath.solarNoonAltitude(dayOfYear, 2026, location);
+    const label = `solarNoonAltitude at ${text} on ${month}/${day}`;
+    near(altitude, 90 - location.latitude + declination, 2 * ARCSECOND, label);
     assert.equal(
-      AstroMath.solarNoonAltitude(month - 1, day, 2026, latitude),
+      AstroMath.solarNoonAltitude(month - 1, day, 2026, location),
       altitude,
-      `month ${month - 1} is zero-based`,
+      `${label}: month is zero-based`,
     );
   }
   for (const [lat, z, r] of fixtures.sunsNoonAltitude) {

@@ -151,37 +151,37 @@ function apparentSun(time: Astronomy.AstroTime): Astronomy.EquatorialCoordinates
  * @param month int month number (0-11)
  * @param day int day of month number (1-31)
  * @param year int 4 digit year
- * @param latitude of observer in decimal degrees
+ * @param location observer's location
  * @returns solar altitude at noon in decimal degrees
  */
-export function solarNoonAltitude(month: number, day: number, year: number, latitude: number): number;
+export function solarNoonAltitude(month: number, day: number, year: number, location: Location): number;
 /**
  * Computes Sun's altitude at local noon for a given date and location
  *
  * @param dayOfYear int day of year number (0-365)
  * @param year int 4 digit year
- * @param latitude of observer in decimal degrees
+ * @param location observer's location
  * @returns solar altitude at noon in decimal degrees
  */
-export function solarNoonAltitude(dayOfYear: number, year: number, latitude: number): number;
+export function solarNoonAltitude(dayOfYear: number, year: number, location: Location): number;
 export function solarNoonAltitude(
   ...args:
-    [month: number, day: number, year: number, latitude: number] | [dayOfYear: number, year: number, latitude: number]
+    | [month: number, day: number, year: number, location: Location]
+    | [dayOfYear: number, year: number, location: Location]
 ): number {
   if (args.length === 3) {
-    const [dayOfYear, year, latitude] = args;
+    const [dayOfYear, year, location] = args;
     const gc = new Date(Date.UTC(year, 0, dayOfYear));
-    return solarNoonAltitude(gc.getUTCMonth(), gc.getUTCDate(), year, latitude);
+    return solarNoonAltitude(gc.getUTCMonth(), gc.getUTCDate(), year, location);
   }
 
-  const [month, day, year, latitude] = args;
-  //Calculate jday for noon of date to get Sun’s noon altitude
-  // TODO: Use local solar noon. Noon UT is hours away at most longitudes, which can change the Sun's altitude
-  // by a tenth of a degree.
-  const jday = julianDay(month, day, year, 12.0); //Julian day for date
-  const T = (jday - 2451545.0) / 36525.0; //T for astronomy calc
+  const [month, day, year, location] = args;
+  // Search for the Sun's meridian crossing, starting at local mean midnight.
+  const midnight = Date.UTC(year, month, day) - (location.longitude / 15) * 3600000;
+  const observer = new Astronomy.Observer(location.latitude, location.longitude, 0);
+  const noon = Astronomy.SearchHourAngle(Astronomy.Body.Sun, observer, 0, new Date(midnight)).time;
   //Sun's max altitude for day (in degrees)
-  return 90 - latitude + solarDeclination(T);
+  return 90 - location.latitude + solarDeclination(noon.ut / 36525);
 }
 
 /**

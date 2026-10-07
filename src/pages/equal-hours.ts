@@ -436,7 +436,7 @@ function labelBackGrid(ctx: GraphicsContext, myAstrolabe: Astrolabe, isColor: bo
   const year = myAstrolabe.epochYear;
   const days = AstroMath.isLeapYear(year) ? 366 : 365;
   for (let i = 1; i <= days; i++) {
-    newAltitude = AstroMath.solarNoonAltitude(i, year, myAstrolabe.location.latitude);
+    newAltitude = AstroMath.solarNoonAltitude(i, year, myAstrolabe.location);
     if (Math.trunc(newAltitude) !== currentAltitude) {
       altitudeList.push(SVGToolKit.formatNumber(Math.trunc(newAltitude)));
       currentAltitude = Math.trunc(newAltitude);
