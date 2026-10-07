@@ -1,11 +1,11 @@
 import { strToU8, zipSync } from 'fflate';
 
-import { Astrolabe } from '../astrolabe.ts';
 import { Location } from '../location.ts';
 import { Font } from '../graphics/font.ts';
 import type { InputControl } from './controls.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages } from './pages.ts';
-import { DEFAULT_LOCATION, PRESETS, applyPreset } from './presets.ts';
+import { PRESETS, applyPreset } from './presets.ts';
+import { applySavedSettings, createDefaultAstrolabe, collectSavedSettings } from './settings.ts';
 import { version } from '../../package.json';
 import fontUrl from '../../assets/fonts/urw-base35/NimbusRoman-Regular.otf?url';
 import symbolsFontUrl from '../../assets/fonts/noto/NotoSansSymbols-Regular.ttf?url';
@@ -17,11 +17,18 @@ const LOCATION_ERROR =
 
 const symbolsFont = new Font(await (await fetch(symbolsFontUrl)).arrayBuffer());
 const font = new Font(await (await fetch(fontUrl)).arrayBuffer(), symbolsFont);
-const astrolabe = new Astrolabe();
-// Start from the default location and the first predefined astrolabe
-astrolabe.location.locationName = DEFAULT_LOCATION.name;
-astrolabe.location.setLocation(DEFAULT_LOCATION.location);
-applyPreset(astrolabe, PRESETS[0]);
+const STORAGE_KEY = 'astrolabe-generator';
+
+function loadSavedSettings(): unknown {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
+  } catch {
+    return {};
+  }
+}
+
+const astrolabe = createDefaultAstrolabe();
+let activePreset = applySavedSettings(astrolabe, loadSavedSettings());
 const TABS = createTabs(font, astrolabe);
 
 const tabs = document.querySelector<HTMLElement>('#tabs')!;
@@ -101,9 +108,18 @@ function refresh(): void {
   }
 }
 
+function saveSettings(): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(collectSavedSettings(astrolabe, activePreset)));
+  } catch {
+    // Keep changes in memory if browser storage is unavailable.
+  }
+}
+
 function changed(): void {
   refresh();
   render();
+  saveSettings();
 }
 
 function createControl(control: InputControl): HTMLLabelElement {
@@ -177,10 +193,12 @@ location.value = astrolabe.location.getDisplayString();
 userName.addEventListener('input', () => {
   astrolabe.userName = userName.value;
   render();
+  saveSettings();
 });
 locationName.addEventListener('input', () => {
   astrolabe.location.locationName = locationName.value;
   render();
+  saveSettings();
 });
 location.addEventListener('input', () => {
   const value = location.value.trim().toUpperCase();
@@ -243,6 +261,7 @@ for (const preset of PRESETS) {
   item.type = 'button';
   item.textContent = preset.name;
   item.addEventListener('click', () => {
+    activePreset = preset;
     applyPreset(astrolabe, preset);
     changed();
   });
@@ -273,3 +292,4 @@ document.querySelector<HTMLAnchorElement>('#assembly')!.href = assemblyUrl;
 
 refresh();
 selectTab(activeTab);
+saveSettings();
