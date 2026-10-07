@@ -13,6 +13,8 @@ import fontUrl from '../../assets/fonts/urw-base35/NimbusRoman-Regular.otf?url';
 import symbolsFontUrl from '../../assets/fonts/noto/NotoSansSymbols-Regular.ttf?url';
 import assemblyUrl from '../../assets/reference/Astrolabe_assembly.pdf?url';
 import citiesUrl from '../../assets/data/cities.json?url';
+import saveIcon from '@tabler/icons/outline/device-floppy.svg?raw';
+import printIcon from '@tabler/icons/outline/printer.svg?raw';
 
 const LOCATION_ERROR =
   'Location must be in the format: ddmmssh dddmmssh, for example, ' +
@@ -394,6 +396,8 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-dialog]
 }
 for (const element of document.querySelectorAll('.version-number')) element.textContent = version;
 document.querySelector<HTMLAnchorElement>('#assembly')!.href = assemblyUrl;
+document.querySelector('#toolbar [data-action=save]')!.innerHTML = saveIcon;
+document.querySelector('#toolbar [data-action=print-all]')!.innerHTML = printIcon;
 
 refresh();
 selectTab(activeTab);

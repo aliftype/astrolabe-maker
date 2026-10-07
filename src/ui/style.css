@@ -291,12 +291,6 @@ footer {
   background: #f0f0f0;
 }
 
-#toolbar button.icon img {
-  width: 24px;
-  height: 24px;
-  image-rendering: pixelated;
-}
-
 #toolbar .separator {
   align-self: stretch;
   width: 1px;
