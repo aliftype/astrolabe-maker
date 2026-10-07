@@ -162,46 +162,36 @@
 <text transform="matrix(0.239 -0.971 0.971 0.239 506.995 269.159)" font-size="10" text-anchor="middle" fill="#000000">1</text>
 <text transform="matrix(0.228 -0.974 0.974 0.228 508.169 264.279)" font-size="10" text-anchor="middle" fill="#000000">1</text>
 <text transform="matrix(0.234 -0.972 0.972 0.234 522.173 270.227)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 <g clip-path="url(#clip0)">
 <path d="M240.141 381.587A221.674 221.674 0 0 0 494.949 263.682" stroke="#000000" stroke-width="0.4"/>
 </g>
 <text transform="matrix(0.459 -0.888 0.888 0.459 469.988 367.692)" font-size="10" text-anchor="middle" fill="#000000">1</text>
 <text transform="matrix(0.449 -0.893 0.893 0.449 472.268 363.221)" font-size="10" text-anchor="middle" fill="#000000">0</text>
 <text transform="matrix(0.454 -0.891 0.891 0.454 484.498 372.272)" font-size="10" text-anchor="middle" fill="#000000">2</text>
-<text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 <g clip-path="url(#clip1)">
 <path d="M217.571 397.158A223.795 223.795 0 0 0 459.552 359.556" stroke="#000000" stroke-width="0.4"/>
 </g>
 <text transform="matrix(0.648 -0.761 0.761 0.648 413.146 452.385)" font-size="10" text-anchor="middle" fill="#000000">9</text>
 <text transform="matrix(0.648 -0.761 0.761 0.648 424.568 462.108)" font-size="10" text-anchor="middle" fill="#000000">3</text>
-<text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 <g clip-path="url(#clip2)">
 <path d="M181.667 415.896A213.461 213.461 0 0 0 403.246 443.959" stroke="#000000" stroke-width="0.4"/>
 </g>
 <text transform="matrix(0.805 -0.593 0.593 0.805 337.602 522.777)" font-size="10" text-anchor="middle" fill="#000000">8</text>
 <text transform="matrix(0.805 -0.593 0.593 0.805 346.494 534.856)" font-size="10" text-anchor="middle" fill="#000000">4</text>
-<text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 <g clip-path="url(#clip3)">
 <path d="M134.877 431.326A194.237 194.237 0 0 0 329.894 512.308" stroke="#000000" stroke-width="0.4"/>
 </g>
 <text transform="matrix(0.918 -0.397 0.397 0.918 249.692 573.253)" font-size="10" text-anchor="middle" fill="#000000">7</text>
 <text transform="matrix(0.918 -0.397 0.397 0.918 255.642 587.023)" font-size="10" text-anchor="middle" fill="#000000">5</text>
-<text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 <g clip-path="url(#clip4)">
 <path d="M80.389 438.441A174.081 174.081 0 0 0 415.939 428.329" stroke="#000000" stroke-width="0.4"/>
 </g>
 <text transform="matrix(0.982 -0.186 0.186 0.982 155.496 602.151)" font-size="10" text-anchor="middle" fill="#000000">6</text>
 <text transform="matrix(0.982 -0.186 0.186 0.982 158.291 616.888)" font-size="10" text-anchor="middle" fill="#000000">6</text>
-<text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 <g clip-path="url(#clip5)">
 <path d="M21.915 433.995A157.462 157.462 0 0 0 304.607 529.586" stroke="#000000" stroke-width="0.4"/>
 </g>
+<text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
+<text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 </g>
 </svg>

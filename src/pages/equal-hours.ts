@@ -273,6 +273,7 @@ function drawHourLines(ctx: GraphicsContext, myAstrolabe: Astrolabe, isColor: bo
     count = 7;
   }
 
+  ctx.font = '10px serif';
   for (let i = 1; i < count; i++) {
     // get angles for each arc
     const solarAltitude1 = toDegrees(
@@ -327,7 +328,6 @@ function drawHourLines(ctx: GraphicsContext, myAstrolabe: Astrolabe, isColor: bo
       const labelAngle2 = interSect3.getAngle2();
 
       // label
-      ctx.font = '10px serif';
       if (labelAngle1 > 270) {
         SVGToolKit.drawInsideCircularText(ctx, String(12 - i), 5, -labelAngle1, workingRadius + 13);
         SVGToolKit.drawInsideCircularText(ctx, String(i), 5, -labelAngle1, workingRadius + 28);
@@ -335,7 +335,6 @@ function drawHourLines(ctx: GraphicsContext, myAstrolabe: Astrolabe, isColor: bo
         SVGToolKit.drawInsideCircularText(ctx, String(12 - i), 5, -labelAngle2, workingRadius + 13);
         SVGToolKit.drawInsideCircularText(ctx, String(i), 5, -labelAngle2, workingRadius + 28);
       }
-      SVGToolKit.drawInsideCircularText(ctx, '12', 5, -359, workingRadius + 13);
 
       //set clipping
       ctx.beginPath();
@@ -352,6 +351,7 @@ function drawHourLines(ctx: GraphicsContext, myAstrolabe: Astrolabe, isColor: bo
       ctx.restore();
     }
   }
+  SVGToolKit.drawInsideCircularText(ctx, '12', 5, -359, workingRadius + 13);
 }
 
 function drawBackGrid(ctx: GraphicsContext, isColor: boolean, forCAD: boolean): void {

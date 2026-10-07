@@ -162,67 +162,51 @@
 <text transform="matrix(0.163 -0.987 0.987 0.163 513.977 235.217)" font-size="10" text-anchor="middle" fill="#000000">1</text>
 <text transform="matrix(0.152 -0.988 0.988 0.152 514.769 230.262)" font-size="10" text-anchor="middle" fill="#000000">1</text>
 <text transform="matrix(0.158 -0.987 0.987 0.158 529.191 235.109)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 <g clip-path="url(#clip0)">
 <path d="M85.221 240.63A219.722 219.722 0 0 0 501.543 230.688" stroke="#000000" stroke-width="0.4"/>
 </g>
 <text transform="matrix(0.329 -0.944 0.944 0.329 495.088 309.31)" font-size="10" text-anchor="middle" fill="#000000">1</text>
 <text transform="matrix(0.318 -0.948 0.948 0.318 496.712 304.561)" font-size="10" text-anchor="middle" fill="#000000">0</text>
 <text transform="matrix(0.324 -0.946 0.946 0.324 510.1 311.791)" font-size="10" text-anchor="middle" fill="#000000">2</text>
-<text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 <g clip-path="url(#clip1)">
 <path d="M81.134 241.209A225.236 225.236 0 0 0 483.606 302.732" stroke="#000000" stroke-width="0.4"/>
 </g>
 <text transform="matrix(0.48 -0.877 0.877 0.48 464.957 377.149)" font-size="10" text-anchor="middle" fill="#000000">9</text>
 <text transform="matrix(0.48 -0.877 0.877 0.48 478.114 384.353)" font-size="10" text-anchor="middle" fill="#000000">3</text>
-<text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 <g clip-path="url(#clip2)">
 <path d="M74.633 241.691A231.48 231.48 0 0 0 453.554 370.906" stroke="#000000" stroke-width="0.4"/>
 </g>
 <text transform="matrix(0.618 -0.786 0.786 0.618 424.043 439.074)" font-size="10" text-anchor="middle" fill="#000000">8</text>
 <text transform="matrix(0.618 -0.786 0.786 0.618 435.83 448.351)" font-size="10" text-anchor="middle" fill="#000000">4</text>
-<text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 <g clip-path="url(#clip3)">
 <path d="M66.161 241.52A236.067 236.067 0 0 0 413.827 431.034" stroke="#000000" stroke-width="0.4"/>
 </g>
 <text transform="matrix(0.733 -0.68 0.68 0.733 376.73 490.395)" font-size="10" text-anchor="middle" fill="#000000">7</text>
 <text transform="matrix(0.733 -0.68 0.68 0.733 386.933 501.391)" font-size="10" text-anchor="middle" fill="#000000">5</text>
-<text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 <g clip-path="url(#clip4)">
 <path d="M56.295 240.172A237.708 237.708 0 0 0 367.888 480.866" stroke="#000000" stroke-width="0.4"/>
 </g>
 <text transform="matrix(0.822 -0.57 0.57 0.822 327.238 530.182)" font-size="10" text-anchor="middle" fill="#000000">6</text>
 <text transform="matrix(0.822 -0.57 0.57 0.822 335.784 542.509)" font-size="10" text-anchor="middle" fill="#000000">6</text>
-<text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 <g clip-path="url(#clip5)">
 <path d="M45.707 237.274A236.305 236.305 0 0 0 319.831 519.498" stroke="#000000" stroke-width="0.4"/>
 </g>
 <text transform="matrix(0.885 -0.465 0.465 0.885 280.241 558.661)" font-size="10" text-anchor="middle" fill="#000000">5</text>
 <text transform="matrix(0.885 -0.465 0.465 0.885 287.213 571.942)" font-size="10" text-anchor="middle" fill="#000000">7</text>
-<text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 <g clip-path="url(#clip6)">
 <path d="M35.119 232.692A232.611 232.611 0 0 0 274.198 547.15" stroke="#000000" stroke-width="0.4"/>
 </g>
 <text transform="matrix(0.926 -0.377 0.377 0.926 240.691 577.027)" font-size="10" text-anchor="middle" fill="#000000">4</text>
 <text transform="matrix(0.926 -0.377 0.377 0.926 246.339 590.923)" font-size="10" text-anchor="middle" fill="#000000">8</text>
-<text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 <g clip-path="url(#clip7)">
 <path d="M25.253 226.593A227.818 227.818 0 1 0 447.915 380.891" stroke="#000000" stroke-width="0.4"/>
 </g>
 <text transform="matrix(0.949 -0.316 0.316 0.949 213.524 587.059)" font-size="10" text-anchor="middle" fill="#000000">3</text>
 <text transform="matrix(0.949 -0.316 0.316 0.949 218.263 601.29)" font-size="10" text-anchor="middle" fill="#000000">9</text>
-<text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 <g clip-path="url(#clip8)">
 <path d="M16.781 219.519A223.2 223.2 0 1 0 395.658 452.638" stroke="#000000" stroke-width="0.4"/>
 </g>
+<text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
+<text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 </g>
 </svg>
