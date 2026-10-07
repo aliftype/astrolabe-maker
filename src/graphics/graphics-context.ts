@@ -105,7 +105,7 @@ function escapeXml(text: string): string {
  */
 export class GraphicsContext {
   private state: GraphicsState = {
-    ctm: [1, 0, 0, -1, 0, PAGE_HEIGHT],
+    ctm: [1, 0, 0, 1, 0, 0],
     strokeStyle: '#000000',
     fillStyle: '#000000',
     lineWidth: 1,
@@ -370,26 +370,25 @@ export class GraphicsContext {
   }
 
   private pathData(path: Segment[]): string {
-    const y = (v: number) => fmt(PAGE_HEIGHT - v);
     const d: string[] = [];
     for (const segment of path) {
       if (segment.type === 'M' || segment.type === 'L') {
-        d.push(`${segment.type}${fmt(segment.x)} ${y(segment.y)}`);
+        d.push(`${segment.type}${fmt(segment.x)} ${fmt(segment.y)}`);
       } else if (segment.type === 'Z') {
         d.push('Z');
       } else {
         const sweep = Math.abs(segment.sweep);
-        // the page's y is flipped, so increasing angles go the negative way in SVG
-        const direction = segment.sweep < 0 ? 1 : 0;
+        // SVG sweep flag 1 follows increasing angles.
+        const direction = segment.sweep > 0 ? 1 : 0;
         const r = fmt(Math.abs(segment.r));
         if (sweep >= 2 * Math.PI - 1e-11) {
           const mid = segment.start + Math.sign(segment.sweep) * Math.PI;
           const mx = segment.cx + segment.r * Math.cos(mid);
           const my = segment.cy + segment.r * Math.sin(mid);
-          d.push(`A${r} ${r} 0 0 ${direction} ${fmt(mx)} ${y(my)}`);
-          d.push(`A${r} ${r} 0 0 ${direction} ${fmt(segment.x)} ${y(segment.y)}`);
+          d.push(`A${r} ${r} 0 0 ${direction} ${fmt(mx)} ${fmt(my)}`);
+          d.push(`A${r} ${r} 0 0 ${direction} ${fmt(segment.x)} ${fmt(segment.y)}`);
         } else if (sweep > 0) {
-          d.push(`A${r} ${r} 0 ${sweep > Math.PI ? 1 : 0} ${direction} ${fmt(segment.x)} ${y(segment.y)}`);
+          d.push(`A${r} ${r} 0 ${sweep > Math.PI ? 1 : 0} ${direction} ${fmt(segment.x)} ${fmt(segment.y)}`);
         }
       }
     }
@@ -407,8 +406,7 @@ export class GraphicsContext {
     if (item.kind === 'fill') {
       return `<path d="${this.pathData(item.path)}" fill="${item.color}"/>`;
     }
-    const [a, b, c, d, e, f] = item.matrix;
-    const matrix = [a, -b, c, -d, e, PAGE_HEIGHT - f].map(fmt).join(' ');
+    const matrix = item.matrix.map(fmt).join(' ');
     const anchor = item.anchor === 'start' ? '' : ` text-anchor="${item.anchor}"`;
     const family = item.symbols ? ` font-family="${SYMBOLS_FAMILY}"` : '';
     return `<text transform="matrix(${matrix})"${family} font-size="${fmt(item.size)}"${anchor} fill="${item.color}">${escapeXml(item.text)}</text>`;
