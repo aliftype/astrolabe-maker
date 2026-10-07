@@ -7,6 +7,7 @@ This is a port of the [Java version](https://github.com/wymarc/astrolabe-generat
 ## Features:
 
 - Allows customization of the astrolabe with a wide variety of options.
+- Suggests cities and their coordinates as you type the location name, using [GeoNames](https://www.geonames.org) data (CC BY 4.0).
 - Additional related instruments are available:
   - The Universal Astrolabe.
   - The Sine Quadrant.

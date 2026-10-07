@@ -56,4 +56,17 @@ describe('Location', () => {
     expect(dms.latitude).to.be.lessThan(0);
     expect(dms.longitude).to.be.greaterThan(0);
   });
+
+  it('toDisplayString rounds decimal degrees to whole seconds', () => {
+    expect(Location.toDisplayString(30.06263, 31.24967)).to.equal('300345N 0311459E');
+    expect(Location.toDisplayString(-33.8678, 151.2073)).to.equal('335204S 1511226E');
+    expect(Location.toDisplayString(40.9764, -80.1358)).to.equal('405835N 0800809W');
+  });
+
+  it('toDisplayString matches getDisplayString', () => {
+    for (const row of fixtures.locations) {
+      const loc = parseLocation(row.text);
+      expect(Location.toDisplayString(loc.latitude, loc.longitude), row.text).to.equal(loc.getDisplayString());
+    }
+  });
 });

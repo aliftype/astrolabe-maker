@@ -122,23 +122,28 @@ export class Location {
   }
 
   getDisplayString(): string {
-    return this.convertLatitudeToString(this.latitude) + ' ' + this.convertLongitudeToString(this.longitude);
+    return Location.toDisplayString(this.latitude, this.longitude);
   }
 
-  private convertLatitudeToString(latIn: number): string {
+  /** Formats signed decimal degrees as ddmmssh dddmmssh, rounded to whole seconds. */
+  static toDisplayString(latitude: number, longitude: number): string {
+    return Location.convertLatitudeToString(latitude) + ' ' + Location.convertLongitudeToString(longitude);
+  }
+
+  private static convertLatitudeToString(latIn: number): string {
     let direction = 'N';
     if (latIn < 0) {
       direction = 'S';
     }
-    return this.convertToDMS(latIn) + direction;
+    return Location.convertToDMS(latIn) + direction;
   }
 
-  private convertLongitudeToString(lonIn: number): string {
+  private static convertLongitudeToString(lonIn: number): string {
     let direction = 'E';
     if (lonIn < 0) {
       direction = 'W';
     }
-    let lon = this.convertToDMS(lonIn) + direction;
+    let lon = Location.convertToDMS(lonIn) + direction;
     if (lon.length < 7) {
       //1202020W
       lon = '00' + lon;
@@ -148,7 +153,7 @@ export class Location {
     return lon;
   }
 
-  private convertToDMS(d: number): string {
+  private static convertToDMS(d: number): string {
     // Round before splitting into degrees, minutes, and seconds to avoid floating-point errors.
     const totalSeconds = Math.round(Math.abs(d) * 3600);
     const deg = Math.floor(totalSeconds / 3600);

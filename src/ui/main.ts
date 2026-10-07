@@ -2,6 +2,7 @@ import { strToU8, zipSync } from 'fflate';
 
 import { Location } from '../location.ts';
 import { Font } from '../graphics/font.ts';
+import { type CitySearch, type Suggestion, createCitySearch, nameAfterCoordinateChange } from './cities.ts';
 import type { InputControl } from './controls.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages } from './pages.ts';
 import { PRESETS, applyPreset } from './presets.ts';
@@ -10,6 +11,7 @@ import { version } from '../../package.json';
 import fontUrl from '../../assets/fonts/urw-base35/NimbusRoman-Regular.otf?url';
 import symbolsFontUrl from '../../assets/fonts/noto/NotoSansSymbols-Regular.ttf?url';
 import assemblyUrl from '../../assets/reference/Astrolabe_assembly.pdf?url';
+import citiesUrl from '../../assets/data/cities.json?url';
 
 const LOCATION_ERROR =
   'Location must be in the format: ddmmssh dddmmssh, for example, ' +
@@ -38,6 +40,7 @@ const userName = document.querySelector<HTMLInputElement>('#userName')!;
 const locationName = document.querySelector<HTMLInputElement>('#locationName')!;
 const location = document.querySelector<HTMLInputElement>('#location')!;
 const locationError = document.querySelector<HTMLParagraphElement>('#locationError')!;
+const cityList = document.querySelector<HTMLDataListElement>('#cities')!;
 const presets = document.querySelector<HTMLDivElement>('#presets')!;
 const status = document.querySelector<HTMLSpanElement>('#status')!;
 const printArea = document.querySelector<HTMLDivElement>('#print')!;
@@ -195,21 +198,77 @@ userName.addEventListener('input', () => {
   render();
   saveSettings();
 });
-locationName.addEventListener('input', () => {
+let citySearchPromise: Promise<CitySearch | undefined> | undefined;
+
+/** Loads city data once. Returns undefined if loading fails. */
+function loadCities(): Promise<CitySearch | undefined> {
+  citySearchPromise ??= fetch(citiesUrl)
+    .then((response) => response.json())
+    .then(createCitySearch)
+    .catch(() => undefined);
+  return citySearchPromise;
+}
+
+let suggestions: Suggestion[] = [];
+
+function showCitySuggestions(found: Suggestion[]): void {
+  suggestions = found;
+  cityList.replaceChildren(...found.map(({ value }) => Object.assign(document.createElement('option'), { value })));
+}
+
+locationName.addEventListener('focus', loadCities);
+location.addEventListener('focus', loadCities);
+
+locationName.addEventListener('input', async () => {
+  // Selecting a suggestion fills both the name and the coordinates.
+  const picked = suggestions.find(({ value }) => value === locationName.value);
+  if (picked) {
+    locationName.value = picked.label;
+    astrolabe.location.locationName = picked.label;
+    location.value = picked.location;
+    location.setAttribute('aria-invalid', 'false');
+    locationError.textContent = '';
+    astrolabe.location.setLocation(picked.location);
+    showCitySuggestions([]);
+    changed();
+    return;
+  }
   astrolabe.location.locationName = locationName.value;
   render();
   saveSettings();
+  const typed = locationName.value;
+  const search = await loadCities();
+  // Only update suggestions if the input has not changed.
+  if (locationName.value === typed) showCitySuggestions(search?.search(typed) ?? []);
 });
+
 location.addEventListener('input', () => {
   const value = location.value.trim().toUpperCase();
   const valid = Location.isValidLocation(value);
   location.setAttribute('aria-invalid', String(!valid));
   locationError.textContent = valid ? '' : LOCATION_ERROR;
   if (valid) {
+    const from = astrolabe.location.getDisplayString();
     astrolabe.location.setLocation(value);
     changed();
+    updateLocationName(from);
   }
 });
+
+/** Update the automatic place name when coordinates change. Clear it if no city matches. */
+async function updateLocationName(from: string): Promise<void> {
+  const to = astrolabe.location.getDisplayString();
+  const name = astrolabe.location.locationName;
+  const search = await loadCities();
+  // Ignore the result if the name or coordinates changed during loading.
+  if (astrolabe.location.getDisplayString() !== to || astrolabe.location.locationName !== name) return;
+  const newName = nameAfterCoordinateChange(name, from, to, (at) => search?.labelAt(at));
+  if (newName === name) return;
+  astrolabe.location.locationName = newName;
+  locationName.value = newName;
+  render();
+  saveSettings();
+}
 
 /** Validate the location before export or printing. */
 function createPages(pages: Page[]): { file: string; svg: string }[] | null {

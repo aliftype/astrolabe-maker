@@ -1,6 +1,14 @@
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier/flat';
 import { defineConfig, globalIgnores } from 'eslint/config';
+import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-export default defineConfig([globalIgnores(['dist/']), js.configs.recommended, tseslint.configs.recommended, prettier]);
+export default defineConfig([
+  globalIgnores(['dist/']),
+  js.configs.recommended,
+  tseslint.configs.recommended,
+  // the tools run in Node
+  { files: ['tools/**/*.js'], languageOptions: { globals: globals.node } },
+  prettier,
+]);

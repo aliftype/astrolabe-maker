@@ -41,7 +41,8 @@
         </button>
         <span class="separator"></span>
         <label title="Name on astrolabe (optional)">Name <input id="userName" /></label>
-        <label title="Name of location (optional)">Location name <input id="locationName" /></label>
+        <label title="Name of location (optional)">Location name <input id="locationName" list="cities" /></label>
+        <datalist id="cities"></datalist>
         <label title="Location Coordinates (DDMMSSH DDDMMSSH)"
           >Location <input id="location" spellcheck="false"
         /></label>
@@ -81,6 +82,10 @@
               without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
               General Public License for more details.
             </p>
+            <p>
+              Place names from <a href="https://www.geonames.org" target="_blank">GeoNames</a>, licensed under
+              <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>.
+            </p>
             <p class="version">
               Copyright(c) 2014 - 2017 Timothy J. Mitchell<br />
               Copyright(c) 2026 Khaled Hosny
@@ -107,8 +112,9 @@
             <h2>The Astrolabe Generator</h2>
             <p class="version">Version <span class="version-number"></span></p>
             <p>
-              This program will generate a set of SVG files for printing or other use. You will need to know your
-              current location in degrees, minutes and seconds (454545N 1232323E for example).
+              This program will generate a set of SVG files for printing or other use. Enter a city name in ‘Location
+              name’ and select a suggestion to fill in its coordinates, or type your location in degrees, minutes and
+              seconds (454545N 1232323E for example).
             </p>
           </div>
         </div>
