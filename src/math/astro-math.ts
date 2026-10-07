@@ -69,43 +69,6 @@ export function getT(year: number): number {
 }
 
 /**
- * Computes Julian day
- *
- * modified from Morrison
- *
- * @param month int month (0-11)
- * @param day int day of month (1-31)
- * @param year int Year (4 digit)
- * @param ut double time as decimal (ex 1300.15)
- * @returns Julian century
- */
-export function julianDay(month: number, day: number, year: number, ut: number): number {
-  let jMonth: number;
-  let jYear: number;
-
-  month++;
-
-  if (month > 2) {
-    jMonth = month + 1;
-    jYear = year;
-  } else {
-    jMonth = month + 13;
-    jYear = year - 1;
-  }
-
-  const dayJ = day + ut / 24.0;
-  const jDay = integerPart(365.25 * jYear) + integerPart(30.6001 * jMonth) + dayJ + 1720994.5;
-
-  if (jDay <= 2361220) {
-    // if date prior to 9/2/1752 return julian day
-    return jDay;
-  } else {
-    const wv = integerPart(0.01 * year);
-    return jDay + 2 - wv + integerPart(wv * 0.25);
-  }
-}
-
-/**
  * Computes Sun's mean anomaly from T (degrees)
  * todo change to radians
  * todo check what is input
@@ -346,19 +309,6 @@ export function equationOfTimePoints(innerLimit: number, outerlimit: number, T: 
   }
 
   return points;
-}
-
-/**
- * return integer part of number
- * 25.3345 becomes 25.0
- *
- * modified from Morrison
- *
- * @param x double decimal number in todo: is this needed instead of Math.floor?
- * @returns integer part of x
- */
-export function integerPart(x: number): number {
-  return x >= 0 ? Math.floor(x) : Math.ceil(x);
 }
 
 /**

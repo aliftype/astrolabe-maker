@@ -12,24 +12,11 @@ test('testNormal', () => {
   assert.equal(AstroMath.normal(270.0), 270.0, '270 normalizes to 270');
 });
 
-test('testIntegerPart', () => {
-  assert.equal(AstroMath.integerPart(377.0), 377.0, '377.0 returns 377.0');
-  assert.equal(AstroMath.integerPart(481.43), 481.0, '481.43 normalizes to 481');
-  assert.equal(AstroMath.integerPart(481.53), 481.0, '481.53 normalizes to 481');
-});
-
 test('getT', () => close(T, fixtures.getT, 'getT'));
 
-test('normal, integerPart, polar', () => {
+test('normal and polar match the fixtures', () => {
   for (const [a, r] of fixtures.normal) close(AstroMath.normal(a), r, `normal(${a})`);
-  for (const [x, r] of fixtures.integerPart) close(AstroMath.integerPart(x), r, `integerPart(${x})`);
   for (const [n, d, r] of fixtures.polar) close(AstroMath.polar(n, d), r, `polar(${n}, ${d})`);
-});
-
-test('julianDay', () => {
-  for (const [m, d, y, ut, r] of fixtures.julianDay) {
-    close(AstroMath.julianDay(m, d, y, ut), r, `julianDay(${m}, ${d}, ${y}, ${ut})`);
-  }
 });
 
 const ARCSECOND = 1 / 3600;
