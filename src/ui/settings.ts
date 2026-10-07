@@ -1,55 +1,17 @@
-import { Astrolabe, type DegreeInterval } from '../astrolabe.ts';
+import { Astrolabe } from '../astrolabe.ts';
 import { Location } from '../location.ts';
+import { INPUT_CONTROLS, type InputControl } from './controls.ts';
 import { DEFAULT_LOCATION, PRESETS, type Preset, applyPreset } from './presets.ts';
 
-/** Settings accept booleans or listed option values. */
-type SettingValues<T> = [T] extends [boolean] ? 'boolean' : readonly (readonly [value: T, label: string])[];
-
-/** Settings exposed by the controls and their allowed values */
-const SETTINGS = {
-  frontPrintOption: Astrolabe.SHOWOPTIONS,
-  shapeOption: Astrolabe.SHAPEOPTIONS,
-  hourMarkings: Astrolabe.HOUROPTIONS,
-  degreeScaleType: Astrolabe.DEGREESCALEOPTIONS,
-  degreeInterval: Astrolabe.ALTITUDEINTERVALOPTIONS,
-  showThrone: 'boolean',
-  showRegistrationMarks: 'boolean',
-  showAzimuthLines: 'boolean',
-  showUnequalHoursLines: 'boolean',
-  showTwilightLines: 'boolean',
-  showAllTwilightLines: 'boolean',
-  showHousesofHeavenLines: 'boolean',
-  showHorizonPlate: 'boolean',
-  topLeft: Astrolabe.TOPLEFTOPTIONS,
-  showCosine: 'boolean',
-  use100: 'boolean',
-  gridPerDegree: 'boolean',
-  showRadials: 'boolean',
-  showArcs: 'boolean',
-  showObliqityArc: 'boolean',
-  topRight: Astrolabe.TOPRIGHTOPTIONS,
-  bottomLeft: Astrolabe.BOTTOMLEFTOPTIONS,
-  bottomRight: Astrolabe.BOTTOMRIGHTOPTIONS,
-  zodiacSymbols: 'boolean',
-  showLunarMansions: 'boolean',
-  showCotangentScale: 'boolean',
-  concentricCalendar: 'boolean',
-  showTimeCorrection: 'boolean',
-  showEquationOfTime: 'boolean',
-  reteType: Astrolabe.RETEOPTIONS,
-  printUniversalAstrolabe: 'boolean',
-  printRuleSheet: 'boolean',
-  printAlidadeSheet: 'boolean',
-  counterChanged: 'boolean',
-  printBasicHoraryQuadrant: 'boolean',
-  printAdvancedHoraryQuadrant: 'boolean',
-  printEqualHoursHoraryQuadrant: 'boolean',
-  printSineQuadrant: 'boolean',
-  printColorSineQuadrant: 'boolean',
-  printAdvancedSineQuadrant: 'boolean',
-} satisfies { [K in keyof Astrolabe]?: SettingValues<Astrolabe[K]> };
-
-type SettingKey = keyof typeof SETTINGS;
+/**
+ * Returns the astrolabe property read by a control's getter.
+ * Uses a proxy to capture the property access.
+ */
+export function settingKey(control: InputControl): keyof Astrolabe {
+  let key: string | symbol = '';
+  control.get(new Proxy({} as Astrolabe, { get: (_, property) => (key = property) }));
+  return key as keyof Astrolabe;
+}
 
 /** Creates an astrolabe with the default location; uses the first preset unless specified */
 export function createDefaultAstrolabe(preset: Preset = PRESETS[0]): Astrolabe {
@@ -75,8 +37,9 @@ export function collectSavedSettings(astrolabe: Astrolabe, preset: Preset = PRES
   if (astrolabe.location.getDisplayString() !== defaults.location.getDisplayString()) {
     saved.location = astrolabe.location.getDisplayString();
   }
-  for (const key of Object.keys(SETTINGS) as SettingKey[]) {
-    if (astrolabe[key] !== defaults[key]) saved[key] = astrolabe[key];
+  for (const control of INPUT_CONTROLS) {
+    const value = control.get(astrolabe);
+    if (value !== control.get(defaults)) saved[settingKey(control)] = value;
   }
   return saved;
 }
@@ -94,13 +57,14 @@ export function applySavedSettings(astrolabe: Astrolabe, saved: unknown): Preset
   const location = typeof values.location === 'string' ? values.location.trim().toUpperCase() : '';
   if (Location.isValidLocation(location)) astrolabe.location.setLocation(location);
 
-  for (const [key, allowedValues] of Object.entries(SETTINGS) as [SettingKey, (typeof SETTINGS)[SettingKey]][]) {
-    const value = values[key];
-    const valid =
-      allowedValues === 'boolean' ? typeof value === 'boolean' : allowedValues.some(([option]) => option === value);
-    if (!valid) continue;
-    if (key === 'degreeInterval') astrolabe.setDegreeInterval(value as DegreeInterval);
-    else Object.assign(astrolabe, { [key]: value });
+  for (const control of INPUT_CONTROLS) {
+    const value = values[settingKey(control)];
+    if (control.kind === 'checkbox') {
+      if (typeof value === 'boolean') control.set(astrolabe, value);
+    } else {
+      const match = control.options.find(([option]) => option === value);
+      if (match) control.set(astrolabe, match[0]);
+    }
   }
   return preset;
 }

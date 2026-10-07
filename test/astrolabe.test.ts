@@ -14,7 +14,7 @@ test('a new astrolabe has the default radii', () => {
   assert.equal(a.cancerRadius, 202 * t * t);
 });
 
-test('setDegreeInterval sets the almucanter and azimuth intervals', () => {
+test('derives the almucantar and azimuth intervals from the degree interval', () => {
   const expected = [
     [1, [1, 5]],
     [2, [2, 5]],
@@ -23,7 +23,7 @@ test('setDegreeInterval sets the almucanter and azimuth intervals', () => {
   ] as const;
   const a = new Astrolabe();
   for (const [degreeInterval, intervals] of expected) {
-    a.setDegreeInterval(degreeInterval);
+    a.degreeInterval = degreeInterval;
     assert.equal(a.degreeInterval, degreeInterval);
     assert.deepEqual([a.almucanterInterval, a.azimuthInterval], intervals);
   }

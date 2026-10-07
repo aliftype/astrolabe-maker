@@ -84,7 +84,7 @@ export const FRONT_CONTROLS: Control[] = [
     title: 'Set altitude angle interval',
     options: Astrolabe.ALTITUDEINTERVALOPTIONS,
     get: (a) => a.degreeInterval,
-    set: (a, value: DegreeInterval) => a.setDegreeInterval(value),
+    set: (a, value: DegreeInterval) => (a.degreeInterval = value),
     enabled: hasClimatePlate,
   },
   {
@@ -386,3 +386,13 @@ export const EXTRAS_CONTROLS: Control[] = [
     set: (a, v) => (a.counterChanged = v),
   },
 ];
+
+/** Select and checkbox controls from all tabs */
+export const INPUT_CONTROLS: InputControl[] = [
+  ...FRONT_CONTROLS,
+  ...BACK_CONTROLS,
+  ...RETE_CONTROLS,
+  ...VARIATIONS_CONTROLS,
+  ...QUADRANT_CONTROLS,
+  ...EXTRAS_CONTROLS,
+].filter((control) => control.kind === 'select' || control.kind === 'checkbox');

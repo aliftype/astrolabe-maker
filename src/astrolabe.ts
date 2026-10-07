@@ -206,9 +206,13 @@ export class Astrolabe {
   /** in degrees */
   degreeInterval: DegreeInterval;
   /** in degrees */
-  azimuthInterval: number;
+  get azimuthInterval(): number {
+    return this.degreeInterval === 10 ? 10 : 5;
+  }
   /** in degrees */
-  almucanterInterval: number;
+  get almucanterInterval(): number {
+    return this.degreeInterval;
+  }
   /** show/hide Front degree scale */
   degreeScaleType: DegreeScaleType;
   /** show/hide azimuth lines */
@@ -316,24 +320,6 @@ export class Astrolabe {
   /** 10 degree marks */
   TENL = 10;
 
-  setDegreeInterval(degreeInterval: DegreeInterval): void {
-    this.degreeInterval = degreeInterval;
-
-    if (degreeInterval === 1) {
-      this.almucanterInterval = 1;
-      this.azimuthInterval = 5;
-    } else if (degreeInterval === 2) {
-      this.almucanterInterval = 2;
-      this.azimuthInterval = 5;
-    } else if (degreeInterval === 5) {
-      this.almucanterInterval = 5;
-      this.azimuthInterval = 5;
-    } else {
-      this.almucanterInterval = 10;
-      this.azimuthInterval = 10;
-    }
-  }
-
   constructor() {
     // initialize settings
     this.userName = 'Your Name';
@@ -343,8 +329,6 @@ export class Astrolabe {
     this.plateGap = 14; //gap on edge of plate
     this.limbWidth = 0.5;
     this.degreeInterval = 5; // 5 Degrees
-    this.azimuthInterval = 5;
-    this.almucanterInterval = 5;
     this.degreeScaleType = 'none';
     this.showAzimuthLines = true;
     this.showTwilightLines = true;
