@@ -1,5 +1,5 @@
 /**
- * Ported from src/main/java/com/wymarc/astrolabe/generator/printengines/postscript/SineGrid.java
+ * Ported from https://github.com/wymarc/astrolabe-generator/blob/c351afa/src/main/java/com/wymarc/astrolabe/generator/printengines/postscript/SineGrid.java
  */
 
 import { Astrolabe } from '../astrolabe.ts';

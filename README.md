@@ -22,4 +22,4 @@ This is a port of the [Java version](https://github.com/wymarc/astrolabe-generat
 
 For more information visit:
 
-[The Astrolabe Project](http://www.astrolabeproject.com/)
+[The Astrolabe Project](https://www.astrolabeproject.com/)

@@ -15,7 +15,7 @@
  *
  * Copyright (c) 2017 Timothy J. Mitchell
  *
- * Ported from src/main/java/com/wymarc/astrolabe/Location.java
+ * Ported from https://github.com/wymarc/astrolabe-generator/blob/c351afa/src/main/java/com/wymarc/astrolabe/Location.java
  */
 
 type LocationParts = [

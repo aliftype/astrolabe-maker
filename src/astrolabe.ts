@@ -15,7 +15,7 @@
  *
  * Copyright (c) 2017 Timothy J. Mitchell
  *
- * Ported from src/main/java/com/wymarc/astrolabe/Astrolabe.java
+ * Ported from https://github.com/wymarc/astrolabe-generator/blob/c351afa/src/main/java/com/wymarc/astrolabe/Astrolabe.java
  */
 
 import { Location } from './location.ts';
@@ -376,7 +376,6 @@ export class Astrolabe {
     this.printRuleSheet = false;
     this.counterChanged = true;
 
-    // todo this needs to have the eps code removed
     this.capricornRadius = (72 * this.plateDiameter) / 2.0 - this.plateGap;
     this.equatorRadius = this.capricornRadius * Math.tan(toRadians((90 - 23.44) / 2.0));
     this.cancerRadius = this.equatorRadius * Math.tan(toRadians((90 - 23.44) / 2.0));

@@ -15,7 +15,7 @@
  *
  * Copyright (c) 2017 Timothy J. Mitchell
  *
- * Ported from src/main/java/com/wymarc/astrolabe/generator/printengines/postscript/extras/horary/EqualHours.java
+ * Ported from https://github.com/wymarc/astrolabe-generator/blob/c351afa/src/main/java/com/wymarc/astrolabe/generator/printengines/postscript/extras/horary/EqualHours.java
  */
 
 /**
@@ -23,8 +23,8 @@
  * Quadrant and  print the results to an SVG file.
  * Note that this file is static with no inputs. Software is included for reference.
  *
- * link      http://astrolabeproject.com.com
- * link      http://www.astrolabes.org
+ * link      https://www.astrolabeproject.com
+ * link      https://web.archive.org/web/20170315132439/http://www.astrolabes.org/
  */
 
 import { Astrolabe } from '../astrolabe.ts';

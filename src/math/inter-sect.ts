@@ -15,7 +15,7 @@
  *
  * Copyright (c) 2017 Timothy J. Mitchell
  *
- * Ported from src/main/java/com/wymarc/astrolabe/math/InterSect.java
+ * Ported from https://github.com/wymarc/astrolabe-generator/blob/c351afa/src/main/java/com/wymarc/astrolabe/math/InterSect.java
  */
 
 import { toDegrees } from './astro-math.ts';
@@ -26,8 +26,8 @@ import { toDegrees } from './astro-math.ts';
  *
  * @author    Timothy J. Mitchell (wymarc@hotmail.com) (Modified from other sources-see below)
  *
- * link      http://astrolabeproject.com
- * link      http://www.astrolabes.org
+ * link      https://www.astrolabeproject.com
+ * link      https://web.archive.org/web/20170315132439/http://www.astrolabes.org/
  *
  *
  * version   3.0

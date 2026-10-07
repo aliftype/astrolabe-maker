@@ -15,7 +15,7 @@
  *
  * Copyright (c) 2017 Timothy J. Mitchell
  *
- * Ported from src/main/java/com/wymarc/astrolabe/math/AstroMath.java
+ * Ported from https://github.com/wymarc/astrolabe-generator/blob/c351afa/src/main/java/com/wymarc/astrolabe/math/AstroMath.java
  */
 
 import * as Astronomy from 'astronomy-engine';
@@ -83,7 +83,7 @@ export function julianDay(month: number, day: number, year: number, ut: number):
   let jMonth: number;
   let jYear: number;
 
-  month++; // note: in java month is 0-11 we need 1-12
+  month++;
 
   if (month > 2) {
     jMonth = month + 1;
