@@ -13,6 +13,7 @@ import fontUrl from '../../assets/fonts/urw-base35/NimbusRoman-Regular.otf?url';
 import symbolsFontUrl from '../../assets/fonts/noto/NotoSansSymbols-Regular.ttf?url';
 import assemblyUrl from '../../assets/reference/Astrolabe_assembly.pdf?url';
 import citiesUrl from '../../assets/data/cities.json?url';
+import infoIcon from '../../assets/icons/fontra/info.svg?raw';
 import saveIcon from '@tabler/icons/outline/device-floppy.svg?raw';
 import printIcon from '@tabler/icons/outline/printer.svg?raw';
 
@@ -39,13 +40,15 @@ const TABS = createTabs(font, astrolabe);
 const tabs = document.querySelector<HTMLElement>('#tabs')!;
 const preview = document.querySelector<HTMLDivElement>('#preview')!;
 const options = document.querySelector<HTMLFormElement>('#options')!;
+const locationTab = document.querySelector<HTMLButtonElement>('#locationTab')!;
+const locationPanel = document.querySelector<HTMLElement>('#locationPanel')!;
 const userName = document.querySelector<HTMLInputElement>('#userName')!;
 const locationName = document.querySelector<HTMLInputElement>('#locationName')!;
 const location = document.querySelector<HTMLInputElement>('#location')!;
 const locationError = document.querySelector<HTMLParagraphElement>('#locationError')!;
 const cityList = document.querySelector<HTMLDataListElement>('#cities')!;
 const presets = document.querySelector<HTMLDivElement>('#presets')!;
-const status = document.querySelector<HTMLSpanElement>('#status')!;
+const status = document.querySelector<HTMLParagraphElement>('#status')!;
 const printArea = document.querySelector<HTMLDivElement>('#print')!;
 
 let activeTab = TABS[0];
@@ -213,14 +216,21 @@ for (const tab of TABS) {
   const button = document.createElement('button');
   button.type = 'button';
   button.setAttribute('role', 'tab');
-  button.textContent = tab.name;
+  button.setAttribute('aria-label', tab.name);
   button.title = tab.title;
-  button.addEventListener('click', () => selectTab(tab));
+  button.innerHTML = tab.icon;
+  button.addEventListener('click', () => {
+    options.hidden = tab === activeTab && !options.hidden;
+    if (tab !== activeTab) selectTab(tab);
+  });
   tabs.append(button);
   tabButtons.set(tab, button);
 
   const panel = document.createElement('div');
   panel.setAttribute('role', 'tabpanel');
+  const heading = document.createElement('h2');
+  heading.textContent = tab.name;
+  panel.append(heading);
   for (const control of tab.controls) {
     if (control.kind === 'separator') {
       panel.append(document.createElement('hr'));
@@ -236,6 +246,12 @@ for (const tab of TABS) {
   options.append(panel);
   panels.set(tab, panel);
 }
+
+locationTab.innerHTML = infoIcon;
+locationTab.addEventListener('click', () => {
+  locationPanel.hidden = !locationPanel.hidden;
+  locationTab.setAttribute('aria-expanded', String(!locationPanel.hidden));
+});
 
 userName.value = astrolabe.userName;
 locationName.value = astrolabe.location.locationName;
@@ -397,7 +413,8 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-dialog]
 for (const element of document.querySelectorAll('.version-number')) element.textContent = version;
 document.querySelector<HTMLAnchorElement>('#assembly')!.href = assemblyUrl;
 document.querySelector('#toolbar [data-action=save]')!.innerHTML = saveIcon;
-document.querySelector('#toolbar [data-action=print-all]')!.innerHTML = printIcon;
+document.querySelector('#toolbar [data-action=print-all]')!.innerHTML = printIcon + printIcon;
+document.querySelector('#toolbar [data-action=print-current]')!.innerHTML = printIcon;
 
 refresh();
 selectTab(activeTab);

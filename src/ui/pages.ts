@@ -20,6 +20,12 @@ import {
   VARIATIONS_CONTROLS,
   withinLimits,
 } from './controls.ts';
+import frontIcon from '../../assets/icons/front.svg?raw';
+import backIcon from '../../assets/icons/back.svg?raw';
+import reteIcon from '../../assets/icons/rete.svg?raw';
+import variationsIcon from '../../assets/icons/universal.svg?raw';
+import quadrantsIcon from '../../assets/icons/quadrant.svg?raw';
+import extrasIcon from '../../assets/icons/rule.svg?raw';
 
 export interface Page {
   file: string;
@@ -30,6 +36,8 @@ export interface Page {
 export interface Tab {
   name: string;
   title: string;
+  /** The SVG markup of the tab's icon. */
+  icon: string;
   controls: Control[];
   pages: Page[];
 }
@@ -39,18 +47,21 @@ export function createTabs(font: Font, astrolabe: Astrolabe): Tab[] {
     {
       name: 'Front',
       title: 'Front options',
+      icon: frontIcon,
       controls: FRONT_CONTROLS,
       pages: [{ file: 'AstrolabeFront.svg', createPage: () => FrontPrintEngine.createFront(font, astrolabe) }],
     },
     {
       name: 'Back',
       title: 'Back options',
+      icon: backIcon,
       controls: BACK_CONTROLS,
       pages: [{ file: 'AstrolabeBack.svg', createPage: () => BackPrintEngine.createBack(font, astrolabe) }],
     },
     {
       name: 'Rete and Rules',
       title: 'Rete and Rules options',
+      icon: reteIcon,
       controls: RETE_CONTROLS,
       pages: [
         { file: 'AstrolabeRete.svg', createPage: () => RetePrintEngine.createRete(font, astrolabe) },
@@ -60,6 +71,7 @@ export function createTabs(font: Font, astrolabe: Astrolabe): Tab[] {
     {
       name: 'Astrolabe Variations',
       title: 'Astrolabe Variations',
+      icon: variationsIcon,
       controls: VARIATIONS_CONTROLS,
       pages: [
         {
@@ -82,6 +94,7 @@ export function createTabs(font: Font, astrolabe: Astrolabe): Tab[] {
     {
       name: 'Quadrants',
       title: 'Quadrants options',
+      icon: quadrantsIcon,
       controls: QUADRANT_CONTROLS,
       pages: [
         {
@@ -124,6 +137,7 @@ export function createTabs(font: Font, astrolabe: Astrolabe): Tab[] {
     {
       name: 'Extras',
       title: 'Extras to add',
+      icon: extrasIcon,
       controls: EXTRAS_CONTROLS,
       pages: [
         {

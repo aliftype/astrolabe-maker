@@ -32,31 +32,43 @@
           </div>
         </details>
       </div>
-      <div id="toolbar">
-        <button type="button" class="icon" data-action="save" title="Save" aria-label="Save"></button>
-        <button type="button" class="icon" data-action="print-all" title="Print" aria-label="Print"></button>
-        <span class="separator"></span>
-        <label title="Name on astrolabe (optional)">Name <input id="userName" /></label>
-        <label title="Name of location (optional)">Location name <input id="locationName" list="cities" /></label>
-        <datalist id="cities"></datalist>
-        <label title="Location Coordinates (DDMMSSH DDDMMSSH)"
-          >Location <input id="location" spellcheck="false"
-        /></label>
-        <p id="locationError" role="alert"></p>
-      </div>
+      <p id="status" role="status"></p>
     </header>
-    <nav id="tabs" role="tablist"></nav>
     <main>
-      <form id="options"></form>
+      <nav id="tabs" role="tablist" aria-orientation="vertical"></nav>
+      <form id="options" class="panel"></form>
       <div id="preview"></div>
+      <div id="toolbar">
+        <button type="button" data-action="save" title="Save" aria-label="Save"></button>
+        <button type="button" data-action="print-all" title="Print all" aria-label="Print all"></button>
+        <button
+          type="button"
+          data-action="print-current"
+          title="Print current view"
+          aria-label="Print current view"
+        ></button>
+      </div>
+      <button
+        type="button"
+        id="locationTab"
+        title="Name and location"
+        aria-label="Name and location"
+        aria-controls="locationPanel"
+        aria-expanded="true"
+      ></button>
+      <aside id="locationPanel" class="panel">
+        <div>
+          <h2>Name and Location</h2>
+          <label title="Name on astrolabe (optional)">Name <input id="userName" /></label>
+          <label title="Name of location (optional)">Location name <input id="locationName" list="cities" /></label>
+          <datalist id="cities"></datalist>
+          <label title="Location Coordinates (DDMMSSH DDDMMSSH)"
+            >Location <input id="location" spellcheck="false"
+          /></label>
+          <p id="locationError" role="alert"></p>
+        </div>
+      </aside>
     </main>
-    <footer>
-      <span id="status" role="status"></span>
-      <span
-        >v<span class="version-number"></span>
-        <a href="https://www.astrolabeproject.com" target="_blank">astrolabeproject.com</a></span
-      >
-    </footer>
     <div id="print"></div>
     <dialog id="about" class="info" aria-label="About">
       <form method="dialog">

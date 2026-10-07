@@ -26,6 +26,7 @@
     "update-expectations": "vitest run -u test/render.test.ts"
   },
   "dependencies": {
+    "@fontsource/inria-sans": "^5.3.0",
     "@tabler/icons": "^3.49.0",
     "astronomy-engine": "^2.1.19",
     "fflate": "^0.8.3",
