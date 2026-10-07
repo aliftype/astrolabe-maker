@@ -6,7 +6,7 @@ import { Font } from '../graphics/font.ts';
 import type { InputControl } from './controls.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages } from './pages.ts';
 import { DEFAULT_LOCATION, PRESETS, applyPreset } from './presets.ts';
-import packageJson from '../../package.json' with { type: 'json' };
+import { version } from '../../package.json';
 import fontUrl from '../../assets/fonts/urw-base35/NimbusRoman-Regular.otf?url';
 import symbolsFontUrl from '../../assets/fonts/noto/NotoSansSymbols-Regular.ttf?url';
 import assemblyUrl from '../../assets/reference/Astrolabe_assembly.pdf?url';
@@ -17,7 +17,6 @@ const LOCATION_ERROR =
 
 const symbolsFont = new Font(await (await fetch(symbolsFontUrl)).arrayBuffer());
 const font = new Font(await (await fetch(fontUrl)).arrayBuffer(), symbolsFont);
-const { version } = packageJson;
 const astrolabe = new Astrolabe();
 // The Java generator starts from the default location and the first predefined astrolabe
 astrolabe.location.locationName = DEFAULT_LOCATION.name;
