@@ -960,7 +960,6 @@ function buildBackLimb(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
  */
 function labelBack(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   // get labels
-  const meFecit = 'astrolabeproject.com me fecit';
   const owner = myAstrolabe.userName;
   const local = myAstrolabe.location.locationName;
 
@@ -971,17 +970,11 @@ function labelBack(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   const longitudeLabel = 'Longitude: ' + degreeString + minuteString + myAstrolabe.location.lonHemisphere;
 
   // determine label positions
-  let fecitPos: number;
   let ownerPos: number;
   let correctionPos: number;
   let lonLabelPos: number;
   let localPos: number;
 
-  if (myAstrolabe.concentricCalendar) {
-    fecitPos = myAstrolabe.materRadius - 60;
-  } else {
-    fecitPos = myAstrolabe.materRadius - 37;
-  }
   if (myAstrolabe.showCotangentScale) {
     // make room
     ownerPos = myAstrolabe.materRadius - 91;
@@ -994,9 +987,6 @@ function labelBack(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     lonLabelPos = myAstrolabe.materRadius - 98;
     localPos = myAstrolabe.materRadius - 108;
   }
-  ctx.font = '5px serif';
-  SVGToolKit.drawInsideCircularText(ctx, meFecit, 5, 90, fecitPos);
-
   ctx.font = '7px serif';
 
   if (owner.length > 0 && owner !== 'Your Name') {
