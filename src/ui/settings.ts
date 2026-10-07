@@ -1,7 +1,7 @@
 import { Astrolabe } from '../astrolabe.ts';
 import { Location } from '../location.ts';
 import { INPUT_CONTROLS, type InputControl } from './controls.ts';
-import { DEFAULT_LOCATION, PRESETS, type Preset, applyPreset } from './presets.ts';
+import { PRESETS, type Preset, applyPreset } from './presets.ts';
 
 /**
  * Returns the astrolabe property read by a control's getter.
@@ -16,8 +16,6 @@ export function settingKey(control: InputControl): keyof Astrolabe {
 /** Creates an astrolabe with the default location; uses the first preset unless specified */
 export function createDefaultAstrolabe(preset: Preset = PRESETS[0]): Astrolabe {
   const astrolabe = new Astrolabe();
-  astrolabe.location.locationName = DEFAULT_LOCATION.name;
-  astrolabe.location.setLocation(DEFAULT_LOCATION.location);
   applyPreset(astrolabe, preset);
   return astrolabe;
 }

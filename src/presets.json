@@ -1,8 +1,4 @@
 {
-  "defaultLocation": {
-    "name": "Pennsic War",
-    "location": "405835N 0800809W"
-  },
   "presets": [
     {
       "name": "Default Astrolabe",

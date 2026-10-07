@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="8.5in" height="11in" viewBox="0 0 612 792">
-<defs><clipPath id="clip0"><path d="M72 162L72 597A435 435 0 0 0 507 162"/></clipPath><clipPath id="clip1"><path d="M72 162L72 597A435 435 0 0 0 507 162"/></clipPath><clipPath id="clip2"><path d="M72 162L72 597A435 435 0 0 0 507 162"/></clipPath><clipPath id="clip3"><path d="M72 162L72 597A435 435 0 0 0 507 162"/></clipPath><clipPath id="clip4"><path d="M72 162L72 597A435 435 0 0 0 507 162"/></clipPath><clipPath id="clip5"><path d="M72 162L72 597A435 435 0 0 0 507 162"/></clipPath><clipPath id="clip6"><path d="M72 162L72 597A435 435 0 0 0 507 162"/></clipPath></defs>
+<defs><clipPath id="clip0"><path d="M72 162L72 597A435 435 0 0 0 507 162"/></clipPath><clipPath id="clip1"><path d="M72 162L72 597A435 435 0 0 0 507 162"/></clipPath><clipPath id="clip2"><path d="M72 162L72 597A435 435 0 0 0 507 162"/></clipPath><clipPath id="clip3"><path d="M72 162L72 597A435 435 0 0 0 507 162"/></clipPath><clipPath id="clip4"><path d="M72 162L72 597A435 435 0 0 0 507 162"/></clipPath><clipPath id="clip5"><path d="M72 162L72 597A435 435 0 0 0 507 162"/></clipPath></defs>
 <g fill="none" stroke-miterlimit="10" font-family="'Nimbus Roman', 'Nimbus Roman No9 L', 'TeX Gyre Termes', 'Times New Roman', Times, serif" xml:space="preserve">
 <path d="M0 792L0 0L612 0L612 792Z" fill="#ffffff"/>
 <path d="M41 756A5 5 0 0 1 31 756A5 5 0 0 1 41 756" stroke="#000000" stroke-width="0.1"/>
@@ -155,60 +155,53 @@
 <text transform="matrix(0.02 -1 1 0.02 553.901 171.773)" font-size="10" text-anchor="middle" fill="#000000">9</text>
 <text transform="matrix(0.01 -1 1 0.01 553.977 166.756)" font-size="10" text-anchor="middle" fill="#000000">0</text>
 <path d="M72 162A217.5 217.5 0 0 0 507 162" stroke="#000000" stroke-width="0.4"/>
-<path d="M72 576.779A414.779 414.779 0 0 0 467.499 286.991" stroke="#000000" stroke-width="0.4"/>
-<path d="M72 490.416A328.416 328.416 0 0 0 319.948 377.358" stroke="#000000" stroke-width="0.4"/>
-<path d="M72 349.858A187.858 187.858 0 0 0 153.128 331.437" stroke="#000000" stroke-width="0.4"/>
-<path d="M72 347.858A185.858 185.858 0 0 0 151.409 330.039" stroke="#000000" stroke-width="0.4"/>
-<text transform="matrix(0.212 -0.977 0.977 0.212 509.855 256.801)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.201 -0.98 0.98 0.201 510.889 251.89)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.206 -0.979 0.979 0.206 525.057 257.439)" font-size="10" text-anchor="middle" fill="#000000">1</text>
+<path d="M72 594.096A432.096 432.096 0 0 0 501.211 211.846" stroke="#000000" stroke-width="0.4"/>
+<path d="M72 538.484A376.484 376.484 0 0 0 397.839 350.597" stroke="#000000" stroke-width="0.4"/>
+<path d="M72 420.744A258.744 258.744 0 0 0 225.904 369.995" stroke="#000000" stroke-width="0.4"/>
+<path d="M72 418.744A256.744 256.744 0 0 0 223.534 369.255" stroke="#000000" stroke-width="0.4"/>
+<text transform="matrix(0.235 -0.972 0.972 0.235 507.473 267.2)" font-size="10" text-anchor="middle" fill="#000000">1</text>
+<text transform="matrix(0.224 -0.975 0.975 0.224 508.624 262.315)" font-size="10" text-anchor="middle" fill="#000000">1</text>
+<text transform="matrix(0.229 -0.973 0.973 0.229 522.656 268.199)" font-size="10" text-anchor="middle" fill="#000000">1</text>
 <text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
 <text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 <g clip-path="url(#clip0)">
-<path d="M148.694 333.489A221.343 221.343 0 0 0 497.658 251.667" stroke="#000000" stroke-width="0.4"/>
+<path d="M218.904 374.997A221.874 221.874 0 0 0 495.402 261.777" stroke="#000000" stroke-width="0.4"/>
 </g>
-<text transform="matrix(0.413 -0.911 0.911 0.413 479.972 347.101)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.403 -0.915 0.915 0.403 482.02 342.519)" font-size="10" text-anchor="middle" fill="#000000">0</text>
-<text transform="matrix(0.408 -0.913 0.913 0.408 494.697 350.934)" font-size="10" text-anchor="middle" fill="#000000">2</text>
+<text transform="matrix(0.452 -0.892 0.892 0.452 471.694 364.358)" font-size="10" text-anchor="middle" fill="#000000">1</text>
+<text transform="matrix(0.442 -0.897 0.897 0.442 473.936 359.867)" font-size="10" text-anchor="middle" fill="#000000">0</text>
+<text transform="matrix(0.447 -0.895 0.895 0.447 486.242 368.816)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 <text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
 <text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 <g clip-path="url(#clip1)">
-<path d="M135.694 338.73A229.166 229.166 0 0 0 469.134 339.508" stroke="#000000" stroke-width="0.4"/>
+<path d="M198.378 387.781A226.675 226.675 0 0 0 461.19 356.309" stroke="#000000" stroke-width="0.4"/>
 </g>
-<text transform="matrix(0.59 -0.808 0.808 0.59 433.871 426.108)" font-size="10" text-anchor="middle" fill="#000000">9</text>
-<text transform="matrix(0.59 -0.808 0.808 0.59 445.988 434.951)" font-size="10" text-anchor="middle" fill="#000000">3</text>
+<text transform="matrix(0.639 -0.77 0.77 0.639 416.759 448.086)" font-size="10" text-anchor="middle" fill="#000000">9</text>
+<text transform="matrix(0.639 -0.77 0.77 0.639 428.303 457.664)" font-size="10" text-anchor="middle" fill="#000000">3</text>
 <text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
 <text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 <g clip-path="url(#clip2)">
-<path d="M115.015 344.867A234.546 234.546 0 0 0 423.371 418.444" stroke="#000000" stroke-width="0.4"/>
+<path d="M165.726 403.172A221.918 221.918 0 0 0 406.755 439.784" stroke="#000000" stroke-width="0.4"/>
 </g>
-<text transform="matrix(0.742 -0.671 0.671 0.742 372.523 494.25)" font-size="10" text-anchor="middle" fill="#000000">8</text>
-<text transform="matrix(0.742 -0.671 0.671 0.742 382.585 505.374)" font-size="10" text-anchor="middle" fill="#000000">4</text>
+<text transform="matrix(0.795 -0.607 0.607 0.795 343.762 518.159)" font-size="10" text-anchor="middle" fill="#000000">8</text>
+<text transform="matrix(0.795 -0.607 0.607 0.795 352.861 530.084)" font-size="10" text-anchor="middle" fill="#000000">4</text>
 <text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
 <text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 <g clip-path="url(#clip3)">
-<path d="M88.064 349.17A234.06 234.06 0 0 0 363.803 484.608" stroke="#000000" stroke-width="0.4"/>
+<path d="M123.174 415.633A207.971 207.971 0 0 0 335.876 507.824" stroke="#000000" stroke-width="0.4"/>
 </g>
-<text transform="matrix(0.859 -0.512 0.512 0.859 301.515 546.743)" font-size="10" text-anchor="middle" fill="#000000">7</text>
-<text transform="matrix(0.859 -0.512 0.512 0.859 309.199 559.625)" font-size="10" text-anchor="middle" fill="#000000">5</text>
+<text transform="matrix(0.909 -0.417 0.417 0.909 258.904 569.15)" font-size="10" text-anchor="middle" fill="#000000">7</text>
+<text transform="matrix(0.909 -0.417 0.417 0.909 265.162 582.782)" font-size="10" text-anchor="middle" fill="#000000">5</text>
 <text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
 <text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 <g clip-path="url(#clip4)">
-<path d="M56.68 349.232A228.18 228.18 0 0 0 294.855 535.578" stroke="#000000" stroke-width="0.4"/>
+<path d="M73.621 420.739A190.779 190.779 0 0 0 446.613 383.111" stroke="#000000" stroke-width="0.4"/>
 </g>
-<text transform="matrix(0.939 -0.344 0.344 0.939 226.233 582.614)" font-size="10" text-anchor="middle" fill="#000000">6</text>
-<text transform="matrix(0.939 -0.344 0.344 0.939 231.397 596.697)" font-size="10" text-anchor="middle" fill="#000000">6</text>
+<text transform="matrix(0.977 -0.215 0.215 0.977 168.16 599.558)" font-size="10" text-anchor="middle" fill="#000000">6</text>
+<text transform="matrix(0.977 -0.215 0.215 0.977 171.379 614.209)" font-size="10" text-anchor="middle" fill="#000000">6</text>
 <text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
 <text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
 <g clip-path="url(#clip5)">
-<path d="M23.001 343.355A219.334 219.334 0 1 0 461.465 355.757" stroke="#000000" stroke-width="0.4"/>
-</g>
-<text transform="matrix(0.984 -0.18 0.18 0.984 152.739 602.664)" font-size="10" text-anchor="middle" fill="#000000">5</text>
-<text transform="matrix(0.984 -0.18 0.18 0.984 155.442 617.419)" font-size="10" text-anchor="middle" fill="#000000">7</text>
-<text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
-<g clip-path="url(#clip6)">
-<path d="M-10.678 330.686A210.193 210.193 0 0 0 388.412 460.511" stroke="#000000" stroke-width="0.4"/>
+<path d="M20.444 415.556A175.064 175.064 0 0 0 350.158 496.445" stroke="#000000" stroke-width="0.4"/>
 </g>
 </g>
 </svg>

@@ -51,6 +51,8 @@ function makeAstrolabe(settings: TestCase['settings']): Astrolabe {
   for (const [key, value] of Object.entries(settings)) {
     if (key === 'location') {
       astrolabe.location.setLocation(String(value));
+      // Leave the place name blank for manually entered coordinates.
+      if (!('locationName' in settings)) astrolabe.location.locationName = '';
     } else if (key === 'locationName') {
       astrolabe.location.locationName = String(value);
     } else if (key in astrolabe) {

@@ -323,7 +323,7 @@ export class Astrolabe {
   constructor() {
     // initialize settings
     this.userName = 'Your Name';
-    this.location = new Location('Pennsic War', 40, 58, 35, 'N', 80, 8, 9, 'W');
+    this.location = new Location('Cairo, Egypt', 30, 3, 45, 'N', 31, 14, 59, 'E');
     this.epochYear = new Date().getFullYear();
     this.plateDiameter = 6;
     this.plateGap = 14; //gap on edge of plate

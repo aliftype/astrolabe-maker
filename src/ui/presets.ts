@@ -9,9 +9,6 @@ export interface Preset {
   settings: PresetSettings;
 }
 
-/** Initial location. */
-export const DEFAULT_LOCATION: { name: string; location: string } = presets.defaultLocation;
-
 // JSON gives the option values as strings; the cast assumes they are valid options.
 export const PRESETS = presets.presets as Preset[];
 

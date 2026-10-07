@@ -1427,9 +1427,9 @@
 <text transform="matrix(0.991 -0.134 0.134 0.991 331.656 586.278)" font-size="5" text-anchor="middle" fill="#000000">c</text>
 <text transform="matrix(0.99 -0.143 0.143 0.99 333.46 586.026)" font-size="5" text-anchor="middle" fill="#000000">i</text>
 <text transform="matrix(0.989 -0.15 0.15 0.989 334.847 585.821)" font-size="5" text-anchor="middle" fill="#000000">t</text>
-<text transform="matrix(1 0 0 1 306 547)" font-size="7" text-anchor="middle" fill="#000000">Time correction: 20 Minutes 32 Seconds</text>
-<text transform="matrix(1 0 0 1 306 537)" font-size="7" text-anchor="middle" fill="#000000">Longitude: 80° 8′W</text>
-<text transform="matrix(1 0 0 1 306 527)" font-size="7" text-anchor="middle" fill="#000000">Pennsic War</text>
+<text transform="matrix(1 0 0 1 306 547)" font-size="7" text-anchor="middle" fill="#000000">Time correction: 4 Minutes 59 Seconds</text>
+<text transform="matrix(1 0 0 1 306 537)" font-size="7" text-anchor="middle" fill="#000000">Longitude: 31° 14′E</text>
+<text transform="matrix(1 0 0 1 306 527)" font-size="7" text-anchor="middle" fill="#000000">Cairo, Egypt</text>
 <path d="M121 396L491 396L491 396A185 185 0 0 0 121 396" stroke="#000000" stroke-width="0.1"/>
 <path d="M127.304 348.118A357.393 357.393 0 0 0 306 396" stroke="#000000" stroke-width="0.1"/>
 <path d="M145.785 303.5A185 185 0 0 0 306 396" stroke="#000000" stroke-width="0.1"/>
