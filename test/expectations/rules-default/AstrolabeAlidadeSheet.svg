@@ -1,0 +1,804 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="8.5in" height="11in" viewBox="0 0 612 792">
+<g fill="none" stroke-miterlimit="10" font-family="'Nimbus Roman', 'Nimbus Roman No9 L', 'TeX Gyre Termes', 'Times New Roman', Times, serif" xml:space="preserve">
+<path d="M306 745L89 745L59 725L59 720L281 720L281 725L59 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 695L523 695L553 715L553 720L331 720L331 715L553 715" stroke="#000000" stroke-width="0.1"/>
+<path d="M331 720A25 25 0 0 1 281 720A25 25 0 0 1 331 720" stroke="#000000" stroke-width="0.1"/>
+<path d="M311 720A5 5 0 0 1 301 720A5 5 0 0 1 311 720" stroke="#000000" stroke-width="0.1"/>
+<path d="M301 720L311 720" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 715L306 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M281 720L281 730" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 276 735)" font-size="6" fill="#000000"> 0</text>
+<path d="M278.333 720L278.333 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M275.667 720L275.667 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M273 720L273 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M270.333 720L270.333 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M267.667 720L267.667 730" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 262.667 735)" font-size="6" fill="#000000"> 5</text>
+<path d="M265 720L265 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M262.333 720L262.333 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M259.667 720L259.667 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M257 720L257 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M254.333 720L254.333 730" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 249.333 735)" font-size="6" fill="#000000"> 10</text>
+<path d="M251.667 720L251.667 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M249 720L249 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M246.333 720L246.333 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M243.667 720L243.667 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M241 720L241 730" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 236 735)" font-size="6" fill="#000000"> 15</text>
+<path d="M238.333 720L238.333 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M235.667 720L235.667 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M233 720L233 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M230.333 720L230.333 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M227.667 720L227.667 730" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 222.667 735)" font-size="6" fill="#000000"> 20</text>
+<path d="M225 720L225 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M222.333 720L222.333 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M219.667 720L219.667 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M217 720L217 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M214.333 720L214.333 730" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 209.333 735)" font-size="6" fill="#000000"> 25</text>
+<path d="M211.667 720L211.667 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M209 720L209 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M206.333 720L206.333 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M203.667 720L203.667 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M201 720L201 730" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 196 735)" font-size="6" fill="#000000"> 30</text>
+<path d="M198.333 720L198.333 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M195.667 720L195.667 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M193 720L193 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M190.333 720L190.333 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M187.667 720L187.667 730" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 182.667 735)" font-size="6" fill="#000000"> 35</text>
+<path d="M185 720L185 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M182.333 720L182.333 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M179.667 720L179.667 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M177 720L177 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M174.333 720L174.333 730" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 169.333 735)" font-size="6" fill="#000000"> 40</text>
+<path d="M171.667 720L171.667 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M169 720L169 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M166.333 720L166.333 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M163.667 720L163.667 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M161 720L161 730" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 156 735)" font-size="6" fill="#000000"> 45</text>
+<path d="M158.333 720L158.333 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M155.667 720L155.667 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M153 720L153 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M150.333 720L150.333 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M147.667 720L147.667 730" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 142.667 735)" font-size="6" fill="#000000"> 50</text>
+<path d="M145 720L145 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M142.333 720L142.333 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M139.667 720L139.667 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M137 720L137 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M134.333 720L134.333 730" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 129.333 735)" font-size="6" fill="#000000"> 55</text>
+<path d="M131.667 720L131.667 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M129 720L129 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M126.333 720L126.333 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M123.667 720L123.667 725" stroke="#000000" stroke-width="0.1"/>
+<path d="M121 720L121 730" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 116 735)" font-size="6" fill="#000000"> 60</text>
+<path d="M306 673L89 673L59 653L59 648L281 648L281 653L59 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 623L523 623L553 643L553 648L331 648L331 643L553 643" stroke="#000000" stroke-width="0.1"/>
+<path d="M331 648A25 25 0 0 1 281 648A25 25 0 0 1 331 648" stroke="#000000" stroke-width="0.1"/>
+<path d="M311 648A5 5 0 0 1 301 648A5 5 0 0 1 311 648" stroke="#000000" stroke-width="0.1"/>
+<path d="M301 648L311 648" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 643L306 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M281 648L281 658" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 276 663)" font-size="6" fill="#000000"> 0</text>
+<path d="M278.333 648L278.333 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M275.667 648L275.667 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M273 648L273 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M270.333 648L270.333 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M267.667 648L267.667 658" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 262.667 663)" font-size="6" fill="#000000"> 5</text>
+<path d="M265 648L265 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M262.333 648L262.333 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M259.667 648L259.667 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M257 648L257 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M254.333 648L254.333 658" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 249.333 663)" font-size="6" fill="#000000"> 10</text>
+<path d="M251.667 648L251.667 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M249 648L249 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M246.333 648L246.333 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M243.667 648L243.667 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M241 648L241 658" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 236 663)" font-size="6" fill="#000000"> 15</text>
+<path d="M238.333 648L238.333 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M235.667 648L235.667 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M233 648L233 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M230.333 648L230.333 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M227.667 648L227.667 658" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 222.667 663)" font-size="6" fill="#000000"> 20</text>
+<path d="M225 648L225 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M222.333 648L222.333 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M219.667 648L219.667 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M217 648L217 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M214.333 648L214.333 658" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 209.333 663)" font-size="6" fill="#000000"> 25</text>
+<path d="M211.667 648L211.667 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M209 648L209 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M206.333 648L206.333 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M203.667 648L203.667 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M201 648L201 658" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 196 663)" font-size="6" fill="#000000"> 30</text>
+<path d="M198.333 648L198.333 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M195.667 648L195.667 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M193 648L193 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M190.333 648L190.333 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M187.667 648L187.667 658" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 182.667 663)" font-size="6" fill="#000000"> 35</text>
+<path d="M185 648L185 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M182.333 648L182.333 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M179.667 648L179.667 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M177 648L177 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M174.333 648L174.333 658" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 169.333 663)" font-size="6" fill="#000000"> 40</text>
+<path d="M171.667 648L171.667 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M169 648L169 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M166.333 648L166.333 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M163.667 648L163.667 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M161 648L161 658" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 156 663)" font-size="6" fill="#000000"> 45</text>
+<path d="M158.333 648L158.333 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M155.667 648L155.667 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M153 648L153 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M150.333 648L150.333 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M147.667 648L147.667 658" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 142.667 663)" font-size="6" fill="#000000"> 50</text>
+<path d="M145 648L145 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M142.333 648L142.333 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M139.667 648L139.667 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M137 648L137 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M134.333 648L134.333 658" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 129.333 663)" font-size="6" fill="#000000"> 55</text>
+<path d="M131.667 648L131.667 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M129 648L129 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M126.333 648L126.333 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M123.667 648L123.667 653" stroke="#000000" stroke-width="0.1"/>
+<path d="M121 648L121 658" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 116 663)" font-size="6" fill="#000000"> 60</text>
+<path d="M306 601L89 601L59 581L59 576L281 576L281 581L59 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 551L523 551L553 571L553 576L331 576L331 571L553 571" stroke="#000000" stroke-width="0.1"/>
+<path d="M331 576A25 25 0 0 1 281 576A25 25 0 0 1 331 576" stroke="#000000" stroke-width="0.1"/>
+<path d="M311 576A5 5 0 0 1 301 576A5 5 0 0 1 311 576" stroke="#000000" stroke-width="0.1"/>
+<path d="M301 576L311 576" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 571L306 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M281 576L281 586" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 276 591)" font-size="6" fill="#000000"> 0</text>
+<path d="M278.333 576L278.333 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M275.667 576L275.667 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M273 576L273 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M270.333 576L270.333 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M267.667 576L267.667 586" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 262.667 591)" font-size="6" fill="#000000"> 5</text>
+<path d="M265 576L265 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M262.333 576L262.333 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M259.667 576L259.667 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M257 576L257 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M254.333 576L254.333 586" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 249.333 591)" font-size="6" fill="#000000"> 10</text>
+<path d="M251.667 576L251.667 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M249 576L249 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M246.333 576L246.333 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M243.667 576L243.667 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M241 576L241 586" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 236 591)" font-size="6" fill="#000000"> 15</text>
+<path d="M238.333 576L238.333 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M235.667 576L235.667 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M233 576L233 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M230.333 576L230.333 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M227.667 576L227.667 586" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 222.667 591)" font-size="6" fill="#000000"> 20</text>
+<path d="M225 576L225 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M222.333 576L222.333 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M219.667 576L219.667 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M217 576L217 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M214.333 576L214.333 586" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 209.333 591)" font-size="6" fill="#000000"> 25</text>
+<path d="M211.667 576L211.667 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M209 576L209 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M206.333 576L206.333 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M203.667 576L203.667 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M201 576L201 586" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 196 591)" font-size="6" fill="#000000"> 30</text>
+<path d="M198.333 576L198.333 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M195.667 576L195.667 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M193 576L193 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M190.333 576L190.333 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M187.667 576L187.667 586" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 182.667 591)" font-size="6" fill="#000000"> 35</text>
+<path d="M185 576L185 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M182.333 576L182.333 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M179.667 576L179.667 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M177 576L177 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M174.333 576L174.333 586" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 169.333 591)" font-size="6" fill="#000000"> 40</text>
+<path d="M171.667 576L171.667 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M169 576L169 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M166.333 576L166.333 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M163.667 576L163.667 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M161 576L161 586" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 156 591)" font-size="6" fill="#000000"> 45</text>
+<path d="M158.333 576L158.333 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M155.667 576L155.667 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M153 576L153 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M150.333 576L150.333 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M147.667 576L147.667 586" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 142.667 591)" font-size="6" fill="#000000"> 50</text>
+<path d="M145 576L145 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M142.333 576L142.333 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M139.667 576L139.667 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M137 576L137 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M134.333 576L134.333 586" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 129.333 591)" font-size="6" fill="#000000"> 55</text>
+<path d="M131.667 576L131.667 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M129 576L129 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M126.333 576L126.333 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M123.667 576L123.667 581" stroke="#000000" stroke-width="0.1"/>
+<path d="M121 576L121 586" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 116 591)" font-size="6" fill="#000000"> 60</text>
+<path d="M306 529L89 529L59 509L59 504L281 504L281 509L59 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 479L523 479L553 499L553 504L331 504L331 499L553 499" stroke="#000000" stroke-width="0.1"/>
+<path d="M331 504A25 25 0 0 1 281 504A25 25 0 0 1 331 504" stroke="#000000" stroke-width="0.1"/>
+<path d="M311 504A5 5 0 0 1 301 504A5 5 0 0 1 311 504" stroke="#000000" stroke-width="0.1"/>
+<path d="M301 504L311 504" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 499L306 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M281 504L281 514" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 276 519)" font-size="6" fill="#000000"> 0</text>
+<path d="M278.333 504L278.333 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M275.667 504L275.667 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M273 504L273 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M270.333 504L270.333 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M267.667 504L267.667 514" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 262.667 519)" font-size="6" fill="#000000"> 5</text>
+<path d="M265 504L265 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M262.333 504L262.333 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M259.667 504L259.667 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M257 504L257 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M254.333 504L254.333 514" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 249.333 519)" font-size="6" fill="#000000"> 10</text>
+<path d="M251.667 504L251.667 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M249 504L249 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M246.333 504L246.333 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M243.667 504L243.667 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M241 504L241 514" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 236 519)" font-size="6" fill="#000000"> 15</text>
+<path d="M238.333 504L238.333 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M235.667 504L235.667 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M233 504L233 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M230.333 504L230.333 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M227.667 504L227.667 514" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 222.667 519)" font-size="6" fill="#000000"> 20</text>
+<path d="M225 504L225 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M222.333 504L222.333 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M219.667 504L219.667 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M217 504L217 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M214.333 504L214.333 514" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 209.333 519)" font-size="6" fill="#000000"> 25</text>
+<path d="M211.667 504L211.667 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M209 504L209 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M206.333 504L206.333 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M203.667 504L203.667 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M201 504L201 514" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 196 519)" font-size="6" fill="#000000"> 30</text>
+<path d="M198.333 504L198.333 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M195.667 504L195.667 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M193 504L193 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M190.333 504L190.333 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M187.667 504L187.667 514" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 182.667 519)" font-size="6" fill="#000000"> 35</text>
+<path d="M185 504L185 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M182.333 504L182.333 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M179.667 504L179.667 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M177 504L177 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M174.333 504L174.333 514" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 169.333 519)" font-size="6" fill="#000000"> 40</text>
+<path d="M171.667 504L171.667 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M169 504L169 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M166.333 504L166.333 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M163.667 504L163.667 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M161 504L161 514" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 156 519)" font-size="6" fill="#000000"> 45</text>
+<path d="M158.333 504L158.333 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M155.667 504L155.667 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M153 504L153 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M150.333 504L150.333 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M147.667 504L147.667 514" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 142.667 519)" font-size="6" fill="#000000"> 50</text>
+<path d="M145 504L145 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M142.333 504L142.333 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M139.667 504L139.667 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M137 504L137 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M134.333 504L134.333 514" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 129.333 519)" font-size="6" fill="#000000"> 55</text>
+<path d="M131.667 504L131.667 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M129 504L129 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M126.333 504L126.333 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M123.667 504L123.667 509" stroke="#000000" stroke-width="0.1"/>
+<path d="M121 504L121 514" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 116 519)" font-size="6" fill="#000000"> 60</text>
+<path d="M306 457L89 457L59 437L59 432L281 432L281 437L59 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 407L523 407L553 427L553 432L331 432L331 427L553 427" stroke="#000000" stroke-width="0.1"/>
+<path d="M331 432A25 25 0 0 1 281 432A25 25 0 0 1 331 432" stroke="#000000" stroke-width="0.1"/>
+<path d="M311 432A5 5 0 0 1 301 432A5 5 0 0 1 311 432" stroke="#000000" stroke-width="0.1"/>
+<path d="M301 432L311 432" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 427L306 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M281 432L281 442" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 276 447)" font-size="6" fill="#000000"> 0</text>
+<path d="M278.333 432L278.333 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M275.667 432L275.667 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M273 432L273 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M270.333 432L270.333 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M267.667 432L267.667 442" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 262.667 447)" font-size="6" fill="#000000"> 5</text>
+<path d="M265 432L265 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M262.333 432L262.333 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M259.667 432L259.667 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M257 432L257 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M254.333 432L254.333 442" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 249.333 447)" font-size="6" fill="#000000"> 10</text>
+<path d="M251.667 432L251.667 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M249 432L249 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M246.333 432L246.333 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M243.667 432L243.667 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M241 432L241 442" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 236 447)" font-size="6" fill="#000000"> 15</text>
+<path d="M238.333 432L238.333 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M235.667 432L235.667 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M233 432L233 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M230.333 432L230.333 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M227.667 432L227.667 442" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 222.667 447)" font-size="6" fill="#000000"> 20</text>
+<path d="M225 432L225 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M222.333 432L222.333 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M219.667 432L219.667 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M217 432L217 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M214.333 432L214.333 442" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 209.333 447)" font-size="6" fill="#000000"> 25</text>
+<path d="M211.667 432L211.667 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M209 432L209 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M206.333 432L206.333 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M203.667 432L203.667 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M201 432L201 442" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 196 447)" font-size="6" fill="#000000"> 30</text>
+<path d="M198.333 432L198.333 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M195.667 432L195.667 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M193 432L193 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M190.333 432L190.333 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M187.667 432L187.667 442" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 182.667 447)" font-size="6" fill="#000000"> 35</text>
+<path d="M185 432L185 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M182.333 432L182.333 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M179.667 432L179.667 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M177 432L177 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M174.333 432L174.333 442" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 169.333 447)" font-size="6" fill="#000000"> 40</text>
+<path d="M171.667 432L171.667 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M169 432L169 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M166.333 432L166.333 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M163.667 432L163.667 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M161 432L161 442" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 156 447)" font-size="6" fill="#000000"> 45</text>
+<path d="M158.333 432L158.333 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M155.667 432L155.667 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M153 432L153 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M150.333 432L150.333 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M147.667 432L147.667 442" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 142.667 447)" font-size="6" fill="#000000"> 50</text>
+<path d="M145 432L145 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M142.333 432L142.333 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M139.667 432L139.667 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M137 432L137 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M134.333 432L134.333 442" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 129.333 447)" font-size="6" fill="#000000"> 55</text>
+<path d="M131.667 432L131.667 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M129 432L129 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M126.333 432L126.333 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M123.667 432L123.667 437" stroke="#000000" stroke-width="0.1"/>
+<path d="M121 432L121 442" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 116 447)" font-size="6" fill="#000000"> 60</text>
+<path d="M306 385L89 385L59 365L59 360L281 360L281 365L59 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 335L523 335L553 355L553 360L331 360L331 355L553 355" stroke="#000000" stroke-width="0.1"/>
+<path d="M331 360A25 25 0 0 1 281 360A25 25 0 0 1 331 360" stroke="#000000" stroke-width="0.1"/>
+<path d="M311 360A5 5 0 0 1 301 360A5 5 0 0 1 311 360" stroke="#000000" stroke-width="0.1"/>
+<path d="M301 360L311 360" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 355L306 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M281 360L281 370" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 276 375)" font-size="6" fill="#000000"> 0</text>
+<path d="M278.333 360L278.333 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M275.667 360L275.667 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M273 360L273 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M270.333 360L270.333 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M267.667 360L267.667 370" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 262.667 375)" font-size="6" fill="#000000"> 5</text>
+<path d="M265 360L265 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M262.333 360L262.333 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M259.667 360L259.667 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M257 360L257 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M254.333 360L254.333 370" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 249.333 375)" font-size="6" fill="#000000"> 10</text>
+<path d="M251.667 360L251.667 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M249 360L249 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M246.333 360L246.333 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M243.667 360L243.667 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M241 360L241 370" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 236 375)" font-size="6" fill="#000000"> 15</text>
+<path d="M238.333 360L238.333 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M235.667 360L235.667 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M233 360L233 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M230.333 360L230.333 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M227.667 360L227.667 370" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 222.667 375)" font-size="6" fill="#000000"> 20</text>
+<path d="M225 360L225 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M222.333 360L222.333 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M219.667 360L219.667 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M217 360L217 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M214.333 360L214.333 370" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 209.333 375)" font-size="6" fill="#000000"> 25</text>
+<path d="M211.667 360L211.667 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M209 360L209 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M206.333 360L206.333 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M203.667 360L203.667 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M201 360L201 370" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 196 375)" font-size="6" fill="#000000"> 30</text>
+<path d="M198.333 360L198.333 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M195.667 360L195.667 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M193 360L193 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M190.333 360L190.333 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M187.667 360L187.667 370" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 182.667 375)" font-size="6" fill="#000000"> 35</text>
+<path d="M185 360L185 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M182.333 360L182.333 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M179.667 360L179.667 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M177 360L177 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M174.333 360L174.333 370" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 169.333 375)" font-size="6" fill="#000000"> 40</text>
+<path d="M171.667 360L171.667 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M169 360L169 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M166.333 360L166.333 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M163.667 360L163.667 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M161 360L161 370" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 156 375)" font-size="6" fill="#000000"> 45</text>
+<path d="M158.333 360L158.333 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M155.667 360L155.667 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M153 360L153 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M150.333 360L150.333 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M147.667 360L147.667 370" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 142.667 375)" font-size="6" fill="#000000"> 50</text>
+<path d="M145 360L145 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M142.333 360L142.333 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M139.667 360L139.667 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M137 360L137 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M134.333 360L134.333 370" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 129.333 375)" font-size="6" fill="#000000"> 55</text>
+<path d="M131.667 360L131.667 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M129 360L129 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M126.333 360L126.333 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M123.667 360L123.667 365" stroke="#000000" stroke-width="0.1"/>
+<path d="M121 360L121 370" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 116 375)" font-size="6" fill="#000000"> 60</text>
+<path d="M306 313L89 313L59 293L59 288L281 288L281 293L59 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 263L523 263L553 283L553 288L331 288L331 283L553 283" stroke="#000000" stroke-width="0.1"/>
+<path d="M331 288A25 25 0 0 1 281 288A25 25 0 0 1 331 288" stroke="#000000" stroke-width="0.1"/>
+<path d="M311 288A5 5 0 0 1 301 288A5 5 0 0 1 311 288" stroke="#000000" stroke-width="0.1"/>
+<path d="M301 288L311 288" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 283L306 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M281 288L281 298" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 276 303)" font-size="6" fill="#000000"> 0</text>
+<path d="M278.333 288L278.333 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M275.667 288L275.667 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M273 288L273 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M270.333 288L270.333 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M267.667 288L267.667 298" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 262.667 303)" font-size="6" fill="#000000"> 5</text>
+<path d="M265 288L265 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M262.333 288L262.333 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M259.667 288L259.667 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M257 288L257 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M254.333 288L254.333 298" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 249.333 303)" font-size="6" fill="#000000"> 10</text>
+<path d="M251.667 288L251.667 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M249 288L249 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M246.333 288L246.333 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M243.667 288L243.667 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M241 288L241 298" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 236 303)" font-size="6" fill="#000000"> 15</text>
+<path d="M238.333 288L238.333 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M235.667 288L235.667 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M233 288L233 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M230.333 288L230.333 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M227.667 288L227.667 298" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 222.667 303)" font-size="6" fill="#000000"> 20</text>
+<path d="M225 288L225 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M222.333 288L222.333 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M219.667 288L219.667 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M217 288L217 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M214.333 288L214.333 298" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 209.333 303)" font-size="6" fill="#000000"> 25</text>
+<path d="M211.667 288L211.667 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M209 288L209 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M206.333 288L206.333 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M203.667 288L203.667 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M201 288L201 298" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 196 303)" font-size="6" fill="#000000"> 30</text>
+<path d="M198.333 288L198.333 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M195.667 288L195.667 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M193 288L193 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M190.333 288L190.333 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M187.667 288L187.667 298" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 182.667 303)" font-size="6" fill="#000000"> 35</text>
+<path d="M185 288L185 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M182.333 288L182.333 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M179.667 288L179.667 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M177 288L177 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M174.333 288L174.333 298" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 169.333 303)" font-size="6" fill="#000000"> 40</text>
+<path d="M171.667 288L171.667 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M169 288L169 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M166.333 288L166.333 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M163.667 288L163.667 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M161 288L161 298" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 156 303)" font-size="6" fill="#000000"> 45</text>
+<path d="M158.333 288L158.333 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M155.667 288L155.667 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M153 288L153 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M150.333 288L150.333 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M147.667 288L147.667 298" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 142.667 303)" font-size="6" fill="#000000"> 50</text>
+<path d="M145 288L145 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M142.333 288L142.333 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M139.667 288L139.667 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M137 288L137 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M134.333 288L134.333 298" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 129.333 303)" font-size="6" fill="#000000"> 55</text>
+<path d="M131.667 288L131.667 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M129 288L129 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M126.333 288L126.333 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M123.667 288L123.667 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M121 288L121 298" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 116 303)" font-size="6" fill="#000000"> 60</text>
+<path d="M306 241L89 241L59 221L59 216L281 216L281 221L59 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 191L523 191L553 211L553 216L331 216L331 211L553 211" stroke="#000000" stroke-width="0.1"/>
+<path d="M331 216A25 25 0 0 1 281 216A25 25 0 0 1 331 216" stroke="#000000" stroke-width="0.1"/>
+<path d="M311 216A5 5 0 0 1 301 216A5 5 0 0 1 311 216" stroke="#000000" stroke-width="0.1"/>
+<path d="M301 216L311 216" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 211L306 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M281 216L281 226" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 276 231)" font-size="6" fill="#000000"> 0</text>
+<path d="M278.333 216L278.333 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M275.667 216L275.667 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M273 216L273 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M270.333 216L270.333 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M267.667 216L267.667 226" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 262.667 231)" font-size="6" fill="#000000"> 5</text>
+<path d="M265 216L265 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M262.333 216L262.333 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M259.667 216L259.667 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M257 216L257 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M254.333 216L254.333 226" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 249.333 231)" font-size="6" fill="#000000"> 10</text>
+<path d="M251.667 216L251.667 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M249 216L249 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M246.333 216L246.333 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M243.667 216L243.667 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M241 216L241 226" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 236 231)" font-size="6" fill="#000000"> 15</text>
+<path d="M238.333 216L238.333 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M235.667 216L235.667 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M233 216L233 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M230.333 216L230.333 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M227.667 216L227.667 226" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 222.667 231)" font-size="6" fill="#000000"> 20</text>
+<path d="M225 216L225 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M222.333 216L222.333 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M219.667 216L219.667 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M217 216L217 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M214.333 216L214.333 226" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 209.333 231)" font-size="6" fill="#000000"> 25</text>
+<path d="M211.667 216L211.667 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M209 216L209 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M206.333 216L206.333 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M203.667 216L203.667 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M201 216L201 226" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 196 231)" font-size="6" fill="#000000"> 30</text>
+<path d="M198.333 216L198.333 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M195.667 216L195.667 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M193 216L193 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M190.333 216L190.333 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M187.667 216L187.667 226" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 182.667 231)" font-size="6" fill="#000000"> 35</text>
+<path d="M185 216L185 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M182.333 216L182.333 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M179.667 216L179.667 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M177 216L177 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M174.333 216L174.333 226" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 169.333 231)" font-size="6" fill="#000000"> 40</text>
+<path d="M171.667 216L171.667 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M169 216L169 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M166.333 216L166.333 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M163.667 216L163.667 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M161 216L161 226" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 156 231)" font-size="6" fill="#000000"> 45</text>
+<path d="M158.333 216L158.333 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M155.667 216L155.667 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M153 216L153 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M150.333 216L150.333 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M147.667 216L147.667 226" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 142.667 231)" font-size="6" fill="#000000"> 50</text>
+<path d="M145 216L145 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M142.333 216L142.333 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M139.667 216L139.667 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M137 216L137 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M134.333 216L134.333 226" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 129.333 231)" font-size="6" fill="#000000"> 55</text>
+<path d="M131.667 216L131.667 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M129 216L129 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M126.333 216L126.333 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M123.667 216L123.667 221" stroke="#000000" stroke-width="0.1"/>
+<path d="M121 216L121 226" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 116 231)" font-size="6" fill="#000000"> 60</text>
+<path d="M306 169L89 169L59 149L59 144L281 144L281 149L59 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 119L523 119L553 139L553 144L331 144L331 139L553 139" stroke="#000000" stroke-width="0.1"/>
+<path d="M331 144A25 25 0 0 1 281 144A25 25 0 0 1 331 144" stroke="#000000" stroke-width="0.1"/>
+<path d="M311 144A5 5 0 0 1 301 144A5 5 0 0 1 311 144" stroke="#000000" stroke-width="0.1"/>
+<path d="M301 144L311 144" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 139L306 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M281 144L281 154" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 276 159)" font-size="6" fill="#000000"> 0</text>
+<path d="M278.333 144L278.333 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M275.667 144L275.667 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M273 144L273 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M270.333 144L270.333 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M267.667 144L267.667 154" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 262.667 159)" font-size="6" fill="#000000"> 5</text>
+<path d="M265 144L265 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M262.333 144L262.333 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M259.667 144L259.667 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M257 144L257 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M254.333 144L254.333 154" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 249.333 159)" font-size="6" fill="#000000"> 10</text>
+<path d="M251.667 144L251.667 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M249 144L249 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M246.333 144L246.333 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M243.667 144L243.667 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M241 144L241 154" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 236 159)" font-size="6" fill="#000000"> 15</text>
+<path d="M238.333 144L238.333 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M235.667 144L235.667 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M233 144L233 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M230.333 144L230.333 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M227.667 144L227.667 154" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 222.667 159)" font-size="6" fill="#000000"> 20</text>
+<path d="M225 144L225 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M222.333 144L222.333 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M219.667 144L219.667 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M217 144L217 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M214.333 144L214.333 154" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 209.333 159)" font-size="6" fill="#000000"> 25</text>
+<path d="M211.667 144L211.667 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M209 144L209 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M206.333 144L206.333 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M203.667 144L203.667 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M201 144L201 154" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 196 159)" font-size="6" fill="#000000"> 30</text>
+<path d="M198.333 144L198.333 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M195.667 144L195.667 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M193 144L193 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M190.333 144L190.333 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M187.667 144L187.667 154" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 182.667 159)" font-size="6" fill="#000000"> 35</text>
+<path d="M185 144L185 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M182.333 144L182.333 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M179.667 144L179.667 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M177 144L177 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M174.333 144L174.333 154" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 169.333 159)" font-size="6" fill="#000000"> 40</text>
+<path d="M171.667 144L171.667 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M169 144L169 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M166.333 144L166.333 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M163.667 144L163.667 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M161 144L161 154" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 156 159)" font-size="6" fill="#000000"> 45</text>
+<path d="M158.333 144L158.333 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M155.667 144L155.667 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M153 144L153 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M150.333 144L150.333 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M147.667 144L147.667 154" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 142.667 159)" font-size="6" fill="#000000"> 50</text>
+<path d="M145 144L145 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M142.333 144L142.333 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M139.667 144L139.667 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M137 144L137 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M134.333 144L134.333 154" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 129.333 159)" font-size="6" fill="#000000"> 55</text>
+<path d="M131.667 144L131.667 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M129 144L129 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M126.333 144L126.333 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M123.667 144L123.667 149" stroke="#000000" stroke-width="0.1"/>
+<path d="M121 144L121 154" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 116 159)" font-size="6" fill="#000000"> 60</text>
+<path d="M306 97L89 97L59 77L59 72L281 72L281 77L59 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 47L523 47L553 67L553 72L331 72L331 67L553 67" stroke="#000000" stroke-width="0.1"/>
+<path d="M331 72A25 25 0 0 1 281 72A25 25 0 0 1 331 72" stroke="#000000" stroke-width="0.1"/>
+<path d="M311 72A5 5 0 0 1 301 72A5 5 0 0 1 311 72" stroke="#000000" stroke-width="0.1"/>
+<path d="M301 72L311 72" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 67L306 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M281 72L281 82" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 276 87)" font-size="6" fill="#000000"> 0</text>
+<path d="M278.333 72L278.333 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M275.667 72L275.667 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M273 72L273 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M270.333 72L270.333 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M267.667 72L267.667 82" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 262.667 87)" font-size="6" fill="#000000"> 5</text>
+<path d="M265 72L265 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M262.333 72L262.333 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M259.667 72L259.667 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M257 72L257 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M254.333 72L254.333 82" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 249.333 87)" font-size="6" fill="#000000"> 10</text>
+<path d="M251.667 72L251.667 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M249 72L249 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M246.333 72L246.333 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M243.667 72L243.667 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M241 72L241 82" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 236 87)" font-size="6" fill="#000000"> 15</text>
+<path d="M238.333 72L238.333 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M235.667 72L235.667 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M233 72L233 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M230.333 72L230.333 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M227.667 72L227.667 82" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 222.667 87)" font-size="6" fill="#000000"> 20</text>
+<path d="M225 72L225 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M222.333 72L222.333 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M219.667 72L219.667 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M217 72L217 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M214.333 72L214.333 82" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 209.333 87)" font-size="6" fill="#000000"> 25</text>
+<path d="M211.667 72L211.667 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M209 72L209 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M206.333 72L206.333 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M203.667 72L203.667 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M201 72L201 82" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 196 87)" font-size="6" fill="#000000"> 30</text>
+<path d="M198.333 72L198.333 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M195.667 72L195.667 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M193 72L193 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M190.333 72L190.333 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M187.667 72L187.667 82" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 182.667 87)" font-size="6" fill="#000000"> 35</text>
+<path d="M185 72L185 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M182.333 72L182.333 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M179.667 72L179.667 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M177 72L177 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M174.333 72L174.333 82" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 169.333 87)" font-size="6" fill="#000000"> 40</text>
+<path d="M171.667 72L171.667 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M169 72L169 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M166.333 72L166.333 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M163.667 72L163.667 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M161 72L161 82" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 156 87)" font-size="6" fill="#000000"> 45</text>
+<path d="M158.333 72L158.333 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M155.667 72L155.667 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M153 72L153 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M150.333 72L150.333 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M147.667 72L147.667 82" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 142.667 87)" font-size="6" fill="#000000"> 50</text>
+<path d="M145 72L145 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M142.333 72L142.333 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M139.667 72L139.667 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M137 72L137 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M134.333 72L134.333 82" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 129.333 87)" font-size="6" fill="#000000"> 55</text>
+<path d="M131.667 72L131.667 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M129 72L129 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M126.333 72L126.333 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M123.667 72L123.667 77" stroke="#000000" stroke-width="0.1"/>
+<path d="M121 72L121 82" stroke="#000000" stroke-width="0.1"/>
+<text transform="matrix(1 0 0 1 116 87)" font-size="6" fill="#000000"> 60</text>
+</g>
+</svg>
