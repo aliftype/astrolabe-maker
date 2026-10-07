@@ -340,13 +340,14 @@ main {
   overflow: auto;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: safe center;
   gap: 1.5em;
   padding: 3.6em 1em 1em;
 }
 
 #preview figure {
-  max-width: 100%;
+  width: max-content;
+  max-width: calc(100% * var(--zoom, 1));
   margin: 0;
 }
 
@@ -359,7 +360,7 @@ main {
   display: block;
   width: auto;
   max-width: 100%;
-  height: calc(100cqh - 2em);
+  height: calc((100cqh - 2em) * var(--zoom, 1));
   background: #fff;
   box-shadow: 0 1px 4px #0003;
   user-select: none;

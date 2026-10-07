@@ -2,7 +2,6 @@ import { strToU8, zipSync } from 'fflate';
 
 import { Location } from '../location.ts';
 import { Font } from '../graphics/font.ts';
-import { PAGE_HEIGHT, PAGE_WIDTH } from '../graphics/graphics-context.ts';
 import { type CitySearch, type Suggestion, createCitySearch, nameAfterCoordinateChange } from './cities.ts';
 import type { InputControl } from './controls.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages } from './pages.ts';
@@ -74,9 +73,6 @@ function uniqueIds(container: Element): void {
   }
 }
 
-/** The visible area of the preview pages, in SVG coordinates. */
-let viewBox = `0 0 ${PAGE_WIDTH} ${PAGE_HEIGHT}`;
-
 function render(): void {
   preview.replaceChildren();
   for (const page of activeTab.pages) {
@@ -86,7 +82,6 @@ function render(): void {
     caption.append(page.file);
     try {
       figure.innerHTML = page.createPage();
-      figure.querySelector('svg')!.setAttribute('viewBox', viewBox);
       uniqueIds(figure);
     } catch (error) {
       const message = document.createElement('p');
@@ -105,22 +100,16 @@ function render(): void {
   }
 }
 
-/** Sets the visible area and keeps it within the page bounds. */
-function showView(x: number, y: number, width: number): void {
-  const height = (width * PAGE_HEIGHT) / PAGE_WIDTH;
-  x = Math.min(Math.max(x, 0), PAGE_WIDTH - width);
-  y = Math.min(Math.max(y, 0), PAGE_HEIGHT - height);
-  viewBox = `${x} ${y} ${width} ${height}`;
-  for (const svg of preview.querySelectorAll('svg')) svg.setAttribute('viewBox', viewBox);
-}
+/** The zoom factor of the preview pages, 1 for pages that fit the preview. */
+let zoom = 1;
 
-/** Keep the point under the pointer fixed while zooming. */
-function zoomAt(svg: SVGSVGElement, event: MouseEvent, width: number): void {
-  width = Math.min(Math.max(width, PAGE_WIDTH / 16), PAGE_WIDTH);
-  const { x, y } = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
-  const view = svg.viewBox.baseVal;
-  const scale = width / view.width;
-  showView(x - (x - view.x) * scale, y - (y - view.y) * scale, width);
+/** Zooms the pages by a factor, scrolling to keep the point under the pointer fixed. */
+function zoomAt(svg: SVGSVGElement, event: MouseEvent, factor: number): void {
+  const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
+  zoom = Math.min(Math.max(zoom * factor, 1), 16);
+  preview.style.setProperty('--zoom', String(zoom));
+  const { x, y } = point.matrixTransform(svg.getScreenCTM()!);
+  preview.scrollBy(x - event.clientX, y - event.clientY);
 }
 
 // Ctrl and the mouse wheel, or a touchpad pinch, zoom the pages around the pointer
@@ -129,21 +118,19 @@ preview.addEventListener('wheel', (event) => {
   if (!event.ctrlKey || !svg) return;
   event.preventDefault();
   // A pinch reports −100 times the change in scale as deltaY.
-  zoomAt(svg, event, svg.viewBox.baseVal.width * Math.exp(event.deltaY / 100));
+  zoomAt(svg, event, Math.exp(-event.deltaY / 100));
 });
 
 // a double click zooms in, or back out to the whole page
 preview.addEventListener('dblclick', (event) => {
   const svg = (event.target as Element).closest('svg');
-  if (svg) zoomAt(svg, event, svg.viewBox.baseVal.width < PAGE_WIDTH ? PAGE_WIDTH : PAGE_WIDTH / 4);
+  if (svg) zoomAt(svg, event, zoom > 1 ? 1 / zoom : 4);
 });
 
 preview.addEventListener('pointermove', (event) => {
-  const svg = (event.target as Element).closest('svg');
-  if (event.buttons !== 1 || !svg) return;
-  const view = svg.viewBox.baseVal;
-  const scale = svg.getScreenCTM()!.a;
-  showView(view.x - event.movementX / scale, view.y - event.movementY / scale, view.width);
+  if (event.buttons === 1 && (event.target as Element).closest('svg')) {
+    preview.scrollBy(-event.movementX, -event.movementY);
+  }
 });
 
 const inputs = new Map<InputControl, HTMLSelectElement | HTMLInputElement>();
