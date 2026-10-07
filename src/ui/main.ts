@@ -2,13 +2,11 @@ import { strToU8, zipSync } from 'fflate';
 
 import { Astrolabe } from '../astrolabe.ts';
 import { Location } from '../location.ts';
-import { Config } from '../config/config.ts';
 import { Font } from '../graphics/font.ts';
 import type { InputControl } from './controls.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages } from './pages.ts';
-import { applyAstrolabeExample } from './presets.ts';
+import { DEFAULT_LOCATION, PRESETS, applyPreset } from './presets.ts';
 import packageJson from '../../package.json' with { type: 'json' };
-import configXml from '../../assets/astrolabe_config.xml?raw';
 import fontUrl from '../../assets/fonts/urw-base35/NimbusRoman-Regular.otf?url';
 import symbolsFontUrl from '../../assets/fonts/noto/NotoSansSymbols-Regular.ttf?url';
 import assemblyUrl from '../../assets/reference/Astrolabe_assembly.pdf?url';
@@ -20,12 +18,11 @@ const LOCATION_ERROR =
 const symbolsFont = new Font(await (await fetch(symbolsFontUrl)).arrayBuffer());
 const font = new Font(await (await fetch(fontUrl)).arrayBuffer(), symbolsFont);
 const { version } = packageJson;
-const config = new Config(new DOMParser().parseFromString(configXml, 'application/xml'));
 const astrolabe = new Astrolabe();
 // The Java generator starts from the default location and the first predefined astrolabe
-astrolabe.location.locationName = config.defaultLocationName;
-astrolabe.location.setLocation(config.defaultLocation);
-applyAstrolabeExample(astrolabe, config.astrolabeExamples[0]);
+astrolabe.location.locationName = DEFAULT_LOCATION.name;
+astrolabe.location.setLocation(DEFAULT_LOCATION.location);
+applyPreset(astrolabe, PRESETS[0]);
 const TABS = createTabs(font, astrolabe);
 
 const tabs = document.querySelector<HTMLElement>('#tabs')!;
@@ -242,12 +239,12 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-action]
   button.addEventListener('click', () => ACTIONS[button.dataset.action!]());
 }
 
-for (const example of config.astrolabeExamples) {
+for (const preset of PRESETS) {
   const item = document.createElement('button');
   item.type = 'button';
-  item.textContent = example.name;
+  item.textContent = preset.name;
   item.addEventListener('click', () => {
-    applyAstrolabeExample(astrolabe, example);
+    applyPreset(astrolabe, preset);
     changed();
   });
   presets.append(item);
