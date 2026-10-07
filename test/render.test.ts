@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { expect, test } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { Astrolabe } from '../src/astrolabe.ts';
 import type { Font } from '../src/graphics/font.ts';
@@ -70,11 +70,15 @@ const caseFiles = readdirSync(CASES_DIR)
 for (const file of caseFiles) {
   const name = path.basename(file, '.json');
   const { components, settings }: TestCase = JSON.parse(readFileSync(path.join(CASES_DIR, file), 'utf8'));
-  for (const component of components) {
-    test(`${name}/${component} matches its expected SVG`, async () => {
-      const render = RENDERERS[component];
-      if (!render) throw new Error(`No renderer for ${component}`);
-      await expect(render(font, makeAstrolabe(settings))).toMatchFileSnapshot(`expectations/${name}/${component}.svg`);
-    });
-  }
+  describe(name, () => {
+    for (const component of components) {
+      it(`${component} matches its expected SVG`, async () => {
+        const render = RENDERERS[component];
+        if (!render) throw new Error(`No renderer for ${component}`);
+        await expect(render(font, makeAstrolabe(settings))).toMatchFileSnapshot(
+          `expectations/${name}/${component}.svg`,
+        );
+      });
+    }
+  });
 }

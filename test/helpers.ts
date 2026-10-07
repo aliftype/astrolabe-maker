@@ -1,6 +1,6 @@
-import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { expect } from 'vitest';
 import mathFixtures from './fixtures/math.json' with { type: 'json' };
 import { Location } from '../src/location.ts';
 import { Font } from '../src/graphics/font.ts';
@@ -16,12 +16,12 @@ export const fixtures = mathFixtures as unknown as Fixtures;
 
 export function close(actual: number, expected: number | string, message: string, tolerance = 1e-9): void {
   if (expected === 'NaN') {
-    assert.ok(Number.isNaN(actual), `${message}: expected NaN, got ${actual}`);
+    expect(Number.isNaN(actual), `${message}: expected NaN, got ${actual}`).to.equal(true);
     return;
   }
   const value = Number(expected);
   const scale = Math.max(1, Math.abs(value));
-  assert.ok(Math.abs(actual - value) <= tolerance * scale, `${message}: expected ${value}, got ${actual}`);
+  expect(actual, message).to.be.closeTo(value, tolerance * scale);
 }
 
 export const ROOT = fileURLToPath(new URL('../', import.meta.url));
