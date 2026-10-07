@@ -5,5 +5,6 @@ export default defineConfig({
   base: './',
   // harfbuzzjs loads harfbuzz.wasm from next to its own module, which pre-bundling would move
   optimizeDeps: { exclude: ['harfbuzzjs'] },
-  test: { include: ['test/**/*.test.ts'] },
+  // List every test, grouped by file
+  test: { include: ['test/**/*.test.ts'], reporters: ['tree'] },
 });

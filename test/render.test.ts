@@ -1,10 +1,9 @@
-// Compare rendered SVGs with test/expectations and save a copy in test/out. Select <case> or <case>/<component> and
-// pass --update to replace its references.
-
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { expect, test } from 'vitest';
 
-import type { Astrolabe } from '../src/astrolabe.ts';
+import { Astrolabe } from '../src/astrolabe.ts';
+import type { Font } from '../src/graphics/font.ts';
 import * as BackPrintEngine from '../src/pages/back-print-engine.ts';
 import * as FrontPrintEngine from '../src/pages/front-print-engine.ts';
 import * as RetePrintEngine from '../src/pages/rete-print-engine.ts';
@@ -15,13 +14,9 @@ import * as EqualHours from '../src/pages/equal-hours.ts';
 import * as SineQuadrant from '../src/pages/sine-quadrant.ts';
 import * as VernierSineQuadrant from '../src/pages/vernier-sine-quadrant.ts';
 import * as UniversalPrintEngine from '../src/pages/universal-print-engine.ts';
-import { Font } from '../src/graphics/font.ts';
-import { ROOT, loadCases, makeAstrolabe } from './cases.ts';
+import { ROOT, loadFont } from './helpers.ts';
 
-const EXPECTATIONS_DIR = path.join(ROOT, 'test', 'expectations');
-const OUT_DIR = path.join(ROOT, 'test', 'out');
-const FONT_FILE = path.join(ROOT, 'assets', 'fonts', 'urw-base35', 'NimbusRoman-Regular.otf');
-const SYMBOLS_FONT_FILE = path.join(ROOT, 'assets', 'fonts', 'noto', 'NotoSansSymbols-Regular.ttf');
+const CASES_DIR = path.join(ROOT, 'test', 'cases');
 /** Use a fixed year so test output doesn't change from year to year. */
 const YEAR = 2026;
 
@@ -45,46 +40,41 @@ const RENDERERS: Record<string, (font: Font, astrolabe: Astrolabe) => string> = 
   EqualHoursQuadrantFront: (font, astrolabe) => EqualHours.createQuadrantFront(font, astrolabe, true, false),
 };
 
-const args = process.argv.slice(2);
-const update = args.includes('--update');
-const picks = args.filter((arg) => arg !== '--update');
-if (update && !picks.length) throw new Error('Specify pages to update with --update');
-const cases = loadCases();
-const labels = cases.flatMap((testCase) => [
-  testCase.name,
-  ...testCase.components.map((component) => `${testCase.name}/${component}`),
-]);
-for (const pick of picks) if (!labels.includes(pick)) throw new Error(`Unknown page ${pick}`);
+interface TestCase {
+  components: string[];
+  settings: Record<string, string | number | boolean>;
+}
 
-const font = new Font(readFileSync(FONT_FILE), new Font(readFileSync(SYMBOLS_FONT_FILE)));
-
-let failures = 0;
-for (const testCase of cases) {
-  for (const component of testCase.components) {
-    const label = `${testCase.name}/${component}`;
-    if (picks.length && !picks.includes(testCase.name) && !picks.includes(label)) continue;
-    const render = RENDERERS[component];
-    if (!render) {
-      console.log(`skip  ${label} (no renderer)`);
-      continue;
-    }
-    const svg = render(font, makeAstrolabe(testCase.settings, YEAR));
-    mkdirSync(path.join(OUT_DIR, testCase.name), { recursive: true });
-    writeFileSync(path.join(OUT_DIR, testCase.name, `${component}.svg`), svg);
-    const expectedFile = path.join(EXPECTATIONS_DIR, testCase.name, `${component}.svg`);
-    if (update) {
-      mkdirSync(path.dirname(expectedFile), { recursive: true });
-      writeFileSync(expectedFile, svg);
-      console.log(`updated ${label}`);
-    } else if (!existsSync(expectedFile)) {
-      failures++;
-      console.log(`FAIL  ${label}  missing expected SVG`);
-    } else if (readFileSync(expectedFile, 'utf8') !== svg) {
-      failures++;
-      console.log(`FAIL  ${label}  differs from expected SVG`);
+function makeAstrolabe(settings: TestCase['settings']): Astrolabe {
+  const astrolabe = new Astrolabe();
+  astrolabe.epochYear = YEAR;
+  for (const [key, value] of Object.entries(settings)) {
+    if (key === 'location') {
+      astrolabe.location.setLocation(String(value));
+    } else if (key === 'locationName') {
+      astrolabe.location.locationName = String(value);
+    } else if (key in astrolabe) {
+      (astrolabe as unknown as Record<string, unknown>)[key] = value;
     } else {
-      console.log(`ok    ${label}`);
+      throw new Error(`Unknown setting ${key}`);
     }
   }
+  return astrolabe;
 }
-process.exitCode = failures ? 1 : 0;
+
+const font = loadFont();
+const caseFiles = readdirSync(CASES_DIR)
+  .filter((file) => file.endsWith('.json'))
+  .sort();
+
+for (const file of caseFiles) {
+  const name = path.basename(file, '.json');
+  const { components, settings }: TestCase = JSON.parse(readFileSync(path.join(CASES_DIR, file), 'utf8'));
+  for (const component of components) {
+    test(`${name}/${component} matches its expected SVG`, async () => {
+      const render = RENDERERS[component];
+      if (!render) throw new Error(`No renderer for ${component}`);
+      await expect(render(font, makeAstrolabe(settings))).toMatchFileSnapshot(`expectations/${name}/${component}.svg`);
+    });
+  }
+}

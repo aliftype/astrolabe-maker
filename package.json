@@ -21,9 +21,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test-render": "tsx tools/test-render.ts",
     "typecheck": "tsc",
-    "update-expectations": "tsx tools/test-render.ts --update"
+    "update-expectations": "vitest run -u test/render.test.ts"
   },
   "dependencies": {
     "astronomy-engine": "^2.1.19",
@@ -36,7 +35,6 @@
     "eslint": "^10.12.0",
     "eslint-config-prettier": "^10.1.8",
     "prettier": "^3.9.9",
-    "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.71.1",
     "vite": "^8.3.2",
