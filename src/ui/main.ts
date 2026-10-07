@@ -18,7 +18,7 @@ const LOCATION_ERROR =
 const symbolsFont = new Font(await (await fetch(symbolsFontUrl)).arrayBuffer());
 const font = new Font(await (await fetch(fontUrl)).arrayBuffer(), symbolsFont);
 const astrolabe = new Astrolabe();
-// The Java generator starts from the default location and the first predefined astrolabe
+// Start from the default location and the first predefined astrolabe
 astrolabe.location.locationName = DEFAULT_LOCATION.name;
 astrolabe.location.setLocation(DEFAULT_LOCATION.location);
 applyPreset(astrolabe, PRESETS[0]);
@@ -193,7 +193,7 @@ location.addEventListener('input', () => {
   }
 });
 
-/** Check the location before drawing pages for export or printing, as in Java. */
+/** Validate the location before export or printing. */
 function createPages(pages: Page[]): { file: string; svg: string }[] | null {
   status.textContent = '';
   if (!Location.isValidLocation(location.value.trim().toUpperCase())) {

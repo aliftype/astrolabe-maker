@@ -1,5 +1,5 @@
-// Run test-render-page.ts sequentially in separate processes to limit memory use. Use --update with <case> or
-// <case>/<component> to replace those references.
+// Compare one page per process to limit memory use. Pass --update with <case> or <case>/<component> to replace the
+// selected references.
 
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -35,7 +35,7 @@ for (const testCase of cases) {
     ];
     const result = JSON.parse(execFileSync(process.execPath, pageArgs, { encoding: 'utf8' }));
     if (result.skipped) {
-      console.log(`skip  ${label} (not ported)`);
+      console.log(`skip  ${label} (no renderer)`);
       continue;
     }
     if (result.missing) {

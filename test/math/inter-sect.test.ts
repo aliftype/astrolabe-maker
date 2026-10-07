@@ -10,7 +10,7 @@ test('testGetIntersection', () => {
   assert.ok(intersects.intersection && !noIntersection.intersection);
 });
 
-test('matches Java', () => {
+test('matches the fixtures', () => {
   for (const row of fixtures.intersect) {
     const [x0, y0, r0, x1, y1, r1] = row.in;
     const s = new InterSect(x0, y0, r0, x1, y1, r1);

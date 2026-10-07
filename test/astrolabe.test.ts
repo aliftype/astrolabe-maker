@@ -3,7 +3,7 @@ import { test } from 'vitest';
 
 import { Astrolabe } from '../src/astrolabe.ts';
 
-test('radii match the Java constructor', () => {
+test('a new astrolabe has the default radii', () => {
   const a = new Astrolabe();
   assert.equal(a.capricornRadius, 202);
   assert.equal(a.materRadius, 252);

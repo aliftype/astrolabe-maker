@@ -4,7 +4,7 @@ import { test } from 'vitest';
 import { Location } from '../src/location.ts';
 import { close, fixtures, parseLocation } from './helpers.ts';
 
-test('setLocation and getDisplayString match Java', () => {
+test('setLocation and getDisplayString match the fixtures', () => {
   for (const row of fixtures.locations) {
     const loc = parseLocation(row.text);
     close(loc.latitude, row.latitude, `latitude(${row.text})`);
@@ -14,7 +14,7 @@ test('setLocation and getDisplayString match Java', () => {
   }
 });
 
-test('isValidLocation matches Java', () => {
+test('isValidLocation matches the fixtures', () => {
   for (const [text, valid] of fixtures.isValidLocation) {
     assert.equal(Location.isValidLocation(text), valid, `isValidLocation(${JSON.stringify(text)})`);
   }

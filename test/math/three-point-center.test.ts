@@ -11,7 +11,7 @@ test('testIsCircle', () => {
   assert.ok(!new ThreePointCenter(linePoint1, linePoint2, linePoint3).isCircle);
 });
 
-test('matches Java', () => {
+test('matches the fixtures', () => {
   for (const row of fixtures.threePointCircle) {
     const [x1, y1, x2, y2, x3, y3] = row.in;
     const c = new ThreePointCenter({ x: x1, y: y1 }, { x: x2, y: y2 }, { x: x3, y: y3 });
