@@ -128,6 +128,12 @@ describe('AstroMath', () => {
     }
   });
 
+  it('getTimeCorrection keeps the sign of a correction under a minute', () => {
+    // Alexandria at 29°54′57″E has a time correction of −20 seconds.
+    expect(AstroMath.getTimeCorrection(29, 54, 57, 'E')).to.equal('Time correction: \u22120 Minutes 20 Seconds');
+    expect(AstroMath.getTimeCorrection(74, 50, 10, 'W')).to.equal('Time correction: \u22120 Minutes 39 Seconds');
+  });
+
   it('qiblaAngle and getTimeCorrection', () => {
     for (const row of fixtures.locations) {
       const loc = parseLocation(row.text);

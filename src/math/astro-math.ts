@@ -261,10 +261,9 @@ export function getTimeCorrection(lonDegree: number, lonMin: number, lonSec: num
     timeZone++;
   }
   const offset = (Math.abs(longitude) - timeZone * 15) * 4;
-  const minutes = Math.trunc(offset);
-  const seconds = Math.abs(Math.trunc((offset - minutes) * 60));
-  const correction =
-    'Time correction: ' + (minutes < 0 ? '\u2212' : '') + Math.abs(minutes) + ' Minutes ' + seconds + ' Seconds';
+  const minutes = Math.trunc(Math.abs(offset));
+  const seconds = Math.trunc((Math.abs(offset) - minutes) * 60);
+  const correction = 'Time correction: ' + (offset < 0 ? '\u2212' : '') + minutes + ' Minutes ' + seconds + ' Seconds';
 
   return correction;
 }
