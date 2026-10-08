@@ -12,19 +12,37 @@
 }
 
 :root {
-  --background: #f6f6f6;
-  --panel: #fff;
-  --top-bar: #eee;
-  --input: #eee;
-  --hover: #e1e1e1;
+  color-scheme: light dark;
+  --foreground: light-dark(#000, #fff);
+  --background: light-dark(#f6f6f6, #333);
+  --page: light-dark(#fff, #222);
+  --page-shade: light-dark(#b3b3b3, #646464);
+  --panel: light-dark(#fff, #484848);
+  --top-bar: light-dark(#eee, #3c3c3c);
+  --input: light-dark(#eee, #333);
+  --hover: light-dark(#e1e1e1, #2f2f2f);
+  --menu: light-dark(#f0f0f0, #333);
+  --tool-hover: light-dark(#eee, #333);
+  --tool-active: light-dark(#ccc, #555);
+  --button: light-dark(#ddd, #666);
+  --button-hover: light-dark(#ccc, #777);
+  --button-active: light-dark(#bbb, #888);
   --rule: #aaa8;
-  --muted: #666;
+  --muted: light-dark(#666, #aaa);
   --accent: #f11759;
-  --error: #b00020;
+  --error: light-dark(#b00020, #ff3366);
   font-family: 'Inria Sans', sans-serif;
   font-size: 14px;
-  color: #000;
+  color: var(--foreground);
   background: var(--background);
+}
+
+:root:has([name='color-scheme'][value='light']:checked) {
+  color-scheme: light;
+}
+
+:root:has([name='color-scheme'][value='dark']:checked) {
+  color-scheme: dark;
 }
 
 body {
@@ -98,14 +116,13 @@ header {
   flex-direction: column;
   min-width: 14em;
   padding: 0.2em 0 0.3em;
-  background: #f0f0f0;
+  background: var(--menu);
   border: 0.5px solid gray;
   border-radius: 6px;
   box-shadow: 2px 3px 10px #0002;
 }
 
-.menu-items button,
-.menu-items a {
+.menu-items :is(button, a, label) {
   padding: 0.15em 0.8em 0.15em 1.5em;
   border: none;
   background: none;
@@ -117,10 +134,20 @@ header {
   cursor: pointer;
 }
 
-.menu-items button:hover,
-.menu-items a:hover {
+.menu-items :is(button, a, label):hover {
   background: var(--accent);
   color: #fff;
+}
+
+.menu-items input {
+  position: absolute;
+  opacity: 0;
+}
+
+.menu-items label:has(:checked)::before {
+  content: '✓';
+  position: absolute;
+  margin-left: -1em;
 }
 
 #toolbar {
@@ -158,13 +185,13 @@ header {
 }
 
 #toolbar button:hover {
-  background: #eee;
-  fill: #eee;
+  background: var(--tool-hover);
+  fill: var(--tool-hover);
 }
 
 #toolbar button:active {
-  background: #ccc;
-  fill: #ccc;
+  background: var(--tool-active);
+  fill: var(--tool-active);
 }
 
 #toolbar svg {
@@ -361,9 +388,34 @@ main {
   width: auto;
   max-width: 100%;
   height: calc((100cqh - 2em) * var(--zoom, 1));
-  background: #fff;
+  background: var(--page);
   box-shadow: 0 1px 4px #0003;
   user-select: none;
+}
+
+/* Apply theme colours only to the preview. Preserve print and export colours. */
+#preview [stroke='#000000'] {
+  stroke: var(--foreground);
+}
+
+#preview [fill='#000000'] {
+  fill: var(--foreground);
+}
+
+#preview [stroke='#ffffff'] {
+  stroke: var(--page);
+}
+
+#preview [fill='#ffffff'] {
+  fill: var(--page);
+}
+
+#preview [stroke='#b3b3b3'] {
+  stroke: var(--page-shade);
+}
+
+#preview [fill='#b3b3b3'] {
+  fill: var(--page-shade);
 }
 
 #preview .empty {
@@ -382,6 +434,7 @@ dialog.info {
   border: none;
   border-radius: 0.5em;
   box-shadow: 1px 3px 8px #0006;
+  background: var(--panel);
   color: inherit;
 }
 
@@ -416,18 +469,18 @@ dialog.info button {
   padding: 0.35em 2em;
   border: none;
   border-radius: 1em;
-  background: #ddd;
+  background: var(--button);
   color: inherit;
   font: inherit;
   cursor: pointer;
 }
 
 dialog.info button:hover {
-  background: #ccc;
+  background: var(--button-hover);
 }
 
 dialog.info button:active {
-  background: #bbb;
+  background: var(--button-active);
 }
 
 #print {

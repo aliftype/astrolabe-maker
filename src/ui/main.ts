@@ -388,7 +388,7 @@ for (const menu of menus) {
 document.addEventListener('click', (event) => {
   const target = event.target as Element;
   for (const menu of menus) {
-    if (menu.open && (!menu.contains(target) || target.closest('.menu-items button, .menu-items a'))) menu.open = false;
+    if (menu.open && (!menu.contains(target) || target.closest('.menu-items :is(button, a, label)'))) menu.open = false;
   }
 });
 
