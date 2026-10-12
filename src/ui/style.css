@@ -110,7 +110,7 @@ header {
 .menu-items {
   position: absolute;
   top: calc(100% + 2px);
-  left: 0;
+  inset-inline-start: 0;
   z-index: 10;
   display: flex;
   flex-direction: column;
@@ -123,12 +123,13 @@ header {
 }
 
 .menu-items :is(button, a, label) {
-  padding: 0.15em 0.8em 0.15em 1.5em;
+  padding-block: 0.15em;
+  padding-inline: 1.5em 0.8em;
   border: none;
   background: none;
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -147,7 +148,7 @@ header {
 .menu-items label:has(:checked)::before {
   content: '✓';
   position: absolute;
-  margin-left: -1em;
+  margin-inline-start: -1em;
 }
 
 #toolbar {
@@ -177,11 +178,13 @@ header {
 }
 
 #toolbar button:first-child {
-  border-radius: 0.65em 0 0 0.65em;
+  border-start-start-radius: 0.65em;
+  border-end-start-radius: 0.65em;
 }
 
 #toolbar button:last-child {
-  border-radius: 0 0.65em 0.65em 0;
+  border-start-end-radius: 0.65em;
+  border-end-end-radius: 0.65em;
 }
 
 #toolbar button:hover {
@@ -263,10 +266,16 @@ main {
 
 #tabs button {
   justify-content: flex-end;
-  padding: 0 0.25em 0 0;
-  border-radius: 0 0.8em 0.8em 0;
+  padding: 0;
+  padding-inline-end: 0.25em;
+  border-start-end-radius: 0.8em;
+  border-end-end-radius: 0.8em;
   /* Clip the shadow on the panel side so the selected tab appears connected to its panel. */
   clip-path: inset(-1em -1em -1em 0);
+}
+
+#tabs button:dir(rtl) {
+  clip-path: inset(-1em 0 -1em -1em);
 }
 
 #locationTab {
@@ -275,10 +284,16 @@ main {
   justify-self: end;
   justify-content: flex-start;
   margin-top: 1em;
-  padding: 0 0 0 0.25em;
-  border-radius: 0.8em 0 0 0.8em;
+  padding: 0;
+  padding-inline-start: 0.25em;
+  border-start-start-radius: 0.8em;
+  border-end-start-radius: 0.8em;
   clip-path: inset(-1em 0 -1em -1em);
   fill: currentColor;
+}
+
+#locationTab:dir(rtl) {
+  clip-path: inset(-1em -1em -1em 0);
 }
 
 #tabs button:hover,
@@ -391,6 +406,12 @@ main {
   background: var(--page);
   box-shadow: 0 1px 4px #0003;
   user-select: none;
+}
+
+/* Lay out the pages' text left to right, whatever the direction of the interface. */
+#preview svg,
+#print svg {
+  direction: ltr;
 }
 
 /* Apply theme colours only to the preview. Preserve print and export colours. */
