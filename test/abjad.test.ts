@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest';
+
+import { abjad } from '../src/abjad.ts';
+
+describe('abjad', () => {
+  it('writes hundreds, then tens, then units', () => {
+    expect(abjad(115), "al-Bīrūnī's example, Tafhīm §118").to.equal('قيه');
+    expect(abjad(5)).to.equal('ه');
+    expect(abjad(40)).to.equal('م');
+    expect(abjad(200)).to.equal('ر');
+  });
+
+  it('writes the numbers engraved on astrolabes', () => {
+    expect(abjad(374), "al-Khujandī's date, King 2005 p. 515").to.equal('شعد');
+    expect(abjad(625), "ʿAbd al-Karīm al-Miṣrī's date, Oxford 37148").to.equal('خكه');
+    expect(abjad(724), "al-Jazzār's date, Oxford 50853").to.equal('ذكد');
+    expect(abjad(734), "al-Mizzī's date, King 2005 p. 705").to.equal('ذلد');
+    expect(abjad(36), "the latitude on Najm al-Dīn's plate").to.equal('لو');
+    expect(abjad(13) + ' ' + abjad(58), 'the longest day on the Cairo plate of Oxford 37148').to.equal('يج نح');
+  });
+
+  it('gives ص, ض, س, ظ, غ and ش their Maghribi values', () => {
+    const values = [60, 90, 300, 800, 900, 1000];
+    expect(values.map((n) => abjad(n))).to.deep.equal(['س', 'ص', 'ش', 'ض', 'ظ', 'غ']);
+    expect(values.map((n) => abjad(n, 'maghribi'))).to.deep.equal(['ص', 'ض', 'س', 'ظ', 'غ', 'ش']);
+    expect(abjad(360)).to.equal('شس');
+    expect(abjad(360, 'maghribi')).to.equal('سص');
+  });
+
+  it('writes the thousand first', () => {
+    expect(abjad(1446)).to.equal('غتمو');
+  });
+
+  it('rejects non-integers and numbers outside 1–1999', () => {
+    for (const n of [0, 2000, 1.5, -3]) expect(() => abjad(n), String(n)).to.throw(RangeError);
+  });
+});
