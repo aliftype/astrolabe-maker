@@ -1,11 +1,13 @@
 import type { Astrolabe } from '../astrolabe.ts';
+import type { MessageId } from './messages.ts';
 import presets from '../presets.json' with { type: 'json' };
 
 /** Settings defined by a preset. */
 export type PresetSettings = Pick<Astrolabe, keyof (typeof presets)['presets'][number]['settings']>;
 
 export interface Preset {
-  name: string;
+  /** Message ID for the preset name, also used to identify it in saved settings. */
+  id: MessageId;
   settings: PresetSettings;
 }
 

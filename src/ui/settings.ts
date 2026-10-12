@@ -20,14 +20,14 @@ export function createDefaultAstrolabe(preset: Preset = PRESETS[0]): Astrolabe {
   return astrolabe;
 }
 
-/** Saved settings contain a preset name and overrides for its defaults */
+/** Saved settings contain a preset ID and overrides for its defaults. */
 export type SavedSettings = Record<string, string | number | boolean>;
 
-/** Collects the preset name and settings that differ from its defaults */
+/** Save the preset ID and only the settings that differ from its defaults. */
 export function collectSavedSettings(astrolabe: Astrolabe, preset: Preset = PRESETS[0]): SavedSettings {
   const defaults = createDefaultAstrolabe(preset);
   const saved: SavedSettings = {};
-  if (preset !== PRESETS[0]) saved.preset = preset.name;
+  if (preset !== PRESETS[0]) saved.preset = preset.id;
   if (astrolabe.userName !== defaults.userName) saved.userName = astrolabe.userName;
   if (astrolabe.location.locationName !== defaults.location.locationName) {
     saved.locationName = astrolabe.location.locationName;
@@ -48,7 +48,7 @@ export function applySavedSettings(astrolabe: Astrolabe, saved: unknown): Preset
     string,
     unknown
   >;
-  const preset = PRESETS.find(({ name }) => name === values.preset) ?? PRESETS[0];
+  const preset = PRESETS.find(({ id }) => id === values.preset) ?? PRESETS[0];
   applyPreset(astrolabe, preset);
   if (typeof values.userName === 'string') astrolabe.userName = values.userName;
   if (typeof values.locationName === 'string') astrolabe.location.locationName = values.locationName;

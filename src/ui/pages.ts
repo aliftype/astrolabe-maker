@@ -20,6 +20,7 @@ import {
   VARIATIONS_CONTROLS,
   withinLimits,
 } from './controls.ts';
+import type { MessageId } from './messages.ts';
 import frontIcon from '../../assets/icons/front.svg?raw';
 import backIcon from '../../assets/icons/back.svg?raw';
 import reteIcon from '../../assets/icons/rete.svg?raw';
@@ -34,8 +35,10 @@ export interface Page {
 }
 
 export interface Tab {
-  name: string;
-  title: string;
+  /** Message ID for the tab name, also used as the panel heading. */
+  name: MessageId;
+  /** Message ID for the tab button's title and aria-label. */
+  button: MessageId;
   /** The SVG markup of the tab's icon. */
   icon: string;
   controls: Control[];
@@ -45,22 +48,22 @@ export interface Tab {
 export function createTabs(font: Font, astrolabe: Astrolabe): Tab[] {
   return [
     {
-      name: 'Front',
-      title: 'Front options',
+      name: 'tab-front',
+      button: 'tab-front-button',
       icon: frontIcon,
       controls: FRONT_CONTROLS,
       pages: [{ file: 'AstrolabeFront.svg', createPage: () => FrontPrintEngine.createFront(font, astrolabe) }],
     },
     {
-      name: 'Back',
-      title: 'Back options',
+      name: 'tab-back',
+      button: 'tab-back-button',
       icon: backIcon,
       controls: BACK_CONTROLS,
       pages: [{ file: 'AstrolabeBack.svg', createPage: () => BackPrintEngine.createBack(font, astrolabe) }],
     },
     {
-      name: 'Rete and Rules',
-      title: 'Rete and Rules options',
+      name: 'tab-rete',
+      button: 'tab-rete-button',
       icon: reteIcon,
       controls: RETE_CONTROLS,
       pages: [
@@ -69,8 +72,8 @@ export function createTabs(font: Font, astrolabe: Astrolabe): Tab[] {
       ],
     },
     {
-      name: 'Astrolabe Variations',
-      title: 'Astrolabe Variations',
+      name: 'tab-variations',
+      button: 'tab-variations-button',
       icon: variationsIcon,
       controls: VARIATIONS_CONTROLS,
       pages: [
@@ -92,8 +95,8 @@ export function createTabs(font: Font, astrolabe: Astrolabe): Tab[] {
       ],
     },
     {
-      name: 'Quadrants',
-      title: 'Quadrants options',
+      name: 'tab-quadrants',
+      button: 'tab-quadrants-button',
       icon: quadrantsIcon,
       controls: QUADRANT_CONTROLS,
       pages: [
@@ -135,8 +138,8 @@ export function createTabs(font: Font, astrolabe: Astrolabe): Tab[] {
       ],
     },
     {
-      name: 'Extras',
-      title: 'Extras to add',
+      name: 'tab-extras',
+      button: 'tab-extras-button',
       icon: extrasIcon,
       controls: EXTRAS_CONTROLS,
       pages: [
@@ -156,7 +159,7 @@ export function createTabs(font: Font, astrolabe: Astrolabe): Tab[] {
 }
 
 /** Tabs included in "all pages", in export order. */
-const ALL = ['Front', 'Back', 'Rete and Rules', 'Astrolabe Variations', 'Extras', 'Quadrants'];
+const ALL: MessageId[] = ['tab-front', 'tab-back', 'tab-rete', 'tab-variations', 'tab-extras', 'tab-quadrants'];
 
 export function includedPages(tabs: Tab[]): Page[] {
   return tabs.flatMap((tab) => tab.pages.filter((page) => !page.included || page.included()));

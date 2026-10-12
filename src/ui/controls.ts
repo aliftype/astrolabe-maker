@@ -11,18 +11,20 @@ import {
   type TopLeft,
   type TopRight,
 } from '../astrolabe.ts';
+import type { MessageId } from './messages.ts';
 
+/** Message IDs for the label and tooltip. The tooltip message sets only the title attribute. */
 interface Common {
-  label: string;
-  title: string;
+  label: MessageId;
+  title: MessageId;
   enabled?: (a: Astrolabe) => boolean;
-  disabledTitle?: string;
+  disabledTitle?: MessageId;
 }
 
 export interface SelectControl extends Common {
   kind: 'select';
-  /** the values and labels of the options */
-  options: readonly (readonly [value: string | number, label: string])[];
+  /** Option values and message IDs for their labels. */
+  options: readonly (readonly [value: string | number, label: MessageId])[];
   get: (a: Astrolabe) => string | number;
   // Use a method so each control's setter can accept its own option type.
   set(a: Astrolabe, value: string | number): void;
@@ -36,7 +38,7 @@ export interface CheckboxControl extends Common {
 
 export type InputControl = SelectControl | CheckboxControl;
 
-export type Control = InputControl | { kind: 'caption'; label: string } | { kind: 'separator' };
+export type Control = InputControl | { kind: 'caption'; label: MessageId } | { kind: 'separator' };
 
 const climateOnly = (a: Astrolabe) => a.frontPrintOption === 'climate-only';
 const hasPlate = (a: Astrolabe) => a.frontPrintOption === 'climate-and-mater' || a.frontPrintOption === 'climate-only';
@@ -45,16 +47,16 @@ const hasClimatePlate = (a: Astrolabe) => hasPlate(a) && !a.showHorizonPlate;
 export const FRONT_CONTROLS: Control[] = [
   {
     kind: 'select',
-    label: 'Show',
-    title: 'Select what parts to print',
+    label: 'front-show',
+    title: 'front-show-tooltip',
     options: Astrolabe.SHOWOPTIONS,
     get: (a) => a.frontPrintOption,
     set: (a, value: FrontPrintOption) => (a.frontPrintOption = value),
   },
   {
     kind: 'select',
-    label: 'Limb shape',
-    title: 'Select shape of astrolabe',
+    label: 'front-limb-shape',
+    title: 'front-limb-shape-tooltip',
     options: Astrolabe.SHAPEOPTIONS,
     get: (a) => a.shapeOption,
     set: (a, value: ShapeOption) => (a.shapeOption = value),
@@ -62,8 +64,8 @@ export const FRONT_CONTROLS: Control[] = [
   },
   {
     kind: 'select',
-    label: 'Limb hour scale',
-    title: 'Select hour markings',
+    label: 'front-hour-scale',
+    title: 'front-hour-scale-tooltip',
     options: Astrolabe.HOUROPTIONS,
     get: (a) => a.hourMarkings,
     set: (a, value: HourMarkings) => (a.hourMarkings = value),
@@ -71,8 +73,8 @@ export const FRONT_CONTROLS: Control[] = [
   },
   {
     kind: 'select',
-    label: 'Limb degree scale',
-    title: 'Show degree scale',
+    label: 'front-degree-scale',
+    title: 'front-degree-scale-tooltip',
     options: Astrolabe.DEGREESCALEOPTIONS,
     get: (a) => a.degreeScaleType,
     set: (a, value: DegreeScaleType) => (a.degreeScaleType = value),
@@ -80,8 +82,8 @@ export const FRONT_CONTROLS: Control[] = [
   },
   {
     kind: 'select',
-    label: 'Altitude degree interval',
-    title: 'Set altitude angle interval',
+    label: 'front-altitude-interval',
+    title: 'front-altitude-interval-tooltip',
     options: Astrolabe.ALTITUDEINTERVALOPTIONS,
     get: (a) => a.degreeInterval,
     set: (a, value: DegreeInterval) => (a.degreeInterval = value),
@@ -89,55 +91,55 @@ export const FRONT_CONTROLS: Control[] = [
   },
   {
     kind: 'checkbox',
-    label: 'Show throne',
-    title: 'Show throne',
+    label: 'front-throne',
+    title: 'front-throne-tooltip',
     get: (a) => a.showThrone,
     set: (a, v) => (a.showThrone = v),
   },
   {
     kind: 'checkbox',
-    label: 'Registration marks',
-    title: 'Show printing registration marks',
+    label: 'front-registration-marks',
+    title: 'front-registration-marks-tooltip',
     get: (a) => a.showRegistrationMarks,
     set: (a, v) => (a.showRegistrationMarks = v),
   },
   { kind: 'separator' },
   {
     kind: 'checkbox',
-    label: 'Show azimuth lines',
-    title: 'Show azimuth lines',
+    label: 'front-azimuth-lines',
+    title: 'front-azimuth-lines-tooltip',
     get: (a) => a.showAzimuthLines,
     set: (a, v) => (a.showAzimuthLines = v),
     enabled: hasClimatePlate,
   },
   {
     kind: 'checkbox',
-    label: 'Show unequal hours',
-    title: 'Show unequal hours',
+    label: 'front-unequal-hours',
+    title: 'front-unequal-hours-tooltip',
     get: (a) => a.showUnequalHoursLines,
     set: (a, v) => (a.showUnequalHoursLines = v),
     enabled: hasClimatePlate,
   },
   {
     kind: 'checkbox',
-    label: 'Show twilight line',
-    title: 'Show twilight line',
+    label: 'front-twilight-line',
+    title: 'front-twilight-line-tooltip',
     get: (a) => a.showTwilightLines,
     set: (a, v) => (a.showTwilightLines = v),
     enabled: hasClimatePlate,
   },
   {
     kind: 'checkbox',
-    label: 'Show all three twilight lines',
-    title: 'Show all three twilight lines',
+    label: 'front-all-twilight-lines',
+    title: 'front-all-twilight-lines-tooltip',
     get: (a) => a.showAllTwilightLines,
     set: (a, v) => (a.showAllTwilightLines = v),
     enabled: (a) => hasClimatePlate(a) && a.showTwilightLines,
   },
   {
     kind: 'checkbox',
-    label: 'Show houses of heaven',
-    title: 'Show houses of heaven',
+    label: 'front-houses-of-heaven',
+    title: 'front-houses-of-heaven-tooltip',
     get: (a) => a.showHousesofHeavenLines,
     set: (a, v) => (a.showHousesofHeavenLines = v),
     enabled: hasClimatePlate,
@@ -145,8 +147,8 @@ export const FRONT_CONTROLS: Control[] = [
   { kind: 'separator' },
   {
     kind: 'checkbox',
-    label: 'Show horizons climate plate',
-    title: 'Show horizons plate instead',
+    label: 'front-horizon-plate',
+    title: 'front-horizon-plate-tooltip',
     get: (a) => a.showHorizonPlate,
     set: (a, v) => (a.showHorizonPlate = v),
     enabled: hasPlate,
@@ -158,57 +160,57 @@ const hasSineScale = (a: Astrolabe) => a.topLeft === 'sine-scale' || a.topLeft =
 export const BACK_CONTROLS: Control[] = [
   {
     kind: 'select',
-    label: 'Top left',
-    title: 'Select option for top left',
+    label: 'back-top-left',
+    title: 'back-top-left-tooltip',
     options: Astrolabe.TOPLEFTOPTIONS,
     get: (a) => a.topLeft,
     set: (a, value: TopLeft) => (a.topLeft = value),
   },
-  { kind: 'caption', label: 'Sine Options:' },
+  { kind: 'caption', label: 'back-sine-options' },
   {
     kind: 'checkbox',
-    label: 'Show cosine',
-    title: 'Show cosine scale as well',
+    label: 'back-cosine',
+    title: 'back-cosine-tooltip',
     get: (a) => a.showCosine,
     set: (a, v) => (a.showCosine = v),
     enabled: hasSineScale,
   },
   {
     kind: 'checkbox',
-    label: '100 scale instead of 60',
-    title: 'Show 100 scale instead of 60',
+    label: 'back-scale-100',
+    title: 'back-scale-100-tooltip',
     get: (a) => a.use100,
     set: (a, v) => (a.use100 = v),
     enabled: hasSineScale,
   },
   {
     kind: 'checkbox',
-    label: 'Draw grid per degree',
-    title: 'Draw grid per degree',
+    label: 'back-grid-per-degree',
+    title: 'back-grid-per-degree-tooltip',
     get: (a) => a.gridPerDegree,
     set: (a, v) => (a.gridPerDegree = v),
     enabled: hasSineScale,
   },
   {
     kind: 'checkbox',
-    label: 'Show radials',
-    title: 'Show radials',
+    label: 'back-radials',
+    title: 'back-radials-tooltip',
     get: (a) => a.showRadials,
     set: (a, v) => (a.showRadials = v),
     enabled: hasSineScale,
   },
   {
     kind: 'checkbox',
-    label: 'Show arcs',
-    title: 'Show arcs',
+    label: 'back-arcs',
+    title: 'back-arcs-tooltip',
     get: (a) => a.showArcs,
     set: (a, v) => (a.showArcs = v),
     enabled: hasSineScale,
   },
   {
     kind: 'checkbox',
-    label: 'Show obliquity arc',
-    title: 'Show the obliquity arc',
+    label: 'back-obliquity-arc',
+    title: 'back-obliquity-arc-tooltip',
     get: (a) => a.showObliqityArc,
     set: (a, v) => (a.showObliqityArc = v),
     enabled: hasSineScale,
@@ -216,24 +218,24 @@ export const BACK_CONTROLS: Control[] = [
   { kind: 'separator' },
   {
     kind: 'select',
-    label: 'Top right',
-    title: 'Select option for top right',
+    label: 'back-top-right',
+    title: 'back-top-right-tooltip',
     options: Astrolabe.TOPRIGHTOPTIONS,
     get: (a) => a.topRight,
     set: (a, value: TopRight) => (a.topRight = value),
   },
   {
     kind: 'select',
-    label: 'Bottom left',
-    title: 'Select option for bottom left',
+    label: 'back-bottom-left',
+    title: 'back-bottom-left-tooltip',
     options: Astrolabe.BOTTOMLEFTOPTIONS,
     get: (a) => a.bottomLeft,
     set: (a, value: BottomLeft) => (a.bottomLeft = value),
   },
   {
     kind: 'select',
-    label: 'Bottom right',
-    title: 'Select option for bottom right',
+    label: 'back-bottom-right',
+    title: 'back-bottom-right-tooltip',
     options: Astrolabe.BOTTOMRIGHTOPTIONS,
     get: (a) => a.bottomRight,
     set: (a, value: BottomRight) => (a.bottomRight = value),
@@ -241,43 +243,43 @@ export const BACK_CONTROLS: Control[] = [
   { kind: 'separator' },
   {
     kind: 'checkbox',
-    label: 'Use zodiac symbols',
-    title: 'Use zodiac symbols',
+    label: 'back-zodiac-symbols',
+    title: 'back-zodiac-symbols-tooltip',
     get: (a) => a.zodiacSymbols,
     set: (a, v) => (a.zodiacSymbols = v),
   },
   {
     kind: 'checkbox',
-    label: 'Show lunar mansions',
-    title: 'Show lunar mansions',
+    label: 'back-lunar-mansions',
+    title: 'back-lunar-mansions-tooltip',
     get: (a) => a.showLunarMansions,
     set: (a, v) => (a.showLunarMansions = v),
   },
   {
     kind: 'checkbox',
-    label: 'Show cotangent scale',
-    title: 'Show cotangent scale',
+    label: 'back-cotangent-scale',
+    title: 'back-cotangent-scale-tooltip',
     get: (a) => a.showCotangentScale,
     set: (a, v) => (a.showCotangentScale = v),
   },
   {
     kind: 'checkbox',
-    label: 'Use concentric calendar',
-    title: 'Use concentric calendar',
+    label: 'back-concentric-calendar',
+    title: 'back-concentric-calendar-tooltip',
     get: (a) => a.concentricCalendar,
     set: (a, v) => (a.concentricCalendar = v),
   },
   {
     kind: 'checkbox',
-    label: 'Show time correction',
-    title: 'Show time correction',
+    label: 'back-time-correction',
+    title: 'back-time-correction-tooltip',
     get: (a) => a.showTimeCorrection,
     set: (a, v) => (a.showTimeCorrection = v),
   },
   {
     kind: 'checkbox',
-    label: 'Show equation of time',
-    title: 'Show equation of time',
+    label: 'back-equation-of-time',
+    title: 'back-equation-of-time-tooltip',
     get: (a) => a.showEquationOfTime,
     set: (a, v) => (a.showEquationOfTime = v),
   },
@@ -286,8 +288,8 @@ export const BACK_CONTROLS: Control[] = [
 export const RETE_CONTROLS: Control[] = [
   {
     kind: 'select',
-    label: 'Rete style',
-    title: 'Select type of rete',
+    label: 'rete-style',
+    title: 'rete-style-tooltip',
     options: Astrolabe.RETEOPTIONS,
     get: (a) => a.reteType,
     set: (a, value: ReteType) => (a.reteType = value),
@@ -295,11 +297,11 @@ export const RETE_CONTROLS: Control[] = [
 ];
 
 export const VARIATIONS_CONTROLS: Control[] = [
-  { kind: 'caption', label: 'Variations on the basic astrolabe:' },
+  { kind: 'caption', label: 'variations-caption' },
   {
     kind: 'checkbox',
-    label: 'Universal Astrolabe',
-    title: 'Include the files for the Universal Astrolabe',
+    label: 'variations-universal',
+    title: 'variations-universal-tooltip',
     get: (a) => a.printUniversalAstrolabe,
     set: (a, v) => (a.printUniversalAstrolabe = v),
   },
@@ -308,21 +310,21 @@ export const VARIATIONS_CONTROLS: Control[] = [
 /** The advanced and equal-hours quadrants support latitudes from 25°N to 65°N. */
 export const withinLimits = (a: Astrolabe) =>
   a.location.latHemisphere === 'N' && a.location.latitude >= 25.0 && a.location.latitude <= 65.0;
-const LIMITS = 'This quadrant is limited to latitudes between 25 North and 65 North';
+const LIMITS = 'quadrants-limits-tooltip';
 
 export const QUADRANT_CONTROLS: Control[] = [
-  { kind: 'caption', label: 'A selection of quadrant types can be included:' },
+  { kind: 'caption', label: 'quadrants-caption' },
   {
     kind: 'checkbox',
-    label: 'Unequal hours horary quadrant (BASIC)',
-    title: 'Include an unequal hours horary quadrant',
+    label: 'quadrants-basic-horary',
+    title: 'quadrants-basic-horary-tooltip',
     get: (a) => a.printBasicHoraryQuadrant,
     set: (a, v) => (a.printBasicHoraryQuadrant = v),
   },
   {
     kind: 'checkbox',
-    label: 'Unequal hours horary quadrant (ADVANCED)',
-    title: 'Include an advanced unequal hours horary quadrant',
+    label: 'quadrants-advanced-horary',
+    title: 'quadrants-advanced-horary-tooltip',
     get: (a) => a.printAdvancedHoraryQuadrant,
     set: (a, v) => (a.printAdvancedHoraryQuadrant = v),
     enabled: withinLimits,
@@ -331,8 +333,8 @@ export const QUADRANT_CONTROLS: Control[] = [
   { kind: 'separator' },
   {
     kind: 'checkbox',
-    label: 'Equal hours horary quadrant (front and back)',
-    title: 'Include an equal hours horary quadrant',
+    label: 'quadrants-equal-hours',
+    title: 'quadrants-equal-hours-tooltip',
     get: (a) => a.printEqualHoursHoraryQuadrant,
     set: (a, v) => (a.printEqualHoursHoraryQuadrant = v),
     enabled: withinLimits,
@@ -341,47 +343,47 @@ export const QUADRANT_CONTROLS: Control[] = [
   { kind: 'separator' },
   {
     kind: 'checkbox',
-    label: 'Sine quadrant',
-    title: 'Include a sine quadrant',
+    label: 'quadrants-sine',
+    title: 'quadrants-sine-tooltip',
     get: (a) => a.printSineQuadrant,
     set: (a, v) => (a.printSineQuadrant = v),
   },
   {
     kind: 'checkbox',
-    label: 'Sine quadrant (COLOR)',
-    title: 'Include a color sine quadrant',
+    label: 'quadrants-color-sine',
+    title: 'quadrants-color-sine-tooltip',
     get: (a) => a.printColorSineQuadrant,
     set: (a, v) => (a.printColorSineQuadrant = v),
   },
   {
     kind: 'checkbox',
-    label: 'Sine quadrant with vernier scale',
-    title: 'Include a sine quadrant with vernier scale',
+    label: 'quadrants-vernier-sine',
+    title: 'quadrants-vernier-sine-tooltip',
     get: (a) => a.printAdvancedSineQuadrant,
     set: (a, v) => (a.printAdvancedSineQuadrant = v),
   },
 ];
 
 export const EXTRAS_CONTROLS: Control[] = [
-  { kind: 'caption', label: 'Multi-piece sheets (handy for making a lot of astrolabes):' },
+  { kind: 'caption', label: 'extras-caption' },
   {
     kind: 'checkbox',
-    label: '10 alidade sheet',
-    title: 'Include a ten alidade sheet',
+    label: 'extras-alidade-sheet',
+    title: 'extras-alidade-sheet-tooltip',
     get: (a) => a.printAlidadeSheet,
     set: (a, v) => (a.printAlidadeSheet = v),
   },
   {
     kind: 'checkbox',
-    label: '10 rule sheet',
-    title: 'Include a ten rule sheet',
+    label: 'extras-rule-sheet',
+    title: 'extras-rule-sheet-tooltip',
     get: (a) => a.printRuleSheet,
     set: (a, v) => (a.printRuleSheet = v),
   },
   {
     kind: 'checkbox',
-    label: 'Counterchange alidades',
-    title: 'Counterchange the offset of the arms',
+    label: 'extras-counterchange',
+    title: 'extras-counterchange-tooltip',
     get: (a) => a.counterChanged,
     set: (a, v) => (a.counterChanged = v),
   },

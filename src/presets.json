@@ -1,7 +1,7 @@
 {
   "presets": [
     {
-      "name": "Default Astrolabe",
+      "id": "preset-default",
       "settings": {
         "showThrone": true,
         "shapeOption": "classic",
@@ -36,7 +36,7 @@
       }
     },
     {
-      "name": "Simplified Astrolabe",
+      "id": "preset-simplified",
       "settings": {
         "showThrone": true,
         "shapeOption": "classic",
@@ -71,7 +71,7 @@
       }
     },
     {
-      "name": "Astrolabe for Basic Class",
+      "id": "preset-basic-class",
       "settings": {
         "showThrone": true,
         "shapeOption": "classic",
@@ -106,7 +106,7 @@
       }
     },
     {
-      "name": "Astrolabe for Advanced Class",
+      "id": "preset-advanced-class",
       "settings": {
         "showThrone": true,
         "shapeOption": "octagonal",
@@ -141,7 +141,7 @@
       }
     },
     {
-      "name": "Modern Astrolabe",
+      "id": "preset-modern",
       "settings": {
         "showThrone": true,
         "shapeOption": "classic",

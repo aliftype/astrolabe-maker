@@ -1,0 +1,305 @@
+### The interface of the Astrolabe Generator.
+### Messages with only attributes are used on elements with other content, such as icon buttons and labels
+### containing inputs. .title provides the tooltip; .aria-label provides an accessible name.
+
+-app-name = Astrolabe Generator
+
+app-title = { -app-name }
+
+## Menus
+
+menu-file = File
+menu-file-save = Save
+menu-file-print-all = Print all
+menu-file-print-current = Print current view
+menu-view = View
+menu-view-automatic = Automatic
+menu-view-light = Light
+menu-view-dark = Dark
+menu-presets = Predefined Astrolabes
+menu-help = Help
+menu-help-about = About
+menu-help-program-help = Program Help
+menu-help-resources = Astrolabe Resources
+menu-help-assembly = Assembly Instructions
+
+## Toolbar
+
+toolbar-save-button =
+    .title = Save
+    .aria-label = Save
+toolbar-print-all-button =
+    .title = Print all
+    .aria-label = Print all
+toolbar-print-current-button =
+    .title = Print current view
+    .aria-label = Print current view
+
+## Tabs: each has a panel heading and an icon button
+
+tab-front = Front
+tab-front-button =
+    .title = Front options
+    .aria-label = { tab-front }
+tab-back = Back
+tab-back-button =
+    .title = Back options
+    .aria-label = { tab-back }
+tab-rete = Rete and Rules
+tab-rete-button =
+    .title = Rete and Rules options
+    .aria-label = { tab-rete }
+tab-variations = Astrolabe Variations
+tab-variations-button =
+    .title = Astrolabe Variations
+    .aria-label = { tab-variations }
+tab-quadrants = Quadrants
+tab-quadrants-button =
+    .title = Quadrants options
+    .aria-label = { tab-quadrants }
+tab-extras = Extras
+tab-extras-button =
+    .title = Extras to add
+    .aria-label = { tab-extras }
+
+## Name and location
+
+location-button =
+    .title = Name and location
+    .aria-label = Name and location
+location-heading = Name and Location
+location-user-name = Name
+location-user-name-tooltip =
+    .title = Name on astrolabe (optional)
+location-name = Location name
+location-name-tooltip =
+    .title = Name of location (optional)
+location-coordinates = Location
+location-coordinates-tooltip =
+    .title = Location Coordinates (DDMMSSH DDDMMSSH)
+location-error = Enter coordinates as DDMMSSH DDDMMSSH, for example 453025N 1204013W (45°30′25″N, 120°40′13″W).
+
+## Pages
+
+# Variables:
+#   $message (String) - why the page could not be drawn
+page-error = This page could not be drawn: { $message }
+no-pages = No pages selected
+# Variables:
+#   $file (String) - the page's file name, such as AstrolabeFront.svg
+#   $message (String) - why the page could not be drawn
+save-error = { $file } could not be drawn: { $message }
+
+## Front tab
+
+front-show = Show
+front-show-tooltip =
+    .title = Select which parts to print
+front-show-climate-and-mater = Climate and mater
+front-show-climate-only = Climate only
+front-show-mater-only = Mater only
+front-show-mater-and-nauticum = Mater and nauticum
+front-limb-shape = Limb shape
+front-limb-shape-tooltip =
+    .title = Select the astrolabe's shape
+front-limb-shape-classic = Classic
+front-limb-shape-octagonal = Octagonal
+front-hour-scale = Limb hour scale
+front-hour-scale-tooltip =
+    .title = Select hour markings
+front-hour-scale-roman = Roman
+front-hour-scale-arabic = Arabic
+front-hour-scale-alphabet = Alphabet
+front-degree-scale = Limb degree scale
+front-degree-scale-tooltip =
+    .title = Show degree scale
+front-degree-scale-none = None
+front-degree-scale-0-90 = 0-90
+front-degree-scale-0-360 = 0-360
+front-altitude-interval = Altitude degree interval
+front-altitude-interval-tooltip =
+    .title = Set the altitude angle interval
+front-altitude-interval-1 = 1
+front-altitude-interval-2 = 2
+front-altitude-interval-5 = 5
+front-altitude-interval-10 = 10
+front-throne = Show throne
+front-throne-tooltip =
+    .title = Show throne
+front-registration-marks = Registration marks
+front-registration-marks-tooltip =
+    .title = Show printing registration marks
+front-azimuth-lines = Show azimuth lines
+front-azimuth-lines-tooltip =
+    .title = Show azimuth lines
+front-unequal-hours = Show unequal hours
+front-unequal-hours-tooltip =
+    .title = Show unequal hours
+front-twilight-line = Show twilight line
+front-twilight-line-tooltip =
+    .title = Show twilight line
+front-all-twilight-lines = Show all three twilight lines
+front-all-twilight-lines-tooltip =
+    .title = Show all three twilight lines
+front-houses-of-heaven = Show houses of heaven
+front-houses-of-heaven-tooltip =
+    .title = Show houses of heaven
+front-horizon-plate = Show horizons climate plate
+front-horizon-plate-tooltip =
+    .title = Show horizons plate instead
+
+## Back tab
+
+back-top-left = Top left
+back-top-left-tooltip =
+    .title = Select an option for the top left
+back-top-left-blank = Blank
+back-top-left-unequal-hours = Unequal hours
+back-top-left-sine-scale = Sine scale
+back-top-left-both = Both
+back-sine-options = Sine Options:
+back-cosine = Show cosine
+back-cosine-tooltip =
+    .title = Show cosine scale as well
+back-scale-100 = 100 scale instead of 60
+back-scale-100-tooltip =
+    .title = Show 100 scale instead of 60
+back-grid-per-degree = Draw grid per degree
+back-grid-per-degree-tooltip =
+    .title = Draw grid per degree
+back-radials = Show radials
+back-radials-tooltip =
+    .title = Show radials
+back-arcs = Show arcs
+back-arcs-tooltip =
+    .title = Show arcs
+back-obliquity-arc = Show obliquity arc
+back-obliquity-arc-tooltip =
+    .title = Show the obliquity arc
+back-top-right = Top right
+back-top-right-tooltip =
+    .title = Select an option for the top right
+back-top-right-blank = Blank
+back-top-right-unequal-hours = Unequal hours
+back-top-right-arcs-of-the-signs-equal = Arcs of the signs (equal)
+back-top-right-arcs-of-the-signs-projected = Arcs of the signs (projected)
+back-bottom-left = Bottom left
+back-bottom-left-tooltip =
+    .title = Select an option for the bottom left
+back-bottom-left-blank = Blank
+back-bottom-left-7-shadow-square = 7 shadow square
+back-bottom-left-10-shadow-square = 10 shadow square
+back-bottom-left-12-shadow-square = 12 shadow square
+back-bottom-left-horizontal-shadow-scale = Horizontal shadow scale
+back-bottom-right = Bottom right
+back-bottom-right-tooltip =
+    .title = Select an option for the bottom right
+back-bottom-right-blank = Blank
+back-bottom-right-7-shadow-square = 7 shadow square
+back-bottom-right-10-shadow-square = 10 shadow square
+back-bottom-right-12-shadow-square = 12 shadow square
+back-bottom-right-horizontal-shadow-scale = Horizontal shadow scale
+back-zodiac-symbols = Use zodiac symbols
+back-zodiac-symbols-tooltip =
+    .title = Use zodiac symbols
+back-lunar-mansions = Show lunar mansions
+back-lunar-mansions-tooltip =
+    .title = Show lunar mansions
+back-cotangent-scale = Show cotangent scale
+back-cotangent-scale-tooltip =
+    .title = Show cotangent scale
+back-concentric-calendar = Use concentric calendar
+back-concentric-calendar-tooltip =
+    .title = Use concentric calendar
+back-time-correction = Show time correction
+back-time-correction-tooltip =
+    .title = Show time correction
+back-equation-of-time = Show equation of time
+back-equation-of-time-tooltip =
+    .title = Show equation of time
+
+## Rete and Rules tab
+
+rete-style = Rete style
+rete-style-tooltip =
+    .title = Select the type of rete
+rete-style-classic = Classic rete
+rete-style-classic-with-zodiac = Classic rete with zodiac
+rete-style-modern = Modern rete
+
+## Astrolabe Variations tab
+
+variations-caption = Variations on the basic astrolabe:
+variations-universal = Universal Astrolabe
+variations-universal-tooltip =
+    .title = Include the files for the Universal Astrolabe
+
+## Quadrants tab
+
+quadrants-caption = Choose which quadrants to include:
+quadrants-basic-horary = Unequal hours horary quadrant (BASIC)
+quadrants-basic-horary-tooltip =
+    .title = Include an unequal hours horary quadrant
+quadrants-advanced-horary = Unequal hours horary quadrant (ADVANCED)
+quadrants-advanced-horary-tooltip =
+    .title = Include an advanced unequal hours horary quadrant
+quadrants-equal-hours = Equal hours horary quadrant (front and back)
+quadrants-equal-hours-tooltip =
+    .title = Include an equal hours horary quadrant
+# Tooltip for the advanced and equal hours quadrants outside their latitude limits
+quadrants-limits-tooltip =
+    .title = This quadrant is limited to latitudes between 25 North and 65 North
+quadrants-sine = Sine quadrant
+quadrants-sine-tooltip =
+    .title = Include a sine quadrant
+quadrants-color-sine = Sine quadrant (COLOR)
+quadrants-color-sine-tooltip =
+    .title = Include a color sine quadrant
+quadrants-vernier-sine = Sine quadrant with vernier scale
+quadrants-vernier-sine-tooltip =
+    .title = Include a sine quadrant with vernier scale
+
+## Extras tab
+
+extras-caption = Multi-piece sheets (handy for making a lot of astrolabes):
+extras-alidade-sheet = Sheet of 10 alidades
+extras-alidade-sheet-tooltip =
+    .title = Include a sheet of ten alidades
+extras-rule-sheet = Sheet of 10 rules
+extras-rule-sheet-tooltip =
+    .title = Include a sheet of ten rules
+extras-counterchange = Counterchange alidades
+extras-counterchange-tooltip =
+    .title = Counterchange the offset of the arms
+
+## Predefined astrolabes
+
+preset-default = Default Astrolabe
+preset-simplified = Simplified Astrolabe
+preset-basic-class = Astrolabe for Basic Class
+preset-advanced-class = Astrolabe for Advanced Class
+preset-modern = Modern Astrolabe
+
+## Dialogs: About, Program Help and Astrolabe Resources
+
+dialog-title = The { -app-name }
+# Variables:
+#   $version (String) - the version of the program, such as 4.0.0
+dialog-version = Version { $version }
+dialog-project-page = Project page:
+dialog-ok = OK
+about-dialog =
+    .aria-label = About
+# “The Astrolabe” is the title of Morrison's book.
+about-dedication = Dedicated to the memory of James E. Morrison<br/>author of <b>The Astrolabe</b>
+about-license = The { -app-name } is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 3 of the License, or (at your option) any later version.
+about-warranty = The { -app-name } is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+about-place-names = Place names from <a data-l10n-name="geonames">GeoNames</a>, licensed under <a data-l10n-name="cc-by">CC BY 4.0</a>.
+help-dialog =
+    .aria-label = Help
+help-text = This program generates SVG files for printing or other use. Enter a city name in ‘{ location-name }’ and select a suggestion to fill in its coordinates, or type your location in degrees, minutes and seconds (for example, 454545N 1232323E).
+resources-dialog =
+    .aria-label = Resources
+resources-useful-links = Useful Links:
+resources-project-page = Project Page:
+resources-astrolabe-project = The Astrolabe Project website:

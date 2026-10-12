@@ -38,61 +38,61 @@ export type ReteType = (typeof Astrolabe.RETEOPTIONS)[number][0];
  */
 export class Astrolabe {
   static readonly SHOWOPTIONS = [
-    ['climate-and-mater', 'Climate and mater'],
-    ['climate-only', 'Climate only'],
-    ['mater-only', 'Mater only'],
-    ['mater-and-nauticum', 'Mater and nauticum'],
+    ['climate-and-mater', 'front-show-climate-and-mater'],
+    ['climate-only', 'front-show-climate-only'],
+    ['mater-only', 'front-show-mater-only'],
+    ['mater-and-nauticum', 'front-show-mater-and-nauticum'],
   ] as const;
   static readonly SHAPEOPTIONS = [
-    ['classic', 'Classic'],
-    ['octagonal', 'Octagonal'],
+    ['classic', 'front-limb-shape-classic'],
+    ['octagonal', 'front-limb-shape-octagonal'],
   ] as const;
   static readonly HOUROPTIONS = [
-    ['roman', 'Roman'],
-    ['arabic', 'Arabic'],
-    ['alphabet', 'Alphabet'],
+    ['roman', 'front-hour-scale-roman'],
+    ['arabic', 'front-hour-scale-arabic'],
+    ['alphabet', 'front-hour-scale-alphabet'],
   ] as const;
   static readonly DEGREESCALEOPTIONS = [
-    ['none', 'None'],
-    ['0-90', '0-90'],
-    ['0-360', '0-360'],
+    ['none', 'front-degree-scale-none'],
+    ['0-90', 'front-degree-scale-0-90'],
+    ['0-360', 'front-degree-scale-0-360'],
   ] as const;
   static readonly ALTITUDEINTERVALOPTIONS = [
-    [1, '1'],
-    [2, '2'],
-    [5, '5'],
-    [10, '10'],
+    [1, 'front-altitude-interval-1'],
+    [2, 'front-altitude-interval-2'],
+    [5, 'front-altitude-interval-5'],
+    [10, 'front-altitude-interval-10'],
   ] as const;
   static readonly TOPLEFTOPTIONS = [
-    ['blank', 'Blank'],
-    ['unequal-hours', 'Unequal hours'],
-    ['sine-scale', 'Sine scale'],
-    ['both', 'Both'],
+    ['blank', 'back-top-left-blank'],
+    ['unequal-hours', 'back-top-left-unequal-hours'],
+    ['sine-scale', 'back-top-left-sine-scale'],
+    ['both', 'back-top-left-both'],
   ] as const;
   static readonly TOPRIGHTOPTIONS = [
-    ['blank', 'Blank'],
-    ['unequal-hours', 'Unequal hours'],
-    ['arcs-of-the-signs-equal', 'Arcs of the signs (equal)'],
-    ['arcs-of-the-signs-projected', 'Arcs of the signs (projected)'],
+    ['blank', 'back-top-right-blank'],
+    ['unequal-hours', 'back-top-right-unequal-hours'],
+    ['arcs-of-the-signs-equal', 'back-top-right-arcs-of-the-signs-equal'],
+    ['arcs-of-the-signs-projected', 'back-top-right-arcs-of-the-signs-projected'],
   ] as const;
   static readonly BOTTOMLEFTOPTIONS = [
-    ['blank', 'Blank'],
-    ['7-shadow-square', '7 Shadow square'],
-    ['10-shadow-square', '10 Shadow square'],
-    ['12-shadow-square', '12 Shadow square'],
-    ['horizontal-shadow-scale', 'Horizontal shadow scale'],
+    ['blank', 'back-bottom-left-blank'],
+    ['7-shadow-square', 'back-bottom-left-7-shadow-square'],
+    ['10-shadow-square', 'back-bottom-left-10-shadow-square'],
+    ['12-shadow-square', 'back-bottom-left-12-shadow-square'],
+    ['horizontal-shadow-scale', 'back-bottom-left-horizontal-shadow-scale'],
   ] as const;
   static readonly BOTTOMRIGHTOPTIONS = [
-    ['blank', 'Blank'],
-    ['7-shadow-square', '7 shadow square'],
-    ['10-shadow-square', '10 shadow square'],
-    ['12-shadow-square', '12 shadow square'],
-    ['horizontal-shadow-scale', 'Horizontal shadow scale'],
+    ['blank', 'back-bottom-right-blank'],
+    ['7-shadow-square', 'back-bottom-right-7-shadow-square'],
+    ['10-shadow-square', 'back-bottom-right-10-shadow-square'],
+    ['12-shadow-square', 'back-bottom-right-12-shadow-square'],
+    ['horizontal-shadow-scale', 'back-bottom-right-horizontal-shadow-scale'],
   ] as const;
   static readonly RETEOPTIONS = [
-    ['classic', 'Classic rete'],
-    ['classic-with-zodiac', 'Classic rete with zodiac'],
-    ['modern', 'Modern rete'],
+    ['classic', 'rete-style-classic'],
+    ['classic-with-zodiac', 'rete-style-classic-with-zodiac'],
+    ['modern', 'rete-style-modern'],
   ] as const;
 
   static readonly ROMANHOURS = ['XII', 'XI', 'X', 'IX', 'VIII', 'VII', 'VI', 'V', 'IIII', 'III', 'II', 'I'];

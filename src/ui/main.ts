@@ -4,6 +4,8 @@ import { Location } from '../location.ts';
 import { Font } from '../graphics/font.ts';
 import { type CitySearch, type Suggestion, createCitySearch, nameAfterCoordinateChange } from './cities.ts';
 import type { InputControl } from './controls.ts';
+import { l10n, localize } from './l10n.ts';
+import type { MessageId } from './messages.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages } from './pages.ts';
 import { PRESETS, applyPreset } from './presets.ts';
 import { applySavedSettings, createDefaultAstrolabe, collectSavedSettings } from './settings.ts';
@@ -15,10 +17,6 @@ import citiesUrl from '../../assets/data/cities.json?url';
 import infoIcon from '../../assets/icons/fontra/info.svg?raw';
 import saveIcon from '@tabler/icons/outline/device-floppy.svg?raw';
 import printIcon from '@tabler/icons/outline/printer.svg?raw';
-
-const LOCATION_ERROR =
-  'Location must be in the format: ddmmssh dddmmssh, for example, ' +
-  '45 degrees 30 minutes, 25 seconds North, 120 degrees, 40 minutes, 13 seconds West would be: 453025N 1204013W';
 
 const symbolsFont = new Font(await (await fetch(symbolsFontUrl)).arrayBuffer());
 const font = new Font(await (await fetch(fontUrl)).arrayBuffer(), symbolsFont);
@@ -86,7 +84,7 @@ function render(): void {
     } catch (error) {
       const message = document.createElement('p');
       message.className = 'error';
-      message.textContent = `This page could not be drawn: ${error instanceof Error ? error.message : error}`;
+      localize(message, 'page-error', { message: error instanceof Error ? error.message : String(error) });
       figure.append(message);
     }
     figure.prepend(caption);
@@ -95,7 +93,7 @@ function render(): void {
   if (!preview.children.length) {
     const empty = document.createElement('p');
     empty.className = 'empty';
-    empty.textContent = 'No pages selected';
+    localize(empty, 'no-pages');
     preview.append(empty);
   }
 }
@@ -145,7 +143,7 @@ function refresh(): void {
       (input as HTMLInputElement).checked = control.get(astrolabe);
     }
     input.disabled = control.enabled ? !control.enabled(astrolabe) : false;
-    input.closest('label')!.title = input.disabled && control.disabledTitle ? control.disabledTitle : control.title;
+    localize(input.closest('label')!, input.disabled && control.disabledTitle ? control.disabledTitle : control.title);
   }
 }
 
@@ -164,16 +162,16 @@ function changed(): void {
 }
 
 function createControl(control: InputControl): HTMLLabelElement {
-  const label = document.createElement('label');
-  label.title = control.title;
+  const label = localize(document.createElement('label'), control.title);
+  const text = localize(document.createElement('span'), control.label);
   if (control.kind === 'select') {
     const select = document.createElement('select');
-    for (const [, label] of control.options) select.append(new Option(label));
+    for (const [, label] of control.options) select.append(localize(document.createElement('option'), label));
     select.addEventListener('change', () => {
       control.set(astrolabe, control.options[select.selectedIndex][0]);
       changed();
     });
-    label.append(control.label, select);
+    label.append(text, select);
     inputs.set(control, select);
   } else {
     const checkbox = document.createElement('input');
@@ -183,7 +181,7 @@ function createControl(control: InputControl): HTMLLabelElement {
       changed();
     });
     label.className = 'checkbox';
-    label.append(checkbox, control.label);
+    label.append(checkbox, text);
     inputs.set(control, checkbox);
   }
   return label;
@@ -203,8 +201,7 @@ for (const tab of TABS) {
   const button = document.createElement('button');
   button.type = 'button';
   button.setAttribute('role', 'tab');
-  button.setAttribute('aria-label', tab.name);
-  button.title = tab.title;
+  localize(button, tab.button);
   button.innerHTML = tab.icon;
   button.addEventListener('click', () => {
     options.hidden = tab === activeTab && !options.hidden;
@@ -215,16 +212,13 @@ for (const tab of TABS) {
 
   const panel = document.createElement('div');
   panel.setAttribute('role', 'tabpanel');
-  const heading = document.createElement('h2');
-  heading.textContent = tab.name;
-  panel.append(heading);
+  panel.append(localize(document.createElement('h2'), tab.name));
   for (const control of tab.controls) {
     if (control.kind === 'separator') {
       panel.append(document.createElement('hr'));
     } else if (control.kind === 'caption') {
-      const caption = document.createElement('p');
+      const caption = localize(document.createElement('p'), control.label);
       caption.className = 'caption';
-      caption.textContent = control.label;
       panel.append(caption);
     } else {
       panel.append(createControl(control));
@@ -278,7 +272,7 @@ locationName.addEventListener('input', async () => {
     astrolabe.location.locationName = picked.label;
     location.value = picked.location;
     location.setAttribute('aria-invalid', 'false');
-    locationError.textContent = '';
+    showMessage(locationError, null);
     astrolabe.location.setLocation(picked.location);
     showCitySuggestions([]);
     changed();
@@ -297,7 +291,7 @@ location.addEventListener('input', () => {
   const value = location.value.trim().toUpperCase();
   const valid = Location.isValidLocation(value);
   location.setAttribute('aria-invalid', String(!valid));
-  locationError.textContent = valid ? '' : LOCATION_ERROR;
+  showMessage(locationError, valid ? null : 'location-error');
   if (valid) {
     const from = astrolabe.location.getDisplayString();
     astrolabe.location.setLocation(value);
@@ -321,11 +315,22 @@ async function updateLocationName(from: string): Promise<void> {
   saveSettings();
 }
 
+/** Shows a message in a status line, or clears it. */
+function showMessage(element: HTMLElement, id: MessageId | null, args?: Record<string, string>): void {
+  if (id) {
+    localize(element, id, args);
+  } else {
+    element.removeAttribute('data-l10n-id');
+    element.removeAttribute('data-l10n-args');
+    element.replaceChildren();
+  }
+}
+
 /** Validate the location before export or printing. */
 function createPages(pages: Page[]): { file: string; svg: string }[] | null {
-  status.textContent = '';
+  showMessage(status, null);
   if (!Location.isValidLocation(location.value.trim().toUpperCase())) {
-    status.textContent = LOCATION_ERROR;
+    showMessage(status, 'location-error');
     location.focus();
     return null;
   }
@@ -334,7 +339,10 @@ function createPages(pages: Page[]): { file: string; svg: string }[] | null {
     try {
       drawn.push({ file: page.file, svg: page.createPage() });
     } catch (error) {
-      status.textContent = `${page.file} could not be drawn: ${error instanceof Error ? error.message : error}`;
+      showMessage(status, 'save-error', {
+        file: page.file,
+        message: error instanceof Error ? error.message : String(error),
+      });
       return null;
     }
   }
@@ -369,7 +377,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-action]
 for (const preset of PRESETS) {
   const item = document.createElement('button');
   item.type = 'button';
-  item.textContent = preset.name;
+  localize(item, preset.id);
   item.addEventListener('click', () => {
     activePreset = preset;
     applyPreset(astrolabe, preset);
@@ -397,7 +405,9 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-dialog]
     document.querySelector<HTMLDialogElement>(`#${button.dataset.dialog}`)!.showModal(),
   );
 }
-for (const element of document.querySelectorAll('.version-number')) element.textContent = version;
+for (const element of document.querySelectorAll('[data-l10n-id=dialog-version]')) {
+  localize(element, 'dialog-version', { version });
+}
 document.querySelector<HTMLAnchorElement>('#assembly')!.href = assemblyUrl;
 document.querySelector('#toolbar [data-action=save]')!.innerHTML = saveIcon;
 document.querySelector('#toolbar [data-action=print-all]')!.innerHTML = printIcon + printIcon;
@@ -406,3 +416,6 @@ document.querySelector('#toolbar [data-action=print-current]')!.innerHTML = prin
 refresh();
 selectTab(activeTab);
 saveSettings();
+
+l10n.connectRoot(document.documentElement);
+await l10n.translateRoots();
