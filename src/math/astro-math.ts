@@ -241,6 +241,19 @@ export function qiblaAngle(observer: Location): number {
 }
 
 /**
+ * Returns the length of the longest day in hours at a given latitude.
+ * Uses the arc of the summer tropic above the horizon, as the plate draws it, with no refraction.
+ * Above the polar circles it is 24.
+ *
+ * @param latitude in degrees, north or south
+ * @param obliquity of the ecliptic, in degrees
+ */
+export function longestDay(latitude: number, obliquity: number): number {
+  const cosine = -Math.tan(toRadians(Math.abs(latitude))) * Math.tan(toRadians(obliquity));
+  return (2 * toDegrees(Math.acos(Math.max(-1, Math.min(1, cosine))))) / 15;
+}
+
+/**
  * Computes time correction for location within time zone. time zones are 1 hour wide so the difference
  * between the suns positon and therefore local solar time will vary 60 minutes across a timezone
  *

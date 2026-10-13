@@ -132,4 +132,20 @@ describe('FrontPrintEngine', () => {
       expect(Math.max(...radii), `${latitude}: largest arc radius ${Math.max(...radii)}`).to.be.lessThan(1e6);
     }
   });
+
+  it('writes the plate inscription in abjad: latitude and length of the longest day', () => {
+    const a = new Astrolabe();
+    a.location.setLocation('300345N 0311459E');
+    expect(FrontPrintEngine.arabicPlateInscription(a)).to.deep.equal(['عرض ل ج', 'ساعاته يج نو']);
+    a.location.setLocation('335500S 0182500E');
+    expect(FrontPrintEngine.arabicPlateInscription(a)).to.deep.equal(['عرض لج نه جنوبي', 'ساعاته يد يو']);
+  });
+
+  it('sets Arabic inscriptions in the Astrolabe font, right to left', () => {
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'arabic';
+    const svg = FrontPrintEngine.createFront(font, a);
+    expect(svg).to.match(/<text [^>]*font-family="Astrolabe" direction="rtl" xml:lang="ar"[^>]*>عرض /);
+    expect(svg).to.not.include('°');
+  });
 });

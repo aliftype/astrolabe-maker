@@ -29,6 +29,9 @@ export function collectSavedSettings(astrolabe: Astrolabe, preset: Preset = PRES
   const saved: SavedSettings = {};
   if (preset !== PRESETS[0]) saved.preset = preset.id;
   if (astrolabe.userName !== defaults.userName) saved.userName = astrolabe.userName;
+  if (astrolabe.inscriptionLanguage !== defaults.inscriptionLanguage) {
+    saved.inscriptionLanguage = astrolabe.inscriptionLanguage;
+  }
   if (astrolabe.location.locationName !== defaults.location.locationName) {
     saved.locationName = astrolabe.location.locationName;
   }
@@ -51,6 +54,9 @@ export function applySavedSettings(astrolabe: Astrolabe, saved: unknown): Preset
   const preset = PRESETS.find(({ id }) => id === values.preset) ?? PRESETS[0];
   applyPreset(astrolabe, preset);
   if (typeof values.userName === 'string') astrolabe.userName = values.userName;
+  if (values.inscriptionLanguage === 'english' || values.inscriptionLanguage === 'arabic') {
+    astrolabe.inscriptionLanguage = values.inscriptionLanguage;
+  }
   if (typeof values.locationName === 'string') astrolabe.location.locationName = values.locationName;
   const location = typeof values.location === 'string' ? values.location.trim().toUpperCase() : '';
   if (Location.isValidLocation(location)) astrolabe.location.setLocation(location);

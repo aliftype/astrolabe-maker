@@ -204,4 +204,32 @@ describe('AstroMath', () => {
       expect(AstroMath.isLeapYear(y), `isLeapYear(${y})`).to.equal(leap);
     }
   });
+
+  it('longestDay is within a minute of the day lengths engraved on Islamic plates', () => {
+    // The obliquity is Sibṭ al-Māridīnī's «كج له», 23;35 (Wellcome MS Arabic 347, fol. 15b). The plates are those in
+    // the History of Science Museum, Oxford, catalogue whose Arabic and English hours agree: inventory 41763 (22°,
+    // 32°, 33°, 34°, 45°), 54193 (29°, 33°, 34°, 36°, 40°) and 37148 (30°).
+    const engraved = [
+      [22, 13, 22],
+      [32, 14, 6],
+      [33, 14, 12],
+      [34, 14, 17],
+      [45, 15, 27],
+      [29, 13, 52],
+      [33, 14, 12],
+      [34, 14, 16],
+      [36, 14, 28],
+      [40, 14, 51],
+      [30, 13, 58],
+    ];
+    for (const [latitude, hours, minutes] of engraved) {
+      const computed = Math.round(AstroMath.longestDay(latitude, 23 + 35 / 60) * 60);
+      expect(computed, `${latitude}°`).to.be.closeTo(hours * 60 + minutes, 1);
+    }
+  });
+
+  it('longestDay is 12 hours at the equator and 24 beyond the polar circles', () => {
+    expect(AstroMath.longestDay(0, 23.44)).to.equal(12);
+    expect(AstroMath.longestDay(-70, 23.44)).to.equal(24);
+  });
 });

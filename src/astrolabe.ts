@@ -32,6 +32,7 @@ export type TopRight = (typeof Astrolabe.TOPRIGHTOPTIONS)[number][0];
 export type BottomLeft = (typeof Astrolabe.BOTTOMLEFTOPTIONS)[number][0];
 export type BottomRight = (typeof Astrolabe.BOTTOMRIGHTOPTIONS)[number][0];
 export type ReteType = (typeof Astrolabe.RETEOPTIONS)[number][0];
+export type InscriptionLanguage = 'english' | 'arabic';
 
 /**
  * This class exists to serve as a holder for settings and common functions
@@ -198,6 +199,7 @@ export class Astrolabe {
   /** location of astrolabe */
   location: Location;
   epochYear: number;
+  inscriptionLanguage: InscriptionLanguage = 'english';
 
   /** diameter of the plate in inches */
   plateDiameter: number;

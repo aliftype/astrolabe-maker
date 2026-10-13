@@ -28,7 +28,8 @@ export const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
 export function loadFont(): Font {
   const symbols = new Font(readFileSync(`${ROOT}/assets/fonts/noto/NotoSansSymbols-Regular.ttf`));
-  return new Font(readFileSync(`${ROOT}/assets/fonts/urw-base35/NimbusRoman-Regular.otf`), symbols);
+  const arabic = new Font(readFileSync(`${ROOT}/assets/fonts/astrolabe/Astrolabe.ttf`));
+  return new Font(readFileSync(`${ROOT}/assets/fonts/urw-base35/NimbusRoman-Regular.otf`), symbols, arabic);
 }
 
 export function parseLocation(text: string): Location {

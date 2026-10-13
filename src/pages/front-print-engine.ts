@@ -18,10 +18,11 @@
  * Ported from https://github.com/wymarc/astrolabe-generator/blob/c351afa/src/main/java/com/wymarc/astrolabe/generator/printengines/postscript/FrontPrintEngine.java
  */
 
+import { abjad } from '../abjad.ts';
 import { Astrolabe } from '../astrolabe.ts';
 import { InterSect } from '../math/inter-sect.ts';
 import { ThreePointCenter } from '../math/three-point-center.ts';
-import { toDegrees, toRadians } from '../math/astro-math.ts';
+import { longestDay, toDegrees, toRadians } from '../math/astro-math.ts';
 import type { Font } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
@@ -44,6 +45,22 @@ function computeTropics(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   ctx.arc(0, 0, myAstrolabe.cancerRadius, 0, 2 * Math.PI);
   ctx.stroke();
   // ================ End Tropics =================
+}
+
+/**
+ * Follow Oxford 37148. Write the latitude in degrees and minutes («عرض ل») and the longest day in hours and minutes
+ * («ساعاته يج نح»), both in abjad.
+ */
+export function arabicPlateInscription(myAstrolabe: Astrolabe): [string, string] {
+  const { latDegrees, latMinutes, latHemisphere, latitude } = myAstrolabe.location;
+  const formatSexagesimal = (whole: number, minutes: number) =>
+    [whole ? abjad(whole) : '', minutes ? abjad(minutes) : ''].filter(Boolean).join(' ');
+  // The plate uses a fixed obliquity of 23.44° for both tropics.
+  const minutes = Math.round(longestDay(latitude, 23.44) * 60);
+  return [
+    `عرض ${formatSexagesimal(latDegrees, latMinutes)}${latHemisphere === 'S' ? ' جنوبي' : ''}`,
+    `ساعاته ${formatSexagesimal(Math.floor(minutes / 60), minutes % 60)}`,
+  ];
 }
 
 /**
@@ -72,6 +89,13 @@ function labelPlate(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
 
   // ================ Draw Front Labels =================
   // Label latitude of plate
+  if (myAstrolabe.inscriptionLanguage === 'arabic') {
+    const [latitudeLine, hoursLine] = arabicPlateInscription(myAstrolabe);
+    ctx.font = '12px Astrolabe';
+    SVGToolKit.centerText(ctx, latitudeLine, 0, -y - 7);
+    SVGToolKit.centerText(ctx, hoursLine, 0, -y + 9);
+    return;
+  }
   ctx.font = '12px serif';
   SVGToolKit.centerText(ctx, label, 0, -y);
   // ================ End Front Labels =================

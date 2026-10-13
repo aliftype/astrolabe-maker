@@ -48,7 +48,7 @@ type Item =
       kind: 'text';
       text: string;
       size: number;
-      symbols: boolean;
+      family: FontFamily;
       matrix: Matrix;
       anchor: Anchor;
       color: string;
@@ -70,15 +70,26 @@ interface GraphicsState {
   dashOffset: number;
   font: string;
   fontSize: number;
-  symbols: boolean;
+  family: FontFamily;
   textAlign: TextAlign;
   clip: number | null;
 }
+
+/** The families of ctx.font: 'serif' is the text font, the others its symbols and Arabic fonts */
+type FontFamily = 'serif' | 'Noto Sans Symbols' | 'Astrolabe';
 
 export const PAGE_WIDTH = 612;
 export const PAGE_HEIGHT = 792;
 const FONT_FAMILY = "'Nimbus Roman', 'Nimbus Roman No9 L', 'TeX Gyre Termes', 'Times New Roman', Times, serif";
 const SYMBOLS_FAMILY = "'Noto Sans Symbols', 'Segoe UI Symbol', 'Apple Symbols', sans-serif";
+/** Abjad forms: final ḥāʾ, jīm and khāʾ without a tail (ss02), and final yāʾ with its tail turned back (ss07) */
+const ARABIC_FEATURES = ['ss02', 'ss07'];
+/** The attributes that set each family on a text element; the text font is the default for the whole page */
+const FAMILY_ATTRIBUTES: Record<FontFamily, string> = {
+  serif: '',
+  'Noto Sans Symbols': ` font-family="${SYMBOLS_FAMILY}"`,
+  Astrolabe: ` font-family="Astrolabe" direction="rtl" xml:lang="ar" style="font-feature-settings: ${ARABIC_FEATURES.map((tag) => `'${tag}'`).join(', ')}"`,
+};
 
 function multiply(m: Matrix, n: Matrix): Matrix {
   return [
@@ -113,7 +124,7 @@ export class GraphicsContext {
     dashOffset: 0,
     font: '10px serif',
     fontSize: 10,
-    symbols: false,
+    family: 'serif',
     textAlign: 'start',
     clip: null,
   };
@@ -312,13 +323,13 @@ export class GraphicsContext {
     return this.state.font;
   }
 
-  /** Font sizes are in px. 'serif' selects the text font and 'Noto Sans Symbols' selects the symbols font. */
+  /** Font size in px, followed by a family from FontFamily. */
   set font(value: string) {
-    const match = /^(\d*\.?\d+(?:e[-+]?\d+)?)px (serif|Noto Sans Symbols)$/.exec(value);
+    const match = /^(\d*\.?\d+(?:e[-+]?\d+)?)px (serif|Noto Sans Symbols|Astrolabe)$/.exec(value);
     if (!match) throw new Error(`Unknown font ${value}`);
     this.state.font = value;
     this.state.fontSize = Number(match[1]);
-    this.state.symbols = match[2] === 'Noto Sans Symbols';
+    this.state.family = match[2] as FontFamily;
   }
 
   get textAlign(): TextAlign {
@@ -330,19 +341,25 @@ export class GraphicsContext {
   }
 
   private currentFont(): Font {
-    if (!this.state.symbols) return this.textFont;
-    if (!this.textFont.symbols) throw new Error('No symbols font');
-    return this.textFont.symbols;
+    const { family } = this.state;
+    const font =
+      family === 'serif' ? this.textFont : family === 'Astrolabe' ? this.textFont.arabic : this.textFont.symbols;
+    if (!font) throw new Error(`No ${family} font`);
+    return font;
+  }
+
+  private currentFeatures(): string[] {
+    return this.state.family === 'Astrolabe' ? ARABIC_FEATURES : [];
   }
 
   shape(text: string): Cluster[] {
-    return this.currentFont().shape(text, this.state.fontSize);
+    return this.currentFont().shape(text, this.state.fontSize, this.currentFeatures());
   }
 
   measureText(text: string): TextMetrics {
     const font = this.currentFont();
-    const width = font.stringWidth(text, this.state.fontSize);
-    const ink = font.inkBox(text, this.state.fontSize);
+    const width = font.stringWidth(text, this.state.fontSize, this.currentFeatures());
+    const ink = font.inkBox(text, this.state.fontSize, this.currentFeatures());
     const anchor = ANCHORS[this.state.textAlign];
     const origin = anchor === 'start' ? 0 : anchor === 'middle' ? width / 2 : width;
     return {
@@ -361,7 +378,7 @@ export class GraphicsContext {
       kind: 'text',
       text,
       size: this.state.fontSize,
-      symbols: this.state.symbols,
+      family: this.state.family,
       matrix: [m[0], m[1], m[2], m[3], p.x, p.y],
       anchor: ANCHORS[this.state.textAlign],
       color: this.state.fillStyle,
@@ -408,8 +425,7 @@ export class GraphicsContext {
     }
     const matrix = item.matrix.map(fmt).join(' ');
     const anchor = item.anchor === 'start' ? '' : ` text-anchor="${item.anchor}"`;
-    const family = item.symbols ? ` font-family="${SYMBOLS_FAMILY}"` : '';
-    return `<text transform="matrix(${matrix})"${family} font-size="${fmt(item.size)}"${anchor} fill="${item.color}">${escapeXml(item.text)}</text>`;
+    return `<text transform="matrix(${matrix})"${FAMILY_ATTRIBUTES[item.family]} font-size="${fmt(item.size)}"${anchor} fill="${item.color}">${escapeXml(item.text)}</text>`;
   }
 
   toSVG(): string {

@@ -12,6 +12,11 @@
 }
 
 @font-face {
+  font-family: 'Astrolabe';
+  src: url('../../assets/fonts/astrolabe/Astrolabe.ttf') format('truetype');
+}
+
+@font-face {
   font-family: 'Mada';
   font-weight: 200 900;
   src: url('../../assets/fonts/mada/Mada.ttf') format('truetype');
@@ -390,7 +395,9 @@ main {
   color: var(--muted);
 }
 
-#locationPanel input {
+#locationPanel input,
+#locationPanel select {
+  box-sizing: border-box;
   width: 11em;
 }
 

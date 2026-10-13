@@ -1,5 +1,6 @@
 import { strToU8, zipSync } from 'fflate';
 
+import type { InscriptionLanguage } from '../astrolabe.ts';
 import { Location } from '../location.ts';
 import { Font } from '../graphics/font.ts';
 import { type CitySearch, type Suggestion, createCitySearch, nameAfterCoordinateChange } from './cities.ts';
@@ -12,6 +13,7 @@ import { applySavedSettings, createDefaultAstrolabe, collectSavedSettings } from
 import { version } from '../../package.json';
 import fontUrl from '../../assets/fonts/urw-base35/NimbusRoman-Regular.otf?url';
 import symbolsFontUrl from '../../assets/fonts/noto/NotoSansSymbols-Regular.ttf?url';
+import arabicFontUrl from '../../assets/fonts/astrolabe/Astrolabe.ttf?url';
 import assemblyUrl from '../../assets/reference/Astrolabe_assembly.pdf?url';
 import citiesUrl from '../../assets/data/cities.json?url';
 import infoIcon from '../../assets/icons/fontra/info.svg?raw';
@@ -19,7 +21,8 @@ import saveIcon from '@tabler/icons/outline/device-floppy.svg?raw';
 import printIcon from '@tabler/icons/outline/printer.svg?raw';
 
 const symbolsFont = new Font(await (await fetch(symbolsFontUrl)).arrayBuffer());
-const font = new Font(await (await fetch(fontUrl)).arrayBuffer(), symbolsFont);
+const arabicFont = new Font(await (await fetch(arabicFontUrl)).arrayBuffer());
+const font = new Font(await (await fetch(fontUrl)).arrayBuffer(), symbolsFont, arabicFont);
 const STORAGE_KEY = 'astrolabe-generator';
 const LANGUAGE_KEY = 'astrolabe-generator-language';
 
@@ -42,6 +45,7 @@ const locationTab = document.querySelector<HTMLButtonElement>('#locationTab')!;
 const locationPanel = document.querySelector<HTMLElement>('#locationPanel')!;
 const userName = document.querySelector<HTMLInputElement>('#userName')!;
 const locationName = document.querySelector<HTMLInputElement>('#locationName')!;
+const inscriptionLanguage = document.querySelector<HTMLSelectElement>('#inscriptionLanguage')!;
 const location = document.querySelector<HTMLInputElement>('#location')!;
 const locationError = document.querySelector<HTMLParagraphElement>('#locationError')!;
 const cityList = document.querySelector<HTMLDataListElement>('#cities')!;
@@ -241,6 +245,13 @@ location.value = astrolabe.location.getDisplayString();
 
 userName.addEventListener('input', () => {
   astrolabe.userName = userName.value;
+  render();
+  saveSettings();
+});
+
+inscriptionLanguage.value = astrolabe.inscriptionLanguage;
+inscriptionLanguage.addEventListener('change', () => {
+  astrolabe.inscriptionLanguage = inscriptionLanguage.value as InscriptionLanguage;
   render();
   saveSettings();
 });
