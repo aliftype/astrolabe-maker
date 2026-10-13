@@ -67,9 +67,9 @@ tab-extras-button =
 ## Name and location
 
 location-heading = Name and Location
-location-button =
-    .title = { location-heading }
-    .aria-label = { location-heading }
+information-tab =
+    .title = Information
+    .aria-label = Information
 location-user-name = Name
 location-user-name-tooltip =
     .title = Name on astrolabe (optional)

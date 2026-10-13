@@ -31,7 +31,7 @@ export type MessageId =
   | 'tab-extras'
   | 'tab-extras-button'
   | 'location-heading'
-  | 'location-button'
+  | 'information-tab'
   | 'location-user-name'
   | 'location-user-name-tooltip'
   | 'location-name'

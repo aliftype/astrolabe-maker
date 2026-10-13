@@ -64,9 +64,9 @@ tab-extras-button =
 ## Name and location
 
 location-heading = الاسم والموقع
-location-button =
-    .title = { location-heading }
-    .aria-label = { location-heading }
+information-tab =
+    .title = معلومات
+    .aria-label = معلومات
 location-user-name = الاسم
 location-user-name-tooltip =
     .title = الاسم المكتوب على الأسطرلاب (اختياري)
