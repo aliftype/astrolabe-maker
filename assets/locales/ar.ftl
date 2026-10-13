@@ -1,0 +1,298 @@
+### Arabic translations for the Astrolabe Generator interface.
+
+-app-name = صانع الأسطرلابات
+
+app-title = { -app-name }
+
+## Menus
+
+menu-file = ملف
+menu-file-save = احفظ
+menu-file-print-all = اطبع الكل
+menu-file-print-current = اطبع المنظور الحالي
+menu-view = عرض
+menu-view-automatic = تلقائي
+menu-view-light = فاتح
+menu-view-dark = داكن
+menu-view-language-auto = لغة المتصفح
+menu-presets = أسطرلابات جاهزة
+menu-help = مساعدة
+menu-help-about = عن البرنامج
+menu-help-program-help = مساعدة البرنامج
+menu-help-resources = مراجع عن الأسطرلاب
+menu-help-assembly = تعليمات التركيب
+
+## Toolbar
+
+toolbar-save-button =
+    .title = احفظ
+    .aria-label = احفظ
+toolbar-print-all-button =
+    .title = اطبع الكل
+    .aria-label = اطبع الكل
+toolbar-print-current-button =
+    .title = اطبع المنظور الحالي
+    .aria-label = اطبع المنظور الحالي
+
+## Tabs
+
+tab-front = الوجه
+tab-front-button =
+    .title = خيارات الوجه
+    .aria-label = { tab-front }
+tab-back = الظهر
+tab-back-button =
+    .title = خيارات الظهر
+    .aria-label = { tab-back }
+tab-rete = العنكبوت والمساطر
+tab-rete-button =
+    .title = خيارات العنكبوت والمساطر
+    .aria-label = { tab-rete }
+tab-variations = تنويعات الأسطرلاب
+tab-variations-button =
+    .title = تنويعات الأسطرلاب
+    .aria-label = { tab-variations }
+tab-quadrants = الأرباع
+tab-quadrants-button =
+    .title = خيارات الأرباع
+    .aria-label = { tab-quadrants }
+tab-extras = ملحقات
+tab-extras-button =
+    .title = خيارات الملحقات
+    .aria-label = { tab-extras }
+
+## Name and location
+
+location-heading = الاسم والموقع
+location-button =
+    .title = { location-heading }
+    .aria-label = { location-heading }
+location-user-name = الاسم
+location-user-name-tooltip =
+    .title = الاسم المكتوب على الأسطرلاب (اختياري)
+location-name = اسم الموقع
+location-name-tooltip =
+    .title = اسم الموقع (اختياري)
+location-coordinates = الإحداثيات
+location-coordinates-tooltip =
+    .title = إحداثيات الموقع (DDMMSSH DDDMMSSH)
+location-error = اكتب الإحداثيات بالصيغة DDMMSSH DDDMMSSH، مثل 453025N 1204013W (٤٥°٣٠′٢٥″ شمالًا، ١٢٠°٤٠′١٣″ غربًا).
+
+## Pages
+
+page-error = تعذّر رسم هذه الصفحة: { $message }
+no-pages = لم تختر أي صفحة
+save-error = تعذّر رسم { $file }: { $message }
+
+## Front tab
+
+front-show = اعرض
+front-show-tooltip =
+    .title = اختر الأجزاء التي تُطبع
+front-show-climate-and-mater = الصفيحة والأم
+front-show-climate-only = الصفيحة وحدها
+front-show-mater-only = الأم وحدها
+front-show-mater-and-nauticum = الأم والمربع الملاحي
+front-limb-shape = شكل الحجرة
+front-limb-shape-tooltip =
+    .title = اختر شكل الأسطرلاب
+front-limb-shape-classic = تقليدي
+front-limb-shape-octagonal = مثمّن
+front-hour-scale = ساعات الحجرة
+front-hour-scale-tooltip =
+    .title = اختر طريقة كتابة الساعات
+front-hour-scale-roman = أرقام رومانية
+front-hour-scale-arabic = أرقام أوروبية
+front-hour-scale-alphabet = حروف لاتينية
+front-degree-scale = أجزاء الحجرة
+front-degree-scale-tooltip =
+    .title = اعرض أجزاء الحجرة
+front-degree-scale-none = بلا
+front-degree-scale-0-90 = ٠–٩٠
+front-degree-scale-0-360 = ٠–٣٦٠
+front-altitude-interval = تقسيم المقنطرات
+front-altitude-interval-tooltip =
+    .title = اختر تقسيم المقنطرات بالدرجات
+front-altitude-interval-1 = ١
+front-altitude-interval-2 = ٢
+front-altitude-interval-5 = ٥
+front-altitude-interval-10 = ١٠
+front-throne = اعرض الكرسي
+front-throne-tooltip =
+    .title = اعرض الكرسي
+front-registration-marks = علامات التسجيل
+front-registration-marks-tooltip =
+    .title = اعرض علامات التسجيل للطباعة
+front-azimuth-lines = اعرض خطوط السموت
+front-azimuth-lines-tooltip =
+    .title = اعرض خطوط السموت
+front-unequal-hours = اعرض الساعات الزمانية
+front-unequal-hours-tooltip =
+    .title = اعرض الساعات الزمانية
+front-twilight-line = اعرض خط الشفق
+front-twilight-line-tooltip =
+    .title = اعرض خط الشفق
+front-all-twilight-lines = اعرض خطوط الشفق الثلاثة
+front-all-twilight-lines-tooltip =
+    .title = اعرض خطوط الشفق الثلاثة
+front-houses-of-heaven = اعرض البيوت
+front-houses-of-heaven-tooltip =
+    .title = اعرض البيوت
+front-horizon-plate = اعرض الصفيحة الآفاقية
+front-horizon-plate-tooltip =
+    .title = اعرض الصفيحة الآفاقية بدل صفيحة الإقليم
+
+## Back tab
+
+back-top-left = أعلى اليسار
+back-top-left-tooltip =
+    .title = اختر ما يُرسم في أعلى اليسار
+back-top-left-blank = فارغ
+back-top-left-unequal-hours = الساعات الزمانية
+back-top-left-sine-scale = الربع المجيّب
+back-top-left-both = كلاهما
+back-sine-options = خيارات الجيب:
+back-cosine = اعرض جيب التمام
+back-cosine-tooltip =
+    .title = اعرض تدريج جيب التمام أيضًا
+back-scale-100 = تدريج ١٠٠ بدل ٦٠
+back-scale-100-tooltip =
+    .title = اعرض تدريجًا من ١٠٠ بدل ٦٠
+back-grid-per-degree = ارسم الشبكة لكل درجة
+back-grid-per-degree-tooltip =
+    .title = ارسم الشبكة لكل درجة
+back-radials = اعرض الخطوط الشعاعية
+back-radials-tooltip =
+    .title = اعرض الخطوط الشعاعية
+back-arcs = اعرض الأقواس
+back-arcs-tooltip =
+    .title = اعرض الأقواس
+back-obliquity-arc = اعرض قوس الميل الأعظم
+back-obliquity-arc-tooltip =
+    .title = اعرض قوس الميل الأعظم
+back-top-right = أعلى اليمين
+back-top-right-tooltip =
+    .title = اختر ما يُرسم في أعلى اليمين
+back-top-right-blank = فارغ
+back-top-right-unequal-hours = الساعات الزمانية
+back-top-right-arcs-of-the-signs-equal = قسيّ البروج (متساوية)
+back-top-right-arcs-of-the-signs-projected = قسيّ البروج (مُسقطة)
+back-bottom-left = أسفل اليسار
+back-bottom-left-tooltip =
+    .title = اختر ما يُرسم في أسفل اليسار
+back-bottom-left-blank = فارغ
+back-bottom-left-7-shadow-square = مربع الظل ٧
+back-bottom-left-10-shadow-square = مربع الظل ١٠
+back-bottom-left-12-shadow-square = مربع الظل ١٢
+back-bottom-left-horizontal-shadow-scale = تدريج الظل المبسوط
+back-bottom-right = أسفل اليمين
+back-bottom-right-tooltip =
+    .title = اختر ما يُرسم في أسفل اليمين
+back-bottom-right-blank = فارغ
+back-bottom-right-7-shadow-square = مربع الظل ٧
+back-bottom-right-10-shadow-square = مربع الظل ١٠
+back-bottom-right-12-shadow-square = مربع الظل ١٢
+back-bottom-right-horizontal-shadow-scale = تدريج الظل المبسوط
+back-zodiac-symbols = استخدم رموز البروج
+back-zodiac-symbols-tooltip =
+    .title = استخدم رموز البروج
+back-lunar-mansions = اعرض منازل القمر
+back-lunar-mansions-tooltip =
+    .title = اعرض منازل القمر
+back-cotangent-scale = اعرض تدريج ظل التمام
+back-cotangent-scale-tooltip =
+    .title = اعرض تدريج ظل التمام
+back-concentric-calendar = استخدم تقويمًا متّحد المركز
+back-concentric-calendar-tooltip =
+    .title = استخدم تقويمًا متّحد المركز
+back-time-correction = اعرض تصحيح الوقت
+back-time-correction-tooltip =
+    .title = اعرض تصحيح الوقت
+back-equation-of-time = اعرض معادلة الزمن
+back-equation-of-time-tooltip =
+    .title = اعرض معادلة الزمن
+
+## Rete and Rules tab
+
+rete-style = طراز العنكبوت
+rete-style-tooltip =
+    .title = اختر نوع العنكبوت
+rete-style-classic = عنكبوت تقليدي
+rete-style-classic-with-zodiac = عنكبوت تقليدي بالبروج
+rete-style-modern = عنكبوت حديث
+
+## Astrolabe Variations tab
+
+variations-caption = تنويعات على الأسطرلاب الأساسي:
+variations-universal = الأسطرلاب الآفاقي
+variations-universal-tooltip =
+    .title = أدرج ملفات الأسطرلاب الآفاقي
+
+## Quadrants tab
+
+quadrants-caption = اختر الأرباع التي تريد إدراجها:
+quadrants-basic-horary = ربع الساعات الزمانية (بسيط)
+quadrants-basic-horary-tooltip =
+    .title = أدرج ربعًا للساعات الزمانية
+quadrants-advanced-horary = ربع الساعات الزمانية (متقدّم)
+quadrants-advanced-horary-tooltip =
+    .title = أدرج ربعًا متقدّمًا للساعات الزمانية
+quadrants-equal-hours = ربع الساعات المستوية (وجه وظهر)
+quadrants-equal-hours-tooltip =
+    .title = أدرج ربعًا للساعات المستوية
+quadrants-limits-tooltip =
+    .title = هذا الربع للعروض بين ٢٥ و٦٥ شمالًا فقط
+quadrants-sine = الربع المجيّب
+quadrants-sine-tooltip =
+    .title = أدرج ربعًا مجيّبًا
+quadrants-color-sine = الربع المجيّب (ملوّن)
+quadrants-color-sine-tooltip =
+    .title = أدرج ربعًا مجيّبًا ملوّنًا
+quadrants-vernier-sine = الربع المجيّب بمقياس بورنيه
+quadrants-vernier-sine-tooltip =
+    .title = أدرج ربعًا مجيّبًا بمقياس بورنيه
+
+## Extras tab
+
+extras-caption = أوراق بعدّة قطع (مفيدة لصنع أسطرلابات كثيرة):
+extras-alidade-sheet = ورقة بعشر عضادات
+extras-alidade-sheet-tooltip =
+    .title = أدرج ورقة بعشر عضادات
+extras-rule-sheet = ورقة بعشر مساطر
+extras-rule-sheet-tooltip =
+    .title = أدرج ورقة بعشر مساطر
+extras-counterchange = عضادات متعاكسة
+extras-counterchange-tooltip =
+    .title = اعكس إزاحة الذراعين
+
+## Predefined astrolabes
+
+preset-default = الأسطرلاب المبدئي
+preset-simplified = أسطرلاب مبسّط
+preset-basic-class = أسطرلاب لصفّ المبتدئين
+preset-advanced-class = أسطرلاب لصفّ المتقدّمين
+preset-modern = أسطرلاب حديث
+
+## Dialogs: About, Program Help and Astrolabe Resources
+
+dialog-title = { -app-name }
+dialog-version = الإصدار { $version }
+dialog-project-page = صفحة المشروع:
+dialog-ok = حسنًا
+about-dialog =
+    .aria-label = عن البرنامج
+about-dedication = مُهدًى إلى ذكرى جيمس إ. موريسون، مؤلف كتاب The Astrolabe
+about-license = { -app-name } برنامج حر؛ يمكنك إعادة توزيعه و/أو تعديله حسب بنود رخصة جنو العمومية كما نشرتها مؤسسة البرمجيات الحرة، الإصدار الثالث أو أي إصدار أحدث (حسب رغبتك).
+about-warranty = يُوزَّع { -app-name } على أمل أن يكون مفيدًا، ولكن دون أي ضمان؛ ولا حتى الضمان الضمني لقابليته للتسويق أو ملاءمته لغرض معيّن. راجع رخصة جنو العمومية لمزيد من التفاصيل.
+about-place-names = أسماء الأماكن:
+about-place-names-license = نسب المصنَّف ٤٫٠ دولي
+about-copyright-mitchell = حقوق النشر © ٢٠١٤–٢٠١٧ تيموثي ج. ميتشل
+about-copyright-hosny = حقوق النشر © ٢٠٢٦ خالد حسني
+help-dialog =
+    .aria-label = مساعدة
+help-text = يُنشئ هذا البرنامج ملفات SVG للطباعة أو لاستخدامات أخرى. اكتب اسم مدينة في «{ location-name }» واختر أحد الاقتراحات لتُملأ إحداثياتها، أو اكتب موقعك بالدرجات والدقائق والثواني (مثل 454545N 1232323E).
+resources-dialog =
+    .aria-label = مراجع
+resources-useful-links = روابط مفيدة:
+resources-project-page = صفحة المشروع:
+resources-astrolabe-project = موقع مشروع الأسطرلاب:

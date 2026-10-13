@@ -16,6 +16,8 @@ menu-view = View
 menu-view-automatic = Automatic
 menu-view-light = Light
 menu-view-dark = Dark
+# The other languages are listed by their own names
+menu-view-language-auto = Browser language
 menu-presets = Predefined Astrolabes
 menu-help = Help
 menu-help-about = About
@@ -64,10 +66,10 @@ tab-extras-button =
 
 ## Name and location
 
-location-button =
-    .title = Name and location
-    .aria-label = Name and location
 location-heading = Name and Location
+location-button =
+    .title = { location-heading }
+    .aria-label = { location-heading }
 location-user-name = Name
 location-user-name-tooltip =
     .title = Name on astrolabe (optional)
@@ -291,10 +293,15 @@ dialog-ok = OK
 about-dialog =
     .aria-label = About
 # “The Astrolabe” is the title of Morrison's book.
-about-dedication = Dedicated to the memory of James E. Morrison<br/>author of <b>The Astrolabe</b>
+about-dedication = Dedicated to the memory of James E. Morrison, author of The Astrolabe
 about-license = The { -app-name } is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 3 of the License, or (at your option) any later version.
 about-warranty = The { -app-name } is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
-about-place-names = Place names from <a data-l10n-name="geonames">GeoNames</a>, licensed under <a data-l10n-name="cc-by">CC BY 4.0</a>.
+# Followed by GeoNames, the source of the place names, and its licence
+about-place-names = Place names:
+# The licence of the place names: Creative Commons Attribution 4.0 International
+about-place-names-license = CC BY 4.0
+about-copyright-mitchell = Copyright(c) 2014 - 2017 Timothy J. Mitchell
+about-copyright-hosny = Copyright(c) 2026 Khaled Hosny
 help-dialog =
     .aria-label = Help
 help-text = This program generates SVG files for printing or other use. Enter a city name in ‘{ location-name }’ and select a suggestion to fill in its coordinates, or type your location in degrees, minutes and seconds (for example, 454545N 1232323E).

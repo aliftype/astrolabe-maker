@@ -11,6 +11,12 @@
   src: url('../../assets/fonts/noto/NotoSansSymbols-Regular.ttf') format('truetype');
 }
 
+@font-face {
+  font-family: 'Mada';
+  font-weight: 200 900;
+  src: url('../../assets/fonts/mada/Mada.ttf') format('truetype');
+}
+
 :root {
   color-scheme: light dark;
   --foreground: light-dark(#000, #fff);
@@ -35,6 +41,17 @@
   font-size: 14px;
   color: var(--foreground);
   background: var(--background);
+}
+
+/* Set Arabic text in Mada, spaces and punctuation included. */
+[lang|='ar'] {
+  font-family: 'Mada', sans-serif;
+}
+
+/* Emphasize Arabic text with bold instead of slanted letters. */
+[lang|='ar'] i {
+  font-style: normal;
+  font-weight: bold;
 }
 
 :root:has([name='color-scheme'][value='light']:checked) {
@@ -360,7 +377,8 @@ main {
   margin: 0;
 }
 
-.panel hr {
+.panel hr,
+.menu-items hr {
   width: 100%;
   margin: 0.2em 0;
   border: none;

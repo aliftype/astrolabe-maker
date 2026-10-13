@@ -4,7 +4,7 @@ import { Location } from '../location.ts';
 import { Font } from '../graphics/font.ts';
 import { type CitySearch, type Suggestion, createCitySearch, nameAfterCoordinateChange } from './cities.ts';
 import type { InputControl } from './controls.ts';
-import { l10n, localize } from './l10n.ts';
+import { l10n, localize, setLanguage } from './l10n.ts';
 import type { MessageId } from './messages.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages } from './pages.ts';
 import { PRESETS, applyPreset } from './presets.ts';
@@ -21,6 +21,7 @@ import printIcon from '@tabler/icons/outline/printer.svg?raw';
 const symbolsFont = new Font(await (await fetch(symbolsFontUrl)).arrayBuffer());
 const font = new Font(await (await fetch(fontUrl)).arrayBuffer(), symbolsFont);
 const STORAGE_KEY = 'astrolabe-generator';
+const LANGUAGE_KEY = 'astrolabe-generator-language';
 
 function loadSavedSettings(): unknown {
   try {
@@ -417,5 +418,28 @@ refresh();
 selectTab(activeTab);
 saveSettings();
 
+// Use the language chosen in the View menu: the browser's, unless another was picked on an earlier visit.
+const languageInputs = [...document.querySelectorAll<HTMLInputElement>('[name=language]')];
+let savedLanguage: string | null = null;
+try {
+  savedLanguage = localStorage.getItem(LANGUAGE_KEY);
+} catch {
+  // If browser storage is unavailable, the interface follows the browser's language.
+}
+(languageInputs.find(({ value }) => value === savedLanguage) ?? languageInputs[0]).checked = true;
+setLanguage(savedLanguage ?? 'auto');
+for (const input of languageInputs) {
+  input.addEventListener('change', () => {
+    setLanguage(input.value);
+    try {
+      localStorage.setItem(LANGUAGE_KEY, input.value);
+    } catch {
+      // Apply the language even if the browser cannot save it.
+    }
+  });
+}
+
 l10n.connectRoot(document.documentElement);
 await l10n.translateRoots();
+// Show the page after translating its text.
+document.body.hidden = false;

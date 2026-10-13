@@ -3,56 +3,56 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title data-l10n-id="app-title">Astrolabe Generator</title>
+    <title data-l10n-id="app-title"></title>
     <link rel="stylesheet" href="src/ui/style.css" />
     <script type="module" src="./src/ui/main.ts"></script>
   </head>
-  <body>
+  <body hidden>
     <header>
       <div id="menubar">
         <details class="menu">
-          <summary data-l10n-id="menu-file">File</summary>
+          <summary data-l10n-id="menu-file"></summary>
           <div class="menu-items">
-            <button type="button" data-action="save" data-l10n-id="menu-file-save">Save</button>
-            <button type="button" data-action="print-all" data-l10n-id="menu-file-print-all">Print all</button>
-            <button type="button" data-action="print-current" data-l10n-id="menu-file-print-current">
-              Print current view
-            </button>
+            <button type="button" data-action="save" data-l10n-id="menu-file-save"></button>
+            <button type="button" data-action="print-all" data-l10n-id="menu-file-print-all"></button>
+            <button type="button" data-action="print-current" data-l10n-id="menu-file-print-current"></button>
           </div>
         </details>
         <details class="menu">
-          <summary data-l10n-id="menu-view">View</summary>
+          <summary data-l10n-id="menu-view"></summary>
           <div class="menu-items">
             <label
-              ><input type="radio" name="color-scheme" value="auto" checked /><span data-l10n-id="menu-view-automatic"
-                >Automatic</span
-              ></label
-            >
+              ><input type="radio" name="color-scheme" value="auto" checked /><span
+                data-l10n-id="menu-view-automatic"
+              ></span
+            ></label>
             <label
-              ><input type="radio" name="color-scheme" value="light" /><span data-l10n-id="menu-view-light"
-                >Light</span
-              ></label
-            >
+              ><input type="radio" name="color-scheme" value="light" /><span data-l10n-id="menu-view-light"></span
+            ></label>
             <label
-              ><input type="radio" name="color-scheme" value="dark" /><span data-l10n-id="menu-view-dark"
-                >Dark</span
-              ></label
-            >
+              ><input type="radio" name="color-scheme" value="dark" /><span data-l10n-id="menu-view-dark"></span
+            ></label>
+            <hr />
+            <label
+              ><input type="radio" name="language" value="auto" checked /><span
+                data-l10n-id="menu-view-language-auto"
+              ></span
+            ></label>
+            <label lang="en"><input type="radio" name="language" value="en" />English</label>
+            <label lang="ar"><input type="radio" name="language" value="ar" />العربية</label>
           </div>
         </details>
         <details class="menu">
-          <summary data-l10n-id="menu-presets">Predefined Astrolabes</summary>
+          <summary data-l10n-id="menu-presets"></summary>
           <div class="menu-items" id="presets"></div>
         </details>
         <details class="menu">
-          <summary data-l10n-id="menu-help">Help</summary>
+          <summary data-l10n-id="menu-help"></summary>
           <div class="menu-items">
-            <button type="button" data-dialog="about" data-l10n-id="menu-help-about">About</button>
-            <button type="button" data-dialog="help" data-l10n-id="menu-help-program-help">Program Help</button>
-            <button type="button" data-dialog="resources" data-l10n-id="menu-help-resources">
-              Astrolabe Resources
-            </button>
-            <a id="assembly" download data-l10n-id="menu-help-assembly">Assembly Instructions</a>
+            <button type="button" data-dialog="about" data-l10n-id="menu-help-about"></button>
+            <button type="button" data-dialog="help" data-l10n-id="menu-help-program-help"></button>
+            <button type="button" data-dialog="resources" data-l10n-id="menu-help-resources"></button>
+            <a id="assembly" download data-l10n-id="menu-help-assembly"></a>
           </div>
         </details>
       </div>
@@ -63,142 +63,110 @@
       <form id="options" class="panel"></form>
       <div id="preview"></div>
       <div id="toolbar">
-        <button
-          type="button"
-          data-action="save"
-          data-l10n-id="toolbar-save-button"
-          title="Save"
-          aria-label="Save"
-        ></button>
-        <button
-          type="button"
-          data-action="print-all"
-          data-l10n-id="toolbar-print-all-button"
-          title="Print all"
-          aria-label="Print all"
-        ></button>
-        <button
-          type="button"
-          data-action="print-current"
-          data-l10n-id="toolbar-print-current-button"
-          title="Print current view"
-          aria-label="Print current view"
-        ></button>
+        <button type="button" data-action="save" data-l10n-id="toolbar-save-button"></button>
+        <button type="button" data-action="print-all" data-l10n-id="toolbar-print-all-button"></button>
+        <button type="button" data-action="print-current" data-l10n-id="toolbar-print-current-button"></button>
       </div>
       <button
         type="button"
         id="locationTab"
         data-l10n-id="location-button"
-        title="Name and location"
-        aria-label="Name and location"
         aria-controls="locationPanel"
         aria-expanded="true"
       ></button>
       <aside id="locationPanel" class="panel">
         <div>
-          <h2 data-l10n-id="location-heading">Name and Location</h2>
-          <label data-l10n-id="location-user-name-tooltip" title="Name on astrolabe (optional)"
-            ><span data-l10n-id="location-user-name">Name</span> <input id="userName"
+          <h2 data-l10n-id="location-heading"></h2>
+          <label data-l10n-id="location-user-name-tooltip"
+            ><span data-l10n-id="location-user-name"></span> <input id="userName" dir="auto"
           /></label>
-          <label data-l10n-id="location-name-tooltip" title="Name of location (optional)"
-            ><span data-l10n-id="location-name">Location name</span> <input id="locationName" list="cities"
+          <label data-l10n-id="location-name-tooltip"
+            ><span data-l10n-id="location-name"></span> <input id="locationName" list="cities" dir="auto"
           /></label>
           <datalist id="cities"></datalist>
-          <label data-l10n-id="location-coordinates-tooltip" title="Location Coordinates (DDMMSSH DDDMMSSH)"
-            ><span data-l10n-id="location-coordinates">Location</span> <input id="location" spellcheck="false"
+          <label data-l10n-id="location-coordinates-tooltip"
+            ><span data-l10n-id="location-coordinates"></span> <input id="location" spellcheck="false" dir="ltr"
           /></label>
           <p id="locationError" role="alert"></p>
         </div>
       </aside>
     </main>
     <div id="print"></div>
-    <dialog id="about" class="info" data-l10n-id="about-dialog" aria-label="About">
+    <dialog id="about" class="info" data-l10n-id="about-dialog">
       <form method="dialog">
         <div class="info-body">
           <img src="assets/images/logo.png" alt="" />
           <div>
-            <h2 data-l10n-id="dialog-title">The Astrolabe Generator</h2>
+            <h2 data-l10n-id="dialog-title"></h2>
             <p class="version" data-l10n-id="dialog-version"></p>
+            <p><i data-l10n-id="about-dedication"></i></p>
+            <p data-l10n-id="about-license"></p>
+            <p data-l10n-id="about-warranty"></p>
             <p>
-              <i data-l10n-id="about-dedication"
-                >Dedicated to the memory of James E. Morrison<br />author of <b>The Astrolabe</b></i
-              >
-            </p>
-            <p data-l10n-id="about-license">
-              The Astrolabe Generator is free software; you can redistribute it and/or modify it under the terms of the
-              GNU General Public License as published by the Free Software Foundation; either version 3 of the License,
-              or (at your option) any later version.
-            </p>
-            <p data-l10n-id="about-warranty">
-              The Astrolabe Generator is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
-              without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
-              General Public License for more details.
-            </p>
-            <p data-l10n-id="about-place-names">
-              Place names from
-              <a data-l10n-name="geonames" href="https://www.geonames.org" target="_blank">GeoNames</a>, licensed under
-              <a data-l10n-name="cc-by" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a
-              >.
+              <span data-l10n-id="about-place-names"></span>
+              <a href="https://www.geonames.org" target="_blank">GeoNames</a>
+              (<a
+                href="https://creativecommons.org/licenses/by/4.0/"
+                target="_blank"
+                data-l10n-id="about-place-names-license"
+              ></a
+              >)
             </p>
             <p class="version">
-              Copyright(c) 2014 - 2017 Timothy J. Mitchell<br />
-              Copyright(c) 2026 Khaled Hosny
+              <span data-l10n-id="about-copyright-mitchell"></span><br />
+              <span data-l10n-id="about-copyright-hosny"></span>
             </p>
           </div>
         </div>
         <div class="info-footer">
           <p>
-            <span data-l10n-id="dialog-project-page">Project page:</span>
+            <span data-l10n-id="dialog-project-page"></span>
             <a href="https://github.com/khaledhosny/astrolabe-generator" target="_blank"
               >https://github.com/khaledhosny/astrolabe-generator</a
             >
           </p>
-          <button data-l10n-id="dialog-ok">OK</button>
+          <button data-l10n-id="dialog-ok"></button>
         </div>
       </form>
     </dialog>
-    <dialog id="help" class="info" data-l10n-id="help-dialog" aria-label="Help">
+    <dialog id="help" class="info" data-l10n-id="help-dialog">
       <form method="dialog">
         <div class="info-body">
           <img src="assets/images/logo.png" alt="" />
           <div>
-            <h2 data-l10n-id="dialog-title">The Astrolabe Generator</h2>
+            <h2 data-l10n-id="dialog-title"></h2>
             <p class="version" data-l10n-id="dialog-version"></p>
-            <p data-l10n-id="help-text">
-              This program generates SVG files for printing or other use. Enter a city name in ‘Location name’ and
-              select a suggestion to fill in its coordinates, or type your location in degrees, minutes and seconds (for
-              example, 454545N 1232323E).
-            </p>
+            <p data-l10n-id="help-text"></p>
           </div>
         </div>
         <div class="info-footer">
           <p>
-            <span data-l10n-id="dialog-project-page">Project page:</span>
+            <span data-l10n-id="dialog-project-page"></span>
             <a href="https://github.com/khaledhosny/astrolabe-generator" target="_blank"
               >https://github.com/khaledhosny/astrolabe-generator</a
             >
           </p>
-          <button data-l10n-id="dialog-ok">OK</button>
+          <button data-l10n-id="dialog-ok"></button>
         </div>
       </form>
     </dialog>
-    <dialog id="resources" class="info" data-l10n-id="resources-dialog" aria-label="Resources">
+    <dialog id="resources" class="info" data-l10n-id="resources-dialog">
       <form method="dialog">
         <div class="info-body">
           <img src="assets/images/logo.png" alt="" />
           <div>
-            <h2 data-l10n-id="dialog-title">The Astrolabe Generator</h2>
+            <h2 data-l10n-id="dialog-title"></h2>
             <p class="version" data-l10n-id="dialog-version"></p>
-            <p><b data-l10n-id="resources-useful-links">Useful Links:</b></p>
+            <p><b data-l10n-id="resources-useful-links"></b></p>
             <p>
-              <i data-l10n-id="resources-project-page">Project Page:</i><br /><a
+              <i data-l10n-id="resources-project-page"></i><br /><a
                 href="https://github.com/khaledhosny/astrolabe-generator"
                 target="_blank"
                 >https://github.com/khaledhosny/astrolabe-generator</a
               >
             </p>
             <p>
-              <i data-l10n-id="resources-astrolabe-project">The Astrolabe Project website:</i><br /><a
+              <i data-l10n-id="resources-astrolabe-project"></i><br /><a
                 href="https://www.astrolabeproject.com"
                 target="_blank"
                 >https://www.astrolabeproject.com</a
@@ -208,12 +176,12 @@
         </div>
         <div class="info-footer">
           <p>
-            <span data-l10n-id="dialog-project-page">Project page:</span>
+            <span data-l10n-id="dialog-project-page"></span>
             <a href="https://github.com/khaledhosny/astrolabe-generator" target="_blank"
               >https://github.com/khaledhosny/astrolabe-generator</a
             >
           </p>
-          <button data-l10n-id="dialog-ok">OK</button>
+          <button data-l10n-id="dialog-ok"></button>
         </div>
       </form>
     </dialog>
