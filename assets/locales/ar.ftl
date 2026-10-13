@@ -77,6 +77,7 @@ location-coordinates = الإحداثيات
 location-coordinates-tooltip =
     .title = إحداثيات الموقع (DDMMSSH DDDMMSSH)
 location-error = اكتب الإحداثيات بالصيغة DDMMSSH DDDMMSSH، مثل 453025N 1204013W (٤٥°٣٠′٢٥″ شمالًا، ١٢٠°٤٠′١٣″ غربًا).
+place-separator = {"، "}
 
 ## Pages
 

@@ -39,6 +39,7 @@ export type MessageId =
   | 'location-coordinates'
   | 'location-coordinates-tooltip'
   | 'location-error'
+  | 'place-separator'
   | 'page-error'
   | 'no-pages'
   | 'save-error'

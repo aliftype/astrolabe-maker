@@ -246,11 +246,14 @@ userName.addEventListener('input', () => {
 });
 let citySearchPromise: Promise<CitySearch | undefined> | undefined;
 
-/** Loads city data once. Returns undefined if loading fails. */
+/** Loads city data once for the interface language. Returns undefined if loading fails. */
 function loadCities(): Promise<CitySearch | undefined> {
-  citySearchPromise ??= fetch(citiesUrl)
-    .then((response) => response.json())
-    .then(createCitySearch)
+  const language = document.documentElement.lang;
+  citySearchPromise ??= Promise.all([
+    fetch(citiesUrl).then((response) => response.json()),
+    l10n.formatValue('place-separator'),
+  ])
+    .then(([cities, separator]) => createCitySearch(cities, language, separator))
     .catch(() => undefined);
   return citySearchPromise;
 }
@@ -431,6 +434,7 @@ setLanguage(savedLanguage ?? 'auto');
 for (const input of languageInputs) {
   input.addEventListener('change', () => {
     setLanguage(input.value);
+    citySearchPromise = undefined;
     try {
       localStorage.setItem(LANGUAGE_KEY, input.value);
     } catch {

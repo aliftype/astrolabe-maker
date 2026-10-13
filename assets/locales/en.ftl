@@ -80,6 +80,8 @@ location-coordinates = Location
 location-coordinates-tooltip =
     .title = Location Coordinates (DDMMSSH DDDMMSSH)
 location-error = Enter coordinates as DDMMSSH DDDMMSSH, for example 453025N 1204013W (45°30′25″N, 120°40′13″W).
+# Joins a place's name, region and country in the suggested place names, as in “Springfield, Illinois, United States”
+place-separator = {", "}
 
 ## Pages
 
