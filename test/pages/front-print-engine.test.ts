@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import { Astrolabe } from '../../src/astrolabe.ts';
 import * as FrontPrintEngine from '../../src/pages/front-print-engine.ts';
-import { loadFonts } from '../helpers.ts';
+import { loadFonts, loadKashida } from '../helpers.ts';
 
 const fonts = loadFonts();
+loadKashida();
 
 function front(location: string, showAllTwilightLines: boolean): { a: Astrolabe; svg: string } {
   const a = new Astrolabe();
@@ -136,16 +137,124 @@ describe('FrontPrintEngine', () => {
   it('writes the plate inscription in abjad: latitude and length of the longest day', () => {
     const a = new Astrolabe();
     a.location.setLocation('300345N 0311459E');
-    expect(FrontPrintEngine.arabicPlateInscription(a)).to.deep.equal(['عرض ل ج', 'ساعاته يج نو']);
+    expect(FrontPrintEngine.detailedPlateInscription(a)).to.deep.equal([
+      ['عرض', 'ل ج'],
+      ['ساعاته', 'يج نو'],
+    ]);
     a.location.setLocation('335500S 0182500E');
-    expect(FrontPrintEngine.arabicPlateInscription(a)).to.deep.equal(['عرض لج نه جنوبي', 'ساعاته يد يو']);
+    expect(FrontPrintEngine.detailedPlateInscription(a)).to.deep.equal([
+      ['عرض', 'لج نه جنوبي'],
+      ['ساعاته', 'يد يو'],
+    ]);
+  });
+
+  it('labels an Arabic plate', () => {
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'arabic';
+    a.plateLabels = 'detailed';
+    a.almucantarNumbers = 'both-sides';
+    a.showUnequalHoursLines = true;
+    a.degreeInterval = 10;
+    a.location.setLocation('300345N 0311459E');
+    const svg = FrontPrintEngine.createFront(fonts, a);
+    /** Returns the position and rotation of each occurrence of the text. The plate is centred at (306, 396). */
+    const textPlacements = (text: string) =>
+      [...svg.matchAll(new RegExp(`<text transform="matrix\\(([^)]*)\\)"[^>]*>${text}</text>`, 'g'))].map((match) => {
+        const [cos, sin, , , x, y] = match[1].split(' ').map(Number);
+        return { x, y, angle: Math.atan2(sin, cos) };
+      });
+    /** Measures how closely the tops of the letters face the plate's centre: 1 means they point directly at it. */
+    const towardCentre = ({ x, y, angle }: { x: number; y: number; angle: number }) =>
+      ((306 - x) * Math.sin(angle) - (396 - y) * Math.cos(angle)) / Math.hypot(306 - x, 396 - y);
+    const latitude = (30.0625 * Math.PI) / 180;
+    const northPoint = 396 + a.equatorRadius * Math.tan(latitude / 2);
+    const zenith = 396 - (a.equatorRadius * Math.cos(latitude)) / (Math.sin(latitude) + 1);
+
+    /** East of the meridian is −1 and west is 1. */
+    const sides = (copies: { x: number }[]) => copies.map(({ x }) => Math.sign(x - 306));
+
+    const inscription = ['عرض', 'ل ج', 'ساعاته', 'يج نو'].map((text) => textPlacements(text)[0]);
+    expect(sides(inscription), 'latitude on the right, longest day on the left').to.deep.equal([1, 1, -1, -1]);
+    expect(inscription[0].y, 'under the north point').to.be.greaterThan(northPoint);
+    const rows = inscription.map(({ y }) => y - inscription[0].y);
+    expect(rows, 'each label above its value').to.deep.equal([0, 14, 0, 14]);
+
+    // The horizon names are filled outlines below the horizon and inside the plate.
+    expect(svg).to.not.include('المشـرق');
+    const horizonCenter = 396 - a.equatorRadius / Math.tan(latitude);
+    const horizonRadius = a.equatorRadius / Math.sin(latitude);
+    const nameOutlines = [...svg.matchAll(/<path d="(M[^"]*Q[^"]*)" fill="#000000"\/>/g)].map(([, d]) =>
+      [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]) => ({ x: Number(x), y: Number(y) })),
+    );
+    const outlineStarts = nameOutlines.map(([start]) => start);
+    expect(sides(outlineStarts), 'east and west').to.deep.equal([-1, 1]);
+    for (const { x, y } of nameOutlines.flat()) {
+      expect(Math.hypot(x - 306, y - horizonCenter), 'below the horizon').to.be.greaterThan(horizonRadius);
+      expect(Math.hypot(x - 306, y - 396), 'inside the plate').to.be.lessThan(a.capricornRadius);
+    }
+
+    const [, ...azimuth90Labels] = textPlacements('ص');
+    expect(textPlacements('ص')[0]).to.deep.include({ x: 306, angle: 0 });
+    expect(textPlacements('ص')[0].y).to.be.closeTo(zenith, 3);
+    expect(sides(azimuth90Labels), 'azimuth 90 on both sides of the north point').to.have.members([-1, 1]);
+    for (const { y } of azimuth90Labels) expect(y).to.be.within(396, northPoint);
+
+    // At 30° latitude, the 20° almucantar meets the meridian outside the plate.
+    expect(textPlacements('ك').filter(({ y }) => y < zenith)).to.deep.equal([]);
+    const altitude40 = textPlacements('م').filter(({ y }) => y < zenith);
+    expect(sides(altitude40), 'on both sides of the meridian').to.have.members([-1, 1]);
+    for (const { angle } of altitude40) expect(angle).to.equal(0);
+
+    const hours = ['ا', 'ب', 'ج', 'د', 'ه', 'و', 'ز', 'ح', 'ط', 'يا', 'يب'].map((hour) => textPlacements(hour)[0]);
+    // SVG matrix values are rounded to three decimal places.
+    for (const hour of hours) expect(towardCentre(hour)).to.be.closeTo(1, 1e-6);
+    expect(hours[0].x, 'the first hour, by the western horizon').to.be.greaterThan(306);
+    expect(hours[10].x, 'the twelfth hour, by the eastern horizon').to.be.lessThan(306);
+    expect(hours[5].x, 'the sixth hour ends at the bottom').to.be.greaterThan(306);
+    expect(hours[6].x, 'the seventh hour starts at the bottom').to.be.lessThan(306);
+
+    const [meridian] = textPlacements('خـط الزوال');
+    expect(meridian.angle, 'read from the rim').to.be.closeTo(Math.PI / 2, 1e-9);
+    expect(meridian.x).to.be.within(306, 316);
+    expect(meridian.y).to.be.greaterThan(inscription[3].y);
+
+    expect(svg).to.not.include('>2 0</text>');
+  });
+
+  it('labels Arabic plates from the equator to the pole', () => {
+    for (const latitude of ['000000N', '000001N', '300000N', '600000N', '663000N', '700000N', '890000N', '900000N']) {
+      const a = new Astrolabe();
+      a.inscriptionLanguage = 'arabic';
+      a.plateLabels = 'detailed';
+      a.almucantarNumbers = 'both-sides';
+      a.showUnequalHoursLines = true;
+      a.location.setLocation(`${latitude} 0311459E`);
+      const svg = FrontPrintEngine.createFront(fonts, a);
+      expect(svg, latitude).to.not.match(/NaN|Infinity/);
+      // The names are horizontal text at the equator and bent outlines elsewhere.
+      const outlines = svg.match(/<path d="M[^"]*Q[^"]*" fill="#000000"\/>/g) ?? [];
+      if (latitude === '000000N') expect(svg).to.include('>المشـرق</text>');
+      else expect(outlines, latitude).to.have.length(2);
+    }
+  });
+
+  it('uses abjad for horizon labels on Arabic horizon plates', () => {
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'arabic';
+    a.plateLabels = 'detailed';
+    a.almucantarNumbers = 'both-sides';
+    a.showHorizonPlate = true;
+    const svg = FrontPrintEngine.createFront(fonts, a);
+    expect(svg).to.include('>ك</text>').and.to.not.include('>2 0</text>');
   });
 
   it('sets Arabic inscriptions in the Astrolabe font, right to left', () => {
     const a = new Astrolabe();
     a.inscriptionLanguage = 'arabic';
+    a.plateLabels = 'detailed';
+    a.almucantarNumbers = 'both-sides';
     const svg = FrontPrintEngine.createFront(fonts, a);
-    expect(svg).to.match(/<text [^>]*font-family="Astrolabe" direction="rtl" xml:lang="ar"[^>]*>عرض /);
+    expect(svg).to.match(/<text [^>]*font-family="Astrolabe" direction="rtl" xml:lang="ar"[^>]*>عرض</);
     expect(svg).to.not.include('°');
   });
 });

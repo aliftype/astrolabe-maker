@@ -1,4 +1,5 @@
 import {
+  type AlmucantarNumbers,
   Astrolabe,
   type BottomLeft,
   type BottomRight,
@@ -6,6 +7,7 @@ import {
   type DegreeScaleType,
   type FrontPrintOption,
   type HourMarkings,
+  type LabelDetail,
   type ReteType,
   type ShapeOption,
   type TopLeft,
@@ -87,6 +89,24 @@ export const FRONT_CONTROLS: Control[] = [
     options: Astrolabe.ALTITUDEINTERVALOPTIONS,
     get: (a) => a.degreeInterval,
     set: (a, value: DegreeInterval) => (a.degreeInterval = value),
+    enabled: hasClimatePlate,
+  },
+  {
+    kind: 'select',
+    label: 'front-labels',
+    title: 'front-labels-tooltip',
+    options: Astrolabe.LABELDETAILOPTIONS,
+    get: (a) => a.plateLabels,
+    set: (a, value: LabelDetail) => (a.plateLabels = value),
+    enabled: hasClimatePlate,
+  },
+  {
+    kind: 'select',
+    label: 'front-almucantar-numbers',
+    title: 'front-almucantar-numbers-tooltip',
+    options: Astrolabe.ALMUCANTARNUMBERSOPTIONS,
+    get: (a) => a.almucantarNumbers,
+    set: (a, value: AlmucantarNumbers) => (a.almucantarNumbers = value),
     enabled: hasClimatePlate,
   },
   {

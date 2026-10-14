@@ -57,6 +57,8 @@ export class Font {
   readonly data: Uint8Array | ArrayBuffer;
   readonly featureSettings: string;
   readonly variationSettings: string;
+  /** Variation axes by tag, with their minimum, default and maximum values. */
+  readonly axes: Record<string, hb.AxisInfo>;
   private font: hb.Font;
   /** HarfBuzz features parsed from featureSettings. */
   private hbFeatures: hb.Feature[];
@@ -71,6 +73,7 @@ export class Font {
     this.featureSettings = descriptors.featureSettings ?? 'normal';
     this.variationSettings = descriptors.variationSettings ?? 'normal';
     this.upem = face.upem;
+    this.axes = face.getAxisInfos();
     this.font = new hb.Font(face);
     this.font.setVariations(splitSettings(this.variationSettings).map((setting) => hb.Variation.fromString(setting)!));
     this.hbFeatures = splitSettings(this.featureSettings).map((setting) => hb.Feature.fromString(setting)!);

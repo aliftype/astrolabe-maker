@@ -27,6 +27,8 @@ export type ShapeOption = (typeof Astrolabe.SHAPEOPTIONS)[number][0];
 export type HourMarkings = (typeof Astrolabe.HOUROPTIONS)[number][0] | 'none';
 export type DegreeScaleType = (typeof Astrolabe.DEGREESCALEOPTIONS)[number][0];
 export type DegreeInterval = (typeof Astrolabe.ALTITUDEINTERVALOPTIONS)[number][0];
+export type AlmucantarNumbers = (typeof Astrolabe.ALMUCANTARNUMBERSOPTIONS)[number][0];
+export type LabelDetail = (typeof Astrolabe.LABELDETAILOPTIONS)[number][0];
 export type TopLeft = (typeof Astrolabe.TOPLEFTOPTIONS)[number][0];
 export type TopRight = (typeof Astrolabe.TOPRIGHTOPTIONS)[number][0];
 export type BottomLeft = (typeof Astrolabe.BOTTOMLEFTOPTIONS)[number][0];
@@ -57,6 +59,14 @@ export class Astrolabe {
     ['none', 'front-degree-scale-none'],
     ['0-90', 'front-degree-scale-0-90'],
     ['0-360', 'front-degree-scale-0-360'],
+  ] as const;
+  static readonly LABELDETAILOPTIONS = [
+    ['detailed', 'labels-detailed'],
+    ['simple', 'labels-simple'],
+  ] as const;
+  static readonly ALMUCANTARNUMBERSOPTIONS = [
+    ['both-sides', 'front-almucantar-numbers-both-sides'],
+    ['meridian', 'front-almucantar-numbers-meridian'],
   ] as const;
   static readonly ALTITUDEINTERVALOPTIONS = [
     [1, 'front-altitude-interval-1'],
@@ -207,6 +217,9 @@ export class Astrolabe {
   limbWidth: number;
   /** in degrees */
   degreeInterval: DegreeInterval;
+  plateLabels: LabelDetail = 'simple';
+  /** Position of altitude numbers relative to the meridian. */
+  almucantarNumbers: AlmucantarNumbers = 'meridian';
   /** in degrees */
   get azimuthInterval(): number {
     return this.degreeInterval === 10 ? 10 : 5;
