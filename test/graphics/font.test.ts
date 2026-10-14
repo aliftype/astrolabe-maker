@@ -20,4 +20,9 @@ describe('Font', () => {
   it('inkBox encloses the glyph outlines', () => {
     expect(font.symbols!.inkBox('\u2648', 1000)).to.deep.equal({ left: 51, right: 879, bottom: 0, top: 725 });
   });
+
+  it('inkBox includes marks at their offsets', () => {
+    // The dot of ب is a mark below the letter.
+    expect(font.arabic!.inkBox('ب', 750)).to.deep.equal({ left: 0, right: 507, bottom: -125, top: 205 });
+  });
 });

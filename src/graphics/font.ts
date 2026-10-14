@@ -64,14 +64,15 @@ export class Font {
     const box = { left: Infinity, right: -Infinity, bottom: Infinity, top: -Infinity };
     let x = 0;
     buffer.getGlyphInfos().forEach((info, i) => {
+      const { xAdvance, xOffset, yOffset } = positions[i];
       const extents = this.font.glyphExtents(info.codepoint);
       if (extents && extents.width && extents.height) {
-        box.left = Math.min(box.left, x + extents.xBearing);
-        box.right = Math.max(box.right, x + extents.xBearing + extents.width);
-        box.top = Math.max(box.top, extents.yBearing);
-        box.bottom = Math.min(box.bottom, extents.yBearing + extents.height);
+        box.left = Math.min(box.left, x + xOffset + extents.xBearing);
+        box.right = Math.max(box.right, x + xOffset + extents.xBearing + extents.width);
+        box.top = Math.max(box.top, yOffset + extents.yBearing);
+        box.bottom = Math.min(box.bottom, yOffset + extents.yBearing + extents.height);
       }
-      x += positions[i].xAdvance;
+      x += xAdvance;
     });
     const scale = size / this.upem;
     return { left: box.left * scale, right: box.right * scale, bottom: box.bottom * scale, top: box.top * scale };
