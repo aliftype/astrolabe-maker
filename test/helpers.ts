@@ -4,7 +4,7 @@ import { initSync } from 'raqim-kashida';
 import { expect } from 'vitest';
 import mathFixtures from './fixtures/math.json' with { type: 'json' };
 import { Location } from '../src/location.ts';
-import { Font } from '../src/graphics/font.ts';
+import { Font, FontSet } from '../src/graphics/font.ts';
 
 /** Use tuples for fixture rows containing different types. */
 interface Fixtures extends Omit<typeof mathFixtures, 'isValidLocation' | 'isLegalDate' | 'dominicalLetter'> {
@@ -27,10 +27,14 @@ export function close(actual: number, expected: number | string, message: string
 
 export const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
-export function loadFont(): Font {
-  const symbols = new Font(readFileSync(`${ROOT}/assets/fonts/noto/NotoSansSymbols-Regular.ttf`));
-  const arabic = new Font(readFileSync(`${ROOT}/assets/fonts/astrolabe/Astrolabe.ttf`));
-  return new Font(readFileSync(`${ROOT}/assets/fonts/urw-base35/NimbusRoman-Regular.otf`), symbols, arabic);
+export function loadFonts(): FontSet {
+  return new FontSet([
+    new Font('Nimbus Roman', readFileSync(`${ROOT}/assets/fonts/urw-base35/NimbusRoman-Regular.otf`)),
+    new Font('Noto Sans Symbols', readFileSync(`${ROOT}/assets/fonts/noto/NotoSansSymbols-Regular.ttf`)),
+    new Font('Astrolabe', readFileSync(`${ROOT}/assets/fonts/astrolabe/Astrolabe.ttf`)),
+  ])
+    .setGeneric('serif', 'Nimbus Roman')
+    .setGeneric('arabic', 'Astrolabe');
 }
 
 /** Initializes raqim-kashida for Arabic text elongation. */

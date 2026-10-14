@@ -21,7 +21,7 @@
 import { Astrolabe } from '../astrolabe.ts';
 import { toRadians } from '../math/astro-math.ts';
 import { ThreePointCenter } from '../math/three-point-center.ts';
-import type { Font } from '../graphics/font.ts';
+import type { FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 
@@ -356,8 +356,8 @@ function buildMaterLimb(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
  * @param myAstrolabe the astrolabe object
  * @returns returns the svg code for drawing the front of the astrolabe
  */
-export function createRete(font: Font, myAstrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(font);
+export function createRete(fonts: FontSet, myAstrolabe: Astrolabe): string {
+  const ctx = new GraphicsContext(fonts);
 
   // setup
 
@@ -379,8 +379,8 @@ export function createRete(font: Font, myAstrolabe: Astrolabe): string {
   return ctx.toSVG();
 }
 
-export function createRegula(font: Font, myAstrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(font);
+export function createRegula(fonts: FontSet, myAstrolabe: Astrolabe): string {
+  const ctx = new GraphicsContext(fonts);
 
   // setup
   ctx.translate(306, 542);
@@ -606,8 +606,8 @@ export function createRegula(font: Font, myAstrolabe: Astrolabe): string {
  * @param myAstrolabe the astrolabe object
  * @returns returns the svg code for drawing the front of the astrolabe
  */
-export function createPlate(font: Font, myAstrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(font);
+export function createPlate(fonts: FontSet, myAstrolabe: Astrolabe): string {
+  const ctx = new GraphicsContext(fonts);
 
   // setup
 

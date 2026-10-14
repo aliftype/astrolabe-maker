@@ -22,7 +22,7 @@ import { Astrolabe } from '../astrolabe.ts';
 import { Star } from '../star.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toDegrees, toRadians } from '../math/astro-math.ts';
-import type { Font } from '../graphics/font.ts';
+import type { FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import * as ZodiacSigns from '../graphics/zodiac-signs.ts';
@@ -647,8 +647,8 @@ function drawStarPointers(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
  * @param myAstrolabe Astrolabe containing settings
  * @returns returns String containing SVG code for Rete printing
  */
-export function createRete(font: Font, myAstrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(font);
+export function createRete(fonts: FontSet, myAstrolabe: Astrolabe): string {
+  const ctx = new GraphicsContext(fonts);
 
   // setup
   ctx.lineWidth = 0.1;

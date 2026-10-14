@@ -29,7 +29,7 @@
 
 import * as AstroMath from '../math/astro-math.ts';
 import { toRadians } from '../math/astro-math.ts';
-import type { Font } from '../graphics/font.ts';
+import type { FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 
@@ -336,8 +336,8 @@ function drawVernier(ctx: GraphicsContext): void {
  *
  * @returns SVG code for printing quadrant
  */
-export function printQuadrant(font: Font, epochYear: number): string {
-  const ctx = new GraphicsContext(font);
+export function printQuadrant(fonts: FontSet, epochYear: number): string {
+  const ctx = new GraphicsContext(fonts);
 
   // setup
   SVGToolKit.fillBackground(ctx);

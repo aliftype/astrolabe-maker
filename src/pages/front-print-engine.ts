@@ -23,7 +23,7 @@ import { Astrolabe } from '../astrolabe.ts';
 import { InterSect } from '../math/inter-sect.ts';
 import { ThreePointCenter } from '../math/three-point-center.ts';
 import { longestDay, toDegrees, toRadians } from '../math/astro-math.ts';
-import type { Font } from '../graphics/font.ts';
+import type { FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 
@@ -92,7 +92,7 @@ function labelPlate(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   if (myAstrolabe.inscriptionLanguage === 'arabic') {
     const [latitudeLine, hoursLine] = arabicPlateInscription(myAstrolabe);
     ctx.save();
-    ctx.font = '12px Astrolabe';
+    ctx.font = '12px arabic';
     ctx.direction = 'rtl';
     ctx.lang = 'ar';
     SVGToolKit.centerText(ctx, latitudeLine, 0, -y - 7);
@@ -1116,8 +1116,8 @@ function computeHousesofHeaven(ctx: GraphicsContext, myAstrolabe: Astrolabe): vo
  * @param myAstrolabe the astrolabe object
  * @returns returns the svg code for drawing the front of the astrolabe
  */
-export function createFront(font: Font, myAstrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(font);
+export function createFront(fonts: FontSet, myAstrolabe: Astrolabe): string {
+  const ctx = new GraphicsContext(fonts);
 
   // setup
 

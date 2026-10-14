@@ -28,7 +28,7 @@
  */
 
 import { toRadians } from '../math/astro-math.ts';
-import type { Font } from '../graphics/font.ts';
+import type { FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 
@@ -125,8 +125,8 @@ function buildShadowSquare(ctx: GraphicsContext): void {
   // =============== End Right Shadow Square =================
 }
 
-export function printQuadrant(font: Font): string {
-  const ctx = new GraphicsContext(font);
+export function printQuadrant(fonts: FontSet): string {
+  const ctx = new GraphicsContext(fonts);
 
   let count: number;
   let ri: number;

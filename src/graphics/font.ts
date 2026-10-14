@@ -12,31 +12,68 @@ export interface Box {
   top: number;
 }
 
+/** CSS font face descriptors. */
+export interface FontDescriptors {
+  /** CSS font-feature-settings, either 'normal' or a list such as "'ss01', 'ss02'". */
+  featureSettings?: string;
+  /** CSS font-variation-settings, either 'normal' or a list such as "'MSHQ' 120". */
+  variationSettings?: string;
+}
+
+/** Caches one HarfBuzz face per font data object, shared by Font instances. */
+const HB_FACES = new WeakMap<Uint8Array | ArrayBuffer, hb.Face>();
+
+function hbFace(data: Uint8Array | ArrayBuffer): hb.Face {
+  let face = HB_FACES.get(data);
+  if (!face) {
+    face = new hb.Face(new hb.Blob(data));
+    HB_FACES.set(data, face);
+  }
+  return face;
+}
+
+/** Split CSS settings at commas. Treat 'normal' as an empty list. */
+function splitSettings(settings: string): string[] {
+  return settings.trim() === 'normal' ? [] : settings.split(',').map((setting) => setting.trim());
+}
+
+/** A font face, like the CSS Font Loading API's FontFace: a family, the font's data, and descriptors. */
 export class Font {
-  /** Fallback font for missing symbols, such as zodiac signs. */
-  readonly symbols: Font | null;
-  /** The font for Arabic inscriptions */
-  readonly arabic: Font | null;
+  readonly family: string;
+  readonly data: Uint8Array | ArrayBuffer;
+  readonly featureSettings: string;
+  readonly variationSettings: string;
   private font: hb.Font;
+  /** HarfBuzz features parsed from featureSettings. */
+  private hbFeatures: hb.Feature[];
   private upem: number;
   /** Reuse one buffer because harfbuzzjs releases buffers only during garbage collection. */
   private buffer = new hb.Buffer();
 
-  constructor(data: Uint8Array | ArrayBuffer, symbols: Font | null = null, arabic: Font | null = null) {
-    const face = new hb.Face(new hb.Blob(data));
+  constructor(family: string, data: Uint8Array | ArrayBuffer, descriptors: FontDescriptors = {}) {
+    const face = hbFace(data);
+    this.family = family;
+    this.data = data;
+    this.featureSettings = descriptors.featureSettings ?? 'normal';
+    this.variationSettings = descriptors.variationSettings ?? 'normal';
     this.upem = face.upem;
     this.font = new hb.Font(face);
-    this.symbols = symbols;
-    this.arabic = arabic;
+    this.font.setVariations(splitSettings(this.variationSettings).map((setting) => hb.Variation.fromString(setting)!));
+    this.hbFeatures = splitSettings(this.featureSettings).map((setting) => hb.Feature.fromString(setting)!);
   }
 
-  /** Shapes the text with OpenType features given by tag, such as 'ss02'. */
-  shape(text: string, size: number, features: string[] = []): Cluster[] {
+  /** Shapes the text into the buffer with the face's features and variations. */
+  private shapeBuffer(text: string): hb.Buffer {
     const buffer = this.buffer;
     buffer.reset();
     buffer.addText(text);
     buffer.guessSegmentProperties();
-    hb.shape(this.font, buffer, parseFeatures(features));
+    hb.shape(this.font, buffer, this.hbFeatures);
+    return buffer;
+  }
+
+  shape(text: string, size: number): Cluster[] {
+    const buffer = this.shapeBuffer(text);
     const infos = buffer.getGlyphInfos();
     const positions = buffer.getGlyphPositions();
 
@@ -54,12 +91,8 @@ export class Font {
   }
 
   /** The box around the ink of the text, with x from where the text starts and y from its baseline */
-  inkBox(text: string, size: number, features: string[] = []): Box {
-    const buffer = this.buffer;
-    buffer.reset();
-    buffer.addText(text);
-    buffer.guessSegmentProperties();
-    hb.shape(this.font, buffer, parseFeatures(features));
+  inkBox(text: string, size: number): Box {
+    const buffer = this.shapeBuffer(text);
     const positions = buffer.getGlyphPositions();
     const box = { left: Infinity, right: -Infinity, bottom: Infinity, top: -Infinity };
     let x = 0;
@@ -78,12 +111,41 @@ export class Font {
     return { left: box.left * scale, right: box.right * scale, bottom: box.bottom * scale, top: box.top * scale };
   }
 
-  stringWidth(text: string, size: number, features: string[] = []): number {
-    return this.shape(text, size, features).reduce((width, cluster) => width + cluster.advance, 0);
+  stringWidth(text: string, size: number): number {
+    return this.shape(text, size).reduce((width, cluster) => width + cluster.advance, 0);
   }
 }
 
-/** Converts OpenType feature tags to enabled harfbuzzjs features. */
-function parseFeatures(tags: string[]): hb.Feature[] {
-  return tags.map((tag) => hb.Feature.fromString(tag)!);
+/** A set of faces with aliases for generic family names. */
+export class FontSet extends Set<Font> {
+  private generics = new Map<string, string>();
+
+  /** Creates a font set, preserving generic mappings when copying another FontSet. */
+  constructor(faces: Iterable<Font> = []) {
+    super(faces);
+    if (faces instanceof FontSet) this.generics = new Map(faces.generics);
+  }
+
+  /** Maps a generic family name, such as 'serif', to a specific family. */
+  setGeneric(generic: string, family: string): this {
+    this.generics.set(generic, family);
+    return this;
+  }
+
+  /** Replace the previous choice when loading a font or changing inscription settings. */
+  replace(face: Font): this {
+    for (const existing of this) {
+      if (existing.family === face.family) this.delete(existing);
+    }
+    return this.add(face);
+  }
+
+  /** Returns the first face matching a family or generic alias. */
+  get(family: string): Font | undefined {
+    const name = this.generics.get(family) ?? family;
+    for (const face of this) {
+      if (face.family === name) return face;
+    }
+    return undefined;
+  }
 }

@@ -3,7 +3,7 @@ import initKashida from 'raqim-kashida';
 
 import type { InscriptionLanguage } from '../astrolabe.ts';
 import { Location } from '../location.ts';
-import { Font } from '../graphics/font.ts';
+import { Font, FontSet } from '../graphics/font.ts';
 import { type CitySearch, type Suggestion, createCitySearch, nameAfterCoordinateChange } from './cities.ts';
 import type { InputControl } from './controls.ts';
 import { l10n, localize, setLanguage } from './l10n.ts';
@@ -22,9 +22,15 @@ import infoIcon from '../../assets/icons/fontra/info.svg?raw';
 import saveIcon from '@tabler/icons/outline/device-floppy.svg?raw';
 import printIcon from '@tabler/icons/outline/printer.svg?raw';
 
-const symbolsFont = new Font(await (await fetch(symbolsFontUrl)).arrayBuffer());
-const arabicFont = new Font(await (await fetch(arabicFontUrl)).arrayBuffer());
-const font = new Font(await (await fetch(fontUrl)).arrayBuffer(), symbolsFont, arabicFont);
+/** Abjad forms: final ḥāʾ, jīm and khāʾ without a tail (ss02), and final yāʾ with its tail turned back (ss07) */
+const ARABIC_FEATURES = "'ss02', 'ss07'";
+const fonts = new FontSet([
+  new Font('Nimbus Roman', await (await fetch(fontUrl)).arrayBuffer()),
+  new Font('Noto Sans Symbols', await (await fetch(symbolsFontUrl)).arrayBuffer()),
+  new Font('Astrolabe', await (await fetch(arabicFontUrl)).arrayBuffer(), { featureSettings: ARABIC_FEATURES }),
+])
+  .setGeneric('serif', 'Nimbus Roman')
+  .setGeneric('arabic', 'Astrolabe');
 await initKashida({ module_or_path: kashidaUrl });
 const STORAGE_KEY = 'astrolabe-generator';
 const LANGUAGE_KEY = 'astrolabe-generator-language';
@@ -39,7 +45,7 @@ function loadSavedSettings(): unknown {
 
 const astrolabe = createDefaultAstrolabe();
 let activePreset = applySavedSettings(astrolabe, loadSavedSettings());
-const TABS = createTabs(font, astrolabe);
+const TABS = createTabs(fonts, astrolabe);
 
 const tabs = document.querySelector<HTMLElement>('#tabs')!;
 const preview = document.querySelector<HTMLDivElement>('#preview')!;

@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { loadFont } from '../helpers.ts';
+import { Font, FontSet } from '../../src/graphics/font.ts';
+import { loadFonts } from '../helpers.ts';
 
-const font = loadFont();
+const fonts = loadFonts();
+const font = fonts.get('serif')!;
+const arabic = fonts.get('Astrolabe')!;
 
 describe('Font', () => {
   it('stringWidth uses the Times-compatible advances', () => {
@@ -18,11 +21,32 @@ describe('Font', () => {
   });
 
   it('inkBox encloses the glyph outlines', () => {
-    expect(font.symbols!.inkBox('\u2648', 1000)).to.deep.equal({ left: 51, right: 879, bottom: 0, top: 725 });
+    const symbols = fonts.get('Noto Sans Symbols')!;
+    expect(symbols.inkBox('\u2648', 1000)).to.deep.equal({ left: 51, right: 879, bottom: 0, top: 725 });
   });
 
   it('inkBox includes marks at their offsets', () => {
     // The dot of ب is a mark below the letter.
-    expect(font.arabic!.inkBox('ب', 750)).to.deep.equal({ left: 0, right: 507, bottom: -125, top: 205 });
+    expect(arabic.inkBox('ب', 750)).to.deep.equal({ left: 0, right: 507, bottom: -125, top: 205 });
+  });
+
+  it('shapes text with its feature and variation settings', () => {
+    const dotless = new Font('Astrolabe', arabic.data, { featureSettings: "'ss01'" });
+    expect(dotless.inkBox('ب', 750), 'without the dot').to.deep.equal({ left: 0, right: 507, bottom: 0, top: 205 });
+    const elongated = new Font('Astrolabe', arabic.data, { variationSettings: "'MSHQ' 200" });
+    expect(elongated.stringWidth('بـا', 10)).to.be.greaterThan(arabic.stringWidth('بـا', 10));
+  });
+});
+
+describe('FontSet', () => {
+  it('keeps distinct faces in a family and supports generic aliases', () => {
+    const elongated = new Font('Astrolabe', arabic.data, { variationSettings: "'MSHQ' 200" });
+    const set = new FontSet(fonts).add(elongated).add(elongated);
+    expect(set.get('arabic')).to.equal(arabic);
+    expect(fonts.get('arabic')).to.equal(arabic);
+    expect(set.get('serif')!.family).to.equal('Nimbus Roman');
+    expect([...set]).to.deep.equal([...fonts, elongated]);
+    expect(set.delete(elongated)).to.equal(true);
+    expect(set.has(arabic)).to.equal(true);
   });
 });

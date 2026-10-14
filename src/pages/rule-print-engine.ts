@@ -20,7 +20,7 @@
 
 import { Astrolabe } from '../astrolabe.ts';
 import { toRadians } from '../math/astro-math.ts';
-import type { Font } from '../graphics/font.ts';
+import type { FontSet } from '../graphics/font.ts';
 import { GraphicsContext, PAGE_HEIGHT } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 
@@ -337,8 +337,8 @@ function buildAlidade(ctx: GraphicsContext, myAstrolabe: Astrolabe, counterChang
  * @param showLabel is the sheet labeled
  * @returns returns the svg code for drawing the rules and pointers
  */
-export function createCombinedSheet(font: Font, myAstrolabe: Astrolabe, showLabel: boolean): string {
-  const ctx = new GraphicsContext(font);
+export function createCombinedSheet(fonts: FontSet, myAstrolabe: Astrolabe, showLabel: boolean): string {
+  const ctx = new GraphicsContext(fonts);
 
   // setup
   ctx.lineWidth = 0.1;
@@ -377,8 +377,8 @@ export function createCombinedSheet(font: Font, myAstrolabe: Astrolabe, showLabe
  * @param counterChange flag indicating whether or not to counterchange
  * @returns returns the svg code for drawing the rules and pointers
  */
-export function buildAlidadeSheet(font: Font, myAstrolabe: Astrolabe, counterChange: boolean): string {
-  const ctx = new GraphicsContext(font);
+export function buildAlidadeSheet(fonts: FontSet, myAstrolabe: Astrolabe, counterChange: boolean): string {
+  const ctx = new GraphicsContext(fonts);
 
   // setup
   ctx.lineWidth = 0.1;
@@ -399,8 +399,8 @@ export function buildAlidadeSheet(font: Font, myAstrolabe: Astrolabe, counterCha
  * @param myAstrolabe the astrolabe object
  * @returns returns the svg code for drawing the rules and pointers
  */
-export function buildRulesSheet(font: Font, myAstrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(font);
+export function buildRulesSheet(fonts: FontSet, myAstrolabe: Astrolabe): string {
+  const ctx = new GraphicsContext(fonts);
 
   // setup
   ctx.lineWidth = 0.1;

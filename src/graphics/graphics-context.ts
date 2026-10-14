@@ -1,4 +1,4 @@
-import type { Cluster, Font } from './font.ts';
+import type { Cluster, Font, FontSet } from './font.ts';
 
 export type Matrix = [a: number, b: number, c: number, d: number, e: number, f: number];
 
@@ -42,7 +42,9 @@ type Item =
       kind: 'text';
       text: string;
       size: number;
-      family: FontFamily;
+      family: string;
+      features: string;
+      variations: string;
       direction: Direction;
       lang: string;
       matrix: Matrix;
@@ -66,28 +68,24 @@ interface GraphicsState {
   dashOffset: number;
   font: string;
   fontSize: number;
-  family: FontFamily;
+  family: string;
+  face?: Font;
   direction: Direction;
   lang: string;
   textAlign: TextAlign;
   clip: number | null;
 }
 
-/** The families of ctx.font: 'serif' is the text font, the others its symbols and Arabic fonts */
-type FontFamily = 'serif' | 'Noto Sans Symbols' | 'Astrolabe';
-
 export const PAGE_WIDTH = 612;
 export const PAGE_HEIGHT = 792;
 const FONT_FAMILY = "'Nimbus Roman', 'Nimbus Roman No9 L', 'TeX Gyre Termes', 'Times New Roman', Times, serif";
 const SYMBOLS_FAMILY = "'Noto Sans Symbols', 'Segoe UI Symbol', 'Apple Symbols', sans-serif";
-/** Abjad forms: final ḥāʾ, jīm and khāʾ without a tail (ss02), and final yāʾ with its tail turned back (ss07) */
-const ARABIC_FEATURES = ['ss02', 'ss07'];
-/** The attributes that set each family on a text element; the text font is the default for the whole page */
-const FAMILY_ATTRIBUTES: Record<FontFamily, string> = {
-  serif: '',
-  'Noto Sans Symbols': ` font-family="${SYMBOLS_FAMILY}"`,
-  Astrolabe: ` font-family="Astrolabe"`,
-};
+
+/** Returns the font-family attribute of a text element; Nimbus Roman, the page's default, needs none. */
+function familyAttribute(family: string): string {
+  if (family === 'Nimbus Roman') return '';
+  return ` font-family="${family === 'Noto Sans Symbols' ? SYMBOLS_FAMILY : family}"`;
+}
 
 function multiply(m: Matrix, n: Matrix): Matrix {
   return [
@@ -135,10 +133,11 @@ export class GraphicsContext {
   private point: Point | null = null;
   private subpathStart: Point | null = null;
 
-  private textFont: Font;
+  /** Font families available to ctx.font. */
+  private fonts: FontSet;
 
-  constructor(font: Font) {
-    this.textFont = font;
+  constructor(fonts: FontSet) {
+    this.fonts = fonts;
   }
 
   private transform(x: number, y: number): Point {
@@ -319,17 +318,22 @@ export class GraphicsContext {
     if (Number.isFinite(offset)) this.state.dashOffset = offset;
   }
 
+  /** Select a variation for this context only. */
+  setFont(face: Font): void {
+    this.state.face = face;
+  }
+
   get font(): string {
     return this.state.font;
   }
 
-  /** Font size in px, followed by a family from FontFamily. */
+  /** Font size in px, followed by the family of a face in the font set. */
   set font(value: string) {
-    const match = /^(\d*\.?\d+(?:e[-+]?\d+)?)px (serif|Noto Sans Symbols|Astrolabe)$/.exec(value);
-    if (!match) throw new Error(`Unknown font ${value}`);
+    const match = /^(\d*\.?\d+(?:e[-+]?\d+)?)px (.+)$/.exec(value);
+    if (!match || !this.fonts.get(match[2])) throw new Error(`Unknown font ${value}`);
     this.state.font = value;
     this.state.fontSize = Number(match[1]);
-    this.state.family = match[2] as FontFamily;
+    this.state.family = match[2];
   }
 
   get textAlign(): TextAlign {
@@ -358,15 +362,8 @@ export class GraphicsContext {
   }
 
   private currentFont(): Font {
-    const { family } = this.state;
-    const font =
-      family === 'serif' ? this.textFont : family === 'Astrolabe' ? this.textFont.arabic : this.textFont.symbols;
-    if (!font) throw new Error(`No ${family} font`);
-    return font;
-  }
-
-  private currentFeatures(): string[] {
-    return this.state.family === 'Astrolabe' ? ARABIC_FEATURES : [];
+    const face = this.fonts.get(this.state.family)!;
+    return this.state.face?.family === face.family ? this.state.face : face;
   }
 
   /** Returns the SVG text anchor for the current alignment and direction. */
@@ -378,13 +375,13 @@ export class GraphicsContext {
   }
 
   shape(text: string): Cluster[] {
-    return this.currentFont().shape(text, this.state.fontSize, this.currentFeatures());
+    return this.currentFont().shape(text, this.state.fontSize);
   }
 
   measureText(text: string): TextMetrics {
     const font = this.currentFont();
-    const width = font.stringWidth(text, this.state.fontSize, this.currentFeatures());
-    const ink = font.inkBox(text, this.state.fontSize, this.currentFeatures());
+    const width = font.stringWidth(text, this.state.fontSize);
+    const ink = font.inkBox(text, this.state.fontSize);
     // Text direction determines which edge to use for start and end alignment.
     const anchor = this.anchor();
     const isStartOnLeft = this.state.direction !== 'rtl';
@@ -401,11 +398,14 @@ export class GraphicsContext {
   fillText(text: string, x: number, y: number): void {
     const p = this.transform(x, y);
     const m = this.state.ctm;
+    const font = this.currentFont();
     this.items.push({
       kind: 'text',
       text,
       size: this.state.fontSize,
-      family: this.state.family,
+      family: font.family,
+      features: font.featureSettings,
+      variations: font.variationSettings,
       direction: this.state.direction,
       lang: this.state.lang,
       matrix: [m[0], m[1], m[2], m[3], p.x, p.y],
@@ -456,11 +456,13 @@ export class GraphicsContext {
     const anchor = item.anchor === 'start' ? '' : ` text-anchor="${item.anchor}"`;
     const direction = item.direction === 'inherit' ? '' : ` direction="${item.direction}"`;
     const lang = item.lang === 'inherit' ? '' : ` xml:lang="${item.lang}"`;
-    const style =
-      item.family === 'Astrolabe'
-        ? ` style="font-feature-settings: ${ARABIC_FEATURES.map((tag) => `'${tag}'`).join(', ')}"`
-        : '';
-    return `<text transform="matrix(${matrix})"${FAMILY_ATTRIBUTES[item.family]}${direction}${lang}${style} font-size="${fmt(item.size)}"${anchor} fill="${item.color}">${escapeXml(item.text)}</text>`;
+    // Browsers support the face's descriptors on elements more widely than in @font-face rules.
+    const settings = [
+      ...(item.features === 'normal' ? [] : [`font-feature-settings: ${item.features}`]),
+      ...(item.variations === 'normal' ? [] : [`font-variation-settings: ${item.variations}`]),
+    ];
+    const style = settings.length ? ` style="${settings.join('; ')}"` : '';
+    return `<text transform="matrix(${matrix})"${familyAttribute(item.family)}${direction}${lang}${style} font-size="${fmt(item.size)}"${anchor} fill="${item.color}">${escapeXml(item.text)}</text>`;
   }
 
   toSVG(): string {

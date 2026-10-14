@@ -29,7 +29,7 @@
 
 import * as AstroMath from '../math/astro-math.ts';
 import { toRadians } from '../math/astro-math.ts';
-import type { Font } from '../graphics/font.ts';
+import type { FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 
@@ -311,8 +311,8 @@ function drawSineScale(ctx: GraphicsContext, color: boolean, epochYear: number):
  * @param color boolean
  * @returns svg code to print out sine quadrant
  */
-export function printQuadrant(font: Font, color: boolean, epochYear: number): string {
-  const ctx = new GraphicsContext(font);
+export function printQuadrant(fonts: FontSet, color: boolean, epochYear: number): string {
+  const ctx = new GraphicsContext(fonts);
 
   // setup
   SVGToolKit.fillBackground(ctx);

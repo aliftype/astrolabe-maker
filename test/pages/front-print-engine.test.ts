@@ -2,15 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import { Astrolabe } from '../../src/astrolabe.ts';
 import * as FrontPrintEngine from '../../src/pages/front-print-engine.ts';
-import { loadFont } from '../helpers.ts';
+import { loadFonts } from '../helpers.ts';
 
-const font = loadFont();
+const fonts = loadFonts();
 
 function front(location: string, showAllTwilightLines: boolean): { a: Astrolabe; svg: string } {
   const a = new Astrolabe();
   a.location.setLocation(location);
   a.showAllTwilightLines = showAllTwilightLines;
-  return { a, svg: FrontPrintEngine.createFront(font, a) };
+  return { a, svg: FrontPrintEngine.createFront(fonts, a) };
 }
 
 function fmt(v: number): string {
@@ -126,7 +126,7 @@ describe('FrontPrintEngine', () => {
       const a = new Astrolabe();
       a.location.setLocation(`${latitude} 0800809W`);
       a.degreeInterval = 10;
-      const svg = FrontPrintEngine.createFront(font, a);
+      const svg = FrontPrintEngine.createFront(fonts, a);
       expect(svg, latitude).to.not.match(/NaN/);
       const radii = [...svg.matchAll(/A([\d.e+]+) /g)].map((m) => Number(m[1]));
       expect(Math.max(...radii), `${latitude}: largest arc radius ${Math.max(...radii)}`).to.be.lessThan(1e6);
@@ -144,7 +144,7 @@ describe('FrontPrintEngine', () => {
   it('sets Arabic inscriptions in the Astrolabe font, right to left', () => {
     const a = new Astrolabe();
     a.inscriptionLanguage = 'arabic';
-    const svg = FrontPrintEngine.createFront(font, a);
+    const svg = FrontPrintEngine.createFront(fonts, a);
     expect(svg).to.match(/<text [^>]*font-family="Astrolabe" direction="rtl" xml:lang="ar"[^>]*>عرض /);
     expect(svg).to.not.include('°');
   });

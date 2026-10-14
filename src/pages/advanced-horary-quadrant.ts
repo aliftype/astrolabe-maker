@@ -31,7 +31,7 @@ import type { Astrolabe } from '../astrolabe.ts';
 import type { Location } from '../location.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toDegrees, toRadians } from '../math/astro-math.ts';
-import type { Font } from '../graphics/font.ts';
+import type { FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 
@@ -552,9 +552,9 @@ function drawSineScale(ctx: GraphicsContext, epochYear: number): void {
   ctx.stroke();
 }
 
-export function printQuadrant(font: Font, myAstrolabe: Astrolabe): string {
+export function printQuadrant(fonts: FontSet, myAstrolabe: Astrolabe): string {
   const epochYear = myAstrolabe.epochYear;
-  const ctx = new GraphicsContext(font);
+  const ctx = new GraphicsContext(fonts);
 
   // setup
   SVGToolKit.fillBackground(ctx);

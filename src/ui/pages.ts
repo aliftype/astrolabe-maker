@@ -9,7 +9,7 @@ import * as EqualHours from '../pages/equal-hours.ts';
 import * as SineQuadrant from '../pages/sine-quadrant.ts';
 import * as VernierSineQuadrant from '../pages/vernier-sine-quadrant.ts';
 import * as UniversalPrintEngine from '../pages/universal-print-engine.ts';
-import type { Font } from '../graphics/font.ts';
+import type { FontSet } from '../graphics/font.ts';
 import {
   BACK_CONTROLS,
   type Control,
@@ -45,21 +45,21 @@ export interface Tab {
   pages: Page[];
 }
 
-export function createTabs(font: Font, astrolabe: Astrolabe): Tab[] {
+export function createTabs(fonts: FontSet, astrolabe: Astrolabe): Tab[] {
   return [
     {
       name: 'tab-front',
       button: 'tab-front-button',
       icon: frontIcon,
       controls: FRONT_CONTROLS,
-      pages: [{ file: 'AstrolabeFront.svg', createPage: () => FrontPrintEngine.createFront(font, astrolabe) }],
+      pages: [{ file: 'AstrolabeFront.svg', createPage: () => FrontPrintEngine.createFront(fonts, astrolabe) }],
     },
     {
       name: 'tab-back',
       button: 'tab-back-button',
       icon: backIcon,
       controls: BACK_CONTROLS,
-      pages: [{ file: 'AstrolabeBack.svg', createPage: () => BackPrintEngine.createBack(font, astrolabe) }],
+      pages: [{ file: 'AstrolabeBack.svg', createPage: () => BackPrintEngine.createBack(fonts, astrolabe) }],
     },
     {
       name: 'tab-rete',
@@ -67,8 +67,8 @@ export function createTabs(font: Font, astrolabe: Astrolabe): Tab[] {
       icon: reteIcon,
       controls: RETE_CONTROLS,
       pages: [
-        { file: 'AstrolabeRete.svg', createPage: () => RetePrintEngine.createRete(font, astrolabe) },
-        { file: 'AstrolabeRules.svg', createPage: () => RulePrintEngine.createCombinedSheet(font, astrolabe, true) },
+        { file: 'AstrolabeRete.svg', createPage: () => RetePrintEngine.createRete(fonts, astrolabe) },
+        { file: 'AstrolabeRules.svg', createPage: () => RulePrintEngine.createCombinedSheet(fonts, astrolabe, true) },
       ],
     },
     {
@@ -79,17 +79,17 @@ export function createTabs(font: Font, astrolabe: Astrolabe): Tab[] {
       pages: [
         {
           file: 'UniversalPlate.svg',
-          createPage: () => UniversalPrintEngine.createPlate(font, astrolabe),
+          createPage: () => UniversalPrintEngine.createPlate(fonts, astrolabe),
           included: () => astrolabe.printUniversalAstrolabe,
         },
         {
           file: 'UniversalPlateRete.svg',
-          createPage: () => UniversalPrintEngine.createRete(font, astrolabe),
+          createPage: () => UniversalPrintEngine.createRete(fonts, astrolabe),
           included: () => astrolabe.printUniversalAstrolabe,
         },
         {
           file: 'UniversalPlateRegula.svg',
-          createPage: () => UniversalPrintEngine.createRegula(font, astrolabe),
+          createPage: () => UniversalPrintEngine.createRegula(fonts, astrolabe),
           included: () => astrolabe.printUniversalAstrolabe,
         },
       ],
@@ -102,37 +102,37 @@ export function createTabs(font: Font, astrolabe: Astrolabe): Tab[] {
       pages: [
         {
           file: 'BasicHoraryQuadrant.svg',
-          createPage: () => BasicHoraryQuadrant.printQuadrant(font),
+          createPage: () => BasicHoraryQuadrant.printQuadrant(fonts),
           included: () => astrolabe.printBasicHoraryQuadrant,
         },
         {
           file: 'AdvancedHoraryQuadrant.svg',
-          createPage: () => AdvancedHoraryQuadrant.printQuadrant(font, astrolabe),
+          createPage: () => AdvancedHoraryQuadrant.printQuadrant(fonts, astrolabe),
           included: () => astrolabe.printAdvancedHoraryQuadrant && withinLimits(astrolabe),
         },
         {
           file: 'SineQuadrant.svg',
-          createPage: () => SineQuadrant.printQuadrant(font, false, astrolabe.epochYear),
+          createPage: () => SineQuadrant.printQuadrant(fonts, false, astrolabe.epochYear),
           included: () => astrolabe.printSineQuadrant,
         },
         {
           file: 'ColorSineQuadrant.svg',
-          createPage: () => SineQuadrant.printQuadrant(font, true, astrolabe.epochYear),
+          createPage: () => SineQuadrant.printQuadrant(fonts, true, astrolabe.epochYear),
           included: () => astrolabe.printColorSineQuadrant,
         },
         {
           file: 'VernierSineQuadrant.svg',
-          createPage: () => VernierSineQuadrant.printQuadrant(font, astrolabe.epochYear),
+          createPage: () => VernierSineQuadrant.printQuadrant(fonts, astrolabe.epochYear),
           included: () => astrolabe.printAdvancedSineQuadrant,
         },
         {
           file: 'EqualHoursQuadrantBack.svg',
-          createPage: () => EqualHours.createQuadrantBack(font, astrolabe, false, false),
+          createPage: () => EqualHours.createQuadrantBack(fonts, astrolabe, false, false),
           included: () => astrolabe.printEqualHoursHoraryQuadrant && withinLimits(astrolabe),
         },
         {
           file: 'EqualHoursQuadrantFront.svg',
-          createPage: () => EqualHours.createQuadrantFront(font, astrolabe, true, false),
+          createPage: () => EqualHours.createQuadrantFront(fonts, astrolabe, true, false),
           included: () => astrolabe.printEqualHoursHoraryQuadrant && withinLimits(astrolabe),
         },
       ],
@@ -145,12 +145,12 @@ export function createTabs(font: Font, astrolabe: Astrolabe): Tab[] {
       pages: [
         {
           file: 'AstrolabeRulesSheet.svg',
-          createPage: () => RulePrintEngine.buildRulesSheet(font, astrolabe),
+          createPage: () => RulePrintEngine.buildRulesSheet(fonts, astrolabe),
           included: () => astrolabe.printRuleSheet,
         },
         {
           file: 'AstrolabeAlidadeSheet.svg',
-          createPage: () => RulePrintEngine.buildAlidadeSheet(font, astrolabe, astrolabe.counterChanged),
+          createPage: () => RulePrintEngine.buildAlidadeSheet(fonts, astrolabe, astrolabe.counterChanged),
           included: () => astrolabe.printAlidadeSheet,
         },
       ],

@@ -24,7 +24,7 @@ import { toRadians } from '../math/astro-math.ts';
 import { InterSect } from '../math/inter-sect.ts';
 import * as ArcsOfTheSigns from './arcs-of-the-signs.ts';
 import * as SineGrid from './sine-grid.ts';
-import type { Font } from '../graphics/font.ts';
+import type { FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import * as ZodiacSigns from '../graphics/zodiac-signs.ts';
@@ -1033,8 +1033,8 @@ function drawEOT(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
  * @param myAstrolabe the astrolabe object
  * @returns returns the svg code for drawing the back of the astrolabe
  */
-export function createBack(font: Font, myAstrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(font);
+export function createBack(fonts: FontSet, myAstrolabe: Astrolabe): string {
+  const ctx = new GraphicsContext(fonts);
 
   // setup
 

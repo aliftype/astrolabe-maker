@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { Astrolabe } from '../src/astrolabe.ts';
-import type { Font } from '../src/graphics/font.ts';
+import type { FontSet } from '../src/graphics/font.ts';
 import * as BackPrintEngine from '../src/pages/back-print-engine.ts';
 import * as FrontPrintEngine from '../src/pages/front-print-engine.ts';
 import * as RetePrintEngine from '../src/pages/rete-print-engine.ts';
@@ -14,30 +14,30 @@ import * as EqualHours from '../src/pages/equal-hours.ts';
 import * as SineQuadrant from '../src/pages/sine-quadrant.ts';
 import * as VernierSineQuadrant from '../src/pages/vernier-sine-quadrant.ts';
 import * as UniversalPrintEngine from '../src/pages/universal-print-engine.ts';
-import { ROOT, loadFont } from './helpers.ts';
+import { ROOT, loadFonts } from './helpers.ts';
 
 const CASES_DIR = path.join(ROOT, 'test', 'cases');
 /** Use a fixed year so test output doesn't change from year to year. */
 const YEAR = 2026;
 
-const RENDERERS: Record<string, (font: Font, astrolabe: Astrolabe) => string> = {
-  AstrolabeFront: (font, astrolabe) => FrontPrintEngine.createFront(font, astrolabe),
-  AstrolabeBack: (font, astrolabe) => BackPrintEngine.createBack(font, astrolabe),
-  AstrolabeRete: (font, astrolabe) => RetePrintEngine.createRete(font, astrolabe),
-  AstrolabeRules: (font, astrolabe) => RulePrintEngine.createCombinedSheet(font, astrolabe, true),
-  AstrolabeRulesSheet: (font, astrolabe) => RulePrintEngine.buildRulesSheet(font, astrolabe),
-  AstrolabeAlidadeSheet: (font, astrolabe) =>
-    RulePrintEngine.buildAlidadeSheet(font, astrolabe, astrolabe.counterChanged),
-  UniversalPlate: (font, astrolabe) => UniversalPrintEngine.createPlate(font, astrolabe),
-  UniversalPlateRete: (font, astrolabe) => UniversalPrintEngine.createRete(font, astrolabe),
-  UniversalPlateRegula: (font, astrolabe) => UniversalPrintEngine.createRegula(font, astrolabe),
-  BasicHoraryQuadrant: (font) => BasicHoraryQuadrant.printQuadrant(font),
-  AdvancedHoraryQuadrant: (font, astrolabe) => AdvancedHoraryQuadrant.printQuadrant(font, astrolabe),
-  SineQuadrant: (font, astrolabe) => SineQuadrant.printQuadrant(font, false, astrolabe.epochYear),
-  ColorSineQuadrant: (font, astrolabe) => SineQuadrant.printQuadrant(font, true, astrolabe.epochYear),
-  VernierSineQuadrant: (font, astrolabe) => VernierSineQuadrant.printQuadrant(font, astrolabe.epochYear),
-  EqualHoursQuadrantBack: (font, astrolabe) => EqualHours.createQuadrantBack(font, astrolabe, false, false),
-  EqualHoursQuadrantFront: (font, astrolabe) => EqualHours.createQuadrantFront(font, astrolabe, true, false),
+const RENDERERS: Record<string, (fonts: FontSet, astrolabe: Astrolabe) => string> = {
+  AstrolabeFront: (fonts, astrolabe) => FrontPrintEngine.createFront(fonts, astrolabe),
+  AstrolabeBack: (fonts, astrolabe) => BackPrintEngine.createBack(fonts, astrolabe),
+  AstrolabeRete: (fonts, astrolabe) => RetePrintEngine.createRete(fonts, astrolabe),
+  AstrolabeRules: (fonts, astrolabe) => RulePrintEngine.createCombinedSheet(fonts, astrolabe, true),
+  AstrolabeRulesSheet: (fonts, astrolabe) => RulePrintEngine.buildRulesSheet(fonts, astrolabe),
+  AstrolabeAlidadeSheet: (fonts, astrolabe) =>
+    RulePrintEngine.buildAlidadeSheet(fonts, astrolabe, astrolabe.counterChanged),
+  UniversalPlate: (fonts, astrolabe) => UniversalPrintEngine.createPlate(fonts, astrolabe),
+  UniversalPlateRete: (fonts, astrolabe) => UniversalPrintEngine.createRete(fonts, astrolabe),
+  UniversalPlateRegula: (fonts, astrolabe) => UniversalPrintEngine.createRegula(fonts, astrolabe),
+  BasicHoraryQuadrant: (fonts) => BasicHoraryQuadrant.printQuadrant(fonts),
+  AdvancedHoraryQuadrant: (fonts, astrolabe) => AdvancedHoraryQuadrant.printQuadrant(fonts, astrolabe),
+  SineQuadrant: (fonts, astrolabe) => SineQuadrant.printQuadrant(fonts, false, astrolabe.epochYear),
+  ColorSineQuadrant: (fonts, astrolabe) => SineQuadrant.printQuadrant(fonts, true, astrolabe.epochYear),
+  VernierSineQuadrant: (fonts, astrolabe) => VernierSineQuadrant.printQuadrant(fonts, astrolabe.epochYear),
+  EqualHoursQuadrantBack: (fonts, astrolabe) => EqualHours.createQuadrantBack(fonts, astrolabe, false, false),
+  EqualHoursQuadrantFront: (fonts, astrolabe) => EqualHours.createQuadrantFront(fonts, astrolabe, true, false),
 };
 
 interface TestCase {
@@ -64,7 +64,7 @@ function makeAstrolabe(settings: TestCase['settings']): Astrolabe {
   return astrolabe;
 }
 
-const font = loadFont();
+const fonts = loadFonts();
 const caseFiles = readdirSync(CASES_DIR)
   .filter((file) => file.endsWith('.json'))
   .sort();
@@ -77,7 +77,7 @@ for (const file of caseFiles) {
       it(`${component} matches its expected SVG`, async () => {
         const render = RENDERERS[component];
         if (!render) throw new Error(`No renderer for ${component}`);
-        await expect(render(font, makeAstrolabe(settings))).toMatchFileSnapshot(
+        await expect(render(fonts, makeAstrolabe(settings))).toMatchFileSnapshot(
           `expectations/${name}/${component}.svg`,
         );
       });
