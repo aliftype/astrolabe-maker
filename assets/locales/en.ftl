@@ -67,9 +67,9 @@ tab-extras-button =
 ## Name and location
 
 location-heading = Name and Location
-information-tab =
-    .title = Information
-    .aria-label = Information
+settings-tab =
+    .title = General settings
+    .aria-label = General settings
 location-user-name = Name
 location-user-name-tooltip =
     .title = Name on astrolabe (optional)

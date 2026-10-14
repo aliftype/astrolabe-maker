@@ -18,7 +18,7 @@ import arabicFontUrl from '../../assets/fonts/astrolabe/Astrolabe.ttf?url';
 import kashidaUrl from 'raqim-kashida/kashida_bg.wasm?url';
 import assemblyUrl from '../../assets/reference/Astrolabe_assembly.pdf?url';
 import citiesUrl from '../../assets/data/cities.json?url';
-import infoIcon from '../../assets/icons/fontra/info.svg?raw';
+import settingsIcon from '@tabler/icons/outline/settings.svg?raw';
 import saveIcon from '@tabler/icons/outline/device-floppy.svg?raw';
 import printIcon from '@tabler/icons/outline/printer.svg?raw';
 
@@ -242,7 +242,7 @@ for (const tab of TABS) {
   panels.set(tab, panel);
 }
 
-locationTab.innerHTML = infoIcon;
+locationTab.innerHTML = settingsIcon;
 locationTab.addEventListener('click', () => {
   locationPanel.hidden = !locationPanel.hidden;
   locationTab.setAttribute('aria-expanded', String(!locationPanel.hidden));
