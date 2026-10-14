@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { abjad } from '../src/abjad.ts';
+import { abjad, abjadOnScale } from '../src/abjad.ts';
 
 describe('abjad', () => {
   it('writes hundreds, then tens, then units', () => {
@@ -33,5 +33,11 @@ describe('abjad', () => {
 
   it('rejects non-integers and numbers outside 1–1999', () => {
     for (const n of [0, 2000, 1.5, -3]) expect(() => abjad(n), String(n)).to.throw(RangeError);
+  });
+});
+
+describe('abjadOnScale', () => {
+  it('writes scale numbers ending in 5 as ه', () => {
+    expect([5, 10, 15, 35, 40, 85].map((n) => abjadOnScale(n))).to.deep.equal(['ه', 'ي', 'ه', 'ه', 'م', 'ه']);
   });
 });

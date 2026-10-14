@@ -24,3 +24,11 @@ export function abjad(n: number, order: AbjadOrder = 'eastern'): string {
     letter(n % 10, 0)
   );
 }
+
+/**
+ * Writes a scale number in abjad, using just ه for numbers ending in 5.
+ * The neighbouring tens make the full value clear.
+ */
+export function abjadOnScale(n: number, order: AbjadOrder = 'eastern'): string {
+  return abjad(n % 10 === 5 ? 5 : n, order);
+}
