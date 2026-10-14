@@ -5,7 +5,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['dist/']),
+  globalIgnores(['dist/', 'vendor/']),
   js.configs.recommended,
   tseslint.configs.recommended,
   // the tools run in Node

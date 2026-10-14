@@ -1,4 +1,5 @@
 import { strToU8, zipSync } from 'fflate';
+import initKashida from 'raqim-kashida';
 
 import type { InscriptionLanguage } from '../astrolabe.ts';
 import { Location } from '../location.ts';
@@ -14,6 +15,7 @@ import { version } from '../../package.json';
 import fontUrl from '../../assets/fonts/urw-base35/NimbusRoman-Regular.otf?url';
 import symbolsFontUrl from '../../assets/fonts/noto/NotoSansSymbols-Regular.ttf?url';
 import arabicFontUrl from '../../assets/fonts/astrolabe/Astrolabe.ttf?url';
+import kashidaUrl from 'raqim-kashida/kashida_bg.wasm?url';
 import assemblyUrl from '../../assets/reference/Astrolabe_assembly.pdf?url';
 import citiesUrl from '../../assets/data/cities.json?url';
 import infoIcon from '../../assets/icons/fontra/info.svg?raw';
@@ -23,6 +25,7 @@ import printIcon from '@tabler/icons/outline/printer.svg?raw';
 const symbolsFont = new Font(await (await fetch(symbolsFontUrl)).arrayBuffer());
 const arabicFont = new Font(await (await fetch(arabicFontUrl)).arrayBuffer());
 const font = new Font(await (await fetch(fontUrl)).arrayBuffer(), symbolsFont, arabicFont);
+await initKashida({ module_or_path: kashidaUrl });
 const STORAGE_KEY = 'astrolabe-generator';
 const LANGUAGE_KEY = 'astrolabe-generator-language';
 

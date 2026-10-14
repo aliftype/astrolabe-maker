@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { initSync } from 'raqim-kashida';
 import { expect } from 'vitest';
 import mathFixtures from './fixtures/math.json' with { type: 'json' };
 import { Location } from '../src/location.ts';
@@ -30,6 +31,11 @@ export function loadFont(): Font {
   const symbols = new Font(readFileSync(`${ROOT}/assets/fonts/noto/NotoSansSymbols-Regular.ttf`));
   const arabic = new Font(readFileSync(`${ROOT}/assets/fonts/astrolabe/Astrolabe.ttf`));
   return new Font(readFileSync(`${ROOT}/assets/fonts/urw-base35/NimbusRoman-Regular.otf`), symbols, arabic);
+}
+
+/** Initializes raqim-kashida for Arabic text elongation. */
+export function loadKashida(): void {
+  initSync({ module: readFileSync(`${ROOT}/vendor/raqim-kashida/kashida_bg.wasm`) });
 }
 
 export function parseLocation(text: string): Location {

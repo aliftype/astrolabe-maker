@@ -2,3 +2,4 @@ package-lock.json
 test/expectations/
 test/fixtures/
 assets/data/cities.json
+vendor/

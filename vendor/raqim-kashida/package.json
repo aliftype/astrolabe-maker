@@ -1,0 +1,28 @@
+{
+  "name": "raqim-kashida",
+  "type": "module",
+  "description": "Finding kashida (tatweel) insertion points and priorities, driven by a small pattern language.",
+  "version": "0.3.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aliftype/raqim-kashida"
+  },
+  "files": [
+    "kashida_bg.wasm",
+    "kashida.js",
+    "kashida.d.ts"
+  ],
+  "main": "kashida.js",
+  "types": "kashida.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ],
+  "keywords": [
+    "arabic",
+    "kashida",
+    "tatweel",
+    "justification",
+    "typesetting"
+  ]
+}
