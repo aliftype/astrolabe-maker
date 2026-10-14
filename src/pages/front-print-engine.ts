@@ -18,8 +18,8 @@
  * Ported from https://github.com/wymarc/astrolabe-generator/blob/c351afa/src/main/java/com/wymarc/astrolabe/generator/printengines/postscript/FrontPrintEngine.java
  */
 
-import { abjad, abjadOnScale } from '../abjad.ts';
-import { Astrolabe } from '../astrolabe.ts';
+import { abjad, abjadOnLimb, abjadOnScale, type LimbNumberForm } from '../abjad.ts';
+import { Astrolabe, type DegreeScaleType } from '../astrolabe.ts';
 import { insertKashida } from '../kashida.ts';
 import { InterSect } from '../math/inter-sect.ts';
 import { ThreePointCenter } from '../math/three-point-center.ts';
@@ -797,7 +797,7 @@ function drawLimbScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   let count: number;
   let rotationIncrement: number;
 
-  if (myAstrolabe.degreeScaleType === '0-90' || myAstrolabe.degreeScaleType === '0-360') {
+  if (myAstrolabe.degreeScaleType !== 'none') {
     // If the scale is in degrees, not minutes
     if (myAstrolabe.hourMarkings === 'alphabet' || myAstrolabe.hourMarkings === 'none') {
       // Symbol markings
@@ -903,7 +903,7 @@ function drawLimbScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
 /**
  * Labels the limb of the Astrolabe
  */
-function labelLimbScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
+function labelLimbScale(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrolabe): void {
   let count: number;
   let radiusOffset: number;
   let fontSizeText: number;
@@ -1015,7 +1015,11 @@ function labelLimbScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     ctx.font = '12px serif';
   }
 
-  if (myAstrolabe.degreeScaleType === '0-90') {
+  const abjadForm = ABJAD_FORMS[myAstrolabe.degreeScaleType];
+  if (myAstrolabe.degreeScaleType === 'none') return;
+  if (myAstrolabe.limbNumbering === 5) {
+    labelLimbCells(ctx, fonts, myAstrolabe, abjadForm);
+  } else if (myAstrolabe.degreeScaleType === '0-90') {
     //0-90
     //Mark degrees
     for (count = 1; count <= 9; count++) {
@@ -1033,13 +1037,70 @@ function labelLimbScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     //Mark 00
     SVGToolKit.drawOutsideCircularText(ctx, '00', fontSize, 0, labelRadius);
     SVGToolKit.drawOutsideCircularText(ctx, '00', fontSize, -180, labelRadius);
-  } else if (myAstrolabe.degreeScaleType === '0-360') {
+  } else if (myAstrolabe.degreeScaleType === '0-360' || abjadForm) {
     //0-360
     // draw cross at noon
-    for (count = 0; count < 36; count++) {
-      SVGToolKit.drawOutsideCircularText(ctx, String(count * 10), fontSize, -90 + count * 10, labelRadius);
+    for (count = abjadForm ? 1 : 0; count < 36; count++) {
+      SVGToolKit.drawOutsideCircularText(
+        ctx,
+        abjadForm ? abjadOnLimb(count * 10, abjadForm) : String(count * 10),
+        fontSize,
+        -90 + count * 10,
+        labelRadius,
+      );
     }
   }
+}
+
+/** The form of the numbers on each abjad degree scale. */
+const ABJAD_FORMS: Partial<Record<DegreeScaleType, LimbNumberForm>> = {
+  abjad: 'full',
+  'abjad-without-hundreds': 'without-hundreds',
+  'abjad-single-letters': 'single-letters',
+};
+
+/**
+ * Label each 5° cell clockwise from the throne, facing inwards as on Oxford's Kufic astrolabes. Use the band outside
+ * the degree ticks unless the hour ring occupies it.
+ */
+function labelLimbCells(
+  ctx: GraphicsContext,
+  fonts: FontSet,
+  myAstrolabe: Astrolabe,
+  form: LimbNumberForm | undefined,
+): void {
+  const { innerLimbRadius, materRadius } = myAstrolabe;
+  const hasHourRing = myAstrolabe.hourMarkings !== 'none';
+  const [innerRadius, outerRadius] = hasHourRing
+    ? [innerLimbRadius, innerLimbRadius + 10]
+    : [innerLimbRadius + 10, materRadius - 4];
+  const face = fonts.get('arabic')!;
+  const labels = Array.from({ length: 72 }, (_, i) => (form ? abjadOnLimb(5 * (i + 1), form) : String(5 * (i + 1))));
+  // Fit all labels within the band and the widest label within a cell, leaving 2 units of padding on each side.
+  const boxes = labels.map((label) => face.inkBox(label, 12));
+  const top = Math.max(...boxes.map((box) => box.top));
+  const bottom = Math.min(...boxes.map((box) => box.bottom));
+  const maxWidth = Math.max(...boxes.map((box) => box.right - box.left));
+  const cellWidth = (toRadians(5) * (innerRadius + outerRadius)) / 2;
+  const size = Math.min(
+    hasHourRing ? 8 : 12,
+    (12 * (outerRadius - innerRadius - 4)) / (top - bottom),
+    (12 * (cellWidth - 4)) / maxWidth,
+  );
+  // The tops of the letters face the centre, so the baseline is on the outer side of the ink.
+  const baselineRadius = (innerRadius + outerRadius) / 2 + ((top + bottom) / 2) * (size / 12);
+  if (!hasHourRing) {
+    for (let degree = 0; degree < 360; degree += 5) {
+      const angle = toRadians(degree - 90);
+      ctx.beginPath();
+      ctx.moveTo(innerRadius * Math.cos(angle), innerRadius * Math.sin(angle));
+      ctx.lineTo(outerRadius * Math.cos(angle), outerRadius * Math.sin(angle));
+      ctx.stroke();
+    }
+  }
+  labels.forEach((label, i) => {
+    SVGToolKit.fillBentText(ctx, face, size, label, toRadians(5 * i + 2.5 - 90), baselineRadius, -1);
+  });
 }
 
 /**
@@ -1047,7 +1108,7 @@ function labelLimbScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
  *
  * since   0.1
  */
-function buildMaterLimb(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
+function buildMaterLimb(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrolabe): void {
   // ==================== Create Mater Limb ====================
   // Draw outer circle
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
@@ -1063,7 +1124,7 @@ function buildMaterLimb(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   ctx.stroke();
 
   drawLimbScale(ctx, myAstrolabe);
-  labelLimbScale(ctx, myAstrolabe);
+  labelLimbScale(ctx, fonts, myAstrolabe);
 
   // ==================== End Create Mater Limb ====================
 }
@@ -1378,7 +1439,7 @@ export function createFront(fonts: FontSet, myAstrolabe: Astrolabe): string {
       ctx.restore();
     }
     ctx.save();
-    buildMaterLimb(ctx, myAstrolabe);
+    buildMaterLimb(ctx, fonts, myAstrolabe);
     ctx.restore();
   }
 

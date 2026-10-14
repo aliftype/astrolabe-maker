@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { abjad, abjadOnScale } from '../src/abjad.ts';
+import { abjad, abjadOnLimb, abjadOnScale } from '../src/abjad.ts';
 
 describe('abjad', () => {
   it('writes hundreds, then tens, then units', () => {
@@ -39,5 +39,30 @@ describe('abjad', () => {
 describe('abjadOnScale', () => {
   it('writes scale numbers ending in 5 as ه', () => {
     expect([5, 10, 15, 35, 40, 85].map((n) => abjadOnScale(n))).to.deep.equal(['ه', 'ي', 'ه', 'ه', 'م', 'ه']);
+  });
+});
+
+describe('abjadOnLimb', () => {
+  const numbers = [5, 10, 95, 100, 105, 110, 200, 300, 355, 360];
+
+  it('writes limb numbers in full', () => {
+    expect(
+      numbers.map((n) => abjadOnLimb(n, 'full')),
+      'Oxford 55331',
+    ).to.deep.equal(['ه', 'ي', 'صه', 'ق', 'قه', 'قي', 'ر', 'ش', 'شنه', 'شس']);
+  });
+
+  it('writes limb numbers without hundreds', () => {
+    expect(
+      numbers.map((n) => abjadOnLimb(n, 'without-hundreds')),
+      'Oxford 47632',
+    ).to.deep.equal(['ه', 'ي', 'صه', 'ق', 'ه', 'ي', 'ر', 'ش', 'نه', 'س']);
+  });
+
+  it('writes limb numbers with a single letter', () => {
+    expect(
+      numbers.map((n) => abjadOnLimb(n, 'single-letters')),
+      'Oxford 37148',
+    ).to.deep.equal(['ه', 'ي', 'ه', 'ق', 'ه', 'ي', 'ر', 'ش', 'ه', 'س']);
   });
 });

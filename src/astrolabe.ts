@@ -24,9 +24,9 @@ import { toRadians } from './math/astro-math.ts';
 
 export type FrontPrintOption = (typeof Astrolabe.SHOWOPTIONS)[number][0];
 export type ShapeOption = (typeof Astrolabe.SHAPEOPTIONS)[number][0];
-/** The interface never selects 'none', which hides the hour labels. */
-export type HourMarkings = (typeof Astrolabe.HOUROPTIONS)[number][0] | 'none';
+export type HourMarkings = (typeof Astrolabe.HOUROPTIONS)[number][0];
 export type DegreeScaleType = (typeof Astrolabe.DEGREESCALEOPTIONS)[number][0];
+export type LimbNumbering = (typeof Astrolabe.LIMBNUMBERINGOPTIONS)[number][0];
 export type DegreeInterval = (typeof Astrolabe.ALTITUDEINTERVALOPTIONS)[number][0];
 export type AlmucantarNumbers = (typeof Astrolabe.ALMUCANTARNUMBERSOPTIONS)[number][0];
 export type LabelDetail = (typeof Astrolabe.LABELDETAILOPTIONS)[number][0];
@@ -52,6 +52,7 @@ export class Astrolabe {
     ['octagonal', 'front-limb-shape-octagonal'],
   ] as const;
   static readonly HOUROPTIONS = [
+    ['none', 'front-hour-scale-none'],
     ['roman', 'front-hour-scale-roman'],
     ['arabic', 'front-hour-scale-arabic'],
     ['alphabet', 'front-hour-scale-alphabet'],
@@ -60,6 +61,13 @@ export class Astrolabe {
     ['none', 'front-degree-scale-none'],
     ['0-90', 'front-degree-scale-0-90'],
     ['0-360', 'front-degree-scale-0-360'],
+    ['abjad', 'front-degree-scale-abjad'],
+    ['abjad-without-hundreds', 'front-degree-scale-abjad-without-hundreds'],
+    ['abjad-single-letters', 'front-degree-scale-abjad-single-letters'],
+  ] as const;
+  static readonly LIMBNUMBERINGOPTIONS = [
+    [5, 'front-limb-numbering-5'],
+    [10, 'front-limb-numbering-10'],
   ] as const;
   static readonly LABELDETAILOPTIONS = [
     ['detailed', 'labels-detailed'],
@@ -238,6 +246,8 @@ export class Astrolabe {
   }
   /** show/hide Front degree scale */
   degreeScaleType: DegreeScaleType;
+  /** Limb numbering interval in degrees. */
+  limbNumbering: LimbNumbering = 10;
   /** show/hide azimuth lines */
   showAzimuthLines: boolean;
   /** show/hide twilight lines */
@@ -254,7 +264,7 @@ export class Astrolabe {
   shapeOption: ShapeOption;
   /** Use zodiac symbols on ecliptic instead of labels */
   zodiacSymbols: boolean;
-  /** use roman numerals/arabic/alphabet */
+  /** Limb hour markings: Roman numerals, Arabic numerals, Latin letters, or none. */
   hourMarkings: HourMarkings;
 
   /** show the cosine scale on the sine quadrant scale */

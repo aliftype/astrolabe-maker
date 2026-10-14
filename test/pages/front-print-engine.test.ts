@@ -240,6 +240,40 @@ describe('FrontPrintEngine', () => {
     }
   });
 
+  it('numbers the limb every 5° in abjad, clockwise from the throne', () => {
+    const innermost = (points: { radius: number }[]) => Math.min(...points.map(({ radius }) => radius));
+    const outermost = (points: { radius: number }[]) => Math.max(...points.map(({ radius }) => radius));
+    for (const degreeScaleType of ['abjad', 'abjad-without-hundreds', 'abjad-single-letters'] as const) {
+      const a = new Astrolabe();
+      a.degreeScaleType = degreeScaleType;
+      a.limbNumbering = 5;
+      a.hourMarkings = 'none';
+      a.frontPrintOption = 'mater-only';
+      const svg = FrontPrintEngine.createFront(fonts, a);
+      // Each number is a bent outline. Measure its points' radii and angles clockwise from the top.
+      const numberOutlines = [...svg.matchAll(/<path d="(M[^"]*Q[^"]*)" fill="#000000"\/>/g)].map(([, d]) =>
+        [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]) => {
+          const [dx, dy] = [Number(x) - 306, Number(y) - 396];
+          return { radius: Math.hypot(dx, dy), angle: ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360 };
+        }),
+      );
+      expect(numberOutlines, degreeScaleType).to.have.length(72);
+      numberOutlines.forEach((points, i) => {
+        const labelDescription = `${degreeScaleType} ${5 * (i + 1)}`;
+        for (const { radius, angle } of points) {
+          expect(radius, `${labelDescription} outside the degree ticks`).to.be.within(
+            a.innerLimbRadius + 10,
+            a.materRadius - 4,
+          );
+          expect(angle, `${labelDescription} in the cell ending at its value`).to.be.within(5 * i, 5 * i + 5);
+        }
+      });
+      // With letters facing inwards, ك (20) reaches further towards the centre than ه (5) on the same baseline.
+      expect(innermost(numberOutlines[3]), degreeScaleType).to.be.lessThan(innermost(numberOutlines[0]) - 1);
+      expect(outermost(numberOutlines[3]), degreeScaleType).to.be.closeTo(outermost(numberOutlines[0]), 1);
+    }
+  });
+
   it('uses abjad for horizon labels on Arabic horizon plates', () => {
     const a = new Astrolabe();
     a.inscriptionLanguage = 'arabic';

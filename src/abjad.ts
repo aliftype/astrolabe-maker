@@ -32,3 +32,17 @@ export function abjad(n: number, order: AbjadOrder = 'eastern'): string {
 export function abjadOnScale(n: number, order: AbjadOrder = 'eastern'): string {
   return abjad(n % 10 === 5 ? 5 : n, order);
 }
+
+/** Abjad numbering styles used on Oxford's Kufic astrolabes. */
+export type LimbNumberForm = 'full' | 'without-hundreds' | 'single-letters';
+
+/**
+ * Writes a limb number in one of the abjad forms used on Oxford's Kufic astrolabes:
+ * - full: write the whole number, as on Oxford 55331.
+ * - without-hundreds: omit hundreds except for exact multiples of 100, as on Oxford 47632. For example, 115 is يه.
+ * - single-letters: also use ه for numbers ending in 5, as on Oxford 37148. For example, 110 is ي and 115 is ه.
+ */
+export function abjadOnLimb(n: number, form: LimbNumberForm, order: AbjadOrder = 'eastern'): string {
+  const value = form === 'full' ? n : n % 100 || n;
+  return form === 'single-letters' ? abjadOnScale(value, order) : abjad(value, order);
+}

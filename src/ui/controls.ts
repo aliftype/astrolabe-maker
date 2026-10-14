@@ -8,6 +8,7 @@ import {
   type FrontPrintOption,
   type HourMarkings,
   type LabelDetail,
+  type LimbNumbering,
   type ReteType,
   type ShapeOption,
   type TopLeft,
@@ -81,6 +82,15 @@ export const FRONT_CONTROLS: Control[] = [
     get: (a) => a.degreeScaleType,
     set: (a, value: DegreeScaleType) => (a.degreeScaleType = value),
     enabled: (a) => !climateOnly(a),
+  },
+  {
+    kind: 'select',
+    label: 'front-limb-numbering',
+    title: 'front-limb-numbering-tooltip',
+    options: Astrolabe.LIMBNUMBERINGOPTIONS,
+    get: (a) => a.limbNumbering,
+    set: (a, value: LimbNumbering) => (a.limbNumbering = value),
+    enabled: (a) => !climateOnly(a) && a.degreeScaleType !== 'none',
   },
   {
     kind: 'select',
