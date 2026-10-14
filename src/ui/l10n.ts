@@ -26,9 +26,17 @@ function* generateBundles(): Generator<FluentBundle> {
 /** Translates elements with data-l10n-id once their root is connected. */
 export const l10n = new DOMLocalization([], generateBundles);
 
+/** English catalogue used to check message IDs. */
+const englishBundle = new FluentBundle('en');
+englishBundle.addResource(new FluentResource(en));
+
+export function isMessageId(id: string): id is MessageId {
+  return englishBundle.hasMessage(id);
+}
+
 /** Sets the message ID and variables on an element and returns it. */
-export function localize<T extends Element>(element: T, id: MessageId, args?: Record<string, string>): T {
-  // setAttributes removes data-l10n-args when args is omitted, but its type requires args.
+export function localize<T extends Element>(element: T, id: MessageId, args?: Record<string, string | number>): T {
+  // Fluent accepts numeric arguments even though the types specify strings. Omitting args clears data-l10n-args.
   l10n.setAttributes(element, id, args as Record<string, string>);
   return element;
 }

@@ -7,7 +7,7 @@ import { Location } from '../location.ts';
 import { DEFAULT_FEATURES, Font, FontSet } from '../graphics/font.ts';
 import { type CitySearch, type Suggestion, createCitySearch, nameAfterCoordinateChange } from './cities.ts';
 import type { InputControl } from './controls.ts';
-import { l10n, localize, setLanguage } from './l10n.ts';
+import { isMessageId, l10n, localize, setLanguage } from './l10n.ts';
 import type { MessageId } from './messages.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages } from './pages.ts';
 import { PRESETS, applyPreset } from './presets.ts';
@@ -273,12 +273,25 @@ function showInscriptionFont(): void {
       .map(({ tag, name }) => {
         const checkbox = Object.assign(document.createElement('input'), { type: 'checkbox', value: tag, title: tag });
         checkbox.checked = astrolabe.inscriptionFeatures[language].includes(tag);
-        const text = Object.assign(document.createElement('span'), { dir: 'auto', textContent: name ?? tag });
+        const text = setFeatureName(Object.assign(document.createElement('span'), { dir: 'auto' }), tag, name);
         const label = document.createElement('label');
         label.append(text, ' ', checkbox);
         return label;
       }),
   );
+}
+
+/** Prefer the font's own name, then a numbered variant or registered name. Fall back to the tag. */
+function setFeatureName(element: HTMLElement, tag: string, fontName: string | undefined): HTMLElement {
+  const numbered = /^(ss|cv)(\d\d)$/.exec(tag);
+  const id = `feature-${tag}`;
+  if (fontName) element.textContent = fontName;
+  else if (numbered) {
+    const kind = numbered[1] === 'ss' ? 'feature-stylistic-set' : 'feature-character-variant';
+    localize(element, kind, { number: Number(numbered[2]) });
+  } else if (isMessageId(id)) localize(element, id);
+  else element.textContent = tag;
+  return element;
 }
 
 /** Applies the inscription fonts and features, then redraws the pages and saves the settings. */
