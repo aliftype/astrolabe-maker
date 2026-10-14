@@ -145,6 +145,22 @@ describe('GraphicsContext', () => {
     expect(ctx.font).to.equal('30px Noto Sans Symbols');
   });
 
+  it('writes direction and lang attributes and measures right-to-left text from the right', () => {
+    const ctx = new GraphicsContext(font);
+    ctx.font = '10px Astrolabe';
+    ctx.direction = 'rtl';
+    ctx.lang = 'ar';
+    ctx.textAlign = 'left';
+    ctx.fillText('عرض', 0, 0);
+    const svg = ctx.toSVG();
+    expect(svg).to.include(
+      `font-family="Astrolabe" direction="rtl" xml:lang="ar" style="font-feature-settings: 'ss02', 'ss07'" font-size="10" text-anchor="end"`,
+    );
+    ctx.textAlign = 'start';
+    const { width, actualBoundingBoxRight } = ctx.measureText('عرض');
+    expect(actualBoundingBoxRight).to.equal(font.arabic!.inkBox('عرض', 10, ['ss02', 'ss07']).right - width);
+  });
+
   it('measureText measures ink relative to the alignment point', () => {
     const ctx = new GraphicsContext(font);
     ctx.font = '1000px Noto Sans Symbols';

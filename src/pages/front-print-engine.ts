@@ -91,9 +91,13 @@ function labelPlate(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   // Label latitude of plate
   if (myAstrolabe.inscriptionLanguage === 'arabic') {
     const [latitudeLine, hoursLine] = arabicPlateInscription(myAstrolabe);
+    ctx.save();
     ctx.font = '12px Astrolabe';
+    ctx.direction = 'rtl';
+    ctx.lang = 'ar';
     SVGToolKit.centerText(ctx, latitudeLine, 0, -y - 7);
     SVGToolKit.centerText(ctx, hoursLine, 0, -y + 9);
+    ctx.restore();
     return;
   }
   ctx.font = '12px serif';

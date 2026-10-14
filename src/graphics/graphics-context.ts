@@ -17,13 +17,7 @@ type Anchor = 'start' | 'middle' | 'end';
 
 type TextAlign = 'start' | 'end' | 'left' | 'right' | 'center';
 
-const ANCHORS: Record<TextAlign, Anchor> = {
-  start: 'start',
-  left: 'start',
-  center: 'middle',
-  end: 'end',
-  right: 'end',
-};
+type Direction = 'ltr' | 'rtl' | 'inherit';
 
 export interface TextMetrics {
   width: number;
@@ -49,6 +43,8 @@ type Item =
       text: string;
       size: number;
       family: FontFamily;
+      direction: Direction;
+      lang: string;
       matrix: Matrix;
       anchor: Anchor;
       color: string;
@@ -71,6 +67,8 @@ interface GraphicsState {
   font: string;
   fontSize: number;
   family: FontFamily;
+  direction: Direction;
+  lang: string;
   textAlign: TextAlign;
   clip: number | null;
 }
@@ -88,7 +86,7 @@ const ARABIC_FEATURES = ['ss02', 'ss07'];
 const FAMILY_ATTRIBUTES: Record<FontFamily, string> = {
   serif: '',
   'Noto Sans Symbols': ` font-family="${SYMBOLS_FAMILY}"`,
-  Astrolabe: ` font-family="Astrolabe" direction="rtl" xml:lang="ar" style="font-feature-settings: ${ARABIC_FEATURES.map((tag) => `'${tag}'`).join(', ')}"`,
+  Astrolabe: ` font-family="Astrolabe"`,
 };
 
 function multiply(m: Matrix, n: Matrix): Matrix {
@@ -125,6 +123,8 @@ export class GraphicsContext {
     font: '10px serif',
     fontSize: 10,
     family: 'serif',
+    direction: 'inherit',
+    lang: 'inherit',
     textAlign: 'start',
     clip: null,
   };
@@ -340,6 +340,23 @@ export class GraphicsContext {
     this.state.textAlign = value;
   }
 
+  get direction(): Direction {
+    return this.state.direction;
+  }
+
+  set direction(value: Direction) {
+    this.state.direction = value;
+  }
+
+  /** The language of text, such as 'ar', or 'inherit'. */
+  get lang(): string {
+    return this.state.lang;
+  }
+
+  set lang(value: string) {
+    this.state.lang = value;
+  }
+
   private currentFont(): Font {
     const { family } = this.state;
     const font =
@@ -352,6 +369,14 @@ export class GraphicsContext {
     return this.state.family === 'Astrolabe' ? ARABIC_FEATURES : [];
   }
 
+  /** Returns the SVG text anchor for the current alignment and direction. */
+  private anchor(): Anchor {
+    const { textAlign, direction } = this.state;
+    if (textAlign === 'center') return 'middle';
+    if (textAlign === 'start' || textAlign === 'end') return textAlign;
+    return (textAlign === 'left') === (direction !== 'rtl') ? 'start' : 'end';
+  }
+
   shape(text: string): Cluster[] {
     return this.currentFont().shape(text, this.state.fontSize, this.currentFeatures());
   }
@@ -360,8 +385,10 @@ export class GraphicsContext {
     const font = this.currentFont();
     const width = font.stringWidth(text, this.state.fontSize, this.currentFeatures());
     const ink = font.inkBox(text, this.state.fontSize, this.currentFeatures());
-    const anchor = ANCHORS[this.state.textAlign];
-    const origin = anchor === 'start' ? 0 : anchor === 'middle' ? width / 2 : width;
+    // Text direction determines which edge to use for start and end alignment.
+    const anchor = this.anchor();
+    const isStartOnLeft = this.state.direction !== 'rtl';
+    const origin = anchor === 'middle' ? width / 2 : (anchor === 'start') === isStartOnLeft ? 0 : width;
     return {
       width,
       actualBoundingBoxLeft: origin - ink.left,
@@ -379,8 +406,10 @@ export class GraphicsContext {
       text,
       size: this.state.fontSize,
       family: this.state.family,
+      direction: this.state.direction,
+      lang: this.state.lang,
       matrix: [m[0], m[1], m[2], m[3], p.x, p.y],
-      anchor: ANCHORS[this.state.textAlign],
+      anchor: this.anchor(),
       color: this.state.fillStyle,
       clip: this.state.clip,
     });
@@ -425,7 +454,13 @@ export class GraphicsContext {
     }
     const matrix = item.matrix.map(fmt).join(' ');
     const anchor = item.anchor === 'start' ? '' : ` text-anchor="${item.anchor}"`;
-    return `<text transform="matrix(${matrix})"${FAMILY_ATTRIBUTES[item.family]} font-size="${fmt(item.size)}"${anchor} fill="${item.color}">${escapeXml(item.text)}</text>`;
+    const direction = item.direction === 'inherit' ? '' : ` direction="${item.direction}"`;
+    const lang = item.lang === 'inherit' ? '' : ` xml:lang="${item.lang}"`;
+    const style =
+      item.family === 'Astrolabe'
+        ? ` style="font-feature-settings: ${ARABIC_FEATURES.map((tag) => `'${tag}'`).join(', ')}"`
+        : '';
+    return `<text transform="matrix(${matrix})"${FAMILY_ATTRIBUTES[item.family]}${direction}${lang}${style} font-size="${fmt(item.size)}"${anchor} fill="${item.color}">${escapeXml(item.text)}</text>`;
   }
 
   toSVG(): string {
