@@ -4,7 +4,7 @@ import initKashida from 'raqim-kashida';
 import type { InscriptionLanguage } from '../astrolabe.ts';
 import { INSCRIPTION_FEATURES, setInscriptionFonts } from '../inscriptions.ts';
 import { Location } from '../location.ts';
-import { DEFAULT_FEATURES, Font, FontSet } from '../graphics/font.ts';
+import { DEFAULT_FEATURES, Font, FontSet, familyName } from '../graphics/font.ts';
 import { type CitySearch, type Suggestion, createCitySearch, nameAfterCoordinateChange } from './cities.ts';
 import type { InputControl } from './controls.ts';
 import { isMessageId, l10n, localize, setLanguage } from './l10n.ts';
@@ -31,6 +31,33 @@ const fonts = new FontSet([
   .setGeneric('serif', 'Nimbus Roman')
   .setGeneric('arabic', 'Astrolabe');
 await initKashida({ module_or_path: kashidaUrl });
+
+/** Store fonts by family in IndexedDB when available. */
+const fontDatabase = await new Promise<IDBDatabase | undefined>((resolve) => {
+  try {
+    const request = indexedDB.open('astrolabe-generator-fonts', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('fonts', { keyPath: 'family' });
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => resolve(undefined);
+  } catch {
+    resolve(undefined);
+  }
+});
+
+/** Adds a loaded font to the font set and the document for use in the preview. */
+function addLoadedFont(family: string, data: ArrayBuffer): void {
+  fonts.replace(new Font(family, data));
+  document.fonts.add(new FontFace(family, data));
+}
+
+if (fontDatabase) {
+  const request = fontDatabase.transaction('fonts').objectStore('fonts').getAll();
+  const storedFonts = await new Promise<{ family: string; data: ArrayBuffer }[]>((resolve) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => resolve([]);
+  });
+  for (const { family, data } of storedFonts) addLoadedFont(family, data);
+}
 const STORAGE_KEY = 'astrolabe-generator';
 const LANGUAGE_KEY = 'astrolabe-generator-language';
 
@@ -56,6 +83,7 @@ const userName = document.querySelector<HTMLInputElement>('#userName')!;
 const locationName = document.querySelector<HTMLInputElement>('#locationName')!;
 const inscriptionLanguage = document.querySelector<HTMLSelectElement>('#inscriptionLanguage')!;
 const inscriptionFont = document.querySelector<HTMLSelectElement>('#inscriptionFont')!;
+const fontFile = document.querySelector<HTMLInputElement>('#fontFile')!;
 const inscriptionFeatures = document.querySelector<HTMLDivElement>('#inscriptionFeatures')!;
 const location = document.querySelector<HTMLInputElement>('#location')!;
 const locationError = document.querySelector<HTMLParagraphElement>('#locationError')!;
@@ -264,7 +292,9 @@ userName.addEventListener('input', () => {
 function showInscriptionFont(): void {
   const language = astrolabe.inscriptionLanguage;
   const families = [...fonts].map(({ family }) => family).filter((family) => family !== 'Noto Sans Symbols');
-  inscriptionFont.replaceChildren(...families.map((family) => new Option(family, family)));
+  // An empty value opens the font chooser.
+  const addFontOption = localize(new Option('', ''), 'inscriptions-font-file');
+  inscriptionFont.replaceChildren(addFontOption, ...families.map((family) => new Option(family, family)));
   inscriptionFont.value = astrolabe.inscriptionFonts[language];
   const features = fonts.get(astrolabe.inscriptionFonts[language])?.features(document.documentElement.lang) ?? [];
   inscriptionFeatures.replaceChildren(
@@ -311,6 +341,12 @@ inscriptionLanguage.addEventListener('change', () => {
 });
 inscriptionFont.addEventListener('change', () => {
   const language = astrolabe.inscriptionLanguage;
+  if (!inscriptionFont.value) {
+    // Keep showing the current font until the file loads.
+    inscriptionFont.value = astrolabe.inscriptionFonts[language];
+    fontFile.click();
+    return;
+  }
   astrolabe.inscriptionFonts[language] = inscriptionFont.value;
   astrolabe.inscriptionFeatures[language] = [...(INSCRIPTION_FEATURES[inscriptionFont.value] ?? [])];
   showInscriptionFont();
@@ -319,6 +355,19 @@ inscriptionFont.addEventListener('change', () => {
 inscriptionFeatures.addEventListener('change', () => {
   const checked = inscriptionFeatures.querySelectorAll<HTMLInputElement>('input:checked');
   astrolabe.inscriptionFeatures[astrolabe.inscriptionLanguage] = [...checked].map(({ value }) => value);
+  updateInscriptionFonts();
+});
+fontFile.addEventListener('change', async () => {
+  const file = fontFile.files?.[0];
+  if (!file) return;
+  const data = await file.arrayBuffer();
+  const family = familyName(data) || file.name;
+  addLoadedFont(family, data);
+  fontDatabase?.transaction('fonts', 'readwrite').objectStore('fonts').put({ family, data });
+  fontFile.value = '';
+  astrolabe.inscriptionFonts[astrolabe.inscriptionLanguage] = family;
+  astrolabe.inscriptionFeatures[astrolabe.inscriptionLanguage] = [];
+  showInscriptionFont();
   updateInscriptionFonts();
 });
 let citySearchPromise: Promise<CitySearch | undefined> | undefined;

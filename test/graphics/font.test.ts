@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { Font, FontSet } from '../../src/graphics/font.ts';
+import { Font, FontSet, familyName } from '../../src/graphics/font.ts';
 import { loadFonts } from '../helpers.ts';
 
 const fonts = loadFonts();
@@ -54,6 +54,10 @@ describe('Font', () => {
     expect(findFeature('ar', 'ss01')).to.deep.equal({ tag: 'ss01', name: 'حروف مهملة (بلا نقاط)' });
     expect(findFeature('fr', 'ss01'), 'English fallback').to.deep.equal({ tag: 'ss01', name: 'Dot-less Letter Forms' });
     expect(findFeature('ar', 'init')).to.deep.equal({ tag: 'init', name: undefined });
+  });
+
+  it('familyName reads the family name from font data', () => {
+    expect(familyName(arabic.data)).to.equal('Astrolabe');
   });
 });
 

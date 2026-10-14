@@ -94,6 +94,7 @@ inscriptions-arabic = Arabic
 inscriptions-font = Font
 inscriptions-font-tooltip =
     .title = Font for inscriptions in the selected language
+inscriptions-font-file = Add a file…
 inscriptions-features = Features
 
 ## OpenType features

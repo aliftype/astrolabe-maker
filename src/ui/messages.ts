@@ -47,6 +47,7 @@ export type MessageId =
   | 'inscriptions-arabic'
   | 'inscriptions-font'
   | 'inscriptions-font-tooltip'
+  | 'inscriptions-font-file'
   | 'inscriptions-features'
   | 'feature-stylistic-set'
   | 'feature-character-variant'

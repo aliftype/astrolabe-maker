@@ -55,6 +55,20 @@ function hbFace(data: Uint8Array | ArrayBuffer): hb.Face {
   return face;
 }
 
+/**
+ * Prefer the typographic family name (ID 16), then the family name (ID 1). Return an empty string if both are
+ * missing.
+ */
+export function familyName(data: Uint8Array | ArrayBuffer): string {
+  const face = hbFace(data);
+  const names = face.listNames();
+  for (const nameId of [16, 1]) {
+    const entry = names.find((name) => name.nameId === nameId);
+    if (entry) return face.getName(nameId, entry.language);
+  }
+  return '';
+}
+
 /** Split CSS settings at commas. Treat 'normal' as an empty list. */
 function splitSettings(settings: string): string[] {
   return settings.trim() === 'normal' ? [] : settings.split(',').map((setting) => setting.trim());

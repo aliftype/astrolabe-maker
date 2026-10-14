@@ -90,6 +90,7 @@ inscriptions-arabic = العربية
 inscriptions-font = الخط
 inscriptions-font-tooltip =
     .title = خط الكتابة باللغة المحددة
+inscriptions-font-file = أضف ملفًا…
 inscriptions-features = الخصائص
 
 ## OpenType features
