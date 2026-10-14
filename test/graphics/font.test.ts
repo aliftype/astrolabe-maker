@@ -36,6 +36,15 @@ describe('Font', () => {
     const elongated = new Font('Astrolabe', arabic.data, { variationSettings: "'MSHQ' 200" });
     expect(elongated.stringWidth('بـا', 10)).to.be.greaterThan(arabic.stringWidth('بـا', 10));
   });
+
+  it("glyphs returns each glyph's outline and advance in px", () => {
+    const glyphs = font.glyphs('AV', 100);
+    expect(glyphs.map(({ x }) => x)).to.deep.equal([0, glyphs[0].advance]);
+    expect(glyphs[0].advance + glyphs[1].advance).to.be.closeTo(font.stringWidth('AV', 100), 1e-9);
+    const xs = glyphs[0].outline.flatMap(({ values }) => values.filter((_, i) => i % 2 === 0));
+    const { left, right } = font.inkBox('A', 100);
+    expect([Math.min(...xs), Math.max(...xs)]).to.deep.equal([left, right]);
+  });
 });
 
 describe('FontSet', () => {

@@ -33,6 +33,16 @@ describe('GraphicsContext', () => {
     expect(paths(ctx)).to.deep.equal(['M10 0A10 10 0 1 0 0 10']);
   });
 
+  it('curves follow the transformation', () => {
+    const ctx = new GraphicsContext(fonts);
+    ctx.translate(10, 0);
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(1, 2, 3, 4);
+    ctx.bezierCurveTo(5, 6, 7, 8, 9, 10);
+    ctx.stroke();
+    expect(paths(ctx)).to.deep.equal(['M10 0Q11 2 13 4C15 6 17 8 19 10']);
+  });
+
   it('full circles are written as two arcs', () => {
     const ctx = new GraphicsContext(fonts);
     ctx.arc(100, 100, 10, 0, 2 * Math.PI);

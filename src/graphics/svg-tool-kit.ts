@@ -20,6 +20,7 @@
 
 import type { Astrolabe } from '../astrolabe.ts';
 import { toRadians } from '../math/astro-math.ts';
+import type { Font } from './font.ts';
 import type { GraphicsContext } from './graphics-context.ts';
 
 /**
@@ -158,6 +159,87 @@ const pi = 3.1415923;
 
 function findHalfAngle(width: number, xradius: number): number {
   return (width / 2 / (2 * xradius * pi)) * 360;
+}
+
+type Point = [x: number, y: number];
+
+/** Splits a Bézier curve, given by its control points, at t with de Casteljau's algorithm. */
+function splitBezier(points: Point[], t: number): [Point[], Point[]] {
+  const lerp = ([x0, y0]: Point, [x1, y1]: Point): Point => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t];
+  const [left, right] = [[points[0]], [points[points.length - 1]]];
+  let level = points;
+  while (level.length > 1) {
+    const previous = level;
+    level = previous.slice(1).map((point, k) => lerp(previous[k], point));
+    left.push(level[0]);
+    right.unshift(level[level.length - 1]);
+  }
+  return [left, right];
+}
+
+/**
+ * Centre the text at the given angle in radians. Bend each glyph around its advance midpoint. Move vertical strips as
+ * rigid units to preserve stem widths and Arabic joins. Side 1 faces outwards and −1 inwards.
+ */
+export function fillBentText(
+  ctx: GraphicsContext,
+  face: Font,
+  size: number,
+  text: string,
+  angle: number,
+  radius: number,
+  side: 1 | -1,
+): void {
+  const glyphs = face.glyphs(text, size);
+  const width = glyphs.reduce((sum, glyph) => sum + glyph.advance, 0);
+  // Outline segments are bent in pieces of at most 0.04 em, each drawn as one curve.
+  const pieceLength = 0.04 * size;
+  ctx.beginPath();
+  glyphs.forEach((glyph, i) => {
+    // A mark has no advance and bends with its base, which follows it in right-to-left visual order.
+    const baseGlyph = glyphs.slice(i).find(({ advance }) => advance) ?? glyph;
+    const middle = baseGlyph.x + baseGlyph.advance / 2;
+    const phi = angle + (side * (middle - width / 2)) / radius;
+    const [cos, sin] = [Math.cos(phi), Math.sin(phi)];
+    // Unit vectors along the baseline and toward the tops of the letters.
+    const tangent = side > 0 ? [-sin, cos] : [sin, -cos];
+    const up = [side * cos, side * sin];
+    const bend = ([x, y]: Point): Point => {
+      const u = glyph.x + glyph.dx + x - middle;
+      const along = radius * Math.sin(u / radius);
+      const above = glyph.dy + y - side * radius * (1 - Math.cos(u / radius));
+      return [radius * cos + along * tangent[0] + above * up[0], radius * sin + along * tangent[1] + above * up[1]];
+    };
+    let current: Point = [0, 0];
+    for (const { type, values } of glyph.outline) {
+      const points: Point[] = [current];
+      for (let k = 0; k < values.length; k += 2) points.push([values[k], values[k + 1]]);
+      if (type === 'M') ctx.moveTo(...bend(points[1]));
+      if (type === 'Z') ctx.closePath();
+      if (type === 'L' || type === 'Q' || type === 'C') {
+        const distances = points.slice(1).map(([x, y], k) => Math.hypot(x - points[k][0], y - points[k][1]));
+        const length = distances.reduce((sum, distance) => sum + distance, 0);
+        let remainingPoints = points;
+        for (let pieces = Math.max(1, Math.ceil(length / pieceLength)); pieces > 0; pieces--) {
+          const [part, remainder] =
+            pieces > 1 ? splitBezier(remainingPoints, 1 / pieces) : [remainingPoints, remainingPoints];
+          const [a, b, c, d] = part.map(bend);
+          if (type === 'L') {
+            // A straight piece bends into an arc, drawn as a quadratic curve through its bent midpoint.
+            const m = bend([(part[0][0] + part[1][0]) / 2, (part[0][1] + part[1][1]) / 2]);
+            ctx.quadraticCurveTo(2 * m[0] - (a[0] + b[0]) / 2, 2 * m[1] - (a[1] + b[1]) / 2, ...b);
+          } else if (type === 'Q') {
+            ctx.quadraticCurveTo(...b, ...c);
+          } else {
+            ctx.bezierCurveTo(...b, ...c, ...d);
+          }
+          remainingPoints = remainder;
+        }
+      }
+      if (type !== 'Z') current = points[points.length - 1];
+    }
+  });
+  ctx.fill();
 }
 
 /**

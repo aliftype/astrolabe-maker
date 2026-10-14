@@ -11,6 +11,8 @@ type Segment =
   | { type: 'M'; x: number; y: number }
   | { type: 'L'; x: number; y: number }
   | { type: 'A'; cx: number; cy: number; r: number; start: number; sweep: number; x: number; y: number }
+  | { type: 'Q'; x1: number; y1: number; x: number; y: number }
+  | { type: 'C'; x1: number; y1: number; x2: number; y2: number; x: number; y: number }
   | { type: 'Z' };
 
 type Anchor = 'start' | 'middle' | 'end';
@@ -185,6 +187,28 @@ export class GraphicsContext {
 
   lineTo(x: number, y: number): void {
     this.lineToDevice(this.transform(x, y));
+  }
+
+  quadraticCurveTo(cpx: number, cpy: number, x: number, y: number): void {
+    this.currentPoint();
+    const control = this.transform(cpx, cpy);
+    this.point = this.transform(x, y);
+    this.path.push({ type: 'Q', x1: control.x, y1: control.y, x: this.point.x, y: this.point.y });
+  }
+
+  bezierCurveTo(cp1x: number, cp1y: number, cp2x: number, cp2y: number, x: number, y: number): void {
+    this.currentPoint();
+    const [control1, control2] = [this.transform(cp1x, cp1y), this.transform(cp2x, cp2y)];
+    this.point = this.transform(x, y);
+    this.path.push({
+      type: 'C',
+      x1: control1.x,
+      y1: control1.y,
+      x2: control2.x,
+      y2: control2.y,
+      x: this.point.x,
+      y: this.point.y,
+    });
   }
 
   arc(x: number, y: number, r: number, startAngle: number, endAngle: number, counterclockwise = false): void {
@@ -420,6 +444,10 @@ export class GraphicsContext {
     for (const segment of path) {
       if (segment.type === 'M' || segment.type === 'L') {
         d.push(`${segment.type}${fmt(segment.x)} ${fmt(segment.y)}`);
+      } else if (segment.type === 'Q') {
+        d.push(`Q${[segment.x1, segment.y1, segment.x, segment.y].map(fmt).join(' ')}`);
+      } else if (segment.type === 'C') {
+        d.push(`C${[segment.x1, segment.y1, segment.x2, segment.y2, segment.x, segment.y].map(fmt).join(' ')}`);
       } else if (segment.type === 'Z') {
         d.push('Z');
       } else {

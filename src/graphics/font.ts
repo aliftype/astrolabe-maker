@@ -12,6 +12,18 @@ export interface Box {
   top: number;
 }
 
+/** A shaped glyph, in px relative to the start of the text on its baseline, with y up. */
+export interface Glyph {
+  /** Outline commands from harfbuzzjs, relative to the glyph's origin. */
+  outline: hb.SvgPathCommand[];
+  /** Start of the glyph's advance. */
+  x: number;
+  advance: number;
+  /** Offset of the glyph's origin from the start of its advance. */
+  dx: number;
+  dy: number;
+}
+
 /** CSS font face descriptors. */
 export interface FontDescriptors {
   /** CSS font-feature-settings, either 'normal' or a list such as "'ss01', 'ss02'". */
@@ -113,6 +125,23 @@ export class Font {
 
   stringWidth(text: string, size: number): number {
     return this.shape(text, size).reduce((width, cluster) => width + cluster.advance, 0);
+  }
+
+  /** Returns the text's glyphs in visual order, with their outlines. */
+  glyphs(text: string, size: number): Glyph[] {
+    const buffer = this.shapeBuffer(text);
+    const positions = buffer.getGlyphPositions();
+    const scale = size / this.upem;
+    let x = 0;
+    return buffer.getGlyphInfos().map((info, i) => {
+      const { xAdvance, xOffset, yOffset } = positions[i];
+      const outline = this.font
+        .glyphToJson(info.codepoint)
+        .map(({ type, values }) => ({ type, values: values.map((value) => value * scale) }));
+      const glyph = { outline, x, advance: xAdvance * scale, dx: xOffset * scale, dy: yOffset * scale };
+      x += xAdvance * scale;
+      return glyph;
+    });
   }
 }
 
