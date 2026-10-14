@@ -40,6 +40,7 @@ export type MessageId =
   | 'location-coordinates-tooltip'
   | 'location-error'
   | 'place-separator'
+  | 'inscriptions-heading'
   | 'inscriptions'
   | 'inscriptions-tooltip'
   | 'inscriptions-english'
