@@ -2,8 +2,9 @@ import { strToU8, zipSync } from 'fflate';
 import initKashida from 'raqim-kashida';
 
 import type { InscriptionLanguage } from '../astrolabe.ts';
+import { INSCRIPTION_FEATURES, setInscriptionFonts } from '../inscriptions.ts';
 import { Location } from '../location.ts';
-import { Font, FontSet } from '../graphics/font.ts';
+import { DEFAULT_FEATURES, Font, FontSet } from '../graphics/font.ts';
 import { type CitySearch, type Suggestion, createCitySearch, nameAfterCoordinateChange } from './cities.ts';
 import type { InputControl } from './controls.ts';
 import { l10n, localize, setLanguage } from './l10n.ts';
@@ -22,15 +23,10 @@ import settingsIcon from '@tabler/icons/outline/settings.svg?raw';
 import saveIcon from '@tabler/icons/outline/device-floppy.svg?raw';
 import printIcon from '@tabler/icons/outline/printer.svg?raw';
 
-/**
- * The Astrolabe font's inscription features: dotless letters (ss01) and long final mīm (ss06).
- * For abjad numerals, use final ḥāʾ, jīm and khāʾ without tails (ss02) and final yāʾ with its tail turned back (ss07).
- */
-const ASTROLABE_FEATURES = "'ss01', 'ss02', 'ss06', 'ss07'";
 const fonts = new FontSet([
   new Font('Nimbus Roman', await (await fetch(fontUrl)).arrayBuffer()),
   new Font('Noto Sans Symbols', await (await fetch(symbolsFontUrl)).arrayBuffer()),
-  new Font('Astrolabe', await (await fetch(arabicFontUrl)).arrayBuffer(), { featureSettings: ASTROLABE_FEATURES }),
+  new Font('Astrolabe', await (await fetch(arabicFontUrl)).arrayBuffer()),
 ])
   .setGeneric('serif', 'Nimbus Roman')
   .setGeneric('arabic', 'Astrolabe');
@@ -48,6 +44,7 @@ function loadSavedSettings(): unknown {
 
 const astrolabe = createDefaultAstrolabe();
 let activePreset = applySavedSettings(astrolabe, loadSavedSettings());
+setInscriptionFonts(fonts, astrolabe);
 const TABS = createTabs(fonts, astrolabe);
 
 const tabs = document.querySelector<HTMLElement>('#tabs')!;
@@ -58,6 +55,8 @@ const locationPanel = document.querySelector<HTMLElement>('#locationPanel')!;
 const userName = document.querySelector<HTMLInputElement>('#userName')!;
 const locationName = document.querySelector<HTMLInputElement>('#locationName')!;
 const inscriptionLanguage = document.querySelector<HTMLSelectElement>('#inscriptionLanguage')!;
+const inscriptionFont = document.querySelector<HTMLSelectElement>('#inscriptionFont')!;
+const inscriptionFeatures = document.querySelector<HTMLDivElement>('#inscriptionFeatures')!;
 const location = document.querySelector<HTMLInputElement>('#location')!;
 const locationError = document.querySelector<HTMLParagraphElement>('#locationError')!;
 const cityList = document.querySelector<HTMLDataListElement>('#cities')!;
@@ -261,11 +260,53 @@ userName.addEventListener('input', () => {
   saveSettings();
 });
 
-inscriptionLanguage.value = astrolabe.inscriptionLanguage;
-inscriptionLanguage.addEventListener('change', () => {
-  astrolabe.inscriptionLanguage = inscriptionLanguage.value as InscriptionLanguage;
+/** Shows the selected inscription font and checkboxes for features HarfBuzz does not enable by default. */
+function showInscriptionFont(): void {
+  const language = astrolabe.inscriptionLanguage;
+  const families = [...fonts].map(({ family }) => family).filter((family) => family !== 'Noto Sans Symbols');
+  inscriptionFont.replaceChildren(...families.map((family) => new Option(family, family)));
+  inscriptionFont.value = astrolabe.inscriptionFonts[language];
+  const features = fonts.get(astrolabe.inscriptionFonts[language])?.features(document.documentElement.lang) ?? [];
+  inscriptionFeatures.replaceChildren(
+    ...features
+      .filter(({ tag }) => !DEFAULT_FEATURES.has(tag))
+      .map(({ tag, name }) => {
+        const checkbox = Object.assign(document.createElement('input'), { type: 'checkbox', value: tag, title: tag });
+        checkbox.checked = astrolabe.inscriptionFeatures[language].includes(tag);
+        const text = Object.assign(document.createElement('span'), { dir: 'auto', textContent: name ?? tag });
+        const label = document.createElement('label');
+        label.append(text, ' ', checkbox);
+        return label;
+      }),
+  );
+}
+
+/** Applies the inscription fonts and features, then redraws the pages and saves the settings. */
+function updateInscriptionFonts(): void {
+  setInscriptionFonts(fonts, astrolabe);
   render();
   saveSettings();
+}
+
+inscriptionLanguage.value = astrolabe.inscriptionLanguage;
+showInscriptionFont();
+inscriptionLanguage.addEventListener('change', () => {
+  astrolabe.inscriptionLanguage = inscriptionLanguage.value as InscriptionLanguage;
+  showInscriptionFont();
+  render();
+  saveSettings();
+});
+inscriptionFont.addEventListener('change', () => {
+  const language = astrolabe.inscriptionLanguage;
+  astrolabe.inscriptionFonts[language] = inscriptionFont.value;
+  astrolabe.inscriptionFeatures[language] = [...(INSCRIPTION_FEATURES[inscriptionFont.value] ?? [])];
+  showInscriptionFont();
+  updateInscriptionFonts();
+});
+inscriptionFeatures.addEventListener('change', () => {
+  const checked = inscriptionFeatures.querySelectorAll<HTMLInputElement>('input:checked');
+  astrolabe.inscriptionFeatures[astrolabe.inscriptionLanguage] = [...checked].map(({ value }) => value);
+  updateInscriptionFonts();
 });
 let citySearchPromise: Promise<CitySearch | undefined> | undefined;
 
@@ -454,9 +495,12 @@ try {
 }
 (languageInputs.find(({ value }) => value === savedLanguage) ?? languageInputs[0]).checked = true;
 setLanguage(savedLanguage ?? 'auto');
+// Show feature names in the UI language when the font has them.
+showInscriptionFont();
 for (const input of languageInputs) {
   input.addEventListener('change', () => {
     setLanguage(input.value);
+    showInscriptionFont();
     citySearchPromise = undefined;
     try {
       localStorage.setItem(LANGUAGE_KEY, input.value);

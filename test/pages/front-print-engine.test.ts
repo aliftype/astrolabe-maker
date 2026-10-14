@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { Astrolabe } from '../../src/astrolabe.ts';
+import { FontSet } from '../../src/graphics/font.ts';
+import { setInscriptionFonts } from '../../src/inscriptions.ts';
 import * as FrontPrintEngine from '../../src/pages/front-print-engine.ts';
 import { loadFonts, loadKashida } from '../helpers.ts';
 
@@ -256,5 +258,20 @@ describe('FrontPrintEngine', () => {
     const svg = FrontPrintEngine.createFront(fonts, a);
     expect(svg).to.match(/<text [^>]*font-family="Astrolabe" direction="rtl" xml:lang="ar"[^>]*>عرض</);
     expect(svg).to.not.include('°');
+  });
+
+  it('uses the selected font and features for Arabic inscriptions', () => {
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'arabic';
+    a.plateLabels = 'detailed';
+    a.almucantarNumbers = 'both-sides';
+    const faces = new FontSet(fonts);
+    const featureSettings = () => {
+      setInscriptionFonts(faces, a);
+      return FrontPrintEngine.createFront(faces, a).match(/font-feature-settings: ([^;"]*)[^>]*>عرض</)![1];
+    };
+    expect(featureSettings(), 'dotless by default').to.equal("'ss01', 'ss02', 'ss06', 'ss07'");
+    a.inscriptionFeatures.arabic = ['ss02', 'ss06', 'ss07'];
+    expect(featureSettings()).to.equal("'ss02', 'ss06', 'ss07'");
   });
 });

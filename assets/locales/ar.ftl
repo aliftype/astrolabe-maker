@@ -87,6 +87,10 @@ inscriptions-tooltip =
     .title = لغة الكتابة على الأسطرلاب
 inscriptions-english = الإنجليزية
 inscriptions-arabic = العربية
+inscriptions-font = الخط
+inscriptions-font-tooltip =
+    .title = خط الكتابة باللغة المحددة
+inscriptions-features = الخصائص
 
 ## Pages
 

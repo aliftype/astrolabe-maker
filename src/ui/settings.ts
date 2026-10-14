@@ -1,4 +1,5 @@
-import { Astrolabe } from '../astrolabe.ts';
+import { Astrolabe, type InscriptionLanguage } from '../astrolabe.ts';
+import { INSCRIPTION_GENERICS } from '../inscriptions.ts';
 import { Location } from '../location.ts';
 import { INPUT_CONTROLS, type InputControl } from './controls.ts';
 import { PRESETS, type Preset, applyPreset } from './presets.ts';
@@ -20,6 +21,8 @@ export function createDefaultAstrolabe(preset: Preset = PRESETS[0]): Astrolabe {
   return astrolabe;
 }
 
+const INSCRIPTION_LANGUAGES = Object.keys(INSCRIPTION_GENERICS) as InscriptionLanguage[];
+
 /** Saved settings contain a preset ID and overrides for its defaults. */
 export type SavedSettings = Record<string, string | number | boolean>;
 
@@ -31,6 +34,12 @@ export function collectSavedSettings(astrolabe: Astrolabe, preset: Preset = PRES
   if (astrolabe.userName !== defaults.userName) saved.userName = astrolabe.userName;
   if (astrolabe.inscriptionLanguage !== defaults.inscriptionLanguage) {
     saved.inscriptionLanguage = astrolabe.inscriptionLanguage;
+  }
+  for (const language of INSCRIPTION_LANGUAGES) {
+    const font = astrolabe.inscriptionFonts[language];
+    if (font !== defaults.inscriptionFonts[language]) saved[`${language}Font`] = font;
+    const features = astrolabe.inscriptionFeatures[language].join(' ');
+    if (features !== defaults.inscriptionFeatures[language].join(' ')) saved[`${language}Features`] = features;
   }
   if (astrolabe.location.locationName !== defaults.location.locationName) {
     saved.locationName = astrolabe.location.locationName;
@@ -56,6 +65,14 @@ export function applySavedSettings(astrolabe: Astrolabe, saved: unknown): Preset
   if (typeof values.userName === 'string') astrolabe.userName = values.userName;
   if (values.inscriptionLanguage === 'english' || values.inscriptionLanguage === 'arabic') {
     astrolabe.inscriptionLanguage = values.inscriptionLanguage;
+  }
+  for (const language of INSCRIPTION_LANGUAGES) {
+    const font = values[`${language}Font`];
+    if (typeof font === 'string') astrolabe.inscriptionFonts[language] = font;
+    const features = values[`${language}Features`];
+    if (typeof features === 'string' && /^([0-9A-Za-z]{4}( |$))*$/.test(features)) {
+      astrolabe.inscriptionFeatures[language] = features.split(' ').filter(Boolean);
+    }
   }
   if (typeof values.locationName === 'string') astrolabe.location.locationName = values.locationName;
   const location = typeof values.location === 'string' ? values.location.trim().toUpperCase() : '';

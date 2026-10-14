@@ -18,6 +18,7 @@
  * Ported from https://github.com/wymarc/astrolabe-generator/blob/c351afa/src/main/java/com/wymarc/astrolabe/Astrolabe.java
  */
 
+import { INSCRIPTION_FEATURES } from './inscriptions.ts';
 import { Location } from './location.ts';
 import { toRadians } from './math/astro-math.ts';
 
@@ -210,6 +211,13 @@ export class Astrolabe {
   location: Location;
   epochYear: number;
   inscriptionLanguage: InscriptionLanguage = 'english';
+  /** Font family for inscriptions in each language. */
+  inscriptionFonts: Record<InscriptionLanguage, string> = { english: 'Nimbus Roman', arabic: 'Astrolabe' };
+  /** OpenType features enabled for each inscription language, such as 'ss01'. */
+  inscriptionFeatures: Record<InscriptionLanguage, string[]> = {
+    english: [],
+    arabic: [...INSCRIPTION_FEATURES.Astrolabe],
+  };
 
   /** diameter of the plate in inches */
   plateDiameter: number;

@@ -45,6 +45,16 @@ describe('Font', () => {
     const { left, right } = font.inkBox('A', 100);
     expect([Math.min(...xs), Math.max(...xs)]).to.deep.equal([left, right]);
   });
+
+  it('features returns names in the requested language or English', () => {
+    const findFeature = (language: string, tag: string) =>
+      arabic.features(language).find((feature) => feature.tag === tag);
+    const tags = arabic.features('ar').map(({ tag }) => tag);
+    expect(tags).to.include.members(['init', 'ss01', 'ss02', 'ss03', 'ss04', 'ss05', 'ss06', 'ss07']);
+    expect(findFeature('ar', 'ss01')).to.deep.equal({ tag: 'ss01', name: 'حروف مهملة (بلا نقاط)' });
+    expect(findFeature('fr', 'ss01'), 'English fallback').to.deep.equal({ tag: 'ss01', name: 'Dot-less Letter Forms' });
+    expect(findFeature('ar', 'init')).to.deep.equal({ tag: 'init', name: undefined });
+  });
 });
 
 describe('FontSet', () => {

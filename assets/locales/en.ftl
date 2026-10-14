@@ -91,6 +91,10 @@ inscriptions-tooltip =
     .title = Language of the astrolabe's inscriptions
 inscriptions-english = English
 inscriptions-arabic = Arabic
+inscriptions-font = Font
+inscriptions-font-tooltip =
+    .title = Font for inscriptions in the selected language
+inscriptions-features = Features
 
 ## Pages
 

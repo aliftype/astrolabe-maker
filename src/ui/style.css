@@ -395,7 +395,13 @@ main {
   color: var(--muted);
 }
 
-#locationPanel input,
+#inscriptionFeatures {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+}
+
+#locationPanel input:not([type='checkbox']),
 #locationPanel select {
   box-sizing: border-box;
   width: 11em;

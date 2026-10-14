@@ -34,6 +34,15 @@ export interface FontDescriptors {
   variationSettings?: string;
 }
 
+/** Features that HarfBuzz applies by default in the scripts that use them, plus its own Harf and Buzz tags. */
+export const DEFAULT_FEATURES = new Set(
+  (
+    'abvf abvm abvs akhn blwf blwm blws calt ccmp cfar cjct clig cswh curs dist dnom fin2 fin3 fina frac half haln ' +
+    'init isol kern liga ljmo locl ltra ltrm mark med2 medi mkmk mset nukt numr pref pres pstf psts rclt rkrf rlig ' +
+    'rphf rtla rtlm rvrn stch tjmo vatu vjmo vkrn Harf HARF Buzz BUZZ'
+  ).split(' '),
+);
+
 /** Caches one HarfBuzz face per font data object, shared by Font instances. */
 const HB_FACES = new WeakMap<Uint8Array | ArrayBuffer, hb.Face>();
 
@@ -59,6 +68,7 @@ export class Font {
   readonly variationSettings: string;
   /** Variation axes by tag, with their minimum, default and maximum values. */
   readonly axes: Record<string, hb.AxisInfo>;
+  private face: hb.Face;
   private font: hb.Font;
   /** HarfBuzz features parsed from featureSettings. */
   private hbFeatures: hb.Feature[];
@@ -68,6 +78,7 @@ export class Font {
 
   constructor(family: string, data: Uint8Array | ArrayBuffer, descriptors: FontDescriptors = {}) {
     const face = hbFace(data);
+    this.face = face;
     this.family = family;
     this.data = data;
     this.featureSettings = descriptors.featureSettings ?? 'normal';
@@ -130,6 +141,24 @@ export class Font {
 
   stringWidth(text: string, size: number): number {
     return this.shape(text, size).reduce((width, cluster) => width + cluster.advance, 0);
+  }
+
+  /** List each feature once in tag order. Fall back to English if the font has no name in the requested language. */
+  features(language: string): { tag: string; name?: string }[] {
+    const names = this.face.listNames();
+    const nameOf = (nameId: number) => {
+      const languages = names.filter((name) => name.nameId === nameId).map((name) => name.language.split('-')[0]);
+      const nameLanguage = [language, 'en'].find((tag) => languages.includes(tag));
+      return nameLanguage && this.face.getName(nameId, nameLanguage);
+    };
+    const features = new Map<string, string | undefined>();
+    for (const table of ['GSUB', 'GPOS'] as const) {
+      this.face.getTableFeatureTags(table).forEach((tag, index) => {
+        const nameId = this.face.getFeatureNameIds(table, index)?.uiLabelNameId;
+        if (!features.get(tag)) features.set(tag, nameId === undefined ? undefined : nameOf(nameId));
+      });
+    }
+    return [...features].sort(([a], [b]) => a.localeCompare(b)).map(([tag, name]) => ({ tag, name }));
   }
 
   /** Returns the text's glyphs in visual order, with their outlines. */
