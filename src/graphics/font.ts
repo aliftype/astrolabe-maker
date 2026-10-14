@@ -22,6 +22,8 @@ export interface Glyph {
   /** Offset of the glyph's origin from the start of its advance. */
   dx: number;
   dy: number;
+  /** UTF-16 offset of the cluster in the original text. A mark shares its base's cluster. */
+  cluster: number;
 }
 
 /** CSS font face descriptors. */
@@ -138,7 +140,14 @@ export class Font {
       const outline = this.font
         .glyphToJson(info.codepoint)
         .map(({ type, values }) => ({ type, values: values.map((value) => value * scale) }));
-      const glyph = { outline, x, advance: xAdvance * scale, dx: xOffset * scale, dy: yOffset * scale };
+      const glyph = {
+        outline,
+        x,
+        advance: xAdvance * scale,
+        dx: xOffset * scale,
+        dy: yOffset * scale,
+        cluster: info.cluster,
+      };
       x += xAdvance * scale;
       return glyph;
     });

@@ -195,9 +195,9 @@ export function fillBentText(
   // Outline segments are bent in pieces of at most 0.04 em, each drawn as one curve.
   const pieceLength = 0.04 * size;
   ctx.beginPath();
-  glyphs.forEach((glyph, i) => {
-    // A mark has no advance and bends with its base, which follows it in right-to-left visual order.
-    const baseGlyph = glyphs.slice(i).find(({ advance }) => advance) ?? glyph;
+  glyphs.forEach((glyph) => {
+    // Bend each mark with the glyph in its cluster that has a nonzero advance.
+    const baseGlyph = glyphs.find(({ cluster, advance }) => cluster === glyph.cluster && advance) ?? glyph;
     const middle = baseGlyph.x + baseGlyph.advance / 2;
     const phi = angle + (side * (middle - width / 2)) / radius;
     const [cos, sin] = [Math.cos(phi), Math.sin(phi)];

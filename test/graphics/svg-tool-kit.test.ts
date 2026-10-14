@@ -1,8 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
+import { Font } from '../../src/graphics/font.ts';
 import { GraphicsContext } from '../../src/graphics/graphics-context.ts';
 import * as SVGToolKit from '../../src/graphics/svg-tool-kit.ts';
-import { loadFonts } from '../helpers.ts';
+import { ROOT, loadFonts } from '../helpers.ts';
 
 const fonts = loadFonts();
 const arabic = fonts.get('Astrolabe')!;
@@ -38,5 +40,25 @@ describe('SVGToolKit', () => {
     SVGToolKit.fillBentText(ctx, arabic, 10, 'ا', -Math.PI / 2, 15, 1);
     const xs = outlinePoints(ctx).map(([x]) => x);
     expect(Math.max(...xs) - Math.min(...xs)).to.be.closeTo(right - left, 0.01);
+  });
+
+  it('fillBentText bends marks with their base in left-to-right text', () => {
+    // In left-to-right text, a mark follows its base, like the grave accent on Ọ̀ in the Yoruba word Ọ̀yọ́.
+    const mada = new Font('Mada', readFileSync(`${ROOT}/assets/fonts/mada/Mada.ttf`));
+    const grave = String.fromCodePoint(0x300);
+    const letter = `Ọ${grave}`;
+    const bend = (text: string) => {
+      const ctx = new GraphicsContext(fonts);
+      // Align the first letter with its position in isolation.
+      const turn = (mada.stringWidth(text, 20) - mada.stringWidth(letter, 20)) / 2 / 30;
+      SVGToolKit.fillBentText(ctx, mada, 20, text, -Math.PI / 2 + turn, 30, 1);
+      return outlinePoints(ctx);
+    };
+    const alone = bend(letter);
+    const inWord = bend(`${letter}yọ${String.fromCodePoint(0x301)}`).slice(0, alone.length);
+    inWord.forEach(([x, y], k) => {
+      expect(x).to.be.closeTo(alone[k][0], 0.002);
+      expect(y).to.be.closeTo(alone[k][1], 0.002);
+    });
   });
 });
