@@ -22,12 +22,15 @@ import settingsIcon from '@tabler/icons/outline/settings.svg?raw';
 import saveIcon from '@tabler/icons/outline/device-floppy.svg?raw';
 import printIcon from '@tabler/icons/outline/printer.svg?raw';
 
-/** Abjad forms: final ḥāʾ, jīm and khāʾ without a tail (ss02), and final yāʾ with its tail turned back (ss07) */
-const ARABIC_FEATURES = "'ss02', 'ss07'";
+/**
+ * The Astrolabe font's inscription features: dotless letters (ss01) and long final mīm (ss06).
+ * For abjad numerals, use final ḥāʾ, jīm and khāʾ without tails (ss02) and final yāʾ with its tail turned back (ss07).
+ */
+const ASTROLABE_FEATURES = "'ss01', 'ss02', 'ss06', 'ss07'";
 const fonts = new FontSet([
   new Font('Nimbus Roman', await (await fetch(fontUrl)).arrayBuffer()),
   new Font('Noto Sans Symbols', await (await fetch(symbolsFontUrl)).arrayBuffer()),
-  new Font('Astrolabe', await (await fetch(arabicFontUrl)).arrayBuffer(), { featureSettings: ARABIC_FEATURES }),
+  new Font('Astrolabe', await (await fetch(arabicFontUrl)).arrayBuffer(), { featureSettings: ASTROLABE_FEATURES }),
 ])
   .setGeneric('serif', 'Nimbus Roman')
   .setGeneric('arabic', 'Astrolabe');
