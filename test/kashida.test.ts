@@ -6,10 +6,11 @@ import { loadKashida } from './helpers.ts';
 loadKashida();
 
 describe('insertKashida', () => {
-  it('inserts a kashida at the position with the highest priority', () => {
+  it('inserts one kashida at the highest-priority position in each joined run', () => {
     expect(insertKashida('المشرق')).to.equal('المشـرق');
     expect(insertKashida('المغرب')).to.equal('المغـرب');
-    expect(insertKashida('خط الزوال')).to.equal('خـط الزوال');
+    expect(insertKashida('خط الزوال')).to.equal('خـط الـزوال');
+    expect(insertKashida('السرطان')).to.equal('السـرطـان');
   });
 
   it('replaces existing kashidas', () => {

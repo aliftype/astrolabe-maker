@@ -37,6 +37,11 @@ export function findKashidaPoints(word: string, set: CompiledPatternSet, remove_
 export function isBuiltinPatternSet(name: string): boolean;
 
 /**
+ * Returns joined run boundaries as UTF-16 code unit offsets.
+ */
+export function segmentJoinedRuns(text: string): Uint32Array;
+
+/**
  * The version of the library.
  */
 export function version(): string;
@@ -51,6 +56,7 @@ export interface InitOutput {
     readonly compilePatternText: (a: number, b: number) => [number, number, number];
     readonly findKashidaPoints: (a: number, b: number, c: number, d: number) => [number, number, number];
     readonly isBuiltinPatternSet: (a: number, b: number) => number;
+    readonly segmentJoinedRuns: (a: number, b: number) => [number, number];
     readonly version: () => [number, number];
     readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __wbindgen_malloc: (a: number, b: number) => number;

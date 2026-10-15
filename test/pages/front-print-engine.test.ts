@@ -221,7 +221,7 @@ describe('FrontPrintEngine', () => {
     expect(hours[5].x, 'the sixth hour ends at the bottom').to.be.greaterThan(306);
     expect(hours[6].x, 'the seventh hour starts at the bottom').to.be.lessThan(306);
 
-    const [meridian] = textPlacements('خـط الزوال');
+    const [meridian] = textPlacements('خـط الـزوال');
     expect(meridian.angle, 'read from the rim').to.be.closeTo(Math.PI / 2, 1e-9);
     expect(meridian.x).to.be.within(306, 316);
     expect(meridian.y).to.be.greaterThan(inscription[3].y);
