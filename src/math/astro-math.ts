@@ -213,10 +213,10 @@ export function sunsNoonAltitude(latitude: number, zodiacAngle: number): number 
 }
 
 /**
- * Computes the great circle azimuth to Mecca(Qibla)for a given location
+ * Computes the qibla azimuth along a great circle to Mecca.
  *
  * @param observer a Location defining the given location
- * @returns Qibla direction
+ * @returns Qibla azimuth in degrees from south, or NaN at the Kaaba
  */
 export function qiblaAngle(observer: Location): number {
   //Equation taken from page 141 of Morrison's The Astrolabe:
@@ -226,7 +226,7 @@ export function qiblaAngle(observer: Location): number {
   //			cos lat1 * tan latQ - sin lat1 * cos(lonQ -lon1)
   //
   // where Mecca is (latQ,lonQ) and the observer is (lat1,lon1)
-  // note: q is azimuth from south
+  // q is measured from north toward east.
   //
 
   //Compute Direction to Mecca(qibla)
@@ -237,7 +237,10 @@ export function qiblaAngle(observer: Location): number {
   const b = Math.cos(toRadians(observer.latitude)) * Math.tan(toRadians(mecca.latitude));
   const c = Math.sin(toRadians(observer.latitude)) * Math.cos(toRadians(lonDiff));
 
-  return normal(toDegrees(Math.atan(a / (b - c))));
+  // The direction is undefined at the Kaaba.
+  if (a === 0 && b === c) return NaN;
+  // Add 180° to measure the azimuth from south.
+  return normal(toDegrees(Math.atan2(a, b - c)) + 180);
 }
 
 /**

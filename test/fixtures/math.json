@@ -472,12 +472,12 @@
   [40.976, 315.0, 32.68744866455829]
 ],
 "locations": [
-  {"text": "405835N 0800809W", "valid": true, "latitude": 40.97638888888889, "longitude": -80.13583333333334, "qibla": 54.250355444953655, "timeCorrection": "Time correction: 20 Minutes 32 Seconds"},
+  {"text": "405835N 0800809W", "valid": true, "latitude": 40.97638888888889, "longitude": -80.13583333333334, "qibla": 234.2503554449537, "timeCorrection": "Time correction: 20 Minutes 32 Seconds"},
   {"text": "410100N 0285800E", "valid": true, "latitude": 41.016666666666666, "longitude": 28.966666666666665, "qibla": 331.6092083829303, "timeCorrection": "Time correction: -4 Minutes 8 Seconds"},
   {"text": "300300N 0311500E", "valid": true, "latitude": 30.05, "longitude": 31.25, "qibla": 316.21448795338665, "timeCorrection": "Time correction: 5 Minutes 0 Seconds"},
-  {"text": "333900S 1511200E", "valid": true, "latitude": -33.65, "longitude": 151.2, "qibla": 277.6239429284545, "timeCorrection": "Time correction: 4 Minutes 47 Seconds"},
+  {"text": "333900S 1511200E", "valid": true, "latitude": -33.65, "longitude": 151.2, "qibla": 97.62394292845448, "timeCorrection": "Time correction: 4 Minutes 47 Seconds"},
   {"text": "514800N 0000700W", "valid": true, "latitude": 51.8, "longitude": -0.11666666666666667, "qibla": 299.27437654319044, "timeCorrection": "Time correction: 0 Minutes 28 Seconds"},
-  {"text": "000000N 0000000E", "valid": true, "latitude": 0.0, "longitude": 0.0, "qibla": 58.50558407245639, "timeCorrection": "Time correction: 0 Minutes 0 Seconds"},
+  {"text": "000000N 0000000E", "valid": true, "latitude": 0.0, "longitude": 0.0, "qibla": 238.50558407245637, "timeCorrection": "Time correction: 0 Minutes 0 Seconds"},
   {"text": "212524N 0394924E", "valid": true, "latitude": 21.423333333333336, "longitude": 39.82333333333334, "qibla": "NaN", "timeCorrection": "Time correction: -20 Minutes 42 Seconds"}
 ],
 "isValidLocation": [
