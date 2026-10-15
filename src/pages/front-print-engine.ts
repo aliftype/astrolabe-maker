@@ -688,16 +688,27 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
     }
   }
 
-  // Hour lines are drawn up to latitude 60°. Centre each number in its twelfth of the Capricorn arc below the horizon.
+  // Up to latitude 60°, divide the night arcs on the tropic of Cancer and the equator into twelve hours. Centre each
+  // label between the corresponding segment midpoints. Measure clockwise from the top. The arc on Cancer spans twice
+  // cancerSemiArc around the bottom, and the equatorial arc runs half a turn from the west point.
   if (myAstrolabe.showUnequalHoursLines && Math.abs(myAstrolabe.location.latitude) <= 60) {
-    const semiArc = Math.acos(Math.tan(latitude) * Math.tan(toRadians(23.44)));
-    const labelRadius = capricornRadius - 10;
+    const cancerSemiArc = Math.acos(Math.tan(latitude) * Math.tan(toRadians(23.44)));
+    const pointOnCircle = (radius: number, angle: number) => ({
+      x: radius * Math.sin(angle),
+      y: -radius * Math.cos(angle),
+    });
     ctx.font = '12px arabic';
     for (let hour = 1; hour <= 12; hour++) {
-      const angle = semiArc + ((hour - 0.5) * (2 * Math.PI - 2 * semiArc)) / 12;
+      const cancerPoint = pointOnCircle(
+        myAstrolabe.cancerRadius,
+        Math.PI - cancerSemiArc + ((hour - 0.5) * 2 * cancerSemiArc) / 12,
+      );
+      const equatorPoint = pointOnCircle(equatorRadius, Math.PI / 2 + ((hour - 0.5) * Math.PI) / 12);
+      const [x, y] = [(cancerPoint.x + equatorPoint.x) / 2, (cancerPoint.y + equatorPoint.y) / 2];
       ctx.save();
-      ctx.translate(labelRadius * Math.sin(angle), -labelRadius * Math.cos(angle));
-      ctx.rotate(angle - Math.PI);
+      ctx.translate(x, y);
+      // Turn the tops of the letters toward the centre.
+      ctx.rotate(Math.atan2(x, -y) - Math.PI);
       centerTextOnPoint(ctx, abjad(hour), 0, 0);
       ctx.restore();
     }

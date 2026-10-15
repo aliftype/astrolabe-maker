@@ -165,9 +165,6 @@ describe('FrontPrintEngine', () => {
         const [cos, sin, , , x, y] = match[1].split(' ').map(Number);
         return { x, y, angle: Math.atan2(sin, cos) };
       });
-    /** Measures how closely the tops of the letters face the plate's centre: 1 means they point directly at it. */
-    const towardCentre = ({ x, y, angle }: { x: number; y: number; angle: number }) =>
-      ((306 - x) * Math.sin(angle) - (396 - y) * Math.cos(angle)) / Math.hypot(306 - x, 396 - y);
     const latitude = (30.0625 * Math.PI) / 180;
     const northPoint = 396 + a.equatorRadius * Math.tan(latitude / 2);
     const zenith = 396 - (a.equatorRadius * Math.cos(latitude)) / (Math.sin(latitude) + 1);
@@ -208,8 +205,17 @@ describe('FrontPrintEngine', () => {
     for (const { angle } of altitude40) expect(angle).to.equal(0);
 
     const hours = ['ا', 'ب', 'ج', 'د', 'ه', 'و', 'ز', 'ح', 'ط', 'يا', 'يب'].map((hour) => textPlacements(hour)[0]);
-    // SVG matrix values are rounded to three decimal places.
-    for (const hour of hours) expect(towardCentre(hour)).to.be.closeTo(1, 1e-6);
+    for (const { x, y, angle } of hours) {
+      // A value of 1 means the tops of the letters point directly at the centre.
+      // Allow for SVG matrix values rounded to three decimal places.
+      const centreAlignment =
+        ((306 - x) * Math.sin(angle) - (396 - y) * Math.cos(angle)) / Math.hypot(306 - x, 396 - y);
+      expect(centreAlignment).to.be.closeTo(1, 1e-6);
+      expect(Math.hypot(x - 306, y - 396), 'between the tropic of Cancer and the equator').to.be.within(
+        a.cancerRadius,
+        a.equatorRadius,
+      );
+    }
     expect(hours[0].x, 'the first hour, by the western horizon').to.be.greaterThan(306);
     expect(hours[10].x, 'the twelfth hour, by the eastern horizon').to.be.lessThan(306);
     expect(hours[5].x, 'the sixth hour ends at the bottom').to.be.greaterThan(306);
