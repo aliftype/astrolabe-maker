@@ -171,7 +171,7 @@ export function buildArcsOfSignsEqual(ctx: GraphicsContext, myAstrolabe: Astrola
     // Label noon altitude lines
     ctx.rotate(toRadians(-(noonAlt - 90)));
     ctx.font = '5px serif';
-    ctx.fillText(String(latList[count1]), 0, -(outerRadius + 2));
+    ctx.fillText(myAstrolabe.scaleDigits(latList[count1]), 0, -(outerRadius + 2));
     ctx.rotate(toRadians(noonAlt - 90));
   }
 
@@ -350,7 +350,7 @@ export function buildArcsOfSignsProjected(ctx: GraphicsContext, myAstrolabe: Ast
     // Label Noon altitude lines
     ctx.rotate(toRadians(-(noonAlt - 90)));
     ctx.font = '5px serif';
-    ctx.fillText(String(latList[count1]), 0, -(outerRadius + 2));
+    ctx.fillText(myAstrolabe.scaleDigits(latList[count1]), 0, -(outerRadius + 2));
     ctx.rotate(toRadians(noonAlt - 90));
   }
 

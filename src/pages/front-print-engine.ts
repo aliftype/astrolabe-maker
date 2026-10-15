@@ -92,7 +92,7 @@ function labelSimplePlate(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   // ================ Draw Front Labels =================
   // Label latitude of plate
   ctx.font = '12px serif';
-  SVGToolKit.centerText(ctx, label, 0, -y);
+  SVGToolKit.centerText(ctx, myAstrolabe.scaleDigits(label), 0, -y);
   // ================ End Front Labels =================
 }
 
@@ -165,23 +165,23 @@ function computeAlmucantars(ctx: GraphicsContext, myAstrolabe: Astrolabe, gaps: 
     if (myAstrolabe.plateLabels === 'simple' && (altitude === 20 || altitude === 40 || altitude === 60)) {
       if (altitude === 20) {
         if (myAstrolabe.location.latitude < 0) {
-          label = '−2 0 ';
+          label = myAstrolabe.scaleDigits('−2 0 ');
         } else {
-          label = '2 0';
+          label = myAstrolabe.scaleDigits('2 0');
         }
       }
       if (altitude === 40) {
         if (myAstrolabe.location.latitude < 0) {
-          label = '−4 0 ';
+          label = myAstrolabe.scaleDigits('−4 0 ');
         } else {
-          label = '4 0';
+          label = myAstrolabe.scaleDigits('4 0');
         }
       }
       if (altitude === 60) {
         if (myAstrolabe.location.latitude < 0) {
-          label = '−6 0 ';
+          label = myAstrolabe.scaleDigits('−6 0 ');
         } else {
-          label = '6 0';
+          label = myAstrolabe.scaleDigits('6 0');
         }
       }
       //mark altitude
@@ -277,13 +277,13 @@ function computeHorizonPlate(ctx: GraphicsContext, myAstrolabe: Astrolabe): void
     ctx.stroke();
     if (latitude === 20 || latitude === 40 || latitude === 60) {
       if (latitude === 20) {
-        label = '2 0';
+        label = myAstrolabe.scaleDigits('2 0');
       }
       if (latitude === 40) {
-        label = '4 0';
+        label = myAstrolabe.scaleDigits('4 0');
       }
       if (latitude === 60) {
-        label = '6 0';
+        label = myAstrolabe.scaleDigits('6 0');
       }
       //mark altitude
       // Label Almucantar
@@ -949,14 +949,9 @@ function labelLimbScale(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astro
         myAstrolabe.materRadius - radiusOffset,
       );
     }
-  } else if (myAstrolabe.hourMarkings === 'arabic') {
-    //Arabic
-    // check for southern hemisphere
-    if (myAstrolabe.location.latHemisphere === 'S') {
-      hourArray = Astrolabe.S_ARABICHOURS;
-    } else {
-      hourArray = Astrolabe.ARABICHOURS;
-    }
+  } else if (myAstrolabe.hourMarkings === 'digits') {
+    const hours = myAstrolabe.location.latHemisphere === 'S' ? Astrolabe.S_DIGITHOURS : Astrolabe.DIGITHOURS;
+    hourArray = hours.map((hour) => myAstrolabe.scaleDigits(hour));
 
     // mark hours
     ctx.font = `${fontSizeText}px serif`;
@@ -1023,27 +1018,39 @@ function labelLimbScale(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astro
     //0-90
     //Mark degrees
     for (count = 1; count <= 9; count++) {
-      SVGToolKit.drawOutsideCircularText(ctx, String(count * 10), fontSize, -count * 10, labelRadius);
+      SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(count * 10), fontSize, -count * 10, labelRadius);
     }
     for (count = 1; count < 9; count++) {
-      SVGToolKit.drawOutsideCircularText(ctx, String(count * 10), fontSize, -(180 - count * 10), labelRadius);
+      SVGToolKit.drawOutsideCircularText(
+        ctx,
+        myAstrolabe.scaleDigits(count * 10),
+        fontSize,
+        -(180 - count * 10),
+        labelRadius,
+      );
     }
     for (count = 1; count <= 9; count++) {
-      SVGToolKit.drawOutsideCircularText(ctx, String(count * 10), fontSize, count * 10, labelRadius);
+      SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(count * 10), fontSize, count * 10, labelRadius);
     }
     for (count = 1; count < 9; count++) {
-      SVGToolKit.drawOutsideCircularText(ctx, String(count * 10), fontSize, 180 - count * 10, labelRadius);
+      SVGToolKit.drawOutsideCircularText(
+        ctx,
+        myAstrolabe.scaleDigits(count * 10),
+        fontSize,
+        180 - count * 10,
+        labelRadius,
+      );
     }
     //Mark 00
-    SVGToolKit.drawOutsideCircularText(ctx, '00', fontSize, 0, labelRadius);
-    SVGToolKit.drawOutsideCircularText(ctx, '00', fontSize, -180, labelRadius);
+    SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits('00'), fontSize, 0, labelRadius);
+    SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits('00'), fontSize, -180, labelRadius);
   } else if (myAstrolabe.degreeScaleType === '0-360' || abjadForm) {
     //0-360
     // draw cross at noon
     for (count = abjadForm ? 1 : 0; count < 36; count++) {
       SVGToolKit.drawOutsideCircularText(
         ctx,
-        abjadForm ? abjadOnLimb(count * 10, abjadForm) : String(count * 10),
+        abjadForm ? abjadOnLimb(count * 10, abjadForm) : myAstrolabe.scaleDigits(count * 10),
         fontSize,
         -90 + count * 10,
         labelRadius,
@@ -1075,7 +1082,9 @@ function labelLimbCells(
     ? [innerLimbRadius, innerLimbRadius + 10]
     : [innerLimbRadius + 10, materRadius - 4];
   const face = fonts.get('arabic')!;
-  const labels = Array.from({ length: 72 }, (_, i) => (form ? abjadOnLimb(5 * (i + 1), form) : String(5 * (i + 1))));
+  const labels = Array.from({ length: 72 }, (_, i) =>
+    form ? abjadOnLimb(5 * (i + 1), form) : myAstrolabe.scaleDigits(5 * (i + 1)),
+  );
   // Fit all labels within the band and the widest label within a cell, leaving 2 units of padding on each side.
   const boxes = labels.map((label) => face.inkBox(label, 12));
   const top = Math.max(...boxes.map((box) => box.top));
@@ -1230,7 +1239,12 @@ function buildNauticum(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
       if (count > 0) {
         // mark tens
         ctx.font = '5px serif';
-        SVGToolKit.centerText(ctx, String(count * 10), count * degreeInterval, -(currentBoxHalfSide + 8));
+        SVGToolKit.centerText(
+          ctx,
+          myAstrolabe.scaleDigits(count * 10),
+          count * degreeInterval,
+          -(currentBoxHalfSide + 8),
+        );
       }
 
       if (count === 3 || count === 6) {
@@ -1248,7 +1262,12 @@ function buildNauticum(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
       if (count > 0) {
         // mark tens
         ctx.font = '5px serif';
-        SVGToolKit.centerText(ctx, String(count * 10), -(count * degreeInterval), -(currentBoxHalfSide + 8));
+        SVGToolKit.centerText(
+          ctx,
+          myAstrolabe.scaleDigits(count * 10),
+          -(count * degreeInterval),
+          -(currentBoxHalfSide + 8),
+        );
       }
     }
     ctx.rotate(toRadians(-90));

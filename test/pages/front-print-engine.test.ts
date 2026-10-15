@@ -326,4 +326,18 @@ describe('FrontPrintEngine', () => {
     a.inscriptionLanguage = 'english';
     expect(renderFront()).to.not.include('font-family="Astrolabe"');
   });
+
+  it('writes numbers using the selected digit style', () => {
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'arabic';
+    a.plateLabels = 'detailed';
+    a.almucantarNumbers = 'both-sides';
+    a.inscriptionDigits = 'arabic';
+    a.degreeScaleType = '0-360';
+    const faces = new FontSet(fonts);
+    setInscriptionFonts(faces, a);
+    const svg = FrontPrintEngine.createFront(faces, a);
+    expect(svg).to.match(/<text [^>]*>٣<\/text>/);
+    expect(svg, 'no European digits left').to.not.match(/<text [^>]*>[^<]*[0-9][^<]*<\/text>/);
+  });
 });

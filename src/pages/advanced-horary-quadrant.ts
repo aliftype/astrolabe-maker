@@ -40,7 +40,7 @@ import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 /**
  * computes and draws the shadow squares
  */
-function drawShadowSquare(ctx: GraphicsContext): void {
+function drawShadowSquare(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   //compute size of box
   const shadowRadius = 403.0;
   const shadowSide = Math.sqrt((shadowRadius * shadowRadius) / 2.0); //from pythagoras
@@ -108,8 +108,8 @@ function drawShadowSquare(ctx: GraphicsContext): void {
 
   // mark 6 line
   ctx.font = '10px serif';
-  ctx.fillText('6', shadowSide / 2.0 - 17, shadowSide - 15);
-  ctx.fillText('6', shadowSide - 20, shadowSide / 2.0 - 12);
+  ctx.fillText(astrolabe.scaleDigits(6), shadowSide / 2.0 - 17, shadowSide - 15);
+  ctx.fillText(astrolabe.scaleDigits(6), shadowSide - 20, shadowSide / 2.0 - 12);
 
   ctx.beginPath();
   ctx.moveTo(0, 0);
@@ -125,7 +125,7 @@ function drawShadowSquare(ctx: GraphicsContext): void {
   ctx.lineTo(shadowSide, shadowSide); // 45 line
   ctx.stroke();
   ctx.font = '10px serif';
-  ctx.fillText('12', shadowSide - 31, shadowSide - 15);
+  ctx.fillText(astrolabe.scaleDigits(12), shadowSide - 31, shadowSide - 15);
 
   // =============== End Right Shadow Square =================
 }
@@ -157,11 +157,11 @@ function drawOutline(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   } else {
     minuteString = latMinutes + '′';
   }
-  const label = degreeString + minuteString;
+  const label = myAstrolabe.scaleDigits(degreeString + minuteString);
   ctx.fillText(label, 72, 490);
 }
 
-function drawDegreeScale(ctx: GraphicsContext): void {
+function drawDegreeScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // draw arcs
   // degree scale
   ctx.beginPath();
@@ -204,11 +204,11 @@ function drawDegreeScale(ctx: GraphicsContext): void {
   //Mark degrees
   ctx.font = '8px serif';
   for (let count = 1; count <= 9; count++) {
-    SVGToolKit.drawInsideCircularText(ctx, String(count * 10), 5, -(-90 + count * 10 - 0.75), 502);
+    SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(count * 10), 5, -(-90 + count * 10 - 0.75), 502);
   }
 }
 
-function drawCotangentScale(ctx: GraphicsContext): void {
+function drawCotangentScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   const cotangentRadius = 475;
 
   // draw arcs
@@ -245,7 +245,7 @@ function drawCotangentScale(ctx: GraphicsContext): void {
       i === 48
     ) {
       ctx.font = '8px serif';
-      SVGToolKit.drawInsideCircularText(ctx, String(i), 8, 0, cotangentRadius + 13);
+      SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(i), 8, 0, cotangentRadius + 13);
     }
     ctx.rotate(toRadians(angle));
   }
@@ -484,7 +484,7 @@ function drawCalendarScale(ctx: GraphicsContext, epochYear: number, location: Lo
   drawTick(ctx, alt, 429, 438, '');
 }
 
-function drawUnequalHours(ctx: GraphicsContext): void {
+function drawUnequalHours(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // mark unequal hour lines
   // draw arcs
   // unequal hours
@@ -505,11 +505,11 @@ function drawUnequalHours(ctx: GraphicsContext): void {
   //Mark unequal hours
   ctx.font = '8px serif';
   for (let count = 1; count <= 5; count++) {
-    SVGToolKit.drawInsideCircularText(ctx, String(count), 5, -(-90 + count * 15 + 0.5), 398);
+    SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(count), 5, -(-90 + count * 15 + 0.5), 398);
   }
 }
 
-function drawSineScale(ctx: GraphicsContext, epochYear: number): void {
+function drawSineScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   const scaleLength = 403.0;
   // draw box 403
   ctx.beginPath();
@@ -531,7 +531,7 @@ function drawSineScale(ctx: GraphicsContext, epochYear: number): void {
       ctx.lineTo(interval * i, -15);
       ctx.stroke();
       ctx.font = '8px serif';
-      SVGToolKit.centerText(ctx, String(i), interval * i, -7);
+      SVGToolKit.centerText(ctx, astrolabe.scaleDigits(i), interval * i, -7);
     } else {
       ctx.lineTo(interval * i, -5);
       ctx.stroke();
@@ -545,7 +545,7 @@ function drawSineScale(ctx: GraphicsContext, epochYear: number): void {
 
   // draw obliquity arc
   // radius is the Sine of the obliquity angle times the radius of the scale
-  const obl = AstroMath.obliquity(AstroMath.getT(epochYear));
+  const obl = AstroMath.obliquity(AstroMath.getT(astrolabe.epochYear));
   const oblRadius = Math.sin(toRadians(obl)) * scaleLength;
   ctx.beginPath();
   ctx.arc(0, 0, oblRadius, toRadians(-270), 0, true);
@@ -562,24 +562,24 @@ export function printQuadrant(fonts: FontSet, myAstrolabe: Astrolabe): string {
   ctx.lineWidth = 0.4;
   ctx.save();
 
-  drawShadowSquare(ctx);
+  drawShadowSquare(ctx, myAstrolabe);
   ctx.restore();
   ctx.save();
-  drawDegreeScale(ctx);
+  drawDegreeScale(ctx, myAstrolabe);
   ctx.restore();
   ctx.save();
-  drawCotangentScale(ctx);
+  drawCotangentScale(ctx, myAstrolabe);
   ctx.restore();
   ctx.save();
   drawCalendarScale(ctx, epochYear, myAstrolabe.location);
   ctx.restore();
   ctx.save();
-  drawSineScale(ctx, epochYear);
+  drawSineScale(ctx, myAstrolabe);
   ctx.restore();
   ctx.save();
   drawOutline(ctx, myAstrolabe);
   ctx.restore();
-  drawUnequalHours(ctx);
+  drawUnequalHours(ctx, myAstrolabe);
 
   return ctx.toSVG();
 }

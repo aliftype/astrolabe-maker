@@ -27,6 +27,7 @@
  * link      https://web.archive.org/web/20170315132439/http://www.astrolabes.org/
  */
 
+import type { Astrolabe } from '../astrolabe.ts';
 import { toRadians } from '../math/astro-math.ts';
 import type { FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
@@ -35,7 +36,7 @@ import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 /**
  * computes and draws the shadow squares
  */
-function buildShadowSquare(ctx: GraphicsContext): void {
+function buildShadowSquare(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   //compute size of box
   // note eventually this will be done by looking at what rings are drawn and figuring
   // the remaining radius
@@ -104,8 +105,8 @@ function buildShadowSquare(ctx: GraphicsContext): void {
   ctx.font = '5px serif';
 
   // mark 6 line
-  ctx.fillText('6', shadowSide / 2.0 - 8, shadowSide - 7);
-  ctx.fillText('6', shadowSide - 10, shadowSide / 2.0);
+  ctx.fillText(astrolabe.scaleDigits(6), shadowSide / 2.0 - 8, shadowSide - 7);
+  ctx.fillText(astrolabe.scaleDigits(6), shadowSide - 10, shadowSide / 2.0);
   ctx.beginPath();
   ctx.moveTo(0, 0);
   ctx.lineTo(shadowSide - 12, 0);
@@ -120,12 +121,12 @@ function buildShadowSquare(ctx: GraphicsContext): void {
   ctx.lineTo(shadowSide, shadowSide); // 45 line
   ctx.stroke();
   ctx.font = '5px serif';
-  ctx.fillText('12', shadowSide - 16, shadowSide - 7);
+  ctx.fillText(astrolabe.scaleDigits(12), shadowSide - 16, shadowSide - 7);
 
   // =============== End Right Shadow Square =================
 }
 
-export function printQuadrant(fonts: FontSet): string {
+export function printQuadrant(fonts: FontSet, astrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts);
 
   let count: number;
@@ -199,11 +200,11 @@ export function printQuadrant(fonts: FontSet): string {
   //Mark degrees
   ctx.font = '5px serif';
   for (count = 1; count <= 9; count++) {
-    SVGToolKit.drawInsideCircularText(ctx, String(count * 10), 5, -(-90 + count * 10 - 0.5), 392);
+    SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(count * 10), 5, -(-90 + count * 10 - 0.5), 392);
   }
 
   //Shadow Square
-  buildShadowSquare(ctx);
+  buildShadowSquare(ctx, astrolabe);
 
   // mark unequal hour lines
   ctx.beginPath();
@@ -222,7 +223,7 @@ export function printQuadrant(fonts: FontSet): string {
   //Mark unequal hours
   ctx.font = '5px serif';
   for (count = 1; count <= 5; count++) {
-    SVGToolKit.drawInsideCircularText(ctx, String(count), 5, -(-90 + count * 15 + 0.5), 380);
+    SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(count), 5, -(-90 + count * 15 + 0.5), 380);
   }
 
   return ctx.toSVG();

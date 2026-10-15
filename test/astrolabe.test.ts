@@ -3,6 +3,16 @@ import { describe, expect, it } from 'vitest';
 import { Astrolabe } from '../src/astrolabe.ts';
 
 describe('Astrolabe', () => {
+  it('formats digits before drawing', () => {
+    const a = new Astrolabe();
+    expect(a.scaleDigits(-20)).to.equal('−20');
+    expect(a.scaleDigits(15)).to.equal('15');
+    expect(a.scaleDigits(-0)).to.equal('0');
+    a.inscriptionDigits = 'arabic';
+    expect(a.scaleDigits('0123456789 30°')).to.equal('٠١٢٣٤٥٦٧٨٩ ٣٠°');
+    expect(a.scaleDigits(-20)).to.equal('−٢٠');
+  });
+
   it('a new astrolabe has the default radii', () => {
     const a = new Astrolabe();
     expect(a.capricornRadius).to.equal(202);

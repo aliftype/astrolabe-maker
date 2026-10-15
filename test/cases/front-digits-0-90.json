@@ -1,7 +1,7 @@
 {
   "components": ["AstrolabeFront"],
   "settings": {
-    "hourMarkings": "arabic",
+    "hourMarkings": "digits",
     "degreeScaleType": "0-90",
     "degreeInterval": 1,
     "showUnequalHoursLines": true,

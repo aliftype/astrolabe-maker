@@ -35,6 +35,7 @@ export function collectSavedSettings(astrolabe: Astrolabe, preset: Preset = PRES
   if (astrolabe.inscriptionLanguage !== defaults.inscriptionLanguage) {
     saved.inscriptionLanguage = astrolabe.inscriptionLanguage;
   }
+  if (astrolabe.inscriptionDigits !== defaults.inscriptionDigits) saved.inscriptionDigits = astrolabe.inscriptionDigits;
   for (const language of INSCRIPTION_LANGUAGES) {
     const font = astrolabe.inscriptionFonts[language];
     if (font !== defaults.inscriptionFonts[language]) saved[`${language}Font`] = font;
@@ -65,6 +66,9 @@ export function applySavedSettings(astrolabe: Astrolabe, saved: unknown): Preset
   if (typeof values.userName === 'string') astrolabe.userName = values.userName;
   if (values.inscriptionLanguage === 'english' || values.inscriptionLanguage === 'arabic') {
     astrolabe.inscriptionLanguage = values.inscriptionLanguage;
+  }
+  if (values.inscriptionDigits === 'european' || values.inscriptionDigits === 'arabic') {
+    astrolabe.inscriptionDigits = values.inscriptionDigits;
   }
   for (const language of INSCRIPTION_LANGUAGES) {
     const font = values[`${language}Font`];

@@ -99,11 +99,6 @@ export function registrationMarks(ctx: GraphicsContext): void {
   // ================ End Registration Marks =================
 }
 
-/** Use the mathematical minus sign (U+2212) for negative numbers. */
-export function formatNumber(value: number): string {
-  return value < 0 ? '\u2212' + -value : String(value);
-}
-
 /**
  * Centers a given text string on a point
  *

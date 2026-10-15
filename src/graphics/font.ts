@@ -110,10 +110,14 @@ export class Font {
     buffer.reset();
     buffer.addText(text);
     buffer.guessSegmentProperties();
+    // HarfBuzz guesses right to left for Arabic-Indic digits, but numbers run left to right.
+    // Shape text without letters left to right.
+    if (!/\p{L}/u.test(text)) buffer.setDirection(hb.Direction.LTR);
     hb.shape(this.font, buffer, this.hbFeatures);
     return buffer;
   }
 
+  /** Returns the shaped clusters and their advances. */
   shape(text: string, size: number): Cluster[] {
     const buffer = this.shapeBuffer(text);
     const infos = buffer.getGlyphInfos();

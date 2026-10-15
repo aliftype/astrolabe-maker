@@ -135,7 +135,7 @@ function buildCalendarRing(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
       if (count2 === 10 || count2 === 20 || count2 === 30) {
         SVGToolKit.drawOutsideCircularText(
           ctx,
-          String(count2),
+          myAstrolabe.scaleDigits(count2),
           5,
           -(totalDays * increment + count2 * increment - 1),
           calendarRadius - 9,
@@ -251,7 +251,7 @@ function buildConcentricCalendarRing(ctx: GraphicsContext, myAstrolabe: Astrolab
     for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
       const rotation = AstroMath.geolong(t + (totalDays + count2) * jDay);
       if (count2 === 10 || count2 === 20 || count2 === 30) {
-        SVGToolKit.drawOutsideCircularText(ctx, String(count2), 5, -rotation, calendarRadius - 9);
+        SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(count2), 5, -rotation, calendarRadius - 9);
       }
     }
     totalDays += Astrolabe.MONTHSDAYS[count];
@@ -340,17 +340,23 @@ function buildUnequalHoursBack(ctx: GraphicsContext, myAstrolabe: Astrolabe): vo
     //both first and second quadrants unequal hours
     ctx.font = '5px serif';
     for (i = 1; i <= 11; i++) {
-      SVGToolKit.drawOutsideCircularText(ctx, String(i), 5, -(180 - i * 15), unequalRadius + 2);
+      SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(i), 5, -(180 - i * 15), unequalRadius + 2);
     }
   } else if (myAstrolabe.topLeft === 'unequal-hours' || myAstrolabe.topLeft === 'both') {
     ctx.font = '5px serif';
     for (i = 1; i <= 6; i++) {
-      SVGToolKit.drawOutsideCircularText(ctx, String(7 - i), 5, -(90 + (i - 1) * 15), unequalRadius + 2);
+      SVGToolKit.drawOutsideCircularText(
+        ctx,
+        myAstrolabe.scaleDigits(7 - i),
+        5,
+        -(90 + (i - 1) * 15),
+        unequalRadius + 2,
+      );
     }
   } else if (myAstrolabe.topRight === 'unequal-hours') {
     ctx.font = '5px serif';
     for (i = 1; i <= 6; i++) {
-      SVGToolKit.drawOutsideCircularText(ctx, String(i), 5, -i * 15, unequalRadius + 2);
+      SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(i), 5, -i * 15, unequalRadius + 2);
     }
   }
 
@@ -385,7 +391,7 @@ function buildCotangentScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void
     ctx.stroke();
     if (i <= 12 || i === 14 || i === 16 || i === 18 || i === 21) {
       ctx.font = '5px serif';
-      SVGToolKit.drawInsideCircularText(ctx, String(i), 5, 0, cotangentRadius + 10);
+      SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(i), 5, 0, cotangentRadius + 10);
     }
     ctx.rotate(toRadians(-angle));
   }
@@ -399,7 +405,7 @@ function buildCotangentScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void
     ctx.stroke();
     if (i <= 10 || i === 12 || i === 14 || i === 16 || i === 18 || i === 20 || i === 24 || i === 28 || i === 32) {
       ctx.font = '5px serif';
-      SVGToolKit.drawInsideCircularText(ctx, String(i), 5, 0, cotangentRadius + 10);
+      SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(i), 5, 0, cotangentRadius + 10);
     }
     ctx.rotate(toRadians(angle));
   }
@@ -511,13 +517,13 @@ function buildShadowSquare(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
       ctx.font = '5px serif';
       if (div === 10) {
         // mark 5 line
-        ctx.fillText('5', shadowSide / 2.0 - 8, shadowSide - 7);
-        ctx.fillText('5', shadowSide - 10, shadowSide / 2.0);
+        ctx.fillText(myAstrolabe.scaleDigits(5), shadowSide / 2.0 - 8, shadowSide - 7);
+        ctx.fillText(myAstrolabe.scaleDigits(5), shadowSide - 10, shadowSide / 2.0);
       }
       if (div === 12) {
         // mark 6 line
-        ctx.fillText('6', shadowSide / 2.0 - 8, shadowSide - 7);
-        ctx.fillText('6', shadowSide - 10, shadowSide / 2.0);
+        ctx.fillText(myAstrolabe.scaleDigits(6), shadowSide / 2.0 - 8, shadowSide - 7);
+        ctx.fillText(myAstrolabe.scaleDigits(6), shadowSide - 10, shadowSide / 2.0);
       }
     }
     ctx.beginPath();
@@ -533,7 +539,7 @@ function buildShadowSquare(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     ctx.lineTo(shadowSide, shadowSide);
     ctx.stroke(); // 45 line
     ctx.font = '5px serif';
-    ctx.fillText(String(Math.round(div)), shadowSide - 16, shadowSide - 7); // round to get rid of decimal
+    ctx.fillText(myAstrolabe.scaleDigits(Math.round(div)), shadowSide - 16, shadowSide - 7); // round to get rid of decimal
 
     // Label
     ctx.font = '8px serif';
@@ -624,12 +630,12 @@ function buildShadowSquare(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
       // mark mid line
       ctx.font = '5px serif';
       if (div === 10) {
-        ctx.fillText('5', -(shadowSide / 2.0 - 6), shadowSide - 7);
-        ctx.fillText('5', -(shadowSide - 8), shadowSide / 2.0);
+        ctx.fillText(myAstrolabe.scaleDigits(5), -(shadowSide / 2.0 - 6), shadowSide - 7);
+        ctx.fillText(myAstrolabe.scaleDigits(5), -(shadowSide - 8), shadowSide / 2.0);
       }
       if (div === 12) {
-        ctx.fillText('6', -(shadowSide / 2.0 - 6), shadowSide - 7);
-        ctx.fillText('6', -(shadowSide - 8), shadowSide / 2.0);
+        ctx.fillText(myAstrolabe.scaleDigits(6), -(shadowSide / 2.0 - 6), shadowSide - 7);
+        ctx.fillText(myAstrolabe.scaleDigits(6), -(shadowSide - 8), shadowSide / 2.0);
       }
     }
     ctx.beginPath();
@@ -646,7 +652,7 @@ function buildShadowSquare(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     ctx.stroke();
     // mark 45 line
     ctx.font = '5px serif';
-    ctx.fillText(String(Math.round(div)), -(shadowSide - 9), shadowSide - 7);
+    ctx.fillText(myAstrolabe.scaleDigits(Math.round(div)), -(shadowSide - 9), shadowSide - 7);
 
     // Label
     ctx.font = '8px serif';
@@ -693,7 +699,7 @@ function buildShadowSquare(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     for (count = 1; count < 7; count++) {
       // label
       ctx.font = '5px serif';
-      SVGToolKit.centerText(ctx, String(count), -(count * 28 + 4), 19);
+      SVGToolKit.centerText(ctx, myAstrolabe.scaleDigits(count), -(count * 28 + 4), 19);
     }
 
     // =============== End Left Horz Shadow scale =================
@@ -733,7 +739,7 @@ function buildShadowSquare(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     for (count = 1; count < 7; count++) {
       // label
       ctx.font = '5px serif';
-      SVGToolKit.centerText(ctx, String(count), count * 28 + 4, 19);
+      SVGToolKit.centerText(ctx, myAstrolabe.scaleDigits(count), count * 28 + 4, 19);
     }
 
     // =============== End Right Horz Shadow scale =================
@@ -932,7 +938,7 @@ function buildBackLimb(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     for (count1 = 1; count1 <= 3; count1++) {
       SVGToolKit.drawOutsideCircularText(
         ctx,
-        String(count1 * 10),
+        myAstrolabe.scaleDigits(count1 * 10),
         5,
         -(count * 30 + count1 * 10 - 1),
         outerRadius - 14,
@@ -943,10 +949,16 @@ function buildBackLimb(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   //Mark degrees
   ctx.font = '5px serif';
   for (count = 1; count <= 9; count++) {
-    SVGToolKit.drawOutsideCircularText(ctx, String(count * 10), 5, -(count * 10 - 1), outerRadius - 4);
+    SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(count * 10), 5, -(count * 10 - 1), outerRadius - 4);
   }
   for (count = 1; count <= 9; count++) {
-    SVGToolKit.drawOutsideCircularText(ctx, String(count * 10), 5, -(180 - count * 10 + 1), outerRadius - 4);
+    SVGToolKit.drawOutsideCircularText(
+      ctx,
+      myAstrolabe.scaleDigits(count * 10),
+      5,
+      -(180 - count * 10 + 1),
+      outerRadius - 4,
+    );
   }
 
   ctx.strokeStyle = ctx.fillStyle = '#000000';
@@ -990,27 +1002,29 @@ function labelBack(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   ctx.font = '7px serif';
 
   if (owner.length > 0 && owner !== 'Your Name') {
-    SVGToolKit.centerText(ctx, owner, 0, ownerPos);
+    SVGToolKit.centerText(ctx, myAstrolabe.scaleDigits(owner), 0, ownerPos);
   }
 
   if (myAstrolabe.showTimeCorrection) {
     SVGToolKit.centerText(
       ctx,
-      AstroMath.getTimeCorrection(
-        myAstrolabe.location.lonDegrees,
-        myAstrolabe.location.lonMinutes,
-        myAstrolabe.location.lonSeconds,
-        myAstrolabe.location.lonHemisphere,
+      myAstrolabe.scaleDigits(
+        AstroMath.getTimeCorrection(
+          myAstrolabe.location.lonDegrees,
+          myAstrolabe.location.lonMinutes,
+          myAstrolabe.location.lonSeconds,
+          myAstrolabe.location.lonHemisphere,
+        ),
       ),
       0,
       correctionPos,
     );
   }
 
-  SVGToolKit.centerText(ctx, longitudeLabel, 0, lonLabelPos);
+  SVGToolKit.centerText(ctx, myAstrolabe.scaleDigits(longitudeLabel), 0, lonLabelPos);
 
   if (local.length > 0) {
-    SVGToolKit.centerText(ctx, local, 0, localPos);
+    SVGToolKit.centerText(ctx, myAstrolabe.scaleDigits(local), 0, localPos);
   }
 }
 

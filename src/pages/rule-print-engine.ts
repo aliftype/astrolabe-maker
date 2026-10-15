@@ -171,7 +171,7 @@ function markRule(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
       } else {
         labelNum = i;
       }
-      ctx.fillText(' ' + SVGToolKit.formatNumber(labelNum), r - 5, -10);
+      ctx.fillText(' ' + myAstrolabe.scaleDigits(labelNum), r - 5, -10);
     }
   }
 }
@@ -269,7 +269,7 @@ function buildAlidade(ctx: GraphicsContext, myAstrolabe: Astrolabe, counterChang
           //todo, southern herishere?
           ctx.beginPath();
           ctx.font = '6px serif';
-          ctx.fillText(' ' + SVGToolKit.formatNumber(i), r - 5, -10);
+          ctx.fillText(' ' + myAstrolabe.scaleDigits(i), r - 5, -10);
         }
       } else {
         ctx.beginPath();
@@ -281,7 +281,7 @@ function buildAlidade(ctx: GraphicsContext, myAstrolabe: Astrolabe, counterChang
           //todo, southern herishere?
           ctx.beginPath();
           ctx.font = '6px serif';
-          ctx.fillText(' ' + SVGToolKit.formatNumber(i), r - 5, 10);
+          ctx.fillText(' ' + myAstrolabe.scaleDigits(i), r - 5, 10);
         }
       }
     }
@@ -315,7 +315,7 @@ function buildAlidade(ctx: GraphicsContext, myAstrolabe: Astrolabe, counterChang
       if (label) {
         ctx.beginPath();
         ctx.font = '6px serif';
-        ctx.fillText(' ' + SVGToolKit.formatNumber(i), -(r + 5), 15);
+        ctx.fillText(' ' + myAstrolabe.scaleDigits(i), -(r + 5), 15);
       }
     }
   }

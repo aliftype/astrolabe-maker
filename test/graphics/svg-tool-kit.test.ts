@@ -16,12 +16,6 @@ function outlinePoints(ctx: GraphicsContext): [number, number][] {
 }
 
 describe('SVGToolKit', () => {
-  it('formatNumber writes negative numbers with a minus sign', () => {
-    expect(SVGToolKit.formatNumber(-20)).to.equal('−20');
-    expect(SVGToolKit.formatNumber(15)).to.equal('15');
-    expect(SVGToolKit.formatNumber(-0)).to.equal('0');
-  });
-
   it('fillBentText preserves text length on a circle', () => {
     const ctx = new GraphicsContext(fonts);
     const text = 'ــــــــــ';

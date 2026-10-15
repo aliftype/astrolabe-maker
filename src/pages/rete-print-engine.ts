@@ -344,19 +344,19 @@ function zodiac(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     name[i].angle = toDegrees(Math.atan2(name[i].y - 0, name[i].x - 0));
   }
 
-  let marking: string;
+  let marking: number;
   // center on ecliptic
   ctx.translate(0, -deltaY);
   if (myAstrolabe.location.latHemisphere === 'S') {
     ctx.font = '5px serif';
     //mark ten degree lines
-    marking = '20';
+    marking = 20;
     for (i = 0; i < 24; i++) {
-      SVGToolKit.drawOutsideCircularText(ctx, marking, 10, -label[i].angle, zodiacRadius - 12);
-      if (marking === '20') {
-        marking = '10';
+      SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(marking), 10, -label[i].angle, zodiacRadius - 12);
+      if (marking === 20) {
+        marking = 10;
       } else {
-        marking = '20';
+        marking = 20;
       }
     }
     if (myAstrolabe.reteType === 'classic-with-zodiac') {
@@ -380,13 +380,13 @@ function zodiac(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   } else {
     ctx.font = '5px serif';
     //mark ten degree lines
-    marking = '10';
+    marking = 10;
     for (i = 0; i < 24; i++) {
-      SVGToolKit.drawOutsideCircularText(ctx, marking, 10, -label[i].angle, zodiacRadius - 12);
-      if (marking === '10') {
-        marking = '20';
+      SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(marking), 10, -label[i].angle, zodiacRadius - 12);
+      if (marking === 10) {
+        marking = 20;
       } else {
-        marking = '10';
+        marking = 10;
       }
     }
 

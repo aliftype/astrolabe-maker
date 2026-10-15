@@ -18,7 +18,7 @@
  * Ported from https://github.com/wymarc/astrolabe-generator/blob/c351afa/src/main/java/com/wymarc/astrolabe/Astrolabe.java
  */
 
-import { INSCRIPTION_FEATURES } from './inscriptions.ts';
+import { INSCRIPTION_FEATURES, formatDigits } from './inscriptions.ts';
 import { Location } from './location.ts';
 import { toRadians } from './math/astro-math.ts';
 
@@ -54,7 +54,7 @@ export class Astrolabe {
   static readonly HOUROPTIONS = [
     ['none', 'front-hour-scale-none'],
     ['roman', 'front-hour-scale-roman'],
-    ['arabic', 'front-hour-scale-arabic'],
+    ['digits', 'front-hour-scale-digits'],
     ['alphabet', 'front-hour-scale-alphabet'],
   ] as const;
   static readonly DEGREESCALEOPTIONS = [
@@ -118,8 +118,8 @@ export class Astrolabe {
   static readonly ROMANHOURS = ['XII', 'XI', 'X', 'IX', 'VIII', 'VII', 'VI', 'V', 'IIII', 'III', 'II', 'I'];
   static readonly S_ROMANHOURS = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
 
-  static readonly ARABICHOURS = ['12', '11', '10', '9', '8', '7', '6', '5', '4', '3', '2', '1'];
-  static readonly S_ARABICHOURS = ['12', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'];
+  static readonly DIGITHOURS = ['12', '11', '10', '9', '8', '7', '6', '5', '4', '3', '2', '1'];
+  static readonly S_DIGITHOURS = ['12', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'];
 
   static readonly ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
   static readonly S_ROMAN = ['I', 'XII', 'XI', 'X', 'IX', 'VIII', 'VII', 'VI', 'V', 'IV', 'III', 'II'];
@@ -226,6 +226,11 @@ export class Astrolabe {
     english: [],
     arabic: [...INSCRIPTION_FEATURES.Astrolabe],
   };
+  /** Digit style used in inscriptions. */
+  inscriptionDigits: 'arabic' | 'european' = 'european';
+  scaleDigits(value: number | string): string {
+    return formatDigits(value, this.inscriptionDigits);
+  }
 
   /** diameter of the plate in inches */
   plateDiameter: number;
@@ -264,7 +269,7 @@ export class Astrolabe {
   shapeOption: ShapeOption;
   /** Use zodiac symbols on ecliptic instead of labels */
   zodiacSymbols: boolean;
-  /** Limb hour markings: Roman numerals, Arabic numerals, Latin letters, or none. */
+  /** Limb hour markings: Roman numerals, digits, Latin letters, or none. */
   hourMarkings: HourMarkings;
 
   /** show the cosine scale on the sine quadrant scale */

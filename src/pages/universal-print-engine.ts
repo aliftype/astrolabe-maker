@@ -170,12 +170,12 @@ function buildSaphea(ctx: GraphicsContext, myAstrolabe: Astrolabe, isRete: boole
     const angles = [3.7, 8.0, 12.4, 17.2, 23.0];
     const anglesLeft = [4.4, 8.7, 13.2, 18.2, 23.9];
     ctx.translate(0, -y);
-    SVGToolKit.drawInsideCircularText(ctx, '6', fontSize, -269.5, r);
+    SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(6), fontSize, -269.5, r);
     for (let i = 0; i < 5; i++) {
-      SVGToolKit.drawInsideCircularText(ctx, String(i + 7), fontSize, -(270.0 + angles[i]), r);
+      SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(i + 7), fontSize, -(270.0 + angles[i]), r);
     }
     for (let i = 0; i < 5; i++) {
-      SVGToolKit.drawInsideCircularText(ctx, String(5 - i), fontSize, -(270.0 - anglesLeft[i]), r);
+      SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(5 - i), fontSize, -(270.0 - anglesLeft[i]), r);
     }
     ctx.translate(0, y);
 
@@ -184,12 +184,12 @@ function buildSaphea(ctx: GraphicsContext, myAstrolabe: Astrolabe, isRete: boole
     ctx.font = '7px serif';
     // define angles kludge
     ctx.translate(0, -y);
-    SVGToolKit.drawInsideCircularText(ctx, '6', fontSize, -270.5, r);
+    SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(6), fontSize, -270.5, r);
     for (let i = 0; i < 5; i++) {
-      SVGToolKit.drawInsideCircularText(ctx, String(i + 7), fontSize, -(270.0 + angles[i]), r);
+      SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(i + 7), fontSize, -(270.0 + angles[i]), r);
     }
     for (let i = 0; i < 5; i++) {
-      SVGToolKit.drawInsideCircularText(ctx, String(5 - i), fontSize, -(270.0 - anglesLeft[i]), r);
+      SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(5 - i), fontSize, -(270.0 - anglesLeft[i]), r);
     }
     ctx.translate(0, y);
     ctx.rotate(toRadians(180));
@@ -318,7 +318,7 @@ function labelLimbScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   //Mark degrees
   for (let i = 0; i < 4; i++) {
     for (count = 1; count <= 9; count++) {
-      SVGToolKit.drawOutsideCircularText(ctx, String(count * 10), fontSize, -count * 10, labelRadius);
+      SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(count * 10), fontSize, -count * 10, labelRadius);
     }
     ctx.rotate(toRadians(-90));
   }
@@ -489,10 +489,10 @@ export function createRegula(fonts: FontSet, myAstrolabe: Astrolabe): string {
   for (let i = 1; i <= 9; i++) {
     x = myAstrolabe.universalLimbRadius * Math.tan(toRadians((i * 10) / 2.0));
     ctx.font = '7px serif';
-    SVGToolKit.rightJustifyText(ctx, String(i * 10), x - 1, 10);
+    SVGToolKit.rightJustifyText(ctx, myAstrolabe.scaleDigits(i * 10), x - 1, 10);
     if (i < 9) {
       // We will do 270 later
-      SVGToolKit.rightJustifyText(ctx, String(360 - i * 10), -(x + 1), 10);
+      SVGToolKit.rightJustifyText(ctx, myAstrolabe.scaleDigits(360 - i * 10), -(x + 1), 10);
     }
   }
   for (let i = 0; i <= 9; i++) {
@@ -500,11 +500,11 @@ export function createRegula(fonts: FontSet, myAstrolabe: Astrolabe): string {
     ctx.font = '7px serif';
     if (i < 9) {
       // don't need 90
-      ctx.fillText(' ' + (180 - i * 10), x, 18);
+      ctx.fillText(' ' + myAstrolabe.scaleDigits(180 - i * 10), x, 18);
     }
     if (i > 0) {
       // We only need one 0
-      ctx.fillText(' ' + (180 + i * 10), -x, 18);
+      ctx.fillText(' ' + myAstrolabe.scaleDigits(180 + i * 10), -x, 18);
     }
   }
 

@@ -82,6 +82,7 @@ const locationPanel = document.querySelector<HTMLElement>('#locationPanel')!;
 const userName = document.querySelector<HTMLInputElement>('#userName')!;
 const locationName = document.querySelector<HTMLInputElement>('#locationName')!;
 const inscriptionLanguage = document.querySelector<HTMLSelectElement>('#inscriptionLanguage')!;
+const inscriptionDigits = document.querySelector<HTMLSelectElement>('#inscriptionDigits')!;
 const inscriptionFont = document.querySelector<HTMLSelectElement>('#inscriptionFont')!;
 const fontFile = document.querySelector<HTMLInputElement>('#fontFile')!;
 const inscriptionFeatures = document.querySelector<HTMLDivElement>('#inscriptionFeatures')!;
@@ -336,6 +337,11 @@ showInscriptionFont();
 inscriptionLanguage.addEventListener('change', () => {
   astrolabe.inscriptionLanguage = inscriptionLanguage.value as InscriptionLanguage;
   showInscriptionFont();
+  updateInscriptionFonts();
+});
+inscriptionDigits.value = astrolabe.inscriptionDigits;
+inscriptionDigits.addEventListener('change', () => {
+  astrolabe.inscriptionDigits = inscriptionDigits.value as typeof astrolabe.inscriptionDigits;
   updateInscriptionFonts();
 });
 inscriptionFont.addEventListener('change', () => {

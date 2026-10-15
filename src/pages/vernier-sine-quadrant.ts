@@ -27,6 +27,7 @@
  * link      https://web.archive.org/web/20170315132439/http://www.astrolabes.org/
  */
 
+import type { Astrolabe } from '../astrolabe.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toRadians } from '../math/astro-math.ts';
 import type { FontSet } from '../graphics/font.ts';
@@ -89,7 +90,7 @@ function drawOutline(ctx: GraphicsContext): void {
   // ================ End Draw Outlines =================
 }
 
-function drawDegreeScale(ctx: GraphicsContext): void {
+function drawDegreeScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   //504 radius  387
   // ================ Draw Degree Scale =================
   ctx.beginPath();
@@ -125,7 +126,7 @@ function drawDegreeScale(ctx: GraphicsContext): void {
   ctx.font = '20px serif';
   //Mark degrees
   for (let count = 5; count <= 85; count = count + 5) {
-    let text = String(count);
+    let text = astrolabe.scaleDigits(count);
     if (count === 5) {
       text = '  ' + text;
     }
@@ -134,7 +135,7 @@ function drawDegreeScale(ctx: GraphicsContext): void {
   // ================ End Draw Degree Scale =================
 }
 
-function drawSineScale(ctx: GraphicsContext, epochYear: number): void {
+function drawSineScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // ================ Draw Sine Scale =================
   const interval1 = 414.0 / 60.0;
   const interval5 = 414.0 / 12.0;
@@ -144,21 +145,14 @@ function drawSineScale(ctx: GraphicsContext, epochYear: number): void {
     ctx.moveTo(interval5 * i, -3);
     ctx.lineTo(interval5 * i, -23);
     ctx.stroke();
-    if (i > 1) {
-      ctx.fillText(String(i * 5), interval5 * i - 14, -5);
-    } else {
-      ctx.fillText(String(i * 5), interval5 * i - 8, -5);
-    }
+    const label = astrolabe.scaleDigits(i * 5);
+    ctx.fillText(label, interval5 * i - (i > 1 ? 14 : 8), -5);
 
     ctx.beginPath();
     ctx.moveTo(-3, interval5 * i);
     ctx.lineTo(-23, interval5 * i);
     ctx.stroke();
-    if (i > 1) {
-      ctx.fillText(String(i * 5), -17, -(-interval5 * i + 2));
-    } else {
-      ctx.fillText(String(i * 5), -11, -(-interval5 * i + 2));
-    }
+    ctx.fillText(label, i > 1 ? -17 : -11, interval5 * i - 2);
   }
 
   ctx.beginPath();
@@ -269,7 +263,7 @@ function drawSineScale(ctx: GraphicsContext, epochYear: number): void {
   // ================ Draw obliquity arc =================
   // draw obliquity arc
   // radius is the Sine of the obliquity angle times the radius of the scale
-  const obl = AstroMath.obliquity(AstroMath.getT(epochYear));
+  const obl = AstroMath.obliquity(AstroMath.getT(astrolabe.epochYear));
   const oblRadius = Math.sin(toRadians(obl)) * 414;
   ctx.beginPath();
   ctx.arc(0, 0, oblRadius, toRadians(-270), 0, true);
@@ -336,7 +330,7 @@ function drawVernier(ctx: GraphicsContext): void {
  *
  * @returns SVG code for printing quadrant
  */
-export function printQuadrant(fonts: FontSet, epochYear: number): string {
+export function printQuadrant(fonts: FontSet, astrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts);
 
   // setup
@@ -348,13 +342,13 @@ export function printQuadrant(fonts: FontSet, epochYear: number): string {
   ctx.restore();
   ctx.translate(36, 36);
   ctx.save();
-  drawDegreeScale(ctx);
+  drawDegreeScale(ctx, astrolabe);
   ctx.restore();
   ctx.save();
   drawVernier(ctx);
   ctx.restore();
   ctx.save();
-  drawSineScale(ctx, epochYear);
+  drawSineScale(ctx, astrolabe);
   ctx.restore();
 
   return ctx.toSVG();
