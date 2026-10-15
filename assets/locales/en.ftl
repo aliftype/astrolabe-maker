@@ -272,7 +272,7 @@ back-top-left-blank = Blank
 back-top-left-unequal-hours = Unequal hours
 back-top-left-sine-scale = Sine scale
 back-top-left-both = Both
-back-sine-options = Sine Options:
+back-sine-options = Sine Options
 back-cosine = Show cosine
 back-cosine-tooltip =
     .title = Show cosine scale as well
@@ -344,14 +344,14 @@ rete-style-modern = Modern rete
 
 ## Astrolabe Variations tab
 
-variations-caption = Variations on the basic astrolabe:
+variations-caption = Variations on the basic astrolabe
 variations-universal = Universal Astrolabe
 variations-universal-tooltip =
     .title = Include the files for the Universal Astrolabe
 
 ## Quadrants tab
 
-quadrants-caption = Choose which quadrants to include:
+quadrants-caption = Choose which quadrants to include
 quadrants-basic-horary = Unequal hours horary quadrant (BASIC)
 quadrants-basic-horary-tooltip =
     .title = Include an unequal hours horary quadrant
@@ -376,7 +376,7 @@ quadrants-vernier-sine-tooltip =
 
 ## Extras tab
 
-extras-caption = Multi-piece sheets (handy for making a lot of astrolabes):
+extras-caption = Multi-piece sheets (handy for making a lot of astrolabes)
 extras-alidade-sheet = Sheet of 10 alidades
 extras-alidade-sheet-tooltip =
     .title = Include a sheet of ten alidades

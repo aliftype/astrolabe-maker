@@ -263,7 +263,7 @@ back-top-left-blank = فارغ
 back-top-left-unequal-hours = الساعات الزمانية
 back-top-left-sine-scale = الربع المجيّب
 back-top-left-both = كلاهما
-back-sine-options = خيارات الجيب:
+back-sine-options = خيارات الجيب
 back-cosine = اعرض جيب التمام
 back-cosine-tooltip =
     .title = اعرض تدريج جيب التمام أيضًا
@@ -335,14 +335,14 @@ rete-style-modern = عنكبوت حديث
 
 ## Astrolabe Variations tab
 
-variations-caption = تنويعات على الأسطرلاب الأساسي:
+variations-caption = تنويعات على الأسطرلاب الأساسي
 variations-universal = الأسطرلاب الآفاقي
 variations-universal-tooltip =
     .title = أدرج ملفات الأسطرلاب الآفاقي
 
 ## Quadrants tab
 
-quadrants-caption = اختر الأرباع التي تريد إدراجها:
+quadrants-caption = اختر الأرباع التي تريد إدراجها
 quadrants-basic-horary = ربع الساعات الزمانية (بسيط)
 quadrants-basic-horary-tooltip =
     .title = أدرج ربعًا للساعات الزمانية
@@ -366,7 +366,7 @@ quadrants-vernier-sine-tooltip =
 
 ## Extras tab
 
-extras-caption = أوراق بعدّة قطع (مفيدة لصنع أسطرلابات كثيرة):
+extras-caption = أوراق بعدّة قطع (مفيدة لصنع أسطرلابات كثيرة)
 extras-alidade-sheet = ورقة بعشر عضادات
 extras-alidade-sheet-tooltip =
     .title = أدرج ورقة بعشر عضادات

@@ -380,6 +380,7 @@ main {
 
 .panel .caption {
   margin: 0;
+  font-weight: bold;
 }
 
 .panel hr,
@@ -393,12 +394,6 @@ main {
 .panel :disabled,
 .panel label:has(:disabled) {
   color: var(--muted);
-}
-
-#inscriptionFeatures {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6em;
 }
 
 #locationPanel input:not([type='checkbox']),
