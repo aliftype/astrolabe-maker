@@ -32,6 +32,11 @@ export interface FontDescriptors {
   featureSettings?: string;
   /** CSS font-variation-settings, either 'normal' or a list such as "'MSHQ' 120". */
   variationSettings?: string;
+  /**
+   * These extra OpenType settings override featureSettings for digits and all text shaped with forNumbers(). This
+   * descriptor extends CSS.
+   */
+  numberFeatureSettings?: string;
 }
 
 /** Features that HarfBuzz applies by default in the scripts that use them, plus its own Harf and Buzz tags. */
@@ -80,12 +85,15 @@ export class Font {
   readonly data: Uint8Array | ArrayBuffer;
   readonly featureSettings: string;
   readonly variationSettings: string;
+  readonly numberFeatureSettings: string;
   /** Variation axes by tag, with their minimum, default and maximum values. */
   readonly axes: Record<string, hb.AxisInfo>;
   private face: hb.Face;
   private font: hb.Font;
   /** HarfBuzz features parsed from featureSettings. */
   private hbFeatures: hb.Feature[];
+  /** HarfBuzz features parsed from numberFeatureSettings. */
+  private hbNumberFeatures: hb.Feature[];
   private upem: number;
   /** Reuse one buffer because harfbuzzjs releases buffers only during garbage collection. */
   private buffer = new hb.Buffer();
@@ -97,11 +105,35 @@ export class Font {
     this.data = data;
     this.featureSettings = descriptors.featureSettings ?? 'normal';
     this.variationSettings = descriptors.variationSettings ?? 'normal';
+    this.numberFeatureSettings = descriptors.numberFeatureSettings ?? this.featureSettings;
     this.upem = face.upem;
     this.axes = face.getAxisInfos();
     this.font = new hb.Font(face);
     this.font.setVariations(splitSettings(this.variationSettings).map((setting) => hb.Variation.fromString(setting)!));
     this.hbFeatures = splitSettings(this.featureSettings).map((setting) => hb.Feature.fromString(setting)!);
+    this.hbNumberFeatures = splitSettings(this.numberFeatureSettings).map((setting) => hb.Feature.fromString(setting)!);
+  }
+
+  /**
+   * Returns a face that applies number features to all text.
+   * Use it for numbers written as letters, such as abjad numerals.
+   */
+  forNumbers(): Font {
+    return new Font(this.family, this.data, {
+      featureSettings: this.numberFeatureSettings,
+      variationSettings: this.variationSettings,
+      numberFeatureSettings: this.numberFeatureSettings,
+    });
+  }
+
+  /** Returns HarfBuzz features using numberFeatureSettings for digits and featureSettings for the rest of the text. */
+  private featuresFor(text: string): hb.Feature[] {
+    if (this.numberFeatureSettings === this.featureSettings) return this.hbFeatures;
+    return [...text.matchAll(/\p{Nd}+|\P{Nd}+/gu)].flatMap((run) => {
+      const start = run.index!;
+      const features = /\p{Nd}/u.test(run[0]) ? this.hbNumberFeatures : this.hbFeatures;
+      return features.map(({ tag, value }) => new hb.Feature(tag, value, start, start + run[0].length));
+    });
   }
 
   /** Shapes the text into the buffer with the face's features and variations. */
@@ -113,7 +145,7 @@ export class Font {
     // HarfBuzz guesses right to left for Arabic-Indic digits, but numbers run left to right.
     // Shape text without letters left to right.
     if (!/\p{L}/u.test(text)) buffer.setDirection(hb.Direction.LTR);
-    hb.shape(this.font, buffer, this.hbFeatures);
+    hb.shape(this.font, buffer, this.featuresFor(text));
     return buffer;
   }
 

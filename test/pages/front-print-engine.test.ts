@@ -294,19 +294,25 @@ describe('FrontPrintEngine', () => {
     expect(svg).to.not.include('°');
   });
 
-  it('uses the selected font and features for Arabic inscriptions', () => {
+  it('uses the selected text and number features for Arabic inscriptions', () => {
     const a = new Astrolabe();
     a.inscriptionLanguage = 'arabic';
     a.plateLabels = 'detailed';
     a.almucantarNumbers = 'both-sides';
     const faces = new FontSet(fonts);
-    const featureSettings = () => {
+    const [[, latitudeText]] = FrontPrintEngine.detailedPlateInscription(a);
+    /** Returns the feature settings for the element containing the given text. */
+    const featureSettings = (text: string) => {
       setInscriptionFonts(faces, a);
-      return FrontPrintEngine.createFront(faces, a).match(/font-feature-settings: ([^;"]*)[^>]*>عرض</)![1];
+      const svg = FrontPrintEngine.createFront(faces, a);
+      return svg.match(new RegExp(`font-feature-settings: ([^;"]*)[^>]*>${text}<`))![1];
     };
-    expect(featureSettings(), 'dotless by default').to.equal("'ss01', 'ss02', 'ss06', 'ss07'");
+    expect(featureSettings('عرض'), 'dotless by default').to.equal("'ss01'");
+    expect(featureSettings(latitudeText), 'abjad numbers').to.equal("'ss01', 'ss02', 'ss05', 'ss06', 'ss07'");
     a.inscriptionFeatures.arabic = ['ss02', 'ss06', 'ss07'];
-    expect(featureSettings()).to.equal("'ss02', 'ss06', 'ss07'");
+    a.inscriptionNumberFeatures.arabic = ['ss07'];
+    expect(featureSettings('عرض')).to.equal("'ss02', 'ss06', 'ss07'");
+    expect(featureSettings(latitudeText)).to.equal("'ss07'");
   });
 
   it('uses the selected inscription font for all text', () => {

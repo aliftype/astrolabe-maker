@@ -46,6 +46,7 @@ type Item =
       size: number;
       family: string;
       features: string;
+      numberFeatures: string;
       variations: string;
       direction: Direction;
       lang: string;
@@ -429,6 +430,7 @@ export class GraphicsContext {
       size: this.state.fontSize,
       family: font.family,
       features: font.featureSettings,
+      numberFeatures: font.numberFeatureSettings,
       variations: font.variationSettings,
       direction: this.state.direction,
       lang: this.state.lang,
@@ -484,13 +486,28 @@ export class GraphicsContext {
     const anchor = item.anchor === 'start' ? '' : ` text-anchor="${item.anchor}"`;
     const direction = item.direction === 'inherit' ? '' : ` direction="${item.direction}"`;
     const lang = item.lang === 'inherit' ? '' : ` xml:lang="${item.lang}"`;
+    // Apply number features to the whole <text> element when it contains only digits.
+    // In mixed text, wrap digit runs in <tspan> elements with their own feature settings.
+    const runs = item.text.match(/\p{Nd}+|\P{Nd}+/gu) ?? [];
+    const isDigitRun = (run: string) => /\p{Nd}/u.test(run);
+    const featureSettings = runs.length === 1 && isDigitRun(runs[0]) ? item.numberFeatures : item.features;
+    const content =
+      item.numberFeatures !== item.features && runs.length > 1
+        ? runs
+            .map((run) =>
+              isDigitRun(run)
+                ? `<tspan style="font-feature-settings: ${item.numberFeatures}">${escapeXml(run)}</tspan>`
+                : escapeXml(run),
+            )
+            .join('')
+        : escapeXml(item.text);
     // Browsers support the face's descriptors on elements more widely than in @font-face rules.
     const settings = [
-      ...(item.features === 'normal' ? [] : [`font-feature-settings: ${item.features}`]),
+      ...(featureSettings === 'normal' ? [] : [`font-feature-settings: ${featureSettings}`]),
       ...(item.variations === 'normal' ? [] : [`font-variation-settings: ${item.variations}`]),
     ];
     const style = settings.length ? ` style="${settings.join('; ')}"` : '';
-    return `<text transform="matrix(${matrix})"${familyAttribute(item.family)}${direction}${lang}${style} font-size="${fmt(item.size)}"${anchor} fill="${item.color}">${escapeXml(item.text)}</text>`;
+    return `<text transform="matrix(${matrix})"${familyAttribute(item.family)}${direction}${lang}${style} font-size="${fmt(item.size)}"${anchor} fill="${item.color}">${content}</text>`;
   }
 
   toSVG(): string {

@@ -254,7 +254,7 @@ function drawTwilightLine(ctx: GraphicsContext, myAstrolabe: Astrolabe, altitude
  *
  * @param myAstrolabe the astrolabe object
  */
-function computeHorizonPlate(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
+function computeHorizonPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrolabe): void {
   let latitude = 10;
   const interval = 5;
   let radius: number;
@@ -288,7 +288,10 @@ function computeHorizonPlate(ctx: GraphicsContext, myAstrolabe: Astrolabe): void
       //mark altitude
       // Label Almucantar
       ctx.save();
+      const arabicFont = fonts.get('arabic')!;
       if (myAstrolabe.inscriptionLanguage === 'arabic') {
+        // Use number features for the abjad labels.
+        ctx.setFont(arabicFont.forNumbers());
         ctx.font = '6px arabic';
         ctx.direction = 'rtl';
         ctx.lang = 'ar';
@@ -297,6 +300,7 @@ function computeHorizonPlate(ctx: GraphicsContext, myAstrolabe: Astrolabe): void
         ctx.font = '6px serif';
       }
       SVGToolKit.centerText(ctx, label, 0, -(center - radius - 2));
+      ctx.setFont(arabicFont);
       ctx.restore();
     }
     latitude = latitude + interval;
@@ -533,6 +537,7 @@ function elongate(face: Font, text: string, size: number, maxWidth: number): Fon
     new Font(face.family, face.data, {
       featureSettings: face.featureSettings,
       variationSettings: `'${ELONGATION_AXIS}' ${value}`,
+      numberFeatureSettings: face.numberFeatureSettings,
     });
   let { min: low, max: high } = face.axes[ELONGATION_AXIS];
   while (high - low > 0.1) {
@@ -550,30 +555,36 @@ function elongate(face: Font, text: string, size: number, maxWidth: number): Fon
  * Madrid astrolabe. Count azimuths from zero at east and west as al-Khwārizmī does. Mark the zenith ص (Sibṭ
  * al-Māridīnī) and number seasonal hours west to east (al-Ṣūfī).
  *
- * Set خط الزوال west of the meridian below the inscription, readable from the rim.
+ * Set خط الزوال west of the meridian below the inscription, readable from the rim. Apply separate OpenType features
+ * to words and numbers.
  */
 function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrolabe, gaps: MeridianGap[]): void {
   const latitude = toRadians(Math.abs(myAstrolabe.location.latitude));
   const { equatorRadius, capricornRadius } = myAstrolabe;
   const arabicFont = fonts.get('arabic')!;
+  const numberFont = arabicFont.forNumbers();
   ctx.save();
   ctx.direction = 'rtl';
   ctx.lang = 'ar';
   const distance = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
 
   // Write the inscription in two columns: latitude right of the meridian and longest day left of it.
-  // Place each label above its value.
+  // Place each label above its value. Write the values with the number features.
   const northPoint = equatorRadius * Math.tan(latitude / 2);
   const columns = detailedPlateInscription(myAstrolabe);
   ctx.font = '12px arabic';
-  columns.forEach((column, i) => {
-    const x = (i ? -1 : 1) * (Math.max(...column.map((text) => ctx.measureText(text).width)) / 2 + 3);
-    SVGToolKit.centerText(ctx, column[0], x, northPoint + 12);
-    SVGToolKit.centerText(ctx, column[1], x, northPoint + 26);
-  });
+  const labelWidths = columns.map(([label]) => ctx.measureText(label).width);
+  ctx.setFont(numberFont);
+  const columnXPositions = columns.map(
+    ([, value], i) => (i ? -1 : 1) * (Math.max(labelWidths[i], ctx.measureText(value).width) / 2 + 3),
+  );
+  columns.forEach(([, value], i) => SVGToolKit.centerText(ctx, value, columnXPositions[i], northPoint + 26));
   const inscriptionBottom =
     northPoint + 26 + Math.max(...columns.map(([, value]) => ctx.measureText(value).actualBoundingBoxDescent));
+  ctx.setFont(arabicFont);
+  columns.forEach(([label], i) => SVGToolKit.centerText(ctx, label, columnXPositions[i], northPoint + 12));
 
+  ctx.setFont(numberFont);
   ctx.font = '7px arabic';
   centerTextOnPoint(ctx, 'ص', 0, -(equatorRadius * Math.cos(latitude)) / (Math.sin(latitude) + 1));
   // Number the almucantars in the cells above them, up to clearZenith's 80° circle, as on RMG AST0545 (2°) and
@@ -615,6 +626,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
   };
   // Curve the names below the horizon from the east and west points to the rim, with the tops of the letters towards
   // the horizon. At the equator the horizon is straight.
+  ctx.setFont(arabicFont);
   ctx.font = '12px arabic';
   const horizonCenter = equatorRadius / Math.tan(latitude);
   const horizonRadius = equatorRadius / Math.sin(latitude);
@@ -648,6 +660,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
     }
   });
 
+  ctx.setFont(numberFont);
   // At the poles, the azimuth circles are the plate's radii, and the horizon has no east and west points.
   if (myAstrolabe.showAzimuthLines && latitude < Math.PI / 2) {
     const interval = myAstrolabe.azimuthInterval;
@@ -689,6 +702,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
       ctx.restore();
     }
   }
+  ctx.setFont(arabicFont);
 
   const meridianTop = inscriptionBottom + 3;
   const meridianBottom = capricornRadius - 3;
@@ -736,7 +750,7 @@ function buildPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrolabe
   if (myAstrolabe.showHorizonPlate) {
     // if we want the horizon plate
     ctx.beginPath();
-    computeHorizonPlate(ctx, myAstrolabe);
+    computeHorizonPlate(ctx, fonts, myAstrolabe);
   } else {
     // otherwise...
     // Label the Plate
@@ -1067,8 +1081,8 @@ const ABJAD_FORMS: Partial<Record<DegreeScaleType, LimbNumberForm>> = {
 };
 
 /**
- * Label each 5° cell clockwise from the throne, facing inwards as on Oxford's Kufic astrolabes. Use the band outside
- * the degree ticks unless the hour ring occupies it.
+ * Count clockwise from the throne in 5° steps, with inward-facing labels centred in the preceding cells. Move them
+ * inside the ticks when the hour ring occupies the outer band.
  */
 function labelLimbCells(
   ctx: GraphicsContext,
@@ -1081,7 +1095,7 @@ function labelLimbCells(
   const [innerRadius, outerRadius] = hasHourRing
     ? [innerLimbRadius, innerLimbRadius + 10]
     : [innerLimbRadius + 10, materRadius - 4];
-  const face = fonts.get('arabic')!;
+  const face = fonts.get('arabic')!.forNumbers();
   const labels = Array.from({ length: 72 }, (_, i) =>
     form ? abjadOnLimb(5 * (i + 1), form) : myAstrolabe.scaleDigits(5 * (i + 1)),
   );

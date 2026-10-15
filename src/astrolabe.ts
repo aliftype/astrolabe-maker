@@ -18,7 +18,7 @@
  * Ported from https://github.com/wymarc/astrolabe-generator/blob/c351afa/src/main/java/com/wymarc/astrolabe/Astrolabe.java
  */
 
-import { INSCRIPTION_FEATURES, formatDigits } from './inscriptions.ts';
+import { INSCRIPTION_FEATURES, INSCRIPTION_NUMBER_FEATURES, formatDigits } from './inscriptions.ts';
 import { Location } from './location.ts';
 import { toRadians } from './math/astro-math.ts';
 
@@ -221,10 +221,15 @@ export class Astrolabe {
   inscriptionLanguage: InscriptionLanguage = 'english';
   /** Font family for inscriptions in each language. */
   inscriptionFonts: Record<InscriptionLanguage, string> = { english: 'Nimbus Roman', arabic: 'Astrolabe' };
-  /** OpenType features enabled for each inscription language, such as 'ss01'. */
+  /** OpenType features enabled for text other than numbers in each inscription language, such as 'ss01'. */
   inscriptionFeatures: Record<InscriptionLanguage, string[]> = {
     english: [],
     arabic: [...INSCRIPTION_FEATURES.Astrolabe],
+  };
+  /** OpenType features enabled for numbers in each inscription language, such as 'ss02'. */
+  inscriptionNumberFeatures: Record<InscriptionLanguage, string[]> = {
+    english: [],
+    arabic: [...INSCRIPTION_NUMBER_FEATURES.Astrolabe],
   };
   /** Digit style used in inscriptions. */
   inscriptionDigits: 'arabic' | 'european' = 'european';

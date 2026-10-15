@@ -11,14 +11,22 @@ export function formatDigits(value: number | string, numerals: 'arabic' | 'europ
 export const INSCRIPTION_GENERICS: Record<InscriptionLanguage, string> = { english: 'serif', arabic: 'arabic' };
 
 /**
- * Default inscription features for bundled fonts, by family.
- * Astrolabe: dotless letters (ss01) and long final mīm (ss06). For abjad numerals, use final ḥāʾ, jīm and khāʾ
- * without tails (ss02) and final yāʾ with its tail turned back (ss07).
+ * Default text features for bundled inscription fonts, by family.
+ * Astrolabe: dotless letters (ss01).
  */
-export const INSCRIPTION_FEATURES: Record<string, string[]> = { Astrolabe: ['ss01', 'ss02', 'ss06', 'ss07'] };
+export const INSCRIPTION_FEATURES: Record<string, string[]> = { Astrolabe: ['ss01'] };
 
 /**
- * Applies the selected inscription font and features to all text.
+ * Default number features for bundled inscription fonts, by family.
+ * Astrolabe: dotless letters (ss01); for abjad numerals, final ḥāʾ, jīm and khāʾ without tails (ss02), alternate
+ * isolated and final lām (ss05), long final mīm (ss06) and final yāʾ with its tail turned back (ss07).
+ */
+export const INSCRIPTION_NUMBER_FEATURES: Record<string, string[]> = {
+  Astrolabe: ['ss01', 'ss02', 'ss05', 'ss06', 'ss07'],
+};
+
+/**
+ * Applies the selected font to all text, with separate features for text and numbers.
  * Replaces the font's face in the set and maps all inscription font aliases to its family.
  * Leaves the font set unchanged if the selected font is missing.
  */
@@ -27,7 +35,12 @@ export function setInscriptionFonts(fonts: FontSet, astrolabe: Astrolabe): void 
   const family = astrolabe.inscriptionFonts[language];
   const face = fonts.get(family);
   if (!face) return;
-  const featureSettings = astrolabe.inscriptionFeatures[language].map((tag) => `'${tag}'`).join(', ') || 'normal';
-  fonts.replace(new Font(family, face.data, { featureSettings }));
+  const formatFeatureSettings = (tags: string[]) => tags.map((tag) => `'${tag}'`).join(', ') || 'normal';
+  fonts.replace(
+    new Font(family, face.data, {
+      featureSettings: formatFeatureSettings(astrolabe.inscriptionFeatures[language]),
+      numberFeatureSettings: formatFeatureSettings(astrolabe.inscriptionNumberFeatures[language]),
+    }),
+  );
   for (const generic of Object.values(INSCRIPTION_GENERICS)) fonts.setGeneric(generic, family);
 }

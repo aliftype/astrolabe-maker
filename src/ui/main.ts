@@ -2,7 +2,7 @@ import { strToU8, zipSync } from 'fflate';
 import initKashida from 'raqim-kashida';
 
 import type { InscriptionLanguage } from '../astrolabe.ts';
-import { INSCRIPTION_FEATURES, setInscriptionFonts } from '../inscriptions.ts';
+import { INSCRIPTION_FEATURES, INSCRIPTION_NUMBER_FEATURES, setInscriptionFonts } from '../inscriptions.ts';
 import { Location } from '../location.ts';
 import { DEFAULT_FEATURES, Font, FontSet, familyName } from '../graphics/font.ts';
 import { type CitySearch, type Suggestion, createCitySearch, nameAfterCoordinateChange } from './cities.ts';
@@ -86,6 +86,7 @@ const inscriptionDigits = document.querySelector<HTMLSelectElement>('#inscriptio
 const inscriptionFont = document.querySelector<HTMLSelectElement>('#inscriptionFont')!;
 const fontFile = document.querySelector<HTMLInputElement>('#fontFile')!;
 const inscriptionFeatures = document.querySelector<HTMLDivElement>('#inscriptionFeatures')!;
+const inscriptionNumberFeatures = document.querySelector<HTMLDivElement>('#inscriptionNumberFeatures')!;
 const location = document.querySelector<HTMLInputElement>('#location')!;
 const locationError = document.querySelector<HTMLParagraphElement>('#locationError')!;
 const cityList = document.querySelector<HTMLDataListElement>('#cities')!;
@@ -289,7 +290,10 @@ userName.addEventListener('input', () => {
   saveSettings();
 });
 
-/** Shows the selected inscription font and checkboxes for features HarfBuzz does not enable by default. */
+/**
+ * Shows the selected inscription font and separate feature checkboxes for text and numbers.
+ * Lists features HarfBuzz does not enable by default.
+ */
 function showInscriptionFont(): void {
   const language = astrolabe.inscriptionLanguage;
   const families = [...fonts].map(({ family }) => family).filter((family) => family !== 'Noto Sans Symbols');
@@ -297,19 +301,25 @@ function showInscriptionFont(): void {
   const addFontOption = localize(new Option('', ''), 'inscriptions-font-file');
   inscriptionFont.replaceChildren(addFontOption, ...families.map((family) => new Option(family, family)));
   inscriptionFont.value = astrolabe.inscriptionFonts[language];
-  const features = fonts.get(astrolabe.inscriptionFonts[language])?.features(document.documentElement.lang) ?? [];
-  inscriptionFeatures.replaceChildren(
-    ...features
-      .filter(({ tag }) => !DEFAULT_FEATURES.has(tag))
-      .map(({ tag, name }) => {
-        const checkbox = Object.assign(document.createElement('input'), { type: 'checkbox', value: tag, title: tag });
-        checkbox.checked = astrolabe.inscriptionFeatures[language].includes(tag);
-        const text = setFeatureName(Object.assign(document.createElement('span'), { dir: 'auto' }), tag, name);
-        const label = document.createElement('label');
-        label.append(text, ' ', checkbox);
-        return label;
-      }),
+  const features = (
+    fonts.get(astrolabe.inscriptionFonts[language])?.features(document.documentElement.lang) ?? []
+  ).filter(({ tag }) => !DEFAULT_FEATURES.has(tag));
+  inscriptionFeatures.replaceChildren(...featureCheckboxes(features, astrolabe.inscriptionFeatures[language]));
+  inscriptionNumberFeatures.replaceChildren(
+    ...featureCheckboxes(features, astrolabe.inscriptionNumberFeatures[language]),
   );
+}
+
+/** Creates a labelled checkbox for each feature, checked when its tag is enabled. */
+function featureCheckboxes(features: { tag: string; name?: string }[], enabledTags: string[]): HTMLLabelElement[] {
+  return features.map(({ tag, name }) => {
+    const checkbox = Object.assign(document.createElement('input'), { type: 'checkbox', value: tag, title: tag });
+    checkbox.checked = enabledTags.includes(tag);
+    const text = setFeatureName(Object.assign(document.createElement('span'), { dir: 'auto' }), tag, name);
+    const label = document.createElement('label');
+    label.append(text, ' ', checkbox);
+    return label;
+  });
 }
 
 /** Prefer the font's own name, then a numbered variant or registered name. Fall back to the tag. */
@@ -354,12 +364,18 @@ inscriptionFont.addEventListener('change', () => {
   }
   astrolabe.inscriptionFonts[language] = inscriptionFont.value;
   astrolabe.inscriptionFeatures[language] = [...(INSCRIPTION_FEATURES[inscriptionFont.value] ?? [])];
+  astrolabe.inscriptionNumberFeatures[language] = [...(INSCRIPTION_NUMBER_FEATURES[inscriptionFont.value] ?? [])];
   showInscriptionFont();
   updateInscriptionFonts();
 });
 inscriptionFeatures.addEventListener('change', () => {
   const checked = inscriptionFeatures.querySelectorAll<HTMLInputElement>('input:checked');
   astrolabe.inscriptionFeatures[astrolabe.inscriptionLanguage] = [...checked].map(({ value }) => value);
+  updateInscriptionFonts();
+});
+inscriptionNumberFeatures.addEventListener('change', () => {
+  const checked = inscriptionNumberFeatures.querySelectorAll<HTMLInputElement>('input:checked');
+  astrolabe.inscriptionNumberFeatures[astrolabe.inscriptionLanguage] = [...checked].map(({ value }) => value);
   updateInscriptionFonts();
 });
 fontFile.addEventListener('change', async () => {
@@ -372,6 +388,7 @@ fontFile.addEventListener('change', async () => {
   fontFile.value = '';
   astrolabe.inscriptionFonts[astrolabe.inscriptionLanguage] = family;
   astrolabe.inscriptionFeatures[astrolabe.inscriptionLanguage] = [];
+  astrolabe.inscriptionNumberFeatures[astrolabe.inscriptionLanguage] = [];
   showInscriptionFont();
   updateInscriptionFonts();
 });

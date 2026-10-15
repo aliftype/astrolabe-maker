@@ -41,6 +41,10 @@ export function collectSavedSettings(astrolabe: Astrolabe, preset: Preset = PRES
     if (font !== defaults.inscriptionFonts[language]) saved[`${language}Font`] = font;
     const features = astrolabe.inscriptionFeatures[language].join(' ');
     if (features !== defaults.inscriptionFeatures[language].join(' ')) saved[`${language}Features`] = features;
+    const numberFeatures = astrolabe.inscriptionNumberFeatures[language].join(' ');
+    if (numberFeatures !== defaults.inscriptionNumberFeatures[language].join(' ')) {
+      saved[`${language}NumberFeatures`] = numberFeatures;
+    }
   }
   if (astrolabe.location.locationName !== defaults.location.locationName) {
     saved.locationName = astrolabe.location.locationName;
@@ -76,6 +80,10 @@ export function applySavedSettings(astrolabe: Astrolabe, saved: unknown): Preset
     const features = values[`${language}Features`];
     if (typeof features === 'string' && /^([0-9A-Za-z]{4}( |$))*$/.test(features)) {
       astrolabe.inscriptionFeatures[language] = features.split(' ').filter(Boolean);
+    }
+    const numberFeatures = values[`${language}NumberFeatures`];
+    if (typeof numberFeatures === 'string' && /^([0-9A-Za-z]{4}( |$))*$/.test(numberFeatures)) {
+      astrolabe.inscriptionNumberFeatures[language] = numberFeatures.split(' ').filter(Boolean);
     }
   }
   if (typeof values.locationName === 'string') astrolabe.location.locationName = values.locationName;

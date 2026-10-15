@@ -37,6 +37,25 @@ describe('Font', () => {
     expect(elongated.stringWidth('بـا', 10)).to.be.greaterThan(arabic.stringWidth('بـا', 10));
   });
 
+  it('applies number features to digits and text features to the rest', () => {
+    const tabularFont = new Font('Astrolabe', arabic.data, { featureSettings: "'tnum'" });
+    const fontWithTextFeatures = new Font('Astrolabe', arabic.data, {
+      featureSettings: "'ss01', 'tnum'",
+      numberFeatureSettings: 'normal',
+    });
+    const fontWithNumberFeatures = new Font('Astrolabe', arabic.data, { numberFeatureSettings: "'tnum'" });
+    expect(fontWithTextFeatures.inkBox('ب', 750).bottom, 'dotless').to.equal(0);
+    expect(fontWithTextFeatures.glyphs('١٢', 10), 'digits without tnum').to.deep.equal(arabic.glyphs('١٢', 10));
+    expect(fontWithNumberFeatures.glyphs('١٢', 10), 'digits with tnum').to.deep.equal(tabularFont.glyphs('١٢', 10));
+    expect(fontWithNumberFeatures.inkBox('ب', 750).bottom, 'dotted').to.be.lessThan(0);
+  });
+
+  it('forNumbers applies number features to all text', () => {
+    const font = new Font('Astrolabe', arabic.data, { numberFeatureSettings: "'ss01'" });
+    expect(font.forNumbers().inkBox('ب', 750).bottom, 'dotless').to.equal(0);
+    expect(font.forNumbers().featureSettings).to.equal("'ss01'");
+  });
+
   it("glyphs returns each glyph's outline and advance in px", () => {
     const glyphs = font.glyphs('AV', 100);
     expect(glyphs.map(({ x }) => x)).to.deep.equal([0, glyphs[0].advance]);

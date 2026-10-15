@@ -100,7 +100,8 @@ inscriptions-font = Font
 inscriptions-font-tooltip =
     .title = Font for inscriptions in the selected language
 inscriptions-font-file = Add a file…
-inscriptions-features = Features
+inscriptions-text-features = Text features
+inscriptions-number-features = Number features
 
 ## OpenType features
 

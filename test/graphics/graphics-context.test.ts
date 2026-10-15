@@ -171,6 +171,21 @@ describe('GraphicsContext', () => {
     expect(after).to.include(`style="font-feature-settings: 'ss01', 'ss02'; font-variation-settings: 'MSHQ' 200"`);
   });
 
+  it('writes digits using number features', () => {
+    const faces = new FontSet(fonts);
+    const settings = { featureSettings: "'ss01'", numberFeatureSettings: "'tnum'" };
+    faces.replace(new Font('Astrolabe', fonts.get('Astrolabe')!.data, settings));
+    const ctx = new GraphicsContext(faces);
+    ctx.font = '10px Astrolabe';
+    ctx.fillText('١٢', 0, 0);
+    ctx.fillText('ب ١٢', 0, 0);
+    const texts = [...ctx.toSVG().matchAll(/<text [^>]*>.*<\/text>/g)].map(([text]) => text);
+    expect(texts[0]).to.match(/style="font-feature-settings: 'tnum'"[^>]*>١٢</);
+    expect(texts[1]).to.match(
+      /style="font-feature-settings: 'ss01'"[^>]*>ب <tspan style="font-feature-settings: 'tnum'">١٢<\/tspan><\/text>/,
+    );
+  });
+
   it('writes direction and lang attributes and measures right-to-left text from the right', () => {
     const ctx = new GraphicsContext(fonts);
     ctx.font = '10px Astrolabe';

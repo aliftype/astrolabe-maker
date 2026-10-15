@@ -96,7 +96,8 @@ inscriptions-font = الخط
 inscriptions-font-tooltip =
     .title = خط الكتابة باللغة المحددة
 inscriptions-font-file = أضف ملفًا…
-inscriptions-features = الخصائص
+inscriptions-text-features = خصائص النص
+inscriptions-number-features = خصائص الأعداد
 
 ## OpenType features
 
