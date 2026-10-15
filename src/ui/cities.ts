@@ -84,3 +84,13 @@ export function nameAfterCoordinateChange(
 ): string {
   return name === '' || name === labelAt(from) ? (labelAt(to) ?? '') : name;
 }
+
+/** Translate only automatic city names. Keep the current name if no translation is available. */
+export function nameAfterLanguageChange(
+  name: string,
+  location: string,
+  fromLabelAt: (location: string) => string | undefined,
+  toLabelAt: (location: string) => string | undefined,
+): string {
+  return name === fromLabelAt(location) ? (toLabelAt(location) ?? name) : name;
+}

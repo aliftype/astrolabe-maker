@@ -1024,7 +1024,14 @@ function labelBack(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   SVGToolKit.centerText(ctx, myAstrolabe.scaleDigits(longitudeLabel), 0, lonLabelPos);
 
   if (local.length > 0) {
+    ctx.save();
+    // The location name is in the inscription language.
+    if (myAstrolabe.inscriptionLanguage === 'arabic') {
+      ctx.direction = 'rtl';
+      ctx.lang = 'ar';
+    }
     SVGToolKit.centerText(ctx, myAstrolabe.scaleDigits(local), 0, localPos);
+    ctx.restore();
   }
 }
 

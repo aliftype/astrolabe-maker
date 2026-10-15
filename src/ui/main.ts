@@ -2,12 +2,24 @@ import { strToU8, zipSync } from 'fflate';
 import initKashida from 'raqim-kashida';
 
 import type { InscriptionLanguage } from '../astrolabe.ts';
-import { INSCRIPTION_FEATURES, INSCRIPTION_NUMBER_FEATURES, setInscriptionFonts } from '../inscriptions.ts';
+import {
+  INSCRIPTION_FEATURES,
+  INSCRIPTION_LANGUAGE_TAGS,
+  INSCRIPTION_NUMBER_FEATURES,
+  setInscriptionFonts,
+} from '../inscriptions.ts';
 import { Location } from '../location.ts';
 import { DEFAULT_FEATURES, Font, FontSet, familyName } from '../graphics/font.ts';
-import { type CitySearch, type Suggestion, createCitySearch, nameAfterCoordinateChange } from './cities.ts';
+import {
+  type City,
+  type CitySearch,
+  type Suggestion,
+  createCitySearch,
+  nameAfterCoordinateChange,
+  nameAfterLanguageChange,
+} from './cities.ts';
 import type { InputControl } from './controls.ts';
-import { isMessageId, l10n, localize, setLanguage } from './l10n.ts';
+import { formatMessage, isMessageId, l10n, localize, setLanguage } from './l10n.ts';
 import type { MessageId } from './messages.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages } from './pages.ts';
 import { PRESETS, applyPreset } from './presets.ts';
@@ -345,9 +357,11 @@ function updateInscriptionFonts(): void {
 inscriptionLanguage.value = astrolabe.inscriptionLanguage;
 showInscriptionFont();
 inscriptionLanguage.addEventListener('change', () => {
+  const previousLanguage = astrolabe.inscriptionLanguage;
   astrolabe.inscriptionLanguage = inscriptionLanguage.value as InscriptionLanguage;
   showInscriptionFont();
   updateInscriptionFonts();
+  updateLocationNameLanguage(previousLanguage);
 });
 inscriptionDigits.value = astrolabe.inscriptionDigits;
 inscriptionDigits.addEventListener('change', () => {
@@ -392,18 +406,24 @@ fontFile.addEventListener('change', async () => {
   showInscriptionFont();
   updateInscriptionFonts();
 });
-let citySearchPromise: Promise<CitySearch | undefined> | undefined;
+let cityDataPromise: Promise<City[]> | undefined;
+const citySearches = new Map<string, Promise<CitySearch | undefined>>();
 
-/** Loads city data once for the interface language. Returns undefined if loading fails. */
-function loadCities(): Promise<CitySearch | undefined> {
-  const language = document.documentElement.lang;
-  citySearchPromise ??= Promise.all([
-    fetch(citiesUrl).then((response) => response.json()),
-    l10n.formatValue('place-separator'),
-  ])
-    .then(([cities, separator]) => createCitySearch(cities, language, separator))
-    .catch(() => undefined);
-  return citySearchPromise;
+/** Load the city data once. Default to the interface language and return undefined if loading fails. */
+function loadCities(language = document.documentElement.lang): Promise<CitySearch | undefined> {
+  cityDataPromise ??= fetch(citiesUrl).then((response) => response.json());
+  let searchPromise = citySearches.get(language);
+  if (!searchPromise) {
+    searchPromise = cityDataPromise
+      .then((cities) => createCitySearch(cities, language, formatMessage(language, 'place-separator')))
+      .catch(() => undefined);
+    citySearches.set(language, searchPromise);
+  }
+  return searchPromise;
+}
+
+function loadInscriptionCities(): Promise<CitySearch | undefined> {
+  return loadCities(INSCRIPTION_LANGUAGE_TAGS[astrolabe.inscriptionLanguage]);
 }
 
 let suggestions: Suggestion[] = [];
@@ -413,15 +433,19 @@ function showCitySuggestions(found: Suggestion[]): void {
   cityList.replaceChildren(...found.map(({ value }) => Object.assign(document.createElement('option'), { value })));
 }
 
-locationName.addEventListener('focus', loadCities);
-location.addEventListener('focus', loadCities);
+for (const input of [locationName, location]) {
+  input.addEventListener('focus', () => {
+    loadCities();
+    loadInscriptionCities();
+  });
+}
 
 locationName.addEventListener('input', async () => {
-  // Selecting a suggestion fills both the name and the coordinates.
+  // Selecting a city fills in its coordinates and stores its name in the inscription language.
   const picked = suggestions.find(({ value }) => value === locationName.value);
   if (picked) {
     locationName.value = picked.label;
-    astrolabe.location.locationName = picked.label;
+    astrolabe.location.locationName = (await loadInscriptionCities())?.labelAt(picked.location) ?? picked.label;
     location.value = picked.location;
     location.setAttribute('aria-invalid', 'false');
     showMessage(locationError, null);
@@ -456,15 +480,59 @@ location.addEventListener('input', () => {
 async function updateLocationName(from: string): Promise<void> {
   const to = astrolabe.location.getDisplayString();
   const name = astrolabe.location.locationName;
-  const search = await loadCities();
-  // Ignore the result if the name or coordinates changed during loading.
+  const search = await loadInscriptionCities();
+  // Ignore the result if the name or coordinates changed while the city data was loading.
   if (astrolabe.location.getDisplayString() !== to || astrolabe.location.locationName !== name) return;
   const newName = nameAfterCoordinateChange(name, from, to, (at) => search?.labelAt(at));
   if (newName === name) return;
   astrolabe.location.locationName = newName;
-  locationName.value = newName;
+  showLocationName();
   render();
   saveSettings();
+}
+
+/** Update automatically chosen city names when the inscription language changes. */
+async function updateLocationNameLanguage(previousLanguage: InscriptionLanguage): Promise<void> {
+  const name = astrolabe.location.locationName;
+  const coordinates = astrolabe.location.getDisplayString();
+  const [fromSearch, toSearch] = await Promise.all([
+    loadCities(INSCRIPTION_LANGUAGE_TAGS[previousLanguage]),
+    loadInscriptionCities(),
+  ]);
+  // Ignore the result if the name or coordinates changed while the city data was loading.
+  if (astrolabe.location.locationName !== name || astrolabe.location.getDisplayString() !== coordinates) return;
+  const newName = nameAfterLanguageChange(
+    name,
+    coordinates,
+    (at) => fromSearch?.labelAt(at),
+    (at) => toSearch?.labelAt(at),
+  );
+  if (newName === name) return;
+  astrolabe.location.locationName = newName;
+  render();
+  saveSettings();
+}
+
+/**
+ * Shows automatic city names in the interface language.
+ * Displays names typed by the user unchanged.
+ */
+async function showLocationName(): Promise<void> {
+  const name = astrolabe.location.locationName;
+  const coordinates = astrolabe.location.getDisplayString();
+  if (document.documentElement.lang === INSCRIPTION_LANGUAGE_TAGS[astrolabe.inscriptionLanguage]) {
+    locationName.value = name;
+    return;
+  }
+  const [inscriptionSearch, interfaceSearch] = await Promise.all([loadInscriptionCities(), loadCities()]);
+  // Ignore the result if the name or coordinates changed while the city data was loading.
+  if (astrolabe.location.locationName !== name || astrolabe.location.getDisplayString() !== coordinates) return;
+  locationName.value = nameAfterLanguageChange(
+    name,
+    coordinates,
+    (at) => inscriptionSearch?.labelAt(at),
+    (at) => interfaceSearch?.labelAt(at),
+  );
 }
 
 /** Shows a message in a status line, or clears it. */
@@ -579,13 +647,14 @@ try {
 }
 (languageInputs.find(({ value }) => value === savedLanguage) ?? languageInputs[0]).checked = true;
 setLanguage(savedLanguage ?? 'auto');
-// Show feature names in the UI language when the font has them.
+// Refresh feature names and the location name for the interface language.
 showInscriptionFont();
+showLocationName();
 for (const input of languageInputs) {
   input.addEventListener('change', () => {
     setLanguage(input.value);
     showInscriptionFont();
-    citySearchPromise = undefined;
+    showLocationName();
     try {
       localStorage.setItem(LANGUAGE_KEY, input.value);
     } catch {

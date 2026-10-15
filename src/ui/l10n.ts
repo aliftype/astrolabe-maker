@@ -34,6 +34,14 @@ export function isMessageId(id: string): id is MessageId {
   return englishBundle.hasMessage(id);
 }
 
+/** Formats a message in the requested language, regardless of the interface language. */
+export function formatMessage(language: string, id: MessageId): string {
+  const bundle = new FluentBundle(CATALOGUES[language].locale);
+  bundle.addResource(new FluentResource(CATALOGUES[language].source));
+  const message = bundle.getMessage(id);
+  return message?.value ? bundle.formatPattern(message.value) : '';
+}
+
 /** Sets the message ID and variables on an element and returns it. */
 export function localize<T extends Element>(element: T, id: MessageId, args?: Record<string, string | number>): T {
   // Fluent accepts numeric arguments even though the types specify strings. Omitting args clears data-l10n-args.

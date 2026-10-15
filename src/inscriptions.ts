@@ -10,6 +10,9 @@ export function formatDigits(value: number | string, numerals: 'arabic' | 'europ
 /** Generic family for the inscriptions in each language. */
 export const INSCRIPTION_GENERICS: Record<InscriptionLanguage, string> = { english: 'serif', arabic: 'arabic' };
 
+/** Language tag of each inscription language. */
+export const INSCRIPTION_LANGUAGE_TAGS: Record<InscriptionLanguage, string> = { english: 'en', arabic: 'ar' };
+
 /**
  * Default text features for bundled inscription fonts, by family.
  * Astrolabe: dotless letters (ss01).
