@@ -308,4 +308,22 @@ describe('FrontPrintEngine', () => {
     a.inscriptionFeatures.arabic = ['ss02', 'ss06', 'ss07'];
     expect(featureSettings()).to.equal("'ss02', 'ss06', 'ss07'");
   });
+
+  it('uses the selected inscription font for all text', () => {
+    const a = new Astrolabe();
+    a.degreeScaleType = '0-360';
+    const faces = new FontSet(fonts);
+    const renderFront = () => {
+      setInscriptionFonts(faces, a);
+      return FrontPrintEngine.createFront(faces, a);
+    };
+    // Apply the Arabic font to the limb's Roman numerals and degree labels too.
+    a.inscriptionLanguage = 'arabic';
+    a.plateLabels = 'detailed';
+    a.almucantarNumbers = 'both-sides';
+    expect(renderFront()).to.match(/<text [^>]*font-family="Astrolabe"[^>]*>X<\/text>/);
+    expect(renderFront()).to.match(/<text [^>]*font-family="Astrolabe"[^>]*>3<\/text>/);
+    a.inscriptionLanguage = 'english';
+    expect(renderFront()).to.not.include('font-family="Astrolabe"');
+  });
 });

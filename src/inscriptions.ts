@@ -12,16 +12,16 @@ export const INSCRIPTION_GENERICS: Record<InscriptionLanguage, string> = { engli
 export const INSCRIPTION_FEATURES: Record<string, string[]> = { Astrolabe: ['ss01', 'ss02', 'ss06', 'ss07'] };
 
 /**
- * Applies the selected font and features for each inscription language.
- * Replaces the font's face in the set and maps the language's generic family to it.
- * Skips languages whose selected font is missing from the set.
+ * Applies the selected inscription font and features to all text.
+ * Replaces the font's face in the set and maps all inscription font aliases to its family.
+ * Leaves the font set unchanged if the selected font is missing.
  */
 export function setInscriptionFonts(fonts: FontSet, astrolabe: Astrolabe): void {
-  for (const [language, generic] of Object.entries(INSCRIPTION_GENERICS) as [InscriptionLanguage, string][]) {
-    const family = astrolabe.inscriptionFonts[language];
-    const face = fonts.get(family);
-    if (!face) continue;
-    const featureSettings = astrolabe.inscriptionFeatures[language].map((tag) => `'${tag}'`).join(', ') || 'normal';
-    fonts.replace(new Font(family, face.data, { featureSettings })).setGeneric(generic, family);
-  }
+  const language = astrolabe.inscriptionLanguage;
+  const family = astrolabe.inscriptionFonts[language];
+  const face = fonts.get(family);
+  if (!face) return;
+  const featureSettings = astrolabe.inscriptionFeatures[language].map((tag) => `'${tag}'`).join(', ') || 'normal';
+  fonts.replace(new Font(family, face.data, { featureSettings }));
+  for (const generic of Object.values(INSCRIPTION_GENERICS)) fonts.setGeneric(generic, family);
 }

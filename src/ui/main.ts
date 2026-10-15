@@ -336,8 +336,7 @@ showInscriptionFont();
 inscriptionLanguage.addEventListener('change', () => {
   astrolabe.inscriptionLanguage = inscriptionLanguage.value as InscriptionLanguage;
   showInscriptionFont();
-  render();
-  saveSettings();
+  updateInscriptionFonts();
 });
 inscriptionFont.addEventListener('change', () => {
   const language = astrolabe.inscriptionLanguage;
