@@ -36,7 +36,8 @@
         "showCotangentScale": true,
         "concentricCalendar": false,
         "showEquationOfTime": false,
-        "altitudeNumbering": 10
+        "altitudeNumbering": 10,
+        "altitudeQuadrants": "upper"
       }
     },
     {
@@ -75,7 +76,8 @@
         "showCotangentScale": false,
         "concentricCalendar": false,
         "showEquationOfTime": false,
-        "altitudeNumbering": 10
+        "altitudeNumbering": 10,
+        "altitudeQuadrants": "upper"
       }
     },
     {
@@ -114,7 +116,8 @@
         "showCotangentScale": true,
         "concentricCalendar": false,
         "showEquationOfTime": false,
-        "altitudeNumbering": 10
+        "altitudeNumbering": 10,
+        "altitudeQuadrants": "upper"
       }
     },
     {
@@ -153,7 +156,8 @@
         "showCotangentScale": true,
         "concentricCalendar": false,
         "showEquationOfTime": false,
-        "altitudeNumbering": 10
+        "altitudeNumbering": 10,
+        "altitudeQuadrants": "upper"
       }
     },
     {
@@ -192,7 +196,8 @@
         "showCotangentScale": false,
         "concentricCalendar": true,
         "showEquationOfTime": true,
-        "altitudeNumbering": 10
+        "altitudeNumbering": 10,
+        "altitudeQuadrants": "upper"
       }
     }
   ]

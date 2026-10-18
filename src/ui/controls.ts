@@ -1,6 +1,7 @@
 import {
   type AlmucantarNumbers,
   type AltitudeNumbering,
+  type AltitudeQuadrants,
   Astrolabe,
   type BottomLeft,
   type BottomRight,
@@ -279,6 +280,14 @@ export const BACK_CONTROLS: Control[] = [
     options: Astrolabe.ALTITUDENUMBERINGOPTIONS,
     get: (a) => a.altitudeNumbering,
     set: (a, value: AltitudeNumbering) => (a.altitudeNumbering = value),
+  },
+  {
+    kind: 'select',
+    label: 'back-altitude-quadrants',
+    title: 'back-altitude-quadrants-tooltip',
+    options: Astrolabe.ALTITUDEQUADRANTSOPTIONS,
+    get: (a) => a.altitudeQuadrants,
+    set: (a, value: AltitudeQuadrants) => (a.altitudeQuadrants = value),
   },
   {
     kind: 'checkbox',

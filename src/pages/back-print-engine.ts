@@ -955,6 +955,14 @@ function buildBackLimb(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   for (count = interval; count <= 90; count += interval) {
     SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(count), 5, -(180 - count + 1), outerRadius - 4);
   }
+  if (myAstrolabe.altitudeQuadrants === 'all') {
+    for (count = interval; count <= 90; count += interval) {
+      SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(count), 5, count - 1, outerRadius - 4);
+    }
+    for (count = interval; count <= 90; count += interval) {
+      SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(count), 5, 180 - count + 1, outerRadius - 4);
+    }
+  }
 
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   // ==================== End Create Back ====================

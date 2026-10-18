@@ -35,6 +35,7 @@ export type TopRight = (typeof Astrolabe.TOPRIGHTOPTIONS)[number][0];
 export type BottomLeft = (typeof Astrolabe.BOTTOMLEFTOPTIONS)[number][0];
 export type BottomRight = (typeof Astrolabe.BOTTOMRIGHTOPTIONS)[number][0];
 export type AltitudeNumbering = (typeof Astrolabe.ALTITUDENUMBERINGOPTIONS)[number][0];
+export type AltitudeQuadrants = (typeof Astrolabe.ALTITUDEQUADRANTSOPTIONS)[number][0];
 export type ReteType = (typeof Astrolabe.RETEOPTIONS)[number][0];
 export type InscriptionLanguage = 'english' | 'arabic';
 
@@ -113,6 +114,10 @@ export class Astrolabe {
   static readonly ALTITUDENUMBERINGOPTIONS = [
     [5, 'back-altitude-numbering-5'],
     [10, 'back-altitude-numbering-10'],
+  ] as const;
+  static readonly ALTITUDEQUADRANTSOPTIONS = [
+    ['upper', 'back-altitude-quadrants-upper'],
+    ['all', 'back-altitude-quadrants-all'],
   ] as const;
   static readonly RETEOPTIONS = [
     ['classic', 'rete-style-classic'],
@@ -303,6 +308,8 @@ export class Astrolabe {
   concentricCalendar: boolean;
   /** Altitude numbering interval in degrees on the back. */
   altitudeNumbering: AltitudeNumbering;
+  /** Quadrants with altitude numbers. */
+  altitudeQuadrants: AltitudeQuadrants;
   frontPrintOption: FrontPrintOption;
   /** show horizon plate */
   showHorizonPlate: boolean;
@@ -397,6 +404,7 @@ export class Astrolabe {
     this.showLunarMansions = false;
     this.showEquationOfTime = false;
     this.altitudeNumbering = 10;
+    this.altitudeQuadrants = 'upper';
     this.frontPrintOption = 'climate-and-mater'; // default to printing both
     this.showHorizonPlate = false;
 
