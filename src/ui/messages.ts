@@ -231,6 +231,8 @@ export type MessageId =
   | 'back-altitude-quadrants-tooltip'
   | 'back-altitude-quadrants-upper'
   | 'back-altitude-quadrants-all'
+  | 'back-zodiac-and-calendar'
+  | 'back-zodiac-and-calendar-tooltip'
   | 'back-zodiac-symbols'
   | 'back-zodiac-symbols-tooltip'
   | 'back-lunar-mansions'

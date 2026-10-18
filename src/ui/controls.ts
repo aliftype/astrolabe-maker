@@ -291,10 +291,18 @@ export const BACK_CONTROLS: Control[] = [
   },
   {
     kind: 'checkbox',
+    label: 'back-zodiac-and-calendar',
+    title: 'back-zodiac-and-calendar-tooltip',
+    get: (a) => a.showZodiacAndCalendar,
+    set: (a, v) => (a.showZodiacAndCalendar = v),
+  },
+  {
+    kind: 'checkbox',
     label: 'back-zodiac-symbols',
     title: 'back-zodiac-symbols-tooltip',
     get: (a) => a.zodiacSymbols,
     set: (a, v) => (a.zodiacSymbols = v),
+    enabled: (a) => a.showZodiacAndCalendar,
   },
   {
     kind: 'checkbox',
@@ -316,6 +324,7 @@ export const BACK_CONTROLS: Control[] = [
     title: 'back-concentric-calendar-tooltip',
     get: (a) => a.concentricCalendar,
     set: (a, v) => (a.concentricCalendar = v),
+    enabled: (a) => a.showZodiacAndCalendar,
   },
   {
     kind: 'checkbox',

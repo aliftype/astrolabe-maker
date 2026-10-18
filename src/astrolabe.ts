@@ -310,6 +310,8 @@ export class Astrolabe {
   altitudeNumbering: AltitudeNumbering;
   /** Quadrants with altitude numbers. */
   altitudeQuadrants: AltitudeQuadrants;
+  /** Show the zodiac and calendar rings together. */
+  showZodiacAndCalendar: boolean;
   frontPrintOption: FrontPrintOption;
   /** show horizon plate */
   showHorizonPlate: boolean;
@@ -405,6 +407,7 @@ export class Astrolabe {
     this.showEquationOfTime = false;
     this.altitudeNumbering = 10;
     this.altitudeQuadrants = 'upper';
+    this.showZodiacAndCalendar = true;
     this.frontPrintOption = 'climate-and-mater'; // default to printing both
     this.showHorizonPlate = false;
 

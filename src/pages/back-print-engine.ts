@@ -873,17 +873,19 @@ function buildBackLimb(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   ctx.beginPath();
   ctx.arc(0, 0, outerRadius - 15, 0, 2 * Math.PI);
   ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0, 0, outerRadius - 30, 0, 2 * Math.PI);
-  ctx.stroke();
-
-  // create 30 degree marks
-  for (count = 1; count <= 12; count++) {
+  if (myAstrolabe.showZodiacAndCalendar) {
     ctx.beginPath();
-    ctx.moveTo(outerRadius - 30, 0);
-    ctx.lineTo(outerRadius, 0);
+    ctx.arc(0, 0, outerRadius - 30, 0, 2 * Math.PI);
     ctx.stroke();
-    ctx.rotate(toRadians(-30));
+
+    // create 30 degree marks
+    for (count = 1; count <= 12; count++) {
+      ctx.beginPath();
+      ctx.moveTo(outerRadius - 30, 0);
+      ctx.lineTo(outerRadius, 0);
+      ctx.stroke();
+      ctx.rotate(toRadians(-30));
+    }
   }
 
   // create 10 degree marks
@@ -915,34 +917,36 @@ function buildBackLimb(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     ctx.rotate(toRadians(-1));
   }
 
-  if (myAstrolabe.zodiacSymbols) {
-    //Mark Zodiac symbols
-    ctx.save();
-    ctx.rotate(toRadians(75));
-    for (count = 0; count <= 11; count++) {
-      ZodiacSigns.placeSignNumAt(ctx, count + 1, { x: 0, y: -(outerRadius - 22) }, 0.35, 0.35);
-      ctx.rotate(toRadians(-30));
+  if (myAstrolabe.showZodiacAndCalendar) {
+    if (myAstrolabe.zodiacSymbols) {
+      //Mark Zodiac symbols
+      ctx.save();
+      ctx.rotate(toRadians(75));
+      for (count = 0; count <= 11; count++) {
+        ZodiacSigns.placeSignNumAt(ctx, count + 1, { x: 0, y: -(outerRadius - 22) }, 0.35, 0.35);
+        ctx.rotate(toRadians(-30));
+      }
+      ctx.restore();
+    } else {
+      //Mark Zodiac Labels
+      ctx.font = '10px serif';
+      for (count = 0; count <= 11; count++) {
+        SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.ZODIAC[count], 10, -(count * 30 + 15), outerRadius - 25);
+      }
     }
-    ctx.restore();
-  } else {
-    //Mark Zodiac Labels
-    ctx.font = '10px serif';
-    for (count = 0; count <= 11; count++) {
-      SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.ZODIAC[count], 10, -(count * 30 + 15), outerRadius - 25);
-    }
-  }
 
-  //Mark Zodiac Degrees
-  ctx.font = '5px serif';
-  for (count = 0; count <= 11; count++) {
-    for (count1 = 1; count1 <= 3; count1++) {
-      SVGToolKit.drawOutsideCircularText(
-        ctx,
-        myAstrolabe.scaleDigits(count1 * 10),
-        5,
-        -(count * 30 + count1 * 10 - 1),
-        outerRadius - 14,
-      );
+    //Mark Zodiac Degrees
+    ctx.font = '5px serif';
+    for (count = 0; count <= 11; count++) {
+      for (count1 = 1; count1 <= 3; count1++) {
+        SVGToolKit.drawOutsideCircularText(
+          ctx,
+          myAstrolabe.scaleDigits(count1 * 10),
+          5,
+          -(count * 30 + count1 * 10 - 1),
+          outerRadius - 14,
+        );
+      }
     }
   }
 
@@ -1086,15 +1090,16 @@ export function createBack(fonts: FontSet, myAstrolabe: Astrolabe): string {
   ctx.save();
   buildBackLimb(ctx, myAstrolabe);
   ctx.restore();
-  ctx.save();
 
-  if (myAstrolabe.concentricCalendar) {
-    buildConcentricCalendarRing(ctx, myAstrolabe);
-  } else {
-    buildCalendarRing(ctx, myAstrolabe);
+  if (myAstrolabe.showZodiacAndCalendar) {
+    ctx.save();
+    if (myAstrolabe.concentricCalendar) {
+      buildConcentricCalendarRing(ctx, myAstrolabe);
+    } else {
+      buildCalendarRing(ctx, myAstrolabe);
+    }
+    ctx.restore();
   }
-
-  ctx.restore();
 
   //print third and fourth quadrant
   ctx.save();
