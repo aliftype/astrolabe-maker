@@ -18,7 +18,8 @@
  * Ported from https://github.com/wymarc/astrolabe-generator/blob/c351afa/src/main/java/com/wymarc/astrolabe/generator/printengines/postscript/BackPrintEngine.java
  */
 
-import { Astrolabe } from '../astrolabe.ts';
+import { type LimbNumberForm, abjadOnLimb } from '../abjad.ts';
+import { type AltitudeNumerals, Astrolabe } from '../astrolabe.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toRadians } from '../math/astro-math.ts';
 import { InterSect } from '../math/inter-sect.ts';
@@ -846,10 +847,16 @@ function buildLunarMansions(ctx: GraphicsContext, myAstrolabe: Astrolabe): void 
 /**
  * Computes the markings for the back bezel
  */
-function buildBackLimb(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
+function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrolabe): void {
   const outerRadius = myAstrolabe.materRadius;
   let count: number;
   let count1: number;
+  // Allow 12 units for numbered cells and 5 for tick labels.
+  const abjadForm = ALTITUDE_ABJAD_FORMS[myAstrolabe.altitudeNumerals];
+  const useCells = myAstrolabe.backScaleLayout === 'cells';
+  const shift = useCells ? 7 : 0;
+  const nameScale = (15 - shift) / 15;
+  const nameCentre = outerRadius - 22.5 - shift / 2;
 
   // ==================== Create Back ====================
   // Draw outer circle
@@ -865,13 +872,13 @@ function buildBackLimb(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   // Draw degree rings
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   ctx.beginPath();
-  ctx.arc(0, 0, outerRadius - 5, 0, 2 * Math.PI);
+  ctx.arc(0, 0, outerRadius - 5 - shift, 0, 2 * Math.PI);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(0, 0, outerRadius - 10, 0, 2 * Math.PI);
+  ctx.arc(0, 0, outerRadius - 10 - shift, 0, 2 * Math.PI);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(0, 0, outerRadius - 15, 0, 2 * Math.PI);
+  ctx.arc(0, 0, outerRadius - 15 - shift, 0, 2 * Math.PI);
   ctx.stroke();
   if (myAstrolabe.showZodiacAndCalendar) {
     ctx.beginPath();
@@ -891,18 +898,18 @@ function buildBackLimb(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   // create 10 degree marks
   for (count = 1; count <= 36; count++) {
     ctx.beginPath();
-    ctx.moveTo(outerRadius - 15, 0);
+    ctx.moveTo(outerRadius - 15 - shift, 0);
     ctx.lineTo(outerRadius, 0);
     ctx.stroke();
     ctx.rotate(toRadians(-10));
   }
 
-  // create 5 degree marks
+  // Extend the 5° marks through the number band in the cell layout.
   ctx.rotate(toRadians(-5)); //we make the 5 deg marks by rotating the 10 deg marks 5 deg
   for (count = 1; count <= 36; count++) {
     ctx.beginPath();
-    ctx.moveTo(outerRadius - 13, 0);
-    ctx.lineTo(outerRadius - 2, 0);
+    ctx.moveTo(outerRadius - 13 - shift, 0);
+    ctx.lineTo(useCells ? outerRadius : outerRadius - 2, 0);
     ctx.stroke();
     ctx.rotate(toRadians(-10));
   }
@@ -911,8 +918,8 @@ function buildBackLimb(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   // create degree marks
   for (count = 1; count <= 360; count++) {
     ctx.beginPath();
-    ctx.moveTo(outerRadius - 10, 0);
-    ctx.lineTo(outerRadius - 5, 0);
+    ctx.moveTo(outerRadius - 10 - shift, 0);
+    ctx.lineTo(outerRadius - 5 - shift, 0);
     ctx.stroke();
     ctx.rotate(toRadians(-1));
   }
@@ -923,15 +930,18 @@ function buildBackLimb(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
       ctx.save();
       ctx.rotate(toRadians(75));
       for (count = 0; count <= 11; count++) {
-        ZodiacSigns.placeSignNumAt(ctx, count + 1, { x: 0, y: -(outerRadius - 22) }, 0.35, 0.35);
+        const scale = 0.35 * nameScale;
+        ZodiacSigns.placeSignNumAt(ctx, count + 1, { x: 0, y: -(nameCentre + 0.5 * nameScale) }, scale, scale);
         ctx.rotate(toRadians(-30));
       }
       ctx.restore();
     } else {
       //Mark Zodiac Labels
-      ctx.font = '10px serif';
+      const size = 10 * nameScale;
+      ctx.font = `${size}px serif`;
       for (count = 0; count <= 11; count++) {
-        SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.ZODIAC[count], 10, -(count * 30 + 15), outerRadius - 25);
+        const radius = nameCentre - 2.5 * nameScale;
+        SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.ZODIAC[count], size, -(count * 30 + 15), radius);
       }
     }
 
@@ -944,32 +954,102 @@ function buildBackLimb(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
           myAstrolabe.scaleDigits(count1 * 10),
           5,
           -(count * 30 + count1 * 10 - 1),
-          outerRadius - 14,
+          outerRadius - 14 - shift,
         );
       }
     }
   }
 
   //Mark degrees
-  ctx.font = '5px serif';
-  const interval = myAstrolabe.altitudeNumbering;
-  for (count = interval; count <= 90; count += interval) {
-    SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(count), 5, -(count - 1), outerRadius - 4);
-  }
-  for (count = interval; count <= 90; count += interval) {
-    SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(count), 5, -(180 - count + 1), outerRadius - 4);
-  }
-  if (myAstrolabe.altitudeQuadrants === 'all') {
+  if (useCells) {
+    labelAltitudeCells(ctx, fonts, myAstrolabe, abjadForm, outerRadius - 5 - shift);
+  } else {
+    ctx.font = '5px serif';
+    const interval = myAstrolabe.altitudeNumbering;
     for (count = interval; count <= 90; count += interval) {
-      SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(count), 5, count - 1, outerRadius - 4);
+      SVGToolKit.drawOutsideCircularText(
+        ctx,
+        abjadForm ? abjadOnLimb(count, abjadForm) : myAstrolabe.scaleDigits(count),
+        5,
+        -(count - 1),
+        outerRadius - 4,
+      );
     }
     for (count = interval; count <= 90; count += interval) {
-      SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(count), 5, 180 - count + 1, outerRadius - 4);
+      SVGToolKit.drawOutsideCircularText(
+        ctx,
+        abjadForm ? abjadOnLimb(count, abjadForm) : myAstrolabe.scaleDigits(count),
+        5,
+        -(180 - count + 1),
+        outerRadius - 4,
+      );
+    }
+    if (myAstrolabe.altitudeQuadrants === 'all') {
+      for (count = interval; count <= 90; count += interval) {
+        SVGToolKit.drawOutsideCircularText(
+          ctx,
+          abjadForm ? abjadOnLimb(count, abjadForm) : myAstrolabe.scaleDigits(count),
+          5,
+          count - 1,
+          outerRadius - 4,
+        );
+      }
+      for (count = interval; count <= 90; count += interval) {
+        SVGToolKit.drawOutsideCircularText(
+          ctx,
+          abjadForm ? abjadOnLimb(count, abjadForm) : myAstrolabe.scaleDigits(count),
+          5,
+          180 - count + 1,
+          outerRadius - 4,
+        );
+      }
     }
   }
 
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   // ==================== End Create Back ====================
+}
+
+/** The form of the numbers on each abjad altitude scale. */
+const ALTITUDE_ABJAD_FORMS: Partial<Record<AltitudeNumerals, LimbNumberForm>> = {
+  abjad: 'full',
+  'abjad-single-letters': 'single-letters',
+};
+
+/**
+ * Count from the east–west line to 90° at the throne or bottom. Centre outward-facing labels in the 5° cells ending
+ * at their values.
+ */
+function labelAltitudeCells(
+  ctx: GraphicsContext,
+  fonts: FontSet,
+  myAstrolabe: Astrolabe,
+  form: LimbNumberForm | undefined,
+  innerRadius: number,
+): void {
+  const face = fonts.get('arabic')!.forNumbers();
+  const interval = myAstrolabe.altitudeNumbering;
+  const altitudes = Array.from({ length: 90 / interval }, (_, i) => interval * (i + 1));
+  const labels = altitudes.map((altitude) => (form ? abjadOnLimb(altitude, form) : myAstrolabe.scaleDigits(altitude)));
+  const { size, baselineRadius } = SVGToolKit.fitLabelsInBand(
+    face,
+    labels,
+    innerRadius,
+    myAstrolabe.materRadius,
+    toRadians(5),
+    1,
+    12,
+    1,
+  );
+  // Measure cell centres clockwise from east. Angles above the east–west line are negative.
+  const sides = myAstrolabe.altitudeQuadrants === 'all' ? [-1, 1] : [-1];
+  for (const side of sides) {
+    altitudes.forEach((altitude, i) => {
+      for (const centre of [altitude - 2.5, 180 - altitude + 2.5]) {
+        SVGToolKit.fillBentText(ctx, face, size, labels[i], toRadians(side * centre), baselineRadius, 1);
+      }
+    });
+  }
 }
 
 /**
@@ -1088,7 +1168,7 @@ export function createBack(fonts: FontSet, myAstrolabe: Astrolabe): string {
     ctx.restore();
   }
   ctx.save();
-  buildBackLimb(ctx, myAstrolabe);
+  buildBackLimb(ctx, fonts, myAstrolabe);
   ctx.restore();
 
   if (myAstrolabe.showZodiacAndCalendar) {

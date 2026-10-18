@@ -1110,19 +1110,16 @@ function labelLimbCells(
   const labels = Array.from({ length: 72 }, (_, i) =>
     form ? abjadOnLimb(5 * (i + 1), form) : myAstrolabe.scaleDigits(5 * (i + 1)),
   );
-  // Fit all labels within the band and the widest label within a cell, leaving 2 units of padding on each side.
-  const boxes = labels.map((label) => face.inkBox(label, 12));
-  const top = Math.max(...boxes.map((box) => box.top));
-  const bottom = Math.min(...boxes.map((box) => box.bottom));
-  const maxWidth = Math.max(...boxes.map((box) => box.right - box.left));
-  const cellWidth = (toRadians(5) * (innerRadius + outerRadius)) / 2;
-  const size = Math.min(
+  const { size, baselineRadius } = SVGToolKit.fitLabelsInBand(
+    face,
+    labels,
+    innerRadius,
+    outerRadius,
+    toRadians(5),
+    2,
     hasHourRing ? 8 : 12,
-    (12 * (outerRadius - innerRadius - 4)) / (top - bottom),
-    (12 * (cellWidth - 4)) / maxWidth,
+    -1,
   );
-  // The tops of the letters face the centre, so the baseline is on the outer side of the ink.
-  const baselineRadius = (innerRadius + outerRadius) / 2 + ((top + bottom) / 2) * (size / 12);
   if (!hasHourRing) {
     for (let degree = 0; degree < 360; degree += 5) {
       const angle = toRadians(degree - 90);

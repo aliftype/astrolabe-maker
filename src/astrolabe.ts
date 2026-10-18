@@ -35,7 +35,9 @@ export type TopRight = (typeof Astrolabe.TOPRIGHTOPTIONS)[number][0];
 export type BottomLeft = (typeof Astrolabe.BOTTOMLEFTOPTIONS)[number][0];
 export type BottomRight = (typeof Astrolabe.BOTTOMRIGHTOPTIONS)[number][0];
 export type AltitudeNumbering = (typeof Astrolabe.ALTITUDENUMBERINGOPTIONS)[number][0];
+export type BackScaleLayout = (typeof Astrolabe.BACKSCALELAYOUTOPTIONS)[number][0];
 export type AltitudeQuadrants = (typeof Astrolabe.ALTITUDEQUADRANTSOPTIONS)[number][0];
+export type AltitudeNumerals = (typeof Astrolabe.ALTITUDENUMERALSOPTIONS)[number][0];
 export type ReteType = (typeof Astrolabe.RETEOPTIONS)[number][0];
 export type InscriptionLanguage = 'english' | 'arabic';
 
@@ -111,6 +113,10 @@ export class Astrolabe {
     ['12-shadow-square', 'back-bottom-right-12-shadow-square'],
     ['horizontal-shadow-scale', 'back-bottom-right-horizontal-shadow-scale'],
   ] as const;
+  static readonly BACKSCALELAYOUTOPTIONS = [
+    ['cells', 'back-scale-layout-cells'],
+    ['ticks', 'back-scale-layout-ticks'],
+  ] as const;
   static readonly ALTITUDENUMBERINGOPTIONS = [
     [5, 'back-altitude-numbering-5'],
     [10, 'back-altitude-numbering-10'],
@@ -118,6 +124,11 @@ export class Astrolabe {
   static readonly ALTITUDEQUADRANTSOPTIONS = [
     ['upper', 'back-altitude-quadrants-upper'],
     ['all', 'back-altitude-quadrants-all'],
+  ] as const;
+  static readonly ALTITUDENUMERALSOPTIONS = [
+    ['digits', 'back-altitude-numerals-digits'],
+    ['abjad', 'back-altitude-numerals-abjad'],
+    ['abjad-single-letters', 'back-altitude-numerals-abjad-single-letters'],
   ] as const;
   static readonly RETEOPTIONS = [
     ['classic', 'rete-style-classic'],
@@ -256,6 +267,8 @@ export class Astrolabe {
   plateLabels: LabelDetail = 'simple';
   /** Position of altitude numbers relative to the meridian. */
   almucantarNumbers: AlmucantarNumbers = 'meridian';
+  /** The altitude, zodiac and calendar scales on the back share a layout. */
+  backScaleLayout: BackScaleLayout = 'ticks';
   /** in degrees */
   get azimuthInterval(): number {
     return this.degreeInterval === 10 ? 10 : 5;
@@ -310,6 +323,8 @@ export class Astrolabe {
   altitudeNumbering: AltitudeNumbering;
   /** Quadrants with altitude numbers. */
   altitudeQuadrants: AltitudeQuadrants;
+  /** Numerals used on the back's altitude scale: digits, full abjad, or single letters. */
+  altitudeNumerals: AltitudeNumerals;
   /** Show the zodiac and calendar rings together. */
   showZodiacAndCalendar: boolean;
   frontPrintOption: FrontPrintOption;
@@ -407,6 +422,7 @@ export class Astrolabe {
     this.showEquationOfTime = false;
     this.altitudeNumbering = 10;
     this.altitudeQuadrants = 'upper';
+    this.altitudeNumerals = 'digits';
     this.showZodiacAndCalendar = true;
     this.frontPrintOption = 'climate-and-mater'; // default to printing both
     this.showHorizonPlate = false;

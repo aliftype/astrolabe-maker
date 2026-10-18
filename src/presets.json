@@ -36,9 +36,11 @@
         "showCotangentScale": true,
         "concentricCalendar": false,
         "showEquationOfTime": false,
+        "backScaleLayout": "ticks",
         "altitudeNumbering": 10,
         "altitudeQuadrants": "upper",
-        "showZodiacAndCalendar": true
+        "showZodiacAndCalendar": true,
+        "altitudeNumerals": "digits"
       }
     },
     {
@@ -77,9 +79,11 @@
         "showCotangentScale": false,
         "concentricCalendar": false,
         "showEquationOfTime": false,
+        "backScaleLayout": "ticks",
         "altitudeNumbering": 10,
         "altitudeQuadrants": "upper",
-        "showZodiacAndCalendar": true
+        "showZodiacAndCalendar": true,
+        "altitudeNumerals": "digits"
       }
     },
     {
@@ -118,9 +122,11 @@
         "showCotangentScale": true,
         "concentricCalendar": false,
         "showEquationOfTime": false,
+        "backScaleLayout": "ticks",
         "altitudeNumbering": 10,
         "altitudeQuadrants": "upper",
-        "showZodiacAndCalendar": true
+        "showZodiacAndCalendar": true,
+        "altitudeNumerals": "digits"
       }
     },
     {
@@ -159,9 +165,11 @@
         "showCotangentScale": true,
         "concentricCalendar": false,
         "showEquationOfTime": false,
+        "backScaleLayout": "ticks",
         "altitudeNumbering": 10,
         "altitudeQuadrants": "upper",
-        "showZodiacAndCalendar": true
+        "showZodiacAndCalendar": true,
+        "altitudeNumerals": "digits"
       }
     },
     {
@@ -200,9 +208,11 @@
         "showCotangentScale": false,
         "concentricCalendar": true,
         "showEquationOfTime": true,
+        "backScaleLayout": "ticks",
         "altitudeNumbering": 10,
         "altitudeQuadrants": "upper",
-        "showZodiacAndCalendar": true
+        "showZodiacAndCalendar": true,
+        "altitudeNumerals": "digits"
       }
     }
   ]

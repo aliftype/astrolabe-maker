@@ -1,8 +1,10 @@
 import {
   type AlmucantarNumbers,
   type AltitudeNumbering,
+  type AltitudeNumerals,
   type AltitudeQuadrants,
   Astrolabe,
+  type BackScaleLayout,
   type BottomLeft,
   type BottomRight,
   type DegreeInterval,
@@ -275,6 +277,14 @@ export const BACK_CONTROLS: Control[] = [
   { kind: 'separator' },
   {
     kind: 'select',
+    label: 'back-scale-layout',
+    title: 'back-scale-layout-tooltip',
+    options: Astrolabe.BACKSCALELAYOUTOPTIONS,
+    get: (a) => a.backScaleLayout,
+    set: (a, value: BackScaleLayout) => (a.backScaleLayout = value),
+  },
+  {
+    kind: 'select',
     label: 'back-altitude-numbering',
     title: 'back-altitude-numbering-tooltip',
     options: Astrolabe.ALTITUDENUMBERINGOPTIONS,
@@ -288,6 +298,14 @@ export const BACK_CONTROLS: Control[] = [
     options: Astrolabe.ALTITUDEQUADRANTSOPTIONS,
     get: (a) => a.altitudeQuadrants,
     set: (a, value: AltitudeQuadrants) => (a.altitudeQuadrants = value),
+  },
+  {
+    kind: 'select',
+    label: 'back-altitude-numerals',
+    title: 'back-altitude-numerals-tooltip',
+    options: Astrolabe.ALTITUDENUMERALSOPTIONS,
+    get: (a) => a.altitudeNumerals,
+    set: (a, value: AltitudeNumerals) => (a.altitudeNumerals = value),
   },
   {
     kind: 'checkbox',

@@ -173,6 +173,36 @@ function splitBezier(points: Point[], t: number): [Point[], Point[]] {
 }
 
 /**
+ * Returns a font size and baseline radius that fit the labels in a circular band. The widest label must also fit
+ * within a cell of the given angle in radians, with padding on each side. The size does not exceed maxSize.
+ * Letter tops point away from the centre for side 1 and toward it for side -1, as in fillBentText.
+ */
+export function fitLabelsInBand(
+  face: Font,
+  labels: string[],
+  innerRadius: number,
+  outerRadius: number,
+  cellAngle: number,
+  padding: number,
+  maxSize: number,
+  side: 1 | -1,
+): { size: number; baselineRadius: number } {
+  const boxes = labels.map((label) => face.inkBox(label, 12));
+  const top = Math.max(...boxes.map((box) => box.top));
+  const bottom = Math.min(...boxes.map((box) => box.bottom));
+  const maxWidth = Math.max(...boxes.map((box) => box.right - box.left));
+  const cellWidth = (cellAngle * (innerRadius + outerRadius)) / 2;
+  const size = Math.min(
+    maxSize,
+    (12 * (outerRadius - innerRadius - 2 * padding)) / (top - bottom),
+    (12 * (cellWidth - 2 * padding)) / maxWidth,
+  );
+  // Centre the ink in the band: the baseline is on the side of the ink away from the letter tops.
+  const baselineRadius = (innerRadius + outerRadius) / 2 - side * ((top + bottom) / 2) * (size / 12);
+  return { size, baselineRadius };
+}
+
+/**
  * Centre the text at the given angle in radians. Bend each glyph around its advance midpoint. Move vertical strips as
  * rigid units to preserve stem widths and Arabic joins. Side 1 faces outwards and −1 inwards.
  */
