@@ -242,7 +242,7 @@ function buildAlidade(ctx: GraphicsContext, myAstrolabe: Astrolabe, counterChang
 
   // Equation of time scale
   if (myAstrolabe.showEquationOfTime) {
-    const outerlimit = myAstrolabe.materRadius - 80;
+    const outerlimit = myAstrolabe.backInnerRadius - 13;
     const innerLimit = outerlimit / 4.0;
     let h: number;
     let label: boolean;
@@ -290,7 +290,7 @@ function buildAlidade(ctx: GraphicsContext, myAstrolabe: Astrolabe, counterChang
   // reference scale for Sine Quadrant and unequal hours
   if (myAstrolabe.topLeft !== 'blank') {
     // mark the left arm with an arbitrary scale for reference
-    const radius = myAstrolabe.materRadius - 67;
+    const radius = myAstrolabe.backInnerRadius;
     const pivotRadius = 25;
     const scaleLength = radius - pivotRadius;
     const step = scaleLength / 60.0; // 60 divisions

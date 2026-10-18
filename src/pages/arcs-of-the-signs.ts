@@ -86,7 +86,7 @@ export function buildArcsOfSignsEqual(ctx: GraphicsContext, myAstrolabe: Astrola
   // compute size of arc that contains the scale and draw it
   // note eventually this will be done by looking at what rings are drawn and figuring
   // the remaining radius
-  const outerRadius = myAstrolabe.materRadius - 67;
+  const outerRadius = myAstrolabe.backInnerRadius;
   const innerRadius = outerRadius - 108;
   let arcInterval: number;
 
@@ -261,7 +261,7 @@ export function buildArcsOfSignsProjected(ctx: GraphicsContext, myAstrolabe: Ast
   // compute size of arc that contains the scale.
   // note eventually this will be done by looking at what rings are drawn and figuring
   // the remaining radius
-  const outerRadius = myAstrolabe.materRadius - 67;
+  const outerRadius = myAstrolabe.backInnerRadius;
 
   // compute equator line radius - because the size and placement of the arcs scale
   // will vary, we can't depend on using the myAstrolabe.equator function

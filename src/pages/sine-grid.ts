@@ -18,7 +18,7 @@ export function buildSineGrid(ctx: GraphicsContext, myAstrolabe: Astrolabe): voi
   //compute size of arc that contains the scale and draw it
   // note eventually this will be done by looking at what rings are drawn and figuring
   // the remaining radius
-  const radius = myAstrolabe.materRadius - 67;
+  const radius = myAstrolabe.backInnerRadius;
 
   //Print outline of scale
 

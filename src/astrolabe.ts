@@ -269,6 +269,14 @@ export class Astrolabe {
   almucantarNumbers: AlmucantarNumbers = 'meridian';
   /** The altitude, zodiac and calendar scales on the back share a layout. */
   backScaleLayout: BackScaleLayout = 'ticks';
+  /** The radius of the inner edge of the back's rim, which holds the altitude scale and the zodiac ring. */
+  get backRimInnerRadius(): number {
+    return this.materRadius - 30;
+  }
+  /** Outer radius available inside the calendar ring. */
+  get backInnerRadius(): number {
+    return this.backRimInnerRadius - 37;
+  }
   /** in degrees */
   get azimuthInterval(): number {
     return this.degreeInterval === 10 ? 10 : 5;

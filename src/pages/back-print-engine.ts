@@ -34,7 +34,7 @@ import * as ZodiacSigns from '../graphics/zodiac-signs.ts';
  * Builds the default offset calendar ring
  */
 function buildCalendarRing(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
-  let calendarRadius = myAstrolabe.materRadius - 32; //astrolabe radius - width of zodiac ring
+  let calendarRadius = myAstrolabe.backRimInnerRadius - 2; //inside the zodiac ring
   let count: number;
   let count2: number; // counters
 
@@ -45,8 +45,8 @@ function buildCalendarRing(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   ctx.rotate(toRadians(lineOfApsides)); // rotate to line up line of apsides with 0 degrees
   // draw Line of Apsides
   ctx.beginPath();
-  ctx.moveTo(-(myAstrolabe.materRadius - 30), 0);
-  ctx.lineTo(myAstrolabe.materRadius - 30, 0);
+  ctx.moveTo(-myAstrolabe.backRimInnerRadius, 0);
+  ctx.lineTo(myAstrolabe.backRimInnerRadius, 0);
   ctx.stroke();
 
   //step 2 find the offset and set the origin to it
@@ -156,7 +156,7 @@ function buildCalendarRing(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
  * Builds the concentric calendar ring
  */
 function buildConcentricCalendarRing(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
-  const calendarRadius = myAstrolabe.materRadius - 37; //astrolabe radius - width of zodiac ring
+  const calendarRadius = myAstrolabe.backRimInnerRadius - 7; //inside the zodiac ring
   let count: number;
   let count2: number; // counters
 
@@ -166,8 +166,8 @@ function buildConcentricCalendarRing(ctx: GraphicsContext, myAstrolabe: Astrolab
   ctx.rotate(toRadians(lineOfApsides)); // rotate to line up line of apsides with 0 degrees
   // draw Line of Apsides
   ctx.beginPath();
-  ctx.moveTo(-(myAstrolabe.materRadius - 30), 0);
-  ctx.lineTo(myAstrolabe.materRadius - 30, 0);
+  ctx.moveTo(-myAstrolabe.backRimInnerRadius, 0);
+  ctx.lineTo(myAstrolabe.backRimInnerRadius, 0);
   ctx.stroke();
   ctx.rotate(toRadians(-lineOfApsides)); // rotate back
 
@@ -267,7 +267,7 @@ function buildUnequalHoursBack(ctx: GraphicsContext, myAstrolabe: Astrolabe): vo
   //compute size of arc that contains the scale and draw it
   // note eventually this will be done by looking at what rings are drawn and figuring
   // the remaining radius
-  const unequalRadius = myAstrolabe.materRadius - 67;
+  const unequalRadius = myAstrolabe.backInnerRadius;
   let i: number;
   let ri: number;
   let myInterSect: InterSect;
@@ -371,7 +371,7 @@ function buildUnequalHoursBack(ctx: GraphicsContext, myAstrolabe: Astrolabe): vo
  */
 function buildCotangentScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   // compute the radius of the scale. Should intersect corners of shadow squares, if any
-  const cotangentRadius = myAstrolabe.materRadius - 80;
+  const cotangentRadius = myAstrolabe.backInnerRadius - 13;
 
   // rotate to place center of scale at 0 degrees and mark
   ctx.rotate(toRadians(90));
@@ -431,7 +431,7 @@ function buildShadowSquare(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   //compute size of box
   // note eventually this will be done by looking at what rings are drawn and figuring
   // the remaining radius
-  let shadowRadius = myAstrolabe.materRadius - 67;
+  let shadowRadius = myAstrolabe.backInnerRadius;
   if (myAstrolabe.showCotangentScale) {
     //if we want to show the cotangent scale make room
     shadowRadius = shadowRadius - 13;
@@ -760,7 +760,7 @@ function buildLunarMansions(ctx: GraphicsContext, myAstrolabe: Astrolabe): void 
   //compute size of shadow square box
   //Needed even if no shadow Squares are to be printed
   let count: number;
-  let shadowRadius = myAstrolabe.materRadius - 67;
+  let shadowRadius = myAstrolabe.backInnerRadius;
   if (myAstrolabe.showCotangentScale) {
     //if we want to show the cotangent scale make room
     shadowRadius = shadowRadius - 13;
@@ -882,13 +882,13 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrol
   ctx.stroke();
   if (myAstrolabe.showZodiacAndCalendar) {
     ctx.beginPath();
-    ctx.arc(0, 0, outerRadius - 30, 0, 2 * Math.PI);
+    ctx.arc(0, 0, myAstrolabe.backRimInnerRadius, 0, 2 * Math.PI);
     ctx.stroke();
 
     // create 30 degree marks
     for (count = 1; count <= 12; count++) {
       ctx.beginPath();
-      ctx.moveTo(outerRadius - 30, 0);
+      ctx.moveTo(myAstrolabe.backRimInnerRadius, 0);
       ctx.lineTo(outerRadius, 0);
       ctx.stroke();
       ctx.rotate(toRadians(-30));
@@ -1076,15 +1076,15 @@ function labelBack(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
 
   if (myAstrolabe.showCotangentScale) {
     // make room
-    ownerPos = myAstrolabe.materRadius - 91;
-    correctionPos = myAstrolabe.materRadius - 101;
-    lonLabelPos = myAstrolabe.materRadius - 111;
-    localPos = myAstrolabe.materRadius - 121;
+    ownerPos = myAstrolabe.backInnerRadius - 24;
+    correctionPos = myAstrolabe.backInnerRadius - 34;
+    lonLabelPos = myAstrolabe.backInnerRadius - 44;
+    localPos = myAstrolabe.backInnerRadius - 54;
   } else {
-    ownerPos = myAstrolabe.materRadius - 78;
-    correctionPos = myAstrolabe.materRadius - 88;
-    lonLabelPos = myAstrolabe.materRadius - 98;
-    localPos = myAstrolabe.materRadius - 108;
+    ownerPos = myAstrolabe.backInnerRadius - 11;
+    correctionPos = myAstrolabe.backInnerRadius - 21;
+    lonLabelPos = myAstrolabe.backInnerRadius - 31;
+    localPos = myAstrolabe.backInnerRadius - 41;
   }
   ctx.font = '7px serif';
 
@@ -1123,7 +1123,7 @@ function labelBack(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
 }
 
 function drawEOT(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
-  const outerRadius = myAstrolabe.materRadius - 80;
+  const outerRadius = myAstrolabe.backInnerRadius - 13;
   const innerRadius = outerRadius / 4.0;
 
   const points = AstroMath.equationOfTimePoints(innerRadius, outerRadius, AstroMath.getT(myAstrolabe.epochYear));
