@@ -948,17 +948,12 @@ function buildBackLimb(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
 
   //Mark degrees
   ctx.font = '5px serif';
-  for (count = 1; count <= 9; count++) {
-    SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(count * 10), 5, -(count * 10 - 1), outerRadius - 4);
+  const interval = myAstrolabe.altitudeNumbering;
+  for (count = interval; count <= 90; count += interval) {
+    SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(count), 5, -(count - 1), outerRadius - 4);
   }
-  for (count = 1; count <= 9; count++) {
-    SVGToolKit.drawOutsideCircularText(
-      ctx,
-      myAstrolabe.scaleDigits(count * 10),
-      5,
-      -(180 - count * 10 + 1),
-      outerRadius - 4,
-    );
+  for (count = interval; count <= 90; count += interval) {
+    SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(count), 5, -(180 - count + 1), outerRadius - 4);
   }
 
   ctx.strokeStyle = ctx.fillStyle = '#000000';

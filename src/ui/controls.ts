@@ -1,5 +1,6 @@
 import {
   type AlmucantarNumbers,
+  type AltitudeNumbering,
   Astrolabe,
   type BottomLeft,
   type BottomRight,
@@ -271,6 +272,14 @@ export const BACK_CONTROLS: Control[] = [
     set: (a, value: BottomRight) => (a.bottomRight = value),
   },
   { kind: 'separator' },
+  {
+    kind: 'select',
+    label: 'back-altitude-numbering',
+    title: 'back-altitude-numbering-tooltip',
+    options: Astrolabe.ALTITUDENUMBERINGOPTIONS,
+    get: (a) => a.altitudeNumbering,
+    set: (a, value: AltitudeNumbering) => (a.altitudeNumbering = value),
+  },
   {
     kind: 'checkbox',
     label: 'back-zodiac-symbols',
