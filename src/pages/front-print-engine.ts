@@ -113,7 +113,7 @@ function numberAlmucantar(
   width?: number,
 ): void {
   if (myAstrolabe.almucantarNumbers === 'both-sides') {
-    const x = (width ?? ctx.measureText(label).width) / 2 + 1;
+    const x = (width ?? inkWidth(ctx, label)) / 2 + 1;
     SVGToolKit.centerText(ctx, label, -x, baseline);
     SVGToolKit.centerText(ctx, label, x, baseline);
   } else {
@@ -524,6 +524,12 @@ function centerTextOnPoint(ctx: GraphicsContext, text: string, x: number, y: num
   SVGToolKit.centerText(ctx, text, x, y + (ascent - descent) / 2);
 }
 
+/** Returns the width of the text's ink in the current font. */
+function inkWidth(ctx: GraphicsContext, text: string): number {
+  const { actualBoundingBoxLeft: left, actualBoundingBoxRight: right } = ctx.measureText(text);
+  return left + right;
+}
+
 /**
  * Put the latitude and longest day under their labels on opposite sides of the meridian (Oxford 37148).
  *
@@ -549,10 +555,10 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
   const northPoint = equatorRadius * Math.tan(latitude / 2);
   const columns = detailedPlateInscription(myAstrolabe);
   ctx.font = '12px arabic';
-  const labelWidths = columns.map(([label]) => ctx.measureText(label).width);
+  const labelWidths = columns.map(([label]) => inkWidth(ctx, label));
   ctx.setFont(numberFont);
   const columnXPositions = columns.map(
-    ([, value], i) => (i ? -1 : 1) * (Math.max(labelWidths[i], ctx.measureText(value).width) / 2 + 3),
+    ([, value], i) => (i ? -1 : 1) * (Math.max(labelWidths[i], inkWidth(ctx, value)) / 2 + 3),
   );
   columns.forEach(([, value], i) => SVGToolKit.centerText(ctx, value, columnXPositions[i], northPoint + 26));
   const inscriptionBottom =
@@ -588,7 +594,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
     // Keep labels from growing toward the zenith. Ignore cells cut by the rim when setting the size limit.
     if (cellTop > -capricornRadius) maxLabelSize = size;
     ctx.font = `${size}px arabic`;
-    const { width } = ctx.measureText(label);
+    const width = inkWidth(ctx, label);
     numberAlmucantar(ctx, myAstrolabe, gaps, label, bottom - (descent * size) / 7, width);
   }
 
@@ -651,7 +657,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
         const far = radiusAt(direction * value);
         const label = abjadOnScale(value);
         if (direction < 0 && far > capricornRadius - 2) continue;
-        if (distance(horizonPoint(near), horizonPoint(far)) < ctx.measureText(label).width + 1) continue;
+        if (distance(horizonPoint(near), horizonPoint(far)) < inkWidth(ctx, label) + 1) continue;
         const point = horizonPoint(radiusAt(direction * (value - interval / 2)));
         for (const side of [1, -1]) {
           ctx.save();
@@ -695,7 +701,8 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
   const meridianBottom = capricornRadius - 3;
   const meridianName = insertKashida('خط الزوال');
   const meridianFace = elongate(arabicFont, meridianName, 10, 0.8 * (meridianBottom - meridianTop));
-  if (meridianFace.stringWidth(meridianName, 10) <= meridianBottom - meridianTop) {
+  const { left, right } = meridianFace.inkBox(meridianName, 10);
+  if (right - left <= meridianBottom - meridianTop) {
     ctx.setFont(meridianFace);
     ctx.font = '10px arabic';
     ctx.save();

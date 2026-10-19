@@ -1189,14 +1189,10 @@ function labelArabicMansions(ctx: GraphicsContext, fonts: FontSet, radius: numbe
   const [inner, outer] = [radius - 55, radius - 20];
   const names = Astrolabe.ARABIC_LUNAR_MANSIONS.map((name) => insertKashida(name));
   const length = outer - inner - 6;
-  const inkHeight = Math.max(
-    ...names.map((name) => {
-      const { top, bottom } = face.inkBox(name, 1);
-      return top - bottom;
-    }),
-  );
-  const textWidth = Math.max(...names.map((name) => face.stringWidth(name, 1)));
-  const nameSize = Math.min((toRadians(6.43) * ((inner + outer) / 2) - 1) / inkHeight, length / textWidth);
+  const boxes = names.map((name) => face.inkBox(name, 1));
+  const inkHeight = Math.max(...boxes.map(({ top, bottom }) => top - bottom));
+  const inkWidth = Math.max(...boxes.map(({ left, right }) => right - left));
+  const nameSize = Math.min((toRadians(6.43) * ((inner + outer) / 2) - 1) / inkHeight, length / inkWidth);
   ctx.save();
   ctx.font = `${nameSize}px arabic`;
   ctx.direction = 'rtl';

@@ -38,7 +38,7 @@ function insertKashidaInRun(run: string): string {
 const ELONGATION_AXIS = 'MSHQ';
 
 /**
- * Returns a face elongated along ELONGATION_AXIS to make the text as wide as possible within the given width.
+ * Returns a face elongated along ELONGATION_AXIS to make the text's ink as wide as possible within the given width.
  * Returns the original face if it has no such axis.
  */
 export function elongate(face: Font, text: string, size: number, maxWidth: number): Font {
@@ -52,7 +52,8 @@ export function elongate(face: Font, text: string, size: number, maxWidth: numbe
   let { min: low, max: high } = face.axes[ELONGATION_AXIS];
   while (high - low > 0.1) {
     const value = (low + high) / 2;
-    if (elongated(value).stringWidth(text, size) > maxWidth) high = value;
+    const { left, right } = elongated(value).inkBox(text, size);
+    if (right - left > maxWidth) high = value;
     else low = value;
   }
   return elongated(Math.floor(low * 10) / 10);
