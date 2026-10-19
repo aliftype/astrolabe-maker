@@ -287,6 +287,40 @@ export class Astrolabe {
     'Alcharya',
     'Albotham',
   ];
+  /**
+   * The lunar mansions in Arabic, in al-Bīrūnī's order in al-Tafhīm, §164: with الفرغ المقدم and الفرغ المؤخر for the
+   * 26th and 27th, which he also gives, بطن الحوت for the 28th, and العواء without its final hamza.
+   */
+  static readonly ARABIC_LUNAR_MANSIONS = [
+    'الشرطان',
+    'البطين',
+    'الثريا',
+    'الدبران',
+    'الهقعة',
+    'الهنعة',
+    'الذراع',
+    'النثرة',
+    'الطرف',
+    'الجبهة',
+    'الزبرة',
+    'الصرفة',
+    'العوا',
+    'السماك',
+    'الغفر',
+    'الزبانى',
+    'الإكليل',
+    'القلب',
+    'الشولة',
+    'النعائم',
+    'البلدة',
+    'سعد الذابح',
+    'سعد بلع',
+    'سعد السعود',
+    'سعد الأخبية',
+    'الفرغ المقدم',
+    'الفرغ المؤخر',
+    'بطن الحوت',
+  ];
 
   /** name of user */
   userName: string;

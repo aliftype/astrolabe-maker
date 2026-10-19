@@ -789,7 +789,7 @@ function buildShadowSquare(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
 /**
  * computes and draws the Lunar Mansions
  */
-function buildLunarMansions(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
+function buildLunarMansions(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrolabe): void {
   //compute size of shadow square box
   //Needed even if no shadow Squares are to be printed
   let count: number;
@@ -856,6 +856,11 @@ function buildLunarMansions(ctx: GraphicsContext, myAstrolabe: Astrolabe): void 
   }
   // rotate back
   ctx.rotate(toRadians(173.61));
+
+  if (myAstrolabe.inscriptionLanguage === 'arabic') {
+    labelArabicMansions(ctx, fonts, mansionRadius);
+    return;
+  }
 
   // Label
   //Mark Zodiac Labels
@@ -1157,6 +1162,61 @@ function labelArabicSigns(ctx: GraphicsContext, fonts: FontSet, innerRadius: num
 }
 
 /**
+ * Starting with Aries at the left, set the Arabic signs in 15° cells along the outer 16 units. Place the mansions
+ * radially in 6.43° cells 20 to 55 units from the rim. Stretch both sets with kashidas to within 3 units of the cell
+ * ends.
+ */
+function labelArabicMansions(ctx: GraphicsContext, fonts: FontSet, radius: number): void {
+  const face = fonts.get('arabic')!;
+  const signs = Astrolabe.ARABIC_ZODIAC.map((name) => insertKashida(name));
+  const { size, baselineRadius } = SVGToolKit.fitLabelsInBand(
+    face,
+    signs,
+    radius - 16,
+    radius,
+    toRadians(15),
+    1,
+    12,
+    -1,
+  );
+  const width = toRadians(15) * baselineRadius - 6;
+  signs.forEach((name, sign) => {
+    const elongated = elongate(face, name, size, width);
+    SVGToolKit.fillBentText(ctx, elongated, size, name, toRadians(172.5 - 15 * sign), baselineRadius, -1);
+  });
+
+  // Centre each name along its cell. Limit its height to the cell's width at the band's midpoint, minus 1 unit.
+  const [inner, outer] = [radius - 55, radius - 20];
+  const names = Astrolabe.ARABIC_LUNAR_MANSIONS.map((name) => insertKashida(name));
+  const length = outer - inner - 6;
+  const inkHeight = Math.max(
+    ...names.map((name) => {
+      const { top, bottom } = face.inkBox(name, 1);
+      return top - bottom;
+    }),
+  );
+  const textWidth = Math.max(...names.map((name) => face.stringWidth(name, 1)));
+  const nameSize = Math.min((toRadians(6.43) * ((inner + outer) / 2) - 1) / inkHeight, length / textWidth);
+  ctx.save();
+  ctx.font = `${nameSize}px arabic`;
+  ctx.direction = 'rtl';
+  ctx.lang = 'ar';
+  names.forEach((name, mansion) => {
+    // The angle of the cell's middle, clockwise from the right; the names on the left are turned to stay upright.
+    const angle = 180 - (mansion + 0.5) * 6.43;
+    const isTurned = angle > 90;
+    ctx.setFont(elongate(face, name, nameSize, length));
+    const { actualBoundingBoxAscent: ascent, actualBoundingBoxDescent: descent } = ctx.measureText(name);
+    ctx.save();
+    ctx.rotate(toRadians(isTurned ? angle - 180 : angle));
+    SVGToolKit.centerText(ctx, name, ((isTurned ? -1 : 1) * (inner + outer)) / 2, (ascent - descent) / 2);
+    ctx.restore();
+  });
+  ctx.setFont(face);
+  ctx.restore();
+}
+
+/**
  * Returns the angular span in degrees between two days of the year. angleOfDay decreases as the year advances.
  */
 function daySpan(angleOfDay: (day: number) => number, from: number, to: number): number {
@@ -1378,7 +1438,7 @@ export function createBack(fonts: FontSet, myAstrolabe: Astrolabe): string {
   if (myAstrolabe.showLunarMansions) {
     //Arcs
     ctx.save();
-    buildLunarMansions(ctx, myAstrolabe);
+    buildLunarMansions(ctx, fonts, myAstrolabe);
     ctx.restore();
   }
 

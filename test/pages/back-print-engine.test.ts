@@ -143,4 +143,25 @@ describe('BackPrintEngine', () => {
       expect(european[month], name).to.not.deep.equal(syriac[month]);
     });
   });
+
+  it('labels the lunar mansions in Arabic around the semicircle', () => {
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'arabic';
+    a.showLunarMansions = true;
+    const svg = BackPrintEngine.createBack(fonts, a);
+    // The mansion names run along the radii and include kashidas.
+    const texts = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(([, text]) => text.replaceAll('ـ', ''));
+    for (const name of Astrolabe.ARABIC_LUNAR_MANSIONS) expect(texts, name).to.include(name);
+    expect(svg).to.not.include(Astrolabe.LUNARHOUSESNAMES[0]);
+    // The signs are bent in the band 16 units deep at the half circle's edge, Aries in the 15° next to the left end.
+    const radius = Math.sqrt((a.backInnerRadius - 13) ** 2 / 2) - 15;
+    const signs = bentOutlines(svg).filter((points) =>
+      points.every(({ radius: r, angle }) => r > radius - 17 && r < radius + 1 && angle > 90 && angle < 270),
+    );
+    expect(signs).to.have.length(12);
+    signs.forEach((points, sign) => {
+      const start = 255 - 15 * sign;
+      for (const { angle } of points) expect(angle, Astrolabe.ARABIC_ZODIAC[sign]).to.be.within(start, start + 15);
+    });
+  });
 });
