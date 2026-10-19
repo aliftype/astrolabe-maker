@@ -424,6 +424,7 @@ export class Astrolabe {
   showTimeCorrection: boolean;
   /** Print cotangent scale on back */
   showCotangentScale: boolean;
+  shadowSquareNumbers: LabelDetail = 'simple';
   /** use the concentric calendar */
   concentricCalendar: boolean;
   /** Altitude numbering interval in degrees on the back. */

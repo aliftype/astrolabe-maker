@@ -1,4 +1,4 @@
 {
   "components": ["AstrolabeBack"],
-  "settings": { "inscriptionLanguage": "arabic", "showLunarMansions": true }
+  "settings": { "inscriptionLanguage": "arabic", "showLunarMansions": true, "shadowSquareNumbers": "detailed" }
 }

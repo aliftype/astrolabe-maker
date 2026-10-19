@@ -460,7 +460,9 @@ function buildCotangentScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void
 /**
  * computes and draws the shadow squares
  */
-function buildShadowSquare(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
+function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrolabe): void {
+  const isArabic = myAstrolabe.inscriptionLanguage === 'arabic';
+  const detailed = myAstrolabe.shadowSquareNumbers === 'detailed';
   //compute size of box
   // note eventually this will be done by looking at what rings are drawn and figuring
   // the remaining radius
@@ -549,12 +551,12 @@ function buildShadowSquare(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
       ctx.fill();
       ctx.strokeStyle = ctx.fillStyle = '#000000';
       ctx.font = '5px serif';
-      if (div === 10) {
+      if (div === 10 && !detailed) {
         // mark 5 line
         ctx.fillText(myAstrolabe.scaleDigits(5), shadowSide / 2.0 - 8, shadowSide - 7);
         ctx.fillText(myAstrolabe.scaleDigits(5), shadowSide - 10, shadowSide / 2.0);
       }
-      if (div === 12) {
+      if (div === 12 && !detailed) {
         // mark 6 line
         ctx.fillText(myAstrolabe.scaleDigits(6), shadowSide / 2.0 - 8, shadowSide - 7);
         ctx.fillText(myAstrolabe.scaleDigits(6), shadowSide - 10, shadowSide / 2.0);
@@ -572,17 +574,23 @@ function buildShadowSquare(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     // mark 45 line
     ctx.lineTo(shadowSide, shadowSide);
     ctx.stroke(); // 45 line
-    ctx.font = '5px serif';
-    ctx.fillText(myAstrolabe.scaleDigits(Math.round(div)), shadowSide - 16, shadowSide - 7); // round to get rid of decimal
+    if (detailed) {
+      numberShadowSquare(ctx, fonts, myAstrolabe, shadowSide, div, 1);
+    } else {
+      ctx.font = '5px serif';
+      ctx.fillText(myAstrolabe.scaleDigits(Math.round(div)), shadowSide - 16, shadowSide - 7); // round to get rid of decimal
+    }
+    if (isArabic) {
+      labelArabicShadowSquare(ctx, fonts, myAstrolabe, shadowSide, 1);
+    } else {
+      ctx.font = '8px serif';
+      SVGToolKit.centerText(ctx, 'Umbra Recta', shadowSide / 2.0, shadowSide - 15);
 
-    // Label
-    ctx.font = '8px serif';
-    SVGToolKit.centerText(ctx, 'Umbra Recta', shadowSide / 2.0, shadowSide - 15);
-
-    ctx.rotate(toRadians(-90));
-    ctx.font = '8px serif';
-    SVGToolKit.centerText(ctx, 'Umbra Versa', -(shadowSide / 2.0), shadowSide - 15);
-    ctx.rotate(toRadians(90));
+      ctx.rotate(toRadians(-90));
+      ctx.font = '8px serif';
+      SVGToolKit.centerText(ctx, 'Umbra Versa', -(shadowSide / 2.0), shadowSide - 15);
+      ctx.rotate(toRadians(90));
+    }
     // =============== End Right Shadow Square =================
   }
 
@@ -663,11 +671,11 @@ function buildShadowSquare(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
       ctx.strokeStyle = ctx.fillStyle = '#000000';
       // mark mid line
       ctx.font = '5px serif';
-      if (div === 10) {
+      if (div === 10 && !detailed) {
         ctx.fillText(myAstrolabe.scaleDigits(5), -(shadowSide / 2.0 - 6), shadowSide - 7);
         ctx.fillText(myAstrolabe.scaleDigits(5), -(shadowSide - 8), shadowSide / 2.0);
       }
-      if (div === 12) {
+      if (div === 12 && !detailed) {
         ctx.fillText(myAstrolabe.scaleDigits(6), -(shadowSide / 2.0 - 6), shadowSide - 7);
         ctx.fillText(myAstrolabe.scaleDigits(6), -(shadowSide - 8), shadowSide / 2.0);
       }
@@ -684,18 +692,24 @@ function buildShadowSquare(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     // 45 line
     ctx.lineTo(-shadowSide, shadowSide);
     ctx.stroke();
-    // mark 45 line
-    ctx.font = '5px serif';
-    ctx.fillText(myAstrolabe.scaleDigits(Math.round(div)), -(shadowSide - 9), shadowSide - 7);
+    if (detailed) {
+      numberShadowSquare(ctx, fonts, myAstrolabe, shadowSide, div, -1);
+    } else {
+      // mark 45 line
+      ctx.font = '5px serif';
+      ctx.fillText(myAstrolabe.scaleDigits(Math.round(div)), -(shadowSide - 9), shadowSide - 7);
+    }
+    if (isArabic) {
+      labelArabicShadowSquare(ctx, fonts, myAstrolabe, shadowSide, -1);
+    } else {
+      ctx.font = '8px serif';
+      SVGToolKit.centerText(ctx, 'Umbra Recta', -(shadowSide / 2.0), shadowSide - 15);
 
-    // Label
-    ctx.font = '8px serif';
-    SVGToolKit.centerText(ctx, 'Umbra Recta', -(shadowSide / 2.0), shadowSide - 15);
-
-    ctx.rotate(toRadians(90));
-    ctx.font = '8px serif';
-    SVGToolKit.centerText(ctx, 'Umbra Versa', shadowSide / 2.0, shadowSide - 15);
-    ctx.rotate(toRadians(-90));
+      ctx.rotate(toRadians(90));
+      ctx.font = '8px serif';
+      SVGToolKit.centerText(ctx, 'Umbra Versa', shadowSide / 2.0, shadowSide - 15);
+      ctx.rotate(toRadians(-90));
+    }
     // =============== End Left Shadow Square =================
   }
 
@@ -1212,6 +1226,79 @@ function labelArabicMansions(ctx: GraphicsContext, fonts: FontSet, radius: numbe
   ctx.restore();
 }
 
+/** Numbering interval for each shadow square size, in units. */
+const SHADOW_NUMBERING: Record<number, number> = { 7: 1, 10: 2, 12: 3 };
+
+/**
+ * Follow Ibn al-Ṣaffār's names. Place «الظل المبسوط» along the bottom and «الظل المنكوس» up the outer edge. Allow 2
+ * units of clearance and keep the labels beyond the lunar mansion arc.
+ *
+ * Mark every third unit on a 12-unit square (Oxford 37148), every unit on a 7-unit square (Oxford 41763) and
+ * alternate units on a 10-unit square. Label the diagonal once.
+ */
+function numberShadowSquare(
+  ctx: GraphicsContext,
+  fonts: FontSet,
+  myAstrolabe: Astrolabe,
+  side: number,
+  units: number,
+  sign: 1 | -1,
+): void {
+  const face = fonts.get('arabic')!;
+  const form = ALTITUDE_ABJAD_FORMS[myAstrolabe.altitudeNumerals];
+  const band = side - 9;
+  const write = (text: string, x: number, y: number) => {
+    const { actualBoundingBoxAscent: ascent, actualBoundingBoxDescent: descent } = ctx.measureText(text);
+    SVGToolKit.centerText(ctx, text, x, y + (ascent - descent) / 2);
+  };
+  ctx.save();
+  ctx.direction = 'rtl';
+  ctx.lang = 'ar';
+  ctx.setFont(face.forNumbers());
+  ctx.font = '5px arabic';
+  const step = SHADOW_NUMBERING[units];
+  for (let value = step; value < units; value += step) {
+    const label = form ? abjadOnLimb(value, form) : String(value);
+    write(label, (sign * band * value) / units, band);
+    write(label, sign * band, (band * value) / units);
+  }
+  const last = form ? abjadOnLimb(units, form) : String(units);
+  const { actualBoundingBoxLeft: left, actualBoundingBoxRight: right } = ctx.measureText(last);
+  write(last, sign * (band - (left + right) / 2 - 1.5), band);
+  ctx.restore();
+}
+
+/** Write Ibn al-Ṣaffār's «الظل المبسوط» along the bottom and «الظل المنكوس» up the outer side. */
+function labelArabicShadowSquare(
+  ctx: GraphicsContext,
+  fonts: FontSet,
+  myAstrolabe: Astrolabe,
+  side: number,
+  sign: 1 | -1,
+): void {
+  const face = fonts.get('arabic')!;
+  ctx.save();
+  ctx.direction = 'rtl';
+  ctx.lang = 'ar';
+  ctx.setFont(face);
+  ctx.font = '8px arabic';
+  const labels = [insertKashida('الظل المبسوط'), insertKashida('الظل المنكوس')];
+  const ascent = Math.max(...labels.map((label) => face.inkBox(label, 8).top));
+  // Start the labels beyond the lunar mansions arc, which crosses their baseline.
+  const baseline = side - 15;
+  const start = myAstrolabe.showLunarMansions ? Math.sqrt(baseline ** 2 - (baseline - ascent) ** 2) + 2 : 2;
+  const length = side - 17 - ascent - start;
+  labels.forEach((label, i) => {
+    ctx.setFont(elongate(face, label, 8, length));
+    ctx.save();
+    if (i) ctx.rotate(toRadians(-90 * sign));
+    SVGToolKit.centerText(ctx, label, (i ? -sign : sign) * (start + length / 2), baseline);
+    ctx.restore();
+  });
+  ctx.setFont(face);
+  ctx.restore();
+}
+
 /**
  * Returns the angular span in degrees between two days of the year. angleOfDay decreases as the year advances.
  */
@@ -1427,7 +1514,7 @@ export function createBack(fonts: FontSet, myAstrolabe: Astrolabe): string {
 
   //print third and fourth quadrant
   ctx.save();
-  buildShadowSquare(ctx, myAstrolabe);
+  buildShadowSquare(ctx, fonts, myAstrolabe);
   ctx.restore();
 
   labelBack(ctx, myAstrolabe);

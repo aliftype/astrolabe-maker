@@ -1143,13 +1143,19 @@
 <path d="M306 396L413.48 449.74" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 396L359.74 503.48" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 396L401.48 396L401.48 491.48L306 491.48Z" fill="#ffffff"/>
-<text transform="matrix(1 0 0 1 351.74 496.48)" font-size="5" fill="#000000">5</text>
-<text transform="matrix(1 0 0 1 403.48 449.74)" font-size="5" fill="#000000">5</text>
 <path d="M306 396L401.48 396L401.48 491.48L306 491.48Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 396L413.48 503.48" stroke="#000000" stroke-width="0.1"/>
-<text transform="matrix(1 0 0 1 397.48 496.48)" font-size="5" fill="#000000">10</text>
-<text transform="matrix(1 0 0 1 359.74 488.48)" font-size="8" text-anchor="middle" fill="#000000">Umbra Recta</text>
-<text transform="matrix(0 -1 1 0 398.48 449.74)" font-size="8" text-anchor="middle" fill="#000000">Umbra Versa</text>
+<text transform="matrix(1 0 0 1 325.696 494.747)" font-family="Astrolabe" direction="rtl" xml:lang="ar" font-size="5" text-anchor="middle" fill="#000000">ب</text>
+<text transform="matrix(1 0 0 1 404.48 415.963)" font-family="Astrolabe" direction="rtl" xml:lang="ar" font-size="5" text-anchor="middle" fill="#000000">ب</text>
+<text transform="matrix(1 0 0 1 345.392 495.527)" font-family="Astrolabe" direction="rtl" xml:lang="ar" font-size="5" text-anchor="middle" fill="#000000">د</text>
+<text transform="matrix(1 0 0 1 404.48 436.439)" font-family="Astrolabe" direction="rtl" xml:lang="ar" font-size="5" text-anchor="middle" fill="#000000">د</text>
+<text transform="matrix(1 0 0 1 365.088 494.647)" font-family="Astrolabe" direction="rtl" xml:lang="ar" font-size="5" text-anchor="middle" fill="#000000">و</text>
+<text transform="matrix(1 0 0 1 404.48 455.255)" font-family="Astrolabe" direction="rtl" xml:lang="ar" font-size="5" text-anchor="middle" fill="#000000">و</text>
+<text transform="matrix(1 0 0 1 384.784 495.014)" font-family="Astrolabe" direction="rtl" xml:lang="ar" font-size="5" text-anchor="middle" fill="#000000">ح</text>
+<text transform="matrix(1 0 0 1 404.48 475.318)" font-family="Astrolabe" direction="rtl" xml:lang="ar" font-size="5" text-anchor="middle" fill="#000000">ح</text>
+<text transform="matrix(1 0 0 1 400.814 494.24)" font-family="Astrolabe" direction="rtl" xml:lang="ar" font-size="5" text-anchor="middle" fill="#000000">ي</text>
+<text transform="matrix(1 0 0 1 349.307 488.48)" font-family="Astrolabe" direction="rtl" xml:lang="ar" style="font-variation-settings: 'MSHQ' 58.5" font-size="8" text-anchor="middle" fill="#000000">الظـل المبسـوط</text>
+<text transform="matrix(0 -1 1 0 398.48 439.307)" font-family="Astrolabe" direction="rtl" xml:lang="ar" style="font-variation-settings: 'MSHQ' 53.7" font-size="8" text-anchor="middle" fill="#000000">الظـل المنكـوس</text>
 <path d="M306 396L198.52 396L198.52 503.48L306 503.48Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 396L198.52 411.354" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 396L290.646 503.48" stroke="#000000" stroke-width="0.1"/>
@@ -1167,9 +1173,21 @@
 <path d="M306 396L204.52 396L204.52 497.48L306 497.48Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 396L210.52 396L210.52 491.48L306 491.48Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 396L198.52 503.48" stroke="#000000" stroke-width="0.1"/>
-<text transform="matrix(1 0 0 1 207.52 496.48)" font-size="5" fill="#000000">7</text>
-<text transform="matrix(1 0 0 1 252.26 488.48)" font-size="8" text-anchor="middle" fill="#000000">Umbra Recta</text>
-<text transform="matrix(0 1 -1 0 213.52 449.74)" font-size="8" text-anchor="middle" fill="#000000">Umbra Versa</text>
+<text transform="matrix(1 0 0 1 291.931 496.314)" font-family="Astrolabe" direction="rtl" xml:lang="ar" font-size="5" text-anchor="middle" fill="#000000">ا</text>
+<text transform="matrix(1 0 0 1 207.52 411.902)" font-family="Astrolabe" direction="rtl" xml:lang="ar" font-size="5" text-anchor="middle" fill="#000000">ا</text>
+<text transform="matrix(1 0 0 1 277.863 494.747)" font-family="Astrolabe" direction="rtl" xml:lang="ar" font-size="5" text-anchor="middle" fill="#000000">ب</text>
+<text transform="matrix(1 0 0 1 207.52 424.404)" font-family="Astrolabe" direction="rtl" xml:lang="ar" font-size="5" text-anchor="middle" fill="#000000">ب</text>
+<text transform="matrix(1 0 0 1 263.794 494.95)" font-family="Astrolabe" direction="rtl" xml:lang="ar" font-size="5" text-anchor="middle" fill="#000000">ج</text>
+<text transform="matrix(1 0 0 1 207.52 438.676)" font-family="Astrolabe" direction="rtl" xml:lang="ar" font-size="5" text-anchor="middle" fill="#000000">ج</text>
+<text transform="matrix(1 0 0 1 249.726 495.527)" font-family="Astrolabe" direction="rtl" xml:lang="ar" font-size="5" text-anchor="middle" fill="#000000">د</text>
+<text transform="matrix(1 0 0 1 207.52 453.321)" font-family="Astrolabe" direction="rtl" xml:lang="ar" font-size="5" text-anchor="middle" fill="#000000">د</text>
+<text transform="matrix(1 0 0 1 235.657 495.694)" font-family="Astrolabe" direction="rtl" xml:lang="ar" font-size="5" text-anchor="middle" fill="#000000">ه</text>
+<text transform="matrix(1 0 0 1 207.52 467.556)" font-family="Astrolabe" direction="rtl" xml:lang="ar" font-size="5" text-anchor="middle" fill="#000000">ه</text>
+<text transform="matrix(1 0 0 1 221.588 494.647)" font-family="Astrolabe" direction="rtl" xml:lang="ar" font-size="5" text-anchor="middle" fill="#000000">و</text>
+<text transform="matrix(1 0 0 1 207.52 480.578)" font-family="Astrolabe" direction="rtl" xml:lang="ar" font-size="5" text-anchor="middle" fill="#000000">و</text>
+<text transform="matrix(1 0 0 1 210.02 495.234)" font-family="Astrolabe" direction="rtl" xml:lang="ar" font-size="5" text-anchor="middle" fill="#000000">ز</text>
+<text transform="matrix(1 0 0 1 262.693 488.48)" font-family="Astrolabe" direction="rtl" xml:lang="ar" style="font-variation-settings: 'MSHQ' 58.5" font-size="8" text-anchor="middle" fill="#000000">الظـل المبسـوط</text>
+<text transform="matrix(0 1 -1 0 213.52 439.307)" font-family="Astrolabe" direction="rtl" xml:lang="ar" style="font-variation-settings: 'MSHQ' 53.7" font-size="8" text-anchor="middle" fill="#000000">الظـل المنكـوس</text>
 <path d="M306 548L306 558" stroke="#000000" stroke-width="0.1"/>
 <path d="M284.504 546.472L283.514 553.402" stroke="#000000" stroke-width="0.1"/>
 <text transform="matrix(0.99 0.141 -0.141 0.99 283.09 556.372)" font-size="5" text-anchor="middle" fill="#000000">1</text>

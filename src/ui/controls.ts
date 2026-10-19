@@ -275,6 +275,15 @@ export const BACK_CONTROLS: Control[] = [
     get: (a) => a.bottomRight,
     set: (a, value: BottomRight) => (a.bottomRight = value),
   },
+  {
+    kind: 'select',
+    label: 'back-shadow-square-numbers',
+    title: 'back-shadow-square-numbers-tooltip',
+    options: Astrolabe.LABELDETAILOPTIONS,
+    get: (a) => a.shadowSquareNumbers,
+    set: (a, value: LabelDetail) => (a.shadowSquareNumbers = value),
+    enabled: (a) => a.bottomLeft.endsWith('-shadow-square') || a.bottomRight.endsWith('-shadow-square'),
+  },
   { kind: 'separator' },
   {
     kind: 'select',

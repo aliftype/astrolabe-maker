@@ -144,6 +144,25 @@ describe('BackPrintEngine', () => {
     });
   });
 
+  it('names and numbers both shadows in Arabic', () => {
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'arabic';
+    a.altitudeNumerals = 'abjad';
+    a.shadowSquareNumbers = 'detailed';
+    a.bottomLeft = '7-shadow-square';
+    a.bottomRight = '12-shadow-square';
+    const svg = BackPrintEngine.createBack(fonts, a);
+    const texts = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(([, text]) => text.replaceAll('ـ', ''));
+    const count = (label: string) => texts.filter((text) => text === label).length;
+    expect([count('الظل المبسوط'), count('الظل المنكوس')]).to.deep.equal([2, 2]);
+    expect(svg).to.not.include('Umbra');
+    // Each shadow of the 7-unit square is numbered every unit, and of the 12-unit square every 3; the last number of
+    // each square is written once.
+    const labels = ['ا', 'ب', 'ج', 'د', 'ه', 'و', 'ز', 'ط', 'يب'];
+    const counts = Object.fromEntries(labels.map((label) => [label, count(label)]));
+    expect(counts).to.deep.equal({ ا: 2, ب: 2, ج: 4, د: 2, ه: 2, و: 4, ز: 1, ط: 2, يب: 1 });
+  });
+
   it('labels the lunar mansions in Arabic around the semicircle', () => {
     const a = new Astrolabe();
     a.inscriptionLanguage = 'arabic';

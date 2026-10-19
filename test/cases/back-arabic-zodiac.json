@@ -2,6 +2,7 @@
   "components": ["AstrolabeBack"],
   "settings": {
     "inscriptionLanguage": "arabic",
+    "shadowSquareNumbers": "detailed",
     "altitudeNumerals": "abjad",
     "backScaleLayout": "cells",
     "altitudeNumbering": 5
