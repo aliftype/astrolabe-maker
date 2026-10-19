@@ -2,9 +2,20 @@ import { describe, expect, it } from 'vitest';
 
 import { Astrolabe } from '../../src/astrolabe.ts';
 import * as BackPrintEngine from '../../src/pages/back-print-engine.ts';
-import { loadFonts } from '../helpers.ts';
+import { loadFonts, loadKashida } from '../helpers.ts';
 
 const fonts = loadFonts();
+loadKashida();
+
+/** Returns the points of each bent outline in the SVG, with their radii and angles clockwise from the top. */
+function bentOutlines(svg: string): { radius: number; angle: number }[][] {
+  return [...svg.matchAll(/<path d="(M[^"]*Q[^"]*)" fill="#000000"\/>/g)].map(([, d]) =>
+    [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]) => {
+      const [dx, dy] = [Number(x) - 306, Number(y) - 396];
+      return { radius: Math.hypot(dx, dy), angle: ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360 };
+    }),
+  );
+}
 
 describe('BackPrintEngine', () => {
   it('writes the location name right to left for Arabic inscriptions', () => {
@@ -25,14 +36,9 @@ describe('BackPrintEngine', () => {
       a.backScaleLayout = 'cells';
       a.altitudeQuadrants = altitudeQuadrants;
       a.altitudeNumbering = altitudeNumbering;
-      const svg = BackPrintEngine.createBack(fonts, a);
-      // Each number is a bent outline. Measure its points' radii and angles clockwise from the top.
-      const numberOutlines = [...svg.matchAll(/<path d="(M[^"]*Q[^"]*)" fill="#000000"\/>/g)].map(([, d]) =>
-        [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]) => {
-          const [dx, dy] = [Number(x) - 306, Number(y) - 396];
-          return { radius: Math.hypot(dx, dy), angle: ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360 };
-        }),
-      );
+      // Exclude the zodiac ring's curved degree labels.
+      a.showZodiacAndCalendar = false;
+      const numberOutlines = bentOutlines(BackPrintEngine.createBack(fonts, a));
       // Each value and where its cell starts, clockwise from the top: upper right and upper left for every value,
       // then lower right and lower left.
       const altitudes = Array.from({ length: 90 / altitudeNumbering }, (_, i) => altitudeNumbering * (i + 1));
@@ -62,5 +68,38 @@ describe('BackPrintEngine', () => {
         expect(Math.min(...radii(kaf))).to.be.closeTo(Math.min(...radii(heh)), 1);
       }
     }
+  });
+
+  it('centres Arabic zodiac names in their signs and numbers the degrees in abjad', () => {
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'arabic';
+    a.altitudeNumerals = 'abjad';
+    a.backScaleLayout = 'cells';
+    a.altitudeNumbering = 5;
+    // The ring's bands are as deep as the altitude numbers', so the rim is deeper.
+    expect(a.backRimInnerRadius).to.equal(a.materRadius - 41);
+    const outlines = bentOutlines(BackPrintEngine.createBack(fonts, a));
+    // The names come first, then the degrees of each sign, then the altitude numbers.
+    expect(outlines).to.have.length(12 + 12 * 6 + 18 * 2);
+    const within = (
+      points: { radius: number; angle: number }[],
+      [inner, outer]: [number, number],
+      [start, width]: [number, number],
+      description: string,
+    ) => {
+      for (const { radius, angle } of points) {
+        expect(radius, `${description} in its band`).to.be.within(inner, outer);
+        expect((angle - start + 360) % 360, `${description} in its cell`).to.be.within(0, width);
+      }
+    };
+    // Measured clockwise from the top, sign s spans 60 − 30s to 90 − 30s. Degrees increase anticlockwise.
+    const R = a.materRadius;
+    Astrolabe.ARABIC_ZODIAC.forEach((name, sign) => {
+      within(outlines[sign], [R - 41, R - 29], [60 - 30 * sign, 30], name);
+      for (let i = 0; i < 6; i++) {
+        const degree = 5 * (i + 1);
+        within(outlines[12 + 6 * sign + i], [R - 29, R - 17], [90 - 30 * sign - degree, 5], `${name} ${degree}`);
+      }
+    });
   });
 });

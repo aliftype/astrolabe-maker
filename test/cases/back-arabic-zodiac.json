@@ -1,0 +1,9 @@
+{
+  "components": ["AstrolabeBack"],
+  "settings": {
+    "inscriptionLanguage": "arabic",
+    "altitudeNumerals": "abjad",
+    "backScaleLayout": "cells",
+    "altitudeNumbering": 5
+  }
+}

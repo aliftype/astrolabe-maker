@@ -20,6 +20,7 @@
 
 import { type LimbNumberForm, abjadOnLimb } from '../abjad.ts';
 import { type AltitudeNumerals, Astrolabe } from '../astrolabe.ts';
+import { elongate, insertKashida } from '../kashida.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toRadians } from '../math/astro-math.ts';
 import { InterSect } from '../math/inter-sect.ts';
@@ -300,20 +301,22 @@ function buildUnequalHoursBack(ctx: GraphicsContext, myAstrolabe: Astrolabe): vo
     ctx.stroke();
   }
 
+  // Use the intersection on the same side as the quadrant. Rounding can reverse the order returned by InterSect.
+  const leftIntersection = (intersect: InterSect) =>
+    Math.cos(toRadians(intersect.getAngle1())) <= Math.cos(toRadians(intersect.getAngle2()))
+      ? intersect.getAngle1()
+      : intersect.getAngle2();
+  const rightIntersection = (intersect: InterSect) =>
+    leftIntersection(intersect) === intersect.getAngle1() ? intersect.getAngle2() : intersect.getAngle1();
+
   if (myAstrolabe.topLeft === 'unequal-hours' || myAstrolabe.topLeft === 'both') {
     // draw unequal hour lines
     for (i = 1; i <= 6; i++) {
       ri = unequalRadius / (2 * Math.sin(toRadians(15 * i)));
       myInterSect = new InterSect(0, ri, ri, 0, 0, unequalRadius);
-      if (i === 3 || i === 4 || i === 5) {
-        ctx.beginPath();
-        ctx.arc(0, -ri, ri, toRadians(-myInterSect.getAngle2()), toRadians(-270), true);
-        ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.arc(0, -ri, ri, toRadians(-myInterSect.getAngle1()), toRadians(-270), true);
-        ctx.stroke();
-      }
+      ctx.beginPath();
+      ctx.arc(0, -ri, ri, toRadians(-leftIntersection(myInterSect)), toRadians(-270), true);
+      ctx.stroke();
     }
   }
 
@@ -322,15 +325,9 @@ function buildUnequalHoursBack(ctx: GraphicsContext, myAstrolabe: Astrolabe): vo
     for (i = 1; i <= 6; i++) {
       ri = unequalRadius / (2 * Math.sin(toRadians(15 * i)));
       myInterSect = new InterSect(0, ri, ri, 0, 0, unequalRadius);
-      if (i === 3 || i === 4 || i === 5) {
-        ctx.beginPath();
-        ctx.arc(0, -ri, ri, toRadians(-270), toRadians(-myInterSect.getAngle1()), true);
-        ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.arc(0, -ri, ri, toRadians(-270), toRadians(-myInterSect.getAngle2()), true);
-        ctx.stroke();
-      }
+      ctx.beginPath();
+      ctx.arc(0, -ri, ri, toRadians(-270), toRadians(-rightIntersection(myInterSect)), true);
+      ctx.stroke();
     }
   }
 
@@ -851,12 +848,17 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrol
   const outerRadius = myAstrolabe.materRadius;
   let count: number;
   let count1: number;
-  // Allow 12 units for numbered cells and 5 for tick labels.
+  // The altitude and zodiac numbers each take 12 units in cells or 5 with tick marks.
+  // The sign names fill the rest of the rim. Scale the English names and symbols to fit.
   const abjadForm = ALTITUDE_ABJAD_FORMS[myAstrolabe.altitudeNumerals];
   const useCells = myAstrolabe.backScaleLayout === 'cells';
   const shift = useCells ? 7 : 0;
-  const nameScale = (15 - shift) / 15;
-  const nameCentre = outerRadius - 22.5 - shift / 2;
+  const tickInner = outerRadius - 10 - shift;
+  let degreeInner = outerRadius - 15;
+  if (useCells) degreeInner = myAstrolabe.showZodiacAndCalendar ? outerRadius - 29 : tickInner;
+  const rimInner = myAstrolabe.backRimInnerRadius;
+  const nameScale = (degreeInner - rimInner) / 15;
+  const nameCentre = (degreeInner + rimInner) / 2;
 
   // ==================== Create Back ====================
   // Draw outer circle
@@ -875,20 +877,22 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrol
   ctx.arc(0, 0, outerRadius - 5 - shift, 0, 2 * Math.PI);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(0, 0, outerRadius - 10 - shift, 0, 2 * Math.PI);
+  ctx.arc(0, 0, tickInner, 0, 2 * Math.PI);
   ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0, 0, outerRadius - 15 - shift, 0, 2 * Math.PI);
-  ctx.stroke();
+  if (degreeInner < tickInner) {
+    ctx.beginPath();
+    ctx.arc(0, 0, degreeInner, 0, 2 * Math.PI);
+    ctx.stroke();
+  }
   if (myAstrolabe.showZodiacAndCalendar) {
     ctx.beginPath();
-    ctx.arc(0, 0, myAstrolabe.backRimInnerRadius, 0, 2 * Math.PI);
+    ctx.arc(0, 0, rimInner, 0, 2 * Math.PI);
     ctx.stroke();
 
     // create 30 degree marks
     for (count = 1; count <= 12; count++) {
       ctx.beginPath();
-      ctx.moveTo(myAstrolabe.backRimInnerRadius, 0);
+      ctx.moveTo(rimInner, 0);
       ctx.lineTo(outerRadius, 0);
       ctx.stroke();
       ctx.rotate(toRadians(-30));
@@ -898,17 +902,17 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrol
   // create 10 degree marks
   for (count = 1; count <= 36; count++) {
     ctx.beginPath();
-    ctx.moveTo(outerRadius - 15 - shift, 0);
+    ctx.moveTo(degreeInner, 0);
     ctx.lineTo(outerRadius, 0);
     ctx.stroke();
     ctx.rotate(toRadians(-10));
   }
 
-  // Extend the 5° marks through the number band in the cell layout.
+  // The 5° marks span both number bands in the cell layout.
   ctx.rotate(toRadians(-5)); //we make the 5 deg marks by rotating the 10 deg marks 5 deg
   for (count = 1; count <= 36; count++) {
     ctx.beginPath();
-    ctx.moveTo(outerRadius - 13 - shift, 0);
+    ctx.moveTo(useCells ? degreeInner : outerRadius - 13, 0);
     ctx.lineTo(useCells ? outerRadius : outerRadius - 2, 0);
     ctx.stroke();
     ctx.rotate(toRadians(-10));
@@ -918,7 +922,7 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrol
   // create degree marks
   for (count = 1; count <= 360; count++) {
     ctx.beginPath();
-    ctx.moveTo(outerRadius - 10 - shift, 0);
+    ctx.moveTo(tickInner, 0);
     ctx.lineTo(outerRadius - 5 - shift, 0);
     ctx.stroke();
     ctx.rotate(toRadians(-1));
@@ -935,6 +939,8 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrol
         ctx.rotate(toRadians(-30));
       }
       ctx.restore();
+    } else if (myAstrolabe.inscriptionLanguage === 'arabic') {
+      labelArabicSigns(ctx, fonts, rimInner, degreeInner);
     } else {
       //Mark Zodiac Labels
       const size = 10 * nameScale;
@@ -946,16 +952,20 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrol
     }
 
     //Mark Zodiac Degrees
-    ctx.font = '5px serif';
-    for (count = 0; count <= 11; count++) {
-      for (count1 = 1; count1 <= 3; count1++) {
-        SVGToolKit.drawOutsideCircularText(
-          ctx,
-          myAstrolabe.scaleDigits(count1 * 10),
-          5,
-          -(count * 30 + count1 * 10 - 1),
-          outerRadius - 14 - shift,
-        );
+    if (useCells) {
+      labelZodiacCells(ctx, fonts, myAstrolabe, abjadForm, degreeInner, tickInner);
+    } else {
+      ctx.font = '5px serif';
+      for (count = 0; count <= 11; count++) {
+        for (count1 = 1; count1 <= 3; count1++) {
+          SVGToolKit.drawOutsideCircularText(
+            ctx,
+            abjadForm ? abjadOnLimb(count1 * 10, abjadForm) : myAstrolabe.scaleDigits(count1 * 10),
+            5,
+            -(count * 30 + count1 * 10 - 1),
+            outerRadius - 14,
+          );
+        }
       }
     }
   }
@@ -1050,6 +1060,64 @@ function labelAltitudeCells(
       }
     });
   }
+}
+
+/**
+ * Labels the degrees of each sign in the band between the given radii in the selected numerals, as often as the
+ * altitude scale: each number is centred in the 5° cell ending at its value, with the tops of the letters pointing
+ * out. The signs run counterclockwise from Aries at the east point.
+ */
+function labelZodiacCells(
+  ctx: GraphicsContext,
+  fonts: FontSet,
+  myAstrolabe: Astrolabe,
+  form: LimbNumberForm | undefined,
+  innerRadius: number,
+  outerRadius: number,
+): void {
+  const face = fonts.get('arabic')!.forNumbers();
+  const interval = myAstrolabe.altitudeNumbering;
+  const degrees = Array.from({ length: 30 / interval }, (_, i) => interval * (i + 1));
+  const labels = degrees.map((degree) => (form ? abjadOnLimb(degree, form) : myAstrolabe.scaleDigits(degree)));
+  const { size, baselineRadius } = SVGToolKit.fitLabelsInBand(
+    face,
+    labels,
+    innerRadius,
+    outerRadius,
+    toRadians(5),
+    1,
+    12,
+    1,
+  );
+  for (let sign = 0; sign < 12; sign++) {
+    degrees.forEach((degree, i) => {
+      SVGToolKit.fillBentText(ctx, face, size, labels[i], toRadians(-(30 * sign + degree - 2.5)), baselineRadius, 1);
+    });
+  }
+}
+
+/**
+ * Start with Aries at the east point and proceed anticlockwise. Centre the Arabic names facing outwards and stretch
+ * them with kashidas to within 3 units of each end.
+ */
+function labelArabicSigns(ctx: GraphicsContext, fonts: FontSet, innerRadius: number, outerRadius: number): void {
+  const face = fonts.get('arabic')!;
+  const names = Astrolabe.ARABIC_ZODIAC.map((name) => insertKashida(name));
+  const { size, baselineRadius } = SVGToolKit.fitLabelsInBand(
+    face,
+    names,
+    innerRadius,
+    outerRadius,
+    toRadians(30),
+    1,
+    12,
+    1,
+  );
+  const width = toRadians(30) * baselineRadius - 6;
+  names.forEach((name, sign) => {
+    const elongated = elongate(face, name, size, width);
+    SVGToolKit.fillBentText(ctx, elongated, size, name, toRadians(-(30 * sign + 15)), baselineRadius, 1);
+  });
 }
 
 /**

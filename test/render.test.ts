@@ -14,7 +14,7 @@ import * as EqualHours from '../src/pages/equal-hours.ts';
 import * as SineQuadrant from '../src/pages/sine-quadrant.ts';
 import * as VernierSineQuadrant from '../src/pages/vernier-sine-quadrant.ts';
 import * as UniversalPrintEngine from '../src/pages/universal-print-engine.ts';
-import { ROOT, loadFonts } from './helpers.ts';
+import { ROOT, loadFonts, loadKashida } from './helpers.ts';
 
 const CASES_DIR = path.join(ROOT, 'test', 'cases');
 /** Use a fixed year so test output doesn't change from year to year. */
@@ -65,6 +65,7 @@ function makeAstrolabe(settings: TestCase['settings']): Astrolabe {
 }
 
 const fonts = loadFonts();
+loadKashida();
 const caseFiles = readdirSync(CASES_DIR)
   .filter((file) => file.endsWith('.json'))
   .sort();

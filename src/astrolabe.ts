@@ -185,6 +185,21 @@ export class Astrolabe {
     'Aquarius',
     'Pisces',
   ];
+  /** The signs in Arabic, without the final hamza of الجوزاء, as on the zodiac rings in the Oxford catalogue. */
+  static readonly ARABIC_ZODIAC = [
+    'الحمل',
+    'الثور',
+    'الجوزا',
+    'السرطان',
+    'الأسد',
+    'السنبلة',
+    'الميزان',
+    'العقرب',
+    'القوس',
+    'الجدي',
+    'الدلو',
+    'الحوت',
+  ];
 
   static readonly MONTHS = [
     'January',
@@ -269,9 +284,13 @@ export class Astrolabe {
   almucantarNumbers: AlmucantarNumbers = 'meridian';
   /** The altitude, zodiac and calendar scales on the back share a layout. */
   backScaleLayout: BackScaleLayout = 'ticks';
-  /** The radius of the inner edge of the back's rim, which holds the altitude scale and the zodiac ring. */
+  /**
+   * The radius of the inner edge of the back's rim, which holds the altitude scale and the zodiac ring. With abjad
+   * numerals, the zodiac ring's numbers and names take bands as deep as the altitude numbers, as on the instruments,
+   * and the rim is 41 units deep instead of 30.
+   */
   get backRimInnerRadius(): number {
-    return this.materRadius - 30;
+    return this.materRadius - (this.backScaleLayout === 'cells' && this.showZodiacAndCalendar ? 41 : 30);
   }
   /** Outer radius available inside the calendar ring. */
   get backInnerRadius(): number {

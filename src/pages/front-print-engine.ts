@@ -20,11 +20,11 @@
 
 import { abjad, abjadOnLimb, abjadOnScale, type LimbNumberForm } from '../abjad.ts';
 import { Astrolabe, type DegreeScaleType } from '../astrolabe.ts';
-import { insertKashida } from '../kashida.ts';
+import { elongate, insertKashida } from '../kashida.ts';
 import { InterSect } from '../math/inter-sect.ts';
 import { ThreePointCenter } from '../math/three-point-center.ts';
 import { longestDay, toDegrees, toRadians } from '../math/astro-math.ts';
-import { Font, FontSet } from '../graphics/font.ts';
+import { FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 
@@ -522,30 +522,6 @@ function clearZenith(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
 function centerTextOnPoint(ctx: GraphicsContext, text: string, x: number, y: number): void {
   const { actualBoundingBoxAscent: ascent, actualBoundingBoxDescent: descent } = ctx.measureText(text);
   SVGToolKit.centerText(ctx, text, x, y + (ascent - descent) / 2);
-}
-
-/** The Astrolabe font's Mashq axis elongates letters and kashidas. */
-const ELONGATION_AXIS = 'MSHQ';
-
-/**
- * Returns a face elongated along ELONGATION_AXIS to make the text as wide as possible within the given width.
- * Returns the original face if it has no such axis.
- */
-function elongate(face: Font, text: string, size: number, maxWidth: number): Font {
-  if (!face.axes[ELONGATION_AXIS]) return face;
-  const elongated = (value: number) =>
-    new Font(face.family, face.data, {
-      featureSettings: face.featureSettings,
-      variationSettings: `'${ELONGATION_AXIS}' ${value}`,
-      numberFeatureSettings: face.numberFeatureSettings,
-    });
-  let { min: low, max: high } = face.axes[ELONGATION_AXIS];
-  while (high - low > 0.1) {
-    const value = (low + high) / 2;
-    if (elongated(value).stringWidth(text, size) > maxWidth) high = value;
-    else low = value;
-  }
-  return elongated(Math.floor(low * 10) / 10);
 }
 
 /**
