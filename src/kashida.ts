@@ -38,8 +38,8 @@ function insertKashidaInRun(run: string): string {
 const ELONGATION_AXIS = 'MSHQ';
 
 /**
- * Returns a face elongated along ELONGATION_AXIS to make the text's ink as wide as possible within the given width.
- * Returns the original face if it has no such axis.
+ * Stretch the ink to fit the available width. Use the narrowest face if none fits and leave fonts without an
+ * elongation axis unchanged.
  */
 export function elongate(face: Font, text: string, size: number, maxWidth: number): Font {
   if (!face.axes[ELONGATION_AXIS]) return face;

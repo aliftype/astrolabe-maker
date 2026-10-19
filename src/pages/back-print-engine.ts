@@ -1176,9 +1176,11 @@ function labelArabicSigns(ctx: GraphicsContext, fonts: FontSet, innerRadius: num
 }
 
 /**
- * Starting with Aries at the left, set the Arabic signs in 15° cells along the outer 16 units. Place the mansions
- * radially in 6.43° cells 20 to 55 units from the rim. Stretch both sets with kashidas to within 3 units of the cell
- * ends.
+ * Count signs and lunar mansions anticlockwise from Aries on the left. Use 15° cells in the outer 16 units for
+ * inward-facing signs, with 3 units clear at each end.
+ *
+ * Set the mansions radially 20 to 55 units from the rim in 6.43° cells, reading inwards as on Oxford 38862. Stretch
+ * the names with kashidas to a common length of two thirds of the cell or the longest name, whichever is greater.
  */
 function labelArabicMansions(ctx: GraphicsContext, fonts: FontSet, radius: number): void {
   const face = fonts.get('arabic')!;
@@ -1199,27 +1201,30 @@ function labelArabicMansions(ctx: GraphicsContext, fonts: FontSet, radius: numbe
     SVGToolKit.fillBentText(ctx, elongated, size, name, toRadians(172.5 - 15 * sign), baselineRadius, -1);
   });
 
-  // Centre each name along its cell. Limit its height to the cell's width at the band's midpoint, minus 1 unit.
+  // Centre each name along its cell, starting 3 units inside the outer end. Limit its height to the cell's midpoint
+  // width minus 1 unit, and reduce it further if the longest name cannot fit with 3 units left at each end. Stretch all
+  // names to a common length ending two thirds of the way inward, or to the longest name's minimum width if longer.
   const [inner, outer] = [radius - 55, radius - 20];
   const names = Astrolabe.ARABIC_LUNAR_MANSIONS.map((name) => insertKashida(name));
-  const length = outer - inner - 6;
   const boxes = names.map((name) => face.inkBox(name, 1));
   const inkHeight = Math.max(...boxes.map(({ top, bottom }) => top - bottom));
   const inkWidth = Math.max(...boxes.map(({ left, right }) => right - left));
-  const nameSize = Math.min((toRadians(6.43) * ((inner + outer) / 2) - 1) / inkHeight, length / inkWidth);
+  const nameSize = Math.min((toRadians(6.43) * ((inner + outer) / 2) - 1) / inkHeight, (outer - inner - 6) / inkWidth);
+  const narrowest = names.map((name) => elongate(face, name, nameSize, 0).inkBox(name, nameSize));
+  const length = Math.max(((outer - inner) * 2) / 3 - 3, ...narrowest.map(({ left, right }) => right - left));
+  const middle = outer - 3 - length / 2;
   ctx.save();
   ctx.font = `${nameSize}px arabic`;
   ctx.direction = 'rtl';
   ctx.lang = 'ar';
   names.forEach((name, mansion) => {
-    // The angle of the cell's middle, clockwise from the right; the names on the left are turned to stay upright.
+    // Rotate the cell so the Arabic name starts at the wider, outer end.
     const angle = 180 - (mansion + 0.5) * 6.43;
-    const isTurned = angle > 90;
     ctx.setFont(elongate(face, name, nameSize, length));
     const { actualBoundingBoxAscent: ascent, actualBoundingBoxDescent: descent } = ctx.measureText(name);
     ctx.save();
-    ctx.rotate(toRadians(isTurned ? angle - 180 : angle));
-    SVGToolKit.centerText(ctx, name, ((isTurned ? -1 : 1) * (inner + outer)) / 2, (ascent - descent) / 2);
+    ctx.rotate(toRadians(angle));
+    SVGToolKit.centerText(ctx, name, middle, (ascent - descent) / 2);
     ctx.restore();
   });
   ctx.setFont(face);

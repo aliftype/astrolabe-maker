@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { type ArabicMonths, Astrolabe } from '../../src/astrolabe.ts';
+import { Font } from '../../src/graphics/font.ts';
 import * as BackPrintEngine from '../../src/pages/back-print-engine.ts';
 import { loadFonts, loadKashida } from '../helpers.ts';
 
@@ -172,6 +173,30 @@ describe('BackPrintEngine', () => {
     const texts = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(([, text]) => text.replaceAll('ـ', ''));
     for (const name of Astrolabe.ARABIC_LUNAR_MANSIONS) expect(texts, name).to.include(name);
     expect(svg).to.not.include(Astrolabe.LUNARHOUSESNAMES[0]);
+    // Count 6.43° cells anticlockwise from the left. Read each name inwards along the centre of its cell.
+    const turns = new Map(
+      [...svg.matchAll(/<text transform="matrix\(([^ ]+) ([^ ]+) [^>]*>([^<]*)<\/text>/g)].map(([, a, b, text]) => [
+        text.replaceAll('ـ', ''),
+        (Math.atan2(Number(b), Number(a)) * 180) / Math.PI,
+      ]),
+    );
+    Astrolabe.ARABIC_LUNAR_MANSIONS.forEach((name, mansion) => {
+      expect(turns.get(name), name).to.be.closeTo(180 - (mansion + 0.5) * 6.43, 0.1);
+    });
+    // All names are elongated to the same length.
+    const face = fonts.get('arabic')!;
+    const lengths = [...svg.matchAll(/'MSHQ' ([\d.]+)" font-size="([\d.]+)"[^>]*>([^<]*)<\/text>/g)]
+      .filter(([, , , text]) => Astrolabe.ARABIC_LUNAR_MANSIONS.includes(text.replaceAll('ـ', '')))
+      .map(([, value, size, text]) => {
+        const elongated = new Font(face.family, face.data, {
+          featureSettings: face.featureSettings,
+          variationSettings: `'MSHQ' ${value}`,
+        });
+        const { left, right } = elongated.inkBox(text, Number(size));
+        return right - left;
+      });
+    expect(lengths).to.have.length(28);
+    for (const length of lengths) expect(length).to.be.closeTo(lengths[0], 0.1);
     // The signs are bent in the band 16 units deep at the half circle's edge, Aries in the 15° next to the left end.
     const radius = Math.sqrt((a.backInnerRadius - 13) ** 2 / 2) - 15;
     const signs = bentOutlines(svg).filter((points) =>
