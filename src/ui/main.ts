@@ -134,8 +134,6 @@ function render(): void {
   for (const page of activeTab.pages) {
     if (page.included && !page.included()) continue;
     const figure = document.createElement('figure');
-    const caption = document.createElement('figcaption');
-    caption.append(page.file);
     try {
       figure.innerHTML = page.createPage();
       uniqueIds(figure);
@@ -145,7 +143,6 @@ function render(): void {
       localize(message, 'page-error', { message: error instanceof Error ? error.message : String(error) });
       figure.append(message);
     }
-    figure.prepend(caption);
     preview.append(figure);
   }
   if (!preview.children.length) {

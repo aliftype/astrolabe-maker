@@ -419,16 +419,11 @@ main {
   margin: 0;
 }
 
-#preview figcaption {
-  margin-bottom: 0.4em;
-  color: var(--muted);
-}
-
 #preview svg {
   display: block;
   width: auto;
   max-width: 100%;
-  height: calc((100cqh - 2em) * var(--zoom, 1));
+  height: calc(100cqh * var(--zoom, 1));
   background: var(--page);
   box-shadow: 0 1px 4px #0003;
   user-select: none;
