@@ -38,6 +38,7 @@ export type AltitudeNumbering = (typeof Astrolabe.ALTITUDENUMBERINGOPTIONS)[numb
 export type BackScaleLayout = (typeof Astrolabe.BACKSCALELAYOUTOPTIONS)[number][0];
 export type AltitudeQuadrants = (typeof Astrolabe.ALTITUDEQUADRANTSOPTIONS)[number][0];
 export type AltitudeNumerals = (typeof Astrolabe.ALTITUDENUMERALSOPTIONS)[number][0];
+export type ArabicMonths = (typeof Astrolabe.ARABICMONTHSOPTIONS)[number][0];
 export type ReteType = (typeof Astrolabe.RETEOPTIONS)[number][0];
 export type InscriptionLanguage = 'english' | 'arabic';
 
@@ -130,6 +131,10 @@ export class Astrolabe {
     ['abjad', 'back-altitude-numerals-abjad'],
     ['abjad-single-letters', 'back-altitude-numerals-abjad-single-letters'],
   ] as const;
+  static readonly ARABICMONTHSOPTIONS = [
+    ['syriac', 'back-arabic-months-syriac'],
+    ['european', 'back-arabic-months-european'],
+  ] as const;
   static readonly RETEOPTIONS = [
     ['classic', 'rete-style-classic'],
     ['classic-with-zodiac', 'rete-style-classic-with-zodiac'],
@@ -215,6 +220,40 @@ export class Astrolabe {
     'November',
     'December',
   ];
+  /**
+   * The month names for Arabic inscriptions: the Syriac names, which the calendars of Eastern instruments use, and the
+   * names taken from the European languages. Both are spelled as in CLDR, for ar-SY and for ar.
+   */
+  static readonly ARABIC_MONTHS: Record<ArabicMonths, string[]> = {
+    syriac: [
+      'كانون الثاني',
+      'شباط',
+      'آذار',
+      'نيسان',
+      'أيار',
+      'حزيران',
+      'تموز',
+      'آب',
+      'أيلول',
+      'تشرين الأول',
+      'تشرين الثاني',
+      'كانون الأول',
+    ],
+    european: [
+      'يناير',
+      'فبراير',
+      'مارس',
+      'أبريل',
+      'مايو',
+      'يونيو',
+      'يوليو',
+      'أغسطس',
+      'سبتمبر',
+      'أكتوبر',
+      'نوفمبر',
+      'ديسمبر',
+    ],
+  };
 
   static readonly MONTHSDAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
@@ -284,17 +323,24 @@ export class Astrolabe {
   almucantarNumbers: AlmucantarNumbers = 'meridian';
   /** The altitude, zodiac and calendar scales on the back share a layout. */
   backScaleLayout: BackScaleLayout = 'ticks';
+  /** The zodiac and calendar rings need deeper bands for numbered cells. */
+  get hasDeepBackRings(): boolean {
+    return this.backScaleLayout === 'cells' && this.showZodiacAndCalendar;
+  }
   /**
-   * The radius of the inner edge of the back's rim, which holds the altitude scale and the zodiac ring. With abjad
-   * numerals, the zodiac ring's numbers and names take bands as deep as the altitude numbers, as on the instruments,
-   * and the rim is 41 units deep instead of 30.
+   * The radius of the inner edge of the back's rim, which holds the altitude scale and the zodiac ring. With deep
+   * rings, the rim is 41 units deep instead of 30.
    */
   get backRimInnerRadius(): number {
-    return this.materRadius - (this.backScaleLayout === 'cells' && this.showZodiacAndCalendar ? 41 : 30);
+    return this.materRadius - (this.hasDeepBackRings ? 41 : 30);
+  }
+  /** The depth of the back's calendar ring: 29 units with deep rings instead of 20. */
+  get calendarDepth(): number {
+    return this.hasDeepBackRings ? 29 : 20;
   }
   /** Outer radius available inside the calendar ring. */
   get backInnerRadius(): number {
-    return this.backRimInnerRadius - 37;
+    return this.backRimInnerRadius - 17 - this.calendarDepth;
   }
   /** in degrees */
   get azimuthInterval(): number {
@@ -354,6 +400,8 @@ export class Astrolabe {
   altitudeNumerals: AltitudeNumerals;
   /** Show the zodiac and calendar rings together. */
   showZodiacAndCalendar: boolean;
+  /** Gregorian month names for Arabic inscriptions. */
+  arabicMonths: ArabicMonths;
   frontPrintOption: FrontPrintOption;
   /** show horizon plate */
   showHorizonPlate: boolean;
@@ -451,6 +499,7 @@ export class Astrolabe {
     this.altitudeQuadrants = 'upper';
     this.altitudeNumerals = 'digits';
     this.showZodiacAndCalendar = true;
+    this.arabicMonths = 'syriac';
     this.frontPrintOption = 'climate-and-mater'; // default to printing both
     this.showHorizonPlate = false;
 

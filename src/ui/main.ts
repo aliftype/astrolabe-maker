@@ -360,6 +360,7 @@ inscriptionLanguage.addEventListener('change', () => {
   const previousLanguage = astrolabe.inscriptionLanguage;
   astrolabe.inscriptionLanguage = inscriptionLanguage.value as InscriptionLanguage;
   showInscriptionFont();
+  refresh();
   updateInscriptionFonts();
   updateLocationNameLanguage(previousLanguage);
 });

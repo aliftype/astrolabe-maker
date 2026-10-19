@@ -40,7 +40,8 @@
         "altitudeNumbering": 10,
         "altitudeQuadrants": "upper",
         "showZodiacAndCalendar": true,
-        "altitudeNumerals": "digits"
+        "altitudeNumerals": "digits",
+        "arabicMonths": "european"
       }
     },
     {
@@ -83,7 +84,8 @@
         "altitudeNumbering": 10,
         "altitudeQuadrants": "upper",
         "showZodiacAndCalendar": true,
-        "altitudeNumerals": "digits"
+        "altitudeNumerals": "digits",
+        "arabicMonths": "european"
       }
     },
     {
@@ -126,7 +128,8 @@
         "altitudeNumbering": 10,
         "altitudeQuadrants": "upper",
         "showZodiacAndCalendar": true,
-        "altitudeNumerals": "digits"
+        "altitudeNumerals": "digits",
+        "arabicMonths": "european"
       }
     },
     {
@@ -169,7 +172,8 @@
         "altitudeNumbering": 10,
         "altitudeQuadrants": "upper",
         "showZodiacAndCalendar": true,
-        "altitudeNumerals": "digits"
+        "altitudeNumerals": "digits",
+        "arabicMonths": "european"
       }
     },
     {
@@ -212,7 +216,8 @@
         "altitudeNumbering": 10,
         "altitudeQuadrants": "upper",
         "showZodiacAndCalendar": true,
-        "altitudeNumerals": "digits"
+        "altitudeNumerals": "digits",
+        "arabicMonths": "european"
       }
     }
   ]

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { Astrolabe } from '../../src/astrolabe.ts';
+import { type ArabicMonths, Astrolabe } from '../../src/astrolabe.ts';
 import * as BackPrintEngine from '../../src/pages/back-print-engine.ts';
 import { loadFonts, loadKashida } from '../helpers.ts';
 
@@ -79,8 +79,9 @@ describe('BackPrintEngine', () => {
     // The ring's bands are as deep as the altitude numbers', so the rim is deeper.
     expect(a.backRimInnerRadius).to.equal(a.materRadius - 41);
     const outlines = bentOutlines(BackPrintEngine.createBack(fonts, a));
-    // The names come first, then the degrees of each sign, then the altitude numbers.
-    expect(outlines).to.have.length(12 + 12 * 6 + 18 * 2);
+    // The names come first, then the degrees of each sign, the altitude numbers, and the calendar's month names and
+    // day numbers.
+    expect(outlines).to.have.length(12 + 12 * 6 + 18 * 2 + 12 + 67);
     const within = (
       points: { radius: number; angle: number }[],
       [inner, outer]: [number, number],
@@ -100,6 +101,46 @@ describe('BackPrintEngine', () => {
         const degree = 5 * (i + 1);
         within(outlines[12 + 6 * sign + i], [R - 29, R - 17], [90 - 30 * sign - degree, 5], `${name} ${degree}`);
       }
+    });
+  });
+
+  it('labels the calendar ring with Arabic months and abjad days', () => {
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'arabic';
+    a.altitudeNumerals = 'abjad';
+    a.backScaleLayout = 'cells';
+    a.altitudeNumbering = 5;
+    a.concentricCalendar = true;
+    // The calendar's bands are as deep as the altitude numbers', so the scales inside it move in.
+    expect(a.calendarDepth).to.equal(29);
+    expect(a.backInnerRadius).to.equal(a.materRadius - 87);
+    // After the rim's 120 outlines come the month names and the day numbers, every 5 days except at the end of a month.
+    const outlines = bentOutlines(BackPrintEngine.createBack(fonts, a)).slice(120);
+    const [months, days] = [outlines.slice(0, 12), outlines.slice(12)];
+    expect(days).to.have.length(Astrolabe.MONTHSDAYS.reduce((sum, length) => sum + Math.ceil(length / 5) - 1, 0));
+    const calendarRadius = a.backRimInnerRadius - 7;
+    const radii = (labels: { radius: number }[][]) => labels.flat().map(({ radius }) => radius);
+    expect(Math.min(...radii(months)), 'month names').to.be.at.least(calendarRadius - 29);
+    expect(Math.max(...radii(months)), 'month names').to.be.at.most(calendarRadius - 17);
+    expect(Math.min(...radii(days)), 'day numbers').to.be.at.least(calendarRadius - 17);
+    expect(Math.max(...radii(days)), 'day numbers').to.be.at.most(calendarRadius - 5);
+  });
+
+  it('writes the selected Arabic month names on the calendar ring', () => {
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'arabic';
+    a.altitudeNumerals = 'abjad';
+    a.backScaleLayout = 'cells';
+    a.altitudeNumbering = 5;
+    // Skip the rim's 120 outlines to reach the month names and day numbers.
+    const calendar = (arabicMonths: ArabicMonths) => {
+      a.arabicMonths = arabicMonths;
+      return bentOutlines(BackPrintEngine.createBack(fonts, a)).slice(120);
+    };
+    const [syriac, european] = [calendar('syriac'), calendar('european')];
+    expect(european.slice(12), 'day numbers').to.deep.equal(syriac.slice(12));
+    Astrolabe.ARABIC_MONTHS.european.forEach((name, month) => {
+      expect(european[month], name).to.not.deep.equal(syriac[month]);
     });
   });
 });

@@ -38,4 +38,15 @@ describe('Astrolabe', () => {
       expect([a.almucanterInterval, a.azimuthInterval]).to.deep.equal(intervals);
     }
   });
+
+  it('spells the Arabic month names as CLDR does for ar-SY and ar', () => {
+    for (const [arabicMonths, locale] of [
+      ['syriac', 'ar-SY'],
+      ['european', 'ar'],
+    ] as const) {
+      const format = new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' });
+      const names = Array.from({ length: 12 }, (_, month) => format.format(Date.UTC(2026, month, 15)));
+      expect(Astrolabe.ARABIC_MONTHS[arabicMonths], locale).to.deep.equal(names);
+    }
+  });
 });

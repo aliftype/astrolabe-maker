@@ -3,6 +3,7 @@ import {
   type AltitudeNumbering,
   type AltitudeNumerals,
   type AltitudeQuadrants,
+  type ArabicMonths,
   Astrolabe,
   type BackScaleLayout,
   type BottomLeft,
@@ -306,6 +307,15 @@ export const BACK_CONTROLS: Control[] = [
     options: Astrolabe.ALTITUDENUMERALSOPTIONS,
     get: (a) => a.altitudeNumerals,
     set: (a, value: AltitudeNumerals) => (a.altitudeNumerals = value),
+  },
+  {
+    kind: 'select',
+    label: 'back-arabic-months',
+    title: 'back-arabic-months-tooltip',
+    options: Astrolabe.ARABICMONTHSOPTIONS,
+    get: (a) => a.arabicMonths,
+    set: (a, value: ArabicMonths) => (a.arabicMonths = value),
+    enabled: (a) => a.showZodiacAndCalendar && a.inscriptionLanguage === 'arabic',
   },
   {
     kind: 'checkbox',
