@@ -72,6 +72,7 @@ if (fontDatabase) {
 }
 const STORAGE_KEY = 'astrolabe-generator';
 const LANGUAGE_KEY = 'astrolabe-generator-language';
+const VIEW_KEY = 'astrolabe-generator-view';
 
 function loadSavedSettings(): unknown {
   try {
@@ -80,6 +81,16 @@ function loadSavedSettings(): unknown {
     return {};
   }
 }
+
+/** Restore the saved tab, zoom and scroll position. */
+function loadSavedView(): { tab?: unknown; zoom?: unknown; x?: unknown; y?: unknown } | null {
+  try {
+    return JSON.parse(localStorage.getItem(VIEW_KEY) ?? '{}');
+  } catch {
+    return {};
+  }
+}
+const savedView = loadSavedView();
 
 const astrolabe = createDefaultAstrolabe();
 let activePreset = applySavedSettings(astrolabe, loadSavedSettings());
@@ -106,7 +117,7 @@ const presets = document.querySelector<HTMLDivElement>('#presets')!;
 const status = document.querySelector<HTMLParagraphElement>('#status')!;
 const printArea = document.querySelector<HTMLDivElement>('#print')!;
 
-let activeTab = TABS[0];
+let activeTab = TABS.find(({ name }) => name === savedView?.tab) ?? TABS[0];
 
 function download(file: string, data: Blob): void {
   const link = document.createElement('a');
@@ -154,13 +165,15 @@ function render(): void {
 }
 
 /** The zoom factor of the preview pages, 1 for pages that fit the preview. */
-let zoom = 1;
+let zoom = typeof savedView?.zoom === 'number' ? Math.min(Math.max(savedView.zoom, 1), 16) : 1;
+preview.style.setProperty('--zoom', String(zoom));
 
 /** Zooms the pages by a factor, scrolling to keep the point under the pointer fixed. */
 function zoomAt(svg: SVGSVGElement, event: MouseEvent, factor: number): void {
   const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
   zoom = Math.min(Math.max(zoom * factor, 1), 16);
   preview.style.setProperty('--zoom', String(zoom));
+  saveView();
   const { x, y } = point.matrixTransform(svg.getScreenCTM()!);
   preview.scrollBy(x - event.clientX, y - event.clientY);
 }
@@ -210,6 +223,18 @@ function saveSettings(): void {
   }
 }
 
+/** Save the tab, zoom and scroll position. */
+function saveView(): void {
+  const x = (preview.scrollLeft + preview.clientWidth / 2) / preview.scrollWidth;
+  const y = (preview.scrollTop + preview.clientHeight / 2) / preview.scrollHeight;
+  try {
+    localStorage.setItem(VIEW_KEY, JSON.stringify({ tab: activeTab.name, zoom, x, y }));
+  } catch {
+    // The view still works without persistent storage.
+  }
+}
+preview.addEventListener('scrollend', saveView);
+
 function changed(): void {
   refresh();
   render();
@@ -250,6 +275,7 @@ function selectTab(tab: Tab): void {
   for (const [t, button] of tabButtons) button.setAttribute('aria-selected', String(t === tab));
   for (const [t, panel] of panels) panel.hidden = t !== tab;
   render();
+  saveView();
 }
 
 for (const tab of TABS) {
@@ -665,3 +691,10 @@ l10n.connectRoot(document.documentElement);
 await l10n.translateRoots();
 // Show the page after translating its text.
 document.body.hidden = false;
+// Restore the scroll position from the last visit.
+if (typeof savedView?.x === 'number' && typeof savedView.y === 'number') {
+  preview.scrollTo(
+    savedView.x * preview.scrollWidth - preview.clientWidth / 2,
+    savedView.y * preview.scrollHeight - preview.clientHeight / 2,
+  );
+}
