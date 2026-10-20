@@ -16,6 +16,7 @@
  * Copyright (c) 2017 Timothy J. Mitchell
  *
  * Ported from https://github.com/wymarc/astrolabe-generator/blob/c351afa/src/main/java/com/wymarc/astrolabe/generator/printengines/postscript/extras/sine/SineQuadrant.java
+ * and https://github.com/wymarc/astrolabe-generator/blob/c351afa/src/main/java/com/wymarc/astrolabe/generator/printengines/postscript/extras/sine/VernierSineQuadrant.java
  */
 
 /**
@@ -34,6 +35,25 @@ import type { FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
+
+/** Draws the quarter circle of the given radius across the quadrant. */
+function quarterArc(ctx: GraphicsContext, radius: number): void {
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, toRadians(-270), -2 * Math.PI, true);
+  ctx.stroke();
+}
+
+/** Draws radial marks at step-degree intervals between the given radii, then restores the rotation. */
+function radialMarks(ctx: GraphicsContext, step: number, from: number, to: number): void {
+  for (let count = 1; count < 90 / step; count++) {
+    ctx.rotate(toRadians(step));
+    ctx.beginPath();
+    ctx.moveTo(from, 0);
+    ctx.lineTo(to, 0);
+    ctx.stroke();
+  }
+  ctx.rotate(toRadians(step - 90));
+}
 
 function drawOutline(ctx: GraphicsContext): void {
   //459 limb - 36 = 423 (540)
@@ -85,7 +105,10 @@ function drawOutline(ctx: GraphicsContext): void {
   ctx.moveTo(36, 13);
   ctx.lineTo(36, 540);
   ctx.stroke();
+  // ================ End Draw Outlines =================
+}
 
+function drawSight(ctx: GraphicsContext): void {
   // sight
   const interval5 = 452.0 / 12.0;
   ctx.beginPath();
@@ -98,60 +121,21 @@ function drawOutline(ctx: GraphicsContext): void {
   ctx.lineTo(540, -36);
   ctx.lineTo(540, 0);
   ctx.stroke();
-  // ================ End Draw Outlines =================
 }
 
-function drawDegreeScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+/** Degree scale arcs, ticks and label radius. */
+interface DegreeScale {
+  arcs: number[];
+  /** Mark groups, each defined by an angular interval and its inner and outer radii. */
+  marks: [step: number, from: number, to: number][];
+  labelRadius: number;
+}
+
+function drawDegreeScale(ctx: GraphicsContext, astrolabe: Astrolabe, scale: DegreeScale): void {
   //504 radius  387
   // ================ Draw Degree Scale =================
-  ctx.beginPath();
-  ctx.arc(0, 0, 494, toRadians(-270), -2 * Math.PI, true);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0, 0, 491, toRadians(-270), -2 * Math.PI, true);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0, 0, 467, toRadians(-270), -2 * Math.PI, true);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0, 0, 464, toRadians(-270), -2 * Math.PI, true);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0, 0, 458, toRadians(-270), -2 * Math.PI, true);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0, 0, 452, toRadians(-270), -2 * Math.PI, true);
-  ctx.stroke();
-
-  // create 1/2 degree marks
-  for (let count = 1; count < 180; count++) {
-    ctx.rotate(toRadians(0.5));
-    ctx.beginPath();
-    ctx.moveTo(458, 0);
-    ctx.lineTo(452, 0);
-    ctx.stroke();
-  }
-  ctx.rotate(toRadians(-89.5));
-
-  // create 1 degree marks
-  for (let count = 1; count < 90; count++) {
-    ctx.rotate(toRadians(1));
-    ctx.beginPath();
-    ctx.moveTo(464, 0);
-    ctx.lineTo(458, 0);
-    ctx.stroke();
-  }
-  ctx.rotate(toRadians(-89));
-
-  // create 5 degree marks
-  for (let count = 1; count < 18; count++) {
-    ctx.rotate(toRadians(5));
-    ctx.beginPath();
-    ctx.moveTo(467, 0);
-    ctx.lineTo(491, 0);
-    ctx.stroke();
-  }
-  ctx.rotate(toRadians(-85));
+  for (const radius of scale.arcs) quarterArc(ctx, radius);
+  for (const [step, from, to] of scale.marks) radialMarks(ctx, step, from, to);
 
   ctx.font = `${FONT_SIZES.xLarge}px serif`;
   //Mark degrees
@@ -160,15 +144,15 @@ function drawDegreeScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
     if (count === 5) {
       text = '  ' + text;
     }
-    SVGToolKit.drawInsideCircularText(ctx, text, FONT_SIZES.xLarge, -(-90 + count), 487);
+    SVGToolKit.drawInsideCircularText(ctx, text, FONT_SIZES.xLarge, -(-90 + count), scale.labelRadius);
   }
   // ================ End Draw Degree Scale =================
 }
 
-function drawSineScale(ctx: GraphicsContext, astrolabe: Astrolabe, color: boolean): void {
+function drawSineScale(ctx: GraphicsContext, astrolabe: Astrolabe, radius: number, color: boolean): void {
   // ================ Draw Sine Scale =================
-  const interval1 = 452.0 / 60.0;
-  const interval5 = 452.0 / 12.0;
+  const interval1 = radius / 60.0;
+  const interval5 = radius / 12.0;
   ctx.font = `${FONT_SIZES.large}px serif`;
   for (let i = 1; i <= 12; i++) {
     ctx.beginPath();
@@ -186,10 +170,10 @@ function drawSineScale(ctx: GraphicsContext, astrolabe: Astrolabe, color: boolea
   }
 
   ctx.beginPath();
-  ctx.moveTo(452, 0);
+  ctx.moveTo(radius, 0);
   ctx.lineTo(0, 0);
-  ctx.lineTo(0, 452);
-  ctx.arc(0, 0, 452, toRadians(-270), -2 * Math.PI, true);
+  ctx.lineTo(0, radius);
+  ctx.arc(0, 0, radius, toRadians(-270), -2 * Math.PI, true);
   ctx.clip(); // set clipping
 
   // draw unit lines
@@ -215,11 +199,11 @@ function drawSineScale(ctx: GraphicsContext, astrolabe: Astrolabe, color: boolea
     }
     ctx.beginPath();
     ctx.moveTo(interval1 * i, 0);
-    ctx.lineTo(interval1 * i, 452);
+    ctx.lineTo(interval1 * i, radius);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(0, interval1 * i);
-    ctx.lineTo(452, interval1 * i);
+    ctx.lineTo(radius, interval1 * i);
     ctx.stroke();
   }
   ctx.strokeStyle = ctx.fillStyle = '#000000';
@@ -227,7 +211,7 @@ function drawSineScale(ctx: GraphicsContext, astrolabe: Astrolabe, color: boolea
   // draw 45 line
   ctx.beginPath();
   ctx.moveTo(0, 0);
-  ctx.lineTo(452, 452);
+  ctx.lineTo(radius, radius);
   ctx.stroke();
 
   // ================ Draw asr lines =================
@@ -268,8 +252,8 @@ function drawSineScale(ctx: GraphicsContext, astrolabe: Astrolabe, color: boolea
   // ================ Draw tangent Line =================
   // draw mystery line
   ctx.beginPath();
-  ctx.moveTo(452, 0);
-  ctx.lineTo(0, 452);
+  ctx.moveTo(radius, 0);
+  ctx.lineTo(0, radius);
   ctx.stroke();
 
   // ================ Draw sine/cosine arcs =================
@@ -280,10 +264,10 @@ function drawSineScale(ctx: GraphicsContext, astrolabe: Astrolabe, color: boolea
     ctx.strokeStyle = ctx.fillStyle = '#000000';
   }
   ctx.beginPath();
-  ctx.arc(226, 0, 226, toRadians(-180), -2 * Math.PI, true);
+  ctx.arc(radius / 2, 0, radius / 2, toRadians(-180), -2 * Math.PI, true);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(0, 226, 226, toRadians(-270), toRadians(-90), true);
+  ctx.arc(0, radius / 2, radius / 2, toRadians(-270), toRadians(-90), true);
   ctx.stroke();
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   // ================ Draw obliquity arc =================
@@ -295,18 +279,50 @@ function drawSineScale(ctx: GraphicsContext, astrolabe: Astrolabe, color: boolea
     ctx.strokeStyle = ctx.fillStyle = '#000000';
   }
   const obl = AstroMath.obliquity(AstroMath.getT(astrolabe.epochYear));
-  const oblRadius = Math.sin(toRadians(obl)) * 452;
+  const oblRadius = Math.sin(toRadians(obl)) * radius;
   ctx.beginPath();
   ctx.arc(0, 0, oblRadius, toRadians(-270), 0, true);
   ctx.stroke();
 }
 
+function drawVernier(ctx: GraphicsContext): void {
+  // ================ Draw Vernier Scale =================
+  for (let radius = 414; radius <= 474; radius += 10) quarterArc(ctx, radius);
+
+  // create 5 degree marks
+  radialMarks(ctx, 5, 414, 474);
+
+  // draw vernier lines
+  let x1: number;
+  let y1: number;
+  let x2: number;
+  let y2: number;
+  let angle: number;
+
+  for (let i = 90; i < 180; i++) {
+    angle = toRadians(i);
+    x1 = Math.sin(angle) * 414.0;
+    y1 = Math.cos(angle) * 414.0;
+    angle = toRadians(i + 1);
+    x2 = Math.sin(angle) * 474.0;
+    y2 = Math.cos(angle) * 474.0;
+    ctx.beginPath();
+    ctx.moveTo(x1, -y1);
+    ctx.lineTo(x2, -y2);
+    ctx.stroke();
+  }
+}
+
 /**
- * The original is 6 3/8" across one limb, this translates to 459 points
- * @param color boolean
- * @returns svg code to print out sine quadrant
+ * Returns the svg code of a quadrant: its outline, then its scales 36 points in from the outline's corner, each part
+ * drawn within its own save and restore.
  */
-export function printQuadrant(fonts: FontSet, astrolabe: Astrolabe, color: boolean): string {
+function buildQuadrant(
+  fonts: FontSet,
+  astrolabe: Astrolabe,
+  outline: (ctx: GraphicsContext) => void,
+  scales: ((ctx: GraphicsContext) => void)[],
+): string {
   const ctx = new GraphicsContext(fonts);
 
   // setup
@@ -315,15 +331,64 @@ export function printQuadrant(fonts: FontSet, astrolabe: Astrolabe, color: boole
   ctx.lineWidth = 0.4;
 
   ctx.save();
-  drawOutline(ctx);
+  outline(ctx);
   ctx.restore();
   ctx.translate(36, 36);
-  ctx.save();
-  drawDegreeScale(ctx, astrolabe);
-  ctx.restore();
-  ctx.save();
-  drawSineScale(ctx, astrolabe, color);
-  ctx.restore();
+  for (const draw of scales) {
+    ctx.save();
+    draw(ctx);
+    ctx.restore();
+  }
 
   return ctx.toSVG();
+}
+
+/**
+ * The original is 6 3/8" across one limb, this translates to 459 points
+ * @param color boolean
+ * @returns svg code to print out sine quadrant
+ */
+export function printQuadrant(fonts: FontSet, astrolabe: Astrolabe, color: boolean): string {
+  return buildQuadrant(
+    fonts,
+    astrolabe,
+    (ctx) => {
+      drawOutline(ctx);
+      drawSight(ctx);
+    },
+    [
+      (ctx) =>
+        drawDegreeScale(ctx, astrolabe, {
+          arcs: [494, 491, 467, 464, 458, 452],
+          marks: [
+            [0.5, 458, 452],
+            [1, 464, 458],
+            [5, 467, 491],
+          ],
+          labelRadius: 487,
+        }),
+      (ctx) => drawSineScale(ctx, astrolabe, 452, color),
+    ],
+  );
+}
+
+/**
+ * The original is 6 3/8" across one limb, this translates to 459 points
+ *
+ * @returns SVG code for printing quadrant
+ */
+export function printVernierQuadrant(fonts: FontSet, astrolabe: Astrolabe): string {
+  return buildQuadrant(fonts, astrolabe, drawOutline, [
+    (ctx) =>
+      drawDegreeScale(ctx, astrolabe, {
+        arcs: [501, 477, 482],
+        marks: [
+          [1, 477, 482],
+          [5, 474, 501],
+        ],
+        labelRadius: 497,
+      }),
+    drawVernier,
+    (ctx) => drawSineScale(ctx, astrolabe, 414, false),
+  ]);
 }

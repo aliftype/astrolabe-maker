@@ -12,7 +12,6 @@ import * as AdvancedHoraryQuadrant from '../src/pages/advanced-horary-quadrant.t
 import * as BasicHoraryQuadrant from '../src/pages/basic-horary-quadrant.ts';
 import * as EqualHours from '../src/pages/equal-hours.ts';
 import * as SineQuadrant from '../src/pages/sine-quadrant.ts';
-import * as VernierSineQuadrant from '../src/pages/vernier-sine-quadrant.ts';
 import * as UniversalPrintEngine from '../src/pages/universal-print-engine.ts';
 import { ROOT, loadFonts, loadKashida } from './helpers.ts';
 
@@ -35,7 +34,7 @@ const RENDERERS: Record<string, (fonts: FontSet, astrolabe: Astrolabe) => string
   AdvancedHoraryQuadrant: (fonts, astrolabe) => AdvancedHoraryQuadrant.printQuadrant(fonts, astrolabe),
   SineQuadrant: (fonts, astrolabe) => SineQuadrant.printQuadrant(fonts, astrolabe, false),
   ColorSineQuadrant: (fonts, astrolabe) => SineQuadrant.printQuadrant(fonts, astrolabe, true),
-  VernierSineQuadrant: (fonts, astrolabe) => VernierSineQuadrant.printQuadrant(fonts, astrolabe),
+  VernierSineQuadrant: (fonts, astrolabe) => SineQuadrant.printVernierQuadrant(fonts, astrolabe),
   EqualHoursQuadrantBack: (fonts, astrolabe) => EqualHours.createQuadrantBack(fonts, astrolabe, false, false),
   EqualHoursQuadrantFront: (fonts, astrolabe) => EqualHours.createQuadrantFront(fonts, astrolabe, true, false),
 };

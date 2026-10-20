@@ -7,7 +7,6 @@ import * as AdvancedHoraryQuadrant from '../pages/advanced-horary-quadrant.ts';
 import * as BasicHoraryQuadrant from '../pages/basic-horary-quadrant.ts';
 import * as EqualHours from '../pages/equal-hours.ts';
 import * as SineQuadrant from '../pages/sine-quadrant.ts';
-import * as VernierSineQuadrant from '../pages/vernier-sine-quadrant.ts';
 import * as UniversalPrintEngine from '../pages/universal-print-engine.ts';
 import type { FontSet } from '../graphics/font.ts';
 import {
@@ -122,7 +121,7 @@ export function createTabs(fonts: FontSet, astrolabe: Astrolabe): Tab[] {
         },
         {
           file: 'VernierSineQuadrant.svg',
-          createPage: () => VernierSineQuadrant.printQuadrant(fonts, astrolabe),
+          createPage: () => SineQuadrant.printVernierQuadrant(fonts, astrolabe),
           included: () => astrolabe.printAdvancedSineQuadrant,
         },
         {
