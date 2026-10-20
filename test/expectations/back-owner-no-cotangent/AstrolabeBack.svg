@@ -1293,8 +1293,6 @@
 <text transform="matrix(1 0 0 1 240.593 511.815)" font-size="8" text-anchor="middle" fill="#000000">Umbra Recta</text>
 <text transform="matrix(0 1 -1 0 190.185 461.407)" font-size="8" text-anchor="middle" fill="#000000">Umbra Versa</text>
 <text transform="matrix(1 0 0 1 306 570)" font-size="7" text-anchor="middle" fill="#000000">Test Owner</text>
-<text transform="matrix(1 0 0 1 306 560)" font-size="7" text-anchor="middle" fill="#000000">Time correction: 4 Minutes 59 Seconds</text>
-<text transform="matrix(1 0 0 1 306 550)" font-size="7" text-anchor="middle" fill="#000000">Longitude: 31° 14′E</text>
 <path d="M121 396L491 396L491 396A185 185 0 0 0 121 396" stroke="#000000" stroke-width="0.1"/>
 <path d="M127.304 348.118A357.393 357.393 0 0 0 306 396" stroke="#000000" stroke-width="0.1"/>
 <path d="M145.785 303.5A185 185 0 0 0 306 396" stroke="#000000" stroke-width="0.1"/>

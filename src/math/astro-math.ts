@@ -264,9 +264,9 @@ export function longestDay(latitude: number, obliquity: number): number {
  * @param lonMin double longitude minutes
  * @param lonSec double longitude seconds
  * @param lonDir String longitude direction (E/W)
- * @returns time correct string
+ * @returns time correction in minutes
  */
-export function getTimeCorrection(lonDegree: number, lonMin: number, lonSec: number, lonDir: string | null): string {
+export function timeCorrection(lonDegree: number, lonMin: number, lonSec: number, lonDir: string | null): number {
   let longitude = lonDegree + lonMin / 60.0 + lonSec / 3600.0;
   if (lonDir === 'W') {
     longitude = -longitude;
@@ -276,7 +276,20 @@ export function getTimeCorrection(lonDegree: number, lonMin: number, lonSec: num
   if (Math.abs(longitude) - timeZone * 15 > 7.5) {
     timeZone++;
   }
-  const offset = (Math.abs(longitude) - timeZone * 15) * 4;
+  return (Math.abs(longitude) - timeZone * 15) * 4;
+}
+
+/**
+ * Formats the location's time correction within its time zone in minutes and seconds.
+ *
+ * @param lonDegree Longitude degrees
+ * @param lonMin Longitude minutes
+ * @param lonSec Longitude seconds
+ * @param lonDir Longitude direction (E/W)
+ * @returns Formatted time correction
+ */
+export function getTimeCorrection(lonDegree: number, lonMin: number, lonSec: number, lonDir: string | null): string {
+  const offset = timeCorrection(lonDegree, lonMin, lonSec, lonDir);
   const minutes = Math.trunc(Math.abs(offset));
   const seconds = Math.trunc((Math.abs(offset) - minutes) * 60);
   const correction = 'Time correction: ' + (offset < 0 ? '\u2212' : '') + minutes + ' Minutes ' + seconds + ' Seconds';

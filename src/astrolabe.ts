@@ -420,8 +420,9 @@ export class Astrolabe {
   /** show the obliqity arc */
   showObliqityArc = false;
 
-  /** Print time correction on back */
+  /** Print time correction on the plate */
   showTimeCorrection: boolean;
+  showLongitude: boolean;
   /** Print cotangent scale on back */
   showCotangentScale: boolean;
   shadowSquareNumbers: LabelDetail = 'simple';
@@ -526,6 +527,7 @@ export class Astrolabe {
 
     this.showRegistrationMarks = true;
     this.showTimeCorrection = true;
+    this.showLongitude = true;
     this.showCotangentScale = true;
     this.concentricCalendar = false;
     this.showLunarMansions = false;

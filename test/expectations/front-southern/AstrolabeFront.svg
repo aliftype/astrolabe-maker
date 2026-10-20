@@ -491,6 +491,9 @@
 <path d="M438.588 396A132.588 132.588 0 0 1 173.412 396A132.588 132.588 0 0 1 438.588 396" stroke="#000000" stroke-width="0.1"/>
 <path d="M393.028 396A87.028 87.028 0 0 1 218.972 396A87.028 87.028 0 0 1 393.028 396" stroke="#000000" stroke-width="0.1"/>
 <text transform="matrix(1 0 0 1 306 563.294)" font-size="12" text-anchor="middle" fill="#000000"> 33° 39′S</text>
+<text transform="matrix(1 0 0 1 306 549.294)" font-size="7" text-anchor="middle" fill="#000000">Sydney</text>
+<text transform="matrix(1 0 0 1 306 573.294)" font-size="7" text-anchor="middle" fill="#000000">Longitude: 151° 12′E</text>
+<text transform="matrix(1 0 0 1 306 583.294)" font-size="7" text-anchor="middle" fill="#000000">Time correction: 4 Minutes 47 Seconds</text>
 <path d="M545.278 196.816A239.278 239.278 0 0 1 66.722 196.816A239.278 239.278 0 0 1 545.278 196.816" stroke="#000000" stroke-width="0.4"/>
 <path d="M511.971 223.887A205.971 205.971 0 0 1 100.029 223.887A205.971 205.971 0 0 1 511.971 223.887" stroke="#000000" stroke-width="0.1"/>
 <path d="M485.417 244.342A179.417 179.417 0 0 1 126.583 244.342A179.417 179.417 0 0 1 485.417 244.342" stroke="#000000" stroke-width="0.1"/>

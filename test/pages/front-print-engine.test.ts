@@ -136,18 +136,61 @@ describe('FrontPrintEngine', () => {
     }
   });
 
-  it('writes the plate inscription in abjad: latitude and length of the longest day', () => {
+  it('uses abjad for the plate inscription with city, latitude, longest day, longitude and time correction', () => {
     const a = new Astrolabe();
     a.location.setLocation('300345N 0311459E');
+    a.location.locationName = 'القاهرة، مصر';
     expect(FrontPrintEngine.detailedPlateInscription(a)).to.deep.equal([
-      ['عرض', 'ل ج'],
-      ['ساعاته', 'يج نو'],
+      [['مدينة القاهرة، مصر']],
+      [['عرض', 'ل ج', 'ساعاته', 'يج نو']],
+      [['طول', 'لا يد', 'شرقي']],
+      [['تصحيح الوقت']],
+      [['', 'د', 'دقائق', 'نط', 'ثانية']],
     ]);
+    // Without longitude, put each label above its value, starting with latitude.
     a.location.setLocation('335500S 0182500E');
+    a.location.locationName = '';
+    a.showLongitude = false;
+    a.showTimeCorrection = false;
     expect(FrontPrintEngine.detailedPlateInscription(a)).to.deep.equal([
-      ['عرض', 'لج نه جنوبي'],
-      ['ساعاته', 'يد يو'],
+      [['عرض'], ['ساعاته']],
+      [
+        ['', 'لج نه', 'جنوبي'],
+        ['', 'يد يو'],
+      ],
     ]);
+  });
+
+  it('omits zero units in abjad and keeps the sign on the first remaining number', () => {
+    const a = new Astrolabe();
+    const correction = (location: string) => {
+      a.location.setLocation(location);
+      return FrontPrintEngine.detailedPlateInscription(a).at(-1)![0];
+    };
+    // Alexandria at 29°54′57″E is 20 seconds behind 30°E. At 32°E the correction is +8 minutes and at 30°30′E it is
+    // +2 minutes.
+    expect(correction('311200N 0295457E')).to.deep.equal(['', '−ك', 'ثانية']);
+    expect(correction('300000N 0320000E')).to.deep.equal(['', 'ح', 'دقائق']);
+    expect(correction('300000N 0303000E')).to.deep.equal(['', 'ب', 'دقيقتان']);
+  });
+
+  it('writes the location, longitude and time correction on the plate when shown', () => {
+    const a = new Astrolabe();
+    const texts = () =>
+      [...FrontPrintEngine.createFront(fonts, a).matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(([, text]) => text);
+    expect(texts()).to.include.members([
+      'Cairo, Egypt',
+      'Longitude: 31° 14′E',
+      'Time correction: 4 Minutes 59 Seconds',
+    ]);
+    a.showLongitude = false;
+    a.showTimeCorrection = false;
+    expect(texts().join()).to.not.include('Longitude').and.to.not.include('Time correction');
+    a.inscriptionLanguage = 'arabic';
+    a.plateLabels = 'detailed';
+    a.almucantarNumbers = 'both-sides';
+    a.location.locationName = 'القاهرة، مصر';
+    expect(FrontPrintEngine.createFront(fonts, a)).to.match(/direction="rtl" xml:lang="ar"[^>]*>مدينة القاهرة، مصر</);
   });
 
   it('labels an Arabic plate', () => {
@@ -172,11 +215,17 @@ describe('FrontPrintEngine', () => {
     /** East of the meridian is −1 and west is 1. */
     const sides = (copies: { x: number }[]) => copies.map(({ x }) => Math.sign(x - 306));
 
+    // The latitude and the longest day share a line, read right to left, under the north point and inside the tropic
+    // of Cancer. The meridian stops at the north point and starts again under the inscription.
     const inscription = ['عرض', 'ل ج', 'ساعاته', 'يج نو'].map((text) => textPlacements(text)[0]);
-    expect(sides(inscription), 'latitude on the right, longest day on the left').to.deep.equal([1, 1, -1, -1]);
+    expect(new Set(inscription.map(({ y }) => y)).size, 'on one line').to.equal(1);
+    const starts = inscription.map(({ x }) => x);
+    expect(starts, 'right to left').to.deep.equal(starts.toSorted((p, q) => q - p));
     expect(inscription[0].y, 'under the north point').to.be.greaterThan(northPoint);
-    const rows = inscription.map(({ y }) => y - inscription[0].y);
-    expect(rows, 'each label above its value').to.deep.equal([0, 14, 0, 14]);
+    for (const { x, y } of inscription) expect(Math.hypot(x - 306, y - 396)).to.be.lessThan(a.cancerRadius);
+    const [, inscriptionEnd, meridianEnd] = svg.match(/M306 [\d.]+L306 ([\d.]+)M306 ([\d.]+)L306/)!.map(Number);
+    expect(meridianEnd, 'the meridian stops at the north point').to.be.closeTo(northPoint, 0.01);
+    expect(inscriptionEnd, 'and starts again under the inscription').to.be.greaterThan(inscription[0].y);
 
     // The horizon names are filled outlines below the horizon and inside the plate.
     expect(svg).to.not.include('المشـرق');
@@ -204,7 +253,10 @@ describe('FrontPrintEngine', () => {
     expect(sides(altitude40), 'on both sides of the meridian').to.have.members([-1, 1]);
     for (const { angle } of altitude40) expect(angle).to.equal(0);
 
-    const hours = ['ا', 'ب', 'ج', 'د', 'ه', 'و', 'ز', 'ح', 'ط', 'يا', 'يب'].map((hour) => textPlacements(hour)[0]);
+    // The inscription inside the tropic of Cancer has abjad numbers too.
+    const hours = ['ا', 'ب', 'ج', 'د', 'ه', 'و', 'ز', 'ح', 'ط', 'يا', 'يب'].map((hour) =>
+      textPlacements(hour).find(({ x, y }) => Math.hypot(x - 306, y - 396) > a.cancerRadius)!,
+    );
     for (const { x, y, angle } of hours) {
       // A value of 1 means the tops of the letters point directly at the centre.
       // Allow for SVG matrix values rounded to three decimal places.
@@ -224,9 +276,34 @@ describe('FrontPrintEngine', () => {
     const [meridian] = textPlacements('خـط الـزوال');
     expect(meridian.angle, 'read from the rim').to.be.closeTo(Math.PI / 2, 1e-9);
     expect(meridian.x).to.be.within(306, 316);
-    expect(meridian.y).to.be.greaterThan(inscription[3].y);
+    expect(meridian.y - 396, 'between the equator and the tropic of Capricorn').to.be.closeTo(
+      (a.equatorRadius + a.capricornRadius) / 2,
+      0.01,
+    );
 
     expect(svg).to.not.include('>2 0</text>');
+  });
+
+  it('places labels above values and latitude on the right when longitude is omitted', () => {
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'arabic';
+    a.plateLabels = 'detailed';
+    a.almucantarNumbers = 'both-sides';
+    a.showLongitude = false;
+    a.location.setLocation('300345N 0311459E');
+    const svg = FrontPrintEngine.createFront(fonts, a);
+    const [latitudeLabel, latitude, hoursLabel, hours] = ['عرض', 'ل ج', 'ساعاته', 'يج نو'].map((text) => {
+      const [, , , , x, y] = svg
+        .match(new RegExp(`<text transform="matrix\\(([^)]*)\\)"[^>]*>${text}</text>`))![1]
+        .split(' ')
+        .map(Number);
+      return { x, y };
+    });
+    for (const { x } of [latitudeLabel, latitude]) expect(x, 'the latitude right of the meridian').to.be.above(306);
+    for (const { x } of [hoursLabel, hours]) expect(x, 'the longest day left of it').to.be.below(306);
+    expect(hoursLabel.y, 'the labels on one line').to.equal(latitudeLabel.y);
+    expect(hours.y, 'the values on the next').to.equal(latitude.y);
+    expect(latitude.y).to.be.above(latitudeLabel.y);
   });
 
   it('labels Arabic plates from the equator to the pole', () => {
@@ -306,7 +383,9 @@ describe('FrontPrintEngine', () => {
     a.plateLabels = 'detailed';
     a.almucantarNumbers = 'both-sides';
     const faces = new FontSet(fonts);
-    const [[, latitudeText]] = FrontPrintEngine.detailedPlateInscription(a);
+    const [, latitudeText] = FrontPrintEngine.detailedPlateInscription(a)
+      .flat()
+      .find(([word]) => word === 'عرض')!;
     /** Returns the feature settings for the element containing the given text. */
     const featureSettings = (text: string) => {
       setInscriptionFonts(faces, a);

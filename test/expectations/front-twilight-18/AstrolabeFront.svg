@@ -495,6 +495,8 @@
 <path d="M438.588 396A132.588 132.588 0 0 1 173.412 396A132.588 132.588 0 0 1 438.588 396" stroke="#000000" stroke-width="0.1"/>
 <path d="M393.028 396A87.028 87.028 0 0 1 218.972 396A87.028 87.028 0 0 1 393.028 396" stroke="#000000" stroke-width="0.1"/>
 <text transform="matrix(1 0 0 1 306 563.294)" font-size="12" text-anchor="middle" fill="#000000">18° 00′</text>
+<text transform="matrix(1 0 0 1 306 573.294)" font-size="7" text-anchor="middle" fill="#000000">Longitude: 80° 8′W</text>
+<text transform="matrix(1 0 0 1 306 583.294)" font-size="7" text-anchor="middle" fill="#000000">Time correction: 20 Minutes 32 Seconds</text>
 <path d="M735.065 -12.065A429.065 429.065 0 0 1 -123.065 -12.065A429.065 429.065 0 0 1 735.065 -12.065" stroke="#000000" stroke-width="0.4"/>
 <path d="M639.399 77.707A333.399 333.399 0 0 1 -27.399 77.707A333.399 333.399 0 0 1 639.399 77.707" stroke="#000000" stroke-width="0.1"/>
 <path d="M576.527 134.744A270.527 270.527 0 0 1 35.473 134.744A270.527 270.527 0 0 1 576.527 134.744" stroke="#000000" stroke-width="0.1"/>

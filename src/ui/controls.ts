@@ -179,6 +179,22 @@ export const FRONT_CONTROLS: Control[] = [
     set: (a, v) => (a.showHousesofHeavenLines = v),
     enabled: hasClimatePlate,
   },
+  {
+    kind: 'checkbox',
+    label: 'front-longitude',
+    title: 'front-longitude-tooltip',
+    get: (a) => a.showLongitude,
+    set: (a, v) => (a.showLongitude = v),
+    enabled: hasClimatePlate,
+  },
+  {
+    kind: 'checkbox',
+    label: 'front-time-correction',
+    title: 'front-time-correction-tooltip',
+    get: (a) => a.showTimeCorrection,
+    set: (a, v) => (a.showTimeCorrection = v),
+    enabled: hasClimatePlate,
+  },
   { kind: 'separator' },
   {
     kind: 'checkbox',
@@ -362,13 +378,6 @@ export const BACK_CONTROLS: Control[] = [
     get: (a) => a.concentricCalendar,
     set: (a, v) => (a.concentricCalendar = v),
     enabled: (a) => a.showZodiacAndCalendar,
-  },
-  {
-    kind: 'checkbox',
-    label: 'back-time-correction',
-    title: 'back-time-correction-tooltip',
-    get: (a) => a.showTimeCorrection,
-    set: (a, v) => (a.showTimeCorrection = v),
   },
   {
     kind: 'checkbox',

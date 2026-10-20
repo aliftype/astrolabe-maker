@@ -23,7 +23,7 @@ import { Astrolabe, type DegreeScaleType } from '../astrolabe.ts';
 import { elongate, insertKashida } from '../kashida.ts';
 import { InterSect } from '../math/inter-sect.ts';
 import { ThreePointCenter } from '../math/three-point-center.ts';
-import { longestDay, toDegrees, toRadians } from '../math/astro-math.ts';
+import { getTimeCorrection, longestDay, timeCorrection, toDegrees, toRadians } from '../math/astro-math.ts';
 import { FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
@@ -49,24 +49,54 @@ function computeTropics(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
 }
 
 /**
- * Returns the plate's Arabic inscription, as on Islamic astrolabes: latitude in degrees and minutes,
- * and the length of the longest day in hours and minutes, written in abjad.
- * Each pair contains a label and its value. Oxford 37148 reads «عرض ل» and «ساعاته يج نح».
+ * Put the city first (Oxford 55331, Sarma C031). With longitude, put the abjad latitude and longest day on one row.
+ * Otherwise put the latitude on the right and the longest day on the left, each below its label (Oxford 37148). Each
+ * cell alternates words and numbers and may start with an empty word.
  */
-export function detailedPlateInscription(myAstrolabe: Astrolabe): [[string, string], [string, string]] {
-  const { latDegrees, latMinutes, latHemisphere, latitude } = myAstrolabe.location;
+export function detailedPlateInscription(myAstrolabe: Astrolabe): string[][][] {
+  const { locationName, latDegrees, latMinutes, latHemisphere, latitude } = myAstrolabe.location;
+  const { lonDegrees, lonMinutes, lonSeconds, lonHemisphere } = myAstrolabe.location;
   const formatSexagesimal = (whole: number, minutes: number) =>
     [whole ? abjad(whole) : '', minutes ? abjad(minutes) : ''].filter(Boolean).join(' ');
   // The plate uses a fixed obliquity of 23.44° for both tropics.
   const minutes = Math.round(longestDay(latitude, 23.44) * 60);
-  return [
-    ['عرض', `${formatSexagesimal(latDegrees, latMinutes)}${latHemisphere === 'S' ? ' جنوبي' : ''}`],
-    ['ساعاته', formatSexagesimal(Math.floor(minutes / 60), minutes % 60)],
-  ];
+  const latitudeValue = formatSexagesimal(latDegrees, latMinutes);
+  const south = latHemisphere === 'S' ? ['جنوبي'] : [];
+  const hours = formatSexagesimal(Math.floor(minutes / 60), minutes % 60);
+  const rows = myAstrolabe.showLongitude
+    ? [
+        [['عرض', latitudeValue, [...south, 'ساعاته'].join(' '), hours]],
+        [['طول', formatSexagesimal(lonDegrees, lonMinutes), lonHemisphere === 'W' ? 'غربي' : 'شرقي']],
+      ]
+    : [
+        [['عرض'], ['ساعاته']],
+        [
+          ['', latitudeValue, ...south],
+          ['', hours],
+        ],
+      ];
+  if (locationName.length > 0) rows.unshift([[`مدينة ${locationName}`]]);
+  if (myAstrolabe.showTimeCorrection) {
+    const correction = timeCorrection(lonDegrees, lonMinutes, lonSeconds, lonHemisphere);
+    const correctionMinutes = Math.trunc(Math.abs(correction));
+    const correctionSeconds = Math.trunc((Math.abs(correction) - correctionMinutes) * 60);
+    // Choose the unit's grammatical form to agree with the number.
+    const plurals = new Intl.PluralRules('ar');
+    const minuteWords = { zero: 'دقيقة', one: 'دقيقة', two: 'دقيقتان', few: 'دقائق', many: 'دقيقة', other: 'دقيقة' };
+    const secondWords = { zero: 'ثانية', one: 'ثانية', two: 'ثانيتان', few: 'ثوان', many: 'ثانية', other: 'ثانية' };
+    const words: string[] = [];
+    if (correctionMinutes) words.push(abjad(correctionMinutes), minuteWords[plurals.select(correctionMinutes)]);
+    if (correctionSeconds) words.push(abjad(correctionSeconds), secondWords[plurals.select(correctionSeconds)]);
+    if (words.length) {
+      if (correction < 0) words[0] = '−' + words[0];
+      rows.push([['تصحيح الوقت']], [['', ...words]]);
+    }
+  }
+  return rows;
 }
 
 /**
- * places the latitude label on the plate
+ * places the location name, latitude, longitude and time correction labels on the plate
  *
  * @param myAstrolabe The astrolabe object
  */
@@ -88,11 +118,36 @@ function labelSimplePlate(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   }
 
   const y = -((myAstrolabe.capricornRadius + myAstrolabe.equatorRadius) / 2.0);
+  const { locationName, lonDegrees, lonMinutes, lonSeconds, lonHemisphere } = myAstrolabe.location;
 
   // ================ Draw Front Labels =================
   // Label latitude of plate
   ctx.font = '12px serif';
   SVGToolKit.centerText(ctx, myAstrolabe.scaleDigits(label), 0, -y);
+  // Put the place name above the latitude and the longitude and time correction below it.
+  ctx.font = '7px serif';
+  if (locationName.length > 0) {
+    SVGToolKit.centerText(ctx, myAstrolabe.scaleDigits(locationName), 0, -y - 14);
+  }
+  let baseline = -y;
+  if (myAstrolabe.showLongitude) {
+    baseline += 10;
+    SVGToolKit.centerText(
+      ctx,
+      myAstrolabe.scaleDigits(`Longitude: ${lonDegrees}° ${lonMinutes}′${lonHemisphere}`),
+      0,
+      baseline,
+    );
+  }
+  if (myAstrolabe.showTimeCorrection) {
+    baseline += 10;
+    SVGToolKit.centerText(
+      ctx,
+      myAstrolabe.scaleDigits(getTimeCorrection(lonDegrees, lonMinutes, lonSeconds, lonHemisphere)),
+      0,
+      baseline,
+    );
+  }
   // ================ End Front Labels =================
 }
 
@@ -531,18 +586,23 @@ function inkWidth(ctx: GraphicsContext, text: string): number {
 }
 
 /**
- * Put the latitude and longest day under their labels on opposite sides of the meridian (Oxford 37148).
+ * Centre the inscription on the meridian below the horizon's north point (Oxford 47632, 52473 and 55331).
  *
  * Curve المشرق and المغرب below the horizon on the left and right, following al-Bīrūnī, Oxford 47632 and al-Sahlī's
  * Madrid astrolabe. Count azimuths from zero at east and west as al-Khwārizmī does. Mark the zenith ص (Sibṭ
  * al-Māridīnī) and number seasonal hours west to east (al-Ṣūfī).
  *
- * Set خط الزوال west of the meridian below the inscription, readable from the rim. Apply separate OpenType features
- * to words and numbers.
+ * Fit خط الزوال west of the meridian between the equator and the tropic of Capricorn (Oxford 52473 and 55331). Leave
+ * 3 units at either end. Apply separate OpenType features to words and numbers.
  */
-function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrolabe, gaps: MeridianGap[]): void {
+function labelDetailedPlate(
+  ctx: GraphicsContext,
+  fonts: FontSet,
+  myAstrolabe: Astrolabe,
+  gaps: MeridianGap[],
+): [number, number] {
   const latitude = toRadians(Math.abs(myAstrolabe.location.latitude));
-  const { equatorRadius, capricornRadius } = myAstrolabe;
+  const { cancerRadius, equatorRadius, capricornRadius } = myAstrolabe;
   const arabicFont = fonts.get('arabic')!;
   const numberFont = arabicFont.forNumbers();
   ctx.save();
@@ -550,21 +610,64 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
   ctx.lang = 'ar';
   const distance = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
 
-  // Write the inscription in two columns: latitude right of the meridian and longest day left of it.
-  // Place each label above its value. Write the values with the number features.
+  // Centre the inscription on the meridian (Oxford 47632, 52473 and 55331) or split it across the meridian (Oxford
+  // 37148). Leave 3 units clear of the north point and the tropic of Cancer. Use separate text and number features.
   const northPoint = equatorRadius * Math.tan(latitude / 2);
-  const columns = detailedPlateInscription(myAstrolabe);
   ctx.font = '12px arabic';
-  const labelWidths = columns.map(([label]) => inkWidth(ctx, label));
-  ctx.setFont(numberFont);
-  const columnXPositions = columns.map(
-    ([, value], i) => (i ? -1 : 1) * (Math.max(labelWidths[i], inkWidth(ctx, value)) / 2 + 3),
+  const space = ctx.measureText(' ').width;
+  // Measure each nonempty run at size 12.
+  const rows = detailedPlateInscription(myAstrolabe).map((cells) =>
+    cells.map((runs) =>
+      runs.flatMap((text, i) => {
+        if (text.length === 0) return [];
+        const face = i % 2 ? numberFont : arabicFont;
+        ctx.setFont(face);
+        const { width, actualBoundingBoxAscent: ascent, actualBoundingBoxDescent: descent } = ctx.measureText(text);
+        return [{ text, face, width, ascent, descent }];
+      }),
+    ),
   );
-  columns.forEach(([, value], i) => SVGToolKit.centerText(ctx, value, columnXPositions[i], northPoint + 26));
-  const inscriptionBottom =
-    northPoint + 26 + Math.max(...columns.map(([, value]) => ctx.measureText(value).actualBoundingBoxDescent));
+  const cellWidth = (runs: { width: number }[]) => runs.reduce((sum, { width }) => sum + width + space, -space);
+  const firstAscent = Math.max(...rows[0].flat().map(({ ascent }) => ascent));
+  const rowDescents = rows.map((cells) => Math.max(...cells.flat().map(({ descent }) => descent)));
+  // Each side of the meridian is as wide as its widest cell in the rows split across it.
+  const sideWidths = [0, 1].map((side) =>
+    Math.max(0, ...rows.filter((cells) => cells.length === 2).map((cells) => cellWidth(cells[side]))),
+  );
+  /** Returns the centre of a cell at the given scale: on the meridian, or on its side 3 units from it. */
+  const cellCentre = (cells: unknown[], side: number, scale: number) =>
+    cells.length === 1 ? 0 : (side ? -1 : 1) * ((scale * sideWidths[side]) / 2 + 3);
+  /** Returns the baseline of each row at the given size. */
+  const baselines = (size: number) =>
+    rows.map((_, row) => northPoint + 3 + (size / 12) * firstAscent + 1.25 * size * row);
+  const fits = (size: number) =>
+    baselines(size).every((baseline, row) =>
+      rows[row].every(
+        (runs, side) =>
+          Math.hypot(
+            Math.abs(cellCentre(rows[row], side, size / 12)) + ((size / 12) * cellWidth(runs)) / 2,
+            baseline + (size / 12) * rowDescents[row],
+          ) <=
+          cancerRadius - 3,
+      ),
+    );
+  let size = 12;
+  while (size > 3 && !fits(size)) size = Math.round(size * 10 - 1) / 10;
+  const scale = size / 12;
+  ctx.font = `${size}px arabic`;
+  baselines(size).forEach((baseline, row) => {
+    rows[row].forEach((runs, side) => {
+      // Start each right-to-left cell at its right edge.
+      let x = cellCentre(rows[row], side, scale) + (scale * cellWidth(runs)) / 2;
+      for (const { text, face, width } of runs) {
+        ctx.setFont(face);
+        SVGToolKit.rightJustifyText(ctx, text, x, baseline);
+        x -= scale * (width + space);
+      }
+    });
+  });
   ctx.setFont(arabicFont);
-  columns.forEach(([label], i) => SVGToolKit.centerText(ctx, label, columnXPositions[i], northPoint + 12));
+  const inscriptionBottom = baselines(size).at(-1)! + scale * rowDescents.at(-1)!;
 
   ctx.setFont(numberFont);
   ctx.font = '7px arabic';
@@ -697,14 +800,14 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
   }
   ctx.setFont(arabicFont);
 
-  const meridianTop = inscriptionBottom + 3;
+  const meridianTop = equatorRadius + 3;
   const meridianBottom = capricornRadius - 3;
   const meridianName = insertKashida('خط الزوال');
-  const meridianFace = elongate(arabicFont, meridianName, 10, 0.8 * (meridianBottom - meridianTop));
-  const { left, right } = meridianFace.inkBox(meridianName, 10);
+  const meridianFace = elongate(arabicFont, meridianName, 12, meridianBottom - meridianTop);
+  const { left, right } = meridianFace.inkBox(meridianName, 12);
   if (right - left <= meridianBottom - meridianTop) {
     ctx.setFont(meridianFace);
-    ctx.font = '10px arabic';
+    ctx.font = '12px arabic';
     ctx.save();
     ctx.translate(1 + ctx.measureText(meridianName).actualBoundingBoxDescent, (meridianTop + meridianBottom) / 2);
     ctx.rotate(Math.PI / 2);
@@ -713,6 +816,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
     ctx.setFont(arabicFont);
   }
   ctx.restore();
+  return [northPoint, inscriptionBottom + 3];
 }
 
 /**
@@ -721,6 +825,8 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
 function buildPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrolabe): void {
   const gaps: MeridianGap[] = [];
   // ==================== Build Plate ====================
+  // Where the Arabic inscription starts and ends along the meridian below the centre.
+  let inscriptionSpan: [number, number] | undefined;
   if (myAstrolabe.frontPrintOption === 'climate-only') {
     // if the plate alone is being drawn, draw line for edge (inner rim of limb)
     ctx.beginPath();
@@ -772,13 +878,14 @@ function buildPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrolabe
     }
     // Clear zenith circle
     clearZenith(ctx, myAstrolabe);
-    if (myAstrolabe.plateLabels === 'detailed') labelDetailedPlate(ctx, fonts, myAstrolabe, gaps);
+    if (myAstrolabe.plateLabels === 'detailed') inscriptionSpan = labelDetailedPlate(ctx, fonts, myAstrolabe, gaps);
   }
   // draw compass points
   ctx.lineWidth = 0.4;
   ctx.beginPath();
   ctx.moveTo(-myAstrolabe.capricornRadius, 0);
   ctx.lineTo(myAstrolabe.capricornRadius, 0);
+  if (inscriptionSpan) gaps.push({ top: inscriptionSpan[0], bottom: inscriptionSpan[1] });
   let y = myAstrolabe.capricornRadius;
   for (const { top, bottom } of gaps.sort((a, b) => b.bottom - a.bottom)) {
     if (bottom < -myAstrolabe.capricornRadius) break;

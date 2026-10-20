@@ -1396,65 +1396,20 @@ function labelDayCells(
 function labelBack(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   // get labels
   const owner = myAstrolabe.userName;
-  const local = myAstrolabe.location.locationName;
-
-  const lonDegrees = myAstrolabe.location.lonDegrees;
-  const lonMinutes = myAstrolabe.location.lonMinutes;
-  const degreeString = lonDegrees + '° '; //260 is degree symbol
-  const minuteString = lonMinutes + '′';
-  const longitudeLabel = 'Longitude: ' + degreeString + minuteString + myAstrolabe.location.lonHemisphere;
 
   // determine label positions
   let ownerPos: number;
-  let correctionPos: number;
-  let lonLabelPos: number;
-  let localPos: number;
 
   if (myAstrolabe.showCotangentScale) {
     // make room
     ownerPos = myAstrolabe.backInnerRadius - 24;
-    correctionPos = myAstrolabe.backInnerRadius - 34;
-    lonLabelPos = myAstrolabe.backInnerRadius - 44;
-    localPos = myAstrolabe.backInnerRadius - 54;
   } else {
     ownerPos = myAstrolabe.backInnerRadius - 11;
-    correctionPos = myAstrolabe.backInnerRadius - 21;
-    lonLabelPos = myAstrolabe.backInnerRadius - 31;
-    localPos = myAstrolabe.backInnerRadius - 41;
   }
   ctx.font = '7px serif';
 
   if (owner.length > 0 && owner !== 'Your Name') {
     SVGToolKit.centerText(ctx, myAstrolabe.scaleDigits(owner), 0, ownerPos);
-  }
-
-  if (myAstrolabe.showTimeCorrection) {
-    SVGToolKit.centerText(
-      ctx,
-      myAstrolabe.scaleDigits(
-        AstroMath.getTimeCorrection(
-          myAstrolabe.location.lonDegrees,
-          myAstrolabe.location.lonMinutes,
-          myAstrolabe.location.lonSeconds,
-          myAstrolabe.location.lonHemisphere,
-        ),
-      ),
-      0,
-      correctionPos,
-    );
-  }
-
-  SVGToolKit.centerText(ctx, myAstrolabe.scaleDigits(longitudeLabel), 0, lonLabelPos);
-
-  if (local.length > 0) {
-    ctx.save();
-    // The location name is in the inscription language.
-    if (myAstrolabe.inscriptionLanguage === 'arabic') {
-      ctx.direction = 'rtl';
-      ctx.lang = 'ar';
-    }
-    SVGToolKit.centerText(ctx, myAstrolabe.scaleDigits(local), 0, localPos);
-    ctx.restore();
   }
 }
 

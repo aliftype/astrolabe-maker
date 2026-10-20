@@ -19,12 +19,12 @@ function bentOutlines(svg: string): { radius: number; angle: number }[][] {
 }
 
 describe('BackPrintEngine', () => {
-  it('writes the location name right to left for Arabic inscriptions', () => {
+  it('leaves the location name, longitude and time correction to the plate', () => {
     const a = new Astrolabe();
-    a.location.locationName = 'القاهرة، مصر';
-    expect(BackPrintEngine.createBack(fonts, a)).to.not.include('direction="rtl"');
-    a.inscriptionLanguage = 'arabic';
-    expect(BackPrintEngine.createBack(fonts, a)).to.match(/direction="rtl" xml:lang="ar"[^>]*>القاهرة، مصر</);
+    const svg = BackPrintEngine.createBack(fonts, a);
+    expect(svg).to.not.include(a.location.locationName);
+    expect(svg).to.not.include('Longitude');
+    expect(svg).to.not.include('Time correction');
   });
 
   it('numbers the altitude scale in abjad, each number in the cell ending at its value', () => {
