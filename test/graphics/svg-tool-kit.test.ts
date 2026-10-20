@@ -16,6 +16,10 @@ function outlinePoints(ctx: GraphicsContext): [number, number][] {
 }
 
 describe('SVGToolKit', () => {
+  it('labelSizeAtMost returns the largest size that fits, or the smallest if none fits', () => {
+    expect([30, 12, 11.9, 8, 7.14, 5.2, 3].map(SVGToolKit.labelSizeAtMost)).to.deep.equal([20, 12, 8, 8, 6, 5, 5]);
+  });
+
   it('fillBentText preserves text length on a circle', () => {
     const ctx = new GraphicsContext(fonts);
     const text = 'ــــــــــ';

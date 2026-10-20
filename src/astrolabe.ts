@@ -361,16 +361,13 @@ export class Astrolabe {
   get hasDeepBackRings(): boolean {
     return this.backScaleLayout === 'cells' && this.showZodiacAndCalendar;
   }
-  /**
-   * The radius of the inner edge of the back's rim, which holds the altitude scale and the zodiac ring. With deep
-   * rings, the rim is 41 units deep instead of 30.
-   */
+  /** Inner radius of the rim on the back. Allow 43 units for deep bands and 30 otherwise. */
   get backRimInnerRadius(): number {
-    return this.materRadius - (this.hasDeepBackRings ? 41 : 30);
+    return this.materRadius - (this.hasDeepBackRings ? 43 : 30);
   }
-  /** The depth of the back's calendar ring: 29 units with deep rings instead of 20. */
+  /** Allow 31 units for a deep calendar ring and 20 otherwise. */
   get calendarDepth(): number {
-    return this.hasDeepBackRings ? 29 : 20;
+    return this.hasDeepBackRings ? 31 : 20;
   }
   /** Outer radius available inside the calendar ring. */
   get backInnerRadius(): number {

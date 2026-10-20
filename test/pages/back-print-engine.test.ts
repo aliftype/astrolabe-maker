@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { type ArabicMonths, Astrolabe } from '../../src/astrolabe.ts';
 import { Font } from '../../src/graphics/font.ts';
+import * as SVGToolKit from '../../src/graphics/svg-tool-kit.ts';
 import * as BackPrintEngine from '../../src/pages/back-print-engine.ts';
 import { loadFonts, loadKashida } from '../helpers.ts';
 
@@ -77,8 +78,8 @@ describe('BackPrintEngine', () => {
     a.altitudeNumerals = 'abjad';
     a.backScaleLayout = 'cells';
     a.altitudeNumbering = 5;
-    // The ring's bands are as deep as the altitude numbers', so the rim is deeper.
-    expect(a.backRimInnerRadius).to.equal(a.materRadius - 41);
+    // The wider rim accommodates labels at the altitude number size.
+    expect(a.backRimInnerRadius).to.equal(a.materRadius - 43);
     const outlines = bentOutlines(BackPrintEngine.createBack(fonts, a));
     // The names come first, then the degrees of each sign, the altitude numbers, and the calendar's month names and
     // day numbers.
@@ -97,7 +98,7 @@ describe('BackPrintEngine', () => {
     // Measured clockwise from the top, sign s spans 60 − 30s to 90 − 30s. Degrees increase anticlockwise.
     const R = a.materRadius;
     Astrolabe.ARABIC_ZODIAC.forEach((name, sign) => {
-      within(outlines[sign], [R - 41, R - 29], [60 - 30 * sign, 30], name);
+      within(outlines[sign], [R - 43, R - 29], [60 - 30 * sign, 30], name);
       for (let i = 0; i < 6; i++) {
         const degree = 5 * (i + 1);
         within(outlines[12 + 6 * sign + i], [R - 29, R - 17], [90 - 30 * sign - degree, 5], `${name} ${degree}`);
@@ -112,19 +113,33 @@ describe('BackPrintEngine', () => {
     a.backScaleLayout = 'cells';
     a.altitudeNumbering = 5;
     a.concentricCalendar = true;
-    // The calendar's bands are as deep as the altitude numbers', so the scales inside it move in.
-    expect(a.calendarDepth).to.equal(29);
-    expect(a.backInnerRadius).to.equal(a.materRadius - 87);
+    // The calendar's bands are deep enough for its labels at the size of the altitude numbers, so the scales inside it
+    // move in.
+    expect(a.calendarDepth).to.equal(31);
+    expect(a.backInnerRadius).to.equal(a.materRadius - 91);
     // After the rim's 120 outlines come the month names and the day numbers, every 5 days except at the end of a month.
     const outlines = bentOutlines(BackPrintEngine.createBack(fonts, a)).slice(120);
     const [months, days] = [outlines.slice(0, 12), outlines.slice(12)];
     expect(days).to.have.length(Astrolabe.MONTHSDAYS.reduce((sum, length) => sum + Math.ceil(length / 5) - 1, 0));
     const calendarRadius = a.backRimInnerRadius - 7;
     const radii = (labels: { radius: number }[][]) => labels.flat().map(({ radius }) => radius);
-    expect(Math.min(...radii(months)), 'month names').to.be.at.least(calendarRadius - 29);
+    expect(Math.min(...radii(months)), 'month names').to.be.at.least(calendarRadius - 31);
     expect(Math.max(...radii(months)), 'month names').to.be.at.most(calendarRadius - 17);
     expect(Math.min(...radii(days)), 'day numbers').to.be.at.least(calendarRadius - 17);
     expect(Math.max(...radii(days)), 'day numbers').to.be.at.most(calendarRadius - 5);
+  });
+
+  it('writes every number and name of the Arabic rings at one size', () => {
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'arabic';
+    a.altitudeNumerals = 'abjad';
+    a.backScaleLayout = 'cells';
+    a.altitudeNumbering = 5;
+    const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
+    BackPrintEngine.createBack(fonts, a);
+    const sizes = new Set(fillBentText.mock.calls.map(([, , size]) => size));
+    fillBentText.mockRestore();
+    expect([...sizes]).to.deep.equal([8]);
   });
 
   it('writes the selected Arabic month names on the calendar ring', () => {

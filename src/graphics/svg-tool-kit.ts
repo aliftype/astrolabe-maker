@@ -172,9 +172,17 @@ function splitBezier(points: Point[], t: number): [Point[], Point[]] {
   return [left, right];
 }
 
+/** Label sizes in descending order. */
+export const LABEL_SIZES = [20, 12, 8, 6, 5];
+
+/** Returns the largest label size that does not exceed size, or the smallest if none fits. */
+export function labelSizeAtMost(size: number): number {
+  return LABEL_SIZES.find((labelSize) => labelSize <= size) ?? LABEL_SIZES.at(-1)!;
+}
+
 /**
- * Returns a font size and baseline radius that fit the labels in a circular band. The widest label must also fit
- * within a cell of the given angle in radians, with padding on each side. The size does not exceed maxSize.
+ * Returns the largest label size up to maxSize and a baseline radius that fit the labels in a circular band.
+ * The widest label must also fit within a cell of the given angle in radians, with padding on each side.
  * Letter tops point away from the centre for side 1 and toward it for side -1, as in fillBentText.
  */
 export function fitLabelsInBand(
@@ -192,10 +200,12 @@ export function fitLabelsInBand(
   const bottom = Math.min(...boxes.map((box) => box.bottom));
   const maxWidth = Math.max(...boxes.map((box) => box.right - box.left));
   const cellWidth = (cellAngle * (innerRadius + outerRadius)) / 2;
-  const size = Math.min(
-    maxSize,
-    (12 * (outerRadius - innerRadius - 2 * padding)) / (top - bottom),
-    (12 * (cellWidth - 2 * padding)) / maxWidth,
+  const size = labelSizeAtMost(
+    Math.min(
+      maxSize,
+      (12 * (outerRadius - innerRadius - 2 * padding)) / (top - bottom),
+      (12 * (cellWidth - 2 * padding)) / maxWidth,
+    ),
   );
   // Centre the ink in the band: the baseline is on the side of the ink away from the letter tops.
   const baselineRadius = (innerRadius + outerRadius) / 2 - side * ((top + bottom) / 2) * (size / 12);

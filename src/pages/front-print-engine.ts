@@ -607,9 +607,9 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
   ctx.lang = 'ar';
   const distance = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
 
-  // Balance a single cell at a word boundary (Oxford 47632) or centre two cells on opposite sides of the meridian
-  // (Oxford 37148). Allow 3 units of clearance. Fit at up to size 12 with baselines 1.25 em apart. Use separate
-  // features for words and numbers.
+  // Centre two columns on either side of the meridian or split a single cell at a word boundary (Oxford 37148 and
+  // 47632). Fit the rows at up to size 12 with 1.25 em spacing and 3 units of clearance. Select features separately
+  // for words and numbers.
   const northPoint = equatorRadius * Math.tan(latitude / 2);
   ctx.font = '12px arabic';
   const space = ctx.measureText(' ').width;
@@ -672,8 +672,8 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
           cancerRadius - 3,
       ),
     );
-  let size = 12;
-  while (size > 3 && !fits(size)) size = Math.round(size * 10 - 1) / 10;
+  const size =
+    SVGToolKit.LABEL_SIZES.find((labelSize) => labelSize <= 12 && fits(labelSize)) ?? SVGToolKit.LABEL_SIZES.at(-1)!;
   const scale = size / 12;
   ctx.font = `${size}px arabic`;
   baselines(size).forEach((baseline, row) => {
@@ -690,12 +690,11 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
   ctx.setFont(arabicFont);
 
   ctx.setFont(numberFont);
-  ctx.font = '7px arabic';
+  ctx.font = '8px arabic';
   centerTextOnPoint(ctx, 'ص', 0, -(equatorRadius * Math.cos(latitude)) / (Math.sin(latitude) + 1));
-  // Number the almucantars in the cells above them, up to clearZenith's 80° circle, as on RMG AST0545 (2°) and
-  // Oxford 51459 (3°). On 1° plates, label every second almucantar; Oxford 37148 labels every degree, but its
-  // letters are too small to print. Fit labels to their cells, down to 3px. The cells shrink toward the zenith,
-  // as on Oxford 37148 and 54193.
+  // Label cells up to 80° (RMG AST0545 and Oxford 51459). At 1° intervals skip alternate labels because the letters
+  // on Oxford 37148 would be too small to print. Fit labels up to size 8 and omit those that cannot fit near the
+  // zenith (Oxford 37148 and 54193).
   /**
    * Returns the y coordinate where an almucantar crosses the meridian above the zenith.
    * Altitude is in degrees.
@@ -704,21 +703,21 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
     (-equatorRadius * (Math.cos(latitude) + Math.cos(toRadians(altitude)))) /
     (Math.sin(latitude) + Math.sin(toRadians(altitude)));
   const step = Math.max(2, myAstrolabe.almucanterInterval);
-  let maxLabelSize = 7;
+  let maxLabelSize = 8;
   for (let altitude = step; altitude <= 80; altitude += step) {
     const bottom = meridianCrossing(altitude) - 0.5;
     const cellTop = meridianCrossing(altitude - step) + 0.5;
     const label = abjadOnScale(altitude);
-    ctx.font = '7px arabic';
+    ctx.font = '12px arabic';
     const { actualBoundingBoxAscent: ascent, actualBoundingBoxDescent: descent } = ctx.measureText(label);
-    const fittedSize = (7 * (bottom - Math.max(cellTop, 0.5 - capricornRadius))) / (ascent + descent);
-    const size = Math.floor(Math.min(maxLabelSize, fittedSize) * 10) / 10;
-    if (size < 3) continue;
+    const fittedSize = (12 * (bottom - Math.max(cellTop, 0.5 - capricornRadius))) / (ascent + descent);
+    if (fittedSize < SVGToolKit.LABEL_SIZES.at(-1)!) continue;
+    const size = SVGToolKit.labelSizeAtMost(Math.min(maxLabelSize, fittedSize));
     // Keep labels from growing toward the zenith. Ignore cells cut by the rim when setting the size limit.
     if (cellTop > -capricornRadius) maxLabelSize = size;
     ctx.font = `${size}px arabic`;
     const width = inkWidth(ctx, label);
-    numberAlmucantar(ctx, myAstrolabe, gaps, label, bottom - (descent * size) / 7, width);
+    numberAlmucantar(ctx, myAstrolabe, gaps, label, bottom - (descent * size) / 12, width);
   }
 
   // The horizon passes through (±equatorRadius, 0). Its centre is equatorRadius / tan(latitude) above the plate's
@@ -772,7 +771,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
     // Distance from the plate's centre to the horizon point at an azimuth, counted from the east point toward north.
     const radiusAt = (azimuth: number) =>
       equatorRadius * Math.tan((Math.PI / 2 - Math.asin(Math.sin(toRadians(azimuth)) * Math.cos(latitude))) / 2);
-    ctx.font = '6px arabic';
+    ctx.font = '8px arabic';
     for (let value = interval; value <= 90; value += interval) {
       // Label the cells north of the east and west points, and south of them up to the rim.
       for (const direction of [1, -1]) {

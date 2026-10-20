@@ -1081,6 +1081,9 @@ const ALTITUDE_ABJAD_FORMS: Partial<Record<AltitudeNumerals, LimbNumberForm>> = 
   'abjad-single-letters': 'single-letters',
 };
 
+/** The largest size for labels fitted to the back's rings. */
+const RING_LABEL_SIZE = 8;
+
 /**
  * Count from the east–west line to 90° at the throne or bottom. Centre outward-facing labels in the 5° cells ending
  * at their values.
@@ -1103,7 +1106,7 @@ function labelAltitudeCells(
     myAstrolabe.materRadius,
     toRadians(5),
     1,
-    12,
+    RING_LABEL_SIZE,
     1,
   );
   // Measure cell centres clockwise from east. Angles above the east–west line are negative.
@@ -1141,7 +1144,7 @@ function labelZodiacCells(
     outerRadius,
     toRadians(5),
     1,
-    12,
+    RING_LABEL_SIZE,
     1,
   );
   for (let sign = 0; sign < 12; sign++) {
@@ -1165,7 +1168,7 @@ function labelArabicSigns(ctx: GraphicsContext, fonts: FontSet, innerRadius: num
     outerRadius,
     toRadians(30),
     1,
-    12,
+    RING_LABEL_SIZE,
     1,
   );
   const width = toRadians(30) * baselineRadius - 6;
@@ -1201,15 +1204,18 @@ function labelArabicMansions(ctx: GraphicsContext, fonts: FontSet, radius: numbe
     SVGToolKit.fillBentText(ctx, elongated, size, name, toRadians(172.5 - 15 * sign), baselineRadius, -1);
   });
 
-  // Centre each name along its cell, starting 3 units inside the outer end. Limit its height to the cell's midpoint
-  // width minus 1 unit, and reduce it further if the longest name cannot fit with 3 units left at each end. Stretch all
-  // names to a common length ending two thirds of the way inward, or to the longest name's minimum width if longer.
+  // Centre each name along its cell, starting 3 units inside the outer end. Choose the largest label size whose
+  // height fits the cell's midpoint width minus 1 unit and whose longest name fits with 3 units left at each end.
+  // Stretch names to a common length ending two thirds of the way inward, or to the longest name's minimum width
+  // if longer.
   const [inner, outer] = [radius - 55, radius - 20];
   const names = Astrolabe.ARABIC_LUNAR_MANSIONS.map((name) => insertKashida(name));
   const boxes = names.map((name) => face.inkBox(name, 1));
   const inkHeight = Math.max(...boxes.map(({ top, bottom }) => top - bottom));
   const inkWidth = Math.max(...boxes.map(({ left, right }) => right - left));
-  const nameSize = Math.min((toRadians(6.43) * ((inner + outer) / 2) - 1) / inkHeight, (outer - inner - 6) / inkWidth);
+  const nameSize = SVGToolKit.labelSizeAtMost(
+    Math.min((toRadians(6.43) * ((inner + outer) / 2) - 1) / inkHeight, (outer - inner - 6) / inkWidth),
+  );
   const narrowest = names.map((name) => elongate(face, name, nameSize, 0).inkBox(name, nameSize));
   const length = Math.max(((outer - inner) * 2) / 3 - 3, ...narrowest.map(({ left, right }) => right - left));
   const middle = outer - 3 - length / 2;
@@ -1260,7 +1266,7 @@ function numberShadowSquare(
   ctx.direction = 'rtl';
   ctx.lang = 'ar';
   ctx.setFont(face.forNumbers());
-  ctx.font = '5px arabic';
+  ctx.font = '6px arabic';
   const step = SHADOW_NUMBERING[units];
   for (let value = step; value < units; value += step) {
     const label = form ? abjadOnLimb(value, form) : String(value);
@@ -1333,7 +1339,7 @@ function labelArabicMonths(
     outerRadius,
     toRadians(daySpan(angleOfDay, 31, 59)),
     1,
-    12,
+    RING_LABEL_SIZE,
     1,
   );
   let start = 0;
@@ -1373,7 +1379,7 @@ function labelDayCells(
     outerRadius,
     toRadians(cell),
     1,
-    12,
+    RING_LABEL_SIZE,
     1,
   );
   let start = 0;
