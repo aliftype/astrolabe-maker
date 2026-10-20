@@ -380,33 +380,40 @@ describe('FrontPrintEngine', () => {
     expect(svg).to.not.include('°');
   });
 
-  it('keeps the numbers of Arabic plates in place with or without dots', () => {
+  it('keeps Arabic plate baselines fixed when dots change', () => {
     const a = new Astrolabe();
     a.inscriptionLanguage = 'arabic';
     a.plateLabels = 'detailed';
     a.almucantarNumbers = 'both-sides';
     a.showUnequalHoursLines = true;
     a.degreeInterval = 2;
-    /** Returns the transforms of the straight texts by text and size, with the given number features. */
-    const placements = (numberFeatures: string[]) => {
-      a.inscriptionNumberFeatures.arabic = numberFeatures;
+    // The city has no alef or lam, the letters that stand above the dots.
+    a.location.setLocation('333000N 0361800E');
+    a.location.locationName = 'دمشق، سوريا';
+    /** Group straight baselines by text and size. Record each direction and distance from the page origin. */
+    const baselines = (features: string[]) => {
+      a.inscriptionFeatures.arabic = features;
+      a.inscriptionNumberFeatures.arabic = features;
       const faces = new FontSet(fonts);
       setInscriptionFonts(faces, a);
       const svg = FrontPrintEngine.createFront(faces, a);
-      const transforms = new Map<string, string[]>();
-      for (const [, transform, size, text] of svg.matchAll(
-        /transform="(matrix[^"]*)"[^>]*font-size="([^"]*)"[^>]*>([^<]*)<\/text>/g,
+      const lines = new Map<string, string[]>();
+      for (const [, matrix, size, text] of svg.matchAll(
+        /transform="matrix\(([^)]*)\)"[^>]*font-size="([^"]*)"[^>]*>([^<]*)<\/text>/g,
       )) {
-        transforms.set(`${text} ${size}`, [...(transforms.get(`${text} ${size}`) ?? []), transform]);
+        const [cos, sin, , , x, y] = matrix.split(' ').map(Number);
+        const key = `${text} ${size}`;
+        lines.set(key, [...(lines.get(key) ?? []), `${cos} ${sin} ${fmt(cos * y - sin * x)}`]);
       }
-      return transforms;
+      return lines;
     };
-    const dotless = placements(['ss01']);
-    const dotted = placements([]);
-    // Near the zenith, dots need more room, so some numbers get a smaller size or are left out. The others stay in
-    // place, among them the hours and مب, which has a dot below its letters.
+    const dotless = baselines(['ss01']);
+    const dotted = baselines([]);
+    // Near the zenith, dots need more room, so some numbers get a smaller size or are left out. The others keep their
+    // baselines, among them the hours, مب, which has a dot below its letters, and the inscription. Rows of the
+    // inscription can grow wider, where the font makes room for dots with kashidas.
     const kept = [...dotless.keys()].filter((key) => dotted.has(key));
-    expect(kept).to.include.members(['ب 12', 'ج 12', 'ز 12', 'ي 12', 'يا 12', 'يب 12', 'مب 8']);
+    expect(kept).to.include.members(['ب 12', 'ج 12', 'ز 12', 'ي 12', 'يا 12', 'يب 12', 'مب 6', 'مدينة 6', 'دمشق 6']);
     for (const key of kept) expect(dotted.get(key), key).to.deep.equal(dotless.get(key));
   });
 

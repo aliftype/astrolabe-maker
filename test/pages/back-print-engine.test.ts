@@ -130,14 +130,22 @@ describe('BackPrintEngine', () => {
     expect(Math.max(...radii(days)), 'day numbers').to.be.at.most(calendarRadius - 5);
   });
 
-  it('writes every number and name of the Arabic rings at one size', () => {
-    const a = new Astrolabe();
-    a.inscriptionLanguage = 'arabic';
-    a.altitudeNumerals = 'abjad';
-    a.backScaleLayout = 'cells';
-    a.altitudeNumbering = 5;
+  it('uses one size for Arabic ring labels with or without dots', () => {
     const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
-    BackPrintEngine.createBack(fonts, a);
+    for (const hasDots of [false, true]) {
+      const a = new Astrolabe();
+      a.inscriptionLanguage = 'arabic';
+      a.altitudeNumerals = 'abjad';
+      a.backScaleLayout = 'cells';
+      a.altitudeNumbering = 5;
+      if (hasDots) {
+        a.inscriptionFeatures.arabic = a.inscriptionFeatures.arabic.filter((tag) => tag !== 'ss01');
+        a.inscriptionNumberFeatures.arabic = a.inscriptionNumberFeatures.arabic.filter((tag) => tag !== 'ss01');
+      }
+      const faces = new FontSet(fonts);
+      setInscriptionFonts(faces, a);
+      BackPrintEngine.createBack(faces, a);
+    }
     const sizes = new Set(fillBentText.mock.calls.map(([, , size]) => size));
     fillBentText.mockRestore();
     expect([...sizes]).to.deep.equal([8]);

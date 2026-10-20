@@ -1223,17 +1223,25 @@ function labelArabicMansions(ctx: GraphicsContext, fonts: FontSet, radius: numbe
     SVGToolKit.fillBentText(ctx, elongated, size, name, toRadians(172.5 - 15 * sign), baselineRadius, -1);
   });
 
-  // Centre the unmarked ink on a common baseline. Allow one unit of clearance across the cell, including marks, and
-  // 3 at each end. Stretch names to two thirds of the cell length or the minimum width of the longest name,
-  // whichever is greater.
+  // Centre the unmarked ink on a shared baseline. Leave one unit of clearance at the cell midpoint and 3 units at
+  // either end. Keep marks inside the cell. Stretch all names to two thirds of the cell length or the minimum width
+  // of the longest name, whichever is greater.
   const [inner, outer] = [radius - 55, radius - 20];
   const names = Astrolabe.ARABIC_LUNAR_MANSIONS.map((name) => insertKashida(name));
   const boxes = names.map((name) => face.inkBox(name, 1));
-  const inkMiddle = SVGToolKit.inkMiddleWithoutMarks(face, names, 1);
+  const boxesWithoutMarks = names.map((name) => face.inkBoxWithoutMarks(name, 1));
+  const topWithoutMarks = Math.max(...boxesWithoutMarks.map(({ top }) => top));
+  const bottomWithoutMarks = Math.min(...boxesWithoutMarks.map(({ bottom }) => bottom));
+  const inkMiddle = (topWithoutMarks + bottomWithoutMarks) / 2;
   const inkHeight = 2 * Math.max(...boxes.map(({ top, bottom }) => Math.max(top - inkMiddle, inkMiddle - bottom)));
   const inkWidth = Math.max(...boxes.map(({ left, right }) => right - left));
+  const cellWidth = toRadians(6.43) * ((inner + outer) / 2);
   const nameSize = SVGToolKit.labelSizeAtMost(
-    Math.min((toRadians(6.43) * ((inner + outer) / 2) - 1) / inkHeight, (outer - inner - 6) / inkWidth),
+    Math.min(
+      (cellWidth - 1) / (topWithoutMarks - bottomWithoutMarks),
+      cellWidth / inkHeight,
+      (outer - inner - 6) / inkWidth,
+    ),
   );
   const narrowest = names.map((name) => elongate(face, name, nameSize, 0).inkBox(name, nameSize));
   const length = Math.max(((outer - inner) * 2) / 3 - 3, ...narrowest.map(({ left, right }) => right - left));

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
+import { Astrolabe } from '../../src/astrolabe.ts';
 import { Font } from '../../src/graphics/font.ts';
 import { GraphicsContext } from '../../src/graphics/graphics-context.ts';
 import * as SVGToolKit from '../../src/graphics/svg-tool-kit.ts';
@@ -18,6 +19,22 @@ function outlinePoints(ctx: GraphicsContext): [number, number][] {
 describe('SVGToolKit', () => {
   it('labelSizeAtMost returns the largest size that fits, or the smallest if none fits', () => {
     expect([30, 12, 11.9, 8, 7.14, 5.2, 3].map(SVGToolKit.labelSizeAtMost)).to.deep.equal([20, 12, 8, 8, 6, 5, 5]);
+  });
+
+  it('fitLabelsInBand gives labels the same baseline with or without dots', () => {
+    /** Measure the size and baseline radius of sign names in a 14-unit band. */
+    const fit = (featureSettings: string) =>
+      SVGToolKit.fitLabelsInBand(
+        new Font(arabic.family, arabic.data, { featureSettings }),
+        Astrolabe.ARABIC_ZODIAC,
+        100,
+        114,
+        Math.PI / 6,
+        1,
+        SVGToolKit.FONT_SIZES.medium,
+        1,
+      );
+    expect(fit('normal')).to.deep.equal(fit("'ss01'"));
   });
 
   it('fillBentText preserves text length on a circle', () => {

@@ -190,9 +190,9 @@ export function inkMiddleWithoutMarks(face: Font, labels: string[], size: number
 }
 
 /**
- * Returns the largest label size up to maxSize and a baseline radius that fit the labels in a circular band.
- * The widest label must also fit within a cell of the given angle in radians, with padding on each side.
- * Letter tops point away from the centre for side 1 and toward it for side -1, as in fillBentText.
+ * Find the largest size up to maxSize that fits the widest label in the padded cell. Centre the unmarked ink in the
+ * padded band and keep marks within the band. Measure the cell angle in radians. Side 1 faces outwards and −1
+ * inwards.
  */
 export function fitLabelsInBand(
   face: Font,
@@ -207,17 +207,22 @@ export function fitLabelsInBand(
   const boxes = labels.map((label) => face.inkBox(label, 12));
   const top = Math.max(...boxes.map((box) => box.top));
   const bottom = Math.min(...boxes.map((box) => box.bottom));
+  const boxesWithoutMarks = labels.map((label) => face.inkBoxWithoutMarks(label, 12));
+  const topWithoutMarks = Math.max(...boxesWithoutMarks.map((box) => box.top));
+  const bottomWithoutMarks = Math.min(...boxesWithoutMarks.map((box) => box.bottom));
+  const middle = (topWithoutMarks + bottomWithoutMarks) / 2;
   const maxWidth = Math.max(...boxes.map((box) => box.right - box.left));
   const cellWidth = (cellAngle * (innerRadius + outerRadius)) / 2;
   const size = labelSizeAtMost(
     Math.min(
       maxSize,
-      (12 * (outerRadius - innerRadius - 2 * padding)) / (top - bottom),
+      (12 * (outerRadius - innerRadius - 2 * padding)) / (topWithoutMarks - bottomWithoutMarks),
+      (12 * (outerRadius - innerRadius)) / (2 * Math.max(top - middle, middle - bottom)),
       (12 * (cellWidth - 2 * padding)) / maxWidth,
     ),
   );
-  // Centre the ink in the band: the baseline is on the side of the ink away from the letter tops.
-  const baselineRadius = (innerRadius + outerRadius) / 2 - side * ((top + bottom) / 2) * (size / 12);
+  // Place the baseline opposite the letter tops.
+  const baselineRadius = (innerRadius + outerRadius) / 2 - side * middle * (size / 12);
   return { size, baselineRadius };
 }
 

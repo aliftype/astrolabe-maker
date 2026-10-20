@@ -608,13 +608,13 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
   ctx.lang = 'ar';
   const distance = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
 
-  // Centre two columns on either side of the meridian or split a single cell at a word boundary (Oxford 37148 and
-  // 47632). Fit the rows at up to size 12 with 1.25 em spacing and 3 units of clearance. Select features separately
-  // for words and numbers.
+  // Balance a single cell at a word boundary (Oxford 47632) or centre two cells on opposite sides of the meridian
+  // (Oxford 37148). Leave 3 units of clearance above the unmarked ink and inside the tropic of Cancer. Fit at up to
+  // size 12 with 1.25 em line spacing.
   const northPoint = equatorRadius * Math.tan(latitude / 2);
   ctx.font = `${FONT_SIZES.large}px arabic`;
   const space = ctx.measureText(' ').width;
-  // The advance and ink at 12 units of each word of each cell, keeping each number whole and leaving out empty words.
+  // Measure each word at size 12, keeping numbers intact. Ignore marks when measuring ascent.
   const rows = detailedPlateInscription(myAstrolabe).map((cells) =>
     cells.map((runs) =>
       runs.flatMap((run, i) => {
@@ -623,8 +623,8 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
         return (i % 2 ? [run] : run.split(' '))
           .filter((text) => text.length > 0)
           .map((text) => {
-            const { width, actualBoundingBoxAscent: ascent, actualBoundingBoxDescent: descent } = ctx.measureText(text);
-            return { text, face, width, ascent, descent };
+            const { width, actualBoundingBoxDescent: descent } = ctx.measureText(text);
+            return { text, face, width, ascent: face.inkBoxWithoutMarks(text, FONT_SIZES.large).top, descent };
           });
       }),
     ),
@@ -696,7 +696,8 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
   centerTextOnPoint(ctx, 'ص', 0, -(equatorRadius * Math.cos(latitude)) / (Math.sin(latitude) + 1));
   // Label cells up to 80° (RMG AST0545 and Oxford 51459). At 1° intervals skip alternate labels because the letters
   // on Oxford 37148 would be too small to print. Fit labels up to size 8 and omit those that cannot fit near the
-  // zenith (Oxford 37148 and 54193). Centre the ink without marks and keep marks within the cell.
+  // zenith (Oxford 37148 and 54193). Centre the ink without marks and keep marks within the cell. Leave 0.5 units of
+  // clearance for the unmarked ink.
   /**
    * Returns the y coordinate where an almucantar crosses the meridian above the zenith.
    * Altitude is in degrees.
@@ -714,7 +715,10 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
     const inkWithoutMarks = numberFont.inkBoxWithoutMarks(label, 1);
     const inkMiddle = (inkWithoutMarks.top + inkWithoutMarks.bottom) / 2;
     const ink = numberFont.inkBox(label, 1);
-    const fittedSize = (bottom - top) / (2 * Math.max(ink.top - inkMiddle, inkMiddle - ink.bottom));
+    const fittedSize = Math.min(
+      (bottom - top) / (inkWithoutMarks.top - inkWithoutMarks.bottom),
+      (bottom - top + 1) / (2 * Math.max(ink.top - inkMiddle, inkMiddle - ink.bottom)),
+    );
     if (fittedSize < SVGToolKit.LABEL_SIZES.at(-1)!) continue;
     const size = SVGToolKit.labelSizeAtMost(Math.min(maxLabelSize, fittedSize));
     // Keep labels from growing toward the zenith. Ignore cells cut by the rim when setting the size limit.
