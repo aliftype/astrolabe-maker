@@ -686,10 +686,7 @@ export function createRete(fonts: FontSet, myAstrolabe: Astrolabe): string {
   ctx.lineWidth = 0.1;
 
   ctx.save();
-  if (myAstrolabe.showRegistrationMarks) {
-    SVGToolKit.registrationMarks(ctx);
-  }
-
+  SVGToolKit.registrationMarks(ctx, myAstrolabe);
   ctx.restore();
   ctx.save();
   ctx.translate(306, 396);

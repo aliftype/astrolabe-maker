@@ -331,6 +331,32 @@ function buildAlidade(ctx: GraphicsContext, myAstrolabe: Astrolabe, counterChang
   // ==================== End Create Alidade ====================
 }
 
+/** Returns a sheet's SVG, drawing each row from the sheet's horizontal centre at that row's height. */
+function buildSheet(
+  fonts: FontSet,
+  astrolabe: Astrolabe,
+  rows: [y: number, draw: (ctx: GraphicsContext) => void][],
+): string {
+  const ctx = new GraphicsContext(fonts);
+  SVGToolKit.registrationMarks(ctx, astrolabe);
+
+  // setup
+  ctx.lineWidth = 0.1;
+  for (const [y, draw] of rows) {
+    ctx.save();
+    ctx.translate(306, y);
+    draw(ctx);
+    ctx.restore();
+  }
+
+  return ctx.toSVG();
+}
+
+/** Returns the rows of a sheet of ten, 72 points apart from the top, each drawn with the given function. */
+function tenRows(draw: (ctx: GraphicsContext) => void): [y: number, draw: (ctx: GraphicsContext) => void][] {
+  return Array.from({ length: 10 }, (_, i) => [PAGE_HEIGHT - (i + 1) * 72, draw]);
+}
+
 /**
  * Draws the alidade and rules
  *
@@ -339,36 +365,14 @@ function buildAlidade(ctx: GraphicsContext, myAstrolabe: Astrolabe, counterChang
  * @returns returns the svg code for drawing the rules and pointers
  */
 export function createCombinedSheet(fonts: FontSet, myAstrolabe: Astrolabe, showLabel: boolean): string {
-  const ctx = new GraphicsContext(fonts);
-
-  // setup
-  ctx.lineWidth = 0.1;
-  ctx.save();
-  ctx.translate(306, 682);
-  buildSingleRule(ctx, myAstrolabe, true, false);
-  ctx.restore();
-  ctx.save();
-  ctx.translate(306, 572);
-  buildSingleRule(ctx, myAstrolabe, false, showLabel);
-  ctx.restore();
-  ctx.save();
-  ctx.translate(306, 462);
-  buildDoubleRule(ctx, myAstrolabe, true, false);
-  ctx.restore();
-  ctx.save();
-  ctx.translate(306, 352);
-  buildDoubleRule(ctx, myAstrolabe, false, showLabel);
-  ctx.restore();
-  ctx.save();
-  ctx.translate(306, 242);
-  buildAlidade(ctx, myAstrolabe, true, false);
-  ctx.restore();
-  ctx.save();
-  ctx.translate(306, 132);
-  buildAlidade(ctx, myAstrolabe, false, showLabel);
-  ctx.restore();
-
-  return ctx.toSVG();
+  return buildSheet(fonts, myAstrolabe, [
+    [682, (ctx) => buildSingleRule(ctx, myAstrolabe, true, false)],
+    [572, (ctx) => buildSingleRule(ctx, myAstrolabe, false, showLabel)],
+    [462, (ctx) => buildDoubleRule(ctx, myAstrolabe, true, false)],
+    [352, (ctx) => buildDoubleRule(ctx, myAstrolabe, false, showLabel)],
+    [242, (ctx) => buildAlidade(ctx, myAstrolabe, true, false)],
+    [132, (ctx) => buildAlidade(ctx, myAstrolabe, false, showLabel)],
+  ]);
 }
 
 /**
@@ -379,19 +383,11 @@ export function createCombinedSheet(fonts: FontSet, myAstrolabe: Astrolabe, show
  * @returns returns the svg code for drawing the rules and pointers
  */
 export function buildAlidadeSheet(fonts: FontSet, myAstrolabe: Astrolabe, counterChange: boolean): string {
-  const ctx = new GraphicsContext(fonts);
-
-  // setup
-  ctx.lineWidth = 0.1;
-
-  for (let i = 1; i <= 10; i++) {
-    ctx.save();
-    ctx.translate(306, PAGE_HEIGHT - i * 72);
-    buildAlidade(ctx, myAstrolabe, counterChange, false);
-    ctx.restore();
-  }
-
-  return ctx.toSVG();
+  return buildSheet(
+    fonts,
+    myAstrolabe,
+    tenRows((ctx) => buildAlidade(ctx, myAstrolabe, counterChange, false)),
+  );
 }
 
 /**
@@ -401,17 +397,9 @@ export function buildAlidadeSheet(fonts: FontSet, myAstrolabe: Astrolabe, counte
  * @returns returns the svg code for drawing the rules and pointers
  */
 export function buildRulesSheet(fonts: FontSet, myAstrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(fonts);
-
-  // setup
-  ctx.lineWidth = 0.1;
-
-  for (let i = 1; i <= 10; i++) {
-    ctx.save();
-    ctx.translate(306, PAGE_HEIGHT - i * 72);
-    buildDoubleRule(ctx, myAstrolabe, true, false);
-    ctx.restore();
-  }
-
-  return ctx.toSVG();
+  return buildSheet(
+    fonts,
+    myAstrolabe,
+    tenRows((ctx) => buildDoubleRule(ctx, myAstrolabe, true, false)),
+  );
 }

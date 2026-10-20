@@ -43,7 +43,8 @@ export function fillBackground(ctx: GraphicsContext): void {
 /**
  * Draws four registration marks to ease assembly and fills background
  */
-export function registrationMarks(ctx: GraphicsContext): void {
+export function registrationMarks(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+  if (!astrolabe.showRegistrationMarks) return;
   // ================ Draw Registration Marks =================
   // Fills the page (8.5" x 11") with white.
   fillBackground(ctx);
@@ -51,50 +52,25 @@ export function registrationMarks(ctx: GraphicsContext): void {
   // Marks the page (8.5" x 11") with corner Reg marks
   // Registration Marks
   ctx.lineWidth = 0.1;
-  ctx.beginPath();
-  ctx.arc(36, 756, 5, 0, 2 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(30, 756);
-  ctx.lineTo(50, 756);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(36, 762);
-  ctx.lineTo(36, 742);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(576, 756, 5, 0, 2 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(582, 756);
-  ctx.lineTo(562, 756);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(576, 762);
-  ctx.lineTo(576, 742);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(576, 36, 5, 0, 2 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(582, 36);
-  ctx.lineTo(562, 36);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(576, 30);
-  ctx.lineTo(576, 50);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(36, 36, 5, 0, 2 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(30, 36);
-  ctx.lineTo(50, 36);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(36, 30);
-  ctx.lineTo(36, 50);
-  ctx.stroke();
+  for (const [x, y] of [
+    [36, 756],
+    [576, 756],
+    [576, 36],
+    [36, 36],
+  ] as const) {
+    const [inX, inY] = [Math.sign(306 - x), Math.sign(396 - y)];
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, 2 * Math.PI);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x - 6 * inX, y);
+    ctx.lineTo(x + 14 * inX, y);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x, y - 6 * inY);
+    ctx.lineTo(x, y + 14 * inY);
+    ctx.stroke();
+  }
   //612 x 792
   // ================ End Registration Marks =================
 }

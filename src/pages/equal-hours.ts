@@ -701,9 +701,7 @@ function latitudeLabel(myAstrolabe: Astrolabe): string {
 
 function getHeader(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   // setup
-  if (myAstrolabe.showRegistrationMarks) {
-    SVGToolKit.registrationMarks(ctx);
-  }
+  SVGToolKit.registrationMarks(ctx, myAstrolabe);
   ctx.translate(72, 162);
   ctx.lineWidth = lineWidth;
   ctx.save();

@@ -1578,9 +1578,7 @@ export function createFront(fonts: FontSet, myAstrolabe: Astrolabe): string {
 
   // setup
 
-  if (myAstrolabe.showRegistrationMarks) {
-    SVGToolKit.registrationMarks(ctx);
-  }
+  SVGToolKit.registrationMarks(ctx, myAstrolabe);
 
   ctx.translate(306, 396);
   ctx.lineWidth = 0.1;

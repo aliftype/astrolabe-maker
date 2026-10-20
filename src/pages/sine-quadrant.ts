@@ -310,7 +310,7 @@ export function printQuadrant(fonts: FontSet, astrolabe: Astrolabe, color: boole
   const ctx = new GraphicsContext(fonts);
 
   // setup
-  SVGToolKit.fillBackground(ctx);
+  SVGToolKit.registrationMarks(ctx, astrolabe);
   ctx.translate(36, 166);
   ctx.lineWidth = 0.4;
 

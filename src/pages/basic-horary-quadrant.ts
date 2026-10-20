@@ -134,7 +134,7 @@ export function printQuadrant(fonts: FontSet, astrolabe: Astrolabe): string {
   let ri: number;
 
   // setup
-  SVGToolKit.fillBackground(ctx);
+  SVGToolKit.registrationMarks(ctx, astrolabe);
   ctx.translate(108, 162);
   ctx.lineWidth = 0.4;
 

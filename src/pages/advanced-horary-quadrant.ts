@@ -570,7 +570,7 @@ export function printQuadrant(fonts: FontSet, myAstrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts);
 
   // setup
-  SVGToolKit.fillBackground(ctx);
+  SVGToolKit.registrationMarks(ctx, myAstrolabe);
   ctx.translate(72, 162);
   ctx.lineWidth = 0.4;
   ctx.save();
