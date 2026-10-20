@@ -154,6 +154,19 @@ function labelSimplePlate(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // ================ End Front Labels =================
 }
 
+/** Almucantar radius and vertical offset from the plate centre. Altitude and latitude are in degrees. */
+function almucantar(
+  astrolabe: Astrolabe,
+  altitude: number,
+  latitude = Math.abs(astrolabe.location.latitude),
+): { center: number; radius: number } {
+  const denominator = Math.sin(toRadians(latitude)) + Math.sin(toRadians(altitude));
+  return {
+    center: astrolabe.equatorRadius * (Math.cos(toRadians(latitude)) / denominator),
+    radius: astrolabe.equatorRadius * (Math.cos(toRadians(altitude)) / denominator),
+  };
+}
+
 type MeridianGap = { top: number; bottom: number };
 
 /** Break the meridian where it crosses a label. */
@@ -183,8 +196,6 @@ function numberAlmucantar(
 function computeAlmucantars(ctx: GraphicsContext, astrolabe: Astrolabe, gaps: MeridianGap[]): void {
   const interval = astrolabe.almucanterInterval;
   let altitude = 0;
-  let radius: number;
-  let center: number;
   let label = '';
 
   if (astrolabe.location.latDegrees === 0) {
@@ -195,16 +206,7 @@ function computeAlmucantars(ctx: GraphicsContext, astrolabe: Astrolabe, gaps: Me
     //stop at 85 deg
     ctx.beginPath();
 
-    //Compute center
-    center =
-      astrolabe.equatorRadius *
-      (Math.cos(toRadians(Math.abs(astrolabe.location.latitude))) /
-        (Math.sin(toRadians(Math.abs(astrolabe.location.latitude))) + Math.sin(toRadians(altitude))));
-    //compute radius
-    radius =
-      astrolabe.equatorRadius *
-      (Math.cos(toRadians(altitude)) /
-        (Math.sin(toRadians(Math.abs(astrolabe.location.latitude))) + Math.sin(toRadians(altitude))));
+    const { center, radius } = almucantar(astrolabe, altitude);
 
     if (
       (interval === 1 || interval === 2) &&
@@ -290,11 +292,7 @@ function computeAlmucantars(ctx: GraphicsContext, astrolabe: Astrolabe, gaps: Me
  */
 function drawTwilightLine(ctx: GraphicsContext, astrolabe: Astrolabe, altitude: number): void {
   const latitude = Math.abs(astrolabe.location.latitude);
-  const denominator = Math.sin(toRadians(latitude)) + Math.sin(toRadians(altitude));
-  //Compute center
-  const center = astrolabe.equatorRadius * (Math.cos(toRadians(latitude)) / denominator);
-  //compute radius
-  const radius = astrolabe.equatorRadius * (Math.cos(toRadians(altitude)) / denominator);
+  const { center, radius } = almucantar(astrolabe, altitude);
   if (Math.abs(radius) < 1e6) {
     ctx.beginPath();
     ctx.arc(0, -center, Math.abs(radius), 0, 2 * Math.PI);
@@ -315,21 +313,13 @@ function drawTwilightLine(ctx: GraphicsContext, astrolabe: Astrolabe, altitude: 
 function computeHorizonPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
   let latitude = 10;
   const interval = 5;
-  let radius: number;
-  let center: number;
   let label = '';
 
   // ================ Draw Horizons =================
   while (latitude <= 70) {
     //10 to 70
     ctx.beginPath();
-    //Compute center
-    center =
-      astrolabe.equatorRadius *
-      (Math.cos(toRadians(latitude)) / (Math.sin(toRadians(latitude)) + Math.sin(toRadians(0))));
-    //compute radius
-    radius =
-      astrolabe.equatorRadius * (Math.cos(toRadians(0)) / (Math.sin(toRadians(latitude)) + Math.sin(toRadians(0))));
+    const { center, radius } = almucantar(astrolabe, 0, latitude);
     //draw
     ctx.arc(0, -center, radius, 0, 2 * Math.PI);
     ctx.stroke();
@@ -420,6 +410,41 @@ function computeUnequalHours(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // ================ End Unequal Hours =================
 }
 
+/** Draws the circle of the given azimuth in degrees above the horizon. */
+function drawAzimuth(ctx: GraphicsContext, astrolabe: Astrolabe, azimuth: number): void {
+  const azLine = astrolabe.equatorRadius / Math.cos(toRadians(Math.abs(astrolabe.location.latitude)));
+  const centerY = -(
+    azLine -
+    astrolabe.equatorRadius * Math.tan(toRadians((90 - Math.abs(astrolabe.location.latitude)) / 2.0))
+  );
+  //Compute center
+  const centerX = azLine * Math.tan(toRadians(azimuth));
+  //compute radius
+  const radius = azLine / Math.cos(toRadians(azimuth));
+
+  if (Math.abs(astrolabe.location.latitude) === 0.0) {
+    // there is no horizon circle at 0 degrees, so intersecting will not work
+    // use hardcoded 0-180 instead
+    ctx.beginPath();
+    ctx.arc(centerX, -centerY, radius, 0, toRadians(-180), true);
+    ctx.stroke();
+  } else {
+    //compute intersection with horizon circle
+    const horizon = almucantar(astrolabe, 0);
+    const intersection = new InterSect(centerX, centerY, radius, 0, horizon.center, horizon.radius);
+    ctx.beginPath();
+    ctx.arc(
+      centerX,
+      -centerY,
+      radius,
+      toRadians(-intersection.getAngle1()),
+      toRadians(-intersection.getAngle2()),
+      true,
+    );
+    ctx.stroke();
+  }
+}
+
 /**
  * Computes the azimuth lines
  *
@@ -442,60 +467,17 @@ function computeAzimuthLines(ctx: GraphicsContext, astrolabe: Astrolabe): void {
     }
   } else {
     // draw circles for azimuths
-    const azLine = astrolabe.equatorRadius / Math.cos(toRadians(Math.abs(astrolabe.location.latitude)));
-    const centerY = -(
-      azLine -
-      astrolabe.equatorRadius * Math.tan(toRadians((90 - Math.abs(astrolabe.location.latitude)) / 2.0))
-    );
-    let centerX: number;
-    let radius: number;
-
-    //Compute center of Horizon Circle
-    const hCenter =
-      astrolabe.equatorRadius *
-      (Math.cos(toRadians(Math.abs(astrolabe.location.latitude))) /
-        (Math.sin(toRadians(Math.abs(astrolabe.location.latitude))) + Math.sin(toRadians(0))));
-    //Compute radius of Horizon Circle
-    const hRadius =
-      astrolabe.equatorRadius *
-      (Math.cos(toRadians(0)) / (Math.sin(toRadians(Math.abs(astrolabe.location.latitude))) + Math.sin(toRadians(0))));
-
-    // Azimuths of -90° and 90° lie on the meridian, which is drawn separately.
+    // The meridian already covers azimuths of ±90°.
     let azimuth = -90 + astrolabe.azimuthInterval;
 
     while (azimuth <= 89) {
-      //Compute center
-      centerX = azLine * Math.tan(toRadians(azimuth));
-      //compute radius
-      radius = azLine / Math.cos(toRadians(azimuth));
-
       // mark 0, 45 and 90 with heavier lines
       if (azimuth === 0 || azimuth === 45 || azimuth === -45) {
         ctx.lineWidth = 0.4;
       } else {
         ctx.lineWidth = 0.1;
       }
-
-      if (Math.abs(astrolabe.location.latitude) === 0.0) {
-        // there is no horizon circle at 0 degrees, so intersecting will not work
-        // use hardcoded 0-180 instead
-        ctx.beginPath();
-        ctx.arc(centerX, -centerY, radius, 0, toRadians(-180), true);
-        ctx.stroke();
-      } else {
-        //compute intersection with horizon circle
-        const intersection = new InterSect(centerX, centerY, radius, 0, hCenter, hRadius);
-        ctx.beginPath();
-        ctx.arc(
-          centerX,
-          -centerY,
-          radius,
-          toRadians(-intersection.getAngle1()),
-          toRadians(-intersection.getAngle2()),
-          true,
-        );
-        ctx.stroke();
-      }
+      drawAzimuth(ctx, astrolabe, azimuth);
       azimuth = azimuth + astrolabe.azimuthInterval;
     }
   }
@@ -508,67 +490,23 @@ function computeAzimuthLines(ctx: GraphicsContext, astrolabe: Astrolabe): void {
  * @param astrolabe the astrolabe object
  */
 function clearZenith(ctx: GraphicsContext, astrolabe: Astrolabe): void {
-  const zenithCenter =
-    astrolabe.equatorRadius *
-    (Math.cos(toRadians(Math.abs(astrolabe.location.latitude))) /
-      (Math.sin(toRadians(Math.abs(astrolabe.location.latitude))) + Math.sin(toRadians(80))));
-  const zenithRadius =
-    astrolabe.equatorRadius *
-    (Math.cos(toRadians(80)) / (Math.sin(toRadians(Math.abs(astrolabe.location.latitude))) + Math.sin(toRadians(80))));
+  const zenith = almucantar(astrolabe, 80);
 
   //draw over zenith
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
   ctx.beginPath();
-  ctx.arc(0, -zenithCenter, zenithRadius, 0, 2 * Math.PI);
+  ctx.arc(0, -zenith.center, zenith.radius, 0, 2 * Math.PI);
   ctx.fill();
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   ctx.beginPath();
-  ctx.arc(0, -zenithCenter, zenithRadius, 0, 2 * Math.PI);
+  ctx.arc(0, -zenith.center, zenith.radius, 0, 2 * Math.PI);
   ctx.stroke();
 
   if (Math.abs(astrolabe.location.latitude) < 90.0) {
     // at 90 degrees the zenith is the center of the plate, so no mark is necessary
     //reprint 0 azimuth line
     ctx.lineWidth = 0.4;
-    //Compute center of Horizon Circle
-    const hCenter =
-      astrolabe.equatorRadius *
-      (Math.cos(toRadians(Math.abs(astrolabe.location.latitude))) /
-        (Math.sin(toRadians(Math.abs(astrolabe.location.latitude))) + Math.sin(toRadians(0))));
-    //Compute radius of Horizon Circle
-    const hRadius =
-      astrolabe.equatorRadius *
-      (Math.cos(toRadians(0)) / (Math.sin(toRadians(Math.abs(astrolabe.location.latitude))) + Math.sin(toRadians(0))));
-
-    const azLine = astrolabe.equatorRadius / Math.cos(toRadians(Math.abs(astrolabe.location.latitude)));
-    const centerY = -(
-      azLine -
-      astrolabe.equatorRadius * Math.tan(toRadians((90 - Math.abs(astrolabe.location.latitude)) / 2.0))
-    );
-    const centerX = azLine * Math.tan(toRadians(0));
-    const radius = azLine / Math.cos(toRadians(0));
-
-    if (Math.abs(astrolabe.location.latitude) === 0.0) {
-      // there is no horizon circle at 0 degrees, so intersecting will not work
-      // use hardcoded 0-180 instead
-      ctx.beginPath();
-      ctx.arc(centerX, -centerY, radius, 0, toRadians(-180), true);
-      ctx.stroke();
-    } else {
-      //compute intersection with horizon circle
-      const intersection = new InterSect(centerX, centerY, radius, 0, hCenter, hRadius);
-      ctx.beginPath();
-      ctx.arc(
-        centerX,
-        -centerY,
-        radius,
-        toRadians(-intersection.getAngle1()),
-        toRadians(-intersection.getAngle2()),
-        true,
-      );
-      ctx.stroke();
-    }
-
+    drawAzimuth(ctx, astrolabe, 0);
     ctx.lineWidth = 0.1;
   }
 }
@@ -699,9 +637,10 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
    * Returns the y coordinate where an almucantar crosses the meridian above the zenith.
    * Altitude is in degrees.
    */
-  const meridianCrossing = (altitude: number) =>
-    (-equatorRadius * (Math.cos(latitude) + Math.cos(toRadians(altitude)))) /
-    (Math.sin(latitude) + Math.sin(toRadians(altitude)));
+  const meridianCrossing = (altitude: number) => {
+    const { center, radius } = almucantar(astrolabe, altitude);
+    return -(center + radius);
+  };
   const step = Math.max(2, astrolabe.almucanterInterval);
   let maxLabelSize: number = FONT_SIZES.medium;
   for (let altitude = step; altitude <= 80; altitude += step) {
@@ -738,8 +677,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
   // the horizon. At the equator the horizon is straight.
   ctx.setFont(arabicFont);
   ctx.font = `${FONT_SIZES.large}px arabic`;
-  const horizonCenter = equatorRadius / Math.tan(latitude);
-  const horizonRadius = equatorRadius / Math.sin(latitude);
+  const { center: horizonCenter, radius: horizonRadius } = almucantar(astrolabe, 0);
   [insertKashida('المشرق'), insertKashida('المغرب')].forEach((text, i) => {
     const side = i ? 1 : -1;
     const { actualBoundingBoxAscent: ascent, actualBoundingBoxDescent: descent } = ctx.measureText(text);
@@ -1502,20 +1440,13 @@ function computeHousesofHeaven(ctx: GraphicsContext, astrolabe: Astrolabe): void
     const southPoint = { x: 0, y: 0 };
     const equatorPoint = { x: 0, y: 0 };
 
-    //Compute center of horizon
-    const center =
-      astrolabe.equatorRadius *
-      (Math.cos(toRadians(Math.abs(astrolabe.location.latitude))) /
-        Math.sin(toRadians(Math.abs(astrolabe.location.latitude))));
-    //compute radius of horizon
-    const radius =
-      astrolabe.equatorRadius * (Math.cos(toRadians(0)) / Math.sin(toRadians(Math.abs(astrolabe.location.latitude))));
+    const horizon = almucantar(astrolabe, 0);
 
     // Locate North point
-    northPoint.y = center - radius;
+    northPoint.y = horizon.center - horizon.radius;
     northPoint.x = 0.0;
     // locate South point - Note: where horizon crosses meridian
-    southPoint.y = center + radius;
+    southPoint.y = horizon.center + horizon.radius;
     southPoint.x = 0.0;
 
     let circle: ThreePointCenter;
