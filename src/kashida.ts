@@ -42,6 +42,21 @@ const ELONGATION_AXIS = 'MSHQ';
  * elongation axis unchanged.
  */
 export function elongate(face: Font, text: string, size: number, maxWidth: number): Font {
+  return elongateWithin(
+    face,
+    (elongated) => {
+      const { left, right } = elongated.inkBox(text, size);
+      return right - left;
+    },
+    maxWidth,
+  );
+}
+
+/**
+ * Use the largest axis value that fits maxWidth, or the minimum if none fits. Leave fonts without this axis
+ * unchanged.
+ */
+export function elongateWithin(face: Font, width: (elongated: Font) => number, maxWidth: number): Font {
   if (!face.axes[ELONGATION_AXIS]) return face;
   const elongated = (value: number) =>
     new Font(face.family, face.data, {
@@ -52,8 +67,7 @@ export function elongate(face: Font, text: string, size: number, maxWidth: numbe
   let { min: low, max: high } = face.axes[ELONGATION_AXIS];
   while (high - low > 0.1) {
     const value = (low + high) / 2;
-    const { left, right } = elongated(value).inkBox(text, size);
-    if (right - left > maxWidth) high = value;
+    if (width(elongated(value)) > maxWidth) high = value;
     else low = value;
   }
   return elongated(Math.floor(low * 10) / 10);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { Astrolabe } from '../../src/astrolabe.ts';
-import { FontSet } from '../../src/graphics/font.ts';
+import { Font, FontSet } from '../../src/graphics/font.ts';
 import { setInscriptionFonts } from '../../src/inscriptions.ts';
 import * as FrontPrintEngine from '../../src/pages/front-print-engine.ts';
 import { loadFonts, loadKashida } from '../helpers.ts';
@@ -204,9 +204,13 @@ describe('FrontPrintEngine', () => {
     a.degreeInterval = 10;
     a.location.setLocation('300345N 0311459E');
     const svg = FrontPrintEngine.createFront(fonts, a);
-    /** Returns the position and rotation of each occurrence of the text. The plate is centred at (306, 396). */
+    /** Find all occurrences with their positions and rotations, ignoring kashidas. The plate centre is (306, 396). */
     const textPlacements = (text: string) =>
-      [...svg.matchAll(new RegExp(`<text transform="matrix\\(([^)]*)\\)"[^>]*>${text}</text>`, 'g'))].map((match) => {
+      [
+        ...svg
+          .replaceAll('ـ', '')
+          .matchAll(new RegExp(`<text transform="matrix\\(([^)]*)\\)"[^>]*>${text}</text>`, 'g')),
+      ].map((match) => {
         const [cos, sin, , , x, y] = match[1].split(' ').map(Number);
         return { x, y, angle: Math.atan2(sin, cos) };
       });
@@ -276,7 +280,7 @@ describe('FrontPrintEngine', () => {
     expect(hours[5].x, 'the sixth hour ends at the bottom').to.be.greaterThan(306);
     expect(hours[6].x, 'the seventh hour starts at the bottom').to.be.lessThan(306);
 
-    const [meridian] = textPlacements('خـط الـزوال');
+    const [meridian] = textPlacements('خط الزوال');
     expect(meridian.angle, 'read from the rim').to.be.closeTo(Math.PI / 2, 1e-9);
     expect(meridian.x).to.be.within(306, 316);
     expect(meridian.y - 396, 'between the equator and the tropic of Capricorn').to.be.closeTo(
@@ -297,6 +301,7 @@ describe('FrontPrintEngine', () => {
     const svg = FrontPrintEngine.createFront(fonts, a);
     const [latitudeLabel, latitude, hoursLabel, hours] = ['عرض', 'ل ج', 'ساعاته', 'يج نو'].map((text) => {
       const [, , , , x, y] = svg
+        .replaceAll('ـ', '')
         .match(new RegExp(`<text transform="matrix\\(([^)]*)\\)"[^>]*>${text}</text>`))![1]
         .split(' ')
         .map(Number);
@@ -370,13 +375,76 @@ describe('FrontPrintEngine', () => {
     expect(svg).to.include('>ك</text>').and.to.not.include('>2 0</text>');
   });
 
+  it('justifies two equal columns and centres text that cannot stretch to fit', () => {
+    // With the longitude, every part has words to stretch; without it, the latitude and the longest day are numbers
+    // alone, under their labels.
+    for (const [location, name, showLongitude] of [
+      ['333000N 0361800E', 'دمشق، سوريا', true],
+      ['300345N 0311459E', 'القاهرة، مصر', false],
+    ] as const) {
+      const a = new Astrolabe();
+      a.inscriptionLanguage = 'arabic';
+      a.plateLabels = 'detailed';
+      a.almucantarNumbers = 'both-sides';
+      a.location.setLocation(location);
+      a.location.locationName = name;
+      a.showLongitude = showLongitude;
+      const faces = new FontSet(fonts);
+      setInscriptionFonts(faces, a);
+      const svg = FrontPrintEngine.createFront(faces, a);
+      const cells = FrontPrintEngine.detailedPlateInscription(a).flat();
+      const numbers = new Set(cells.flatMap((runs) => runs.filter((_, i) => i % 2)));
+      const words = new Set(cells.flatMap((runs) => runs.flatMap((run, i) => (i % 2 ? [run] : run.split(' ')))));
+      // Measure each word's right edge and width after applying features and elongation.
+      const placed = [...svg.matchAll(/<text transform="matrix\(([^)]*)\)"([^>]*)>([^<]*)<\/text>/g)]
+        .map(([, matrix, attributes, text]) => {
+          const [, , , , x, y] = matrix.split(' ').map(Number);
+          const setting = (name: string) => attributes.match(new RegExp(`${name}: ([^;"]*)`))?.[1] ?? 'normal';
+          const face = new Font('Astrolabe', fonts.get('Astrolabe')!.data, {
+            featureSettings: setting('font-feature-settings'),
+            variationSettings: setting('font-variation-settings'),
+          });
+          const width = face.stringWidth(text, Number(attributes.match(/font-size="([^"]*)"/)![1]));
+          return { x, y, text: text.replaceAll('ـ', ''), width, isElongated: attributes.includes('MSHQ') };
+        })
+        .filter(({ text, y }) => words.has(text) && y > 396);
+      for (const { text, isElongated } of placed) {
+        if (numbers.has(text)) expect(isElongated, `${text} is a number`).to.equal(false);
+      }
+      // Group horizontal bounds by row and side.
+      const parts = new Map<string, typeof placed>();
+      for (const word of placed) {
+        const key = `${word.y} ${Math.sign(word.x - 306)}`;
+        parts.set(key, [...(parts.get(key) ?? []), word]);
+      }
+      const extents = [...parts.values()].map((partWords) => ({
+        texts: partWords.map(({ text }) => text),
+        left: Math.min(...partWords.map(({ x, width }) => x - width)),
+        right: Math.max(...partWords.map(({ x }) => x)),
+      }));
+      const columnWidth = Math.max(...extents.map(({ left, right }) => right - left));
+      expect(extents.some(({ texts }) => texts.every((text) => numbers.has(text)))).to.equal(!showLongitude);
+      for (const { texts, left, right } of extents) {
+        const side = Math.sign(right - 306);
+        expect((left + right) / 2, `${texts} centred`).to.be.closeTo(306 + side * (3 + columnWidth / 2), 0.2);
+        if (texts.every((text) => numbers.has(text))) {
+          expect(right - left, `${texts} at its own width`).to.be.below(columnWidth - 1);
+        } else {
+          expect(right - left, `${texts} justified`).to.be.closeTo(columnWidth, 0.3);
+        }
+      }
+    }
+  });
+
   it('sets Arabic inscriptions in the Astrolabe font, right to left', () => {
     const a = new Astrolabe();
     a.inscriptionLanguage = 'arabic';
     a.plateLabels = 'detailed';
     a.almucantarNumbers = 'both-sides';
     const svg = FrontPrintEngine.createFront(fonts, a);
-    expect(svg).to.match(/<text [^>]*font-family="Astrolabe" direction="rtl" xml:lang="ar"[^>]*>عرض</);
+    expect(svg.replaceAll('ـ', '')).to.match(
+      /<text [^>]*font-family="Astrolabe" direction="rtl" xml:lang="ar"[^>]*>عرض</,
+    );
     expect(svg).to.not.include('°');
   });
 
@@ -402,7 +470,7 @@ describe('FrontPrintEngine', () => {
         /transform="matrix\(([^)]*)\)"[^>]*font-size="([^"]*)"[^>]*>([^<]*)<\/text>/g,
       )) {
         const [cos, sin, , , x, y] = matrix.split(' ').map(Number);
-        const key = `${text} ${size}`;
+        const key = `${text.replaceAll('ـ', '')} ${size}`;
         lines.set(key, [...(lines.get(key) ?? []), `${cos} ${sin} ${fmt(cos * y - sin * x)}`]);
       }
       return lines;
@@ -429,7 +497,7 @@ describe('FrontPrintEngine', () => {
     /** Returns the feature settings for the element containing the given text. */
     const featureSettings = (text: string) => {
       setInscriptionFonts(faces, a);
-      const svg = FrontPrintEngine.createFront(faces, a);
+      const svg = FrontPrintEngine.createFront(faces, a).replaceAll('ـ', '');
       return svg.match(new RegExp(`font-feature-settings: ([^;"]*)[^>]*>${text}<`))![1];
     };
     expect(featureSettings('عرض'), 'dotless by default').to.equal("'ss01'");

@@ -20,11 +20,11 @@
 
 import { abjad, abjadOnLimb, abjadOnScale, type LimbNumberForm } from '../abjad.ts';
 import { Astrolabe, type DegreeScaleType } from '../astrolabe.ts';
-import { elongate, insertKashida } from '../kashida.ts';
+import { elongate, elongateWithin, insertKashida } from '../kashida.ts';
 import { InterSect } from '../math/inter-sect.ts';
 import { ThreePointCenter } from '../math/three-point-center.ts';
 import { getTimeCorrection, longestDay, timeCorrection, toDegrees, toRadians } from '../math/astro-math.ts';
-import { FontSet } from '../graphics/font.ts';
+import { type Font, FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
@@ -543,9 +543,9 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
   ctx.lang = 'ar';
   const distance = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
 
-  // Balance a single cell at a word boundary (Oxford 47632) or centre two cells on opposite sides of the meridian
-  // (Oxford 37148). Leave 3 units of clearance above the unmarked ink and inside the tropic of Cancer. Fit at up to
-  // size 12 with 1.25 em line spacing.
+  // Split the inscription at the meridian and justify both columns to the widest half-row. Centre text that cannot
+  // stretch to that width. Leave numbers unchanged. Fit at up to size 12, 1.25 em between baselines and 3 units
+  // clear of the boundaries (Oxford 47632 and 37148).
   const northPoint = equatorRadius * Math.tan(latitude / 2);
   ctx.font = `${FONT_SIZES.large}px arabic`;
   const space = ctx.measureText(' ').width;
@@ -568,10 +568,6 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
   const wordsWidth = (words: Word[]) => words.reduce((sum, { width }) => sum + width + space, -space);
   const firstAscent = Math.max(...rows[0].flat().map(({ ascent }) => ascent));
   const rowDescents = rows.map((cells) => Math.max(...cells.flat().map(({ descent }) => descent)));
-  // Each side of the meridian is as wide as its widest cell in the rows of two cells.
-  const sideWidths = [0, 1].map((side) =>
-    Math.max(0, ...rows.filter((cells) => cells.length === 2).map((cells) => wordsWidth(cells[side]))),
-  );
   /** Choose the word boundary that best balances the two columns. */
   const rightWordCount = (words: Word[]) => {
     const imbalance = (count: number) => Math.abs(wordsWidth(words.slice(0, count)) - wordsWidth(words.slice(count)));
@@ -579,34 +575,47 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
     for (let next = 2; next < words.length; next++) if (imbalance(next) < imbalance(count)) count = next;
     return count;
   };
-  /** Measure each half-row at the selected scale and record its right edge. */
-  const rowParts = (cells: Word[][], scale: number) => {
-    if (cells.length === 2) {
-      return cells.map((words, side) => ({
-        words,
-        right: (side ? -1 : 1) * ((scale * sideWidths[side]) / 2 + 3) + (scale * wordsWidth(words)) / 2,
-      }));
-    }
-    const count = rightWordCount(cells[0]);
-    const [right, left] = [cells[0].slice(0, count), cells[0].slice(count)];
-    return [
-      { words: right, right: 3 + scale * wordsWidth(right) },
-      { words: left, right: -3 },
-    ].filter(({ words }) => words.length > 0);
+  /** Stretch the words to fill the line if possible. */
+  const justify = (words: Word[], width: number) => {
+    const texts = words.map(({ text, face }) => (face === arabicFont ? insertKashida(text) : text));
+    const stretch = (elongated: Font) =>
+      words.map((word, i) =>
+        word.face === arabicFont
+          ? { ...word, text: texts[i], face: elongated, width: elongated.stringWidth(texts[i], FONT_SIZES.large) }
+          : word,
+      );
+    const stretched = stretch(elongateWithin(arabicFont, (elongated) => wordsWidth(stretch(elongated)), width));
+    return width - wordsWidth(stretched) < 0.5 ? stretched : words;
   };
+  // The parts of each row with their sides, the right one first: the cells of a row of two, or a row of one split to
+  // balance its sides.
+  const unadjustedRows = rows.map((cells) => {
+    const count = cells.length === 2 ? 0 : rightWordCount(cells[0]);
+    const sides = cells.length === 2 ? cells : [cells[0].slice(0, count), cells[0].slice(count)];
+    return sides.map((words, side) => ({ words, side })).filter(({ words }) => words.length > 0);
+  });
+  const columnWidth = Math.max(...unadjustedRows.flat().map(({ words }) => wordsWidth(words)));
+  const parts = unadjustedRows.map((row) =>
+    row.map(({ words, side }) => ({
+      words: wordsWidth(words) < columnWidth ? justify(words, columnWidth) : words,
+      side,
+    })),
+  );
+  type Part = (typeof parts)[number][number];
+  /** Centre the text in the column and return its right edge. */
+  const partRight = ({ words, side }: Part, scale: number) =>
+    (side ? -1 : 1) * (3 + (scale * columnWidth) / 2) + (scale * wordsWidth(words)) / 2;
   /** Returns the baseline of each row at the given size. */
   const baselines = (size: number) =>
     rows.map((_, row) => northPoint + 3 + (size / FONT_SIZES.large) * firstAscent + 1.25 * size * row);
   const fits = (size: number) =>
     baselines(size).every((baseline, row) =>
-      rowParts(rows[row], size / FONT_SIZES.large).every(
-        ({ words, right }) =>
-          Math.hypot(
-            Math.max(Math.abs(right), Math.abs(right - (size / FONT_SIZES.large) * wordsWidth(words))),
-            baseline + (size / FONT_SIZES.large) * rowDescents[row],
-          ) <=
-          cancerRadius - 3,
-      ),
+      parts[row].every((part) => {
+        const scale = size / FONT_SIZES.large;
+        const right = partRight(part, scale);
+        const outer = Math.max(Math.abs(right), Math.abs(right - scale * wordsWidth(part.words)));
+        return Math.hypot(outer, baseline + scale * rowDescents[row]) <= cancerRadius - 3;
+      }),
     );
   const size =
     SVGToolKit.LABEL_SIZES.find((labelSize) => labelSize <= FONT_SIZES.large && fits(labelSize)) ??
@@ -614,10 +623,10 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
   const scale = size / FONT_SIZES.large;
   ctx.font = `${size}px arabic`;
   baselines(size).forEach((baseline, row) => {
-    for (const { words, right } of rowParts(rows[row], scale)) {
+    for (const part of parts[row]) {
       // Start each half-row at its right edge.
-      let x = right;
-      for (const { text, face, width } of words) {
+      let x = partRight(part, scale);
+      for (const { text, face, width } of part.words) {
         ctx.setFont(face);
         SVGToolKit.rightJustifyText(ctx, text, x, baseline);
         x -= scale * (width + space);
