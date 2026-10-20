@@ -17,6 +17,8 @@ export function buildSineGrid(ctx: GraphicsContext, astrolabe: Astrolabe): void 
   // note eventually this will be done by looking at what rings are drawn and figuring
   // the remaining radius
   const radius = astrolabe.backInnerRadius;
+  const divisions = astrolabe.use100 ? 50 : 60;
+  const step = radius / divisions;
 
   //Print outline of scale
 
@@ -42,12 +44,6 @@ export function buildSineGrid(ctx: GraphicsContext, astrolabe: Astrolabe): void 
       ctx.stroke();
     }
     // mark sine divisions
-    let step = radius / 60.0;
-    let divisions = 60;
-    if (astrolabe.use100) {
-      step = radius / 50.0;
-      divisions = 50;
-    }
     for (i = 0; i <= divisions; i++) {
       if (i > 0 && i % 5 === 0) {
         const y = step * i;
@@ -58,13 +54,6 @@ export function buildSineGrid(ctx: GraphicsContext, astrolabe: Astrolabe): void 
       }
     }
   } else {
-    let step = radius / 60.0;
-    let divisions = 60;
-    if (astrolabe.use100) {
-      step = radius / 50.0;
-      divisions = 50;
-    }
-
     for (i = 0; i <= divisions; i++) {
       const y = step * i;
       const x = Math.sqrt(radius * radius - y * y); // from circle eq
@@ -94,12 +83,6 @@ export function buildSineGrid(ctx: GraphicsContext, astrolabe: Astrolabe): void 
         ctx.stroke();
       }
       // mark cosine divisions
-      let step = radius / 60.0;
-      let divisions = 60;
-      if (astrolabe.use100) {
-        step = radius / 50.0;
-        divisions = 50;
-      }
       for (i = 0; i <= divisions; i++) {
         if (i > 0 && i % 5 === 0) {
           const x = step * i;
@@ -110,13 +93,6 @@ export function buildSineGrid(ctx: GraphicsContext, astrolabe: Astrolabe): void 
         }
       }
     } else {
-      let step = radius / 60.0;
-      let divisions = 60;
-      if (astrolabe.use100) {
-        step = radius / 50.0;
-        divisions = 50;
-      }
-
       for (i = 0; i <= divisions; i++) {
         const x = step * i;
         const y = Math.sqrt(radius * radius - x * x); // from circle eq
