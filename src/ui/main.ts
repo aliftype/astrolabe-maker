@@ -168,14 +168,14 @@ function render(): void {
 let zoom = typeof savedView?.zoom === 'number' ? Math.min(Math.max(savedView.zoom, 1), 16) : 1;
 preview.style.setProperty('--zoom', String(zoom));
 
-/** Zooms the pages by a factor, scrolling to keep the point under the pointer fixed. */
-function zoomAt(svg: SVGSVGElement, event: MouseEvent, factor: number): void {
-  const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
+/** Zooms the pages by a factor, scrolling to keep the given point of the window fixed. */
+function zoomAt(svg: SVGSVGElement, { clientX, clientY }: { clientX: number; clientY: number }, factor: number): void {
+  const point = new DOMPoint(clientX, clientY).matrixTransform(svg.getScreenCTM()!.inverse());
   zoom = Math.min(Math.max(zoom * factor, 1), 16);
   preview.style.setProperty('--zoom', String(zoom));
   saveView();
   const { x, y } = point.matrixTransform(svg.getScreenCTM()!);
-  preview.scrollBy(x - event.clientX, y - event.clientY);
+  preview.scrollBy(x - clientX, y - clientY);
 }
 
 // Ctrl and the mouse wheel, or a touchpad pinch, zoom the pages around the pointer
@@ -191,6 +191,24 @@ preview.addEventListener('wheel', (event) => {
 preview.addEventListener('dblclick', (event) => {
   const svg = (event.target as Element).closest('svg');
   if (svg) zoomAt(svg, event, zoom > 1 ? 1 / zoom : 4);
+});
+
+// Ctrl or Cmd with + or − zooms around the preview's centre; 0 fits the whole page.
+// These shortcuts replace the browser's zoom shortcuts.
+document.addEventListener('keydown', (event) => {
+  if (!event.ctrlKey && !event.metaKey) return;
+  const factor = new Map([
+    ['+', 1.25],
+    ['=', 1.25],
+    ['-', 0.8],
+    ['0', 1 / zoom],
+  ]).get(event.key);
+  if (factor === undefined) return;
+  event.preventDefault();
+  const { left, top, width, height } = preview.getBoundingClientRect();
+  const middle = { clientX: left + width / 2, clientY: top + height / 2 };
+  const svg = document.elementFromPoint(middle.clientX, middle.clientY)?.closest('svg') ?? preview.querySelector('svg');
+  if (svg) zoomAt(svg, middle, factor);
 });
 
 preview.addEventListener('pointermove', (event) => {
