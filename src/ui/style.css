@@ -179,7 +179,12 @@ header {
   justify-self: center;
   z-index: 1;
   display: flex;
+  gap: 0.6em;
   margin-top: 1em;
+}
+
+#toolbar > div {
+  display: flex;
   border-radius: 0.65em;
   background: var(--panel);
   box-shadow: 1px 1px 5px #0006;

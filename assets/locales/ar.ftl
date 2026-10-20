@@ -33,6 +33,18 @@ toolbar-print-all-button =
 toolbar-print-current-button =
     .title = اطبع المنظور الحالي
     .aria-label = اطبع المنظور الحالي
+toolbar-zoom-out-button =
+    .title = صغّر
+    .aria-label = صغّر
+toolbar-zoom-in-button =
+    .title = كبّر
+    .aria-label = كبّر
+toolbar-zoom-to-fit-button =
+    .title = لائم الصفحة
+    .aria-label = لائم الصفحة
+toolbar-full-screen-button =
+    .title = املأ الشاشة
+    .aria-label = املأ الشاشة
 
 ## Tabs
 

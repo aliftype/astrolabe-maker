@@ -36,6 +36,18 @@ toolbar-print-all-button =
 toolbar-print-current-button =
     .title = Print current view
     .aria-label = Print current view
+toolbar-zoom-out-button =
+    .title = Zoom out
+    .aria-label = Zoom out
+toolbar-zoom-in-button =
+    .title = Zoom in
+    .aria-label = Zoom in
+toolbar-zoom-to-fit-button =
+    .title = Zoom to fit
+    .aria-label = Zoom to fit
+toolbar-full-screen-button =
+    .title = Full screen
+    .aria-label = Full screen
 
 ## Tabs: each has a panel heading and an icon button
 

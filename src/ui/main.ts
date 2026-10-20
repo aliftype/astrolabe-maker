@@ -34,6 +34,11 @@ import citiesUrl from '../../assets/data/cities.json?url';
 import settingsIcon from '@tabler/icons/outline/settings.svg?raw';
 import saveIcon from '@tabler/icons/outline/device-floppy.svg?raw';
 import printIcon from '@tabler/icons/outline/printer.svg?raw';
+import zoomInIcon from '@tabler/icons/outline/plus.svg?raw';
+import zoomOutIcon from '@tabler/icons/outline/minus.svg?raw';
+import zoomToFitIcon from '@tabler/icons/outline/focus-2.svg?raw';
+import fullScreenIcon from '@tabler/icons/outline/maximize.svg?raw';
+import exitFullScreenIcon from '@tabler/icons/outline/minimize.svg?raw';
 
 const fonts = new FontSet([
   new Font('Nimbus Roman', await (await fetch(fontUrl)).arrayBuffer()),
@@ -193,23 +198,21 @@ preview.addEventListener('dblclick', (event) => {
   if (svg) zoomAt(svg, event, zoom > 1 ? 1 / zoom : 4);
 });
 
-// Ctrl or Cmd with + or − zooms around the preview's centre; 0 fits the whole page.
-// These shortcuts replace the browser's zoom shortcuts.
-document.addEventListener('keydown', (event) => {
-  if (!event.ctrlKey && !event.metaKey) return;
-  const factor = new Map([
-    ['+', 1.25],
-    ['=', 1.25],
-    ['-', 0.8],
-    ['0', 1 / zoom],
-  ]).get(event.key);
-  if (factor === undefined) return;
-  event.preventDefault();
+/** Zoom step for keyboard shortcuts and buttons. */
+const ZOOM_STEP = 1.25;
+
+/** Zoom about the centre of the preview. */
+function zoomAtMiddle(factor: number): void {
   const { left, top, width, height } = preview.getBoundingClientRect();
   const middle = { clientX: left + width / 2, clientY: top + height / 2 };
   const svg = document.elementFromPoint(middle.clientX, middle.clientY)?.closest('svg') ?? preview.querySelector('svg');
   if (svg) zoomAt(svg, middle, factor);
-});
+}
+
+function toggleFullScreen(): void {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen();
+}
 
 preview.addEventListener('pointermove', (event) => {
   if (event.buttons === 1 && (event.target as Element).closest('svg')) {
@@ -632,10 +635,38 @@ const ACTIONS: Record<string, () => void> = {
   save,
   'print-all': () => print(allPages(TABS)),
   'print-current': () => print(includedPages([activeTab])),
+  'zoom-out': () => zoomAtMiddle(1 / ZOOM_STEP),
+  'zoom-in': () => zoomAtMiddle(ZOOM_STEP),
+  'zoom-to-fit': () => zoomAtMiddle(1 / zoom),
+  'full-screen': toggleFullScreen,
 };
 for (const button of document.querySelectorAll<HTMLButtonElement>('[data-action]')) {
   button.addEventListener('click', () => ACTIONS[button.dataset.action!]());
 }
+
+// Ctrl or Cmd with + or − zooms around the preview's centre; 0 fits the whole page.
+// These shortcuts replace the browser's zoom shortcuts.
+const ZOOM_KEYS = new Map([
+  ['+', 'zoom-in'],
+  ['=', 'zoom-in'],
+  ['-', 'zoom-out'],
+  ['0', 'zoom-to-fit'],
+]);
+document.addEventListener('keydown', (event) => {
+  const action = ZOOM_KEYS.get(event.key);
+  if ((!event.ctrlKey && !event.metaKey) || !action) return;
+  event.preventDefault();
+  ACTIONS[action]();
+});
+
+// Hide the button if the browser lacks full screen support.
+const fullScreenButton = document.querySelector<HTMLButtonElement>('#toolbar [data-action=full-screen]')!;
+if (!document.fullscreenEnabled) fullScreenButton.remove();
+document.addEventListener('fullscreenchange', () => {
+  const isFullScreen = Boolean(document.fullscreenElement);
+  fullScreenButton.innerHTML = isFullScreen ? exitFullScreenIcon : fullScreenIcon;
+  fullScreenButton.setAttribute('aria-pressed', String(isFullScreen));
+});
 
 for (const preset of PRESETS) {
   const item = document.createElement('button');
@@ -672,9 +703,18 @@ for (const element of document.querySelectorAll('[data-l10n-id=dialog-version]')
   localize(element, 'dialog-version', { version });
 }
 document.querySelector<HTMLAnchorElement>('#assembly')!.href = assemblyUrl;
-document.querySelector('#toolbar [data-action=save]')!.innerHTML = saveIcon;
-document.querySelector('#toolbar [data-action=print-all]')!.innerHTML = printIcon + printIcon;
-document.querySelector('#toolbar [data-action=print-current]')!.innerHTML = printIcon;
+const TOOLBAR_ICONS: Record<string, string> = {
+  save: saveIcon,
+  'print-all': printIcon + printIcon,
+  'print-current': printIcon,
+  'zoom-out': zoomOutIcon,
+  'zoom-in': zoomInIcon,
+  'zoom-to-fit': zoomToFitIcon,
+  'full-screen': fullScreenIcon,
+};
+for (const button of document.querySelectorAll<HTMLButtonElement>('#toolbar [data-action]')) {
+  button.innerHTML = TOOLBAR_ICONS[button.dataset.action!];
+}
 
 refresh();
 selectTab(activeTab);
