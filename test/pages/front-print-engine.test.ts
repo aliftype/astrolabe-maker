@@ -380,6 +380,36 @@ describe('FrontPrintEngine', () => {
     expect(svg).to.not.include('°');
   });
 
+  it('keeps the numbers of Arabic plates in place with or without dots', () => {
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'arabic';
+    a.plateLabels = 'detailed';
+    a.almucantarNumbers = 'both-sides';
+    a.showUnequalHoursLines = true;
+    a.degreeInterval = 2;
+    /** Returns the transforms of the straight texts by text and size, with the given number features. */
+    const placements = (numberFeatures: string[]) => {
+      a.inscriptionNumberFeatures.arabic = numberFeatures;
+      const faces = new FontSet(fonts);
+      setInscriptionFonts(faces, a);
+      const svg = FrontPrintEngine.createFront(faces, a);
+      const transforms = new Map<string, string[]>();
+      for (const [, transform, size, text] of svg.matchAll(
+        /transform="(matrix[^"]*)"[^>]*font-size="([^"]*)"[^>]*>([^<]*)<\/text>/g,
+      )) {
+        transforms.set(`${text} ${size}`, [...(transforms.get(`${text} ${size}`) ?? []), transform]);
+      }
+      return transforms;
+    };
+    const dotless = placements(['ss01']);
+    const dotted = placements([]);
+    // Near the zenith, dots need more room, so some numbers get a smaller size or are left out. The others stay in
+    // place, among them the hours and مب, which has a dot below its letters.
+    const kept = [...dotless.keys()].filter((key) => dotted.has(key));
+    expect(kept).to.include.members(['ب 12', 'ج 12', 'ز 12', 'ي 12', 'يا 12', 'يب 12', 'مب 8']);
+    for (const key of kept) expect(dotted.get(key), key).to.deep.equal(dotless.get(key));
+  });
+
   it('uses the selected text and number features for Arabic inscriptions', () => {
     const a = new Astrolabe();
     a.inscriptionLanguage = 'arabic';

@@ -170,6 +170,16 @@ export class Font {
 
   /** The box around the ink of the text, with x from where the text starts and y from its baseline */
   inkBox(text: string, size: number): Box {
+    return this.glyphsInkBox(text, size, true);
+  }
+
+  /** Like inkBox, but excludes marks such as dots. */
+  inkBoxWithoutMarks(text: string, size: number): Box {
+    return this.glyphsInkBox(text, size, false);
+  }
+
+  /** Ink bounds with or without glyphs in the font's mark class. */
+  private glyphsInkBox(text: string, size: number, includesMarks: boolean): Box {
     const buffer = this.shapeBuffer(text);
     const positions = buffer.getGlyphPositions();
     const box = { left: Infinity, right: -Infinity, bottom: Infinity, top: -Infinity };
@@ -177,7 +187,8 @@ export class Font {
     buffer.getGlyphInfos().forEach((info, i) => {
       const { xAdvance, xOffset, yOffset } = positions[i];
       const extents = this.font.glyphExtents(info.codepoint);
-      if (extents && extents.width && extents.height) {
+      const isIncluded = includesMarks || this.face.getGlyphClass(info.codepoint) !== hb.GlyphClass.MARK;
+      if (extents && extents.width && extents.height && isIncluded) {
         box.left = Math.min(box.left, x + xOffset + extents.xBearing);
         box.right = Math.max(box.right, x + xOffset + extents.xBearing + extents.width);
         box.top = Math.max(box.top, yOffset + extents.yBearing);

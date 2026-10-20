@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { type ArabicMonths, Astrolabe } from '../../src/astrolabe.ts';
-import { Font } from '../../src/graphics/font.ts';
+import { Font, FontSet } from '../../src/graphics/font.ts';
 import * as SVGToolKit from '../../src/graphics/svg-tool-kit.ts';
+import { setInscriptionFonts } from '../../src/inscriptions.ts';
 import * as BackPrintEngine from '../../src/pages/back-print-engine.ts';
 import { loadFonts, loadKashida } from '../helpers.ts';
 
@@ -222,5 +223,31 @@ describe('BackPrintEngine', () => {
       const start = 255 - 15 * sign;
       for (const { angle } of points) expect(angle, Astrolabe.ARABIC_ZODIAC[sign]).to.be.within(start, start + 15);
     });
+  });
+
+  it('keeps the shadow numbers and the lunar mansions in place with or without dots', () => {
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'arabic';
+    a.altitudeNumerals = 'abjad';
+    a.shadowSquareNumbers = 'detailed';
+    a.backScaleLayout = 'cells';
+    a.bottomLeft = '7-shadow-square';
+    a.bottomRight = '12-shadow-square';
+    a.showLunarMansions = true;
+    /** Collect straight text and transforms with the same features for words and numbers. */
+    const placements = (features: string[]) => {
+      a.inscriptionFeatures.arabic = features;
+      a.inscriptionNumberFeatures.arabic = features;
+      const faces = new FontSet(fonts);
+      setInscriptionFonts(faces, a);
+      const svg = BackPrintEngine.createBack(faces, a);
+      return [...svg.matchAll(/transform="(matrix[^"]*)"[^>]*>([^<]*)<\/text>/g)].map(([, transform, text]) => [
+        text,
+        transform,
+      ]);
+    };
+    const dotless = placements(['ss01']);
+    expect(dotless).to.have.length.above(28);
+    expect(placements([])).to.deep.equal(dotless);
   });
 });

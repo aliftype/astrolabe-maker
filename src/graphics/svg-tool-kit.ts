@@ -183,6 +183,12 @@ export function labelSizeAtMost(size: number): number {
   return LABEL_SIZES.find((labelSize) => labelSize <= size) ?? LABEL_SIZES.at(-1)!;
 }
 
+/** Centre labels using their combined ink above and below the baseline, excluding marks such as dots. */
+export function inkMiddleWithoutMarks(face: Font, labels: string[], size: number): number {
+  const boxes = labels.map((label) => face.inkBoxWithoutMarks(label, size));
+  return (Math.max(...boxes.map(({ top }) => top)) + Math.min(...boxes.map(({ bottom }) => bottom))) / 2;
+}
+
 /**
  * Returns the largest label size up to maxSize and a baseline radius that fit the labels in a circular band.
  * The widest label must also fit within a cell of the given angle in radians, with padding on each side.

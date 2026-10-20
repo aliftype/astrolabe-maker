@@ -1223,14 +1223,14 @@ function labelArabicMansions(ctx: GraphicsContext, fonts: FontSet, radius: numbe
     SVGToolKit.fillBentText(ctx, elongated, size, name, toRadians(172.5 - 15 * sign), baselineRadius, -1);
   });
 
-  // Centre each name along its cell, starting 3 units inside the outer end. Choose the largest label size whose
-  // height fits the cell's midpoint width minus 1 unit and whose longest name fits with 3 units left at each end.
-  // Stretch names to a common length ending two thirds of the way inward, or to the longest name's minimum width
-  // if longer.
+  // Centre the unmarked ink on a common baseline. Allow one unit of clearance across the cell, including marks, and
+  // 3 at each end. Stretch names to two thirds of the cell length or the minimum width of the longest name,
+  // whichever is greater.
   const [inner, outer] = [radius - 55, radius - 20];
   const names = Astrolabe.ARABIC_LUNAR_MANSIONS.map((name) => insertKashida(name));
   const boxes = names.map((name) => face.inkBox(name, 1));
-  const inkHeight = Math.max(...boxes.map(({ top, bottom }) => top - bottom));
+  const inkMiddle = SVGToolKit.inkMiddleWithoutMarks(face, names, 1);
+  const inkHeight = 2 * Math.max(...boxes.map(({ top, bottom }) => Math.max(top - inkMiddle, inkMiddle - bottom)));
   const inkWidth = Math.max(...boxes.map(({ left, right }) => right - left));
   const nameSize = SVGToolKit.labelSizeAtMost(
     Math.min((toRadians(6.43) * ((inner + outer) / 2) - 1) / inkHeight, (outer - inner - 6) / inkWidth),
@@ -1246,10 +1246,9 @@ function labelArabicMansions(ctx: GraphicsContext, fonts: FontSet, radius: numbe
     // Rotate the cell so the Arabic name starts at the wider, outer end.
     const angle = 180 - (mansion + 0.5) * 6.43;
     ctx.setFont(elongate(face, name, nameSize, length));
-    const { actualBoundingBoxAscent: ascent, actualBoundingBoxDescent: descent } = ctx.measureText(name);
     ctx.save();
     ctx.rotate(toRadians(angle));
-    SVGToolKit.centerText(ctx, name, middle, (ascent - descent) / 2);
+    SVGToolKit.centerText(ctx, name, middle, inkMiddle * nameSize);
     ctx.restore();
   });
   ctx.setFont(face);
@@ -1264,7 +1263,7 @@ const SHADOW_NUMBERING: Record<number, number> = { 7: 1, 10: 2, 12: 3 };
  * units of clearance and keep the labels beyond the lunar mansion arc.
  *
  * Mark every third unit on a 12-unit square (Oxford 37148), every unit on a 7-unit square (Oxford 41763) and
- * alternate units on a 10-unit square. Label the diagonal once.
+ * alternate units on a 10-unit square. Label the diagonal once. Centre the numbers on one baseline, excluding marks.
  */
 function numberShadowSquare(
   ctx: GraphicsContext,
@@ -1275,26 +1274,26 @@ function numberShadowSquare(
   sign: 1 | -1,
 ): void {
   const face = fonts.get('arabic')!;
+  const numberFace = face.forNumbers();
   const form = ALTITUDE_ABJAD_FORMS[myAstrolabe.altitudeNumerals];
   const band = side - 9;
-  const write = (text: string, x: number, y: number) => {
-    const { actualBoundingBoxAscent: ascent, actualBoundingBoxDescent: descent } = ctx.measureText(text);
-    SVGToolKit.centerText(ctx, text, x, y + (ascent - descent) / 2);
-  };
+  const step = SHADOW_NUMBERING[units];
+  const label = (value: number) => (form ? abjadOnLimb(value, form) : String(value));
+  const numbers = Array.from({ length: units / step }, (_, i) => label(step * (i + 1)));
+  const inkMiddle = SVGToolKit.inkMiddleWithoutMarks(numberFace, numbers, FONT_SIZES.small);
+  const write = (text: string, x: number, y: number) => SVGToolKit.centerText(ctx, text, x, y + inkMiddle);
   ctx.save();
   ctx.direction = 'rtl';
   ctx.lang = 'ar';
-  ctx.setFont(face.forNumbers());
+  ctx.setFont(numberFace);
   ctx.font = `${FONT_SIZES.small}px arabic`;
-  const step = SHADOW_NUMBERING[units];
   for (let value = step; value < units; value += step) {
-    const label = form ? abjadOnLimb(value, form) : String(value);
-    write(label, (sign * band * value) / units, band);
-    write(label, sign * band, (band * value) / units);
+    write(label(value), (sign * band * value) / units, band);
+    write(label(value), sign * band, (band * value) / units);
   }
-  const last = form ? abjadOnLimb(units, form) : String(units);
-  const { actualBoundingBoxLeft: left, actualBoundingBoxRight: right } = ctx.measureText(last);
-  write(last, sign * (band - (left + right) / 2 - 1.5), band);
+  const last = label(units);
+  const { left, right } = numberFace.inkBoxWithoutMarks(last, FONT_SIZES.small);
+  write(last, sign * (band - (right - left) / 2 - 1.5), band);
   ctx.restore();
 }
 

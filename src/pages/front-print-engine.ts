@@ -696,7 +696,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
   centerTextOnPoint(ctx, 'ص', 0, -(equatorRadius * Math.cos(latitude)) / (Math.sin(latitude) + 1));
   // Label cells up to 80° (RMG AST0545 and Oxford 51459). At 1° intervals skip alternate labels because the letters
   // on Oxford 37148 would be too small to print. Fit labels up to size 8 and omit those that cannot fit near the
-  // zenith (Oxford 37148 and 54193).
+  // zenith (Oxford 37148 and 54193). Centre the ink without marks and keep marks within the cell.
   /**
    * Returns the y coordinate where an almucantar crosses the meridian above the zenith.
    * Altitude is in degrees.
@@ -709,17 +709,20 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
   for (let altitude = step; altitude <= 80; altitude += step) {
     const bottom = meridianCrossing(altitude) - 0.5;
     const cellTop = meridianCrossing(altitude - step) + 0.5;
+    const top = Math.max(cellTop, 0.5 - capricornRadius);
     const label = abjadOnScale(altitude);
-    ctx.font = `${FONT_SIZES.large}px arabic`;
-    const { actualBoundingBoxAscent: ascent, actualBoundingBoxDescent: descent } = ctx.measureText(label);
-    const fittedSize = (FONT_SIZES.large * (bottom - Math.max(cellTop, 0.5 - capricornRadius))) / (ascent + descent);
+    const inkWithoutMarks = numberFont.inkBoxWithoutMarks(label, 1);
+    const inkMiddle = (inkWithoutMarks.top + inkWithoutMarks.bottom) / 2;
+    const ink = numberFont.inkBox(label, 1);
+    const fittedSize = (bottom - top) / (2 * Math.max(ink.top - inkMiddle, inkMiddle - ink.bottom));
     if (fittedSize < SVGToolKit.LABEL_SIZES.at(-1)!) continue;
     const size = SVGToolKit.labelSizeAtMost(Math.min(maxLabelSize, fittedSize));
     // Keep labels from growing toward the zenith. Ignore cells cut by the rim when setting the size limit.
     if (cellTop > -capricornRadius) maxLabelSize = size;
     ctx.font = `${size}px arabic`;
-    const width = inkWidth(ctx, label);
-    numberAlmucantar(ctx, myAstrolabe, gaps, label, bottom - (descent * size) / FONT_SIZES.large, width);
+    const width = (inkWithoutMarks.right - inkWithoutMarks.left) * size;
+    const baseline = (bottom + top) / 2 + inkMiddle * size;
+    numberAlmucantar(ctx, myAstrolabe, gaps, label, baseline, width);
   }
 
   // The horizon passes through (±equatorRadius, 0). Its centre is equatorRadius / tan(latitude) above the plate's
@@ -804,6 +807,8 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
       y: -radius * Math.cos(angle),
     });
     ctx.font = `${FONT_SIZES.large}px arabic`;
+    const hours = Array.from({ length: 12 }, (_, i) => abjad(i + 1));
+    const inkMiddle = SVGToolKit.inkMiddleWithoutMarks(numberFont, hours, FONT_SIZES.large);
     for (let hour = 1; hour <= 12; hour++) {
       const cancerPoint = pointOnCircle(
         myAstrolabe.cancerRadius,
@@ -813,9 +818,9 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
       const [x, y] = [(cancerPoint.x + equatorPoint.x) / 2, (cancerPoint.y + equatorPoint.y) / 2];
       ctx.save();
       ctx.translate(x, y);
-      // Turn the tops of the letters toward the centre.
+      // Face the numbers inwards. Use a common baseline that centres all twelve numbers without their marks.
       ctx.rotate(Math.atan2(x, -y) - Math.PI);
-      centerTextOnPoint(ctx, abjad(hour), 0, 0);
+      SVGToolKit.centerText(ctx, hours[hour - 1], 0, inkMiddle);
       ctx.restore();
     }
   }
