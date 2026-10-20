@@ -30,8 +30,8 @@ import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
  *
  * @param scale Is the scale wanted?
  */
-function buildSingleRule(ctx: GraphicsContext, myAstrolabe: Astrolabe, scale: boolean, showLabel: boolean): void {
-  const ruleLength = myAstrolabe.innerLimbRadius + 8;
+function buildSingleRule(ctx: GraphicsContext, astrolabe: Astrolabe, scale: boolean, showLabel: boolean): void {
+  const ruleLength = astrolabe.innerLimbRadius + 8;
 
   // ==================== Create Single Rule ====================
 
@@ -66,7 +66,7 @@ function buildSingleRule(ctx: GraphicsContext, myAstrolabe: Astrolabe, scale: bo
 
   if (scale) {
     // Mark rule
-    markRule(ctx, myAstrolabe);
+    markRule(ctx, astrolabe);
   }
 
   if (showLabel) {
@@ -84,8 +84,8 @@ function buildSingleRule(ctx: GraphicsContext, myAstrolabe: Astrolabe, scale: bo
  *
  * @param scale Is the scale wanted?
  */
-function buildDoubleRule(ctx: GraphicsContext, myAstrolabe: Astrolabe, scale: boolean, showLabel: boolean): void {
-  const ruleLength = myAstrolabe.innerLimbRadius + 8;
+function buildDoubleRule(ctx: GraphicsContext, astrolabe: Astrolabe, scale: boolean, showLabel: boolean): void {
+  const ruleLength = astrolabe.innerLimbRadius + 8;
 
   // ==================== Create Double Rule ====================
 
@@ -131,7 +131,7 @@ function buildDoubleRule(ctx: GraphicsContext, myAstrolabe: Astrolabe, scale: bo
 
   if (scale) {
     // mark rule
-    markRule(ctx, myAstrolabe);
+    markRule(ctx, astrolabe);
   }
 
   if (showLabel) {
@@ -144,7 +144,7 @@ function buildDoubleRule(ctx: GraphicsContext, myAstrolabe: Astrolabe, scale: bo
   // ==================== End Create Double Rule ====================
 }
 
-function markRule(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
+function markRule(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // mark rule
   let r: number;
   let h: number;
@@ -152,7 +152,7 @@ function markRule(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   let labelNum: number;
 
   for (let i = -22; i <= 50; i++) {
-    r = myAstrolabe.equatorRadius * Math.tan(toRadians((90 - i) / 2.0));
+    r = astrolabe.equatorRadius * Math.tan(toRadians((90 - i) / 2.0));
     if (i === 0 || i % 10 === 0) {
       h = 10;
       label = true;
@@ -167,12 +167,12 @@ function markRule(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     if (label) {
       ctx.beginPath();
       ctx.font = `${FONT_SIZES.small}px serif`;
-      if (myAstrolabe.location.latHemisphere === 'S') {
+      if (astrolabe.location.latHemisphere === 'S') {
         labelNum = -i; //invert scale if southern Hemisphere
       } else {
         labelNum = i;
       }
-      ctx.fillText(' ' + myAstrolabe.scaleDigits(labelNum), r - 5, -10);
+      ctx.fillText(' ' + astrolabe.scaleDigits(labelNum), r - 5, -10);
     }
   }
 }
@@ -182,8 +182,8 @@ function markRule(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
  *
  * @param counterChange Is the alidade counter-changed?
  */
-function buildAlidade(ctx: GraphicsContext, myAstrolabe: Astrolabe, counterChange: boolean, showLabel: boolean): void {
-  const ruleLength = myAstrolabe.materRadius - 5;
+function buildAlidade(ctx: GraphicsContext, astrolabe: Astrolabe, counterChange: boolean, showLabel: boolean): void {
+  const ruleLength = astrolabe.materRadius - 5;
 
   // ==================== Create Alidade ====================
 
@@ -242,8 +242,8 @@ function buildAlidade(ctx: GraphicsContext, myAstrolabe: Astrolabe, counterChang
   ctx.stroke();
 
   // Equation of time scale
-  if (myAstrolabe.showEquationOfTime) {
-    const outerlimit = myAstrolabe.backInnerRadius - 13;
+  if (astrolabe.showEquationOfTime) {
+    const outerlimit = astrolabe.backInnerRadius - 13;
     const innerLimit = outerlimit / 4.0;
     let h: number;
     let label: boolean;
@@ -270,7 +270,7 @@ function buildAlidade(ctx: GraphicsContext, myAstrolabe: Astrolabe, counterChang
           //todo, southern herishere?
           ctx.beginPath();
           ctx.font = `${FONT_SIZES.small}px serif`;
-          ctx.fillText(' ' + myAstrolabe.scaleDigits(i), r - 5, -10);
+          ctx.fillText(' ' + astrolabe.scaleDigits(i), r - 5, -10);
         }
       } else {
         ctx.beginPath();
@@ -282,16 +282,16 @@ function buildAlidade(ctx: GraphicsContext, myAstrolabe: Astrolabe, counterChang
           //todo, southern herishere?
           ctx.beginPath();
           ctx.font = `${FONT_SIZES.small}px serif`;
-          ctx.fillText(' ' + myAstrolabe.scaleDigits(i), r - 5, 10);
+          ctx.fillText(' ' + astrolabe.scaleDigits(i), r - 5, 10);
         }
       }
     }
   }
 
   // reference scale for Sine Quadrant and unequal hours
-  if (myAstrolabe.topLeft !== 'blank') {
+  if (astrolabe.topLeft !== 'blank') {
     // mark the left arm with an arbitrary scale for reference
-    const radius = myAstrolabe.backInnerRadius;
+    const radius = astrolabe.backInnerRadius;
     const pivotRadius = 25;
     const scaleLength = radius - pivotRadius;
     const step = scaleLength / 60.0; // 60 divisions
@@ -316,7 +316,7 @@ function buildAlidade(ctx: GraphicsContext, myAstrolabe: Astrolabe, counterChang
       if (label) {
         ctx.beginPath();
         ctx.font = `${FONT_SIZES.small}px serif`;
-        ctx.fillText(' ' + myAstrolabe.scaleDigits(i), -(r + 5), 15);
+        ctx.fillText(' ' + astrolabe.scaleDigits(i), -(r + 5), 15);
       }
     }
   }
@@ -360,46 +360,46 @@ function tenRows(draw: (ctx: GraphicsContext) => void): [y: number, draw: (ctx: 
 /**
  * Draws the alidade and rules
  *
- * @param myAstrolabe the astrolabe object
+ * @param astrolabe the astrolabe object
  * @param showLabel is the sheet labeled
  * @returns returns the svg code for drawing the rules and pointers
  */
-export function createCombinedSheet(fonts: FontSet, myAstrolabe: Astrolabe, showLabel: boolean): string {
-  return buildSheet(fonts, myAstrolabe, [
-    [682, (ctx) => buildSingleRule(ctx, myAstrolabe, true, false)],
-    [572, (ctx) => buildSingleRule(ctx, myAstrolabe, false, showLabel)],
-    [462, (ctx) => buildDoubleRule(ctx, myAstrolabe, true, false)],
-    [352, (ctx) => buildDoubleRule(ctx, myAstrolabe, false, showLabel)],
-    [242, (ctx) => buildAlidade(ctx, myAstrolabe, true, false)],
-    [132, (ctx) => buildAlidade(ctx, myAstrolabe, false, showLabel)],
+export function createCombinedSheet(fonts: FontSet, astrolabe: Astrolabe, showLabel: boolean): string {
+  return buildSheet(fonts, astrolabe, [
+    [682, (ctx) => buildSingleRule(ctx, astrolabe, true, false)],
+    [572, (ctx) => buildSingleRule(ctx, astrolabe, false, showLabel)],
+    [462, (ctx) => buildDoubleRule(ctx, astrolabe, true, false)],
+    [352, (ctx) => buildDoubleRule(ctx, astrolabe, false, showLabel)],
+    [242, (ctx) => buildAlidade(ctx, astrolabe, true, false)],
+    [132, (ctx) => buildAlidade(ctx, astrolabe, false, showLabel)],
   ]);
 }
 
 /**
  * Draws a sheet of ten alidades
  *
- * @param myAstrolabe the astrolabe object
+ * @param astrolabe the astrolabe object
  * @param counterChange flag indicating whether or not to counterchange
  * @returns returns the svg code for drawing the rules and pointers
  */
-export function buildAlidadeSheet(fonts: FontSet, myAstrolabe: Astrolabe, counterChange: boolean): string {
+export function buildAlidadeSheet(fonts: FontSet, astrolabe: Astrolabe, counterChange: boolean): string {
   return buildSheet(
     fonts,
-    myAstrolabe,
-    tenRows((ctx) => buildAlidade(ctx, myAstrolabe, counterChange, false)),
+    astrolabe,
+    tenRows((ctx) => buildAlidade(ctx, astrolabe, counterChange, false)),
   );
 }
 
 /**
  * Draws a sheet of 10 rules
  *
- * @param myAstrolabe the astrolabe object
+ * @param astrolabe the astrolabe object
  * @returns returns the svg code for drawing the rules and pointers
  */
-export function buildRulesSheet(fonts: FontSet, myAstrolabe: Astrolabe): string {
+export function buildRulesSheet(fonts: FontSet, astrolabe: Astrolabe): string {
   return buildSheet(
     fonts,
-    myAstrolabe,
-    tenRows((ctx) => buildDoubleRule(ctx, myAstrolabe, true, false)),
+    astrolabe,
+    tenRows((ctx) => buildDoubleRule(ctx, astrolabe, true, false)),
   );
 }

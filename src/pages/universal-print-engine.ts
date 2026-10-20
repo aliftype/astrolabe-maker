@@ -29,11 +29,11 @@ import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 /**
  * Draws the plate and its lines
  */
-function buildPlate(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
+function buildPlate(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // ==================== Build Plate ====================
   ctx.beginPath();
   ctx.strokeStyle = ctx.fillStyle = '#000000';
-  ctx.arc(0, 0, myAstrolabe.universalLimbRadius, 0, 2 * Math.PI);
+  ctx.arc(0, 0, astrolabe.universalLimbRadius, 0, 2 * Math.PI);
   ctx.stroke();
 
   // Find center of page and mark it
@@ -43,22 +43,22 @@ function buildPlate(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   // draw compass points
   ctx.lineWidth = 0.4;
   ctx.beginPath();
-  ctx.moveTo(-myAstrolabe.universalLimbRadius, 0);
-  ctx.lineTo(myAstrolabe.universalLimbRadius, 0);
+  ctx.moveTo(-astrolabe.universalLimbRadius, 0);
+  ctx.lineTo(astrolabe.universalLimbRadius, 0);
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(0, myAstrolabe.universalLimbRadius);
-  ctx.lineTo(0, -myAstrolabe.universalLimbRadius);
+  ctx.moveTo(0, astrolabe.universalLimbRadius);
+  ctx.lineTo(0, -astrolabe.universalLimbRadius);
   ctx.stroke();
 
   // ==================== End Build Plate ====================
 }
 
-function buildSaphea(ctx: GraphicsContext, myAstrolabe: Astrolabe, isRete: boolean): void {
+function buildSaphea(ctx: GraphicsContext, astrolabe: Astrolabe, isRete: boolean): void {
   // ==================== Build Saphea ====================
   // Set Clipping
   ctx.beginPath();
-  ctx.arc(0, 0, myAstrolabe.universalLimbRadius, 0, 2 * Math.PI);
+  ctx.arc(0, 0, astrolabe.universalLimbRadius, 0, 2 * Math.PI);
   ctx.clip();
 
   // Draw Polar arcs
@@ -66,45 +66,45 @@ function buildSaphea(ctx: GraphicsContext, myAstrolabe: Astrolabe, isRete: boole
   //  x = R * tan(a/2)
   // Where x is the intersection of the arc on the x axis, R is the radius of the plate and a is the longitude
   // Use the poles and x to find the center and radius
-  const northPoint = { x: 0, y: myAstrolabe.universalLimbRadius };
-  const southPoint = { x: 0, y: -myAstrolabe.universalLimbRadius };
+  const northPoint = { x: 0, y: astrolabe.universalLimbRadius };
+  const southPoint = { x: 0, y: -astrolabe.universalLimbRadius };
   const equatorPoint = { x: 0, y: 0 };
-  let myCircle: ThreePointCenter;
+  let circle: ThreePointCenter;
   for (let count = 1; count < 36; count++) {
-    equatorPoint.x = myAstrolabe.universalLimbRadius * Math.tan(toRadians((count * 5) / 2.0));
-    myCircle = new ThreePointCenter(northPoint, southPoint, equatorPoint);
-    if (myCircle.isCircle) {
+    equatorPoint.x = astrolabe.universalLimbRadius * Math.tan(toRadians((count * 5) / 2.0));
+    circle = new ThreePointCenter(northPoint, southPoint, equatorPoint);
+    if (circle.isCircle) {
       if (count % 2 === 0) {
         if (!isRete) {
           ctx.beginPath();
-          ctx.arc(myCircle.center.x, -myCircle.center.y, myCircle.radius, toRadians(-90), toRadians(-270), true);
+          ctx.arc(circle.center.x, -circle.center.y, circle.radius, toRadians(-90), toRadians(-270), true);
           ctx.stroke();
           ctx.beginPath();
-          ctx.arc(-myCircle.center.x, -myCircle.center.y, myCircle.radius, toRadians(-270), toRadians(-90), true);
+          ctx.arc(-circle.center.x, -circle.center.y, circle.radius, toRadians(-270), toRadians(-90), true);
           ctx.stroke();
         } else {
           ctx.beginPath();
-          ctx.arc(myCircle.center.x, -myCircle.center.y, myCircle.radius, toRadians(-90), toRadians(-180), true);
+          ctx.arc(circle.center.x, -circle.center.y, circle.radius, toRadians(-90), toRadians(-180), true);
           ctx.stroke();
           ctx.beginPath();
-          ctx.arc(-myCircle.center.x, -myCircle.center.y, myCircle.radius, 0, toRadians(-90), true);
+          ctx.arc(-circle.center.x, -circle.center.y, circle.radius, 0, toRadians(-90), true);
           ctx.stroke();
         }
       } else {
         ctx.strokeStyle = ctx.fillStyle = '#808080';
         if (!isRete) {
           ctx.beginPath();
-          ctx.arc(myCircle.center.x, -myCircle.center.y, myCircle.radius, toRadians(-90), toRadians(-270), true);
+          ctx.arc(circle.center.x, -circle.center.y, circle.radius, toRadians(-90), toRadians(-270), true);
           ctx.stroke();
           ctx.beginPath();
-          ctx.arc(-myCircle.center.x, -myCircle.center.y, myCircle.radius, toRadians(-270), toRadians(-90), true);
+          ctx.arc(-circle.center.x, -circle.center.y, circle.radius, toRadians(-270), toRadians(-90), true);
           ctx.stroke();
         } else {
           ctx.beginPath();
-          ctx.arc(myCircle.center.x, -myCircle.center.y, myCircle.radius, toRadians(-90), toRadians(-180), true);
+          ctx.arc(circle.center.x, -circle.center.y, circle.radius, toRadians(-90), toRadians(-180), true);
           ctx.stroke();
           ctx.beginPath();
-          ctx.arc(-myCircle.center.x, -myCircle.center.y, myCircle.radius, 0, toRadians(-90), true);
+          ctx.arc(-circle.center.x, -circle.center.y, circle.radius, 0, toRadians(-90), true);
           ctx.stroke();
         }
         ctx.strokeStyle = ctx.fillStyle = '#000000';
@@ -120,8 +120,8 @@ function buildSaphea(ctx: GraphicsContext, myAstrolabe: Astrolabe, isRete: boole
   // R is the radius of the plate and a is the latitude angle
 
   // First clear poles above 86 degrees for neatness
-  let y = myAstrolabe.universalLimbRadius / Math.sin(toRadians(86));
-  let r = myAstrolabe.universalLimbRadius / Math.tan(toRadians(86));
+  let y = astrolabe.universalLimbRadius / Math.sin(toRadians(86));
+  let r = astrolabe.universalLimbRadius / Math.tan(toRadians(86));
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
   ctx.beginPath();
   ctx.arc(0, -y, r, 0, 2 * Math.PI);
@@ -134,8 +134,8 @@ function buildSaphea(ctx: GraphicsContext, myAstrolabe: Astrolabe, isRete: boole
   ctx.strokeStyle = ctx.fillStyle = '#000000';
 
   for (let count = 1; count <= 44; count++) {
-    y = myAstrolabe.universalLimbRadius / Math.sin(toRadians(count * 2));
-    r = myAstrolabe.universalLimbRadius / Math.tan(toRadians(count * 2));
+    y = astrolabe.universalLimbRadius / Math.sin(toRadians(count * 2));
+    r = astrolabe.universalLimbRadius / Math.tan(toRadians(count * 2));
     if (count % 5 === 0) {
       ctx.beginPath();
       ctx.arc(0, -y, r, 0, 2 * Math.PI);
@@ -162,8 +162,8 @@ function buildSaphea(ctx: GraphicsContext, myAstrolabe: Astrolabe, isRete: boole
   if (!isRete) {
     // Label hours = Note I'm kludging this, no need for mathematical exactness
     // First define the parallel that we will use for the arc of hours (30.5)
-    y = myAstrolabe.universalLimbRadius / Math.sin(toRadians(30.5));
-    r = myAstrolabe.universalLimbRadius / Math.tan(toRadians(30.5));
+    y = astrolabe.universalLimbRadius / Math.sin(toRadians(30.5));
+    r = astrolabe.universalLimbRadius / Math.tan(toRadians(30.5));
     const fontSize = FONT_SIZES.medium;
     ctx.beginPath();
     ctx.font = `${FONT_SIZES.medium}px serif`;
@@ -171,12 +171,12 @@ function buildSaphea(ctx: GraphicsContext, myAstrolabe: Astrolabe, isRete: boole
     const angles = [3.7, 8.0, 12.4, 17.2, 23.0];
     const anglesLeft = [4.4, 8.7, 13.2, 18.2, 23.9];
     ctx.translate(0, -y);
-    SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(6), fontSize, -269.5, r);
+    SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(6), fontSize, -269.5, r);
     for (let i = 0; i < 5; i++) {
-      SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(i + 7), fontSize, -(270.0 + angles[i]), r);
+      SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(i + 7), fontSize, -(270.0 + angles[i]), r);
     }
     for (let i = 0; i < 5; i++) {
-      SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(5 - i), fontSize, -(270.0 - anglesLeft[i]), r);
+      SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(5 - i), fontSize, -(270.0 - anglesLeft[i]), r);
     }
     ctx.translate(0, y);
 
@@ -185,12 +185,12 @@ function buildSaphea(ctx: GraphicsContext, myAstrolabe: Astrolabe, isRete: boole
     ctx.font = `${FONT_SIZES.medium}px serif`;
     // define angles kludge
     ctx.translate(0, -y);
-    SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(6), fontSize, -270.5, r);
+    SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(6), fontSize, -270.5, r);
     for (let i = 0; i < 5; i++) {
-      SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(i + 7), fontSize, -(270.0 + angles[i]), r);
+      SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(i + 7), fontSize, -(270.0 + angles[i]), r);
     }
     for (let i = 0; i < 5; i++) {
-      SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(5 - i), fontSize, -(270.0 - anglesLeft[i]), r);
+      SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(5 - i), fontSize, -(270.0 - anglesLeft[i]), r);
     }
     ctx.translate(0, y);
     ctx.rotate(toRadians(180));
@@ -198,8 +198,8 @@ function buildSaphea(ctx: GraphicsContext, myAstrolabe: Astrolabe, isRete: boole
 
   // Draw tropics
   if (!isRete) {
-    y = myAstrolabe.universalLimbRadius / Math.sin(toRadians(23.44));
-    r = myAstrolabe.universalLimbRadius / Math.tan(toRadians(23.44));
+    y = astrolabe.universalLimbRadius / Math.sin(toRadians(23.44));
+    r = astrolabe.universalLimbRadius / Math.tan(toRadians(23.44));
     ctx.beginPath();
     ctx.setLineDash([4, 4]); // set dashed line
     ctx.strokeStyle = ctx.fillStyle = '#ff0000';
@@ -219,13 +219,13 @@ function buildSaphea(ctx: GraphicsContext, myAstrolabe: Astrolabe, isRete: boole
     ctx.strokeStyle = ctx.fillStyle = '#ff0000';
     //draw line
     ctx.beginPath();
-    ctx.moveTo(-myAstrolabe.universalLimbRadius, 0);
-    ctx.lineTo(myAstrolabe.universalLimbRadius, 0);
+    ctx.moveTo(-astrolabe.universalLimbRadius, 0);
+    ctx.lineTo(astrolabe.universalLimbRadius, 0);
     ctx.stroke();
     //draw ticks
     let x: number;
     for (let i = 1; i < 90; i++) {
-      x = myAstrolabe.universalLimbRadius * Math.tan(toRadians(i / 2.0));
+      x = astrolabe.universalLimbRadius * Math.tan(toRadians(i / 2.0));
       if (i % 10 === 0) {
         ctx.beginPath();
         ctx.moveTo(x, -5);
@@ -251,14 +251,14 @@ function buildSaphea(ctx: GraphicsContext, myAstrolabe: Astrolabe, isRete: boole
     ctx.font = `${FONT_SIZES.large}px serif`;
     for (let i = 0; i < 3; i++) {
       const loc = [15, 45, 75];
-      x = myAstrolabe.universalLimbRadius * Math.tan(toRadians(loc[i] / 2.0));
+      x = astrolabe.universalLimbRadius * Math.tan(toRadians(loc[i] / 2.0));
       SVGToolKit.centerText(ctx, Astrolabe.ZODIAC[i], x, -5);
       SVGToolKit.centerText(ctx, Astrolabe.ZODIAC[11 - i], -x, -5);
     }
     ctx.rotate(toRadians(-180)); // flip
     for (let i = 0; i < 3; i++) {
       const loc = [15, 45, 75];
-      x = myAstrolabe.universalLimbRadius * Math.tan(toRadians(loc[i] / 2.0));
+      x = astrolabe.universalLimbRadius * Math.tan(toRadians(loc[i] / 2.0));
       SVGToolKit.centerText(ctx, Astrolabe.ZODIAC[i + 6], x, -5);
       SVGToolKit.centerText(ctx, Astrolabe.ZODIAC[5 - i], -x, -5);
     }
@@ -272,7 +272,7 @@ function buildSaphea(ctx: GraphicsContext, myAstrolabe: Astrolabe, isRete: boole
 /**
  * Draws the limb of the Astrolabe and labels it
  */
-function drawLimbScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
+function drawLimbScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   let count: number;
 
   // show the front degree scale
@@ -280,16 +280,16 @@ function drawLimbScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   // create degree marks
   for (count = 1; count <= 360; count++) {
     ctx.beginPath();
-    ctx.moveTo(myAstrolabe.universalLimbRadius, 0);
-    ctx.lineTo(myAstrolabe.universalLimbRadius + 5, 0);
+    ctx.moveTo(astrolabe.universalLimbRadius, 0);
+    ctx.lineTo(astrolabe.universalLimbRadius + 5, 0);
     ctx.stroke();
     ctx.rotate(toRadians(-rotationIncrement));
   }
   // create 10 degree marks
   for (count = 1; count <= 36; count++) {
     ctx.beginPath();
-    ctx.moveTo(myAstrolabe.universalLimbRadius, 0);
-    ctx.lineTo(myAstrolabe.universalLimbRadius + 10, 0);
+    ctx.moveTo(astrolabe.universalLimbRadius, 0);
+    ctx.lineTo(astrolabe.universalLimbRadius + 10, 0);
     ctx.stroke();
     ctx.rotate(toRadians(-10 * rotationIncrement));
   }
@@ -297,8 +297,8 @@ function drawLimbScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   ctx.rotate(toRadians(-5));
   for (count = 1; count <= 36; count++) {
     ctx.beginPath();
-    ctx.moveTo(myAstrolabe.universalLimbRadius, 0);
-    ctx.lineTo(myAstrolabe.universalLimbRadius + 7, 0);
+    ctx.moveTo(astrolabe.universalLimbRadius, 0);
+    ctx.lineTo(astrolabe.universalLimbRadius + 7, 0);
     ctx.stroke();
     ctx.rotate(toRadians(-10 * rotationIncrement));
   }
@@ -308,18 +308,18 @@ function drawLimbScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
 /**
  * Labels the limb of the Astrolabe
  */
-function labelLimbScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
+function labelLimbScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   let count: number;
 
   // Label the degree scale
-  const labelRadius = myAstrolabe.universalLimbRadius + 10;
+  const labelRadius = astrolabe.universalLimbRadius + 10;
   const fontSize = FONT_SIZES.medium;
   ctx.font = `${FONT_SIZES.medium}px serif`;
 
   //Mark degrees
   for (let i = 0; i < 4; i++) {
     for (count = 1; count <= 9; count++) {
-      SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(count * 10), fontSize, -count * 10, labelRadius);
+      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleDigits(count * 10), fontSize, -count * 10, labelRadius);
     }
     ctx.rotate(toRadians(-90));
   }
@@ -330,23 +330,23 @@ function labelLimbScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
  *
  * since   0.1
  */
-function buildMaterLimb(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
+function buildMaterLimb(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // ==================== Create Mater Limb ====================
   // Draw outer circle
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
   ctx.beginPath();
-  ctx.arc(0, 0, myAstrolabe.materRadius, 0, 2 * Math.PI);
+  ctx.arc(0, 0, astrolabe.materRadius, 0, 2 * Math.PI);
   ctx.fill();
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   ctx.beginPath();
-  ctx.arc(0, 0, myAstrolabe.materRadius, 0, 2 * Math.PI);
+  ctx.arc(0, 0, astrolabe.materRadius, 0, 2 * Math.PI);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(0, 0, myAstrolabe.universalLimbRadius, 0, 2 * Math.PI);
+  ctx.arc(0, 0, astrolabe.universalLimbRadius, 0, 2 * Math.PI);
   ctx.stroke();
 
-  drawLimbScale(ctx, myAstrolabe);
-  labelLimbScale(ctx, myAstrolabe);
+  drawLimbScale(ctx, astrolabe);
+  labelLimbScale(ctx, astrolabe);
 
   // ==================== End Create Mater Limb ====================
 }
@@ -354,41 +354,41 @@ function buildMaterLimb(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
 /**
  * Draws the front of an astrolabe
  *
- * @param myAstrolabe the astrolabe object
+ * @param astrolabe the astrolabe object
  * @returns returns the svg code for drawing the front of the astrolabe
  */
-export function createRete(fonts: FontSet, myAstrolabe: Astrolabe): string {
+export function createRete(fonts: FontSet, astrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts);
 
   // setup
 
-  SVGToolKit.registrationMarks(ctx, myAstrolabe);
+  SVGToolKit.registrationMarks(ctx, astrolabe);
 
   ctx.translate(306, 396);
   ctx.lineWidth = 0.4;
 
   // Draw the Saphea
   ctx.save();
-  buildSaphea(ctx, myAstrolabe, true);
+  buildSaphea(ctx, astrolabe, true);
   ctx.restore();
 
   // Draw edge and diameters
-  buildPlate(ctx, myAstrolabe);
+  buildPlate(ctx, astrolabe);
 
   return ctx.toSVG();
 }
 
-export function createRegula(fonts: FontSet, myAstrolabe: Astrolabe): string {
+export function createRegula(fonts: FontSet, astrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts);
 
   // setup
-  SVGToolKit.registrationMarks(ctx, myAstrolabe);
+  SVGToolKit.registrationMarks(ctx, astrolabe);
   ctx.translate(306, 542);
   ctx.lineWidth = 0.4;
 
   // Draw the Regula
   ctx.save();
-  const regulaLength = myAstrolabe.universalLimbRadius;
+  const regulaLength = astrolabe.universalLimbRadius;
 
   // ==================== Create Regula ====================
 
@@ -436,25 +436,25 @@ export function createRegula(fonts: FontSet, myAstrolabe: Astrolabe): string {
 
   //mark
   ctx.beginPath();
-  ctx.moveTo(-myAstrolabe.universalLimbRadius, 4);
-  ctx.lineTo(myAstrolabe.universalLimbRadius, 4);
+  ctx.moveTo(-astrolabe.universalLimbRadius, 4);
+  ctx.lineTo(astrolabe.universalLimbRadius, 4);
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(-myAstrolabe.universalLimbRadius, 0);
-  ctx.lineTo(-myAstrolabe.universalLimbRadius, 20);
+  ctx.moveTo(-astrolabe.universalLimbRadius, 0);
+  ctx.lineTo(-astrolabe.universalLimbRadius, 20);
   ctx.stroke();
   ctx.beginPath();
   ctx.moveTo(0, 0);
   ctx.lineTo(0, 20);
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(myAstrolabe.universalLimbRadius, 0);
-  ctx.lineTo(myAstrolabe.universalLimbRadius, 20);
+  ctx.moveTo(astrolabe.universalLimbRadius, 0);
+  ctx.lineTo(astrolabe.universalLimbRadius, 20);
   ctx.stroke();
   //draw ticks
   let x: number;
   for (let i = 1; i < 90; i++) {
-    x = myAstrolabe.universalLimbRadius * Math.tan(toRadians(i / 2.0));
+    x = astrolabe.universalLimbRadius * Math.tan(toRadians(i / 2.0));
     if (i % 10 === 0) {
       ctx.beginPath();
       ctx.moveTo(x, 0);
@@ -487,29 +487,29 @@ export function createRegula(fonts: FontSet, myAstrolabe: Astrolabe): string {
 
   //label ticks
   for (let i = 1; i <= 9; i++) {
-    x = myAstrolabe.universalLimbRadius * Math.tan(toRadians((i * 10) / 2.0));
+    x = astrolabe.universalLimbRadius * Math.tan(toRadians((i * 10) / 2.0));
     ctx.font = `${FONT_SIZES.medium}px serif`;
-    SVGToolKit.rightJustifyText(ctx, myAstrolabe.scaleDigits(i * 10), x - 1, 10);
+    SVGToolKit.rightJustifyText(ctx, astrolabe.scaleDigits(i * 10), x - 1, 10);
     if (i < 9) {
       // We will do 270 later
-      SVGToolKit.rightJustifyText(ctx, myAstrolabe.scaleDigits(360 - i * 10), -(x + 1), 10);
+      SVGToolKit.rightJustifyText(ctx, astrolabe.scaleDigits(360 - i * 10), -(x + 1), 10);
     }
   }
   for (let i = 0; i <= 9; i++) {
-    x = myAstrolabe.universalLimbRadius * Math.tan(toRadians((i * 10) / 2.0));
+    x = astrolabe.universalLimbRadius * Math.tan(toRadians((i * 10) / 2.0));
     ctx.font = `${FONT_SIZES.medium}px serif`;
     if (i < 9) {
       // don't need 90
-      ctx.fillText(' ' + myAstrolabe.scaleDigits(180 - i * 10), x, 18);
+      ctx.fillText(' ' + astrolabe.scaleDigits(180 - i * 10), x, 18);
     }
     if (i > 0) {
       // We only need one 0
-      ctx.fillText(' ' + myAstrolabe.scaleDigits(180 + i * 10), -x, 18);
+      ctx.fillText(' ' + astrolabe.scaleDigits(180 + i * 10), -x, 18);
     }
   }
 
   // Draw the Brachiolus
-  const sectionLength = myAstrolabe.universalLimbRadius / 2;
+  const sectionLength = astrolabe.universalLimbRadius / 2;
   ctx.translate(0, -150);
 
   //right pivot
@@ -603,48 +603,48 @@ export function createRegula(fonts: FontSet, myAstrolabe: Astrolabe): string {
 /**
  * Draws the front of an astrolabe
  *
- * @param myAstrolabe the astrolabe object
+ * @param astrolabe the astrolabe object
  * @returns returns the svg code for drawing the front of the astrolabe
  */
-export function createPlate(fonts: FontSet, myAstrolabe: Astrolabe): string {
+export function createPlate(fonts: FontSet, astrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts);
 
   // setup
 
-  SVGToolKit.registrationMarks(ctx, myAstrolabe);
+  SVGToolKit.registrationMarks(ctx, astrolabe);
 
   ctx.translate(306, 396);
   ctx.lineWidth = 0.4;
 
-  if (myAstrolabe.showThrone) {
+  if (astrolabe.showThrone) {
     ctx.save();
-    if (myAstrolabe.shapeOption === 'octagonal') {
-      SVGToolKit.buildMaterThrone2(ctx, myAstrolabe);
+    if (astrolabe.shapeOption === 'octagonal') {
+      SVGToolKit.buildMaterThrone2(ctx, astrolabe);
     } else {
-      SVGToolKit.buildMaterThrone(ctx, myAstrolabe);
+      SVGToolKit.buildMaterThrone(ctx, astrolabe);
     }
     ctx.restore();
   }
 
-  if (myAstrolabe.shapeOption === 'octagonal') {
+  if (astrolabe.shapeOption === 'octagonal') {
     ctx.save();
-    SVGToolKit.buildOctagon(ctx, myAstrolabe);
+    SVGToolKit.buildOctagon(ctx, astrolabe);
     ctx.restore();
   }
 
   // Build the limb
   ctx.save();
-  buildMaterLimb(ctx, myAstrolabe);
+  buildMaterLimb(ctx, astrolabe);
   ctx.restore();
 
   // Draw the Saphea
   ctx.save();
-  buildSaphea(ctx, myAstrolabe, false);
+  buildSaphea(ctx, astrolabe, false);
   ctx.restore();
 
   // Build the plate
   ctx.save();
-  buildPlate(ctx, myAstrolabe);
+  buildPlate(ctx, astrolabe);
   ctx.restore();
 
   // mark pivot point

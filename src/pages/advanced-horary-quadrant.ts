@@ -131,7 +131,7 @@ function drawShadowSquare(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // =============== End Right Shadow Square =================
 }
 
-function drawOutline(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
+function drawOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // draw outlines
   ctx.translate(-36, -36);
   ctx.beginPath();
@@ -149,8 +149,8 @@ function drawOutline(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   ctx.stroke();
   ctx.font = `${FONT_SIZES.large}px serif`;
 
-  const latDegrees = myAstrolabe.location.latDegrees;
-  const latMinutes = myAstrolabe.location.latMinutes;
+  const latDegrees = astrolabe.location.latDegrees;
+  const latMinutes = astrolabe.location.latMinutes;
   const degreeString = latDegrees + '° '; //260 is degree symbol
   let minuteString: string;
   if (latMinutes < 10) {
@@ -158,7 +158,7 @@ function drawOutline(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   } else {
     minuteString = latMinutes + '′';
   }
-  const label = myAstrolabe.scaleDigits(degreeString + minuteString);
+  const label = astrolabe.scaleDigits(degreeString + minuteString);
   ctx.fillText(label, 72, 490);
 }
 
@@ -565,34 +565,34 @@ function drawSineScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.stroke();
 }
 
-export function printQuadrant(fonts: FontSet, myAstrolabe: Astrolabe): string {
-  const epochYear = myAstrolabe.epochYear;
+export function printQuadrant(fonts: FontSet, astrolabe: Astrolabe): string {
+  const epochYear = astrolabe.epochYear;
   const ctx = new GraphicsContext(fonts);
 
   // setup
-  SVGToolKit.registrationMarks(ctx, myAstrolabe);
+  SVGToolKit.registrationMarks(ctx, astrolabe);
   ctx.translate(72, 162);
   ctx.lineWidth = 0.4;
   ctx.save();
 
-  drawShadowSquare(ctx, myAstrolabe);
+  drawShadowSquare(ctx, astrolabe);
   ctx.restore();
   ctx.save();
-  drawDegreeScale(ctx, myAstrolabe);
+  drawDegreeScale(ctx, astrolabe);
   ctx.restore();
   ctx.save();
-  drawCotangentScale(ctx, myAstrolabe);
+  drawCotangentScale(ctx, astrolabe);
   ctx.restore();
   ctx.save();
-  drawCalendarScale(ctx, epochYear, myAstrolabe.location);
+  drawCalendarScale(ctx, epochYear, astrolabe.location);
   ctx.restore();
   ctx.save();
-  drawSineScale(ctx, myAstrolabe);
+  drawSineScale(ctx, astrolabe);
   ctx.restore();
   ctx.save();
-  drawOutline(ctx, myAstrolabe);
+  drawOutline(ctx, astrolabe);
   ctx.restore();
-  drawUnequalHours(ctx, myAstrolabe);
+  drawUnequalHours(ctx, astrolabe);
 
   return ctx.toSVG();
 }

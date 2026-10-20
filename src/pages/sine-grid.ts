@@ -10,15 +10,13 @@ import type { GraphicsContext } from '../graphics/graphics-context.ts';
 /**
  * computes and draws the Sin/Cos scale on the first quarter (top left)
  */
-export function buildSineGrid(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
-  let myX: number;
-  let myY: number; // X/Y Coordinates
+export function buildSineGrid(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   let i: number;
 
   //compute size of arc that contains the scale and draw it
   // note eventually this will be done by looking at what rings are drawn and figuring
   // the remaining radius
-  const radius = myAstrolabe.backInnerRadius;
+  const radius = astrolabe.backInnerRadius;
 
   //Print outline of scale
 
@@ -32,7 +30,7 @@ export function buildSineGrid(ctx: GraphicsContext, myAstrolabe: Astrolabe): voi
 
   // By default we show just the Sine Scale
   // ================ Draw Sin Scale =================
-  if (myAstrolabe.gridPerDegree) {
+  if (astrolabe.gridPerDegree) {
     // draw by degree
     for (let j = 1; j < 90; j++) {
       const angleR = toRadians(j);
@@ -46,45 +44,45 @@ export function buildSineGrid(ctx: GraphicsContext, myAstrolabe: Astrolabe): voi
     // mark sine divisions
     let step = radius / 60.0;
     let divisions = 60;
-    if (myAstrolabe.use100) {
+    if (astrolabe.use100) {
       step = radius / 50.0;
       divisions = 50;
     }
     for (i = 0; i <= divisions; i++) {
       if (i > 0 && i % 5 === 0) {
-        myY = step * i;
+        const y = step * i;
         ctx.beginPath();
-        ctx.moveTo(0, -myY);
-        ctx.lineTo(2, -myY);
+        ctx.moveTo(0, -y);
+        ctx.lineTo(2, -y);
         ctx.stroke();
       }
     }
   } else {
     let step = radius / 60.0;
     let divisions = 60;
-    if (myAstrolabe.use100) {
+    if (astrolabe.use100) {
       step = radius / 50.0;
       divisions = 50;
     }
 
     for (i = 0; i <= divisions; i++) {
-      myY = step * i;
-      myX = Math.sqrt(radius * radius - myY * myY); // from circle eq
+      const y = step * i;
+      const x = Math.sqrt(radius * radius - y * y); // from circle eq
       ctx.beginPath();
       if (i > 0 && i % 5 === 0) {
         ctx.setLineDash([2, 2]); //dash every 5th line
       } else {
         ctx.setLineDash([]);
       }
-      ctx.moveTo(0, -myY);
-      ctx.lineTo(-myX, -myY);
+      ctx.moveTo(0, -y);
+      ctx.lineTo(-x, -y);
       ctx.stroke();
     }
   }
 
   // ================ Draw Cos Scale =================
-  if (myAstrolabe.showCosine) {
-    if (myAstrolabe.gridPerDegree) {
+  if (astrolabe.showCosine) {
+    if (astrolabe.gridPerDegree) {
       // draw by degree
       for (let j = 1; j < 90; j++) {
         const angleR = toRadians(j);
@@ -98,38 +96,38 @@ export function buildSineGrid(ctx: GraphicsContext, myAstrolabe: Astrolabe): voi
       // mark cosine divisions
       let step = radius / 60.0;
       let divisions = 60;
-      if (myAstrolabe.use100) {
+      if (astrolabe.use100) {
         step = radius / 50.0;
         divisions = 50;
       }
       for (i = 0; i <= divisions; i++) {
         if (i > 0 && i % 5 === 0) {
-          myX = step * i;
+          const x = step * i;
           ctx.beginPath();
-          ctx.moveTo(-myX, 0);
-          ctx.lineTo(-myX, 2);
+          ctx.moveTo(-x, 0);
+          ctx.lineTo(-x, 2);
           ctx.stroke();
         }
       }
     } else {
       let step = radius / 60.0;
       let divisions = 60;
-      if (myAstrolabe.use100) {
+      if (astrolabe.use100) {
         step = radius / 50.0;
         divisions = 50;
       }
 
       for (i = 0; i <= divisions; i++) {
-        myX = step * i;
-        myY = Math.sqrt(radius * radius - myX * myX); // from circle eq
+        const x = step * i;
+        const y = Math.sqrt(radius * radius - x * x); // from circle eq
         ctx.beginPath();
         if (i > 0 && i % 5 === 0) {
           ctx.setLineDash([2, 2]); //dash every 5th line
         } else {
           ctx.setLineDash([]);
         }
-        ctx.moveTo(-myX, 0);
-        ctx.lineTo(-myX, -myY);
+        ctx.moveTo(-x, 0);
+        ctx.lineTo(-x, -y);
         ctx.stroke();
       }
     }
@@ -137,7 +135,7 @@ export function buildSineGrid(ctx: GraphicsContext, myAstrolabe: Astrolabe): voi
   ctx.setLineDash([]);
 
   // ================ Draw Radials =================
-  if (myAstrolabe.showRadials) {
+  if (astrolabe.showRadials) {
     for (let j = 1; j < 6; j++) {
       const angleR = toRadians(j * 15.0);
       const x = Math.sin(angleR) * radius;
@@ -150,7 +148,7 @@ export function buildSineGrid(ctx: GraphicsContext, myAstrolabe: Astrolabe): voi
   }
 
   // ================ Draw Arcs =================
-  if (myAstrolabe.showArcs) {
+  if (astrolabe.showArcs) {
     for (let j = 1; j < 9; j++) {
       const angleR = toRadians(j * 10.0);
       const r = Math.sin(angleR) * radius;
@@ -161,8 +159,8 @@ export function buildSineGrid(ctx: GraphicsContext, myAstrolabe: Astrolabe): voi
   }
 
   // ================ Draw Obliqity =================
-  if (myAstrolabe.showObliqityArc) {
-    const obl = AstroMath.obliquity(AstroMath.getT(myAstrolabe.epochYear));
+  if (astrolabe.showObliqityArc) {
+    const obl = AstroMath.obliquity(AstroMath.getT(astrolabe.epochYear));
     const angleR = toRadians(obl);
     const r = Math.sin(angleR) * radius;
     ctx.beginPath();

@@ -220,7 +220,7 @@ function drawScales(ctx: GraphicsContext, astrolabe: Astrolabe, isColor: boolean
   }
 }
 
-function drawHourLines(ctx: GraphicsContext, myAstrolabe: Astrolabe, isColor: boolean, forCAD: boolean): void {
+function drawHourLines(ctx: GraphicsContext, astrolabe: Astrolabe, isColor: boolean, forCAD: boolean): void {
   const noonRadius = workingRadius / 2.0;
 
   if (forCAD) {
@@ -238,8 +238,8 @@ function drawHourLines(ctx: GraphicsContext, myAstrolabe: Astrolabe, isColor: bo
   ctx.stroke();
 
   //draw equinox and solstice lines
-  const lat = myAstrolabe.location.latitude;
-  const obl = AstroMath.obliquity(AstroMath.getT(myAstrolabe.epochYear));
+  const lat = astrolabe.location.latitude;
+  const obl = AstroMath.obliquity(AstroMath.getT(astrolabe.epochYear));
 
   const solarSummerSolstice = 90.0 - lat + obl;
   const solarNoonEquinox = 90.0 - lat;
@@ -270,19 +270,19 @@ function drawHourLines(ctx: GraphicsContext, myAstrolabe: Astrolabe, isColor: bo
 
   let count = 8;
 
-  if (myAstrolabe.location.latDegrees > 55) {
+  if (astrolabe.location.latDegrees > 55) {
     count = 10;
-  } else if (myAstrolabe.location.latDegrees <= 55 && myAstrolabe.location.latDegrees > 50) {
+  } else if (astrolabe.location.latDegrees <= 55 && astrolabe.location.latDegrees > 50) {
     count = 9;
-  } else if (myAstrolabe.location.latDegrees <= 50 && myAstrolabe.location.latDegrees > 45) {
+  } else if (astrolabe.location.latDegrees <= 50 && astrolabe.location.latDegrees > 45) {
     count = 8;
-  } else if (myAstrolabe.location.latDegrees <= 45 && myAstrolabe.location.latDegrees > 40) {
+  } else if (astrolabe.location.latDegrees <= 45 && astrolabe.location.latDegrees > 40) {
     count = 8;
-  } else if (myAstrolabe.location.latDegrees <= 40 && myAstrolabe.location.latDegrees > 35) {
+  } else if (astrolabe.location.latDegrees <= 40 && astrolabe.location.latDegrees > 35) {
     count = 8;
-  } else if (myAstrolabe.location.latDegrees <= 35 && myAstrolabe.location.latDegrees > 30) {
+  } else if (astrolabe.location.latDegrees <= 35 && astrolabe.location.latDegrees > 30) {
     count = 8;
-  } else if (myAstrolabe.location.latDegrees <= 30 && myAstrolabe.location.latDegrees >= 25) {
+  } else if (astrolabe.location.latDegrees <= 30 && astrolabe.location.latDegrees >= 25) {
     count = 7;
   }
 
@@ -327,13 +327,13 @@ function drawHourLines(ctx: GraphicsContext, myAstrolabe: Astrolabe, isColor: bo
     const point3 = { x, y };
 
     // compute center and radius of the circle defined by these three points and draw
-    const myCircle = new ThreePointCenter(point1, point2, point3);
+    const circle = new ThreePointCenter(point1, point2, point3);
 
-    if (myCircle.isCircle) {
-      const interSect1 = new InterSect(myCircle.center.x, myCircle.center.y, myCircle.radius, 0, 0, winterRadius);
-      const interSect2 = new InterSect(myCircle.center.x, myCircle.center.y, myCircle.radius, 0, 0, workingRadius);
+    if (circle.isCircle) {
+      const interSect1 = new InterSect(circle.center.x, circle.center.y, circle.radius, 0, 0, winterRadius);
+      const interSect2 = new InterSect(circle.center.x, circle.center.y, circle.radius, 0, 0, workingRadius);
 
-      const interSect3 = new InterSect(0, 0, workingRadius, myCircle.center.x, myCircle.center.y, myCircle.radius);
+      const interSect3 = new InterSect(0, 0, workingRadius, circle.center.x, circle.center.y, circle.radius);
 
       const angle1 = interSect1.getAngle2();
       const angle2 = interSect2.getAngle2();
@@ -344,14 +344,14 @@ function drawHourLines(ctx: GraphicsContext, myAstrolabe: Astrolabe, isColor: bo
       if (labelAngle1 > 270) {
         SVGToolKit.drawInsideCircularText(
           ctx,
-          myAstrolabe.scaleDigits(12 - i),
+          astrolabe.scaleDigits(12 - i),
           FONT_SIZES.large,
           -labelAngle1,
           workingRadius + 13,
         );
         SVGToolKit.drawInsideCircularText(
           ctx,
-          myAstrolabe.scaleDigits(i),
+          astrolabe.scaleDigits(i),
           FONT_SIZES.large,
           -labelAngle1,
           workingRadius + 28,
@@ -359,14 +359,14 @@ function drawHourLines(ctx: GraphicsContext, myAstrolabe: Astrolabe, isColor: bo
       } else {
         SVGToolKit.drawInsideCircularText(
           ctx,
-          myAstrolabe.scaleDigits(12 - i),
+          astrolabe.scaleDigits(12 - i),
           FONT_SIZES.large,
           -labelAngle2,
           workingRadius + 13,
         );
         SVGToolKit.drawInsideCircularText(
           ctx,
-          myAstrolabe.scaleDigits(i),
+          astrolabe.scaleDigits(i),
           FONT_SIZES.large,
           -labelAngle2,
           workingRadius + 28,
@@ -381,14 +381,14 @@ function drawHourLines(ctx: GraphicsContext, myAstrolabe: Astrolabe, isColor: bo
       ctx.clip();
 
       ctx.beginPath();
-      ctx.arc(myCircle.center.x, -myCircle.center.y, myCircle.radius, toRadians(-angle1), toRadians(-angle2), true);
+      ctx.arc(circle.center.x, -circle.center.y, circle.radius, toRadians(-angle1), toRadians(-angle2), true);
       ctx.stroke();
 
       //remove clipping
       ctx.restore();
     }
   }
-  SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(12), FONT_SIZES.large, -359, workingRadius + 13);
+  SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(12), FONT_SIZES.large, -359, workingRadius + 13);
 }
 
 function drawBackGrid(ctx: GraphicsContext, isColor: boolean, forCAD: boolean): void {
@@ -439,7 +439,7 @@ function drawBackGrid(ctx: GraphicsContext, isColor: boolean, forCAD: boolean): 
   }
 }
 
-function labelBackGrid(ctx: GraphicsContext, myAstrolabe: Astrolabe, isColor: boolean, forCAD: boolean): void {
+function labelBackGrid(ctx: GraphicsContext, astrolabe: Astrolabe, isColor: boolean, forCAD: boolean): void {
   if (forCAD) {
     ctx.strokeStyle = ctx.fillStyle = '#00ff00'; //set red
   } else if (isColor) {
@@ -465,7 +465,7 @@ function labelBackGrid(ctx: GraphicsContext, myAstrolabe: Astrolabe, isColor: bo
   for (let count = 1; count <= 31; count++) {
     SVGToolKit.drawInsideCircularText(
       ctx,
-      myAstrolabe.scaleDigits(count),
+      astrolabe.scaleDigits(count),
       FONT_SIZES.large,
       -(-180 + count * interval - interval / 2.0),
       500,
@@ -476,12 +476,12 @@ function labelBackGrid(ctx: GraphicsContext, myAstrolabe: Astrolabe, isColor: bo
   const altitudeList: string[] = []; //todo test for accuracy
   let currentAltitude = 0;
   let newAltitude: number;
-  const year = myAstrolabe.epochYear;
+  const year = astrolabe.epochYear;
   const days = AstroMath.isLeapYear(year) ? 366 : 365;
   for (let i = 1; i <= days; i++) {
-    newAltitude = AstroMath.solarNoonAltitude(i, year, myAstrolabe.location);
+    newAltitude = AstroMath.solarNoonAltitude(i, year, astrolabe.location);
     if (Math.trunc(newAltitude) !== currentAltitude) {
-      altitudeList.push(myAstrolabe.scaleDigits(Math.trunc(newAltitude)));
+      altitudeList.push(astrolabe.scaleDigits(Math.trunc(newAltitude)));
       currentAltitude = Math.trunc(newAltitude);
     } else {
       altitudeList.push('');
@@ -515,7 +515,7 @@ function labelBackGrid(ctx: GraphicsContext, myAstrolabe: Astrolabe, isColor: bo
   }
 }
 
-function drawMedallion(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
+function drawMedallion(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   const medallionRadius = 316.8 / (Math.sqrt(2.0) + 1);
 
   // draw medallion
@@ -541,7 +541,7 @@ function drawMedallion(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
 
   // label segments
   const dominicalSeguenceList: string[] = [];
-  const year = myAstrolabe.epochYear;
+  const year = astrolabe.epochYear;
   for (let i = 0; i < 28; i++) {
     dominicalSeguenceList.push(AstroMath.getDominicalLetter(year + i));
   }
@@ -600,19 +600,19 @@ function drawMedallion(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   // Label location and latitude
   ctx.font = `${FONT_SIZES.large}px serif`;
   ctx.beginPath();
-  SVGToolKit.centerText(ctx, myAstrolabe.scaleDigits(latitudeLabel(myAstrolabe)), 0, -40);
+  SVGToolKit.centerText(ctx, astrolabe.scaleDigits(latitudeLabel(astrolabe)), 0, -40);
   ctx.beginPath();
-  SVGToolKit.centerText(ctx, myAstrolabe.scaleDigits(myAstrolabe.location.locationName), 0, 60);
+  SVGToolKit.centerText(ctx, astrolabe.scaleDigits(astrolabe.location.locationName), 0, 60);
   ctx.font = `${FONT_SIZES.medium}px serif`;
   ctx.beginPath();
   SVGToolKit.centerText(
     ctx,
-    myAstrolabe.scaleDigits(
+    astrolabe.scaleDigits(
       AstroMath.getTimeCorrection(
-        myAstrolabe.location.lonDegrees,
-        myAstrolabe.location.lonMinutes,
-        myAstrolabe.location.lonSeconds,
-        myAstrolabe.location.lonHemisphere,
+        astrolabe.location.lonDegrees,
+        astrolabe.location.lonMinutes,
+        astrolabe.location.lonSeconds,
+        astrolabe.location.lonHemisphere,
       ),
     ),
     0,
@@ -623,7 +623,7 @@ function drawMedallion(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   // Label year
   ctx.rotate(toRadians(90));
   ctx.font = `${FONT_SIZES.xLarge}px serif`;
-  ctx.fillText(myAstrolabe.scaleDigits(year), -170, 6);
+  ctx.fillText(astrolabe.scaleDigits(year), -170, 6);
   ctx.beginPath();
   ctx.moveTo(-175, 10);
   ctx.lineTo(-128, 10);
@@ -685,9 +685,9 @@ function drawMedallion(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   }
 }
 
-function latitudeLabel(myAstrolabe: Astrolabe): string {
-  const latDegrees = myAstrolabe.location.latDegrees;
-  const latMinutes = myAstrolabe.location.latMinutes;
+function latitudeLabel(astrolabe: Astrolabe): string {
+  const latDegrees = astrolabe.location.latDegrees;
+  const latMinutes = astrolabe.location.latMinutes;
   const degreeString = latDegrees + '° '; //260 is degree symbol
   let minuteString: string;
   if (latMinutes < 10) {
@@ -699,9 +699,9 @@ function latitudeLabel(myAstrolabe: Astrolabe): string {
   return degreeString + minuteString + 'N';
 }
 
-function getHeader(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
+function getHeader(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // setup
-  SVGToolKit.registrationMarks(ctx, myAstrolabe);
+  SVGToolKit.registrationMarks(ctx, astrolabe);
   ctx.translate(72, 162);
   ctx.lineWidth = lineWidth;
   ctx.save();
@@ -714,11 +714,11 @@ function getHeader(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
  * @param forCAD Each layer a separate color for using with CAD/cutting software
  * @returns returns the svg code for drawing the quadrant
  */
-export function createQuadrantFront(fonts: FontSet, myAstrolabe: Astrolabe, isColor: boolean, forCAD: boolean): string {
+export function createQuadrantFront(fonts: FontSet, astrolabe: Astrolabe, isColor: boolean, forCAD: boolean): string {
   const ctx = new GraphicsContext(fonts);
 
   //set up header
-  getHeader(ctx, myAstrolabe);
+  getHeader(ctx, astrolabe);
 
   // draw cutting lines
   ctx.save();
@@ -732,12 +732,12 @@ export function createQuadrantFront(fonts: FontSet, myAstrolabe: Astrolabe, isCo
 
   //draw scales
   ctx.save();
-  drawScales(ctx, myAstrolabe, isColor, forCAD);
+  drawScales(ctx, astrolabe, isColor, forCAD);
   ctx.restore();
 
   //draw hour lines
   ctx.save();
-  drawHourLines(ctx, myAstrolabe, isColor, forCAD);
+  drawHourLines(ctx, astrolabe, isColor, forCAD);
   ctx.restore();
 
   return ctx.toSVG();
@@ -750,11 +750,11 @@ export function createQuadrantFront(fonts: FontSet, myAstrolabe: Astrolabe, isCo
  * @param forCAD Each layer a separate color for using with CAD/cutting software
  * @returns returns the svg code for drawing the quadrant
  */
-export function createQuadrantBack(fonts: FontSet, myAstrolabe: Astrolabe, isColor: boolean, forCAD: boolean): string {
+export function createQuadrantBack(fonts: FontSet, astrolabe: Astrolabe, isColor: boolean, forCAD: boolean): string {
   const ctx = new GraphicsContext(fonts);
 
   //set up header
-  getHeader(ctx, myAstrolabe);
+  getHeader(ctx, astrolabe);
 
   // draw cutting lines
   ctx.save();
@@ -773,12 +773,12 @@ export function createQuadrantBack(fonts: FontSet, myAstrolabe: Astrolabe, isCol
 
   // Label grid
   ctx.save();
-  labelBackGrid(ctx, myAstrolabe, isColor, forCAD);
+  labelBackGrid(ctx, astrolabe, isColor, forCAD);
   ctx.restore();
 
   // draw medallion
   ctx.save();
-  drawMedallion(ctx, myAstrolabe);
+  drawMedallion(ctx, astrolabe);
   ctx.restore();
 
   return ctx.toSVG();

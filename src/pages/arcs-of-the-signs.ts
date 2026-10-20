@@ -80,14 +80,14 @@ function getCities(): Location[] {
  * computes and draws the Arcs of the Signs equally spaced
  * and then computes and adds the Noon Sun lines and the Qibla Lines
  */
-export function buildArcsOfSignsEqual(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
+export function buildArcsOfSignsEqual(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   let count: number;
   let count1: number;
 
   // compute size of arc that contains the scale and draw it
   // note eventually this will be done by looking at what rings are drawn and figuring
   // the remaining radius
-  const outerRadius = myAstrolabe.backInnerRadius;
+  const outerRadius = astrolabe.backInnerRadius;
   const innerRadius = outerRadius - 108;
   let arcInterval: number;
 
@@ -172,7 +172,7 @@ export function buildArcsOfSignsEqual(ctx: GraphicsContext, myAstrolabe: Astrola
     // Label noon altitude lines
     ctx.rotate(toRadians(-(noonAlt - 90)));
     ctx.font = `${FONT_SIZES.xSmall}px serif`;
-    ctx.fillText(myAstrolabe.scaleDigits(latList[count1]), 0, -(outerRadius + 2));
+    ctx.fillText(astrolabe.scaleDigits(latList[count1]), 0, -(outerRadius + 2));
     ctx.rotate(toRadians(noonAlt - 90));
   }
 
@@ -255,17 +255,17 @@ export function buildArcsOfSignsEqual(ctx: GraphicsContext, myAstrolabe: Astrola
  * computes and draws the Arcs of the Signs projected
  * and then computes and adds the Noon Sun lines and the Qibla Lines
  */
-export function buildArcsOfSignsProjected(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
+export function buildArcsOfSignsProjected(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   let count: number;
   let count1: number;
 
   // compute size of arc that contains the scale.
   // note eventually this will be done by looking at what rings are drawn and figuring
   // the remaining radius
-  const outerRadius = myAstrolabe.backInnerRadius;
+  const outerRadius = astrolabe.backInnerRadius;
 
   // compute equator line radius - because the size and placement of the arcs scale
-  // will vary, we can't depend on using the myAstrolabe.equator function
+  // will vary, we can't depend on using the astrolabe.equator function
   const radEQ = outerRadius * Math.tan(toRadians((90 - 23.44) / 2.0));
   const innerRadius = radEQ * Math.tan(toRadians((90 - 23.44) / 2.0));
 
@@ -351,7 +351,7 @@ export function buildArcsOfSignsProjected(ctx: GraphicsContext, myAstrolabe: Ast
     // Label Noon altitude lines
     ctx.rotate(toRadians(-(noonAlt - 90)));
     ctx.font = `${FONT_SIZES.xSmall}px serif`;
-    ctx.fillText(myAstrolabe.scaleDigits(latList[count1]), 0, -(outerRadius + 2));
+    ctx.fillText(astrolabe.scaleDigits(latList[count1]), 0, -(outerRadius + 2));
     ctx.rotate(toRadians(noonAlt - 90));
   }
 

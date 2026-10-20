@@ -402,9 +402,9 @@ export function diamond(ctx: GraphicsContext, x: number, y: number): void {
  *
  * since   0.1
  */
-export function buildMaterThrone(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
-  const innerRadius = (72 * myAstrolabe.plateDiameter) / 2;
-  const limb = 72 * myAstrolabe.limbWidth;
+export function buildMaterThrone(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+  const innerRadius = (72 * astrolabe.plateDiameter) / 2;
+  const limb = 72 * astrolabe.limbWidth;
   const outerRadius = innerRadius + limb;
 
   // ================ Draw Throne =================
@@ -437,9 +437,9 @@ export function buildMaterThrone(ctx: GraphicsContext, myAstrolabe: Astrolabe): 
  *
  * since   2.0
  */
-export function buildMaterThrone2(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
-  const innerRadius = (72 * myAstrolabe.plateDiameter) / 2;
-  const limb = 72 * myAstrolabe.limbWidth;
+export function buildMaterThrone2(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+  const innerRadius = (72 * astrolabe.plateDiameter) / 2;
+  const limb = 72 * astrolabe.limbWidth;
   const outerRadius = innerRadius + limb;
 
   // ================ Draw Throne =================
@@ -470,14 +470,14 @@ export function buildMaterThrone2(ctx: GraphicsContext, myAstrolabe: Astrolabe):
  *
  * Since 2.0
  */
-export function buildOctagon(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
+export function buildOctagon(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   /**
    * The equation for the vertexes of an octagon is
    * (r*cos(a), r*sin(a)) where r is the radius of the
    * inscribed circle and a is the angle of the vertex
    *
    */
-  let radius = myAstrolabe.materRadius + 25;
+  let radius = astrolabe.materRadius + 25;
   const degreeInterval = 45.0;
   // ==================== Create Octagon Limb ====================
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';

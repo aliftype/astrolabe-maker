@@ -50,12 +50,12 @@ class EclipticLine {
 /**
  * Draws the Rete outlines
  */
-function buildRete(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
-  const plateEdge = myAstrolabe.innerLimbRadius;
-  const capricorn = myAstrolabe.capricornRadius;
-  const cancer = myAstrolabe.cancerRadius;
-  const equator = myAstrolabe.equatorRadius;
-  const reteType = myAstrolabe.reteType;
+function buildRete(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+  const plateEdge = astrolabe.innerLimbRadius;
+  const capricorn = astrolabe.capricornRadius;
+  const cancer = astrolabe.cancerRadius;
+  const equator = astrolabe.equatorRadius;
+  const reteType = astrolabe.reteType;
 
   // ==================== Create Rete ====================
 
@@ -218,7 +218,7 @@ function buildRete(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
  *  the array "label" to define the position of the labels. The ecliptic divisions
  *  are the same for north and south latitudes.
  */
-function zodiac(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
+function zodiac(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   let lin: number;
   let gl: number;
   let xro: number;
@@ -237,8 +237,8 @@ function zodiac(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   const eclipticTic: EclipticLine[] = [];
 
   // Sidereal time pointer
-  let ticStart = { x: -myAstrolabe.innerLimbRadius, y: 0.0 };
-  let ticEnd = { x: -myAstrolabe.equatorRadius + myAstrolabe.LONGL, y: 0.0 };
+  let ticStart = { x: -astrolabe.innerLimbRadius, y: 0.0 };
+  let ticEnd = { x: -astrolabe.equatorRadius + astrolabe.LONGL, y: 0.0 };
   let tic = new EclipticLine(ticStart, ticEnd);
   eclipticTic.push(tic);
 
@@ -251,31 +251,31 @@ function zodiac(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     gl = (i + 180) % 360;
     //if (gl == 0)
     if (i === 90) {
-      ticStart = { x: 0.0, y: -myAstrolabe.cancerRadius };
-      ticEnd = { x: 0.0, y: -myAstrolabe.cancerRadius + myAstrolabe.LONGL };
+      ticStart = { x: 0.0, y: -astrolabe.cancerRadius };
+      ticEnd = { x: 0.0, y: -astrolabe.cancerRadius + astrolabe.LONGL };
       tic = new EclipticLine(ticStart, ticEnd);
       eclipticTic.push(tic);
       continue;
     }
-    lonLine = ecliptic(myAstrolabe, gl); //Get line for longitude
+    lonLine = ecliptic(astrolabe, gl); //Get line for longitude
 
     // Calculate line ends and tic length
     tenLine = false;
     fifteenLine = false;
     if (i % 30 === 0) {
-      lin = myAstrolabe.LONGL;
+      lin = astrolabe.LONGL;
     } else {
       if (i % 10 === 0) {
-        lin = myAstrolabe.TENL;
+        lin = astrolabe.TENL;
         tenLine = true;
       } else if (i % 5 === 0) {
-        lin = myAstrolabe.MED;
+        lin = astrolabe.MED;
         if (i % 15 === 0) {
           // if 15 degree mark place note for Names
           fifteenLine = true;
         }
       } else {
-        lin = myAstrolabe.SHORT;
+        lin = astrolabe.SHORT;
       }
     }
     ticStart = { x: lonLine.xb, y: lonLine.yb };
@@ -304,8 +304,8 @@ function zodiac(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   // compute locaton of zodiac ring and draw it
   ctx.beginPath();
   // Draw Zodiac
-  const zodiacRadius = (myAstrolabe.capricornRadius + myAstrolabe.cancerRadius) / 2.0;
-  const deltaY = myAstrolabe.capricornRadius - zodiacRadius;
+  const zodiacRadius = (astrolabe.capricornRadius + astrolabe.cancerRadius) / 2.0;
+  const deltaY = astrolabe.capricornRadius - zodiacRadius;
   // move center to zodiac center
   ctx.translate(0, -deltaY);
   // draw zodiac ring
@@ -348,14 +348,14 @@ function zodiac(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   let marking: number;
   // center on ecliptic
   ctx.translate(0, -deltaY);
-  if (myAstrolabe.location.latHemisphere === 'S') {
+  if (astrolabe.location.latHemisphere === 'S') {
     ctx.font = `${FONT_SIZES.xSmall}px serif`;
     //mark ten degree lines
     marking = 20;
     for (i = 0; i < 24; i++) {
       SVGToolKit.drawOutsideCircularText(
         ctx,
-        myAstrolabe.scaleDigits(marking),
+        astrolabe.scaleDigits(marking),
         FONT_SIZES.xSmall,
         -label[i].angle,
         zodiacRadius - 12,
@@ -366,7 +366,7 @@ function zodiac(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
         marking = 20;
       }
     }
-    if (myAstrolabe.reteType === 'classic-with-zodiac') {
+    if (astrolabe.reteType === 'classic-with-zodiac') {
       //Mark Zodiac Symbols
       ctx.save();
       ctx.rotate(toRadians(90));
@@ -397,7 +397,7 @@ function zodiac(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     for (i = 0; i < 24; i++) {
       SVGToolKit.drawOutsideCircularText(
         ctx,
-        myAstrolabe.scaleDigits(marking),
+        astrolabe.scaleDigits(marking),
         FONT_SIZES.xSmall,
         -label[i].angle,
         zodiacRadius - 12,
@@ -409,7 +409,7 @@ function zodiac(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
       }
     }
 
-    if (myAstrolabe.reteType === 'classic-with-zodiac') {
+    if (astrolabe.reteType === 'classic-with-zodiac') {
       // we want zodiac symbols
       //Mark Zodiac Symbols
       ctx.save();
@@ -441,7 +441,7 @@ function zodiac(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   // ================ END Ecliptic Zodiac =================
 }
 
-function ecliptic(myAstrolabe: Astrolabe, gl: number): { b: number; xb: number; yb: number; rr: number } {
+function ecliptic(astrolabe: Astrolabe, gl: number): { b: number; xb: number; yb: number; rr: number } {
   let a: number;
   let m1: number;
   let qa: number;
@@ -458,31 +458,31 @@ function ecliptic(myAstrolabe: Astrolabe, gl: number): { b: number; xb: number; 
   let b1: number;
   let b2: number;
 
-  const t = AstroMath.getT(myAstrolabe.epochYear); //Time in Julian centuries from J2000.0
+  const t = AstroMath.getT(astrolabe.epochYear); //Time in Julian centuries from J2000.0
 
-  const rec = (myAstrolabe.capricornRadius + myAstrolabe.cancerRadius) / 2.0;
-  const yec = myAstrolabe.capricornRadius - rec;
+  const rec = (astrolabe.capricornRadius + astrolabe.cancerRadius) / 2.0;
+  const yec = astrolabe.capricornRadius - rec;
   const obr = toRadians(AstroMath.obliquity(t));
-  const yep = myAstrolabe.equatorRadius * Math.tan(obr / 2.0);
+  const yep = astrolabe.equatorRadius * Math.tan(obr / 2.0);
 
   const result = { b: 0, xb: 0, yb: 0, rr: 0 };
 
   if (gl % 90 === 0) {
     //Points at quadrants
     result.b = toRadians(gl);
-    result.xb = myAstrolabe.equatorRadius * Math.sign(90 - gl) + myAstrolabe.equatorRadius * (gl === 270 ? 1 : 0);
+    result.xb = astrolabe.equatorRadius * Math.sign(90 - gl) + astrolabe.equatorRadius * (gl === 270 ? 1 : 0);
 
     if (gl === 180 || gl === 0) {
       result.yb = 0.0;
     } else if (gl === 90) {
-      result.yb = myAstrolabe.capricornRadius;
+      result.yb = astrolabe.capricornRadius;
     } else if (gl === 270) {
-      result.yb = myAstrolabe.cancerRadius;
+      result.yb = astrolabe.cancerRadius;
     }
   } else {
     //Points not at quadrants
     a = toRadians(gl);
-    m1 = (myAstrolabe.equatorRadius * Math.sin(a) - yep) / (myAstrolabe.equatorRadius * Math.cos(a)); //Slope from ecl pole to equ
+    m1 = (astrolabe.equatorRadius * Math.sin(a) - yep) / (astrolabe.equatorRadius * Math.cos(a)); //Slope from ecl pole to equ
     qa = 1.0 + m1 * m1; //Quadratic Terms
     qb = -2.0 * (yep + yec * m1 * m1);
     qc = yep * yep + m1 * m1 * (yec * yec - rec * rec);
@@ -540,17 +540,17 @@ function ecliptic(myAstrolabe: Astrolabe, gl: number): { b: number; xb: number; 
   return result;
 }
 
-function placeStar(ctx: GraphicsContext, myAstrolabe: Astrolabe, star: Star): void {
+function placeStar(ctx: GraphicsContext, astrolabe: Astrolabe, star: Star): void {
   // compute angle and radius
   let angle: number;
   let radius: number;
-  if (myAstrolabe.location.latHemisphere === 'S') {
+  if (astrolabe.location.latHemisphere === 'S') {
     //southern hemisphere
     angle = -star.ra * 15 + 180;
-    radius = myAstrolabe.equatorRadius * Math.tan(toRadians(90 - -star.dec) / 2.0);
+    radius = astrolabe.equatorRadius * Math.tan(toRadians(90 - -star.dec) / 2.0);
   } else {
     angle = star.ra * 15 + 180;
-    radius = myAstrolabe.equatorRadius * Math.tan(toRadians(90 - star.dec) / 2.0);
+    radius = astrolabe.equatorRadius * Math.tan(toRadians(90 - star.dec) / 2.0);
   }
   const starLocation = { x: radius * Math.cos(toRadians(angle)), y: radius * Math.sin(toRadians(angle)) };
 
@@ -563,15 +563,15 @@ function placeStar(ctx: GraphicsContext, myAstrolabe: Astrolabe, star: Star): vo
   ctx.fillText(' ' + star.name, starLocation.x, -starLocation.y);
 }
 
-function drawStars(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
+function drawStars(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   //get star position
   // ================ Draw Stars =================
-  const stars = Star.getStarsList(myAstrolabe.location.latHemisphere);
+  const stars = Star.getStarsList(astrolabe.location.latHemisphere);
   for (const star of stars) {
-    const star1 = AstroMath.precess(star.ra, star.dec, AstroMath.getT(myAstrolabe.epochYear));
+    const star1 = AstroMath.precess(star.ra, star.dec, AstroMath.getT(astrolabe.epochYear));
     star.ra = star1.precessedRA;
     star.dec = star1.precessedDec;
-    placeStar(ctx, myAstrolabe, star);
+    placeStar(ctx, astrolabe, star);
   }
   // ================ END Stars =================
 }
@@ -580,17 +580,17 @@ function drawStars(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
  * Locates pointer to star properly
  * @param starPointer Star containing settings for the pointer
  */
-function placeStarPointer(ctx: GraphicsContext, myAstrolabe: Astrolabe, starPointer: Star): void {
+function placeStarPointer(ctx: GraphicsContext, astrolabe: Astrolabe, starPointer: Star): void {
   // compute angle and radius
   let angle: number;
   let radius: number;
-  if (myAstrolabe.location.latHemisphere === 'S') {
+  if (astrolabe.location.latHemisphere === 'S') {
     //southern hemisphere
     angle = -starPointer.ra * 15 + 180;
-    radius = myAstrolabe.equatorRadius * Math.tan(toRadians(90 - -starPointer.dec) / 2.0);
+    radius = astrolabe.equatorRadius * Math.tan(toRadians(90 - -starPointer.dec) / 2.0);
   } else {
     angle = starPointer.ra * 15 + 180;
-    radius = myAstrolabe.equatorRadius * Math.tan(toRadians(90 - starPointer.dec) / 2.0);
+    radius = astrolabe.equatorRadius * Math.tan(toRadians(90 - starPointer.dec) / 2.0);
   }
   const starLocation = { x: radius * Math.cos(toRadians(angle)), y: radius * Math.sin(toRadians(angle)) };
 
@@ -644,22 +644,22 @@ function labelStarPointer(ctx: GraphicsContext, starLabel: Star): void {
 /**
  * Draws the pointers for the Rete
  */
-function drawStarPointers(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
+function drawStarPointers(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   //get star position
   // ================ Draw Star pointers =================
-  const stars = Star.getStarsList(myAstrolabe.location.latHemisphere);
+  const stars = Star.getStarsList(astrolabe.location.latHemisphere);
   // ================ Draw pointers =================
   for (const star of stars) {
     //get precessed star position
     const starPointer = new Star();
-    const star1 = AstroMath.precess(star.ra, star.dec, AstroMath.getT(myAstrolabe.epochYear));
+    const star1 = AstroMath.precess(star.ra, star.dec, AstroMath.getT(astrolabe.epochYear));
     starPointer.ra = star1.precessedRA;
     starPointer.dec = star1.precessedDec;
     starPointer.base1 = { x: star.base1.x, y: star.base1.y };
     starPointer.base2 = { x: star.base2.x, y: star.base2.y };
 
     // draw star pointer
-    placeStarPointer(ctx, myAstrolabe, starPointer);
+    placeStarPointer(ctx, astrolabe, starPointer);
   }
   // ================ Label pointers =================
   for (const star of stars) {
@@ -676,30 +676,30 @@ function drawStarPointers(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
 
 /**
  * Draws the rete and rules
- * @param myAstrolabe Astrolabe containing settings
+ * @param astrolabe Astrolabe containing settings
  * @returns returns String containing SVG code for Rete printing
  */
-export function createRete(fonts: FontSet, myAstrolabe: Astrolabe): string {
+export function createRete(fonts: FontSet, astrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts);
 
   // setup
   ctx.lineWidth = 0.1;
 
   ctx.save();
-  SVGToolKit.registrationMarks(ctx, myAstrolabe);
+  SVGToolKit.registrationMarks(ctx, astrolabe);
   ctx.restore();
   ctx.save();
   ctx.translate(306, 396);
 
-  buildRete(ctx, myAstrolabe);
+  buildRete(ctx, astrolabe);
 
-  if (myAstrolabe.reteType === 'classic' || myAstrolabe.reteType === 'classic-with-zodiac') {
-    drawStarPointers(ctx, myAstrolabe);
+  if (astrolabe.reteType === 'classic' || astrolabe.reteType === 'classic-with-zodiac') {
+    drawStarPointers(ctx, astrolabe);
   } else {
-    drawStars(ctx, myAstrolabe);
+    drawStars(ctx, astrolabe);
   }
 
-  zodiac(ctx, myAstrolabe);
+  zodiac(ctx, astrolabe);
 
   ctx.restore();
 
