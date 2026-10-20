@@ -119,79 +119,79 @@
 <path d="M97.854 655.323L98.377 665.309" stroke="#000000" stroke-width="0.4"/>
 <path d="M89.24 655.699L89.589 665.693" stroke="#000000" stroke-width="0.4"/>
 <path d="M80.621 655.925L80.796 665.923" stroke="#000000" stroke-width="0.4"/>
-<text transform="matrix(0.988 -0.158 0.158 0.988 147.96 637.977)" font-size="10" text-anchor="middle" fill="#000000">+</text>
-<text transform="matrix(0.986 -0.169 0.169 0.986 153.227 637.107)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.984 -0.179 0.179 0.984 158.168 636.235)" font-size="10" text-anchor="middle" fill="#000000">0</text>
-<text transform="matrix(0.982 -0.19 0.19 0.982 163.415 635.252)" font-size="10" text-anchor="middle" fill="#000000">+</text>
-<text transform="matrix(0.945 -0.327 0.327 0.945 229.458 617.556)" font-size="10" text-anchor="middle" fill="#000000">+</text>
-<text transform="matrix(0.941 -0.337 0.337 0.941 234.494 615.784)" font-size="10" text-anchor="middle" fill="#000000">2</text>
-<text transform="matrix(0.938 -0.347 0.347 0.938 239.209 614.068)" font-size="10" text-anchor="middle" fill="#000000">0</text>
-<text transform="matrix(0.934 -0.357 0.357 0.934 244.205 612.188)" font-size="10" text-anchor="middle" fill="#000000">+</text>
-<text transform="matrix(0.874 -0.486 0.486 0.874 306.173 583.292)" font-size="10" text-anchor="middle" fill="#000000">+</text>
-<text transform="matrix(0.869 -0.495 0.495 0.869 310.824 580.673)" font-size="10" text-anchor="middle" fill="#000000">3</text>
-<text transform="matrix(0.863 -0.505 0.505 0.863 315.169 578.164)" font-size="10" text-anchor="middle" fill="#000000">0</text>
-<text transform="matrix(0.858 -0.514 0.514 0.858 319.764 575.446)" font-size="10" text-anchor="middle" fill="#000000">+</text>
-<text transform="matrix(0.776 -0.63 0.63 0.776 375.772 536.228)" font-size="10" text-anchor="middle" fill="#000000">+</text>
-<text transform="matrix(0.769 -0.639 0.639 0.769 379.898 532.841)" font-size="10" text-anchor="middle" fill="#000000">4</text>
-<text transform="matrix(0.763 -0.647 0.647 0.763 383.741 529.616)" font-size="10" text-anchor="middle" fill="#000000">0</text>
-<text transform="matrix(0.755 -0.655 0.655 0.755 387.794 526.141)" font-size="10" text-anchor="middle" fill="#000000">+</text>
-<text transform="matrix(0.655 -0.755 0.755 0.655 436.141 477.794)" font-size="10" text-anchor="middle" fill="#000000">+</text>
-<text transform="matrix(0.647 -0.763 0.763 0.647 439.616 473.741)" font-size="10" text-anchor="middle" fill="#000000">5</text>
-<text transform="matrix(0.639 -0.769 0.769 0.639 442.841 469.898)" font-size="10" text-anchor="middle" fill="#000000">0</text>
-<text transform="matrix(0.63 -0.776 0.776 0.63 446.228 465.772)" font-size="10" text-anchor="middle" fill="#000000">+</text>
-<text transform="matrix(0.514 -0.858 0.858 0.514 485.446 409.764)" font-size="10" text-anchor="middle" fill="#000000">+</text>
-<text transform="matrix(0.505 -0.863 0.863 0.505 488.164 405.169)" font-size="10" text-anchor="middle" fill="#000000">6</text>
-<text transform="matrix(0.495 -0.869 0.869 0.495 490.673 400.824)" font-size="10" text-anchor="middle" fill="#000000">0</text>
-<text transform="matrix(0.486 -0.874 0.874 0.486 493.292 396.173)" font-size="10" text-anchor="middle" fill="#000000">+</text>
-<text transform="matrix(0.357 -0.934 0.934 0.357 522.188 334.205)" font-size="10" text-anchor="middle" fill="#000000">+</text>
-<text transform="matrix(0.347 -0.938 0.938 0.347 524.068 329.209)" font-size="10" text-anchor="middle" fill="#000000">7</text>
-<text transform="matrix(0.337 -0.941 0.941 0.337 525.784 324.494)" font-size="10" text-anchor="middle" fill="#000000">0</text>
-<text transform="matrix(0.327 -0.945 0.945 0.327 527.556 319.458)" font-size="10" text-anchor="middle" fill="#000000">+</text>
-<text transform="matrix(0.19 -0.982 0.982 0.19 545.252 253.415)" font-size="10" text-anchor="middle" fill="#000000">+</text>
-<text transform="matrix(0.179 -0.984 0.984 0.179 546.235 248.168)" font-size="10" text-anchor="middle" fill="#000000">8</text>
-<text transform="matrix(0.169 -0.986 0.986 0.169 547.107 243.227)" font-size="10" text-anchor="middle" fill="#000000">0</text>
-<text transform="matrix(0.158 -0.988 0.988 0.158 547.977 237.96)" font-size="10" text-anchor="middle" fill="#000000">+</text>
-<text transform="matrix(0.031 -1 1 0.031 553.763 177.11)" font-size="10" text-anchor="middle" fill="#000000">+</text>
-<text transform="matrix(0.02 -1 1 0.02 553.901 171.773)" font-size="10" text-anchor="middle" fill="#000000">9</text>
-<text transform="matrix(0.01 -1 1 0.01 553.977 166.756)" font-size="10" text-anchor="middle" fill="#000000">0</text>
+<text transform="matrix(0.988 -0.154 0.154 0.988 146.364 638.229)" font-size="12" text-anchor="middle" fill="#000000">+</text>
+<text transform="matrix(0.986 -0.167 0.167 0.986 152.718 637.193)" font-size="12" text-anchor="middle" fill="#000000">1</text>
+<text transform="matrix(0.984 -0.18 0.18 0.984 158.676 636.143)" font-size="12" text-anchor="middle" fill="#000000">0</text>
+<text transform="matrix(0.981 -0.193 0.193 0.981 165 634.943)" font-size="12" text-anchor="middle" fill="#000000">+</text>
+<text transform="matrix(0.946 -0.324 0.324 0.946 227.931 618.081)" font-size="12" text-anchor="middle" fill="#000000">+</text>
+<text transform="matrix(0.942 -0.336 0.336 0.942 234.008 615.958)" font-size="12" text-anchor="middle" fill="#000000">2</text>
+<text transform="matrix(0.938 -0.348 0.348 0.938 239.693 613.888)" font-size="12" text-anchor="middle" fill="#000000">0</text>
+<text transform="matrix(0.933 -0.36 0.36 0.933 245.713 611.608)" font-size="12" text-anchor="middle" fill="#000000">+</text>
+<text transform="matrix(0.876 -0.483 0.483 0.876 304.759 584.075)" font-size="12" text-anchor="middle" fill="#000000">+</text>
+<text transform="matrix(0.869 -0.495 0.495 0.869 310.375 580.929)" font-size="12" text-anchor="middle" fill="#000000">3</text>
+<text transform="matrix(0.863 -0.505 0.505 0.863 315.615 577.903)" font-size="12" text-anchor="middle" fill="#000000">0</text>
+<text transform="matrix(0.856 -0.517 0.517 0.856 321.148 574.613)" font-size="12" text-anchor="middle" fill="#000000">+</text>
+<text transform="matrix(0.779 -0.628 0.628 0.779 374.516 537.244)" font-size="12" text-anchor="middle" fill="#000000">+</text>
+<text transform="matrix(0.77 -0.638 0.638 0.77 379.5 533.171)" font-size="12" text-anchor="middle" fill="#000000">4</text>
+<text transform="matrix(0.762 -0.648 0.648 0.762 384.135 529.282)" font-size="12" text-anchor="middle" fill="#000000">0</text>
+<text transform="matrix(0.753 -0.658 0.658 0.753 389.012 525.08)" font-size="12" text-anchor="middle" fill="#000000">+</text>
+<text transform="matrix(0.658 -0.753 0.753 0.658 435.08 479.012)" font-size="12" text-anchor="middle" fill="#000000">+</text>
+<text transform="matrix(0.648 -0.762 0.762 0.648 439.282 474.135)" font-size="12" text-anchor="middle" fill="#000000">5</text>
+<text transform="matrix(0.638 -0.77 0.77 0.638 443.171 469.5)" font-size="12" text-anchor="middle" fill="#000000">0</text>
+<text transform="matrix(0.628 -0.779 0.779 0.628 447.244 464.516)" font-size="12" text-anchor="middle" fill="#000000">+</text>
+<text transform="matrix(0.517 -0.856 0.856 0.517 484.613 411.148)" font-size="12" text-anchor="middle" fill="#000000">+</text>
+<text transform="matrix(0.505 -0.863 0.863 0.505 487.903 405.615)" font-size="12" text-anchor="middle" fill="#000000">6</text>
+<text transform="matrix(0.495 -0.869 0.869 0.495 490.929 400.375)" font-size="12" text-anchor="middle" fill="#000000">0</text>
+<text transform="matrix(0.483 -0.876 0.876 0.483 494.075 394.759)" font-size="12" text-anchor="middle" fill="#000000">+</text>
+<text transform="matrix(0.36 -0.933 0.933 0.36 521.608 335.713)" font-size="12" text-anchor="middle" fill="#000000">+</text>
+<text transform="matrix(0.348 -0.938 0.938 0.348 523.888 329.693)" font-size="12" text-anchor="middle" fill="#000000">7</text>
+<text transform="matrix(0.336 -0.942 0.942 0.336 525.958 324.008)" font-size="12" text-anchor="middle" fill="#000000">0</text>
+<text transform="matrix(0.324 -0.946 0.946 0.324 528.081 317.931)" font-size="12" text-anchor="middle" fill="#000000">+</text>
+<text transform="matrix(0.193 -0.981 0.981 0.193 544.943 255)" font-size="12" text-anchor="middle" fill="#000000">+</text>
+<text transform="matrix(0.18 -0.984 0.984 0.18 546.143 248.676)" font-size="12" text-anchor="middle" fill="#000000">8</text>
+<text transform="matrix(0.167 -0.986 0.986 0.167 547.193 242.718)" font-size="12" text-anchor="middle" fill="#000000">0</text>
+<text transform="matrix(0.154 -0.988 0.988 0.154 548.229 236.364)" font-size="12" text-anchor="middle" fill="#000000">+</text>
+<text transform="matrix(0.033 -0.999 0.999 0.033 553.73 178.142)" font-size="12" text-anchor="middle" fill="#000000">+</text>
+<text transform="matrix(0.02 -1 1 0.02 553.902 171.707)" font-size="12" text-anchor="middle" fill="#000000">9</text>
+<text transform="matrix(0.008 -1 1 0.008 553.986 165.658)" font-size="12" text-anchor="middle" fill="#000000">0</text>
 <path d="M72 162A217.5 217.5 0 0 0 507 162" stroke="#000000" stroke-width="0.4"/>
 <path d="M72 594.096A432.096 432.096 0 0 0 501.211 211.846" stroke="#000000" stroke-width="0.4"/>
 <path d="M72 538.484A376.484 376.484 0 0 0 397.839 350.597" stroke="#000000" stroke-width="0.4"/>
 <path d="M72 420.744A258.744 258.744 0 0 0 225.904 369.995" stroke="#000000" stroke-width="0.4"/>
 <path d="M72 418.744A256.744 256.744 0 0 0 223.534 369.255" stroke="#000000" stroke-width="0.4"/>
-<text transform="matrix(0.235 -0.972 0.972 0.235 507.473 267.2)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.224 -0.975 0.975 0.224 508.624 262.315)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.229 -0.973 0.973 0.229 522.656 268.199)" font-size="10" text-anchor="middle" fill="#000000">1</text>
+<text transform="matrix(0.236 -0.972 0.972 0.236 507.351 267.703)" font-size="12" text-anchor="middle" fill="#000000">1</text>
+<text transform="matrix(0.223 -0.975 0.975 0.223 508.74 261.81)" font-size="12" text-anchor="middle" fill="#000000">1</text>
+<text transform="matrix(0.229 -0.973 0.973 0.229 522.656 268.199)" font-size="12" text-anchor="middle" fill="#000000">1</text>
 <g clip-path="url(#clip0)">
 <path d="M218.904 374.997A221.874 221.874 0 0 0 495.402 261.777" stroke="#000000" stroke-width="0.4"/>
 </g>
-<text transform="matrix(0.452 -0.892 0.892 0.452 471.694 364.358)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.442 -0.897 0.897 0.442 473.936 359.867)" font-size="10" text-anchor="middle" fill="#000000">0</text>
-<text transform="matrix(0.447 -0.895 0.895 0.447 486.242 368.816)" font-size="10" text-anchor="middle" fill="#000000">2</text>
+<text transform="matrix(0.453 -0.892 0.892 0.453 471.46 364.819)" font-size="12" text-anchor="middle" fill="#000000">1</text>
+<text transform="matrix(0.441 -0.898 0.898 0.441 474.164 359.403)" font-size="12" text-anchor="middle" fill="#000000">0</text>
+<text transform="matrix(0.447 -0.895 0.895 0.447 486.242 368.816)" font-size="12" text-anchor="middle" fill="#000000">2</text>
 <g clip-path="url(#clip1)">
 <path d="M198.378 387.781A226.675 226.675 0 0 0 461.19 356.309" stroke="#000000" stroke-width="0.4"/>
 </g>
-<text transform="matrix(0.639 -0.77 0.77 0.639 416.759 448.086)" font-size="10" text-anchor="middle" fill="#000000">9</text>
-<text transform="matrix(0.639 -0.77 0.77 0.639 428.303 457.664)" font-size="10" text-anchor="middle" fill="#000000">3</text>
+<text transform="matrix(0.639 -0.77 0.77 0.639 416.759 448.086)" font-size="12" text-anchor="middle" fill="#000000">9</text>
+<text transform="matrix(0.639 -0.77 0.77 0.639 428.303 457.664)" font-size="12" text-anchor="middle" fill="#000000">3</text>
 <g clip-path="url(#clip2)">
 <path d="M165.726 403.172A221.918 221.918 0 0 0 406.755 439.784" stroke="#000000" stroke-width="0.4"/>
 </g>
-<text transform="matrix(0.795 -0.607 0.607 0.795 343.762 518.159)" font-size="10" text-anchor="middle" fill="#000000">8</text>
-<text transform="matrix(0.795 -0.607 0.607 0.795 352.861 530.084)" font-size="10" text-anchor="middle" fill="#000000">4</text>
+<text transform="matrix(0.795 -0.607 0.607 0.795 343.762 518.159)" font-size="12" text-anchor="middle" fill="#000000">8</text>
+<text transform="matrix(0.795 -0.607 0.607 0.795 352.861 530.084)" font-size="12" text-anchor="middle" fill="#000000">4</text>
 <g clip-path="url(#clip3)">
 <path d="M123.174 415.633A207.971 207.971 0 0 0 335.876 507.824" stroke="#000000" stroke-width="0.4"/>
 </g>
-<text transform="matrix(0.909 -0.417 0.417 0.909 258.904 569.15)" font-size="10" text-anchor="middle" fill="#000000">7</text>
-<text transform="matrix(0.909 -0.417 0.417 0.909 265.162 582.782)" font-size="10" text-anchor="middle" fill="#000000">5</text>
+<text transform="matrix(0.909 -0.417 0.417 0.909 258.904 569.15)" font-size="12" text-anchor="middle" fill="#000000">7</text>
+<text transform="matrix(0.909 -0.417 0.417 0.909 265.162 582.782)" font-size="12" text-anchor="middle" fill="#000000">5</text>
 <g clip-path="url(#clip4)">
 <path d="M73.621 420.739A190.779 190.779 0 0 0 446.613 383.111" stroke="#000000" stroke-width="0.4"/>
 </g>
-<text transform="matrix(0.977 -0.215 0.215 0.977 168.16 599.558)" font-size="10" text-anchor="middle" fill="#000000">6</text>
-<text transform="matrix(0.977 -0.215 0.215 0.977 171.379 614.209)" font-size="10" text-anchor="middle" fill="#000000">6</text>
+<text transform="matrix(0.977 -0.215 0.215 0.977 168.16 599.558)" font-size="12" text-anchor="middle" fill="#000000">6</text>
+<text transform="matrix(0.977 -0.215 0.215 0.977 171.379 614.209)" font-size="12" text-anchor="middle" fill="#000000">6</text>
 <g clip-path="url(#clip5)">
 <path d="M20.444 415.556A175.064 175.064 0 0 0 350.158 496.445" stroke="#000000" stroke-width="0.4"/>
 </g>
-<text transform="matrix(0.023 -1 1 0.023 519.881 172.327)" font-size="10" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.012 -1 1 0.012 519.969 167.31)" font-size="10" text-anchor="middle" fill="#000000">2</text>
+<text transform="matrix(0.024 -1 1 0.024 519.869 172.845)" font-size="12" text-anchor="middle" fill="#000000">1</text>
+<text transform="matrix(0.011 -1 1 0.011 519.974 166.792)" font-size="12" text-anchor="middle" fill="#000000">2</text>
 </g>
 </svg>

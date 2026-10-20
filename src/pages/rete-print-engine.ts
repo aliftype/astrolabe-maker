@@ -25,6 +25,7 @@ import { toDegrees, toRadians } from '../math/astro-math.ts';
 import type { FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
+import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 import * as ZodiacSigns from '../graphics/zodiac-signs.ts';
 
 /**
@@ -348,11 +349,17 @@ function zodiac(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   // center on ecliptic
   ctx.translate(0, -deltaY);
   if (myAstrolabe.location.latHemisphere === 'S') {
-    ctx.font = '5px serif';
+    ctx.font = `${FONT_SIZES.xSmall}px serif`;
     //mark ten degree lines
     marking = 20;
     for (i = 0; i < 24; i++) {
-      SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(marking), 10, -label[i].angle, zodiacRadius - 12);
+      SVGToolKit.drawOutsideCircularText(
+        ctx,
+        myAstrolabe.scaleDigits(marking),
+        FONT_SIZES.xSmall,
+        -label[i].angle,
+        zodiacRadius - 12,
+      );
       if (marking === 20) {
         marking = 10;
       } else {
@@ -372,17 +379,29 @@ function zodiac(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
       ctx.restore();
     } else {
       // place sign names
-      ctx.font = '8px serif';
+      ctx.font = `${FONT_SIZES.medium}px serif`;
       for (i = 0; i < 12; i++) {
-        SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.ZODIAC[11 - i], 10, -name[i].angle, zodiacRadius - 20);
+        SVGToolKit.drawOutsideCircularText(
+          ctx,
+          Astrolabe.ZODIAC[11 - i],
+          FONT_SIZES.medium,
+          -name[i].angle,
+          zodiacRadius - 20,
+        );
       }
     }
   } else {
-    ctx.font = '5px serif';
+    ctx.font = `${FONT_SIZES.xSmall}px serif`;
     //mark ten degree lines
     marking = 10;
     for (i = 0; i < 24; i++) {
-      SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(marking), 10, -label[i].angle, zodiacRadius - 12);
+      SVGToolKit.drawOutsideCircularText(
+        ctx,
+        myAstrolabe.scaleDigits(marking),
+        FONT_SIZES.xSmall,
+        -label[i].angle,
+        zodiacRadius - 12,
+      );
       if (marking === 10) {
         marking = 20;
       } else {
@@ -404,9 +423,15 @@ function zodiac(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
       ctx.restore();
     } else {
       // place sign names
-      ctx.font = '8px serif';
+      ctx.font = `${FONT_SIZES.medium}px serif`;
       for (i = 0; i < 12; i++) {
-        SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.ZODIAC[i], 10, -name[i].angle, zodiacRadius - 20);
+        SVGToolKit.drawOutsideCircularText(
+          ctx,
+          Astrolabe.ZODIAC[i],
+          FONT_SIZES.medium,
+          -name[i].angle,
+          zodiacRadius - 20,
+        );
       }
     }
   }
@@ -534,7 +559,7 @@ function placeStar(ctx: GraphicsContext, myAstrolabe: Astrolabe, star: Star): vo
   ctx.fill();
   ctx.beginPath();
   // Label Star
-  ctx.font = '6px serif';
+  ctx.font = `${FONT_SIZES.small}px serif`;
   ctx.fillText(' ' + star.name, starLocation.x, -starLocation.y);
 }
 
@@ -606,7 +631,14 @@ function labelStarPointer(ctx: GraphicsContext, starLabel: Star): void {
   //20 300 12 80 (text1) outputtext
   ctx.beginPath();
   // Label Star
-  SVGToolKit.outputText(ctx, starLabel.labelPos.x, -starLabel.labelPos.y, 6, -starLabel.labelOrient, starLabel.name);
+  SVGToolKit.outputText(
+    ctx,
+    starLabel.labelPos.x,
+    -starLabel.labelPos.y,
+    FONT_SIZES.small,
+    -starLabel.labelOrient,
+    starLabel.name,
+  );
 }
 
 /**

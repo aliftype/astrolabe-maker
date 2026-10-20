@@ -32,6 +32,7 @@ import { toRadians } from '../math/astro-math.ts';
 import type { FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
+import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 
 /**
  * computes and draws the shadow squares
@@ -102,7 +103,7 @@ function buildShadowSquare(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.closePath();
   ctx.fill();
   ctx.strokeStyle = ctx.fillStyle = '#000000';
-  ctx.font = '5px serif';
+  ctx.font = `${FONT_SIZES.xSmall}px serif`;
 
   // mark 6 line
   ctx.fillText(astrolabe.scaleDigits(6), shadowSide / 2.0 - 8, shadowSide - 7);
@@ -120,7 +121,7 @@ function buildShadowSquare(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // mark 45 line
   ctx.lineTo(shadowSide, shadowSide); // 45 line
   ctx.stroke();
-  ctx.font = '5px serif';
+  ctx.font = `${FONT_SIZES.xSmall}px serif`;
   ctx.fillText(astrolabe.scaleDigits(12), shadowSide - 16, shadowSide - 7);
 
   // =============== End Right Shadow Square =================
@@ -198,9 +199,15 @@ export function printQuadrant(fonts: FontSet, astrolabe: Astrolabe): string {
   ctx.rotate(toRadians(-90));
 
   //Mark degrees
-  ctx.font = '5px serif';
+  ctx.font = `${FONT_SIZES.xSmall}px serif`;
   for (count = 1; count <= 9; count++) {
-    SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(count * 10), 5, -(-90 + count * 10 - 0.5), 392);
+    SVGToolKit.drawInsideCircularText(
+      ctx,
+      astrolabe.scaleDigits(count * 10),
+      FONT_SIZES.xSmall,
+      -(-90 + count * 10 - 0.5),
+      392,
+    );
   }
 
   //Shadow Square
@@ -221,9 +228,15 @@ export function printQuadrant(fonts: FontSet, astrolabe: Astrolabe): string {
   }
 
   //Mark unequal hours
-  ctx.font = '5px serif';
+  ctx.font = `${FONT_SIZES.xSmall}px serif`;
   for (count = 1; count <= 5; count++) {
-    SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(count), 5, -(-90 + count * 15 + 0.5), 380);
+    SVGToolKit.drawInsideCircularText(
+      ctx,
+      astrolabe.scaleDigits(count),
+      FONT_SIZES.xSmall,
+      -(-90 + count * 15 + 0.5),
+      380,
+    );
   }
 
   return ctx.toSVG();

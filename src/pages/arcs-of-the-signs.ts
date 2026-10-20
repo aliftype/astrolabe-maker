@@ -23,6 +23,7 @@ import { Location } from '../location.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toDegrees, toRadians } from '../math/astro-math.ts';
 import type { GraphicsContext } from '../graphics/graphics-context.ts';
+import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 import * as ZodiacSigns from '../graphics/zodiac-signs.ts';
 
 /**
@@ -170,7 +171,7 @@ export function buildArcsOfSignsEqual(ctx: GraphicsContext, myAstrolabe: Astrola
     }
     // Label noon altitude lines
     ctx.rotate(toRadians(-(noonAlt - 90)));
-    ctx.font = '5px serif';
+    ctx.font = `${FONT_SIZES.xSmall}px serif`;
     ctx.fillText(myAstrolabe.scaleDigits(latList[count1]), 0, -(outerRadius + 2));
     ctx.rotate(toRadians(noonAlt - 90));
   }
@@ -195,7 +196,7 @@ export function buildArcsOfSignsEqual(ctx: GraphicsContext, myAstrolabe: Astrola
     }
     // Label Qibla arcs
     ctx.rotate(toRadians(-qiblaAlt));
-    ctx.font = '5px serif';
+    ctx.font = `${FONT_SIZES.xSmall}px serif`;
     ctx.fillText(cities[count1].locationName, outerRadius - 15, 0);
     ctx.rotate(toRadians(qiblaAlt));
   }
@@ -349,7 +350,7 @@ export function buildArcsOfSignsProjected(ctx: GraphicsContext, myAstrolabe: Ast
     }
     // Label Noon altitude lines
     ctx.rotate(toRadians(-(noonAlt - 90)));
-    ctx.font = '5px serif';
+    ctx.font = `${FONT_SIZES.xSmall}px serif`;
     ctx.fillText(myAstrolabe.scaleDigits(latList[count1]), 0, -(outerRadius + 2));
     ctx.rotate(toRadians(noonAlt - 90));
   }
@@ -376,7 +377,7 @@ export function buildArcsOfSignsProjected(ctx: GraphicsContext, myAstrolabe: Ast
     }
     // Label Qibla lines
     ctx.rotate(toRadians(-qiblaAlt));
-    ctx.font = '5px serif';
+    ctx.font = `${FONT_SIZES.xSmall}px serif`;
     ctx.fillText(cities[count1].locationName, outerRadius - 15, 0);
     ctx.rotate(toRadians(qiblaAlt));
   }

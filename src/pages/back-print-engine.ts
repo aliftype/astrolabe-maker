@@ -29,6 +29,7 @@ import * as SineGrid from './sine-grid.ts';
 import type { FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
+import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 import * as ZodiacSigns from '../graphics/zodiac-signs.ts';
 
 /**
@@ -127,14 +128,14 @@ function buildCalendarRing(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: As
   if (myAstrolabe.inscriptionLanguage === 'arabic') {
     labelArabicMonths(ctx, fonts, myAstrolabe, calendarRadius - depth, numberInner, angleOfDay);
   } else {
-    ctx.font = '10px serif'; // label months
+    ctx.font = `${FONT_SIZES.large}px serif`; // label months
     totalDays = 0;
 
     for (count = 0; count <= 11; count++) {
       SVGToolKit.drawOutsideCircularText(
         ctx,
         Astrolabe.MONTHS[count],
-        10,
+        FONT_SIZES.large,
         -(totalDays + Math.trunc(Astrolabe.MONTHSDAYS[count] / 2)) * increment,
         calendarRadius - (depth - 2),
       );
@@ -144,7 +145,7 @@ function buildCalendarRing(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: As
   if (useCells) {
     labelDayCells(ctx, fonts, myAstrolabe, abjadForm, numberInner, calendarRadius - 5, angleOfDay);
   } else {
-    ctx.font = '5px serif'; // label tens of days
+    ctx.font = `${FONT_SIZES.xSmall}px serif`; // label tens of days
     totalDays = 0;
     for (count = 0; count <= 11; count++) {
       for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
@@ -152,7 +153,7 @@ function buildCalendarRing(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: As
           SVGToolKit.drawOutsideCircularText(
             ctx,
             abjadForm ? abjadOnLimb(count2, abjadForm) : myAstrolabe.scaleDigits(count2),
-            5,
+            FONT_SIZES.xSmall,
             -(totalDays * increment + count2 * increment - 1),
             calendarRadius - 9,
           );
@@ -264,19 +265,25 @@ function buildConcentricCalendarRing(ctx: GraphicsContext, fonts: FontSet, myAst
   if (myAstrolabe.inscriptionLanguage === 'arabic') {
     labelArabicMonths(ctx, fonts, myAstrolabe, calendarRadius - depth, numberInner, angleOfDay);
   } else {
-    ctx.font = '10px serif'; // label months
+    ctx.font = `${FONT_SIZES.large}px serif`; // label months
     totalDays = 0;
 
     for (count = 0; count <= 11; count++) {
       const rotation = AstroMath.geolong(t + (totalDays + Math.trunc(Astrolabe.MONTHSDAYS[count] / 2)) * jDay);
-      SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.MONTHS[count], 10, -rotation, calendarRadius - (depth - 2));
+      SVGToolKit.drawOutsideCircularText(
+        ctx,
+        Astrolabe.MONTHS[count],
+        FONT_SIZES.large,
+        -rotation,
+        calendarRadius - (depth - 2),
+      );
       totalDays += Astrolabe.MONTHSDAYS[count];
     }
   }
   if (useCells) {
     labelDayCells(ctx, fonts, myAstrolabe, abjadForm, numberInner, calendarRadius - 5, angleOfDay);
   } else {
-    ctx.font = '5px serif'; // label tens of days
+    ctx.font = `${FONT_SIZES.xSmall}px serif`; // label tens of days
     totalDays = 0;
     for (count = 0; count <= 11; count++) {
       for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
@@ -285,7 +292,7 @@ function buildConcentricCalendarRing(ctx: GraphicsContext, fonts: FontSet, myAst
           SVGToolKit.drawOutsideCircularText(
             ctx,
             abjadForm ? abjadOnLimb(count2, abjadForm) : myAstrolabe.scaleDigits(count2),
-            5,
+            FONT_SIZES.xSmall,
             -rotation,
             calendarRadius - 9,
           );
@@ -372,25 +379,37 @@ function buildUnequalHoursBack(ctx: GraphicsContext, myAstrolabe: Astrolabe): vo
     myAstrolabe.topRight === 'unequal-hours'
   ) {
     //both first and second quadrants unequal hours
-    ctx.font = '5px serif';
+    ctx.font = `${FONT_SIZES.xSmall}px serif`;
     for (i = 1; i <= 11; i++) {
-      SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(i), 5, -(180 - i * 15), unequalRadius + 2);
+      SVGToolKit.drawOutsideCircularText(
+        ctx,
+        myAstrolabe.scaleDigits(i),
+        FONT_SIZES.xSmall,
+        -(180 - i * 15),
+        unequalRadius + 2,
+      );
     }
   } else if (myAstrolabe.topLeft === 'unequal-hours' || myAstrolabe.topLeft === 'both') {
-    ctx.font = '5px serif';
+    ctx.font = `${FONT_SIZES.xSmall}px serif`;
     for (i = 1; i <= 6; i++) {
       SVGToolKit.drawOutsideCircularText(
         ctx,
         myAstrolabe.scaleDigits(7 - i),
-        5,
+        FONT_SIZES.xSmall,
         -(90 + (i - 1) * 15),
         unequalRadius + 2,
       );
     }
   } else if (myAstrolabe.topRight === 'unequal-hours') {
-    ctx.font = '5px serif';
+    ctx.font = `${FONT_SIZES.xSmall}px serif`;
     for (i = 1; i <= 6; i++) {
-      SVGToolKit.drawOutsideCircularText(ctx, myAstrolabe.scaleDigits(i), 5, -i * 15, unequalRadius + 2);
+      SVGToolKit.drawOutsideCircularText(
+        ctx,
+        myAstrolabe.scaleDigits(i),
+        FONT_SIZES.xSmall,
+        -i * 15,
+        unequalRadius + 2,
+      );
     }
   }
 
@@ -424,8 +443,8 @@ function buildCotangentScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void
     ctx.lineTo(cotangentRadius + 7, 0);
     ctx.stroke();
     if (i <= 12 || i === 14 || i === 16 || i === 18 || i === 21) {
-      ctx.font = '5px serif';
-      SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(i), 5, 0, cotangentRadius + 10);
+      ctx.font = `${FONT_SIZES.xSmall}px serif`;
+      SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(i), FONT_SIZES.xSmall, 0, cotangentRadius + 10);
     }
     ctx.rotate(toRadians(-angle));
   }
@@ -438,8 +457,8 @@ function buildCotangentScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void
     ctx.lineTo(cotangentRadius + 7, 0);
     ctx.stroke();
     if (i <= 10 || i === 12 || i === 14 || i === 16 || i === 18 || i === 20 || i === 24 || i === 28 || i === 32) {
-      ctx.font = '5px serif';
-      SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(i), 5, 0, cotangentRadius + 10);
+      ctx.font = `${FONT_SIZES.xSmall}px serif`;
+      SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(i), FONT_SIZES.xSmall, 0, cotangentRadius + 10);
     }
     ctx.rotate(toRadians(angle));
   }
@@ -550,7 +569,7 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: As
       ctx.closePath();
       ctx.fill();
       ctx.strokeStyle = ctx.fillStyle = '#000000';
-      ctx.font = '5px serif';
+      ctx.font = `${FONT_SIZES.xSmall}px serif`;
       if (div === 10 && !detailed) {
         // mark 5 line
         ctx.fillText(myAstrolabe.scaleDigits(5), shadowSide / 2.0 - 8, shadowSide - 7);
@@ -577,17 +596,17 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: As
     if (detailed) {
       numberShadowSquare(ctx, fonts, myAstrolabe, shadowSide, div, 1);
     } else {
-      ctx.font = '5px serif';
+      ctx.font = `${FONT_SIZES.xSmall}px serif`;
       ctx.fillText(myAstrolabe.scaleDigits(Math.round(div)), shadowSide - 16, shadowSide - 7); // round to get rid of decimal
     }
     if (isArabic) {
       labelArabicShadowSquare(ctx, fonts, myAstrolabe, shadowSide, 1);
     } else {
-      ctx.font = '8px serif';
+      ctx.font = `${FONT_SIZES.medium}px serif`;
       SVGToolKit.centerText(ctx, 'Umbra Recta', shadowSide / 2.0, shadowSide - 15);
 
       ctx.rotate(toRadians(-90));
-      ctx.font = '8px serif';
+      ctx.font = `${FONT_SIZES.medium}px serif`;
       SVGToolKit.centerText(ctx, 'Umbra Versa', -(shadowSide / 2.0), shadowSide - 15);
       ctx.rotate(toRadians(90));
     }
@@ -670,7 +689,7 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: As
       ctx.fill();
       ctx.strokeStyle = ctx.fillStyle = '#000000';
       // mark mid line
-      ctx.font = '5px serif';
+      ctx.font = `${FONT_SIZES.xSmall}px serif`;
       if (div === 10 && !detailed) {
         ctx.fillText(myAstrolabe.scaleDigits(5), -(shadowSide / 2.0 - 6), shadowSide - 7);
         ctx.fillText(myAstrolabe.scaleDigits(5), -(shadowSide - 8), shadowSide / 2.0);
@@ -696,17 +715,17 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: As
       numberShadowSquare(ctx, fonts, myAstrolabe, shadowSide, div, -1);
     } else {
       // mark 45 line
-      ctx.font = '5px serif';
+      ctx.font = `${FONT_SIZES.xSmall}px serif`;
       ctx.fillText(myAstrolabe.scaleDigits(Math.round(div)), -(shadowSide - 9), shadowSide - 7);
     }
     if (isArabic) {
       labelArabicShadowSquare(ctx, fonts, myAstrolabe, shadowSide, -1);
     } else {
-      ctx.font = '8px serif';
+      ctx.font = `${FONT_SIZES.medium}px serif`;
       SVGToolKit.centerText(ctx, 'Umbra Recta', -(shadowSide / 2.0), shadowSide - 15);
 
       ctx.rotate(toRadians(90));
-      ctx.font = '8px serif';
+      ctx.font = `${FONT_SIZES.medium}px serif`;
       SVGToolKit.centerText(ctx, 'Umbra Versa', shadowSide / 2.0, shadowSide - 15);
       ctx.rotate(toRadians(-90));
     }
@@ -746,7 +765,7 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: As
 
     for (count = 1; count < 7; count++) {
       // label
-      ctx.font = '5px serif';
+      ctx.font = `${FONT_SIZES.xSmall}px serif`;
       SVGToolKit.centerText(ctx, myAstrolabe.scaleDigits(count), -(count * 28 + 4), 19);
     }
 
@@ -786,7 +805,7 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: As
 
     for (count = 1; count < 7; count++) {
       // label
-      ctx.font = '5px serif';
+      ctx.font = `${FONT_SIZES.xSmall}px serif`;
       SVGToolKit.centerText(ctx, myAstrolabe.scaleDigits(count), count * 28 + 4, 19);
     }
 
@@ -880,7 +899,7 @@ function buildLunarMansions(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
   //Mark Zodiac Labels
   ctx.save();
   ctx.rotate(toRadians(97.5));
-  ctx.font = '5px serif';
+  ctx.font = `${FONT_SIZES.xSmall}px serif`;
   for (count = 0; count <= 11; count++) {
     ctx.rotate(toRadians(-15));
     ZodiacSigns.placeSignNumAt(ctx, count + 1, { x: 0, y: mansionRadius - 8 }, 0.35, 0.35);
@@ -888,7 +907,7 @@ function buildLunarMansions(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
   ctx.restore();
 
   //Mark Mansions Labels
-  ctx.font = '5px serif';
+  ctx.font = `${FONT_SIZES.xSmall}px serif`;
   for (count = 0; count < 28; count++) {
     ctx.fillText(Astrolabe.LUNARHOUSESNAMES[count], -(mansionRadius - 25), 5);
     ctx.rotate(toRadians(-6.43));
@@ -998,10 +1017,10 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrol
       labelArabicSigns(ctx, fonts, rimInner, degreeInner);
     } else {
       //Mark Zodiac Labels
-      const size = 10 * nameScale;
+      const size = SVGToolKit.labelSizeAtMost(FONT_SIZES.large * nameScale);
       ctx.font = `${size}px serif`;
       for (count = 0; count <= 11; count++) {
-        const radius = nameCentre - 2.5 * nameScale;
+        const radius = nameCentre - size / 4;
         SVGToolKit.drawOutsideCircularText(ctx, Astrolabe.ZODIAC[count], size, -(count * 30 + 15), radius);
       }
     }
@@ -1010,13 +1029,13 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrol
     if (useCells) {
       labelZodiacCells(ctx, fonts, myAstrolabe, abjadForm, degreeInner, tickInner);
     } else {
-      ctx.font = '5px serif';
+      ctx.font = `${FONT_SIZES.xSmall}px serif`;
       for (count = 0; count <= 11; count++) {
         for (count1 = 1; count1 <= 3; count1++) {
           SVGToolKit.drawOutsideCircularText(
             ctx,
             abjadForm ? abjadOnLimb(count1 * 10, abjadForm) : myAstrolabe.scaleDigits(count1 * 10),
-            5,
+            FONT_SIZES.xSmall,
             -(count * 30 + count1 * 10 - 1),
             outerRadius - 14,
           );
@@ -1029,13 +1048,13 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrol
   if (useCells) {
     labelAltitudeCells(ctx, fonts, myAstrolabe, abjadForm, outerRadius - 5 - shift);
   } else {
-    ctx.font = '5px serif';
+    ctx.font = `${FONT_SIZES.xSmall}px serif`;
     const interval = myAstrolabe.altitudeNumbering;
     for (count = interval; count <= 90; count += interval) {
       SVGToolKit.drawOutsideCircularText(
         ctx,
         abjadForm ? abjadOnLimb(count, abjadForm) : myAstrolabe.scaleDigits(count),
-        5,
+        FONT_SIZES.xSmall,
         -(count - 1),
         outerRadius - 4,
       );
@@ -1044,7 +1063,7 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrol
       SVGToolKit.drawOutsideCircularText(
         ctx,
         abjadForm ? abjadOnLimb(count, abjadForm) : myAstrolabe.scaleDigits(count),
-        5,
+        FONT_SIZES.xSmall,
         -(180 - count + 1),
         outerRadius - 4,
       );
@@ -1054,7 +1073,7 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrol
         SVGToolKit.drawOutsideCircularText(
           ctx,
           abjadForm ? abjadOnLimb(count, abjadForm) : myAstrolabe.scaleDigits(count),
-          5,
+          FONT_SIZES.xSmall,
           count - 1,
           outerRadius - 4,
         );
@@ -1063,7 +1082,7 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astrol
         SVGToolKit.drawOutsideCircularText(
           ctx,
           abjadForm ? abjadOnLimb(count, abjadForm) : myAstrolabe.scaleDigits(count),
-          5,
+          FONT_SIZES.xSmall,
           180 - count + 1,
           outerRadius - 4,
         );
@@ -1082,7 +1101,7 @@ const ALTITUDE_ABJAD_FORMS: Partial<Record<AltitudeNumerals, LimbNumberForm>> = 
 };
 
 /** The largest size for labels fitted to the back's rings. */
-const RING_LABEL_SIZE = 8;
+const RING_LABEL_SIZE = FONT_SIZES.medium;
 
 /**
  * Count from the east–west line to 90° at the throne or bottom. Centre outward-facing labels in the 5° cells ending
@@ -1195,7 +1214,7 @@ function labelArabicMansions(ctx: GraphicsContext, fonts: FontSet, radius: numbe
     radius,
     toRadians(15),
     1,
-    12,
+    FONT_SIZES.large,
     -1,
   );
   const width = toRadians(15) * baselineRadius - 6;
@@ -1266,7 +1285,7 @@ function numberShadowSquare(
   ctx.direction = 'rtl';
   ctx.lang = 'ar';
   ctx.setFont(face.forNumbers());
-  ctx.font = '6px arabic';
+  ctx.font = `${FONT_SIZES.small}px arabic`;
   const step = SHADOW_NUMBERING[units];
   for (let value = step; value < units; value += step) {
     const label = form ? abjadOnLimb(value, form) : String(value);
@@ -1292,15 +1311,15 @@ function labelArabicShadowSquare(
   ctx.direction = 'rtl';
   ctx.lang = 'ar';
   ctx.setFont(face);
-  ctx.font = '8px arabic';
+  ctx.font = `${FONT_SIZES.medium}px arabic`;
   const labels = [insertKashida('الظل المبسوط'), insertKashida('الظل المنكوس')];
-  const ascent = Math.max(...labels.map((label) => face.inkBox(label, 8).top));
+  const ascent = Math.max(...labels.map((label) => face.inkBox(label, FONT_SIZES.medium).top));
   // Start the labels beyond the lunar mansions arc, which crosses their baseline.
   const baseline = side - 15;
   const start = myAstrolabe.showLunarMansions ? Math.sqrt(baseline ** 2 - (baseline - ascent) ** 2) + 2 : 2;
   const length = side - 17 - ascent - start;
   labels.forEach((label, i) => {
-    ctx.setFont(elongate(face, label, 8, length));
+    ctx.setFont(elongate(face, label, FONT_SIZES.medium, length));
     ctx.save();
     if (i) ctx.rotate(toRadians(-90 * sign));
     SVGToolKit.centerText(ctx, label, (i ? -sign : sign) * (start + length / 2), baseline);
@@ -1412,7 +1431,7 @@ function labelBack(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   } else {
     ownerPos = myAstrolabe.backInnerRadius - 11;
   }
-  ctx.font = '7px serif';
+  ctx.font = `${FONT_SIZES.medium}px serif`;
 
   if (owner.length > 0 && owner !== 'Your Name') {
     SVGToolKit.centerText(ctx, myAstrolabe.scaleDigits(owner), 0, ownerPos);

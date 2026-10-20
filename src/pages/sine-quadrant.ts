@@ -33,6 +33,7 @@ import { toRadians } from '../math/astro-math.ts';
 import type { FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
+import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 
 function drawOutline(ctx: GraphicsContext): void {
   //459 limb - 36 = 423 (540)
@@ -152,14 +153,14 @@ function drawDegreeScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   }
   ctx.rotate(toRadians(-85));
 
-  ctx.font = '20px serif';
+  ctx.font = `${FONT_SIZES.xLarge}px serif`;
   //Mark degrees
   for (let count = 5; count <= 85; count = count + 5) {
     let text = astrolabe.scaleDigits(count);
     if (count === 5) {
       text = '  ' + text;
     }
-    SVGToolKit.drawInsideCircularText(ctx, text, 20, -(-90 + count), 487);
+    SVGToolKit.drawInsideCircularText(ctx, text, FONT_SIZES.xLarge, -(-90 + count), 487);
   }
   // ================ End Draw Degree Scale =================
 }
@@ -168,7 +169,7 @@ function drawSineScale(ctx: GraphicsContext, astrolabe: Astrolabe, color: boolea
   // ================ Draw Sine Scale =================
   const interval1 = 452.0 / 60.0;
   const interval5 = 452.0 / 12.0;
-  ctx.font = '12px serif';
+  ctx.font = `${FONT_SIZES.large}px serif`;
   for (let i = 1; i <= 12; i++) {
     ctx.beginPath();
     ctx.moveTo(interval5 * i, -3);

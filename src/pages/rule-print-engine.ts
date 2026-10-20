@@ -23,6 +23,7 @@ import { toRadians } from '../math/astro-math.ts';
 import type { FontSet } from '../graphics/font.ts';
 import { GraphicsContext, PAGE_HEIGHT } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
+import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 
 /**
  * Draws a single Rule
@@ -71,7 +72,7 @@ function buildSingleRule(ctx: GraphicsContext, myAstrolabe: Astrolabe, scale: bo
   if (showLabel) {
     // label rule
     ctx.beginPath();
-    ctx.font = '20px serif';
+    ctx.font = `${FONT_SIZES.xLarge}px serif`;
     ctx.fillText('Single Rule', 0, 55);
   }
 
@@ -136,7 +137,7 @@ function buildDoubleRule(ctx: GraphicsContext, myAstrolabe: Astrolabe, scale: bo
   if (showLabel) {
     // label rule
     ctx.beginPath();
-    ctx.font = '20px serif';
+    ctx.font = `${FONT_SIZES.xLarge}px serif`;
     ctx.fillText('Double Rule', 0, 55);
   }
 
@@ -165,7 +166,7 @@ function markRule(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     ctx.stroke();
     if (label) {
       ctx.beginPath();
-      ctx.font = '6px serif';
+      ctx.font = `${FONT_SIZES.small}px serif`;
       if (myAstrolabe.location.latHemisphere === 'S') {
         labelNum = -i; //invert scale if southern Hemisphere
       } else {
@@ -268,7 +269,7 @@ function buildAlidade(ctx: GraphicsContext, myAstrolabe: Astrolabe, counterChang
         if (label) {
           //todo, southern herishere?
           ctx.beginPath();
-          ctx.font = '6px serif';
+          ctx.font = `${FONT_SIZES.small}px serif`;
           ctx.fillText(' ' + myAstrolabe.scaleDigits(i), r - 5, -10);
         }
       } else {
@@ -280,7 +281,7 @@ function buildAlidade(ctx: GraphicsContext, myAstrolabe: Astrolabe, counterChang
         if (label) {
           //todo, southern herishere?
           ctx.beginPath();
-          ctx.font = '6px serif';
+          ctx.font = `${FONT_SIZES.small}px serif`;
           ctx.fillText(' ' + myAstrolabe.scaleDigits(i), r - 5, 10);
         }
       }
@@ -314,7 +315,7 @@ function buildAlidade(ctx: GraphicsContext, myAstrolabe: Astrolabe, counterChang
 
       if (label) {
         ctx.beginPath();
-        ctx.font = '6px serif';
+        ctx.font = `${FONT_SIZES.small}px serif`;
         ctx.fillText(' ' + myAstrolabe.scaleDigits(i), -(r + 5), 15);
       }
     }
@@ -323,7 +324,7 @@ function buildAlidade(ctx: GraphicsContext, myAstrolabe: Astrolabe, counterChang
   if (showLabel) {
     // label on the sheet
     ctx.beginPath();
-    ctx.font = '20px serif';
+    ctx.font = `${FONT_SIZES.xLarge}px serif`;
     ctx.fillText('Alidade', 0, 55);
   }
 

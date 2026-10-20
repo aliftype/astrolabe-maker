@@ -689,32 +689,32 @@
 <path d="M322.363 630.571A16.363 16.363 0 0 1 289.637 630.571A16.363 16.363 0 0 1 322.363 630.571" stroke="#808080" stroke-width="0.4"/>
 <path d="M314.171 161.857A8.171 8.171 0 0 1 297.829 161.857A8.171 8.171 0 0 1 314.171 161.857" stroke="#808080" stroke-width="0.4"/>
 <path d="M314.171 630.143A8.171 8.171 0 0 1 297.829 630.143A8.171 8.171 0 0 1 314.171 630.143" stroke="#808080" stroke-width="0.4"/>
-<text transform="matrix(1 0.009 -0.009 1 302.533 332.189)" font-size="7" text-anchor="middle" fill="#000000">6</text>
-<text transform="matrix(0.998 -0.065 0.065 0.998 331.636 331.376)" font-size="7" text-anchor="middle" fill="#000000">7</text>
-<text transform="matrix(0.99 -0.139 0.139 0.99 361.287 328.338)" font-size="7" text-anchor="middle" fill="#000000">8</text>
-<text transform="matrix(0.977 -0.215 0.215 0.977 391.304 322.937)" font-size="7" text-anchor="middle" fill="#000000">9</text>
-<text transform="matrix(0.957 -0.291 0.291 0.957 421.788 314.955)" font-size="7" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.954 -0.3 0.3 0.954 425.151 313.914)" font-size="7" text-anchor="middle" fill="#000000">0</text>
-<text transform="matrix(0.922 -0.387 0.387 0.922 459.597 301.309)" font-size="7" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.919 -0.395 0.395 0.919 462.838 299.933)" font-size="7" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(0.997 0.077 -0.077 0.997 275.523 331.033)" font-size="7" text-anchor="middle" fill="#000000">5</text>
-<text transform="matrix(0.988 0.151 -0.151 0.988 245.911 327.633)" font-size="7" text-anchor="middle" fill="#000000">4</text>
-<text transform="matrix(0.974 0.228 -0.228 0.974 215.287 321.708)" font-size="7" text-anchor="middle" fill="#000000">3</text>
-<text transform="matrix(0.95 0.312 -0.312 0.95 181.924 312.331)" font-size="7" text-anchor="middle" fill="#000000">2</text>
-<text transform="matrix(0.914 0.405 -0.405 0.914 145.056 298.141)" font-size="7" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(-1 0.009 -0.009 -1 302.533 459.811)" font-size="7" text-anchor="middle" fill="#000000">6</text>
-<text transform="matrix(-0.998 0.065 -0.065 -0.998 280.364 460.624)" font-size="7" text-anchor="middle" fill="#000000">7</text>
-<text transform="matrix(-0.99 0.139 -0.139 -0.99 250.713 463.662)" font-size="7" text-anchor="middle" fill="#000000">8</text>
-<text transform="matrix(-0.977 0.215 -0.215 -0.977 220.696 469.063)" font-size="7" text-anchor="middle" fill="#000000">9</text>
-<text transform="matrix(-0.957 0.291 -0.291 -0.957 190.212 477.045)" font-size="7" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(-0.954 0.3 -0.3 -0.954 186.849 478.086)" font-size="7" text-anchor="middle" fill="#000000">0</text>
-<text transform="matrix(-0.922 0.387 -0.387 -0.922 152.403 490.691)" font-size="7" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(-0.919 0.395 -0.395 -0.919 149.162 492.067)" font-size="7" text-anchor="middle" fill="#000000">1</text>
-<text transform="matrix(-0.997 -0.077 0.077 -0.997 336.477 460.967)" font-size="7" text-anchor="middle" fill="#000000">5</text>
-<text transform="matrix(-0.988 -0.151 0.151 -0.988 366.089 464.367)" font-size="7" text-anchor="middle" fill="#000000">4</text>
-<text transform="matrix(-0.974 -0.228 0.228 -0.974 396.713 470.292)" font-size="7" text-anchor="middle" fill="#000000">3</text>
-<text transform="matrix(-0.95 -0.312 0.312 -0.95 430.076 479.669)" font-size="7" text-anchor="middle" fill="#000000">2</text>
-<text transform="matrix(-0.914 -0.405 0.405 -0.914 466.944 493.859)" font-size="7" text-anchor="middle" fill="#000000">1</text>
+<text transform="matrix(1 0.009 -0.009 1 302.533 332.189)" font-size="8" text-anchor="middle" fill="#000000">6</text>
+<text transform="matrix(0.998 -0.065 0.065 0.998 331.636 331.376)" font-size="8" text-anchor="middle" fill="#000000">7</text>
+<text transform="matrix(0.99 -0.139 0.139 0.99 361.287 328.338)" font-size="8" text-anchor="middle" fill="#000000">8</text>
+<text transform="matrix(0.977 -0.215 0.215 0.977 391.304 322.937)" font-size="8" text-anchor="middle" fill="#000000">9</text>
+<text transform="matrix(0.957 -0.291 0.291 0.957 421.546 315.029)" font-size="8" text-anchor="middle" fill="#000000">1</text>
+<text transform="matrix(0.954 -0.301 0.301 0.954 425.393 313.838)" font-size="8" text-anchor="middle" fill="#000000">0</text>
+<text transform="matrix(0.922 -0.386 0.386 0.922 459.364 301.407)" font-size="8" text-anchor="middle" fill="#000000">1</text>
+<text transform="matrix(0.919 -0.395 0.395 0.919 463.071 299.833)" font-size="8" text-anchor="middle" fill="#000000">1</text>
+<text transform="matrix(0.997 0.077 -0.077 0.997 275.523 331.033)" font-size="8" text-anchor="middle" fill="#000000">5</text>
+<text transform="matrix(0.988 0.151 -0.151 0.988 245.911 327.633)" font-size="8" text-anchor="middle" fill="#000000">4</text>
+<text transform="matrix(0.974 0.228 -0.228 0.974 215.287 321.708)" font-size="8" text-anchor="middle" fill="#000000">3</text>
+<text transform="matrix(0.95 0.312 -0.312 0.95 181.924 312.331)" font-size="8" text-anchor="middle" fill="#000000">2</text>
+<text transform="matrix(0.914 0.405 -0.405 0.914 145.056 298.141)" font-size="8" text-anchor="middle" fill="#000000">1</text>
+<text transform="matrix(-1 0.009 -0.009 -1 302.533 459.811)" font-size="8" text-anchor="middle" fill="#000000">6</text>
+<text transform="matrix(-0.998 0.065 -0.065 -0.998 280.364 460.624)" font-size="8" text-anchor="middle" fill="#000000">7</text>
+<text transform="matrix(-0.99 0.139 -0.139 -0.99 250.713 463.662)" font-size="8" text-anchor="middle" fill="#000000">8</text>
+<text transform="matrix(-0.977 0.215 -0.215 -0.977 220.696 469.063)" font-size="8" text-anchor="middle" fill="#000000">9</text>
+<text transform="matrix(-0.957 0.291 -0.291 -0.957 190.454 476.971)" font-size="8" text-anchor="middle" fill="#000000">1</text>
+<text transform="matrix(-0.954 0.301 -0.301 -0.954 186.607 478.162)" font-size="8" text-anchor="middle" fill="#000000">0</text>
+<text transform="matrix(-0.922 0.386 -0.386 -0.922 152.636 490.593)" font-size="8" text-anchor="middle" fill="#000000">1</text>
+<text transform="matrix(-0.919 0.395 -0.395 -0.919 148.929 492.167)" font-size="8" text-anchor="middle" fill="#000000">1</text>
+<text transform="matrix(-0.997 -0.077 0.077 -0.997 336.477 460.967)" font-size="8" text-anchor="middle" fill="#000000">5</text>
+<text transform="matrix(-0.988 -0.151 0.151 -0.988 366.089 464.367)" font-size="8" text-anchor="middle" fill="#000000">4</text>
+<text transform="matrix(-0.974 -0.228 0.228 -0.974 396.713 470.292)" font-size="8" text-anchor="middle" fill="#000000">3</text>
+<text transform="matrix(-0.95 -0.312 0.312 -0.95 430.076 479.669)" font-size="8" text-anchor="middle" fill="#000000">2</text>
+<text transform="matrix(-0.914 -0.405 0.405 -0.914 466.944 493.859)" font-size="8" text-anchor="middle" fill="#000000">1</text>
 <path d="M845.708 -192.252A539.708 539.708 0 0 1 -233.708 -192.252A539.708 539.708 0 0 1 845.708 -192.252" stroke="#ff0000" stroke-width="0.4" stroke-dasharray="4 4"/>
 <path d="M845.708 984.252A539.708 539.708 0 0 1 -233.708 984.252A539.708 539.708 0 0 1 845.708 984.252" stroke="#ff0000" stroke-width="0.4" stroke-dasharray="4 4"/>
 <path d="M91.31 489.083L520.69 302.917" stroke="#ff0000" stroke-width="0.4"/>
@@ -896,18 +896,18 @@
 <path d="M97.881 484.054L99.472 487.724" stroke="#ff0000" stroke-width="0.4"/>
 <path d="M516.179 302.693L517.771 306.363" stroke="#ff0000" stroke-width="0.4"/>
 <path d="M94.229 485.637L95.821 489.307" stroke="#ff0000" stroke-width="0.4"/>
-<text transform="matrix(0.917 -0.398 0.398 0.917 332.275 379.158)" font-size="10" text-anchor="middle" fill="#ff0000">Aries</text>
-<text transform="matrix(0.917 -0.398 0.398 0.917 275.747 403.667)" font-size="10" text-anchor="middle" fill="#ff0000">Pisces</text>
-<text transform="matrix(0.917 -0.398 0.398 0.917 392.938 352.857)" font-size="10" text-anchor="middle" fill="#ff0000">Taurus</text>
-<text transform="matrix(0.917 -0.398 0.398 0.917 215.084 429.969)" font-size="10" text-anchor="middle" fill="#ff0000">Aquarius</text>
-<text transform="matrix(0.917 -0.398 0.398 0.917 468.748 319.988)" font-size="10" text-anchor="middle" fill="#ff0000">Gemini</text>
-<text transform="matrix(0.917 -0.398 0.398 0.917 139.274 462.837)" font-size="10" text-anchor="middle" fill="#ff0000">Capricorn</text>
-<text transform="matrix(-0.917 0.398 -0.398 -0.917 279.725 412.842)" font-size="10" text-anchor="middle" fill="#ff0000">Libra</text>
-<text transform="matrix(-0.917 0.398 -0.398 -0.917 336.253 388.333)" font-size="10" text-anchor="middle" fill="#ff0000">Virgo</text>
-<text transform="matrix(-0.917 0.398 -0.398 -0.917 219.062 439.143)" font-size="10" text-anchor="middle" fill="#ff0000">Scorpio</text>
-<text transform="matrix(-0.917 0.398 -0.398 -0.917 396.916 362.031)" font-size="10" text-anchor="middle" fill="#ff0000">Leo</text>
-<text transform="matrix(-0.917 0.398 -0.398 -0.917 143.252 472.012)" font-size="10" text-anchor="middle" fill="#ff0000">Sagittarius</text>
-<text transform="matrix(-0.917 0.398 -0.398 -0.917 472.726 329.163)" font-size="10" text-anchor="middle" fill="#ff0000">Cancer</text>
+<text transform="matrix(0.917 -0.398 0.398 0.917 332.275 379.158)" font-size="12" text-anchor="middle" fill="#ff0000">Aries</text>
+<text transform="matrix(0.917 -0.398 0.398 0.917 275.747 403.667)" font-size="12" text-anchor="middle" fill="#ff0000">Pisces</text>
+<text transform="matrix(0.917 -0.398 0.398 0.917 392.938 352.857)" font-size="12" text-anchor="middle" fill="#ff0000">Taurus</text>
+<text transform="matrix(0.917 -0.398 0.398 0.917 215.084 429.969)" font-size="12" text-anchor="middle" fill="#ff0000">Aquarius</text>
+<text transform="matrix(0.917 -0.398 0.398 0.917 468.748 319.988)" font-size="12" text-anchor="middle" fill="#ff0000">Gemini</text>
+<text transform="matrix(0.917 -0.398 0.398 0.917 139.274 462.837)" font-size="12" text-anchor="middle" fill="#ff0000">Capricorn</text>
+<text transform="matrix(-0.917 0.398 -0.398 -0.917 279.725 412.842)" font-size="12" text-anchor="middle" fill="#ff0000">Libra</text>
+<text transform="matrix(-0.917 0.398 -0.398 -0.917 336.253 388.333)" font-size="12" text-anchor="middle" fill="#ff0000">Virgo</text>
+<text transform="matrix(-0.917 0.398 -0.398 -0.917 219.062 439.143)" font-size="12" text-anchor="middle" fill="#ff0000">Scorpio</text>
+<text transform="matrix(-0.917 0.398 -0.398 -0.917 396.916 362.031)" font-size="12" text-anchor="middle" fill="#ff0000">Leo</text>
+<text transform="matrix(-0.917 0.398 -0.398 -0.917 143.252 472.012)" font-size="12" text-anchor="middle" fill="#ff0000">Sagittarius</text>
+<text transform="matrix(-0.917 0.398 -0.398 -0.917 472.726 329.163)" font-size="12" text-anchor="middle" fill="#ff0000">Cancer</text>
 </g>
 <path d="M540 396A234 234 0 0 1 72 396A234 234 0 0 1 540 396" stroke="#000000" stroke-width="0.4"/>
 <path d="M311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" stroke="#000000" stroke-width="0.4"/>

@@ -34,6 +34,7 @@ import { toDegrees, toRadians } from '../math/astro-math.ts';
 import type { FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
+import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 
 // todo: needs limits on latitude, move latitude label out of the way, look at redoing to add color and set up for cutting
 
@@ -107,7 +108,7 @@ function drawShadowSquare(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.strokeStyle = ctx.fillStyle = '#000000';
 
   // mark 6 line
-  ctx.font = '10px serif';
+  ctx.font = `${FONT_SIZES.large}px serif`;
   ctx.fillText(astrolabe.scaleDigits(6), shadowSide / 2.0 - 17, shadowSide - 15);
   ctx.fillText(astrolabe.scaleDigits(6), shadowSide - 20, shadowSide / 2.0 - 12);
 
@@ -124,7 +125,7 @@ function drawShadowSquare(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // mark 45 line
   ctx.lineTo(shadowSide, shadowSide); // 45 line
   ctx.stroke();
-  ctx.font = '10px serif';
+  ctx.font = `${FONT_SIZES.large}px serif`;
   ctx.fillText(astrolabe.scaleDigits(12), shadowSide - 31, shadowSide - 15);
 
   // =============== End Right Shadow Square =================
@@ -146,7 +147,7 @@ function drawOutline(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   ctx.beginPath();
   ctx.arc(36, 36, 504, toRadians(-270), -2 * Math.PI, true);
   ctx.stroke();
-  ctx.font = '10px serif';
+  ctx.font = `${FONT_SIZES.large}px serif`;
 
   const latDegrees = myAstrolabe.location.latDegrees;
   const latMinutes = myAstrolabe.location.latMinutes;
@@ -202,9 +203,15 @@ function drawDegreeScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.rotate(toRadians(-90));
 
   //Mark degrees
-  ctx.font = '8px serif';
+  ctx.font = `${FONT_SIZES.medium}px serif`;
   for (let count = 1; count <= 9; count++) {
-    SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(count * 10), 5, -(-90 + count * 10 - 0.75), 502);
+    SVGToolKit.drawInsideCircularText(
+      ctx,
+      astrolabe.scaleDigits(count * 10),
+      FONT_SIZES.medium,
+      -(-90 + count * 10 - 0.75),
+      502,
+    );
   }
 }
 
@@ -244,8 +251,8 @@ function drawCotangentScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
       i === 44 ||
       i === 48
     ) {
-      ctx.font = '8px serif';
-      SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(i), 8, 0, cotangentRadius + 13);
+      ctx.font = `${FONT_SIZES.medium}px serif`;
+      SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(i), FONT_SIZES.medium, 0, cotangentRadius + 13);
     }
     ctx.rotate(toRadians(angle));
   }
@@ -269,12 +276,12 @@ function drawTick(ctx: GraphicsContext, alt: number, start: number, end: number,
   ctx.stroke();
   ctx.rotate(toRadians(alt));
   if (text !== '') {
-    ctx.font = '8px serif';
+    ctx.font = `${FONT_SIZES.medium}px serif`;
     const test = alt + 180;
     if (end === 438) {
-      SVGToolKit.drawInsideCircularText(ctx, text, 8, -(-89.4 + test), 430);
+      SVGToolKit.drawInsideCircularText(ctx, text, FONT_SIZES.medium, -(-89.4 + test), 430);
     } else if (start === 440) {
-      SVGToolKit.drawInsideCircularText(ctx, text, 8, -(-90.6 + test), 453);
+      SVGToolKit.drawInsideCircularText(ctx, text, FONT_SIZES.medium, -(-90.6 + test), 453);
     }
   }
 }
@@ -503,9 +510,15 @@ function drawUnequalHours(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   }
 
   //Mark unequal hours
-  ctx.font = '8px serif';
+  ctx.font = `${FONT_SIZES.medium}px serif`;
   for (let count = 1; count <= 5; count++) {
-    SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(count), 5, -(-90 + count * 15 + 0.5), 398);
+    SVGToolKit.drawInsideCircularText(
+      ctx,
+      astrolabe.scaleDigits(count),
+      FONT_SIZES.medium,
+      -(-90 + count * 15 + 0.5),
+      398,
+    );
   }
 }
 
@@ -530,7 +543,7 @@ function drawSineScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
     if (i === 10 || i === 20 || i === 30 || i === 40 || i === 50 || i === 60 || i === 70 || i === 80 || i === 90) {
       ctx.lineTo(interval * i, -15);
       ctx.stroke();
-      ctx.font = '8px serif';
+      ctx.font = `${FONT_SIZES.medium}px serif`;
       SVGToolKit.centerText(ctx, astrolabe.scaleDigits(i), interval * i, -7);
     } else {
       ctx.lineTo(interval * i, -5);

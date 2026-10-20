@@ -27,6 +27,7 @@ import { getTimeCorrection, longestDay, timeCorrection, toDegrees, toRadians } f
 import { FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
+import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 
 /**
  * computes the circles for the tropics and equator
@@ -124,10 +125,10 @@ function labelSimplePlate(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
 
   // ================ Draw Front Labels =================
   // Label latitude of plate
-  ctx.font = '12px serif';
+  ctx.font = `${FONT_SIZES.large}px serif`;
   SVGToolKit.centerText(ctx, myAstrolabe.scaleDigits(label), 0, -y);
   // Put the place name above the latitude and the longitude and time correction below it.
-  ctx.font = '7px serif';
+  ctx.font = `${FONT_SIZES.medium}px serif`;
   if (locationName.length > 0) {
     SVGToolKit.centerText(ctx, myAstrolabe.scaleDigits(locationName), 0, -y - 14);
   }
@@ -243,7 +244,7 @@ function computeAlmucantars(ctx: GraphicsContext, myAstrolabe: Astrolabe, gaps: 
       }
       //mark altitude
       // Label Almucantar
-      ctx.font = '6px serif';
+      ctx.font = `${FONT_SIZES.small}px serif`;
       if (myAstrolabe.almucantarNumbers === 'both-sides') {
         const number = label.replace(' ', '').trim();
         numberAlmucantar(ctx, myAstrolabe, gaps, number, -(center + radius + 1));
@@ -349,12 +350,12 @@ function computeHorizonPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: 
       if (myAstrolabe.inscriptionLanguage === 'arabic') {
         // Use number features for the abjad labels.
         ctx.setFont(arabicFont.forNumbers());
-        ctx.font = '6px arabic';
+        ctx.font = `${FONT_SIZES.small}px arabic`;
         ctx.direction = 'rtl';
         ctx.lang = 'ar';
         label = abjad(latitude);
       } else {
-        ctx.font = '6px serif';
+        ctx.font = `${FONT_SIZES.small}px serif`;
       }
       SVGToolKit.centerText(ctx, label, 0, -(center - radius - 2));
       ctx.setFont(arabicFont);
@@ -611,7 +612,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
   // 47632). Fit the rows at up to size 12 with 1.25 em spacing and 3 units of clearance. Select features separately
   // for words and numbers.
   const northPoint = equatorRadius * Math.tan(latitude / 2);
-  ctx.font = '12px arabic';
+  ctx.font = `${FONT_SIZES.large}px arabic`;
   const space = ctx.measureText(' ').width;
   // The advance and ink at 12 units of each word of each cell, keeping each number whole and leaving out empty words.
   const rows = detailedPlateInscription(myAstrolabe).map((cells) =>
@@ -660,21 +661,22 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
   };
   /** Returns the baseline of each row at the given size. */
   const baselines = (size: number) =>
-    rows.map((_, row) => northPoint + 3 + (size / 12) * firstAscent + 1.25 * size * row);
+    rows.map((_, row) => northPoint + 3 + (size / FONT_SIZES.large) * firstAscent + 1.25 * size * row);
   const fits = (size: number) =>
     baselines(size).every((baseline, row) =>
-      rowParts(rows[row], size / 12).every(
+      rowParts(rows[row], size / FONT_SIZES.large).every(
         ({ words, right }) =>
           Math.hypot(
-            Math.max(Math.abs(right), Math.abs(right - (size / 12) * wordsWidth(words))),
-            baseline + (size / 12) * rowDescents[row],
+            Math.max(Math.abs(right), Math.abs(right - (size / FONT_SIZES.large) * wordsWidth(words))),
+            baseline + (size / FONT_SIZES.large) * rowDescents[row],
           ) <=
           cancerRadius - 3,
       ),
     );
   const size =
-    SVGToolKit.LABEL_SIZES.find((labelSize) => labelSize <= 12 && fits(labelSize)) ?? SVGToolKit.LABEL_SIZES.at(-1)!;
-  const scale = size / 12;
+    SVGToolKit.LABEL_SIZES.find((labelSize) => labelSize <= FONT_SIZES.large && fits(labelSize)) ??
+    SVGToolKit.LABEL_SIZES.at(-1)!;
+  const scale = size / FONT_SIZES.large;
   ctx.font = `${size}px arabic`;
   baselines(size).forEach((baseline, row) => {
     for (const { words, right } of rowParts(rows[row], scale)) {
@@ -690,7 +692,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
   ctx.setFont(arabicFont);
 
   ctx.setFont(numberFont);
-  ctx.font = '8px arabic';
+  ctx.font = `${FONT_SIZES.medium}px arabic`;
   centerTextOnPoint(ctx, 'ص', 0, -(equatorRadius * Math.cos(latitude)) / (Math.sin(latitude) + 1));
   // Label cells up to 80° (RMG AST0545 and Oxford 51459). At 1° intervals skip alternate labels because the letters
   // on Oxford 37148 would be too small to print. Fit labels up to size 8 and omit those that cannot fit near the
@@ -703,21 +705,21 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
     (-equatorRadius * (Math.cos(latitude) + Math.cos(toRadians(altitude)))) /
     (Math.sin(latitude) + Math.sin(toRadians(altitude)));
   const step = Math.max(2, myAstrolabe.almucanterInterval);
-  let maxLabelSize = 8;
+  let maxLabelSize: number = FONT_SIZES.medium;
   for (let altitude = step; altitude <= 80; altitude += step) {
     const bottom = meridianCrossing(altitude) - 0.5;
     const cellTop = meridianCrossing(altitude - step) + 0.5;
     const label = abjadOnScale(altitude);
-    ctx.font = '12px arabic';
+    ctx.font = `${FONT_SIZES.large}px arabic`;
     const { actualBoundingBoxAscent: ascent, actualBoundingBoxDescent: descent } = ctx.measureText(label);
-    const fittedSize = (12 * (bottom - Math.max(cellTop, 0.5 - capricornRadius))) / (ascent + descent);
+    const fittedSize = (FONT_SIZES.large * (bottom - Math.max(cellTop, 0.5 - capricornRadius))) / (ascent + descent);
     if (fittedSize < SVGToolKit.LABEL_SIZES.at(-1)!) continue;
     const size = SVGToolKit.labelSizeAtMost(Math.min(maxLabelSize, fittedSize));
     // Keep labels from growing toward the zenith. Ignore cells cut by the rim when setting the size limit.
     if (cellTop > -capricornRadius) maxLabelSize = size;
     ctx.font = `${size}px arabic`;
     const width = inkWidth(ctx, label);
-    numberAlmucantar(ctx, myAstrolabe, gaps, label, bottom - (descent * size) / 12, width);
+    numberAlmucantar(ctx, myAstrolabe, gaps, label, bottom - (descent * size) / FONT_SIZES.large, width);
   }
 
   // The horizon passes through (±equatorRadius, 0). Its centre is equatorRadius / tan(latitude) above the plate's
@@ -731,14 +733,14 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
   // Curve the names below the horizon from the east and west points to the rim, with the tops of the letters towards
   // the horizon. At the equator the horizon is straight.
   ctx.setFont(arabicFont);
-  ctx.font = '12px arabic';
+  ctx.font = `${FONT_SIZES.large}px arabic`;
   const horizonCenter = equatorRadius / Math.tan(latitude);
   const horizonRadius = equatorRadius / Math.sin(latitude);
   [insertKashida('المشرق'), insertKashida('المغرب')].forEach((text, i) => {
     const side = i ? 1 : -1;
     const { actualBoundingBoxAscent: ascent, actualBoundingBoxDescent: descent } = ctx.measureText(text);
     if (latitude === 0) {
-      ctx.setFont(elongate(arabicFont, text, 12, capricornRadius - equatorRadius - 9));
+      ctx.setFont(elongate(arabicFont, text, FONT_SIZES.large, capricornRadius - equatorRadius - 9));
       SVGToolKit.centerText(ctx, text, (side * (capricornRadius + equatorRadius + 3)) / 2, 2 + ascent);
       ctx.setFont(arabicFont);
     } else {
@@ -756,10 +758,10 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
           : pointAngle - (side * Math.PI) / 2;
       // Leave 6 units free at the east or west point.
       const startAngle = pointAngle + (Math.sign(rimAngle - pointAngle) * 6) / radius;
-      const face = elongate(arabicFont, text, 12, radius * Math.abs(rimAngle - startAngle));
+      const face = elongate(arabicFont, text, FONT_SIZES.large, radius * Math.abs(rimAngle - startAngle));
       ctx.save();
       ctx.translate(0, -horizonCenter);
-      SVGToolKit.fillBentText(ctx, face, 12, text, (startAngle + rimAngle) / 2, radius, -1);
+      SVGToolKit.fillBentText(ctx, face, FONT_SIZES.large, text, (startAngle + rimAngle) / 2, radius, -1);
       ctx.restore();
     }
   });
@@ -771,7 +773,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
     // Distance from the plate's centre to the horizon point at an azimuth, counted from the east point toward north.
     const radiusAt = (azimuth: number) =>
       equatorRadius * Math.tan((Math.PI / 2 - Math.asin(Math.sin(toRadians(azimuth)) * Math.cos(latitude))) / 2);
-    ctx.font = '8px arabic';
+    ctx.font = `${FONT_SIZES.medium}px arabic`;
     for (let value = interval; value <= 90; value += interval) {
       // Label the cells north of the east and west points, and south of them up to the rim.
       for (const direction of [1, -1]) {
@@ -801,7 +803,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
       x: radius * Math.sin(angle),
       y: -radius * Math.cos(angle),
     });
-    ctx.font = '12px arabic';
+    ctx.font = `${FONT_SIZES.large}px arabic`;
     for (let hour = 1; hour <= 12; hour++) {
       const cancerPoint = pointOnCircle(
         myAstrolabe.cancerRadius,
@@ -822,11 +824,11 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: A
   const meridianTop = equatorRadius + 3;
   const meridianBottom = capricornRadius - 3;
   const meridianName = insertKashida('خط الزوال');
-  const meridianFace = elongate(arabicFont, meridianName, 12, meridianBottom - meridianTop);
-  const { left, right } = meridianFace.inkBox(meridianName, 12);
+  const meridianFace = elongate(arabicFont, meridianName, FONT_SIZES.large, meridianBottom - meridianTop);
+  const { left, right } = meridianFace.inkBox(meridianName, FONT_SIZES.large);
   if (right - left <= meridianBottom - meridianTop) {
     ctx.setFont(meridianFace);
-    ctx.font = '12px arabic';
+    ctx.font = `${FONT_SIZES.large}px arabic`;
     ctx.save();
     ctx.translate(1 + ctx.measureText(meridianName).actualBoundingBoxDescent, (meridianTop + meridianBottom) / 2);
     ctx.rotate(Math.PI / 2);
@@ -1043,11 +1045,11 @@ function labelLimbScale(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astro
   if (myAstrolabe.degreeScaleType !== 'none') {
     //There is a Degree scale
     radiusOffset = 8;
-    fontSizeText = 8;
+    fontSizeText = FONT_SIZES.medium;
   } else {
     // no degree scale
     radiusOffset = 18;
-    fontSizeText = 12;
+    fontSizeText = FONT_SIZES.large;
   }
 
   //Mark Hours
@@ -1105,7 +1107,7 @@ function labelLimbScale(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astro
     }
   } else if (myAstrolabe.hourMarkings === 'alphabet') {
     //symbol
-    ctx.font = '12px serif';
+    ctx.font = `${FONT_SIZES.large}px serif`;
     // draw cross at noon
     SVGToolKit.cross(ctx, 0, -(myAstrolabe.materRadius - 14));
     for (count = 0; count < 23; count++) {
@@ -1132,12 +1134,12 @@ function labelLimbScale(ctx: GraphicsContext, fonts: FontSet, myAstrolabe: Astro
   if (myAstrolabe.hourMarkings !== 'none') {
     //if there is a visible Hour Scale
     labelRadius = myAstrolabe.innerLimbRadius + 5;
-    fontSize = 8.0;
-    ctx.font = '8px serif';
+    fontSize = FONT_SIZES.medium;
+    ctx.font = `${fontSize}px serif`;
   } else {
     labelRadius = myAstrolabe.materRadius - 18;
-    fontSize = 10.0;
-    ctx.font = '12px serif';
+    fontSize = FONT_SIZES.large;
+    ctx.font = `${fontSize}px serif`;
   }
 
   const abjadForm = ABJAD_FORMS[myAstrolabe.degreeScaleType];
@@ -1222,7 +1224,7 @@ function labelLimbCells(
     outerRadius,
     toRadians(5),
     2,
-    hasHourRing ? 8 : 12,
+    hasHourRing ? FONT_SIZES.medium : FONT_SIZES.large,
     -1,
   );
   if (!hasHourRing) {
@@ -1365,7 +1367,7 @@ function buildNauticum(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
       ctx.stroke();
       if (count > 0) {
         // mark tens
-        ctx.font = '5px serif';
+        ctx.font = `${FONT_SIZES.xSmall}px serif`;
         SVGToolKit.centerText(
           ctx,
           myAstrolabe.scaleDigits(count * 10),
@@ -1388,7 +1390,7 @@ function buildNauticum(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
       ctx.stroke();
       if (count > 0) {
         // mark tens
-        ctx.font = '5px serif';
+        ctx.font = `${FONT_SIZES.xSmall}px serif`;
         SVGToolKit.centerText(
           ctx,
           myAstrolabe.scaleDigits(count * 10),
@@ -1450,15 +1452,15 @@ function buildNauticum(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   }
 
   // Label
-  ctx.font = '20px serif';
+  ctx.font = `${FONT_SIZES.xLarge}px serif`;
   SVGToolKit.centerText(ctx, 'SEPTENTRIO', 0, -(boxHalfSide + 10));
-  ctx.font = '20px serif';
+  ctx.font = `${FONT_SIZES.xLarge}px serif`;
   SVGToolKit.centerText(ctx, 'MERIDIES', 0, boxHalfSide + 20);
   ctx.rotate(toRadians(-90));
-  ctx.font = '20px serif';
+  ctx.font = `${FONT_SIZES.xLarge}px serif`;
   SVGToolKit.centerText(ctx, 'OCCIDENS', 0, -(boxHalfSide + 10));
   ctx.rotate(toRadians(-180));
-  ctx.font = '20px serif';
+  ctx.font = `${FONT_SIZES.xLarge}px serif`;
   SVGToolKit.centerText(ctx, 'ORIENS', 0, -(boxHalfSide + 10));
   ctx.rotate(toRadians(-90));
 }
@@ -1532,7 +1534,7 @@ function computeHousesofHeaven(ctx: GraphicsContext, myAstrolabe: Astrolabe): vo
   ctx.setLineDash([]); // set solid line
   // ================ End Draw Houses of Heaven Lines =================
   // ================ Label Houses of Heaven =================
-  ctx.font = '12px serif';
+  ctx.font = `${FONT_SIZES.large}px serif`;
   ctx.strokeStyle = ctx.fillStyle = '#808080';
 
   // check for southern hemisphere
@@ -1544,7 +1546,13 @@ function computeHousesofHeaven(ctx: GraphicsContext, myAstrolabe: Astrolabe): vo
   }
 
   for (let i = 0; i <= 11; i++) {
-    SVGToolKit.drawOutsideCircularText(ctx, hourArray[i], 10, -(-165 + i * 30), myAstrolabe.equatorRadius - 5);
+    SVGToolKit.drawOutsideCircularText(
+      ctx,
+      hourArray[i],
+      FONT_SIZES.large,
+      -(-165 + i * 30),
+      myAstrolabe.equatorRadius - 5,
+    );
   }
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   // ================ End Label Houses of Heaven =================

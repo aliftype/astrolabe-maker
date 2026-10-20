@@ -24,6 +24,7 @@ import { ThreePointCenter } from '../math/three-point-center.ts';
 import type { FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
+import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 
 /**
  * Draws the plate and its lines
@@ -163,9 +164,9 @@ function buildSaphea(ctx: GraphicsContext, myAstrolabe: Astrolabe, isRete: boole
     // First define the parallel that we will use for the arc of hours (30.5)
     y = myAstrolabe.universalLimbRadius / Math.sin(toRadians(30.5));
     r = myAstrolabe.universalLimbRadius / Math.tan(toRadians(30.5));
-    const fontSize = 7.0;
+    const fontSize = FONT_SIZES.medium;
     ctx.beginPath();
-    ctx.font = '7px serif';
+    ctx.font = `${FONT_SIZES.medium}px serif`;
     // define angles kludge
     const angles = [3.7, 8.0, 12.4, 17.2, 23.0];
     const anglesLeft = [4.4, 8.7, 13.2, 18.2, 23.9];
@@ -181,7 +182,7 @@ function buildSaphea(ctx: GraphicsContext, myAstrolabe: Astrolabe, isRete: boole
 
     ctx.rotate(toRadians(-180));
     ctx.beginPath();
-    ctx.font = '7px serif';
+    ctx.font = `${FONT_SIZES.medium}px serif`;
     // define angles kludge
     ctx.translate(0, -y);
     SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(6), fontSize, -270.5, r);
@@ -247,7 +248,7 @@ function buildSaphea(ctx: GraphicsContext, myAstrolabe: Astrolabe, isRete: boole
     }
 
     //label signs
-    ctx.font = '10px serif';
+    ctx.font = `${FONT_SIZES.large}px serif`;
     for (let i = 0; i < 3; i++) {
       const loc = [15, 45, 75];
       x = myAstrolabe.universalLimbRadius * Math.tan(toRadians(loc[i] / 2.0));
@@ -312,8 +313,8 @@ function labelLimbScale(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
 
   // Label the degree scale
   const labelRadius = myAstrolabe.universalLimbRadius + 10;
-  const fontSize = 8.0;
-  ctx.font = '8px serif';
+  const fontSize = FONT_SIZES.medium;
+  ctx.font = `${FONT_SIZES.medium}px serif`;
 
   //Mark degrees
   for (let i = 0; i < 4; i++) {
@@ -488,7 +489,7 @@ export function createRegula(fonts: FontSet, myAstrolabe: Astrolabe): string {
   //label ticks
   for (let i = 1; i <= 9; i++) {
     x = myAstrolabe.universalLimbRadius * Math.tan(toRadians((i * 10) / 2.0));
-    ctx.font = '7px serif';
+    ctx.font = `${FONT_SIZES.medium}px serif`;
     SVGToolKit.rightJustifyText(ctx, myAstrolabe.scaleDigits(i * 10), x - 1, 10);
     if (i < 9) {
       // We will do 270 later
@@ -497,7 +498,7 @@ export function createRegula(fonts: FontSet, myAstrolabe: Astrolabe): string {
   }
   for (let i = 0; i <= 9; i++) {
     x = myAstrolabe.universalLimbRadius * Math.tan(toRadians((i * 10) / 2.0));
-    ctx.font = '7px serif';
+    ctx.font = `${FONT_SIZES.medium}px serif`;
     if (i < 9) {
       // don't need 90
       ctx.fillText(' ' + myAstrolabe.scaleDigits(180 - i * 10), x, 18);

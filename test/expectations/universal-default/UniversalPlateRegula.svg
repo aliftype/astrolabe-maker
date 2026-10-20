@@ -192,41 +192,41 @@
 <path d="M80.029 542L80.029 546" stroke="#000000" stroke-width="0.4"/>
 <path d="M535.951 542L535.951 546" stroke="#000000" stroke-width="0.4"/>
 <path d="M76.049 542L76.049 546" stroke="#000000" stroke-width="0.4"/>
-<text transform="matrix(1 0 0 1 325.472 552)" font-size="7" text-anchor="end" fill="#000000">10</text>
-<text transform="matrix(1 0 0 1 284.528 552)" font-size="7" text-anchor="end" fill="#000000">350</text>
-<text transform="matrix(1 0 0 1 346.261 552)" font-size="7" text-anchor="end" fill="#000000">20</text>
-<text transform="matrix(1 0 0 1 263.739 552)" font-size="7" text-anchor="end" fill="#000000">340</text>
-<text transform="matrix(1 0 0 1 367.7 552)" font-size="7" text-anchor="end" fill="#000000">30</text>
-<text transform="matrix(1 0 0 1 242.3 552)" font-size="7" text-anchor="end" fill="#000000">330</text>
-<text transform="matrix(1 0 0 1 390.169 552)" font-size="7" text-anchor="end" fill="#000000">40</text>
-<text transform="matrix(1 0 0 1 219.831 552)" font-size="7" text-anchor="end" fill="#000000">320</text>
-<text transform="matrix(1 0 0 1 414.116 552)" font-size="7" text-anchor="end" fill="#000000">50</text>
-<text transform="matrix(1 0 0 1 195.884 552)" font-size="7" text-anchor="end" fill="#000000">310</text>
-<text transform="matrix(1 0 0 1 440.1 552)" font-size="7" text-anchor="end" fill="#000000">60</text>
-<text transform="matrix(1 0 0 1 169.9 552)" font-size="7" text-anchor="end" fill="#000000">300</text>
-<text transform="matrix(1 0 0 1 468.849 552)" font-size="7" text-anchor="end" fill="#000000">70</text>
-<text transform="matrix(1 0 0 1 141.151 552)" font-size="7" text-anchor="end" fill="#000000">290</text>
-<text transform="matrix(1 0 0 1 501.349 552)" font-size="7" text-anchor="end" fill="#000000">80</text>
-<text transform="matrix(1 0 0 1 108.651 552)" font-size="7" text-anchor="end" fill="#000000">280</text>
-<text transform="matrix(1 0 0 1 539 552)" font-size="7" text-anchor="end" fill="#000000">90</text>
-<text transform="matrix(1 0 0 1 306 560)" font-size="7" fill="#000000"> 180</text>
-<text transform="matrix(1 0 0 1 326.472 560)" font-size="7" fill="#000000"> 170</text>
-<text transform="matrix(1 0 0 1 285.528 560)" font-size="7" fill="#000000"> 190</text>
-<text transform="matrix(1 0 0 1 347.261 560)" font-size="7" fill="#000000"> 160</text>
-<text transform="matrix(1 0 0 1 264.739 560)" font-size="7" fill="#000000"> 200</text>
-<text transform="matrix(1 0 0 1 368.7 560)" font-size="7" fill="#000000"> 150</text>
-<text transform="matrix(1 0 0 1 243.3 560)" font-size="7" fill="#000000"> 210</text>
-<text transform="matrix(1 0 0 1 391.169 560)" font-size="7" fill="#000000"> 140</text>
-<text transform="matrix(1 0 0 1 220.831 560)" font-size="7" fill="#000000"> 220</text>
-<text transform="matrix(1 0 0 1 415.116 560)" font-size="7" fill="#000000"> 130</text>
-<text transform="matrix(1 0 0 1 196.884 560)" font-size="7" fill="#000000"> 230</text>
-<text transform="matrix(1 0 0 1 441.1 560)" font-size="7" fill="#000000"> 120</text>
-<text transform="matrix(1 0 0 1 170.9 560)" font-size="7" fill="#000000"> 240</text>
-<text transform="matrix(1 0 0 1 469.849 560)" font-size="7" fill="#000000"> 110</text>
-<text transform="matrix(1 0 0 1 142.151 560)" font-size="7" fill="#000000"> 250</text>
-<text transform="matrix(1 0 0 1 502.349 560)" font-size="7" fill="#000000"> 100</text>
-<text transform="matrix(1 0 0 1 109.651 560)" font-size="7" fill="#000000"> 260</text>
-<text transform="matrix(1 0 0 1 72 560)" font-size="7" fill="#000000"> 270</text>
+<text transform="matrix(1 0 0 1 325.472 552)" font-size="8" text-anchor="end" fill="#000000">10</text>
+<text transform="matrix(1 0 0 1 284.528 552)" font-size="8" text-anchor="end" fill="#000000">350</text>
+<text transform="matrix(1 0 0 1 346.261 552)" font-size="8" text-anchor="end" fill="#000000">20</text>
+<text transform="matrix(1 0 0 1 263.739 552)" font-size="8" text-anchor="end" fill="#000000">340</text>
+<text transform="matrix(1 0 0 1 367.7 552)" font-size="8" text-anchor="end" fill="#000000">30</text>
+<text transform="matrix(1 0 0 1 242.3 552)" font-size="8" text-anchor="end" fill="#000000">330</text>
+<text transform="matrix(1 0 0 1 390.169 552)" font-size="8" text-anchor="end" fill="#000000">40</text>
+<text transform="matrix(1 0 0 1 219.831 552)" font-size="8" text-anchor="end" fill="#000000">320</text>
+<text transform="matrix(1 0 0 1 414.116 552)" font-size="8" text-anchor="end" fill="#000000">50</text>
+<text transform="matrix(1 0 0 1 195.884 552)" font-size="8" text-anchor="end" fill="#000000">310</text>
+<text transform="matrix(1 0 0 1 440.1 552)" font-size="8" text-anchor="end" fill="#000000">60</text>
+<text transform="matrix(1 0 0 1 169.9 552)" font-size="8" text-anchor="end" fill="#000000">300</text>
+<text transform="matrix(1 0 0 1 468.849 552)" font-size="8" text-anchor="end" fill="#000000">70</text>
+<text transform="matrix(1 0 0 1 141.151 552)" font-size="8" text-anchor="end" fill="#000000">290</text>
+<text transform="matrix(1 0 0 1 501.349 552)" font-size="8" text-anchor="end" fill="#000000">80</text>
+<text transform="matrix(1 0 0 1 108.651 552)" font-size="8" text-anchor="end" fill="#000000">280</text>
+<text transform="matrix(1 0 0 1 539 552)" font-size="8" text-anchor="end" fill="#000000">90</text>
+<text transform="matrix(1 0 0 1 306 560)" font-size="8" fill="#000000"> 180</text>
+<text transform="matrix(1 0 0 1 326.472 560)" font-size="8" fill="#000000"> 170</text>
+<text transform="matrix(1 0 0 1 285.528 560)" font-size="8" fill="#000000"> 190</text>
+<text transform="matrix(1 0 0 1 347.261 560)" font-size="8" fill="#000000"> 160</text>
+<text transform="matrix(1 0 0 1 264.739 560)" font-size="8" fill="#000000"> 200</text>
+<text transform="matrix(1 0 0 1 368.7 560)" font-size="8" fill="#000000"> 150</text>
+<text transform="matrix(1 0 0 1 243.3 560)" font-size="8" fill="#000000"> 210</text>
+<text transform="matrix(1 0 0 1 391.169 560)" font-size="8" fill="#000000"> 140</text>
+<text transform="matrix(1 0 0 1 220.831 560)" font-size="8" fill="#000000"> 220</text>
+<text transform="matrix(1 0 0 1 415.116 560)" font-size="8" fill="#000000"> 130</text>
+<text transform="matrix(1 0 0 1 196.884 560)" font-size="8" fill="#000000"> 230</text>
+<text transform="matrix(1 0 0 1 441.1 560)" font-size="8" fill="#000000"> 120</text>
+<text transform="matrix(1 0 0 1 170.9 560)" font-size="8" fill="#000000"> 240</text>
+<text transform="matrix(1 0 0 1 469.849 560)" font-size="8" fill="#000000"> 110</text>
+<text transform="matrix(1 0 0 1 142.151 560)" font-size="8" fill="#000000"> 250</text>
+<text transform="matrix(1 0 0 1 502.349 560)" font-size="8" fill="#000000"> 100</text>
+<text transform="matrix(1 0 0 1 109.651 560)" font-size="8" fill="#000000"> 260</text>
+<text transform="matrix(1 0 0 1 72 560)" font-size="8" fill="#000000"> 270</text>
 <path d="M311 392A5 5 0 0 1 301 392A5 5 0 0 1 311 392" stroke="#000000" stroke-width="0.4"/>
 <path d="M301 392L311 392" stroke="#000000" stroke-width="0.4"/>
 <path d="M306 387L306 397" stroke="#000000" stroke-width="0.4"/>

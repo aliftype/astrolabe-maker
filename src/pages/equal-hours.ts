@@ -35,6 +35,7 @@ import { ThreePointCenter } from '../math/three-point-center.ts';
 import type { FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
+import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 
 //todo add colors, add latitude
 
@@ -196,14 +197,14 @@ function drawScales(ctx: GraphicsContext, astrolabe: Astrolabe, isColor: boolean
   ctx.rotate(toRadians(-90));
 
   //Mark degrees
-  ctx.font = '10px serif';
+  ctx.font = `${FONT_SIZES.large}px serif`;
   for (count = 1; count <= 9; count++) {
     if (count === 9) {
       // 90 is offset
       SVGToolKit.drawInsideCircularText(
         ctx,
         '+' + astrolabe.scaleDigits(count * 10),
-        5,
+        FONT_SIZES.large,
         -(-90 + count * 10 - 1.2),
         482,
       );
@@ -211,7 +212,7 @@ function drawScales(ctx: GraphicsContext, astrolabe: Astrolabe, isColor: boolean
       SVGToolKit.drawInsideCircularText(
         ctx,
         '+' + astrolabe.scaleDigits(count * 10) + '+',
-        5,
+        FONT_SIZES.large,
         -(-90 + count * 10),
         482,
       );
@@ -285,7 +286,7 @@ function drawHourLines(ctx: GraphicsContext, myAstrolabe: Astrolabe, isColor: bo
     count = 7;
   }
 
-  ctx.font = '10px serif';
+  ctx.font = `${FONT_SIZES.large}px serif`;
   for (let i = 1; i < count; i++) {
     // get angles for each arc
     const solarAltitude1 = toDegrees(
@@ -341,11 +342,35 @@ function drawHourLines(ctx: GraphicsContext, myAstrolabe: Astrolabe, isColor: bo
 
       // label
       if (labelAngle1 > 270) {
-        SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(12 - i), 5, -labelAngle1, workingRadius + 13);
-        SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(i), 5, -labelAngle1, workingRadius + 28);
+        SVGToolKit.drawInsideCircularText(
+          ctx,
+          myAstrolabe.scaleDigits(12 - i),
+          FONT_SIZES.large,
+          -labelAngle1,
+          workingRadius + 13,
+        );
+        SVGToolKit.drawInsideCircularText(
+          ctx,
+          myAstrolabe.scaleDigits(i),
+          FONT_SIZES.large,
+          -labelAngle1,
+          workingRadius + 28,
+        );
       } else {
-        SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(12 - i), 5, -labelAngle2, workingRadius + 13);
-        SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(i), 5, -labelAngle2, workingRadius + 28);
+        SVGToolKit.drawInsideCircularText(
+          ctx,
+          myAstrolabe.scaleDigits(12 - i),
+          FONT_SIZES.large,
+          -labelAngle2,
+          workingRadius + 13,
+        );
+        SVGToolKit.drawInsideCircularText(
+          ctx,
+          myAstrolabe.scaleDigits(i),
+          FONT_SIZES.large,
+          -labelAngle2,
+          workingRadius + 28,
+        );
       }
 
       //set clipping
@@ -363,7 +388,7 @@ function drawHourLines(ctx: GraphicsContext, myAstrolabe: Astrolabe, isColor: bo
       ctx.restore();
     }
   }
-  SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(12), 5, -359, workingRadius + 13);
+  SVGToolKit.drawInsideCircularText(ctx, myAstrolabe.scaleDigits(12), FONT_SIZES.large, -359, workingRadius + 13);
 }
 
 function drawBackGrid(ctx: GraphicsContext, isColor: boolean, forCAD: boolean): void {
@@ -427,7 +452,7 @@ function labelBackGrid(ctx: GraphicsContext, myAstrolabe: Astrolabe, isColor: bo
 
   ctx.translate(468, 0);
   // Add months
-  ctx.font = '10px serif';
+  ctx.font = `${FONT_SIZES.large}px serif`;
   ctx.rotate(toRadians(90));
   for (let i = 0; i < 12; i++) {
     const x = 489.6 - i * 14.4 - 3;
@@ -441,7 +466,7 @@ function labelBackGrid(ctx: GraphicsContext, myAstrolabe: Astrolabe, isColor: bo
     SVGToolKit.drawInsideCircularText(
       ctx,
       myAstrolabe.scaleDigits(count),
-      5,
+      FONT_SIZES.large,
       -(-180 + count * interval - interval / 2.0),
       500,
     );
@@ -472,13 +497,19 @@ function labelBackGrid(ctx: GraphicsContext, myAstrolabe: Astrolabe, isColor: bo
         SVGToolKit.drawInsideCircularText(
           ctx,
           altitudeList[index],
-          5,
+          FONT_SIZES.large,
           -(-180 + j * interval + interval / 2.0),
           316.8 + i * 14.4 + 10,
         );
         index++;
       } else {
-        SVGToolKit.drawInsideCircularText(ctx, 'o', 5, -(-180 + j * interval + interval / 2.0), 316.8 + i * 14.4 + 10);
+        SVGToolKit.drawInsideCircularText(
+          ctx,
+          'o',
+          FONT_SIZES.large,
+          -(-180 + j * interval + interval / 2.0),
+          316.8 + i * 14.4 + 10,
+        );
       }
     }
   }
@@ -517,7 +548,7 @@ function drawMedallion(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
 
   // label medallion as "Tabula Bisexti"
   // Label Tabula Bisexti
-  ctx.font = '20px serif';
+  ctx.font = `${FONT_SIZES.xLarge}px serif`;
   ctx.beginPath();
   SVGToolKit.centerText(ctx, 'Tabula Bisexti', 0, 5);
 
@@ -567,12 +598,12 @@ function drawMedallion(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
 
   // Label location, Latitude, time correction
   // Label location and latitude
-  ctx.font = '12px serif';
+  ctx.font = `${FONT_SIZES.large}px serif`;
   ctx.beginPath();
   SVGToolKit.centerText(ctx, myAstrolabe.scaleDigits(latitudeLabel(myAstrolabe)), 0, -40);
   ctx.beginPath();
   SVGToolKit.centerText(ctx, myAstrolabe.scaleDigits(myAstrolabe.location.locationName), 0, 60);
-  ctx.font = '10px serif';
+  ctx.font = `${FONT_SIZES.medium}px serif`;
   ctx.beginPath();
   SVGToolKit.centerText(
     ctx,
@@ -591,7 +622,7 @@ function drawMedallion(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
   // label year
   // Label year
   ctx.rotate(toRadians(90));
-  ctx.font = '18px serif';
+  ctx.font = `${FONT_SIZES.xLarge}px serif`;
   ctx.fillText(myAstrolabe.scaleDigits(year), -170, 6);
   ctx.beginPath();
   ctx.moveTo(-175, 10);
@@ -609,7 +640,7 @@ function drawMedallion(ctx: GraphicsContext, myAstrolabe: Astrolabe): void {
     const rotation = (360.0 / 28.0) * i;
     ctx.rotate(toRadians(rotation));
     ctx.beginPath();
-    ctx.font = '12px serif';
+    ctx.font = `${FONT_SIZES.large}px serif`;
     if (dominicalSeguenceList[i].length > 1) {
       ctx.beginPath();
       SVGToolKit.centerText(ctx, dominicalSeguenceList[i].substring(0, 1), 0, -(medallionRadius - 33));

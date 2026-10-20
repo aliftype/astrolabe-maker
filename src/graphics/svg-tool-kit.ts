@@ -172,8 +172,11 @@ function splitBezier(points: Point[], t: number): [Point[], Point[]] {
   return [left, right];
 }
 
-/** Label sizes in descending order. */
-export const LABEL_SIZES = [20, 12, 8, 6, 5];
+/** Label sizes in points. */
+export const FONT_SIZES = { xLarge: 20, large: 12, medium: 8, small: 6, xSmall: 5 } as const;
+
+/** Label font sizes in descending order. */
+export const LABEL_SIZES: number[] = Object.values(FONT_SIZES);
 
 /** Returns the largest label size that does not exceed size, or the smallest if none fits. */
 export function labelSizeAtMost(size: number): number {
