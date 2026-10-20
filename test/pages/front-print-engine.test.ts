@@ -141,7 +141,7 @@ describe('FrontPrintEngine', () => {
     a.location.setLocation('300345N 0311459E');
     a.location.locationName = 'القاهرة، مصر';
     expect(FrontPrintEngine.detailedPlateInscription(a)).to.deep.equal([
-      [['مدينة القاهرة، مصر']],
+      [['مدينة القاهرة']],
       [['عرض', 'ل ج', 'ساعاته', 'يج نو']],
       [['طول', 'لا يد', 'شرقي']],
       [['تصحيح الوقت']],
@@ -190,7 +190,9 @@ describe('FrontPrintEngine', () => {
     a.plateLabels = 'detailed';
     a.almucantarNumbers = 'both-sides';
     a.location.locationName = 'القاهرة، مصر';
-    expect(FrontPrintEngine.createFront(fonts, a)).to.match(/direction="rtl" xml:lang="ar"[^>]*>مدينة القاهرة، مصر</);
+    const svg = FrontPrintEngine.createFront(fonts, a);
+    expect(svg, 'the city without its country').to.match(/direction="rtl" xml:lang="ar"[^>]*>القاهرة</);
+    expect(svg).to.not.include('مصر');
   });
 
   it('labels an Arabic plate', () => {
@@ -216,16 +218,17 @@ describe('FrontPrintEngine', () => {
     const sides = (copies: { x: number }[]) => copies.map(({ x }) => Math.sign(x - 306));
 
     // The latitude and the longest day share a line, read right to left, under the north point and inside the tropic
-    // of Cancer. The meridian stops at the north point and starts again under the inscription.
+    // of Cancer. The meridian runs through the inscription from rim to rim.
     const inscription = ['عرض', 'ل ج', 'ساعاته', 'يج نو'].map((text) => textPlacements(text)[0]);
     expect(new Set(inscription.map(({ y }) => y)).size, 'on one line').to.equal(1);
     const starts = inscription.map(({ x }) => x);
     expect(starts, 'right to left').to.deep.equal(starts.toSorted((p, q) => q - p));
     expect(inscription[0].y, 'under the north point').to.be.greaterThan(northPoint);
     for (const { x, y } of inscription) expect(Math.hypot(x - 306, y - 396)).to.be.lessThan(a.cancerRadius);
-    const [, inscriptionEnd, meridianEnd] = svg.match(/M306 [\d.]+L306 ([\d.]+)M306 ([\d.]+)L306/)!.map(Number);
-    expect(meridianEnd, 'the meridian stops at the north point').to.be.closeTo(northPoint, 0.01);
-    expect(inscriptionEnd, 'and starts again under the inscription').to.be.greaterThan(inscription[0].y);
+    expect(inscription[2].x - 306, 'the longest day ends 3 units left of the meridian').to.be.closeTo(-3, 0.01);
+    const [, meridianBottom, meridianTop] = svg.match(/396M306 ([\d.]+)L306 ([\d.]+)"/)!.map(Number);
+    expect(meridianBottom - 396, 'the meridian runs from the rim').to.be.closeTo(a.capricornRadius, 0.01);
+    expect(396 - meridianTop, 'to the rim').to.be.closeTo(a.capricornRadius, 0.01);
 
     // The horizon names are filled outlines below the horizon and inside the plate.
     expect(svg).to.not.include('المشـرق');
