@@ -86,7 +86,7 @@ place-separator = {", "}
 ## Inscriptions
 
 inscriptions-heading = Inscriptions
-inscriptions = Inscription language
+inscriptions = Language
 inscriptions-tooltip =
     .title = Language of the astrolabe's inscriptions
 inscriptions-english = English
@@ -102,6 +102,16 @@ inscriptions-font-tooltip =
 inscriptions-font-file = Add a file…
 inscriptions-text-features = Text features
 inscriptions-number-features = Number features
+
+## Options for all pages
+
+pages-heading = Pages
+pages-throne = Show throne
+pages-throne-tooltip =
+    .title = Show throne
+pages-registration-marks = Registration marks
+pages-registration-marks-tooltip =
+    .title = Show printing registration marks
 
 ## OpenType features
 
@@ -236,12 +246,6 @@ front-almucantar-numbers-tooltip =
     .title = { front-almucantar-numbers }
 front-almucantar-numbers-both-sides = Both sides of the meridian
 front-almucantar-numbers-meridian = On the meridian
-front-throne = Show throne
-front-throne-tooltip =
-    .title = Show throne
-front-registration-marks = Registration marks
-front-registration-marks-tooltip =
-    .title = Show printing registration marks
 front-azimuth-lines = Show azimuth lines
 front-azimuth-lines-tooltip =
     .title = Show azimuth lines

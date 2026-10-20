@@ -18,7 +18,7 @@ import {
   nameAfterCoordinateChange,
   nameAfterLanguageChange,
 } from './cities.ts';
-import type { InputControl } from './controls.ts';
+import { type InputControl, PAGES_CONTROLS } from './controls.ts';
 import { formatMessage, isMessageId, l10n, localize, setLanguage } from './l10n.ts';
 import type { MessageId } from './messages.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages } from './pages.ts';
@@ -278,8 +278,7 @@ function createControl(control: InputControl): HTMLLabelElement {
       control.set(astrolabe, checkbox.checked);
       changed();
     });
-    label.className = 'checkbox';
-    label.append(checkbox, text);
+    label.append(text, checkbox);
     inputs.set(control, checkbox);
   }
   return label;
@@ -326,6 +325,8 @@ for (const tab of TABS) {
   options.append(panel);
   panels.set(tab, panel);
 }
+
+document.querySelector('#pagesHeading')!.after(...PAGES_CONTROLS.map(createControl));
 
 locationTab.innerHTML = settingsIcon;
 locationTab.addEventListener('click', () => {

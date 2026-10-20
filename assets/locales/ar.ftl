@@ -82,7 +82,7 @@ place-separator = {"، "}
 ## Inscriptions
 
 inscriptions-heading = الكتابة
-inscriptions = لغة الكتابة
+inscriptions = اللغة
 inscriptions-tooltip =
     .title = لغة الكتابة على الأسطرلاب
 inscriptions-english = الإنجليزية
@@ -98,6 +98,16 @@ inscriptions-font-tooltip =
 inscriptions-font-file = أضف ملفًا…
 inscriptions-text-features = خصائص النص
 inscriptions-number-features = خصائص الأعداد
+
+## Options for all pages
+
+pages-heading = الصفحات
+pages-throne = اعرض الكرسي
+pages-throne-tooltip =
+    .title = اعرض الكرسي
+pages-registration-marks = علامات التسجيل
+pages-registration-marks-tooltip =
+    .title = اعرض علامات التسجيل للطباعة
 
 ## OpenType features
 
@@ -227,12 +237,6 @@ front-almucantar-numbers-tooltip =
     .title = { front-almucantar-numbers }
 front-almucantar-numbers-both-sides = على جانبي خط الزوال
 front-almucantar-numbers-meridian = على خط الزوال
-front-throne = اعرض الكرسي
-front-throne-tooltip =
-    .title = اعرض الكرسي
-front-registration-marks = علامات التسجيل
-front-registration-marks-tooltip =
-    .title = اعرض علامات التسجيل للطباعة
 front-azimuth-lines = اعرض خطوط السموت
 front-azimuth-lines-tooltip =
     .title = اعرض خطوط السموت

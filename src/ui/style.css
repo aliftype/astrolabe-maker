@@ -363,8 +363,12 @@ main {
 }
 
 .panel h2 {
-  margin: 0 0 0.3em;
+  margin: 0;
   font-size: 1.25em;
+}
+
+.panel h2:not(:first-child) {
+  margin-top: 0.6em;
 }
 
 .panel label {
@@ -374,13 +378,13 @@ main {
   gap: 0.5em;
 }
 
-.panel label.checkbox {
-  justify-content: flex-start;
+.panel .caption {
+  margin: 0.6em 0 0;
+  font-weight: bold;
 }
 
-.panel .caption {
-  margin: 0;
-  font-weight: bold;
+.panel h2 + .caption {
+  margin-top: 0;
 }
 
 .panel hr,

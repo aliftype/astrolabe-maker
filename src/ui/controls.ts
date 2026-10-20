@@ -52,6 +52,24 @@ const climateOnly = (a: Astrolabe) => a.frontPrintOption === 'climate-only';
 const hasPlate = (a: Astrolabe) => a.frontPrintOption === 'climate-and-mater' || a.frontPrintOption === 'climate-only';
 const hasClimatePlate = (a: Astrolabe) => hasPlate(a) && !a.showHorizonPlate;
 
+/** Settings shared by all pages. */
+export const PAGES_CONTROLS: CheckboxControl[] = [
+  {
+    kind: 'checkbox',
+    label: 'pages-throne',
+    title: 'pages-throne-tooltip',
+    get: (a) => a.showThrone,
+    set: (a, v) => (a.showThrone = v),
+  },
+  {
+    kind: 'checkbox',
+    label: 'pages-registration-marks',
+    title: 'pages-registration-marks-tooltip',
+    get: (a) => a.showRegistrationMarks,
+    set: (a, v) => (a.showRegistrationMarks = v),
+  },
+];
+
 export const FRONT_CONTROLS: Control[] = [
   {
     kind: 'select',
@@ -123,20 +141,6 @@ export const FRONT_CONTROLS: Control[] = [
     get: (a) => a.almucantarNumbers,
     set: (a, value: AlmucantarNumbers) => (a.almucantarNumbers = value),
     enabled: hasClimatePlate,
-  },
-  {
-    kind: 'checkbox',
-    label: 'front-throne',
-    title: 'front-throne-tooltip',
-    get: (a) => a.showThrone,
-    set: (a, v) => (a.showThrone = v),
-  },
-  {
-    kind: 'checkbox',
-    label: 'front-registration-marks',
-    title: 'front-registration-marks-tooltip',
-    get: (a) => a.showRegistrationMarks,
-    set: (a, v) => (a.showRegistrationMarks = v),
   },
   { kind: 'separator' },
   {
@@ -492,8 +496,9 @@ export const EXTRAS_CONTROLS: Control[] = [
   },
 ];
 
-/** Select and checkbox controls from all tabs */
+/** Select and checkbox controls from the general settings and all tabs */
 export const INPUT_CONTROLS: InputControl[] = [
+  ...PAGES_CONTROLS,
   ...FRONT_CONTROLS,
   ...BACK_CONTROLS,
   ...RETE_CONTROLS,
