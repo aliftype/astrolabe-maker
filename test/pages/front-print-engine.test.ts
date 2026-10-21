@@ -459,13 +459,15 @@ describe('FrontPrintEngine', () => {
   });
 
   it('justifies two equal columns and centres text that cannot stretch to fit', () => {
-    // With the longitude, every part has words to stretch; without it, the latitude and the longest day are numbers
-    // alone, under their labels.
-    for (const [location, name, showLongitude] of [
-      ['333000N 0361800E', 'دمشق، سوريا', true],
-      ['300345N 0311459E', 'القاهرة، مصر', false],
+    // With the longitude, every part can stretch: at its words, or in digits, at the letters of the time correction;
+    // without it, the latitude and the longest day are numbers alone, under their labels.
+    for (const [location, name, showLongitude, textNumerals] of [
+      ['333000N 0361800E', 'دمشق، سوريا', true, 'abjad'],
+      ['300345N 0311459E', 'القاهرة، مصر', false, 'abjad'],
+      ['300345N 0311459E', 'القاهرة، مصر', true, 'european'],
     ] as const) {
       const a = arabicAstrolabe();
+      a.textNumerals = textNumerals;
       a.location.setLocation(location);
       a.location.locationName = name;
       a.showLongitude = showLongitude;
@@ -475,6 +477,8 @@ describe('FrontPrintEngine', () => {
       const cells = FrontPrintEngine.detailedPlateInscription(a).flat();
       const numbers = new Set(cells.flatMap((runs) => runs.filter((_, i) => i % 2)));
       const words = new Set(cells.flatMap((runs) => runs.flatMap((run, i) => (i % 2 ? [run] : run.split(' ')))));
+      // Stretch words and unit letters such as د and ث in decimal labels.
+      const canStretch = (text: string) => !numbers.has(text) || (textNumerals !== 'abjad' && /\p{L}/u.test(text));
       // Measure each word's right edge and width after applying features and elongation.
       const placed = [...svg.matchAll(/<text transform="matrix\(([^)]*)\)"([^>]*)>([^<]*)<\/text>/g)]
         .map(([, matrix, attributes, text]) => {
@@ -489,7 +493,7 @@ describe('FrontPrintEngine', () => {
         })
         .filter(({ text, y }) => words.has(text) && y > 396);
       for (const { text, isElongated } of placed) {
-        if (numbers.has(text)) expect(isElongated, `${text} is a number`).to.equal(false);
+        if (!canStretch(text)) expect(isElongated, `${text} is a number`).to.equal(false);
       }
       // Group horizontal bounds by row and side.
       const parts = new Map<string, typeof placed>();
@@ -503,11 +507,11 @@ describe('FrontPrintEngine', () => {
         right: Math.max(...partWords.map(({ x }) => x)),
       }));
       const columnWidth = Math.max(...extents.map(({ left, right }) => right - left));
-      expect(extents.some(({ texts }) => texts.every((text) => numbers.has(text)))).to.equal(!showLongitude);
+      expect(extents.some(({ texts }) => !texts.some(canStretch))).to.equal(!showLongitude);
       for (const { texts, left, right } of extents) {
         const side = Math.sign(right - 306);
         expect((left + right) / 2, `${texts} centred`).to.be.closeTo(306 + side * (3 + columnWidth / 2), 0.2);
-        if (texts.every((text) => numbers.has(text))) {
+        if (!texts.some(canStretch)) {
           expect(right - left, `${texts} at its own width`).to.be.below(columnWidth - 1);
         } else {
           expect(right - left, `${texts} justified`).to.be.closeTo(columnWidth, 0.3);
@@ -621,8 +625,8 @@ describe('FrontPrintEngine', () => {
     // Cairo, at 30°3′ and 31°14′ with a longest day of 13 hours 56 minutes and a time correction of 4 minutes 59
     // seconds.
     expect(texts('abjad')).to.include.members(['ل ج', 'يج نو', 'لا يد', 'د', 'نط']);
-    expect(texts('european')).to.include.members(['30°3′', '13 56', '31°14′', '4د 59ث']);
-    expect(texts('arabic')).to.include.members(['٣٠°٣′', '١٣ ٥٦', '٣١°١٤′', '٤د ٥٩ث']);
+    expect(texts('european')).to.include.members(['30°3′', '13\u200756', '31°14′', '4د 59ث']);
+    expect(texts('arabic')).to.include.members(['٣٠°٣′', '١٣\u2007٥٦', '٣١°١٤′', '٤د ٥٩ث']);
   });
 
   it('appends the decimal correction and unit letters to the time correction label', () => {

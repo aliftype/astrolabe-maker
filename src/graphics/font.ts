@@ -126,6 +126,15 @@ export class Font {
     });
   }
 
+  /** Returns a face like this one with the given values for variation axes, in the format of variationSettings. */
+  withVariations(variationSettings: string): Font {
+    return new Font(this.family, this.data, {
+      featureSettings: this.featureSettings,
+      variationSettings,
+      numberFeatureSettings: this.numberFeatureSettings,
+    });
+  }
+
   /** Returns HarfBuzz features using numberFeatureSettings for digits and featureSettings for the rest of the text. */
   private featuresFor(text: string): hb.Feature[] {
     if (this.numberFeatureSettings === this.featureSettings) return this.hbFeatures;

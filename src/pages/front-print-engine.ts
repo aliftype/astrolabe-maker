@@ -50,11 +50,11 @@ function computeTropics(ctx: GraphicsContext, astrolabe: Astrolabe): void {
 }
 
 /**
- * Put the city first (Oxford 55331, Sarma C031). Without longitude, put latitude and longest day below their labels
- * (Oxford 37148). With longitude, put both values on one line.
+ * Put the city first (Oxford 55331, Sarma C031). Put latitude and longest day on one line when showing longitude and
+ * below their labels otherwise (Oxford 37148).
  *
- * Skip zero components in abjad. Spell out units for angles under 1° and time corrections. With digits use degree and
- * minute signs, and د and ث for the correction.
+ * Omit zero components in abjad. Spell out units for angles under 1° and time corrections. With digits use degree and
+ * minute signs, a figure space between hours and minutes, and د and ث for corrections.
  */
 export function detailedPlateInscription(astrolabe: Astrolabe): string[][][] {
   const { locationName, latDegrees, latMinutes, latHemisphere, latitude } = astrolabe.location;
@@ -65,7 +65,7 @@ export function detailedPlateInscription(astrolabe: Astrolabe): string[][][] {
   const secondWords = { zero: 'ثانية', one: 'ثانية', two: 'ثانيتان', few: 'ثوان', many: 'ثانية', other: 'ثانية' };
   const text = (n: number) => astrolabe.textNumber(n);
   const withMinutes = (whole: number, minutes: number) =>
-    [text(whole), minutes ? text(minutes) : ''].filter(Boolean).join(' ');
+    [text(whole), minutes ? text(minutes) : ''].filter(Boolean).join(isAbjad ? ' ' : '\u2007');
   const angle = (degrees: number, minutes: number) => {
     if (!isAbjad) return [`${text(degrees)}°` + (minutes ? `${text(minutes)}′` : '')];
     if (!degrees && minutes) return [text(minutes), minuteWords[plurals.select(minutes)]];
@@ -547,9 +547,9 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
   ctx.lang = 'ar';
   const distance = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
 
-  // Split the inscription at the meridian and justify both columns to the widest half-row. Centre text that cannot
-  // stretch to that width. Leave numbers unchanged. Fit at up to size 12, 1.25 em between baselines and 3 units
-  // clear of the boundaries (Oxford 47632 and 37148).
+  // Justify both columns to the widest half-row (Oxford 47632 and 37148). Centre text that cannot stretch to that
+  // width. Stretch only the unit letters in decimal numbers. Leave 3 units of clearance and 1.25 em between
+  // baselines.
   const northPoint = equatorRadius * Math.tan(latitude / 2);
   ctx.font = `${FONT_SIZES.large}px arabic`;
   const space = ctx.measureText(' ').width;
@@ -579,15 +579,22 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
     for (let next = 2; next < words.length; next++) if (imbalance(next) < imbalance(count)) count = next;
     return count;
   };
+  /** Only unit letters such as د and ث can stretch. Keep abjad numbers intact. */
+  const isStretchable = (number: string) => astrolabe.textNumerals !== 'abjad' && /\p{L}/u.test(number);
   /** Stretch the words to fill the line if possible. */
   const justify = (words: Word[], width: number) => {
     const texts = words.map(({ text, face }) => (face === arabicFont ? insertKashida(text) : text));
-    const stretch = (elongated: Font) =>
-      words.map((word, i) =>
-        word.face === arabicFont
-          ? { ...word, text: texts[i], face: elongated, width: elongated.stringWidth(texts[i], FONT_SIZES.large) }
-          : word,
-      );
+    const stretch = (elongated: Font) => {
+      const elongatedNumbers = numberFont.withVariations(elongated.variationSettings);
+      return words.map((word, i) => {
+        if (word.face === arabicFont) {
+          return { ...word, text: texts[i], face: elongated, width: elongated.stringWidth(texts[i], FONT_SIZES.large) };
+        }
+        return isStretchable(word.text)
+          ? { ...word, face: elongatedNumbers, width: elongatedNumbers.stringWidth(word.text, FONT_SIZES.large) }
+          : word;
+      });
+    };
     const stretched = stretch(elongateWithin(arabicFont, (elongated) => wordsWidth(stretch(elongated)), width));
     return width - wordsWidth(stretched) < 0.5 ? stretched : words;
   };

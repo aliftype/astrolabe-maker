@@ -58,12 +58,7 @@ export function elongate(face: Font, text: string, size: number, maxWidth: numbe
  */
 export function elongateWithin(face: Font, width: (elongated: Font) => number, maxWidth: number): Font {
   if (!face.axes[ELONGATION_AXIS]) return face;
-  const elongated = (value: number) =>
-    new Font(face.family, face.data, {
-      featureSettings: face.featureSettings,
-      variationSettings: `'${ELONGATION_AXIS}' ${value}`,
-      numberFeatureSettings: face.numberFeatureSettings,
-    });
+  const elongated = (value: number) => face.withVariations(`'${ELONGATION_AXIS}' ${value}`);
   let { min: low, max: high } = face.axes[ELONGATION_AXIS];
   while (high - low > 0.1) {
     const value = (low + high) / 2;
