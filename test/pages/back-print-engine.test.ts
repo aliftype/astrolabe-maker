@@ -5,20 +5,10 @@ import { Font, FontSet } from '../../src/graphics/font.ts';
 import * as SVGToolKit from '../../src/graphics/svg-tool-kit.ts';
 import { setInscriptionFonts } from '../../src/inscriptions.ts';
 import * as BackPrintEngine from '../../src/pages/back-print-engine.ts';
-import { loadFonts, loadKashida } from '../helpers.ts';
+import { bentOutlines, loadFonts, loadKashida } from '../helpers.ts';
 
 const fonts = loadFonts();
 loadKashida();
-
-/** Returns the points of each bent outline in the SVG, with their radii and angles clockwise from the top. */
-function bentOutlines(svg: string): { radius: number; angle: number }[][] {
-  return [...svg.matchAll(/<path d="(M[^"]*Q[^"]*)" fill="#000000"\/>/g)].map(([, d]) =>
-    [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]) => {
-      const [dx, dy] = [Number(x) - 306, Number(y) - 396];
-      return { radius: Math.hypot(dx, dy), angle: ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360 };
-    }),
-  );
-}
 
 describe('BackPrintEngine', () => {
   it('leaves the location name, longitude and time correction to the plate', () => {
@@ -35,7 +25,7 @@ describe('BackPrintEngine', () => {
       ['all', 10],
     ] as const) {
       const a = new Astrolabe();
-      a.altitudeNumerals = 'abjad';
+      a.scaleNumerals = 'abjad';
       a.backScaleLayout = 'cells';
       a.altitudeQuadrants = altitudeQuadrants;
       a.altitudeNumbering = altitudeNumbering;
@@ -76,7 +66,7 @@ describe('BackPrintEngine', () => {
   it('centres Arabic zodiac names in their signs and numbers the degrees in abjad', () => {
     const a = new Astrolabe();
     a.inscriptionLanguage = 'arabic';
-    a.altitudeNumerals = 'abjad';
+    a.scaleNumerals = 'abjad';
     a.backScaleLayout = 'cells';
     a.altitudeNumbering = 5;
     // The wider rim accommodates labels at the altitude number size.
@@ -110,7 +100,7 @@ describe('BackPrintEngine', () => {
   it('labels the calendar ring with Arabic months and abjad days', () => {
     const a = new Astrolabe();
     a.inscriptionLanguage = 'arabic';
-    a.altitudeNumerals = 'abjad';
+    a.scaleNumerals = 'abjad';
     a.backScaleLayout = 'cells';
     a.altitudeNumbering = 5;
     a.concentricCalendar = true;
@@ -135,7 +125,7 @@ describe('BackPrintEngine', () => {
     for (const hasDots of [false, true]) {
       const a = new Astrolabe();
       a.inscriptionLanguage = 'arabic';
-      a.altitudeNumerals = 'abjad';
+      a.scaleNumerals = 'abjad';
       a.backScaleLayout = 'cells';
       a.altitudeNumbering = 5;
       if (hasDots) {
@@ -154,7 +144,7 @@ describe('BackPrintEngine', () => {
   it('writes the selected Arabic month names on the calendar ring', () => {
     const a = new Astrolabe();
     a.inscriptionLanguage = 'arabic';
-    a.altitudeNumerals = 'abjad';
+    a.scaleNumerals = 'abjad';
     a.backScaleLayout = 'cells';
     a.altitudeNumbering = 5;
     // Skip the rim's 120 outlines to reach the month names and day numbers.
@@ -172,7 +162,7 @@ describe('BackPrintEngine', () => {
   it('names and numbers both shadows in Arabic', () => {
     const a = new Astrolabe();
     a.inscriptionLanguage = 'arabic';
-    a.altitudeNumerals = 'abjad';
+    a.scaleNumerals = 'abjad';
     a.shadowSquareNumbers = 'detailed';
     a.bottomLeft = '7-shadow-square';
     a.bottomRight = '12-shadow-square';
@@ -236,7 +226,7 @@ describe('BackPrintEngine', () => {
   it('keeps the shadow numbers and the lunar mansions in place with or without dots', () => {
     const a = new Astrolabe();
     a.inscriptionLanguage = 'arabic';
-    a.altitudeNumerals = 'abjad';
+    a.scaleNumerals = 'abjad';
     a.shadowSquareNumbers = 'detailed';
     a.backScaleLayout = 'cells';
     a.bottomLeft = '7-shadow-square';

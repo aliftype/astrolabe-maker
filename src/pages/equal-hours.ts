@@ -607,13 +607,12 @@ function drawMedallion(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.beginPath();
   SVGToolKit.centerText(
     ctx,
-    astrolabe.scaleDigits(
-      AstroMath.getTimeCorrection(
-        astrolabe.location.lonDegrees,
-        astrolabe.location.lonMinutes,
-        astrolabe.location.lonSeconds,
-        astrolabe.location.lonHemisphere,
-      ),
+    AstroMath.getTimeCorrection(
+      astrolabe.location.lonDegrees,
+      astrolabe.location.lonMinutes,
+      astrolabe.location.lonSeconds,
+      astrolabe.location.lonHemisphere,
+      (n) => astrolabe.scaleDigits(n),
     ),
     0,
     40,

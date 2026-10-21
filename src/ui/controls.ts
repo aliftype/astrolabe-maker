@@ -1,7 +1,6 @@
 import {
   type AlmucantarNumbers,
   type AltitudeNumbering,
-  type AltitudeNumerals,
   type AltitudeQuadrants,
   type ArabicMonths,
   Astrolabe,
@@ -15,7 +14,9 @@ import {
   type LabelDetail,
   type LimbNumbering,
   type ReteType,
+  type ScaleNumerals,
   type ShapeOption,
+  type TextNumerals,
   type TopLeft,
   type TopRight,
 } from '../astrolabe.ts';
@@ -51,6 +52,26 @@ export type Control = InputControl | { kind: 'caption'; label: MessageId } | { k
 const climateOnly = (a: Astrolabe) => a.frontPrintOption === 'climate-only';
 const hasPlate = (a: Astrolabe) => a.frontPrintOption === 'climate-and-mater' || a.frontPrintOption === 'climate-only';
 const hasClimatePlate = (a: Astrolabe) => hasPlate(a) && !a.showHorizonPlate;
+
+/** Numeral styles for scales and inscriptions. */
+export const NUMERALS_CONTROLS: SelectControl[] = [
+  {
+    kind: 'select',
+    label: 'inscriptions-scale-numerals',
+    title: 'inscriptions-scale-numerals-tooltip',
+    options: Astrolabe.SCALENUMERALSOPTIONS,
+    get: (a) => a.scaleNumerals,
+    set: (a, value: ScaleNumerals) => (a.scaleNumerals = value),
+  },
+  {
+    kind: 'select',
+    label: 'inscriptions-text-numerals',
+    title: 'inscriptions-text-numerals-tooltip',
+    options: Astrolabe.TEXTNUMERALSOPTIONS,
+    get: (a) => a.textNumerals,
+    set: (a, value: TextNumerals) => (a.textNumerals = value),
+  },
+];
 
 /** Settings shared by all pages. */
 export const PAGES_CONTROLS: CheckboxControl[] = [
@@ -331,14 +352,6 @@ export const BACK_CONTROLS: Control[] = [
   },
   {
     kind: 'select',
-    label: 'back-altitude-numerals',
-    title: 'back-altitude-numerals-tooltip',
-    options: Astrolabe.ALTITUDENUMERALSOPTIONS,
-    get: (a) => a.altitudeNumerals,
-    set: (a, value: AltitudeNumerals) => (a.altitudeNumerals = value),
-  },
-  {
-    kind: 'select',
     label: 'back-arabic-months',
     title: 'back-arabic-months-tooltip',
     options: Astrolabe.ARABICMONTHSOPTIONS,
@@ -498,6 +511,7 @@ export const EXTRAS_CONTROLS: Control[] = [
 
 /** Select and checkbox controls from the general settings and all tabs */
 export const INPUT_CONTROLS: InputControl[] = [
+  ...NUMERALS_CONTROLS,
   ...PAGES_CONTROLS,
   ...FRONT_CONTROLS,
   ...BACK_CONTROLS,

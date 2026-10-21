@@ -3,7 +3,7 @@
   "settings": {
     "inscriptionLanguage": "arabic",
     "shadowSquareNumbers": "detailed",
-    "altitudeNumerals": "abjad",
+    "scaleNumerals": "abjad",
     "backScaleLayout": "cells",
     "altitudeNumbering": 5
   }

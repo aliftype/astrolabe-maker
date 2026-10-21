@@ -18,8 +18,7 @@
  * Ported from https://github.com/wymarc/astrolabe-generator/blob/c351afa/src/main/java/com/wymarc/astrolabe/generator/printengines/postscript/BackPrintEngine.java
  */
 
-import { type LimbNumberForm, abjadOnLimb } from '../abjad.ts';
-import { type AltitudeNumerals, Astrolabe } from '../astrolabe.ts';
+import { Astrolabe } from '../astrolabe.ts';
 import { elongate, insertKashida } from '../kashida.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toRadians } from '../math/astro-math.ts';
@@ -40,7 +39,6 @@ function buildCalendarRing(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
   let count: number;
   let count2: number; // counters
   // Put day numbers between the ticks and the month names.
-  const abjadForm = ALTITUDE_ABJAD_FORMS[astrolabe.altitudeNumerals];
   const useCells = astrolabe.backScaleLayout === 'cells';
   const numberBand = useCells ? 12 : 5;
   const depth = astrolabe.calendarDepth;
@@ -143,7 +141,7 @@ function buildCalendarRing(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
     }
   }
   if (useCells) {
-    labelDayCells(ctx, fonts, astrolabe, abjadForm, numberInner, calendarRadius - 5, angleOfDay);
+    labelDayCells(ctx, fonts, astrolabe, numberInner, calendarRadius - 5, angleOfDay);
   } else {
     ctx.font = `${FONT_SIZES.xSmall}px serif`; // label tens of days
     totalDays = 0;
@@ -152,7 +150,7 @@ function buildCalendarRing(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
         if (count2 === 10 || count2 === 20 || count2 === 30) {
           SVGToolKit.drawOutsideCircularText(
             ctx,
-            abjadForm ? abjadOnLimb(count2, abjadForm) : astrolabe.scaleDigits(count2),
+            astrolabe.scaleNumber(count2),
             FONT_SIZES.xSmall,
             -(totalDays * increment + count2 * increment - 1),
             calendarRadius - 9,
@@ -177,7 +175,6 @@ function buildConcentricCalendarRing(ctx: GraphicsContext, fonts: FontSet, astro
   let count: number;
   let count2: number; // counters
   // Put day numbers between the ticks and the month names.
-  const abjadForm = ALTITUDE_ABJAD_FORMS[astrolabe.altitudeNumerals];
   const useCells = astrolabe.backScaleLayout === 'cells';
   const numberBand = useCells ? 12 : 5;
   const depth = astrolabe.calendarDepth;
@@ -281,7 +278,7 @@ function buildConcentricCalendarRing(ctx: GraphicsContext, fonts: FontSet, astro
     }
   }
   if (useCells) {
-    labelDayCells(ctx, fonts, astrolabe, abjadForm, numberInner, calendarRadius - 5, angleOfDay);
+    labelDayCells(ctx, fonts, astrolabe, numberInner, calendarRadius - 5, angleOfDay);
   } else {
     ctx.font = `${FONT_SIZES.xSmall}px serif`; // label tens of days
     totalDays = 0;
@@ -291,7 +288,7 @@ function buildConcentricCalendarRing(ctx: GraphicsContext, fonts: FontSet, astro
         if (count2 === 10 || count2 === 20 || count2 === 30) {
           SVGToolKit.drawOutsideCircularText(
             ctx,
-            abjadForm ? abjadOnLimb(count2, abjadForm) : astrolabe.scaleDigits(count2),
+            astrolabe.scaleNumber(count2),
             FONT_SIZES.xSmall,
             -rotation,
             calendarRadius - 9,
@@ -760,7 +757,7 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
     for (count = 1; count < 7; count++) {
       // label
       ctx.font = `${FONT_SIZES.xSmall}px serif`;
-      SVGToolKit.centerText(ctx, astrolabe.scaleDigits(count), -(count * 28 + 4), 19);
+      SVGToolKit.centerText(ctx, astrolabe.scaleNumber(count), -(count * 28 + 4), 19);
     }
 
     // =============== End Left Horz Shadow scale =================
@@ -800,7 +797,7 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
     for (count = 1; count < 7; count++) {
       // label
       ctx.font = `${FONT_SIZES.xSmall}px serif`;
-      SVGToolKit.centerText(ctx, astrolabe.scaleDigits(count), count * 28 + 4, 19);
+      SVGToolKit.centerText(ctx, astrolabe.scaleNumber(count), count * 28 + 4, 19);
     }
 
     // =============== End Right Horz Shadow scale =================
@@ -918,7 +915,6 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolab
   let count1: number;
   // The altitude and zodiac numbers each take 12 units in cells or 5 with tick marks.
   // The sign names fill the rest of the rim. Scale the English names and symbols to fit.
-  const abjadForm = ALTITUDE_ABJAD_FORMS[astrolabe.altitudeNumerals];
   const useCells = astrolabe.backScaleLayout === 'cells';
   const shift = useCells ? 7 : 0;
   const tickInner = outerRadius - 10 - shift;
@@ -1021,14 +1017,14 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolab
 
     //Mark Zodiac Degrees
     if (useCells) {
-      labelZodiacCells(ctx, fonts, astrolabe, abjadForm, degreeInner, tickInner);
+      labelZodiacCells(ctx, fonts, astrolabe, degreeInner, tickInner);
     } else {
       ctx.font = `${FONT_SIZES.xSmall}px serif`;
       for (count = 0; count <= 11; count++) {
         for (count1 = 1; count1 <= 3; count1++) {
           SVGToolKit.drawOutsideCircularText(
             ctx,
-            abjadForm ? abjadOnLimb(count1 * 10, abjadForm) : astrolabe.scaleDigits(count1 * 10),
+            astrolabe.scaleNumber(count1 * 10),
             FONT_SIZES.xSmall,
             -(count * 30 + count1 * 10 - 1),
             outerRadius - 14,
@@ -1040,14 +1036,14 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolab
 
   //Mark degrees
   if (useCells) {
-    labelAltitudeCells(ctx, fonts, astrolabe, abjadForm, outerRadius - 5 - shift);
+    labelAltitudeCells(ctx, fonts, astrolabe, outerRadius - 5 - shift);
   } else {
     ctx.font = `${FONT_SIZES.xSmall}px serif`;
     const interval = astrolabe.altitudeNumbering;
     for (count = interval; count <= 90; count += interval) {
       SVGToolKit.drawOutsideCircularText(
         ctx,
-        abjadForm ? abjadOnLimb(count, abjadForm) : astrolabe.scaleDigits(count),
+        astrolabe.scaleNumber(count),
         FONT_SIZES.xSmall,
         -(count - 1),
         outerRadius - 4,
@@ -1056,7 +1052,7 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolab
     for (count = interval; count <= 90; count += interval) {
       SVGToolKit.drawOutsideCircularText(
         ctx,
-        abjadForm ? abjadOnLimb(count, abjadForm) : astrolabe.scaleDigits(count),
+        astrolabe.scaleNumber(count),
         FONT_SIZES.xSmall,
         -(180 - count + 1),
         outerRadius - 4,
@@ -1066,7 +1062,7 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolab
       for (count = interval; count <= 90; count += interval) {
         SVGToolKit.drawOutsideCircularText(
           ctx,
-          abjadForm ? abjadOnLimb(count, abjadForm) : astrolabe.scaleDigits(count),
+          astrolabe.scaleNumber(count),
           FONT_SIZES.xSmall,
           count - 1,
           outerRadius - 4,
@@ -1075,7 +1071,7 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolab
       for (count = interval; count <= 90; count += interval) {
         SVGToolKit.drawOutsideCircularText(
           ctx,
-          abjadForm ? abjadOnLimb(count, abjadForm) : astrolabe.scaleDigits(count),
+          astrolabe.scaleNumber(count),
           FONT_SIZES.xSmall,
           180 - count + 1,
           outerRadius - 4,
@@ -1088,30 +1084,18 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolab
   // ==================== End Create Back ====================
 }
 
-/** The form of the numbers on each abjad altitude scale. */
-const ALTITUDE_ABJAD_FORMS: Partial<Record<AltitudeNumerals, LimbNumberForm>> = {
-  abjad: 'full',
-  'abjad-single-letters': 'single-letters',
-};
-
 /** The largest size for labels fitted to the back's rings. */
 const RING_LABEL_SIZE = FONT_SIZES.medium;
 
 /**
- * Count from the east–west line to 90° at the throne or bottom. Centre outward-facing labels in the 5° cells ending
- * at their values.
+ * Count from the east–west line to 90° at the throne or the bottom. Centre each number in the 5° cell ending at its
+ * value, facing outwards.
  */
-function labelAltitudeCells(
-  ctx: GraphicsContext,
-  fonts: FontSet,
-  astrolabe: Astrolabe,
-  form: LimbNumberForm | undefined,
-  innerRadius: number,
-): void {
+function labelAltitudeCells(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, innerRadius: number): void {
   const face = fonts.get('arabic')!.forNumbers();
   const interval = astrolabe.altitudeNumbering;
   const altitudes = Array.from({ length: 90 / interval }, (_, i) => interval * (i + 1));
-  const labels = altitudes.map((altitude) => (form ? abjadOnLimb(altitude, form) : astrolabe.scaleDigits(altitude)));
+  const labels = altitudes.map((altitude) => astrolabe.scaleNumber(altitude));
   const { size, baselineRadius } = SVGToolKit.fitLabelsInBand(
     face,
     labels,
@@ -1134,22 +1118,20 @@ function labelAltitudeCells(
 }
 
 /**
- * Labels the degrees of each sign in the band between the given radii in the selected numerals, as often as the
- * altitude scale: each number is centred in the 5° cell ending at its value, with the tops of the letters pointing
- * out. The signs run counterclockwise from Aries at the east point.
+ * Number each sign at the same interval as the altitude scale. Centre each number in the 5° cell ending at its
+ * value. The signs run counterclockwise from Aries at the east point.
  */
 function labelZodiacCells(
   ctx: GraphicsContext,
   fonts: FontSet,
   astrolabe: Astrolabe,
-  form: LimbNumberForm | undefined,
   innerRadius: number,
   outerRadius: number,
 ): void {
   const face = fonts.get('arabic')!.forNumbers();
   const interval = astrolabe.altitudeNumbering;
   const degrees = Array.from({ length: 30 / interval }, (_, i) => interval * (i + 1));
-  const labels = degrees.map((degree) => (form ? abjadOnLimb(degree, form) : astrolabe.scaleDigits(degree)));
+  const labels = degrees.map((degree) => astrolabe.scaleNumber(degree));
   const { size, baselineRadius } = SVGToolKit.fitLabelsInBand(
     face,
     labels,
@@ -1261,11 +1243,8 @@ function labelArabicMansions(ctx: GraphicsContext, fonts: FontSet, radius: numbe
 const SHADOW_NUMBERING: Record<number, number> = { 7: 1, 10: 2, 12: 3 };
 
 /**
- * Follow Ibn al-Ṣaffār's names. Place «الظل المبسوط» along the bottom and «الظل المنكوس» up the outer edge. Allow 2
- * units of clearance and keep the labels beyond the lunar mansion arc.
- *
- * Mark every third unit on a 12-unit square (Oxford 37148), every unit on a 7-unit square (Oxford 41763) and
- * alternate units on a 10-unit square. Label the diagonal once. Centre the numbers on one baseline, excluding marks.
+ * Number both shadows every 3 units on a 12-unit square, as on Oxford 37148, every unit on a 7-unit square,
+ * as on Oxford 41763, and every 2 on a 10-unit square. Write the last number once, beside the diagonal.
  */
 function numberShadowSquare(
   ctx: GraphicsContext,
@@ -1277,10 +1256,9 @@ function numberShadowSquare(
 ): void {
   const face = fonts.get('arabic')!;
   const numberFace = face.forNumbers();
-  const form = ALTITUDE_ABJAD_FORMS[astrolabe.altitudeNumerals];
   const band = side - 9;
   const step = SHADOW_NUMBERING[units];
-  const label = (value: number) => (form ? abjadOnLimb(value, form) : String(value));
+  const label = (value: number) => astrolabe.scaleNumber(value);
   const numbers = Array.from({ length: units / step }, (_, i) => label(step * (i + 1)));
   const inkMiddle = SVGToolKit.inkMiddleWithoutMarks(numberFace, numbers, FONT_SIZES.small);
   const write = (text: string, x: number, y: number) => SVGToolKit.centerText(ctx, text, x, y + inkMiddle);
@@ -1372,16 +1350,13 @@ function labelArabicMonths(
 }
 
 /**
- * Numbers the days of each month in the calendar band between the given radii in the selected numerals, as often as
- * the altitude scale but not at the end of a month, each number centred in the 5-day cell ending at its day with the
- * tops of the letters pointing out. The angle of a day, counted in days from the start of the year, is in degrees
- * clockwise.
+ * Number the days at the same interval as the altitude scale, skipping the last day of the month.
+ * Centre each number in the five-day cell ending on that day. Angles run clockwise from the start of the year.
  */
 function labelDayCells(
   ctx: GraphicsContext,
   fonts: FontSet,
   astrolabe: Astrolabe,
-  form: LimbNumberForm | undefined,
   innerRadius: number,
   outerRadius: number,
   angleOfDay: (day: number) => number,
@@ -1389,7 +1364,7 @@ function labelDayCells(
   const face = fonts.get('arabic')!.forNumbers();
   const interval = astrolabe.altitudeNumbering;
   const days = Array.from({ length: 30 / interval }, (_, i) => interval * (i + 1));
-  const labels = days.map((day) => (form ? abjadOnLimb(day, form) : astrolabe.scaleDigits(day)));
+  const labels = days.map((day) => astrolabe.scaleNumber(day));
   // Fit the numbers within the narrowest 5-day cell of the year.
   const cell = Math.min(...Array.from({ length: 73 }, (_, i) => daySpan(angleOfDay, 5 * i, 5 * i + 5)));
   const { size, baselineRadius } = SVGToolKit.fitLabelsInBand(

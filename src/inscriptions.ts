@@ -1,8 +1,8 @@
-import type { Astrolabe, InscriptionLanguage } from './astrolabe.ts';
+import type { Astrolabe, InscriptionLanguage, ScaleNumerals, TextNumerals } from './astrolabe.ts';
 import { Font, type FontSet } from './graphics/font.ts';
 
 /** Write decimal digits in the selected style, keeping signs, spaces and leading zeros. */
-export function formatDigits(value: number | string, numerals: 'arabic' | 'european'): string {
+export function formatDigits(value: number | string, numerals: ScaleNumerals | TextNumerals): string {
   const text = typeof value === 'number' && value < 0 ? '−' + -value : String(value);
   return numerals === 'arabic' ? text.replace(/[0-9]/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]) : text;
 }

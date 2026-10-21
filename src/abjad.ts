@@ -25,24 +25,15 @@ export function abjad(n: number, order: AbjadOrder = 'eastern'): string {
   );
 }
 
-/**
- * Writes a scale number in abjad, using just ه for numbers ending in 5.
- * The neighbouring tens make the full value clear.
- */
-export function abjadOnScale(n: number, order: AbjadOrder = 'eastern'): string {
-  return abjad(n % 10 === 5 ? 5 : n, order);
-}
-
-/** Abjad numbering styles used on Oxford's Kufic astrolabes. */
-export type LimbNumberForm = 'full' | 'without-hundreds' | 'single-letters';
+/** Forms of the abjad numbers on the scales of Oxford's Kufic astrolabes. */
+export type AbjadForm = 'full' | 'single-letters';
 
 /**
- * Writes a limb number in one of the abjad forms used on Oxford's Kufic astrolabes:
- * - full: write the whole number, as on Oxford 55331.
- * - without-hundreds: omit hundreds except for exact multiples of 100, as on Oxford 47632. For example, 115 is يه.
- * - single-letters: also use ه for numbers ending in 5, as on Oxford 37148. For example, 110 is ي and 115 is ه.
+ * Full abjad gives 115 as قيه (Oxford 55331). On crowded scales, omit hundreds except at exact hundreds and use ه
+ * alone for values ending in 5. Thus 110 is ي, 115 is ه and 52 is نب (Oxford 37148 and 47632).
  */
-export function abjadOnLimb(n: number, form: LimbNumberForm, order: AbjadOrder = 'eastern'): string {
-  const value = form === 'full' ? n : n % 100 || n;
-  return form === 'single-letters' ? abjadOnScale(value, order) : abjad(value, order);
+export function abjadOnScale(n: number, form: AbjadForm, order: AbjadOrder = 'eastern'): string {
+  if (form === 'full') return abjad(n, order);
+  const value = n % 100 || n;
+  return abjad(value % 10 === 5 ? 5 : value, order);
 }

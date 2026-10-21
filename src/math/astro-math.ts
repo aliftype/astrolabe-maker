@@ -280,21 +280,31 @@ export function timeCorrection(lonDegree: number, lonMin: number, lonSec: number
 }
 
 /**
- * Formats the location's time correction within its time zone in minutes and seconds.
+ * Returns the time correction for location within time zone, in minutes and seconds
  *
- * @param lonDegree Longitude degrees
- * @param lonMin Longitude minutes
- * @param lonSec Longitude seconds
- * @param lonDir Longitude direction (E/W)
- * @returns Formatted time correction
+ * @param lonDegree double longitude degrees
+ * @param lonMin double longitude minutes
+ * @param lonSec double longitude seconds
+ * @param lonDir String longitude direction (E/W)
+ * @param writeNumber writes the minutes and seconds, in European digits by default
+ * @returns time correct string
  */
-export function getTimeCorrection(lonDegree: number, lonMin: number, lonSec: number, lonDir: string | null): string {
+export function getTimeCorrection(
+  lonDegree: number,
+  lonMin: number,
+  lonSec: number,
+  lonDir: string | null,
+  writeNumber: (n: number) => string = String,
+): string {
   const offset = timeCorrection(lonDegree, lonMin, lonSec, lonDir);
   const minutes = Math.trunc(Math.abs(offset));
   const seconds = Math.trunc((Math.abs(offset) - minutes) * 60);
-  const correction = 'Time correction: ' + (offset < 0 ? '\u2212' : '') + minutes + ' Minutes ' + seconds + ' Seconds';
-
-  return correction;
+  const sign = offset < 0 ? '\u2212' : '';
+  const units = [
+    writeNumber(minutes) && writeNumber(minutes) + ' Minutes',
+    writeNumber(seconds) && writeNumber(seconds) + ' Seconds',
+  ].filter(Boolean);
+  return units.length ? `Time correction: ${sign}${units.join(' ')}` : '';
 }
 
 /**

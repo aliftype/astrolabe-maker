@@ -18,7 +18,7 @@ import {
   nameAfterCoordinateChange,
   nameAfterLanguageChange,
 } from './cities.ts';
-import { type InputControl, PAGES_CONTROLS } from './controls.ts';
+import { type InputControl, NUMERALS_CONTROLS, PAGES_CONTROLS } from './controls.ts';
 import { formatMessage, isMessageId, l10n, localize, setLanguage } from './l10n.ts';
 import type { MessageId } from './messages.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages } from './pages.ts';
@@ -110,7 +110,6 @@ const locationPanel = document.querySelector<HTMLElement>('#locationPanel')!;
 const userName = document.querySelector<HTMLInputElement>('#userName')!;
 const locationName = document.querySelector<HTMLInputElement>('#locationName')!;
 const inscriptionLanguage = document.querySelector<HTMLSelectElement>('#inscriptionLanguage')!;
-const inscriptionDigits = document.querySelector<HTMLSelectElement>('#inscriptionDigits')!;
 const inscriptionFont = document.querySelector<HTMLSelectElement>('#inscriptionFont')!;
 const fontFile = document.querySelector<HTMLInputElement>('#fontFile')!;
 const inscriptionFeatures = document.querySelector<HTMLDivElement>('#inscriptionFeatures')!;
@@ -256,8 +255,10 @@ function saveView(): void {
 }
 preview.addEventListener('scrollend', saveView);
 
+/** Update the controls and fonts, redraw the pages and save the settings. */
 function changed(): void {
   refresh();
+  setInscriptionFonts(fonts, astrolabe);
   render();
   saveSettings();
 }
@@ -329,6 +330,7 @@ for (const tab of TABS) {
   panels.set(tab, panel);
 }
 
+inscriptionLanguage.closest('label')!.after(...NUMERALS_CONTROLS.map(createControl));
 document.querySelector('#pagesHeading')!.after(...PAGES_CONTROLS.map(createControl));
 
 locationTab.innerHTML = settingsIcon;
@@ -392,27 +394,14 @@ function setFeatureName(element: HTMLElement, tag: string, fontName: string | un
   return element;
 }
 
-/** Applies the inscription fonts and features, then redraws the pages and saves the settings. */
-function updateInscriptionFonts(): void {
-  setInscriptionFonts(fonts, astrolabe);
-  render();
-  saveSettings();
-}
-
 inscriptionLanguage.value = astrolabe.inscriptionLanguage;
 showInscriptionFont();
 inscriptionLanguage.addEventListener('change', () => {
   const previousLanguage = astrolabe.inscriptionLanguage;
   astrolabe.inscriptionLanguage = inscriptionLanguage.value as InscriptionLanguage;
   showInscriptionFont();
-  refresh();
-  updateInscriptionFonts();
+  changed();
   updateLocationNameLanguage(previousLanguage);
-});
-inscriptionDigits.value = astrolabe.inscriptionDigits;
-inscriptionDigits.addEventListener('change', () => {
-  astrolabe.inscriptionDigits = inscriptionDigits.value as typeof astrolabe.inscriptionDigits;
-  updateInscriptionFonts();
 });
 inscriptionFont.addEventListener('change', () => {
   const language = astrolabe.inscriptionLanguage;
@@ -426,17 +415,17 @@ inscriptionFont.addEventListener('change', () => {
   astrolabe.inscriptionFeatures[language] = [...(INSCRIPTION_FEATURES[inscriptionFont.value] ?? [])];
   astrolabe.inscriptionNumberFeatures[language] = [...(INSCRIPTION_NUMBER_FEATURES[inscriptionFont.value] ?? [])];
   showInscriptionFont();
-  updateInscriptionFonts();
+  changed();
 });
 inscriptionFeatures.addEventListener('change', () => {
   const checked = inscriptionFeatures.querySelectorAll<HTMLInputElement>('input:checked');
   astrolabe.inscriptionFeatures[astrolabe.inscriptionLanguage] = [...checked].map(({ value }) => value);
-  updateInscriptionFonts();
+  changed();
 });
 inscriptionNumberFeatures.addEventListener('change', () => {
   const checked = inscriptionNumberFeatures.querySelectorAll<HTMLInputElement>('input:checked');
   astrolabe.inscriptionNumberFeatures[astrolabe.inscriptionLanguage] = [...checked].map(({ value }) => value);
-  updateInscriptionFonts();
+  changed();
 });
 fontFile.addEventListener('change', async () => {
   const file = fontFile.files?.[0];
@@ -450,7 +439,7 @@ fontFile.addEventListener('change', async () => {
   astrolabe.inscriptionFeatures[astrolabe.inscriptionLanguage] = [];
   astrolabe.inscriptionNumberFeatures[astrolabe.inscriptionLanguage] = [];
   showInscriptionFont();
-  updateInscriptionFonts();
+  changed();
 });
 let cityDataPromise: Promise<City[]> | undefined;
 const citySearches = new Map<string, Promise<CitySearch | undefined>>();

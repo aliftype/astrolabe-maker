@@ -42,6 +42,16 @@ export function loadKashida(): void {
   initSync({ module: readFileSync(`${ROOT}/vendor/raqim-kashida/kashida_bg.wasm`) });
 }
 
+/** Measure curved outlines relative to the page centre, with angles clockwise from the top. */
+export function bentOutlines(svg: string): { x: number; y: number; radius: number; angle: number }[][] {
+  return [...svg.matchAll(/<path d="(M[^"]*Q[^"]*)" fill="#000000"\/>/g)].map(([, d]) =>
+    [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(([, svgX, svgY]) => {
+      const [x, y] = [Number(svgX) - 306, Number(svgY) - 396];
+      return { x, y, radius: Math.hypot(x, y), angle: ((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360 };
+    }),
+  );
+}
+
 export function parseLocation(text: string): Location {
   const location = new Location(null, 0, 0, 0, 'N', 0, 0, 0, 'E');
   location.setLocation(text);

@@ -18,6 +18,7 @@
  * Ported from https://github.com/wymarc/astrolabe-generator/blob/c351afa/src/main/java/com/wymarc/astrolabe/Astrolabe.java
  */
 
+import { type AbjadForm, abjad, abjadOnScale } from './abjad.ts';
 import { INSCRIPTION_FEATURES, INSCRIPTION_NUMBER_FEATURES, formatDigits } from './inscriptions.ts';
 import { Location } from './location.ts';
 import { toRadians } from './math/astro-math.ts';
@@ -37,10 +38,17 @@ export type BottomRight = (typeof Astrolabe.BOTTOMRIGHTOPTIONS)[number][0];
 export type AltitudeNumbering = (typeof Astrolabe.ALTITUDENUMBERINGOPTIONS)[number][0];
 export type BackScaleLayout = (typeof Astrolabe.BACKSCALELAYOUTOPTIONS)[number][0];
 export type AltitudeQuadrants = (typeof Astrolabe.ALTITUDEQUADRANTSOPTIONS)[number][0];
-export type AltitudeNumerals = (typeof Astrolabe.ALTITUDENUMERALSOPTIONS)[number][0];
+export type ScaleNumerals = (typeof Astrolabe.SCALENUMERALSOPTIONS)[number][0];
+export type TextNumerals = (typeof Astrolabe.TEXTNUMERALSOPTIONS)[number][0];
 export type ArabicMonths = (typeof Astrolabe.ARABICMONTHSOPTIONS)[number][0];
 export type ReteType = (typeof Astrolabe.RETEOPTIONS)[number][0];
 export type InscriptionLanguage = 'english' | 'arabic';
+
+/** Abjad form for each scale numbering style. */
+const ABJAD_FORMS: Partial<Record<ScaleNumerals, AbjadForm>> = {
+  abjad: 'full',
+  'abjad-single-letters': 'single-letters',
+};
 
 /**
  * This class exists to serve as a holder for settings and common functions
@@ -66,9 +74,6 @@ export class Astrolabe {
     ['none', 'front-degree-scale-none'],
     ['0-90', 'front-degree-scale-0-90'],
     ['0-360', 'front-degree-scale-0-360'],
-    ['abjad', 'front-degree-scale-abjad'],
-    ['abjad-without-hundreds', 'front-degree-scale-abjad-without-hundreds'],
-    ['abjad-single-letters', 'front-degree-scale-abjad-single-letters'],
   ] as const;
   static readonly LIMBNUMBERINGOPTIONS = [
     [5, 'front-limb-numbering-5'],
@@ -126,10 +131,16 @@ export class Astrolabe {
     ['upper', 'back-altitude-quadrants-upper'],
     ['all', 'back-altitude-quadrants-all'],
   ] as const;
-  static readonly ALTITUDENUMERALSOPTIONS = [
-    ['digits', 'back-altitude-numerals-digits'],
-    ['abjad', 'back-altitude-numerals-abjad'],
-    ['abjad-single-letters', 'back-altitude-numerals-abjad-single-letters'],
+  static readonly SCALENUMERALSOPTIONS = [
+    ['european', 'inscriptions-scale-numerals-european'],
+    ['arabic', 'inscriptions-scale-numerals-arabic'],
+    ['abjad', 'inscriptions-scale-numerals-abjad'],
+    ['abjad-single-letters', 'inscriptions-scale-numerals-abjad-single-letters'],
+  ] as const;
+  static readonly TEXTNUMERALSOPTIONS = [
+    ['european', 'inscriptions-text-numerals-european'],
+    ['arabic', 'inscriptions-text-numerals-arabic'],
+    ['abjad', 'inscriptions-text-numerals-abjad'],
   ] as const;
   static readonly ARABICMONTHSOPTIONS = [
     ['syriac', 'back-arabic-months-syriac'],
@@ -340,10 +351,28 @@ export class Astrolabe {
     english: [],
     arabic: [...INSCRIPTION_NUMBER_FEATURES.Astrolabe],
   };
-  /** Digit style used in inscriptions. */
-  inscriptionDigits: 'arabic' | 'european' = 'european';
+  /** Scale labels can use digits, full abjad or single letters. */
+  scaleNumerals: ScaleNumerals = 'european';
+  /** Numeral style used in the plate inscription. */
+  textNumerals: TextNumerals = 'european';
+
+  get hasAbjadScales(): boolean {
+    return this.scaleNumerals in ABJAD_FORMS;
+  }
+  /** Some scales always use decimal digits, even when the others use abjad. */
   scaleDigits(value: number | string): string {
-    return formatDigits(value, this.inscriptionDigits);
+    return formatDigits(value, this.scaleNumerals);
+  }
+  /** Write a scale label in the selected numeral style. */
+  scaleNumber(n: number): string {
+    const form = ABJAD_FORMS[this.scaleNumerals];
+    return form ? abjadOnScale(n, form) : this.scaleDigits(n);
+  }
+  /** Abjad inscriptions omit zero. */
+  textNumber(n: number): string {
+    const numerals = this.textNumerals;
+    if (numerals !== 'abjad') return formatDigits(n, numerals);
+    return n === 0 ? '' : abjad(n);
   }
 
   /** diameter of the plate in inches */
@@ -429,8 +458,6 @@ export class Astrolabe {
   altitudeNumbering: AltitudeNumbering;
   /** Quadrants with altitude numbers. */
   altitudeQuadrants: AltitudeQuadrants;
-  /** Numerals used on the back's altitude scale: digits, full abjad, or single letters. */
-  altitudeNumerals: AltitudeNumerals;
   /** Show the zodiac and calendar rings together. */
   showZodiacAndCalendar: boolean;
   /** Gregorian month names for Arabic inscriptions. */
@@ -531,7 +558,6 @@ export class Astrolabe {
     this.showEquationOfTime = false;
     this.altitudeNumbering = 10;
     this.altitudeQuadrants = 'upper';
-    this.altitudeNumerals = 'digits';
     this.showZodiacAndCalendar = true;
     this.arabicMonths = 'syriac';
     this.frontPrintOption = 'climate-and-mater'; // default to printing both

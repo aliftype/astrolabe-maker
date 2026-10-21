@@ -18,8 +18,8 @@
  * Ported from https://github.com/wymarc/astrolabe-generator/blob/c351afa/src/main/java/com/wymarc/astrolabe/generator/printengines/postscript/FrontPrintEngine.java
  */
 
-import { abjad, abjadOnLimb, abjadOnScale, type LimbNumberForm } from '../abjad.ts';
-import { Astrolabe, type DegreeScaleType } from '../astrolabe.ts';
+import { Astrolabe } from '../astrolabe.ts';
+import { formatDigits } from '../inscriptions.ts';
 import { elongate, elongateWithin, insertKashida } from '../kashida.ts';
 import { InterSect } from '../math/inter-sect.ts';
 import { ThreePointCenter } from '../math/three-point-center.ts';
@@ -50,73 +50,96 @@ function computeTropics(ctx: GraphicsContext, astrolabe: Astrolabe): void {
 }
 
 /**
- * Put the city first (Oxford 55331, Sarma C031). When showing longitude, put the latitude and longest day on one row.
- * Otherwise put the two values under their labels on opposite sides of the meridian, as on Oxford 37148. Each cell
- * starts with words, possibly empty, and alternates words and numbers.
+ * Put the city first (Oxford 55331, Sarma C031). Without longitude, put latitude and longest day below their labels
+ * (Oxford 37148). With longitude, put both values on one line.
+ *
+ * Skip zero components in abjad. Spell out units for angles under 1° and time corrections. With digits use degree and
+ * minute signs, and د and ث for the correction.
  */
 export function detailedPlateInscription(astrolabe: Astrolabe): string[][][] {
   const { locationName, latDegrees, latMinutes, latHemisphere, latitude } = astrolabe.location;
   const { lonDegrees, lonMinutes, lonSeconds, lonHemisphere } = astrolabe.location;
-  const formatSexagesimal = (whole: number, minutes: number) =>
-    [whole ? abjad(whole) : '', minutes ? abjad(minutes) : ''].filter(Boolean).join(' ');
+  const isAbjad = astrolabe.textNumerals === 'abjad';
+  const plurals = new Intl.PluralRules('ar');
+  const minuteWords = { zero: 'دقيقة', one: 'دقيقة', two: 'دقيقتان', few: 'دقائق', many: 'دقيقة', other: 'دقيقة' };
+  const secondWords = { zero: 'ثانية', one: 'ثانية', two: 'ثانيتان', few: 'ثوان', many: 'ثانية', other: 'ثانية' };
+  const text = (n: number) => astrolabe.textNumber(n);
+  const withMinutes = (whole: number, minutes: number) =>
+    [text(whole), minutes ? text(minutes) : ''].filter(Boolean).join(' ');
+  const angle = (degrees: number, minutes: number) => {
+    if (!isAbjad) return [`${text(degrees)}°` + (minutes ? `${text(minutes)}′` : '')];
+    if (!degrees && minutes) return [text(minutes), minuteWords[plurals.select(minutes)]];
+    return [withMinutes(degrees, minutes)];
+  };
   // The plate uses a fixed obliquity of 23.44° for both tropics.
   const minutes = Math.round(longestDay(latitude, 23.44) * 60);
-  const latitudeValue = formatSexagesimal(latDegrees, latMinutes);
-  const south = latHemisphere === 'S' ? ['جنوبي'] : [];
-  const hours = formatSexagesimal(Math.floor(minutes / 60), minutes % 60);
-  const rows = astrolabe.showLongitude
-    ? [
-        [['عرض', latitudeValue, [...south, 'ساعاته'].join(' '), hours]],
-        [['طول', formatSexagesimal(lonDegrees, lonMinutes), lonHemisphere === 'W' ? 'غربي' : 'شرقي']],
-      ]
-    : [
-        [['عرض'], ['ساعاته']],
-        [
-          ['', latitudeValue, ...south],
-          ['', hours],
-        ],
-      ];
-  // Use the part of the place name before the country separator.
+  const [latitudeValue, ...latitudeWords] = angle(latDegrees, latMinutes);
+  if (latHemisphere === 'S') latitudeWords.push('جنوبي');
+  const [longitudeValue, ...longitudeWords] = angle(lonDegrees, lonMinutes);
+  const hours = withMinutes(Math.floor(minutes / 60), minutes % 60);
+  const [latitudeWord, longestDayWord] = ['عرض', 'ساعاته'];
+  const rows: string[][][] = [];
   const city = locationName.split(/[،,]/)[0].trim();
-  if (city.length > 0) rows.unshift([[`مدينة ${city}`]]);
+  if (city.length > 0) {
+    rows.push([[`مدينة ${formatDigits(city, astrolabe.textNumerals)}`]]);
+  }
+  const showLongitude = astrolabe.showLongitude && longitudeValue !== '';
+  if (!latitudeValue) {
+    rows.push([[longestDayWord, hours]]);
+  } else if (showLongitude) {
+    rows.push([[latitudeWord, latitudeValue, [...latitudeWords, longestDayWord].join(' '), hours]]);
+  } else {
+    rows.push(
+      [[latitudeWord], [longestDayWord]],
+      [
+        ['', latitudeValue, ...latitudeWords],
+        ['', hours],
+      ],
+    );
+  }
+  if (showLongitude) {
+    const direction = lonHemisphere === 'W' ? 'غربي' : 'شرقي';
+    rows.push([['طول', longitudeValue, [...longitudeWords, direction].join(' ')]]);
+  }
   if (astrolabe.showTimeCorrection) {
-    const correction = timeCorrection(lonDegrees, lonMinutes, lonSeconds, lonHemisphere);
-    const correctionMinutes = Math.trunc(Math.abs(correction));
-    const correctionSeconds = Math.trunc((Math.abs(correction) - correctionMinutes) * 60);
-    // Choose the unit's grammatical form to agree with the number.
-    const plurals = new Intl.PluralRules('ar');
-    const minuteWords = { zero: 'دقيقة', one: 'دقيقة', two: 'دقيقتان', few: 'دقائق', many: 'دقيقة', other: 'دقيقة' };
-    const secondWords = { zero: 'ثانية', one: 'ثانية', two: 'ثانيتان', few: 'ثوان', many: 'ثانية', other: 'ثانية' };
-    const words: string[] = [];
-    if (correctionMinutes) words.push(abjad(correctionMinutes), minuteWords[plurals.select(correctionMinutes)]);
-    if (correctionSeconds) words.push(abjad(correctionSeconds), secondWords[plurals.select(correctionSeconds)]);
-    if (words.length) {
-      if (correction < 0) words[0] = '−' + words[0];
-      rows.push([['تصحيح الوقت']], [['', ...words]]);
+    const offset = timeCorrection(lonDegrees, lonMinutes, lonSeconds, lonHemisphere);
+    const minutesOff = Math.trunc(Math.abs(offset));
+    const correction = {
+      negative: offset < 0,
+      minutes: minutesOff,
+      seconds: Math.trunc((Math.abs(offset) - minutesOff) * 60),
+    };
+    const correctionWord = 'تصحيح الوقت';
+    if (isAbjad) {
+      const words: string[] = [];
+      if (correction.minutes) words.push(text(correction.minutes), minuteWords[plurals.select(correction.minutes)]);
+      if (correction.seconds) words.push(text(correction.seconds), secondWords[plurals.select(correction.seconds)]);
+      if (correction.negative && words.length) words[0] = '−' + words[0];
+      if (words.length) rows.push([[correctionWord]], [['', ...words]]);
+    } else {
+      const { negative, minutes: correctionMinutes, seconds: correctionSeconds } = correction;
+      const sign = negative ? '−' : '';
+      const [minuteLetter, secondLetter] = ['د', 'ث'];
+      rows.push([
+        [correctionWord, `${sign}${text(correctionMinutes)}${minuteLetter} ${text(correctionSeconds)}${secondLetter}`],
+      ]);
     }
   }
   return rows;
 }
 
-/**
- * places the location name, latitude, longitude and time correction labels on the plate
- *
- * @param astrolabe The astrolabe object
- */
+/** Label the plate with the location, latitude, longitude and time correction. */
 function labelSimplePlate(ctx: GraphicsContext, astrolabe: Astrolabe): void {
-  const latDegrees = astrolabe.location.latDegrees;
-
-  const latMinutes = astrolabe.location.latMinutes;
-  const degreeString = latDegrees + '° '; //260 is degree symbol
-  let minuteString: string;
-  if (latMinutes < 10) {
-    minuteString = '0' + latMinutes + '′';
-  } else {
-    minuteString = latMinutes + '′';
-  }
-
-  let label = degreeString + minuteString;
-  if (astrolabe.location.latHemisphere === 'S') {
+  const text = (n: number) => astrolabe.textNumber(n);
+  const angle = (degrees: number, minutes: number, padMinutes = false) => {
+    const degreeText = text(degrees);
+    let minuteText = text(minutes);
+    if (padMinutes && astrolabe.textNumerals !== 'abjad') minuteText = minuteText.padStart(2, text(0));
+    return [degreeText && degreeText + '°', minuteText && minuteText + '′'].filter(Boolean).join(' ');
+  };
+  const { latDegrees, latMinutes, latHemisphere } = astrolabe.location;
+  let label = angle(latDegrees, latMinutes, true);
+  if (label && latHemisphere === 'S') {
     label = ' ' + label + 'S';
   }
 
@@ -126,30 +149,23 @@ function labelSimplePlate(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // ================ Draw Front Labels =================
   // Label latitude of plate
   ctx.font = `${FONT_SIZES.large}px serif`;
-  SVGToolKit.centerText(ctx, astrolabe.scaleDigits(label), 0, -y);
+  if (label) SVGToolKit.centerText(ctx, label, 0, -y);
   // Put the place name above the latitude and the longitude and time correction below it.
   ctx.font = `${FONT_SIZES.medium}px serif`;
   if (locationName.length > 0) {
-    SVGToolKit.centerText(ctx, astrolabe.scaleDigits(locationName), 0, -y - 14);
+    SVGToolKit.centerText(ctx, formatDigits(locationName, astrolabe.textNumerals), 0, -y - 14);
   }
-  let baseline = -y;
-  if (astrolabe.showLongitude) {
+  let baseline = label ? -y : -y - 10;
+  const longitudeValue = angle(lonDegrees, lonMinutes);
+  if (astrolabe.showLongitude && longitudeValue) {
     baseline += 10;
-    SVGToolKit.centerText(
-      ctx,
-      astrolabe.scaleDigits(`Longitude: ${lonDegrees}° ${lonMinutes}′${lonHemisphere}`),
-      0,
-      baseline,
-    );
+    const [longitude, hemisphere] = ['Longitude', lonHemisphere];
+    SVGToolKit.centerText(ctx, `${longitude}: ${longitudeValue}${hemisphere}`, 0, baseline);
   }
   if (astrolabe.showTimeCorrection) {
     baseline += 10;
-    SVGToolKit.centerText(
-      ctx,
-      astrolabe.scaleDigits(getTimeCorrection(lonDegrees, lonMinutes, lonSeconds, lonHemisphere)),
-      0,
-      baseline,
-    );
+    const correction = getTimeCorrection(lonDegrees, lonMinutes, lonSeconds, lonHemisphere, text);
+    if (correction) SVGToolKit.centerText(ctx, correction, 0, baseline);
   }
   // ================ End Front Labels =================
 }
@@ -313,8 +329,6 @@ function drawTwilightLine(ctx: GraphicsContext, astrolabe: Astrolabe, altitude: 
 function computeHorizonPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
   let latitude = 10;
   const interval = 5;
-  let label = '';
-
   // ================ Draw Horizons =================
   while (latitude <= 70) {
     //10 to 70
@@ -324,27 +338,17 @@ function computeHorizonPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: As
     ctx.arc(0, -center, radius, 0, 2 * Math.PI);
     ctx.stroke();
     if (latitude === 20 || latitude === 40 || latitude === 60) {
-      if (latitude === 20) {
-        label = astrolabe.scaleDigits('2 0');
-      }
-      if (latitude === 40) {
-        label = astrolabe.scaleDigits('4 0');
-      }
-      if (latitude === 60) {
-        label = astrolabe.scaleDigits('6 0');
-      }
-      //mark altitude
-      // Label Almucantar
       ctx.save();
+      let label: string;
       const arabicFont = fonts.get('arabic')!;
       if (astrolabe.inscriptionLanguage === 'arabic') {
-        // Use number features for the abjad labels.
         ctx.setFont(arabicFont.forNumbers());
         ctx.font = `${FONT_SIZES.small}px arabic`;
         ctx.direction = 'rtl';
         ctx.lang = 'ar';
-        label = abjad(latitude);
+        label = astrolabe.scaleNumber(latitude);
       } else {
+        label = astrolabe.scaleDigits(`${latitude / 10} 0`);
         ctx.font = `${FONT_SIZES.small}px serif`;
       }
       SVGToolKit.centerText(ctx, label, 0, -(center - radius - 2));
@@ -527,11 +531,11 @@ function inkWidth(ctx: GraphicsContext, text: string): number {
  * Centre the inscription on the meridian below the horizon's north point (Oxford 47632, 52473 and 55331).
  *
  * Curve المشرق and المغرب below the horizon on the left and right, following al-Bīrūnī, Oxford 47632 and al-Sahlī's
- * Madrid astrolabe. Count azimuths from zero at east and west as al-Khwārizmī does. Mark the zenith ص (Sibṭ
- * al-Māridīnī) and number seasonal hours west to east (al-Ṣūfī).
+ * Madrid astrolabe. Count azimuths from zero at east and west as al-Khwārizmī does. Mark the zenith 90 or ص in abjad
+ * (Sibṭ al-Māridīnī) and number seasonal hours west to east (al-Ṣūfī).
  *
  * Fit خط الزوال west of the meridian between the equator and the tropic of Capricorn (Oxford 52473 and 55331). Leave
- * 3 units at either end. Apply separate OpenType features to words and numbers.
+ * 3 units at either end. Choose text numerals for the inscription and scale numerals for the other labels.
  */
 function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, gaps: MeridianGap[]): void {
   const latitude = toRadians(Math.abs(astrolabe.location.latitude));
@@ -637,7 +641,8 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
 
   ctx.setFont(numberFont);
   ctx.font = `${FONT_SIZES.medium}px arabic`;
-  centerTextOnPoint(ctx, 'ص', 0, -(equatorRadius * Math.cos(latitude)) / (Math.sin(latitude) + 1));
+  const zenithY = -(equatorRadius * Math.cos(latitude)) / (Math.sin(latitude) + 1);
+  centerTextOnPoint(ctx, astrolabe.scaleNumber(90), 0, zenithY);
   // Label cells up to 80° (RMG AST0545 and Oxford 51459). At 1° intervals skip alternate labels because the letters
   // on Oxford 37148 would be too small to print. Fit labels up to size 8 and omit those that cannot fit near the
   // zenith (Oxford 37148 and 54193). Centre the ink without marks and keep marks within the cell. Leave 0.5 units of
@@ -656,7 +661,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
     const bottom = meridianCrossing(altitude) - 0.5;
     const cellTop = meridianCrossing(altitude - step) + 0.5;
     const top = Math.max(cellTop, 0.5 - capricornRadius);
-    const label = abjadOnScale(altitude);
+    const label = astrolabe.scaleNumber(altitude);
     const inkWithoutMarks = numberFont.inkBoxWithoutMarks(label, 1);
     const inkMiddle = (inkWithoutMarks.top + inkWithoutMarks.bottom) / 2;
     const ink = numberFont.inkBox(label, 1);
@@ -730,7 +735,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
       for (const direction of [1, -1]) {
         const near = radiusAt(direction * (value - interval));
         const far = radiusAt(direction * value);
-        const label = abjadOnScale(value);
+        const label = astrolabe.scaleNumber(value);
         if (direction < 0 && far > capricornRadius - 2) continue;
         if (distance(horizonPoint(near), horizonPoint(far)) < inkWidth(ctx, label) + 1) continue;
         const point = horizonPoint(radiusAt(direction * (value - interval / 2)));
@@ -755,7 +760,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
       y: -radius * Math.cos(angle),
     });
     ctx.font = `${FONT_SIZES.large}px arabic`;
-    const hours = Array.from({ length: 12 }, (_, i) => abjad(i + 1));
+    const hours = Array.from({ length: 12 }, (_, i) => astrolabe.scaleNumber(i + 1));
     const inkMiddle = SVGToolKit.inkMiddleWithoutMarks(numberFont, hours, FONT_SIZES.large);
     for (let hour = 1; hour <= 12; hour++) {
       const cancerPoint = pointOnCircle(
@@ -1034,6 +1039,8 @@ function labelLimbScale(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrola
         astrolabe.materRadius - radiusOffset,
       );
     }
+  } else if (astrolabe.hourMarkings === 'digits' && astrolabe.hasAbjadScales) {
+    labelAbjadHours(ctx, fonts, astrolabe, fontSizeText);
   } else if (astrolabe.hourMarkings === 'digits') {
     const hours = astrolabe.location.latHemisphere === 'S' ? Astrolabe.S_DIGITHOURS : Astrolabe.DIGITHOURS;
     hourArray = hours.map((hour) => astrolabe.scaleDigits(hour));
@@ -1080,7 +1087,12 @@ function labelLimbScale(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrola
     ctx.rotate(toRadians(7.5));
   }
 
-  // Label the degree scale, if any
+  if (astrolabe.degreeScaleType === 'none') return;
+  if (astrolabe.limbNumbering === 5) {
+    labelLimbCells(ctx, fonts, astrolabe);
+    return;
+  }
+
   let labelRadius: number;
   let fontSize: number;
 
@@ -1095,47 +1107,43 @@ function labelLimbScale(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrola
     ctx.font = `${fontSize}px serif`;
   }
 
-  const abjadForm = ABJAD_FORMS[astrolabe.degreeScaleType];
-  if (astrolabe.degreeScaleType === 'none') return;
-  if (astrolabe.limbNumbering === 5) {
-    labelLimbCells(ctx, fonts, astrolabe, abjadForm);
-  } else if (astrolabe.degreeScaleType === '0-90') {
+  if (astrolabe.degreeScaleType === '0-90') {
     //0-90
     //Mark degrees
     for (count = 1; count <= 9; count++) {
-      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleDigits(count * 10), fontSize, -count * 10, labelRadius);
+      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleNumber(count * 10), fontSize, -count * 10, labelRadius);
     }
     for (count = 1; count < 9; count++) {
       SVGToolKit.drawOutsideCircularText(
         ctx,
-        astrolabe.scaleDigits(count * 10),
+        astrolabe.scaleNumber(count * 10),
         fontSize,
         -(180 - count * 10),
         labelRadius,
       );
     }
     for (count = 1; count <= 9; count++) {
-      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleDigits(count * 10), fontSize, count * 10, labelRadius);
+      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleNumber(count * 10), fontSize, count * 10, labelRadius);
     }
     for (count = 1; count < 9; count++) {
       SVGToolKit.drawOutsideCircularText(
         ctx,
-        astrolabe.scaleDigits(count * 10),
+        astrolabe.scaleNumber(count * 10),
         fontSize,
         180 - count * 10,
         labelRadius,
       );
     }
-    //Mark 00
-    SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleDigits('00'), fontSize, 0, labelRadius);
-    SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleDigits('00'), fontSize, -180, labelRadius);
-  } else if (astrolabe.degreeScaleType === '0-360' || abjadForm) {
-    //0-360
-    // draw cross at noon
-    for (count = abjadForm ? 1 : 0; count < 36; count++) {
+    if (!astrolabe.hasAbjadScales) {
+      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleDigits('00'), fontSize, 0, labelRadius);
+      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleDigits('00'), fontSize, -180, labelRadius);
+    }
+  } else if (astrolabe.degreeScaleType === '0-360') {
+    // Abjad has no zero.
+    for (count = astrolabe.hasAbjadScales ? 1 : 0; count < 36; count++) {
       SVGToolKit.drawOutsideCircularText(
         ctx,
-        abjadForm ? abjadOnLimb(count * 10, abjadForm) : astrolabe.scaleDigits(count * 10),
+        astrolabe.scaleNumber(count * 10),
         fontSize,
         -90 + count * 10,
         labelRadius,
@@ -1144,32 +1152,20 @@ function labelLimbScale(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrola
   }
 }
 
-/** The form of the numbers on each abjad degree scale. */
-const ABJAD_FORMS: Partial<Record<DegreeScaleType, LimbNumberForm>> = {
-  abjad: 'full',
-  'abjad-without-hundreds': 'without-hundreds',
-  'abjad-single-letters': 'single-letters',
-};
-
 /**
- * Count clockwise from the throne in 5° steps, with inward-facing labels centred in the preceding cells. Move them
- * inside the ticks when the hour ring occupies the outer band.
+ * Count clockwise from the throne to 360° (Oxford's Kufic astrolabes) or restart at each quadrant (Lahore, Sarma
+ * 2018, p. 34). Centre each abjad number in the cell ending at its value, facing inwards. Put the cells outside the
+ * degree ticks unless the hour ring occupies that space.
  */
-function labelLimbCells(
-  ctx: GraphicsContext,
-  fonts: FontSet,
-  astrolabe: Astrolabe,
-  form: LimbNumberForm | undefined,
-): void {
+function labelLimbCells(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
   const { innerLimbRadius, materRadius } = astrolabe;
   const hasHourRing = astrolabe.hourMarkings !== 'none';
   const [innerRadius, outerRadius] = hasHourRing
     ? [innerLimbRadius, innerLimbRadius + 10]
     : [innerLimbRadius + 10, materRadius - 4];
   const face = fonts.get('arabic')!.forNumbers();
-  const labels = Array.from({ length: 72 }, (_, i) =>
-    form ? abjadOnLimb(5 * (i + 1), form) : astrolabe.scaleDigits(5 * (i + 1)),
-  );
+  const span = astrolabe.degreeScaleType === '0-90' ? 90 : 360;
+  const labels = Array.from({ length: 72 }, (_, i) => astrolabe.scaleNumber((5 * (i + 1)) % span || span));
   const { size, baselineRadius } = SVGToolKit.fitLabelsInBand(
     face,
     labels,
@@ -1192,6 +1188,31 @@ function labelLimbCells(
   labels.forEach((label, i) => {
     SVGToolKit.fillBentText(ctx, face, size, label, toRadians(5 * i + 2.5 - 90), baselineRadius, -1);
   });
+}
+
+/** Centre abjad hours between the ticks and the rim, facing outwards like the other hour labels. */
+function labelAbjadHours(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, maxSize: number): void {
+  const hours = astrolabe.location.latHemisphere === 'S' ? Astrolabe.S_DIGITHOURS : Astrolabe.DIGITHOURS;
+  const face = fonts.get('arabic')!.forNumbers();
+  const labels = hours.map((hour) => astrolabe.scaleNumber(Number(hour)));
+  // The hour ticks reach 25 units out from the inner edge of the limb on a degree scale, and 15 on the minute scale.
+  const innerRadius = astrolabe.innerLimbRadius + (astrolabe.degreeScaleType === 'none' ? 15 : 25);
+  const { size, baselineRadius } = SVGToolKit.fitLabelsInBand(
+    face,
+    labels,
+    innerRadius,
+    astrolabe.materRadius,
+    toRadians(15),
+    1,
+    maxSize,
+    1,
+  );
+  // Each half of the scale counts the hours from the bottom and from the top.
+  for (const start of [90, 270]) {
+    labels.forEach((label, i) => {
+      SVGToolKit.fillBentText(ctx, face, size, label, toRadians(start - 15 * i), baselineRadius, 1);
+    });
+  }
 }
 
 /**
@@ -1323,7 +1344,7 @@ function buildNauticum(ctx: GraphicsContext, astrolabe: Astrolabe): void {
         ctx.font = `${FONT_SIZES.xSmall}px serif`;
         SVGToolKit.centerText(
           ctx,
-          astrolabe.scaleDigits(count * 10),
+          astrolabe.scaleNumber(count * 10),
           count * degreeInterval,
           -(currentBoxHalfSide + 8),
         );
@@ -1346,7 +1367,7 @@ function buildNauticum(ctx: GraphicsContext, astrolabe: Astrolabe): void {
         ctx.font = `${FONT_SIZES.xSmall}px serif`;
         SVGToolKit.centerText(
           ctx,
-          astrolabe.scaleDigits(count * 10),
+          astrolabe.scaleNumber(count * 10),
           -(count * degreeInterval),
           -(currentBoxHalfSide + 8),
         );
