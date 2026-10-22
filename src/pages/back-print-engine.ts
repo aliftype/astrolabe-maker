@@ -491,6 +491,29 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
   const shadowSide = Math.sqrt((shadowRadius * shadowRadius) / 2.0); //from pythagoras
   let count: number;
   let div = 0.0;
+  /**
+   * Label six divisions in gnomon lengths or sixths. Sign 1 selects the right side and −1 the left. Put Arabic
+   * numbers in the preceding cells, following al-Khwārizmī, and English numbers just past the ticks.
+   */
+  const labelHorizontalShadowScale = (sign: 1 | -1) => {
+    const value = (division: number) => (astrolabe.horizontalShadowUnit === 'sixth' ? 6 * division : division);
+    const divisions = [1, 2, 3, 4, 5, 6];
+    if (isArabic) {
+      const numbers = divisions.map((division): [number, number, number] => [
+        value(division),
+        sign * 28 * (division - 0.5),
+        11.5,
+      ]);
+      centerScaleNumbers(ctx, fonts, astrolabe, FONT_SIZES.small, numbers);
+      return;
+    }
+    for (const division of divisions) {
+      const x = sign * (division * 28 + 4);
+      SVGToolKit.drawScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.xSmall, value(division), (label) => {
+        SVGToolKit.centerText(ctx, label, x, 19);
+      });
+    }
+  };
 
   if (
     astrolabe.bottomRight === '7-shadow-square' ||
@@ -757,13 +780,7 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
       ctx.stroke();
     }
 
-    for (count = 1; count < 7; count++) {
-      // label
-      const x = -(count * 28 + 4);
-      SVGToolKit.drawScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.xSmall, count, (label) => {
-        SVGToolKit.centerText(ctx, label, x, 19);
-      });
-    }
+    labelHorizontalShadowScale(-1);
 
     // =============== End Left Horz Shadow scale =================
   }
@@ -799,13 +816,7 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
       ctx.stroke();
     }
 
-    for (count = 1; count < 7; count++) {
-      // label
-      const x = count * 28 + 4;
-      SVGToolKit.drawScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.xSmall, count, (label) => {
-        SVGToolKit.centerText(ctx, label, x, 19);
-      });
-    }
+    labelHorizontalShadowScale(1);
 
     // =============== End Right Horz Shadow scale =================
   }
@@ -1324,6 +1335,31 @@ function labelArabicMansions(ctx: GraphicsContext, fonts: FontSet, radius: numbe
 const SHADOW_NUMBERING: Record<number, number> = { 7: 1, 10: 2, 12: 3 };
 
 /**
+ * Writes numbers of a straight scale right to left in the scale numerals, with the Arabic font's number features: each
+ * centred on its x, on the baseline that centres the ink of all of them, without their marks, on its y.
+ */
+function centerScaleNumbers(
+  ctx: GraphicsContext,
+  fonts: FontSet,
+  astrolabe: Astrolabe,
+  size: number,
+  numbers: [value: number, x: number, y: number][],
+): void {
+  const face = fonts.get('arabic')!;
+  const numberFace = face.forNumbers();
+  const labels = numbers.map(([value]) => astrolabe.scaleNumber(value));
+  const inkMiddle = SVGToolKit.inkMiddleWithoutMarks(numberFace, labels, size);
+  ctx.save();
+  ctx.direction = 'rtl';
+  ctx.lang = 'ar';
+  ctx.setFont(numberFace);
+  ctx.font = `${size}px arabic`;
+  numbers.forEach(([, x, y], i) => SVGToolKit.centerText(ctx, labels[i], x, y + inkMiddle));
+  ctx.setFont(face);
+  ctx.restore();
+}
+
+/**
  * Number both shadows every 3 units on a 12-unit square, as on Oxford 37148, every unit on a 7-unit square,
  * as on Oxford 41763, and every 2 on a 10-unit square. Write the last number once, beside the diagonal.
  */
@@ -1336,26 +1372,15 @@ function numberShadowSquare(
   sign: 1 | -1,
 ): void {
   const face = fonts.get('arabic')!;
-  const numberFace = face.forNumbers();
   const band = side - 9;
   const step = SHADOW_NUMBERING[units];
-  const label = (value: number) => astrolabe.scaleNumber(value);
-  const numbers = Array.from({ length: units / step }, (_, i) => label(step * (i + 1)));
-  const inkMiddle = SVGToolKit.inkMiddleWithoutMarks(numberFace, numbers, FONT_SIZES.small);
-  const write = (text: string, x: number, y: number) => SVGToolKit.centerText(ctx, text, x, y + inkMiddle);
-  ctx.save();
-  ctx.direction = 'rtl';
-  ctx.lang = 'ar';
-  ctx.setFont(numberFace);
-  ctx.font = `${FONT_SIZES.small}px arabic`;
+  const numbers: [value: number, x: number, y: number][] = [];
   for (let value = step; value < units; value += step) {
-    write(label(value), (sign * band * value) / units, band);
-    write(label(value), sign * band, (band * value) / units);
+    numbers.push([value, (sign * band * value) / units, band], [value, sign * band, (band * value) / units]);
   }
-  const last = label(units);
-  const { left, right } = numberFace.inkBoxWithoutMarks(last, FONT_SIZES.small);
-  write(last, sign * (band - (right - left) / 2 - 1.5), band);
-  ctx.restore();
+  const { left, right } = face.forNumbers().inkBoxWithoutMarks(astrolabe.scaleNumber(units), FONT_SIZES.small);
+  numbers.push([units, sign * (band - (right - left) / 2 - 1.5), band]);
+  centerScaleNumbers(ctx, fonts, astrolabe, FONT_SIZES.small, numbers);
 }
 
 /** Write Ibn al-Ṣaffār's «الظل المبسوط» along the bottom and «الظل المنكوس» up the outer side. */
@@ -1370,7 +1395,6 @@ function labelArabicShadowSquare(
   ctx.save();
   ctx.direction = 'rtl';
   ctx.lang = 'ar';
-  ctx.setFont(face);
   ctx.font = `${FONT_SIZES.medium}px arabic`;
   const labels = [insertKashida('الظل المبسوط'), insertKashida('الظل المنكوس')];
   const ascent = Math.max(...labels.map((label) => face.inkBox(label, FONT_SIZES.medium).top));

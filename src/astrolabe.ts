@@ -40,6 +40,7 @@ export type BackScaleLayout = (typeof Astrolabe.BACKSCALELAYOUTOPTIONS)[number][
 export type CotangentScaleLayout = (typeof Astrolabe.COTANGENTSCALELAYOUTOPTIONS)[number][0];
 export type UnequalHourNumbers = (typeof Astrolabe.UNEQUALHOURNUMBERSOPTIONS)[number][0];
 export type AltitudeQuadrants = (typeof Astrolabe.ALTITUDEQUADRANTSOPTIONS)[number][0];
+export type HorizontalShadowUnit = (typeof Astrolabe.HORIZONTALSHADOWUNITOPTIONS)[number][0];
 export type ScaleNumerals = (typeof Astrolabe.SCALENUMERALSOPTIONS)[number][0];
 export type TextNumerals = (typeof Astrolabe.TEXTNUMERALSOPTIONS)[number][0];
 export type ArabicMonths = (typeof Astrolabe.ARABICMONTHSOPTIONS)[number][0];
@@ -140,6 +141,10 @@ export class Astrolabe {
   static readonly ALTITUDEQUADRANTSOPTIONS = [
     ['upper', 'back-altitude-quadrants-upper'],
     ['all', 'back-altitude-quadrants-all'],
+  ] as const;
+  static readonly HORIZONTALSHADOWUNITOPTIONS = [
+    ['gnomon', 'back-horizontal-shadow-unit-gnomon'],
+    ['sixth', 'back-horizontal-shadow-unit-sixth'],
   ] as const;
   static readonly SCALENUMERALSOPTIONS = [
     ['european', 'inscriptions-scale-numerals-european'],
@@ -476,6 +481,8 @@ export class Astrolabe {
   altitudeNumbering: AltitudeNumbering;
   /** Quadrants with altitude numbers. */
   altitudeQuadrants: AltitudeQuadrants;
+  /** Measure horizontal shadows in gnomon lengths or sixths, following al-Khwārizmī. */
+  horizontalShadowUnit: HorizontalShadowUnit;
   /** Show the zodiac and calendar rings together. */
   showZodiacAndCalendar: boolean;
   /** Gregorian month names for Arabic inscriptions. */
@@ -576,6 +583,7 @@ export class Astrolabe {
     this.showEquationOfTime = false;
     this.altitudeNumbering = 10;
     this.altitudeQuadrants = 'upper';
+    this.horizontalShadowUnit = 'gnomon';
     this.showZodiacAndCalendar = true;
     this.arabicMonths = 'syriac';
     this.frontPrintOption = 'climate-and-mater'; // default to printing both

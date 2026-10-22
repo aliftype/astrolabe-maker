@@ -165,6 +165,40 @@ describe('BackPrintEngine', () => {
     expect(Math.min(...rightAlif)).to.be.closeTo(Math.min(...rightHeh), 1);
   });
 
+  it('labels horizontal shadows in gnomon lengths or sixths and puts Arabic numbers in cells', () => {
+    for (const [inscriptionLanguage, horizontalShadowUnit] of [
+      ['english', 'gnomon'],
+      ['english', 'sixth'],
+      ['arabic', 'gnomon'],
+      ['arabic', 'sixth'],
+    ] as const) {
+      const a = new Astrolabe();
+      a.inscriptionLanguage = inscriptionLanguage;
+      a.horizontalShadowUnit = horizontalShadowUnit;
+      a.scaleNumerals = 'abjad';
+      a.showCotangentScale = false;
+      a.bottomLeft = 'horizontal-shadow-scale';
+      a.bottomRight = 'horizontal-shadow-scale';
+      const svg = BackPrintEngine.createBack(fonts, a);
+      // The numbers in the scales' boxes, which run 182 units out from the centre and 23 units down to the fine marks.
+      const numbers = [...svg.matchAll(/<text transform="matrix\(1 0 0 1 ([^ ]+) ([^)]+)\)"[^>]*>([^<]*)<\/text>/g)]
+        .map(([, x, y, text]) => ({ x: Number(x) - 306, y: Number(y) - 396, text }))
+        .filter(({ x, y }) => Math.abs(x) < 182 && y > 0 && y < 23);
+      // Centre Arabic numbers in the preceding cells. Put English numbers 4 units past the ticks.
+      const isArabic = inscriptionLanguage === 'arabic';
+      const expected = [-1, 1].flatMap((sign) =>
+        [1, 2, 3, 4, 5, 6].map((division) => ({
+          x: sign * (isArabic ? 28 * (division - 0.5) : 28 * division + 4),
+          text: a.scaleNumber(horizontalShadowUnit === 'sixth' ? 6 * division : division),
+        })),
+      );
+      const description = `${inscriptionLanguage} in ${horizontalShadowUnit}s`;
+      const placed = numbers.map(({ x, text }) => ({ x, text }));
+      expect(placed, description).to.deep.equal(expected);
+      expect(new Set(numbers.map(({ y }) => y)).size, `${description} on one baseline`).to.equal(1);
+    }
+  });
+
   it('centres Arabic zodiac names in their signs and numbers the degrees in abjad', () => {
     const a = new Astrolabe();
     a.inscriptionLanguage = 'arabic';

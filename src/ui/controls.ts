@@ -12,6 +12,7 @@ import {
   type DegreeInterval,
   type DegreeScaleType,
   type FrontPrintOption,
+  type HorizontalShadowUnit,
   type HourMarkings,
   type LabelDetail,
   type LimbNumbering,
@@ -345,6 +346,15 @@ export const BACK_CONTROLS: Control[] = [
     get: (a) => a.shadowSquareNumbers,
     set: (a, value: LabelDetail) => (a.shadowSquareNumbers = value),
     enabled: (a) => a.bottomLeft.endsWith('-shadow-square') || a.bottomRight.endsWith('-shadow-square'),
+  },
+  {
+    kind: 'select',
+    label: 'back-horizontal-shadow-unit',
+    title: 'back-horizontal-shadow-unit-tooltip',
+    options: Astrolabe.HORIZONTALSHADOWUNITOPTIONS,
+    enabled: (a) => a.bottomLeft === 'horizontal-shadow-scale' || a.bottomRight === 'horizontal-shadow-scale',
+    get: (a) => a.horizontalShadowUnit,
+    set: (a, value: HorizontalShadowUnit) => (a.horizontalShadowUnit = value),
   },
   { kind: 'separator' },
   {
