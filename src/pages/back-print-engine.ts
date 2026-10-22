@@ -394,56 +394,76 @@ function buildUnequalHoursBack(ctx: GraphicsContext, fonts: FontSet, astrolabe: 
   // ================ End Unequal Hours =================
 }
 
+/** Gnomon length, direction from the bottom (1 clockwise, −1 anticlockwise), last shadow and labels. */
+interface CotangentSide {
+  gnomon: number;
+  sign: 1 | -1;
+  last: number;
+  isNumbered: (shadow: number) => boolean;
+}
+
 /**
  * computes and draws the cotangent scale
+ *
+ * Count clockwise in feet for a 7-unit gnomon and anticlockwise in fingers for a 12-unit gnomon. Mark every unit from
+ * the bottom.
+ *
+ * With ticks, label up to 21 feet and 32 fingers. With cells, extend every fifth mark across the number band and
+ * label up to 30 feet and 45 fingers (Oxford 37148 and 41763).
  *
  * @param astrolabe the astrolabe object
  */
 function buildCotangentScale(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
   // compute the radius of the scale. Should intersect corners of shadow squares, if any
   const cotangentRadius = astrolabe.backInnerRadius - 13;
+  const useCells = astrolabe.cotangentScaleLayout === 'cells';
+  const isFifth = (shadow: number) => shadow % 5 === 0;
+  const sides: CotangentSide[] = useCells
+    ? [
+        { gnomon: 7, sign: 1, last: 30, isNumbered: isFifth },
+        { gnomon: 12, sign: -1, last: 45, isNumbered: isFifth },
+      ]
+    : [
+        { gnomon: 7, sign: 1, last: 21, isNumbered: (i) => i <= 12 || i === 14 || i === 16 || i === 18 || i === 21 },
+        {
+          gnomon: 12,
+          sign: -1,
+          last: 32,
+          isNumbered: (i) =>
+            i <= 10 || i === 12 || i === 14 || i === 16 || i === 18 || i === 20 || i === 24 || i === 28 || i === 32,
+        },
+      ];
 
   // rotate to place center of scale at 0 degrees and mark
   ctx.rotate(toRadians(90));
   ctx.beginPath();
   ctx.moveTo(cotangentRadius, 0);
-  ctx.lineTo(cotangentRadius + 10, 0);
+  ctx.lineTo(cotangentRadius + (useCells ? 13 : 10), 0);
   ctx.stroke();
 
-  let angle: number;
-  let i: number;
-
-  for (i = 1; i <= 21; i++) {
-    angle = AstroMath.toDegrees(Math.atan(i / 7));
-    ctx.rotate(toRadians(angle));
-    ctx.beginPath();
-    ctx.moveTo(cotangentRadius, 0);
-    ctx.lineTo(cotangentRadius + 7, 0);
-    ctx.stroke();
-    if (i <= 12 || i === 14 || i === 16 || i === 18 || i === 21) {
-      SVGToolKit.drawCircularScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.xSmall, i, 0, cotangentRadius + 10, -1);
+  for (const { gnomon, sign, last, isNumbered } of sides) {
+    for (let i = 1; i <= last; i++) {
+      const angle = sign * AstroMath.toDegrees(Math.atan(i / gnomon));
+      let markLength = 7;
+      if (useCells) markLength = isNumbered(i) ? 13 : 5;
+      ctx.rotate(toRadians(angle));
+      ctx.beginPath();
+      ctx.moveTo(cotangentRadius, 0);
+      ctx.lineTo(cotangentRadius + markLength, 0);
+      ctx.stroke();
+      if (!useCells && isNumbered(i)) {
+        SVGToolKit.drawCircularScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.xSmall, i, 0, cotangentRadius + 10, -1);
+      }
+      ctx.rotate(toRadians(-angle));
     }
-    ctx.rotate(toRadians(-angle));
   }
-
-  for (i = 1; i <= 32; i++) {
-    angle = AstroMath.toDegrees(Math.atan(i / 12));
-    ctx.rotate(toRadians(-angle));
-    ctx.beginPath();
-    ctx.moveTo(cotangentRadius, 0);
-    ctx.lineTo(cotangentRadius + 7, 0);
-    ctx.stroke();
-    if (i <= 10 || i === 12 || i === 14 || i === 16 || i === 18 || i === 20 || i === 24 || i === 28 || i === 32) {
-      SVGToolKit.drawCircularScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.xSmall, i, 0, cotangentRadius + 10, -1);
-    }
-    ctx.rotate(toRadians(angle));
-  }
+  if (useCells) labelCotangentCells(ctx, fonts, astrolabe, sides, cotangentRadius + 5, cotangentRadius + 13);
   //rotate back
   ctx.rotate(toRadians(-+90));
 
   // draw scale rings
-  const startAngle = 270 - AstroMath.toDegrees(Math.atan(21 / 7));
-  const endAngle = 270 + AstroMath.toDegrees(Math.atan(32 / 12));
+  const startAngle = 270 - AstroMath.toDegrees(Math.atan(sides[0].last / 7));
+  const endAngle = 270 + AstroMath.toDegrees(Math.atan(sides[1].last / 12));
   ctx.beginPath();
   ctx.arc(0, 0, cotangentRadius, toRadians(-startAngle), toRadians(-endAngle), true);
   ctx.stroke();
@@ -1131,6 +1151,42 @@ function labelZodiacCells(
     degrees.forEach((degree, i) => {
       SVGToolKit.fillBentText(ctx, face, size, labels[i], toRadians(-(30 * sign + degree - 2.5)), baselineRadius, 1);
     });
+  }
+}
+
+/**
+ * Centre each number in the preceding five-unit cell, facing inwards (Oxford 37148 and 49861). Fit the widest number
+ * to the narrowest cell. Measure angles clockwise from the bottom.
+ */
+function labelCotangentCells(
+  ctx: GraphicsContext,
+  fonts: FontSet,
+  astrolabe: Astrolabe,
+  sides: CotangentSide[],
+  innerRadius: number,
+  outerRadius: number,
+): void {
+  const face = astrolabe.hasAbjadScales ? fonts.get('arabic')!.forNumbers() : fonts.get('serif')!;
+  const cells = sides.flatMap(({ gnomon, sign, last }) =>
+    Array.from({ length: last / 5 }, (_, i) => {
+      const shadow = 5 * (i + 1);
+      const start = AstroMath.toDegrees(Math.atan((shadow - 5) / gnomon));
+      const end = AstroMath.toDegrees(Math.atan(shadow / gnomon));
+      return { shadow, centre: (sign * (start + end)) / 2, width: end - start };
+    }),
+  );
+  const { size, baselineRadius } = SVGToolKit.fitLabelsInBand(
+    face,
+    cells.map(({ shadow }) => astrolabe.scaleNumber(shadow)),
+    innerRadius,
+    outerRadius,
+    toRadians(Math.min(...cells.map(({ width }) => width))),
+    1,
+    RING_LABEL_SIZE,
+    -1,
+  );
+  for (const { shadow, centre } of cells) {
+    SVGToolKit.drawCircularScaleNumber(ctx, fonts, astrolabe, size, shadow, centre, baselineRadius, -1);
   }
 }
 

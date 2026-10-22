@@ -37,6 +37,7 @@ export type BottomLeft = (typeof Astrolabe.BOTTOMLEFTOPTIONS)[number][0];
 export type BottomRight = (typeof Astrolabe.BOTTOMRIGHTOPTIONS)[number][0];
 export type AltitudeNumbering = (typeof Astrolabe.ALTITUDENUMBERINGOPTIONS)[number][0];
 export type BackScaleLayout = (typeof Astrolabe.BACKSCALELAYOUTOPTIONS)[number][0];
+export type CotangentScaleLayout = (typeof Astrolabe.COTANGENTSCALELAYOUTOPTIONS)[number][0];
 export type AltitudeQuadrants = (typeof Astrolabe.ALTITUDEQUADRANTSOPTIONS)[number][0];
 export type ScaleNumerals = (typeof Astrolabe.SCALENUMERALSOPTIONS)[number][0];
 export type TextNumerals = (typeof Astrolabe.TEXTNUMERALSOPTIONS)[number][0];
@@ -118,6 +119,10 @@ export class Astrolabe {
     ['10-shadow-square', 'back-bottom-right-10-shadow-square'],
     ['12-shadow-square', 'back-bottom-right-12-shadow-square'],
     ['horizontal-shadow-scale', 'back-bottom-right-horizontal-shadow-scale'],
+  ] as const;
+  static readonly COTANGENTSCALELAYOUTOPTIONS = [
+    ['cells', 'back-cotangent-layout-cells'],
+    ['ticks', 'back-cotangent-layout-ticks'],
   ] as const;
   static readonly BACKSCALELAYOUTOPTIONS = [
     ['cells', 'back-scale-layout-cells'],
@@ -457,6 +462,7 @@ export class Astrolabe {
   showLongitude: boolean;
   /** Print cotangent scale on back */
   showCotangentScale: boolean;
+  cotangentScaleLayout: CotangentScaleLayout = 'ticks';
   shadowSquareNumbers: LabelDetail = 'simple';
   /** use the concentric calendar */
   concentricCalendar: boolean;

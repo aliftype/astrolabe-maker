@@ -1,4 +1,9 @@
 {
   "components": ["AstrolabeBack"],
-  "settings": { "inscriptionLanguage": "arabic", "showLunarMansions": true, "shadowSquareNumbers": "detailed" }
+  "settings": {
+    "inscriptionLanguage": "arabic",
+    "showLunarMansions": true,
+    "shadowSquareNumbers": "detailed",
+    "cotangentScaleLayout": "cells"
+  }
 }

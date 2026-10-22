@@ -8,6 +8,7 @@ import {
   type BackScaleLayout,
   type BottomLeft,
   type BottomRight,
+  type CotangentScaleLayout,
   type DegreeInterval,
   type DegreeScaleType,
   type FrontPrintOption,
@@ -397,6 +398,15 @@ export const BACK_CONTROLS: Control[] = [
     title: 'back-cotangent-scale-tooltip',
     get: (a) => a.showCotangentScale,
     set: (a, v) => (a.showCotangentScale = v),
+  },
+  {
+    kind: 'select',
+    label: 'back-cotangent-layout',
+    title: 'back-cotangent-layout-tooltip',
+    options: Astrolabe.COTANGENTSCALELAYOUTOPTIONS,
+    get: (a) => a.cotangentScaleLayout,
+    set: (a, value: CotangentScaleLayout) => (a.cotangentScaleLayout = value),
+    enabled: (a) => a.showCotangentScale,
   },
   {
     kind: 'checkbox',

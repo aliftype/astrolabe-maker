@@ -91,6 +91,43 @@ describe('BackPrintEngine', () => {
     }
   });
 
+  it('numbers the cotangent scale every 5 units, each number in the cell ending at its value', () => {
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'arabic';
+    a.scaleNumerals = 'abjad';
+    a.cotangentScaleLayout = 'cells';
+    a.showZodiacAndCalendar = false;
+    a.topLeft = 'blank';
+    a.topRight = 'blank';
+    const cotangentRadius = a.backInnerRadius - 13;
+    // Exclude the curved altitude labels on the rim.
+    const numberOutlines = bentOutlines(BackPrintEngine.createBack(fonts, a)).filter((points) =>
+      points.every(({ radius }) => radius < a.backInnerRadius + 1),
+    );
+    // Count clockwise from the top to 30 feet on the left and 45 fingers on the right.
+    const shadowAngle = (shadow: number, gnomon: number) => (Math.atan(shadow / gnomon) * 180) / Math.PI;
+    const feet = [5, 10, 15, 20, 25, 30].map((n) => [n, 180 + shadowAngle(n - 5, 7), 180 + shadowAngle(n, 7)]);
+    const fingers = [5, 10, 15, 20, 25, 30, 35, 40, 45].map((n) => [
+      n,
+      180 - shadowAngle(n, 12),
+      180 - shadowAngle(n - 5, 12),
+    ]);
+    const expected = [...feet, ...fingers];
+    expect(numberOutlines).to.have.length(expected.length);
+    numberOutlines.forEach((points, i) => {
+      const [n, start, end] = expected[i];
+      for (const { radius, angle } of points) {
+        expect(radius, `${n} in the number band`).to.be.within(cotangentRadius + 5, cotangentRadius + 13);
+        expect(angle, `${n} in the cell ending at its value`).to.be.within(start, end);
+      }
+    });
+    // On a shared baseline, ل (30) extends further in than ه (5) when the letters face inwards.
+    const [heh, lam] = [numberOutlines[0], numberOutlines[5]];
+    const radii = (points: { radius: number }[]) => points.map(({ radius }) => radius);
+    expect(Math.min(...radii(lam))).to.be.lessThan(Math.min(...radii(heh)) - 1);
+    expect(Math.max(...radii(lam))).to.be.closeTo(Math.max(...radii(heh)), 1);
+  });
+
   it('centres Arabic zodiac names in their signs and numbers the degrees in abjad', () => {
     const a = new Astrolabe();
     a.inscriptionLanguage = 'arabic';
@@ -258,6 +295,7 @@ describe('BackPrintEngine', () => {
     a.inscriptionLanguage = 'arabic';
     a.scaleNumerals = 'abjad';
     a.shadowSquareNumbers = 'detailed';
+    a.cotangentScaleLayout = 'cells';
     a.backScaleLayout = 'cells';
     a.bottomLeft = '7-shadow-square';
     a.bottomRight = '12-shadow-square';
