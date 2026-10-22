@@ -1,3 +1,4 @@
+import type { AbjadVariant } from '../abjad.ts';
 import {
   type AlmucantarNumbers,
   type AltitudeNumbering,
@@ -70,6 +71,15 @@ export const NUMERALS_CONTROLS: SelectControl[] = [
     options: Astrolabe.TEXTNUMERALSOPTIONS,
     get: (a) => a.textNumerals,
     set: (a, value: TextNumerals) => (a.textNumerals = value),
+  },
+  {
+    kind: 'select',
+    label: 'inscriptions-abjad-variant',
+    title: 'inscriptions-abjad-variant-tooltip',
+    options: Astrolabe.ABJADVARIANTOPTIONS,
+    enabled: (a) => a.hasAbjadScales || a.textNumerals === 'abjad',
+    get: (a) => a.abjadVariant,
+    set: (a, value: AbjadVariant) => (a.abjadVariant = value),
   },
 ];
 

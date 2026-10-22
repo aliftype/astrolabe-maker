@@ -18,7 +18,7 @@
  * Ported from https://github.com/wymarc/astrolabe-generator/blob/c351afa/src/main/java/com/wymarc/astrolabe/Astrolabe.java
  */
 
-import { type AbjadForm, abjad, abjadOnScale } from './abjad.ts';
+import { type AbjadForm, type AbjadVariant, abjad, abjadOnScale } from './abjad.ts';
 import { INSCRIPTION_FEATURES, INSCRIPTION_NUMBER_FEATURES, formatDigits } from './inscriptions.ts';
 import { Location } from './location.ts';
 import { toRadians } from './math/astro-math.ts';
@@ -141,6 +141,10 @@ export class Astrolabe {
     ['european', 'inscriptions-text-numerals-european'],
     ['arabic', 'inscriptions-text-numerals-arabic'],
     ['abjad', 'inscriptions-text-numerals-abjad'],
+  ] as const;
+  static readonly ABJADVARIANTOPTIONS = [
+    ['mashriqi', 'inscriptions-abjad-variant-mashriqi'],
+    ['maghribi', 'inscriptions-abjad-variant-maghribi'],
   ] as const;
   static readonly ARABICMONTHSOPTIONS = [
     ['syriac', 'back-arabic-months-syriac'],
@@ -355,6 +359,8 @@ export class Astrolabe {
   scaleNumerals: ScaleNumerals = 'european';
   /** Numeral style used in the plate inscription. */
   textNumerals: TextNumerals = 'european';
+  /** Mashriqi or Maghribi letter values. */
+  abjadVariant: AbjadVariant = 'mashriqi';
 
   get hasAbjadScales(): boolean {
     return this.scaleNumerals in ABJAD_FORMS;
@@ -366,13 +372,13 @@ export class Astrolabe {
   /** Write a scale label in the selected numeral style. */
   scaleNumber(n: number): string {
     const form = ABJAD_FORMS[this.scaleNumerals];
-    return form ? abjadOnScale(n, form) : this.scaleDigits(n);
+    return form ? abjadOnScale(n, form, this.abjadVariant) : this.scaleDigits(n);
   }
   /** Abjad inscriptions omit zero. */
   textNumber(n: number): string {
     const numerals = this.textNumerals;
     if (numerals !== 'abjad') return formatDigits(n, numerals);
-    return n === 0 ? '' : abjad(n);
+    return n === 0 ? '' : abjad(n, this.abjadVariant);
   }
 
   /** diameter of the plate in inches */
