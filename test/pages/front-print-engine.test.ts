@@ -429,6 +429,49 @@ describe('FrontPrintEngine', () => {
     expect(isQuarterTurnOf(fullCircle[18], fullCircle[0])).to.equal(false);
   });
 
+  it('uses abjad on every scale and in the inscription', () => {
+    // The plate's almucantars and houses with the limb's degrees and hours, then the horizons plate and the nauticum.
+    const settingsList: Partial<Astrolabe>[] = [
+      { degreeScaleType: '0-360', hourMarkings: 'digits' },
+      { showHorizonPlate: true },
+      { frontPrintOption: 'mater-and-nauticum' },
+    ];
+    for (const settings of settingsList) {
+      const a = Object.assign(new Astrolabe(), settings);
+      a.scaleNumerals = 'abjad';
+      a.textNumerals = 'abjad';
+      const textsWithDigits = FrontPrintEngine.createFront(fonts, a).match(/<text[^>]*>[^<]*[0-9][^<]*<\/text>/g);
+      expect(textsWithDigits, JSON.stringify(settings)).to.equal(null);
+    }
+  });
+
+  it('fits abjad labels inside the nauticum cells without touching ticks or borders', () => {
+    const a = new Astrolabe();
+    a.scaleNumerals = 'abjad';
+    a.frontPrintOption = 'mater-and-nauticum';
+    const svg = FrontPrintEngine.createFront(fonts, a);
+    // Measure inwards from the box edge. The ticks start at 20 units, 5° ticks end at 12 and the outer line sits at
+    // 4.
+    const boxHalfSide = a.capricornRadius / Math.SQRT2;
+    const degreeInterval = (boxHalfSide - 20) / 9;
+    const face = fonts.get('arabic')!.forNumbers();
+    const tens = [...svg.matchAll(/<text transform="matrix\(1 0 0 1 ([^ ]+) ([^)]+)\)"([^>]*)>([^<]*)<\/text>/g)]
+      .map(([, x, y, attributes, label]) => ({
+        x: Number(x) - 306,
+        y: Number(y) - 396,
+        ink: face.inkBox(label, Number(attributes.match(/font-size="([^"]*)"/)![1])),
+        label,
+      }))
+      .filter(({ y }) => y < -(boxHalfSide - 20) && y > -boxHalfSide);
+    expect(tens).to.have.length(18);
+    for (const { x, y, ink, label } of tens) {
+      expect((Math.abs(x) / degreeInterval) % 1, label).to.be.closeTo(0.5, 0.001);
+      expect(label).to.equal(a.scaleNumber(10 * Math.round(Math.abs(x) / degreeInterval + 0.5)));
+      expect(y - ink.bottom, `${label} above the 5 degree marks`).to.be.below(-(boxHalfSide - 12) - 0.5);
+      expect(y - ink.top, `${label} below the outer line`).to.be.above(-(boxHalfSide - 4) + 0.5);
+    }
+  });
+
   it('uses abjad on the hour scale', () => {
     const a = arabicAstrolabe();
     a.hourMarkings = 'digits';
@@ -604,7 +647,6 @@ describe('FrontPrintEngine', () => {
     const a = arabicAstrolabe();
     a.scaleNumerals = 'arabic';
     a.degreeScaleType = '0-360';
-    a.limbNumbering = 10;
     const faces = new FontSet(fonts);
     setInscriptionFonts(faces, a);
     const svg = FrontPrintEngine.createFront(faces, a);

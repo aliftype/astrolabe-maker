@@ -304,7 +304,7 @@ function buildConcentricCalendarRing(ctx: GraphicsContext, fonts: FontSet, astro
 /**
  * computes and draws the Unequal Hours scales
  */
-function buildUnequalHoursBack(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+function buildUnequalHoursBack(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
   //compute size of arc that contains the scale and draw it
   // note eventually this will be done by looking at what rings are drawn and figuring
   // the remaining radius
@@ -376,31 +376,18 @@ function buildUnequalHoursBack(ctx: GraphicsContext, astrolabe: Astrolabe): void
     astrolabe.topRight === 'unequal-hours'
   ) {
     //both first and second quadrants unequal hours
-    ctx.font = `${FONT_SIZES.xSmall}px serif`;
     for (i = 1; i <= 11; i++) {
-      SVGToolKit.drawOutsideCircularText(
-        ctx,
-        astrolabe.scaleDigits(i),
-        FONT_SIZES.xSmall,
-        -(180 - i * 15),
-        unequalRadius + 2,
-      );
+      const angle = -(180 - i * 15);
+      SVGToolKit.drawCircularScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.xSmall, i, angle, unequalRadius + 2, 1);
     }
   } else if (astrolabe.topLeft === 'unequal-hours' || astrolabe.topLeft === 'both') {
-    ctx.font = `${FONT_SIZES.xSmall}px serif`;
     for (i = 1; i <= 6; i++) {
-      SVGToolKit.drawOutsideCircularText(
-        ctx,
-        astrolabe.scaleDigits(7 - i),
-        FONT_SIZES.xSmall,
-        -(90 + (i - 1) * 15),
-        unequalRadius + 2,
-      );
+      const angle = -(90 + (i - 1) * 15);
+      SVGToolKit.drawCircularScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.xSmall, 7 - i, angle, unequalRadius + 2, 1);
     }
   } else if (astrolabe.topRight === 'unequal-hours') {
-    ctx.font = `${FONT_SIZES.xSmall}px serif`;
     for (i = 1; i <= 6; i++) {
-      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleDigits(i), FONT_SIZES.xSmall, -i * 15, unequalRadius + 2);
+      SVGToolKit.drawCircularScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.xSmall, i, -i * 15, unequalRadius + 2, 1);
     }
   }
 
@@ -412,7 +399,7 @@ function buildUnequalHoursBack(ctx: GraphicsContext, astrolabe: Astrolabe): void
  *
  * @param astrolabe the astrolabe object
  */
-function buildCotangentScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+function buildCotangentScale(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
   // compute the radius of the scale. Should intersect corners of shadow squares, if any
   const cotangentRadius = astrolabe.backInnerRadius - 13;
 
@@ -434,8 +421,7 @@ function buildCotangentScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
     ctx.lineTo(cotangentRadius + 7, 0);
     ctx.stroke();
     if (i <= 12 || i === 14 || i === 16 || i === 18 || i === 21) {
-      ctx.font = `${FONT_SIZES.xSmall}px serif`;
-      SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(i), FONT_SIZES.xSmall, 0, cotangentRadius + 10);
+      SVGToolKit.drawCircularScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.xSmall, i, 0, cotangentRadius + 10, -1);
     }
     ctx.rotate(toRadians(-angle));
   }
@@ -448,8 +434,7 @@ function buildCotangentScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
     ctx.lineTo(cotangentRadius + 7, 0);
     ctx.stroke();
     if (i <= 10 || i === 12 || i === 14 || i === 16 || i === 18 || i === 20 || i === 24 || i === 28 || i === 32) {
-      ctx.font = `${FONT_SIZES.xSmall}px serif`;
-      SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(i), FONT_SIZES.xSmall, 0, cotangentRadius + 10);
+      SVGToolKit.drawCircularScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.xSmall, i, 0, cotangentRadius + 10, -1);
     }
     ctx.rotate(toRadians(angle));
   }
@@ -560,16 +545,12 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
       ctx.closePath();
       ctx.fill();
       ctx.strokeStyle = ctx.fillStyle = '#000000';
-      ctx.font = `${FONT_SIZES.xSmall}px serif`;
-      if (div === 10 && !detailed) {
-        // mark 5 line
-        ctx.fillText(astrolabe.scaleDigits(5), shadowSide / 2.0 - 8, shadowSide - 7);
-        ctx.fillText(astrolabe.scaleDigits(5), shadowSide - 10, shadowSide / 2.0);
-      }
-      if (div === 12 && !detailed) {
-        // mark 6 line
-        ctx.fillText(astrolabe.scaleDigits(6), shadowSide / 2.0 - 8, shadowSide - 7);
-        ctx.fillText(astrolabe.scaleDigits(6), shadowSide - 10, shadowSide / 2.0);
+      if (!detailed) {
+        // Mark the midpoint of the 10- and 12-unit squares.
+        SVGToolKit.drawScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.xSmall, div / 2, (label) => {
+          ctx.fillText(label, shadowSide / 2.0 - 8, shadowSide - 7);
+          ctx.fillText(label, shadowSide - 10, shadowSide / 2.0);
+        });
       }
     }
     ctx.beginPath();
@@ -587,8 +568,10 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
     if (detailed) {
       numberShadowSquare(ctx, fonts, astrolabe, shadowSide, div, 1);
     } else {
-      ctx.font = `${FONT_SIZES.xSmall}px serif`;
-      ctx.fillText(astrolabe.scaleDigits(Math.round(div)), shadowSide - 16, shadowSide - 7); // round to get rid of decimal
+      // round to get rid of decimal
+      SVGToolKit.drawScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.xSmall, Math.round(div), (label) => {
+        ctx.fillText(label, shadowSide - 16, shadowSide - 7);
+      });
     }
     if (isArabic) {
       labelArabicShadowSquare(ctx, fonts, astrolabe, shadowSide, 1);
@@ -680,14 +663,11 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
       ctx.fill();
       ctx.strokeStyle = ctx.fillStyle = '#000000';
       // mark mid line
-      ctx.font = `${FONT_SIZES.xSmall}px serif`;
-      if (div === 10 && !detailed) {
-        ctx.fillText(astrolabe.scaleDigits(5), -(shadowSide / 2.0 - 6), shadowSide - 7);
-        ctx.fillText(astrolabe.scaleDigits(5), -(shadowSide - 8), shadowSide / 2.0);
-      }
-      if (div === 12 && !detailed) {
-        ctx.fillText(astrolabe.scaleDigits(6), -(shadowSide / 2.0 - 6), shadowSide - 7);
-        ctx.fillText(astrolabe.scaleDigits(6), -(shadowSide - 8), shadowSide / 2.0);
+      if (!detailed) {
+        SVGToolKit.drawScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.xSmall, div / 2, (label) => {
+          ctx.fillText(label, -(shadowSide / 2.0 - 6), shadowSide - 7);
+          ctx.fillText(label, -(shadowSide - 8), shadowSide / 2.0);
+        });
       }
     }
     ctx.beginPath();
@@ -706,8 +686,9 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
       numberShadowSquare(ctx, fonts, astrolabe, shadowSide, div, -1);
     } else {
       // mark 45 line
-      ctx.font = `${FONT_SIZES.xSmall}px serif`;
-      ctx.fillText(astrolabe.scaleDigits(Math.round(div)), -(shadowSide - 9), shadowSide - 7);
+      SVGToolKit.drawScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.xSmall, Math.round(div), (label) => {
+        ctx.fillText(label, -(shadowSide - 9), shadowSide - 7);
+      });
     }
     if (isArabic) {
       labelArabicShadowSquare(ctx, fonts, astrolabe, shadowSide, -1);
@@ -756,8 +737,10 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
 
     for (count = 1; count < 7; count++) {
       // label
-      ctx.font = `${FONT_SIZES.xSmall}px serif`;
-      SVGToolKit.centerText(ctx, astrolabe.scaleNumber(count), -(count * 28 + 4), 19);
+      const x = -(count * 28 + 4);
+      SVGToolKit.drawScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.xSmall, count, (label) => {
+        SVGToolKit.centerText(ctx, label, x, 19);
+      });
     }
 
     // =============== End Left Horz Shadow scale =================
@@ -796,8 +779,10 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
 
     for (count = 1; count < 7; count++) {
       // label
-      ctx.font = `${FONT_SIZES.xSmall}px serif`;
-      SVGToolKit.centerText(ctx, astrolabe.scaleNumber(count), count * 28 + 4, 19);
+      const x = count * 28 + 4;
+      SVGToolKit.drawScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.xSmall, count, (label) => {
+        SVGToolKit.centerText(ctx, label, x, 19);
+      });
     }
 
     // =============== End Right Horz Shadow scale =================
@@ -805,7 +790,7 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
 
   if (astrolabe.showCotangentScale) {
     ctx.save();
-    buildCotangentScale(ctx, astrolabe);
+    buildCotangentScale(ctx, fonts, astrolabe);
     ctx.restore();
   }
 }
@@ -1494,15 +1479,15 @@ export function createBack(fonts: FontSet, astrolabe: Astrolabe): string {
   }
   ctx.restore();
   ctx.save();
-  buildUnequalHoursBack(ctx, astrolabe);
+  buildUnequalHoursBack(ctx, fonts, astrolabe);
   ctx.restore();
   if (astrolabe.topRight === 'arcs-of-the-signs-equal' || astrolabe.topRight === 'arcs-of-the-signs-projected') {
     //Arcs
     ctx.save();
     if (astrolabe.topRight === 'arcs-of-the-signs-equal') {
-      ArcsOfTheSigns.buildArcsOfSignsEqual(ctx, astrolabe);
+      ArcsOfTheSigns.buildArcsOfSignsEqual(ctx, fonts, astrolabe);
     } else {
-      ArcsOfTheSigns.buildArcsOfSignsProjected(ctx, astrolabe);
+      ArcsOfTheSigns.buildArcsOfSignsProjected(ctx, fonts, astrolabe);
     }
 
     ctx.restore();

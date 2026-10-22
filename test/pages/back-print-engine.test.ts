@@ -10,6 +10,13 @@ import { bentOutlines, loadFonts, loadKashida } from '../helpers.ts';
 const fonts = loadFonts();
 loadKashida();
 
+/** Omit the unequal hours and cotangent scale so their curved abjad labels do not affect the count. */
+function withoutInnerScales(a: Astrolabe): void {
+  a.topLeft = 'blank';
+  a.topRight = 'blank';
+  a.showCotangentScale = false;
+}
+
 describe('BackPrintEngine', () => {
   it('leaves the location name, longitude and time correction to the plate', () => {
     const a = new Astrolabe();
@@ -17,6 +24,26 @@ describe('BackPrintEngine', () => {
     expect(svg).to.not.include(a.location.locationName);
     expect(svg).to.not.include('Longitude');
     expect(svg).to.not.include('Time correction');
+  });
+
+  it('uses abjad on every scale', () => {
+    // The unequal hours, the cotangent scale and the shadow squares, then the arcs of the signs and the horizontal
+    // shadow scales.
+    const settingsList: Partial<Astrolabe>[] = [
+      {},
+      {
+        topRight: 'arcs-of-the-signs-equal',
+        bottomLeft: 'horizontal-shadow-scale',
+        bottomRight: 'horizontal-shadow-scale',
+      },
+      { topRight: 'arcs-of-the-signs-projected' },
+    ];
+    for (const settings of settingsList) {
+      const a = Object.assign(new Astrolabe(), settings);
+      a.scaleNumerals = 'abjad';
+      const textsWithDigits = BackPrintEngine.createBack(fonts, a).match(/<text[^>]*>[^<]*[0-9][^<]*<\/text>/g);
+      expect(textsWithDigits, JSON.stringify(settings)).to.equal(null);
+    }
   });
 
   it('numbers the altitude scale in abjad, each number in the cell ending at its value', () => {
@@ -31,6 +58,7 @@ describe('BackPrintEngine', () => {
       a.altitudeNumbering = altitudeNumbering;
       // Exclude the zodiac ring's curved degree labels.
       a.showZodiacAndCalendar = false;
+      withoutInnerScales(a);
       const numberOutlines = bentOutlines(BackPrintEngine.createBack(fonts, a));
       // Each value and where its cell starts, clockwise from the top: upper right and upper left for every value,
       // then lower right and lower left.
@@ -71,6 +99,7 @@ describe('BackPrintEngine', () => {
     a.altitudeNumbering = 5;
     // The wider rim accommodates labels at the altitude number size.
     expect(a.backRimInnerRadius).to.equal(a.materRadius - 43);
+    withoutInnerScales(a);
     const outlines = bentOutlines(BackPrintEngine.createBack(fonts, a));
     // The names come first, then the degrees of each sign, the altitude numbers, and the calendar's month names and
     // day numbers.
@@ -109,6 +138,7 @@ describe('BackPrintEngine', () => {
     expect(a.calendarDepth).to.equal(31);
     expect(a.backInnerRadius).to.equal(a.materRadius - 91);
     // After the rim's 120 outlines come the month names and the day numbers, every 5 days except at the end of a month.
+    withoutInnerScales(a);
     const outlines = bentOutlines(BackPrintEngine.createBack(fonts, a)).slice(120);
     const [months, days] = [outlines.slice(0, 12), outlines.slice(12)];
     expect(days).to.have.length(Astrolabe.MONTHSDAYS.reduce((sum, length) => sum + Math.ceil(length / 5) - 1, 0));

@@ -20,7 +20,7 @@
 
 import type { Astrolabe } from '../astrolabe.ts';
 import { toRadians } from '../math/astro-math.ts';
-import type { Font } from './font.ts';
+import type { Font, FontSet } from './font.ts';
 import type { GraphicsContext } from './graphics-context.ts';
 
 /**
@@ -335,6 +335,61 @@ export function drawInsideCircularText(
     ctx.rotate(toRadians(-2 * halfangle));
   }
   ctx.restore();
+}
+
+/**
+ * Writes a scale number at the given size with the given function, which draws its label. In abjad, the label runs
+ * right to left in the Arabic font with its number features, aligned on the left like digits. Otherwise it is in digits
+ * in the serif font.
+ */
+export function drawScaleNumber(
+  ctx: GraphicsContext,
+  fonts: FontSet,
+  astrolabe: Astrolabe,
+  size: number,
+  n: number,
+  draw: (label: string) => void,
+): void {
+  if (!astrolabe.hasAbjadScales) {
+    ctx.font = `${size}px serif`;
+    draw(astrolabe.scaleNumber(n));
+    return;
+  }
+  const face = fonts.get('arabic')!;
+  ctx.save();
+  ctx.setFont(face.forNumbers());
+  ctx.font = `${size}px arabic`;
+  ctx.direction = 'rtl';
+  ctx.lang = 'ar';
+  ctx.textAlign = 'left';
+  draw(astrolabe.scaleNumber(n));
+  ctx.restore();
+  ctx.setFont(face);
+}
+
+/**
+ * Writes a scale number along a circle, centred at the given angle in degrees on the given radius, as outside text
+ * (side 1) or inside text (side -1). In abjad, the label is bent in the Arabic font with its number features. Otherwise
+ * it is in digits in the serif font.
+ */
+export function drawCircularScaleNumber(
+  ctx: GraphicsContext,
+  fonts: FontSet,
+  astrolabe: Astrolabe,
+  size: number,
+  n: number,
+  angle: number,
+  radius: number,
+  side: 1 | -1,
+): void {
+  if (astrolabe.hasAbjadScales) {
+    const face = fonts.get('arabic')!.forNumbers();
+    fillBentText(ctx, face, size, astrolabe.scaleNumber(n), toRadians(angle), radius, side);
+  } else {
+    ctx.font = `${size}px serif`;
+    if (side === 1) drawOutsideCircularText(ctx, astrolabe.scaleNumber(n), size, angle, radius);
+    else drawInsideCircularText(ctx, astrolabe.scaleNumber(n), size, angle, radius);
+  }
 }
 
 /** call as "x y drawSmallX" */

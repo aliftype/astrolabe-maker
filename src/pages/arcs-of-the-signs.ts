@@ -22,7 +22,9 @@ import { Astrolabe } from '../astrolabe.ts';
 import { Location } from '../location.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toDegrees, toRadians } from '../math/astro-math.ts';
+import type { FontSet } from '../graphics/font.ts';
 import type { GraphicsContext } from '../graphics/graphics-context.ts';
+import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 import * as ZodiacSigns from '../graphics/zodiac-signs.ts';
 
@@ -80,7 +82,7 @@ function getCities(): Location[] {
  * computes and draws the Arcs of the Signs equally spaced
  * and then computes and adds the Noon Sun lines and the Qibla Lines
  */
-export function buildArcsOfSignsEqual(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+export function buildArcsOfSignsEqual(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
   let count: number;
   let count1: number;
 
@@ -171,8 +173,9 @@ export function buildArcsOfSignsEqual(ctx: GraphicsContext, astrolabe: Astrolabe
     }
     // Label noon altitude lines
     ctx.rotate(toRadians(-(noonAlt - 90)));
-    ctx.font = `${FONT_SIZES.xSmall}px serif`;
-    ctx.fillText(astrolabe.scaleDigits(latList[count1]), 0, -(outerRadius + 2));
+    SVGToolKit.drawScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.xSmall, latList[count1], (label) => {
+      ctx.fillText(label, 0, -(outerRadius + 2));
+    });
     ctx.rotate(toRadians(noonAlt - 90));
   }
 
@@ -255,7 +258,7 @@ export function buildArcsOfSignsEqual(ctx: GraphicsContext, astrolabe: Astrolabe
  * computes and draws the Arcs of the Signs projected
  * and then computes and adds the Noon Sun lines and the Qibla Lines
  */
-export function buildArcsOfSignsProjected(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+export function buildArcsOfSignsProjected(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
   let count: number;
   let count1: number;
 
@@ -350,8 +353,9 @@ export function buildArcsOfSignsProjected(ctx: GraphicsContext, astrolabe: Astro
     }
     // Label Noon altitude lines
     ctx.rotate(toRadians(-(noonAlt - 90)));
-    ctx.font = `${FONT_SIZES.xSmall}px serif`;
-    ctx.fillText(astrolabe.scaleDigits(latList[count1]), 0, -(outerRadius + 2));
+    SVGToolKit.drawScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.xSmall, latList[count1], (label) => {
+      ctx.fillText(label, 0, -(outerRadius + 2));
+    });
     ctx.rotate(toRadians(noonAlt - 90));
   }
 

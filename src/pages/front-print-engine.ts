@@ -209,7 +209,7 @@ function numberAlmucantar(
   }
 }
 
-function computeAlmucantars(ctx: GraphicsContext, astrolabe: Astrolabe, gaps: MeridianGap[]): void {
+function computeAlmucantars(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, gaps: MeridianGap[]): void {
   const interval = astrolabe.almucanterInterval;
   let altitude = 0;
   let label = '';
@@ -262,12 +262,16 @@ function computeAlmucantars(ctx: GraphicsContext, astrolabe: Astrolabe, gaps: Me
       }
       //mark altitude
       // Label Almucantar
-      ctx.font = `${FONT_SIZES.small}px serif`;
-      if (astrolabe.almucantarNumbers === 'both-sides') {
-        const number = label.replace(' ', '').trim();
-        numberAlmucantar(ctx, astrolabe, gaps, number, -(center + radius + 1));
-        numberAlmucantar(ctx, astrolabe, gaps, number, -(center - radius + 1));
+      if (astrolabe.almucantarNumbers === 'both-sides' || astrolabe.hasAbjadScales) {
+        const sign = astrolabe.location.latitude < 0 && !astrolabe.hasAbjadScales ? '−' : '';
+        SVGToolKit.drawScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.small, altitude, (number) => {
+          const label = sign + number;
+          for (const y of [-(center + radius + 1), -(center - radius + 1)]) {
+            numberAlmucantar(ctx, astrolabe, gaps, label, y);
+          }
+        });
       } else {
+        ctx.font = `${FONT_SIZES.small}px serif`;
         SVGToolKit.centerText(ctx, label, 0, -(center + radius + 1));
         SVGToolKit.centerText(ctx, label, 0, -(center - radius + 1));
       }
@@ -341,7 +345,7 @@ function computeHorizonPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: As
       ctx.save();
       let label: string;
       const arabicFont = fonts.get('arabic')!;
-      if (astrolabe.inscriptionLanguage === 'arabic') {
+      if (astrolabe.inscriptionLanguage === 'arabic' || astrolabe.hasAbjadScales) {
         ctx.setFont(arabicFont.forNumbers());
         ctx.font = `${FONT_SIZES.small}px arabic`;
         ctx.direction = 'rtl';
@@ -842,7 +846,7 @@ function buildPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe):
 
     // draw The Almucantars
     ctx.beginPath();
-    computeAlmucantars(ctx, astrolabe, gaps);
+    computeAlmucantars(ctx, fonts, astrolabe, gaps);
 
     if (astrolabe.showUnequalHoursLines) {
       // draw The Unequal Hour Lines
@@ -857,7 +861,7 @@ function buildPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe):
     if (astrolabe.showHousesofHeavenLines) {
       // draw The azimuth Lines
       ctx.beginPath();
-      computeHousesofHeaven(ctx, astrolabe);
+      computeHousesofHeaven(ctx, fonts, astrolabe);
     }
     // Clear zenith circle
     clearZenith(ctx, astrolabe);
@@ -1251,7 +1255,7 @@ function buildMaterLimb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrola
 /**
  * Draws the Quadratum Nauticum of an astrolabe
  */
-function buildNauticum(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+function buildNauticum(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
   //compute size of box
   const boxRadius = astrolabe.capricornRadius;
   const boxHalfSide = Math.sqrt((boxRadius * boxRadius) / 2.0); //from pythagorus
@@ -1339,6 +1343,13 @@ function buildNauticum(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // draw 10 degree marks
   currentBoxHalfSide = boxHalfSide - 20;
   degreeInterval = currentBoxHalfSide / 9.0;
+  // Centre digits over their ticks. Centre abjad numbers without their marks in the cells ending at those ticks.
+  let tensY = -(currentBoxHalfSide + 8);
+  if (astrolabe.hasAbjadScales) {
+    const tens = Array.from({ length: 9 }, (_, i) => astrolabe.scaleNumber(10 * (i + 1)));
+    const face = fonts.get('arabic')!.forNumbers();
+    tensY = -(currentBoxHalfSide + 12) + SVGToolKit.inkMiddleWithoutMarks(face, tens, FONT_SIZES.xSmall);
+  }
 
   for (count1 = 0; count1 < 4; count1++) {
     for (count = 0; count <= 9; count++) {
@@ -1346,15 +1357,12 @@ function buildNauticum(ctx: GraphicsContext, astrolabe: Astrolabe): void {
       ctx.moveTo(count * degreeInterval, -currentBoxHalfSide);
       ctx.lineTo(count * degreeInterval, -(currentBoxHalfSide + 16));
       ctx.stroke();
+      const tensX = (astrolabe.hasAbjadScales ? count - 0.5 : count) * degreeInterval;
       if (count > 0) {
         // mark tens
-        ctx.font = `${FONT_SIZES.xSmall}px serif`;
-        SVGToolKit.centerText(
-          ctx,
-          astrolabe.scaleNumber(count * 10),
-          count * degreeInterval,
-          -(currentBoxHalfSide + 8),
-        );
+        SVGToolKit.drawScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.xSmall, count * 10, (label) => {
+          SVGToolKit.centerText(ctx, label, tensX, tensY);
+        });
       }
 
       if (count === 3 || count === 6) {
@@ -1371,13 +1379,9 @@ function buildNauticum(ctx: GraphicsContext, astrolabe: Astrolabe): void {
       ctx.stroke();
       if (count > 0) {
         // mark tens
-        ctx.font = `${FONT_SIZES.xSmall}px serif`;
-        SVGToolKit.centerText(
-          ctx,
-          astrolabe.scaleNumber(count * 10),
-          -(count * degreeInterval),
-          -(currentBoxHalfSide + 8),
-        );
+        SVGToolKit.drawScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.xSmall, count * 10, (label) => {
+          SVGToolKit.centerText(ctx, label, -tensX, tensY);
+        });
       }
     }
     ctx.rotate(toRadians(-90));
@@ -1451,7 +1455,7 @@ function buildNauticum(ctx: GraphicsContext, astrolabe: Astrolabe): void {
  *
  * @param astrolabe the astrolabe object
  */
-function computeHousesofHeaven(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+function computeHousesofHeaven(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
   if (Math.abs(astrolabe.location.latitude) > 60.0) {
     //todo remove multiple calls to astrolabe.getLocation()
     // Houses do not draw properly above about 60 degrees
@@ -1518,14 +1522,16 @@ function computeHousesofHeaven(ctx: GraphicsContext, astrolabe: Astrolabe): void
     hourArray = Astrolabe.ROMAN;
   }
 
+  // Use Roman numerals for the houses with European digits. Otherwise use the scale numerals.
   for (let i = 0; i <= 11; i++) {
-    SVGToolKit.drawOutsideCircularText(
-      ctx,
-      hourArray[i],
-      FONT_SIZES.large,
-      -(-165 + i * 30),
-      astrolabe.equatorRadius - 5,
-    );
+    const angle = -(-165 + i * 30);
+    const radius = astrolabe.equatorRadius - 5;
+    if (astrolabe.scaleNumerals === 'european') {
+      SVGToolKit.drawOutsideCircularText(ctx, hourArray[i], FONT_SIZES.large, angle, radius);
+    } else {
+      const house = Astrolabe.ROMAN.indexOf(hourArray[i]) + 1;
+      SVGToolKit.drawCircularScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.large, house, angle, radius, 1);
+    }
   }
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   // ================ End Label Houses of Heaven =================
@@ -1571,7 +1577,7 @@ export function createFront(fonts: FontSet, astrolabe: Astrolabe): string {
   if (astrolabe.frontPrintOption === 'mater-and-nauticum') {
     // if the mater and quad
     ctx.save();
-    buildNauticum(ctx, astrolabe);
+    buildNauticum(ctx, fonts, astrolabe);
     ctx.restore();
   }
   if (astrolabe.frontPrintOption === 'climate-and-mater' || astrolabe.frontPrintOption === 'climate-only') {
