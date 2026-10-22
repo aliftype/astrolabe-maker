@@ -1,6 +1,6 @@
 import { type CompiledPatternSet, builtinPatternSet, findKashidaPoints, segmentJoinedRuns } from 'raqim-kashida';
 
-import { Font } from './graphics/font.ts';
+import type { Font } from './graphics/font.ts';
 
 /** Insert after the grapheme cluster at `index`. Priorities range from 0 to 9. */
 interface KashidaPoint {
