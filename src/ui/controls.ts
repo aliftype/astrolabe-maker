@@ -21,6 +21,7 @@ import {
   type TextNumerals,
   type TopLeft,
   type TopRight,
+  type UnequalHourNumbers,
 } from '../astrolabe.ts';
 import type { MessageId } from './messages.ts';
 
@@ -310,6 +311,15 @@ export const BACK_CONTROLS: Control[] = [
     options: Astrolabe.TOPRIGHTOPTIONS,
     get: (a) => a.topRight,
     set: (a, value: TopRight) => (a.topRight = value),
+  },
+  {
+    kind: 'select',
+    label: 'back-unequal-hour-numbers',
+    title: 'back-unequal-hour-numbers-tooltip',
+    options: Astrolabe.UNEQUALHOURNUMBERSOPTIONS,
+    get: (a) => a.unequalHourNumbers,
+    set: (a, value: UnequalHourNumbers) => (a.unequalHourNumbers = value),
+    enabled: (a) => a.topLeft === 'unequal-hours' || a.topLeft === 'both' || a.topRight === 'unequal-hours',
   },
   {
     kind: 'select',

@@ -128,6 +128,43 @@ describe('BackPrintEngine', () => {
     expect(Math.max(...radii(lam))).to.be.closeTo(Math.max(...radii(heh)), 1);
   });
 
+  it('centres hours 1–6 in each quadrant near the outer curve', () => {
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'arabic';
+    a.scaleNumerals = 'abjad';
+    a.unequalHourNumbers = 'quadrants';
+    a.showZodiacAndCalendar = false;
+    a.showCotangentScale = false;
+    a.topLeft = 'unequal-hours';
+    a.topRight = 'unequal-hours';
+    const radius = a.backInnerRadius;
+    // Exclude the curved altitude labels on the rim.
+    const numberOutlines = bentOutlines(BackPrintEngine.createBack(fonts, a)).filter((points) =>
+      points.every((point) => point.radius < radius + 1),
+    );
+    expect(numberOutlines).to.have.length(12);
+    // Angle above the east–west line where the hour boundary crosses the circle, in degrees.
+    const lineAngle = (hour: number, r: number) =>
+      90 - (Math.acos((r / radius) * Math.sin((15 * hour * Math.PI) / 180)) * 180) / Math.PI;
+    numberOutlines.forEach((points, i) => {
+      const [isLeft, hour] = [i < 6, (i % 6) + 1];
+      for (const { radius: r, angle } of points) {
+        const above = isLeft ? angle - 270 : 90 - angle;
+        const description = `${isLeft ? 'left' : 'right'} ${hour}`;
+        expect(r, `${description} by the outer curve`).to.be.within(radius - 8, radius);
+        expect(above, `${description} in its space`).to.be.within(lineAngle(hour - 1, r), lineAngle(hour, r));
+      }
+    });
+    // On a shared baseline, ا (1) extends farther than ه (5) toward the centre on the left and toward the rim on the
+    // right.
+    const radii = (points: { radius: number }[]) => points.map((point) => point.radius);
+    const [leftAlif, leftHeh, rightAlif, rightHeh] = [0, 4, 6, 10].map((i) => radii(numberOutlines[i]));
+    expect(Math.min(...leftAlif)).to.be.lessThan(Math.min(...leftHeh) - 1);
+    expect(Math.max(...leftAlif)).to.be.closeTo(Math.max(...leftHeh), 1);
+    expect(Math.max(...rightAlif)).to.be.greaterThan(Math.max(...rightHeh) + 1);
+    expect(Math.min(...rightAlif)).to.be.closeTo(Math.min(...rightHeh), 1);
+  });
+
   it('centres Arabic zodiac names in their signs and numbers the degrees in abjad', () => {
     const a = new Astrolabe();
     a.inscriptionLanguage = 'arabic';
@@ -296,6 +333,7 @@ describe('BackPrintEngine', () => {
     a.scaleNumerals = 'abjad';
     a.shadowSquareNumbers = 'detailed';
     a.cotangentScaleLayout = 'cells';
+    a.unequalHourNumbers = 'quadrants';
     a.backScaleLayout = 'cells';
     a.bottomLeft = '7-shadow-square';
     a.bottomRight = '12-shadow-square';

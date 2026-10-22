@@ -371,7 +371,9 @@ function buildUnequalHoursBack(ctx: GraphicsContext, fonts: FontSet, astrolabe: 
     }
   }
 
-  if (
+  if (astrolabe.unequalHourNumbers === 'quadrants') {
+    labelHourSpaces(ctx, fonts, astrolabe, unequalRadius);
+  } else if (
     (astrolabe.topLeft === 'unequal-hours' || astrolabe.topLeft === 'both') &&
     astrolabe.topRight === 'unequal-hours'
   ) {
@@ -1097,7 +1099,7 @@ const RING_LABEL_SIZE = FONT_SIZES.medium;
  * value, facing outwards.
  */
 function labelAltitudeCells(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, innerRadius: number): void {
-  const face = fonts.get('arabic')!.forNumbers();
+  const face = SVGToolKit.scaleNumberFace(fonts, astrolabe);
   const interval = astrolabe.altitudeNumbering;
   const altitudes = Array.from({ length: 90 / interval }, (_, i) => interval * (i + 1));
   const labels = altitudes.map((altitude) => astrolabe.scaleNumber(altitude));
@@ -1133,7 +1135,7 @@ function labelZodiacCells(
   innerRadius: number,
   outerRadius: number,
 ): void {
-  const face = fonts.get('arabic')!.forNumbers();
+  const face = SVGToolKit.scaleNumberFace(fonts, astrolabe);
   const interval = astrolabe.altitudeNumbering;
   const degrees = Array.from({ length: 30 / interval }, (_, i) => interval * (i + 1));
   const labels = degrees.map((degree) => astrolabe.scaleNumber(degree));
@@ -1166,7 +1168,7 @@ function labelCotangentCells(
   innerRadius: number,
   outerRadius: number,
 ): void {
-  const face = astrolabe.hasAbjadScales ? fonts.get('arabic')!.forNumbers() : fonts.get('serif')!;
+  const face = SVGToolKit.scaleNumberFace(fonts, astrolabe);
   const cells = sides.flatMap(({ gnomon, sign, last }) =>
     Array.from({ length: last / 5 }, (_, i) => {
       const shadow = 5 * (i + 1);
@@ -1187,6 +1189,44 @@ function labelCotangentCells(
   );
   for (const { shadow, centre } of cells) {
     SVGToolKit.drawCircularScaleNumber(ctx, fonts, astrolabe, size, shadow, centre, baselineRadius, -1);
+  }
+}
+
+/**
+ * Count hours 1 to 6 from the east–west line to the meridian (Oxford 51459 and 34314). Centre labels in the outer 8
+ * units, facing inwards on the left and outwards on the right (34314). At radius r, each hour ends at 90° − acos(r /
+ * radius · sin(15° · hour)) above the east–west line.
+ */
+function labelHourSpaces(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, radius: number): void {
+  const face = SVGToolKit.scaleNumberFace(fonts, astrolabe);
+  const hours = [1, 2, 3, 4, 5, 6];
+  const labels = hours.map((hour) => astrolabe.scaleNumber(hour));
+  const lineAngle = (hour: number, r: number) =>
+    90 - AstroMath.toDegrees(Math.acos((r / radius) * Math.sin(toRadians(15 * hour))));
+  // For each quadrant, track visibility, label orientation and the conversion from altitude to clockwise angle from
+  // east.
+  const quadrants: [boolean, 1 | -1, (above: number) => number][] = [
+    [astrolabe.topLeft === 'unequal-hours' || astrolabe.topLeft === 'both', -1, (above) => above - 180],
+    [astrolabe.topRight === 'unequal-hours', 1, (above) => -above],
+  ];
+  // Measure the narrowest cell, the sixth hour beside the meridian, halfway across the band.
+  const narrowest = lineAngle(6, radius - 4) - lineAngle(5, radius - 4);
+  for (const [isShown, side, angle] of quadrants) {
+    if (!isShown) continue;
+    const { size, baselineRadius } = SVGToolKit.fitLabelsInBand(
+      face,
+      labels,
+      radius - 8,
+      radius,
+      toRadians(narrowest),
+      1,
+      RING_LABEL_SIZE,
+      side,
+    );
+    for (const hour of hours) {
+      const centre = (lineAngle(hour - 1, baselineRadius) + lineAngle(hour, baselineRadius)) / 2;
+      SVGToolKit.drawCircularScaleNumber(ctx, fonts, astrolabe, size, hour, angle(centre), baselineRadius, side);
+    }
   }
 }
 
@@ -1402,7 +1442,7 @@ function labelDayCells(
   outerRadius: number,
   angleOfDay: (day: number) => number,
 ): void {
-  const face = fonts.get('arabic')!.forNumbers();
+  const face = SVGToolKit.scaleNumberFace(fonts, astrolabe);
   const interval = astrolabe.altitudeNumbering;
   const days = Array.from({ length: 30 / interval }, (_, i) => interval * (i + 1));
   const labels = days.map((day) => astrolabe.scaleNumber(day));

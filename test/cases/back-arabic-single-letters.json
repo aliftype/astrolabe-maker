@@ -2,6 +2,7 @@
   "components": ["AstrolabeBack"],
   "settings": {
     "inscriptionLanguage": "arabic",
+    "unequalHourNumbers": "quadrants",
     "shadowSquareNumbers": "detailed",
     "cotangentScaleLayout": "cells",
     "scaleNumerals": "abjad-single-letters",

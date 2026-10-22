@@ -392,6 +392,11 @@ export function drawCircularScaleNumber(
   }
 }
 
+/** Returns the face the scale numbers are drawn in: the Arabic font's number face in abjad, or else the serif font. */
+export function scaleNumberFace(fonts: FontSet, astrolabe: Astrolabe): Font {
+  return astrolabe.hasAbjadScales ? fonts.get('arabic')!.forNumbers() : fonts.get('serif')!;
+}
+
 /** call as "x y drawSmallX" */
 export function drawSmallX(ctx: GraphicsContext, x: number, y: number): void {
   ctx.save();

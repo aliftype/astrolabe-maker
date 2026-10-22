@@ -3,6 +3,7 @@
   "settings": {
     "inscriptionLanguage": "arabic",
     "showLunarMansions": true,
+    "unequalHourNumbers": "quadrants",
     "shadowSquareNumbers": "detailed",
     "cotangentScaleLayout": "cells"
   }
