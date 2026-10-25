@@ -625,19 +625,24 @@ function ecliptic(astrolabe: Astrolabe, gl: number): { b: number; xb: number; yb
   return result;
 }
 
-function placeStar(ctx: GraphicsContext, astrolabe: Astrolabe, star: Star): void {
+/** Project right ascension in hours and declination onto the rete, with y up. */
+function locateStar(astrolabe: Astrolabe, ra: number, dec: number): { x: number; y: number } {
   // compute angle and radius
   let angle: number;
   let radius: number;
   if (astrolabe.location.latHemisphere === 'S') {
     //southern hemisphere
-    angle = -star.ra * 15 + 180;
-    radius = astrolabe.equatorRadius * Math.tan(toRadians(90 - -star.dec) / 2.0);
+    angle = -ra * 15 + 180;
+    radius = astrolabe.equatorRadius * Math.tan(toRadians(90 - -dec) / 2.0);
   } else {
-    angle = star.ra * 15 + 180;
-    radius = astrolabe.equatorRadius * Math.tan(toRadians(90 - star.dec) / 2.0);
+    angle = ra * 15 + 180;
+    radius = astrolabe.equatorRadius * Math.tan(toRadians(90 - dec) / 2.0);
   }
-  const starLocation = { x: radius * Math.cos(toRadians(angle)), y: radius * Math.sin(toRadians(angle)) };
+  return { x: radius * Math.cos(toRadians(angle)), y: radius * Math.sin(toRadians(angle)) };
+}
+
+function placeStar(ctx: GraphicsContext, astrolabe: Astrolabe, star: Star): void {
+  const starLocation = locateStar(astrolabe, star.ra, star.dec);
 
   ctx.beginPath();
   ctx.arc(starLocation.x, -starLocation.y, 1, 0, 2 * Math.PI);
@@ -661,23 +666,25 @@ function drawStars(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // ================ END Stars =================
 }
 
+/** Draws a star that lies over an arm of the rete as a hole with the star in it. */
+function drawStarHole(ctx: GraphicsContext, starLocation: { x: number; y: number }): void {
+  // if the star position is over an arm of the rete we need a hole not a pointer
+  ctx.strokeStyle = ctx.fillStyle = '#ffffff'; //white
+  ctx.beginPath();
+  ctx.arc(starLocation.x, -starLocation.y, 3, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.strokeStyle = ctx.fillStyle = '#000000'; //black
+  ctx.beginPath();
+  ctx.arc(starLocation.x, -starLocation.y, 1, 0, 2 * Math.PI);
+  ctx.fill();
+}
+
 /**
  * Locates pointer to star properly
  * @param starPointer Star containing settings for the pointer
  */
 function placeStarPointer(ctx: GraphicsContext, astrolabe: Astrolabe, starPointer: Star): void {
-  // compute angle and radius
-  let angle: number;
-  let radius: number;
-  if (astrolabe.location.latHemisphere === 'S') {
-    //southern hemisphere
-    angle = -starPointer.ra * 15 + 180;
-    radius = astrolabe.equatorRadius * Math.tan(toRadians(90 - -starPointer.dec) / 2.0);
-  } else {
-    angle = starPointer.ra * 15 + 180;
-    radius = astrolabe.equatorRadius * Math.tan(toRadians(90 - starPointer.dec) / 2.0);
-  }
-  const starLocation = { x: radius * Math.cos(toRadians(angle)), y: radius * Math.sin(toRadians(angle)) };
+  const starLocation = locateStar(astrolabe, starPointer.ra, starPointer.dec);
 
   // draw pointer
   if (
@@ -686,15 +693,7 @@ function placeStarPointer(ctx: GraphicsContext, astrolabe: Astrolabe, starPointe
     starPointer.base2.x === 0 &&
     starPointer.base2.y === 0
   ) {
-    // if the star position is over an arm of the rete we need a hole not a pointer
-    ctx.strokeStyle = ctx.fillStyle = '#ffffff'; //white
-    ctx.beginPath();
-    ctx.arc(starLocation.x, -starLocation.y, 3, 0, 2 * Math.PI);
-    ctx.fill();
-    ctx.strokeStyle = ctx.fillStyle = '#000000'; //black
-    ctx.beginPath();
-    ctx.arc(starLocation.x, -starLocation.y, 1, 0, 2 * Math.PI);
-    ctx.fill();
+    drawStarHole(ctx, starLocation);
   } else {
     ctx.strokeStyle = ctx.fillStyle = '#b3b3b3'; //grey
     ctx.beginPath();
