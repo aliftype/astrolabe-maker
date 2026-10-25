@@ -337,94 +337,46 @@ function zodiac(ctx: GraphicsContext, astrolabe: Astrolabe): void {
     name[i].angle = toDegrees(Math.atan2(name[i].y - 0, name[i].x - 0));
   }
 
+  // Reverse both the signs and their degree scales in the southern hemisphere.
+  const isSouthern = astrolabe.location.latHemisphere === 'S';
   let marking: number;
   // center on ecliptic
   ctx.translate(0, -deltaY);
-  if (astrolabe.location.latHemisphere === 'S') {
-    ctx.font = `${FONT_SIZES.xSmall}px serif`;
-    //mark ten degree lines
-    marking = 20;
-    for (i = 0; i < 24; i++) {
-      SVGToolKit.drawOutsideCircularText(
-        ctx,
-        astrolabe.scaleDigits(marking),
-        FONT_SIZES.xSmall,
-        -label[i].angle,
-        zodiacRadius - 12,
-      );
-      if (marking === 20) {
-        marking = 10;
-      } else {
-        marking = 20;
-      }
-    }
-    if (astrolabe.reteType === 'classic-with-zodiac') {
-      //Mark Zodiac Symbols
+  ctx.font = `${FONT_SIZES.xSmall}px serif`;
+  //mark ten degree lines
+  marking = isSouthern ? 20 : 10;
+  for (i = 0; i < 24; i++) {
+    SVGToolKit.drawOutsideCircularText(
+      ctx,
+      astrolabe.scaleDigits(marking),
+      FONT_SIZES.xSmall,
+      -label[i].angle,
+      zodiacRadius - 12,
+    );
+    marking = marking === 10 ? 20 : 10;
+  }
+  if (astrolabe.reteType === 'classic-with-zodiac') {
+    //Mark Zodiac Symbols
+    ctx.save();
+    ctx.rotate(toRadians(90));
+    for (i = 0; i <= 11; i++) {
       ctx.save();
-      ctx.rotate(toRadians(90));
-      for (i = 0; i <= 11; i++) {
-        ctx.save();
-        ctx.rotate(toRadians(-name[i].angle));
-        ZodiacSigns.placeSignNumAt(ctx, 12 - i, 0.0, -(zodiacRadius - 17), 0.4, 0.4);
-        ctx.restore();
-      }
+      ctx.rotate(toRadians(-name[i].angle));
+      ZodiacSigns.placeSignNumAt(ctx, isSouthern ? 12 - i : i + 1, 0.0, -(zodiacRadius - 17), 0.4, 0.4);
       ctx.restore();
-    } else {
-      // place sign names
-      ctx.font = `${FONT_SIZES.medium}px serif`;
-      for (i = 0; i < 12; i++) {
-        SVGToolKit.drawOutsideCircularText(
-          ctx,
-          Astrolabe.ZODIAC[11 - i],
-          FONT_SIZES.medium,
-          -name[i].angle,
-          zodiacRadius - 20,
-        );
-      }
     }
+    ctx.restore();
   } else {
-    ctx.font = `${FONT_SIZES.xSmall}px serif`;
-    //mark ten degree lines
-    marking = 10;
-    for (i = 0; i < 24; i++) {
+    // place sign names
+    ctx.font = `${FONT_SIZES.medium}px serif`;
+    for (i = 0; i < 12; i++) {
       SVGToolKit.drawOutsideCircularText(
         ctx,
-        astrolabe.scaleDigits(marking),
-        FONT_SIZES.xSmall,
-        -label[i].angle,
-        zodiacRadius - 12,
+        Astrolabe.ZODIAC[isSouthern ? 11 - i : i],
+        FONT_SIZES.medium,
+        -name[i].angle,
+        zodiacRadius - 20,
       );
-      if (marking === 10) {
-        marking = 20;
-      } else {
-        marking = 10;
-      }
-    }
-
-    if (astrolabe.reteType === 'classic-with-zodiac') {
-      // we want zodiac symbols
-      //Mark Zodiac Symbols
-      ctx.save();
-      ctx.rotate(toRadians(90));
-      for (i = 0; i <= 11; i++) {
-        ctx.save();
-        ctx.rotate(toRadians(-name[i].angle));
-        ZodiacSigns.placeSignNumAt(ctx, i + 1, 0.0, -(zodiacRadius - 17), 0.4, 0.4);
-        ctx.restore();
-      }
-      ctx.restore();
-    } else {
-      // place sign names
-      ctx.font = `${FONT_SIZES.medium}px serif`;
-      for (i = 0; i < 12; i++) {
-        SVGToolKit.drawOutsideCircularText(
-          ctx,
-          Astrolabe.ZODIAC[i],
-          FONT_SIZES.medium,
-          -name[i].angle,
-          zodiacRadius - 20,
-        );
-      }
     }
   }
 
