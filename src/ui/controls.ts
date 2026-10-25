@@ -13,6 +13,7 @@ import {
   type DegreeScaleType,
   type FrontPrintOption,
   type HorizontalShadowUnit,
+  type HorizonPlateStyle,
   type HourMarkings,
   type LabelDetail,
   type LimbNumbering,
@@ -241,6 +242,15 @@ export const FRONT_CONTROLS: Control[] = [
     get: (a) => a.showHorizonPlate,
     set: (a, v) => (a.showHorizonPlate = v),
     enabled: hasPlate,
+  },
+  {
+    kind: 'select',
+    label: 'front-horizon-style',
+    title: 'front-horizon-style-tooltip',
+    options: Astrolabe.HORIZONPLATESTYLEOPTIONS,
+    get: (a) => a.horizonPlateStyle,
+    set: (a, value: HorizonPlateStyle) => (a.horizonPlateStyle = value),
+    enabled: (a) => a.showHorizonPlate,
   },
 ];
 

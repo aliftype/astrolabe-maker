@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { Astrolabe, type DegreeScaleType, type TextNumerals } from '../../src/astrolabe.ts';
 import { Font, FontSet } from '../../src/graphics/font.ts';
 import { setInscriptionFonts } from '../../src/inscriptions.ts';
+import { insertKashida } from '../../src/kashida.ts';
+import { toRadians } from '../../src/math/astro-math.ts';
 import * as FrontPrintEngine from '../../src/pages/front-print-engine.ts';
 import { bentOutlines, loadFonts, loadKashida } from '../helpers.ts';
 
@@ -38,10 +40,53 @@ function arabicAstrolabe(): Astrolabe {
   a.inscriptionLanguage = 'arabic';
   a.scaleNumerals = 'abjad-single-letters';
   a.plateLabels = 'detailed';
+  a.horizonPlateStyle = 'half';
   a.almucantarNumbers = 'both-sides';
   a.limbNumbering = 5;
   a.textNumerals = 'abjad';
   return a;
+}
+
+/** Returns an Arabic plate of horizons, its astrolabe and its inscription fonts. */
+function arabicHorizonPlate(): { a: Astrolabe; svg: string; faces: FontSet } {
+  const a = arabicAstrolabe();
+  a.showHorizonPlate = true;
+  const faces = new FontSet(fonts);
+  setInscriptionFonts(faces, a);
+  return { a, svg: FrontPrintEngine.createFront(faces, a), faces };
+}
+
+/** Rotate anticlockwise by whole quarter turns. */
+function turnBack([x, y]: number[], turns: number): number[] {
+  for (let i = 0; i < turns; i++) [x, y] = [y, -x];
+  return [x, y];
+}
+
+/** Round both components to integers and normalise negative zero. */
+function rounded(vector: number[]): number[] {
+  return vector.map((value) => Math.round(value) + 0);
+}
+
+/** Count quarter turns clockwise from the upper right set to the set containing this latitude. */
+function familyTurns(latitude: number): number {
+  return (((35 - latitude) % 4) + 4) % 4;
+}
+
+/**
+ * Returns the texts written in a page's SVG, with the direction of their baselines, their points from the centre, their
+ * sizes and the values of their variation axes.
+ */
+function placedTexts(
+  svg: string,
+): { text: string; direction: number[]; point: number[]; size: number; variations: string }[] {
+  return [...svg.matchAll(/<text transform="matrix\(([^)]*)\)"([^>]*)>([^<]*)<\/text>/g)].map(
+    ([, matrix, attributes, text]) => {
+      const [cos, sin, , , x, y] = matrix.split(' ').map(Number);
+      const size = Number(attributes.match(/font-size="([^"]*)"/)![1]);
+      const variations = attributes.match(/font-variation-settings: ([^;"]*)/)?.[1] ?? 'normal';
+      return { text, direction: [cos, sin], point: [x - 306, y - 396], size, variations };
+    },
+  );
 }
 
 describe('FrontPrintEngine', () => {
@@ -494,11 +539,248 @@ describe('FrontPrintEngine', () => {
     expect(bentOutlines(FrontPrintEngine.createFront(fonts, a)), 'digits').to.have.length(0);
   });
 
-  it('uses abjad for horizon labels on Arabic horizon plates', () => {
-    const a = arabicAstrolabe();
-    a.showHorizonPlate = true;
-    const svg = FrontPrintEngine.createFront(fonts, a);
-    expect(svg).to.include('>ك</text>').and.to.not.include('>2 0</text>');
+  it('distributes half-horizons from 32° to 89° across quadrants in 4° steps as on Oxford 37148', () => {
+    const { a, svg } = arabicHorizonPlate();
+    const { cancerRadius: cancer, equatorRadius: equator, capricornRadius: rim } = a;
+    const arcs = [...svg.matchAll(/M(-?[\d.]+) (-?[\d.]+)A([\d.]+) [\d.]+ 0 0 1 (-?[\d.]+) (-?[\d.]+)/g)].map(
+      ([, x0, y0, radius, x1, y1]) => ({
+        radius: Number(radius),
+        ends: [
+          [Number(x0) - 306, Number(y0) - 396],
+          [Number(x1) - 306, Number(y1) - 396],
+        ],
+      }),
+    );
+    for (let latitude = 32; latitude < 90; latitude++) {
+      const found = arcs.filter(({ radius }) => Math.abs(radius - equator / Math.sin(toRadians(latitude))) < 0.002);
+      expect(found, `${latitude}°`).to.have.length(1);
+      // Upper right arcs run from the left radius to Capricorn or between the two 13-unit declination scales.
+      const [start, end] = found[0].ends.map((point) => turnBack(point, familyTurns(latitude)));
+      const northPoint = equator * Math.tan(toRadians(latitude / 2));
+      if (northPoint < cancer) {
+        expect(start[0], `${latitude}° from its north point`).to.be.closeTo(-northPoint, 0.002);
+        expect(start[1], `${latitude}° from its north point`).to.be.closeTo(0, 0.002);
+        expect(Math.hypot(end[0], end[1]), `${latitude}° to the tropic`).to.be.closeTo(rim, 0.002);
+        expect(end[0], `${latitude}° to the tropic on the right`).to.be.above(0);
+      } else {
+        expect(start[0], `${latitude}° from the left radius`).to.be.within(-equator, -cancer);
+        expect(start[1], `${latitude}° from past the scale`).to.be.closeTo(-13, 0.002);
+        expect(end[0], `${latitude}° to the right radius`).to.be.within(equator, rim);
+        expect(end[1], `${latitude}° to past the scale`).to.be.closeTo(-13, 0.002);
+      }
+    }
+  });
+
+  it('sets each latitude on its arc at the end and, beyond the scale, at the start', () => {
+    const { a, svg } = arabicHorizonPlate();
+    const { cancerRadius: cancer, equatorRadius: equator, capricornRadius: rim } = a;
+    const latitudes = Array.from({ length: 58 }, (_, i) => 32 + i);
+    const isPastScale = (latitude: number) => equator * Math.tan(toRadians(latitude / 2)) >= cancer;
+    const outlines = bentOutlines(svg).filter((points) => points.every(({ radius }) => radius < rim));
+    for (const latitude of latitudes) {
+      // In the upper right family: the points of the half-horizon 0.15 of the radius of the equator inside the tropic of
+      // Capricorn or past the scale, 13 units wide, by its end, and just past the scale or the left radius at its start.
+      const [centre, radius] = [equator / Math.tan(toRadians(latitude)), equator / Math.sin(toRadians(latitude))];
+      /** Point on either side of the arc at the given height. */
+      const pointAt = (y: number, side: number) => [centre + side * Math.sqrt(radius ** 2 - y ** 2), y];
+      const inside = rim - 0.15 * equator;
+      const x = (centre ** 2 + inside ** 2 - radius ** 2) / (2 * centre);
+      const end = isPastScale(latitude) ? pointAt(-13 - 0.15 * equator, 1) : [x, -Math.sqrt(inside ** 2 - x ** 2)];
+      /** Check for a latitude label within 3 units of the point in the upper right set. */
+      const isWrittenAt = (point: number[]) => {
+        const [pointX, pointY] = turnBack(point, (4 - familyTurns(latitude)) % 4);
+        return outlines.some((points) => points.some(({ x, y }) => Math.hypot(x - pointX, y - pointY) < 3));
+      };
+      expect(isWrittenAt(end), `${latitude}° by its end`).to.equal(true);
+      if (isPastScale(latitude)) expect(isWrittenAt(pointAt(-16, -1)), `${latitude}° by its start`).to.equal(true);
+    }
+  });
+
+  it('aligns latitude labels across the radii as close as possible to their north points', () => {
+    const { a, svg, faces } = arabicHorizonPlate();
+    const { cancerRadius: cancer, equatorRadius: equator } = a;
+    const numberFace = faces.get('arabic')!.forNumbers();
+    const texts = placedTexts(svg);
+    const northPoint = (latitude: number) => equator * Math.tan(toRadians(latitude / 2));
+    const latitudes = Array.from({ length: 58 }, (_, i) => 32 + i).filter((latitude) => northPoint(latitude) < cancer);
+    // Start one unit from the radius. At minimum MSHQ, س is the widest label and sets the band width.
+    const narrowest = numberFace.withVariations(`'MSHQ' ${numberFace.axes.MSHQ.min}`);
+    const band = Math.max(
+      ...latitudes.map((latitude) => {
+        const { left, right } = narrowest.inkBox(insertKashida(a.scaleNumberInFull(latitude)), 6);
+        return right - left;
+      }),
+    );
+    const { left: letterLeft, right: letterRight } = numberFace.inkBox('س', 6);
+    expect(band, 'as wide as س').to.be.closeTo(letterRight - letterLeft, 0.001);
+    for (let turns = 0; turns < 4; turns++) {
+      // Read outwards below the left radius of the upper right set.
+      const numbers = latitudes
+        .filter((latitude) => familyTurns(latitude) === turns)
+        .map((latitude) => {
+          const found = texts.filter(({ text }) => text === insertKashida(a.scaleNumberInFull(latitude)));
+          expect(found, `${latitude}°`).to.have.length(1);
+          const { text, direction, point, size, variations } = found[0];
+          const [x, y] = turnBack(point, turns);
+          const ink = numberFace.withVariations(variations).inkBox(text, size);
+          return { latitude, text, size, direction: rounded(turnBack(direction, turns)), position: -x, y, ink };
+        });
+      numbers.forEach(({ latitude, text, size, direction, position, y, ink }, i) => {
+        expect(size, `${latitude}° at size 6`).to.equal(6);
+        expect(direction, `${latitude}° at right angles to the radius, reading up toward it`).to.deep.equal([0, 1]);
+        expect(position, `${latitude}° near its north point`).to.be.closeTo(northPoint(latitude), 2);
+        // Centre each label in the band and stretch it to fit, except for single letters.
+        expect(y + (ink.left + ink.right) / 2, `${latitude}° centred in the band`).to.be.closeTo(1 + band / 2, 0.01);
+        if (text.length > 1) expect(ink.right - ink.left, `${latitude}° as wide as the band`).to.be.closeTo(band, 0.1);
+        // Face letters inwards and keep the ink inside the tropic of Cancer. Allow one unit before the next number
+        // or scale name, accounting for rounding to 0.001.
+        const next = numbers[i + 1];
+        const limit = next ? next.position - next.ink.top - 1 : cancer;
+        expect(position + Math.max(0, -ink.bottom), `${latitude}° clear of the next`).to.be.at.most(limit + 0.002);
+      });
+    }
+  });
+
+  it('justifies both columns of latitude labels beyond the scales with a one-unit gap', () => {
+    const { a, svg, faces } = arabicHorizonPlate();
+    const { cancerRadius: cancer, equatorRadius: equator, capricornRadius: rim } = a;
+    const numberFace = faces.get('arabic')!.forNumbers();
+    const latitudes = Array.from({ length: 58 }, (_, i) => 32 + i).filter(
+      (latitude) => equator * Math.tan(toRadians(latitude / 2)) >= cancer,
+    );
+    // Use the widest label at size 8 with MSHQ at its minimum.
+    const narrowest = numberFace.withVariations(`'MSHQ' ${numberFace.axes.MSHQ.min}`);
+    const width = Math.max(
+      ...latitudes.map((latitude) => {
+        const { left, right } = narrowest.inkBox(insertKashida(a.scaleNumberInFull(latitude)), 8);
+        return right - left;
+      }),
+    );
+    const outlines = bentOutlines(svg).filter((points) => points.every(({ radius }) => radius < rim));
+    // Collect both columns of outlines in each set, beginning at the lowest latitude.
+    const columns = new Map<string, { x: number; y: number }[][]>();
+    for (const latitude of latitudes) {
+      // Measure angles from the centre of the upper right arc. It starts beyond the 13-unit scale on the left.
+      const turns = familyTurns(latitude);
+      const [centre, radius] = [equator / Math.tan(toRadians(latitude)), equator / Math.sin(toRadians(latitude))];
+      const start = Math.asin(13 / radius) - Math.PI;
+      /** Measure the nearest label's ink limits along the arc and add its outline to the column. */
+      const inkAlong = (angle: number, column: string) => {
+        const [x, y] = turnBack([centre + radius * Math.cos(angle), radius * Math.sin(angle)], (4 - turns) % 4);
+        const distance = (points: { x: number; y: number }[]) =>
+          Math.hypot(
+            points.reduce((sum, point) => sum + point.x, 0) / points.length - x,
+            points.reduce((sum, point) => sum + point.y, 0) / points.length - y,
+          );
+        const outline = outlines.reduce((nearest, points) => (distance(points) < distance(nearest) ? points : nearest));
+        columns.set(`${column} ${turns}`, [...(columns.get(`${column} ${turns}`) ?? []), outline]);
+        const lengths = outline.map((point) => {
+          const [pointX, pointY] = turnBack([point.x, point.y], turns);
+          return Math.atan2(pointY, pointX - centre) * radius;
+        });
+        return [Math.min(...lengths), Math.max(...lengths)];
+      };
+      const isSingleLetter = a.scaleNumberInFull(latitude).length === 1;
+      // At the end, centre the label 0.15 equatorial radii beyond the right scale. At the start, leave one unit
+      // beyond the scale.
+      const end = -Math.asin((13 + 0.15 * equator) / radius);
+      const [endNear, endFar] = inkAlong(end, 'end');
+      expect((endNear + endFar) / 2, `${latitude}° centred by its end`).to.be.closeTo(end * radius, 0.2);
+      const [startNear, startFar] = inkAlong(start + (1 + width / 2) / radius, 'start');
+      const startMiddle = start * radius + 1 + width / 2;
+      expect((startNear + startFar) / 2, `${latitude}° from 1 unit past the scale`).to.be.closeTo(startMiddle, 0.2);
+      // Bending changes the ink length slightly away from the baseline.
+      for (const [near, far] of [
+        [endNear, endFar],
+        [startNear, startFar],
+      ]) {
+        if (isSingleLetter) expect(far - near, `${latitude}°`).to.be.below(width);
+        else expect(far - near, `${latitude}° as long as the others`).to.be.closeTo(width, 0.3);
+      }
+    }
+    // Check for a one-unit gap between outlines, especially at the starts of the 81° and 77° arcs and the 71° and
+    // 67° arcs.
+    for (const [column, numbers] of columns) {
+      numbers.slice(1).forEach((outline, i) => {
+        const distances = outline.map((point) =>
+          Math.min(...numbers[i].map((other) => Math.hypot(point.x - other.x, point.y - other.y))),
+        );
+        expect(Math.min(...distances), `${column}, numbers ${i + 1} and ${i + 2}`).to.be.at.least(0.95);
+      });
+    }
+  });
+
+  it('stretches the equatorial horizon label to two thirds of each available space', () => {
+    const { a, svg, faces } = arabicHorizonPlate();
+    const face = faces.get('arabic')!;
+    const texts = placedTexts(svg);
+    // The room runs from the circle marking the centre, of radius 5, to the first latitude across the right radius, 33°,
+    // or to the lowest half-horizon of the upper right family, 35°, rising from its north point on the left radius.
+    const first = texts.find(({ text }) => text === insertKashida(a.scaleNumberInFull(33)))!;
+    const firstTop = face.forNumbers().withVariations(first.variations).inkBox(first.text, first.size).top;
+    for (const [word, near, far] of [
+      ['افق', 5, first.point[0] - firstTop],
+      ['الاستوا', -5, -a.equatorRadius * Math.tan(toRadians(35 / 2))],
+    ] as const) {
+      const found = texts.filter(({ text }) => text === insertKashida(word));
+      expect(found, word).to.have.length(1);
+      const { text, point, size, variations } = found[0];
+      const ink = face.withVariations(variations).inkBox(text, size);
+      expect(point[1], `${word} on the horizontal diameter`).to.equal(0);
+      expect(ink.right - ink.left, `${word} 2/3 of the room`).to.be.closeTo((2 / 3) * Math.abs(far - near), 0.1);
+      const middle = point[0] + (ink.left + ink.right) / 2;
+      expect(middle, `${word} centred in the room`).to.be.closeTo((near + far) / 2, 0.01);
+    }
+  });
+
+  it('labels both halves of each declination scale and numbers every 3°', () => {
+    const { a, svg } = arabicHorizonPlate();
+    const { cancerRadius: cancer, equatorRadius: equator, capricornRadius: rim } = a;
+    const texts = placedTexts(svg);
+    for (let turns = 0; turns < 4; turns++) {
+      const turned = texts.map(({ text, direction, point }) => ({
+        text,
+        direction: rounded(turnBack(direction, turns)),
+        point: turnBack(point, turns),
+      }));
+      // On the upper radius, the southern half on the left and the northern one on the right, numbered where the boxes
+      // end, from the equator, along the radius with the tops toward it. The last northern box is too short for كد.
+      for (const [side, tropic, count] of [
+        [-1, rim, 8],
+        [1, cancer, 7],
+      ]) {
+        const numbers = turned
+          .filter(({ point: [x, y] }) => side * x > 4 && side * x < 13 && -y > Math.min(equator, tropic))
+          .filter(({ point: [, y] }) => -y < Math.max(equator, tropic))
+          .sort((first, second) => side * (first.point[1] - second.point[1]));
+        expect(
+          numbers.map(({ text }) => text),
+          `turn ${turns}, side ${side}`,
+        ).to.deep.equal(Array.from({ length: count }, (_, i) => a.scaleNumberInFull(3 * (i + 1))));
+        for (const { direction } of numbers) expect(direction, `turn ${turns}, side ${side}`).to.deep.equal([0, -side]);
+      }
+      // Face each scale name away from the radius, opposite its half of the scale.
+      for (const [name, side, direction] of [
+        ['الميل الجنوبي', 1, [0, 1]],
+        ['الميل الشمالي', -1, [0, -1]],
+      ] as const) {
+        const found = turned.filter(({ text, point: [x, y] }) => text === insertKashida(name) && side * x > 0 && y < 0);
+        expect(found, `${name}, turn ${turns}`).to.have.length(1);
+        expect(found[0].direction, `${name}, turn ${turns}`).to.deep.equal(direction);
+        expect(-found[0].point[1], `${name}, turn ${turns}`).to.be.within(
+          side > 0 ? equator : cancer,
+          side > 0 ? rim : equator,
+        );
+      }
+    }
+    // The title straddles the horizontal diameter.
+    const placeOf = (text: string) => {
+      const found = texts.filter((placed) => placed.text === insertKashida(text));
+      expect(found, text).to.have.length(1);
+      return found[0].point;
+    };
+    expect(placeOf('صفيحة افاقية لجميع')[1]).to.be.below(0);
+    expect(placeOf('العروض كلها')[1]).to.be.above(0);
   });
 
   it('justifies two equal columns and centres text that cannot stretch to fit', () => {

@@ -49,6 +49,7 @@ describe('Astrolabe', () => {
     expect(a.scaleDigits('0123456789 30°')).to.equal('٠١٢٣٤٥٦٧٨٩ ٣٠°');
     expect(a.scaleDigits(-20)).to.equal('−٢٠');
     expect(a.scaleNumber(60)).to.equal('٦٠');
+    expect(a.scaleNumberInFull(60)).to.equal('٦٠');
     expect(a.textNumber(60)).to.equal('60');
     a.scaleNumerals = 'abjad';
     a.textNumerals = 'arabic';

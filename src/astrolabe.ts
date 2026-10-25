@@ -30,6 +30,7 @@ export type DegreeScaleType = (typeof Astrolabe.DEGREESCALEOPTIONS)[number][0];
 export type LimbNumbering = (typeof Astrolabe.LIMBNUMBERINGOPTIONS)[number][0];
 export type DegreeInterval = (typeof Astrolabe.ALTITUDEINTERVALOPTIONS)[number][0];
 export type AlmucantarNumbers = (typeof Astrolabe.ALMUCANTARNUMBERSOPTIONS)[number][0];
+export type HorizonPlateStyle = (typeof Astrolabe.HORIZONPLATESTYLEOPTIONS)[number][0];
 export type LabelDetail = (typeof Astrolabe.LABELDETAILOPTIONS)[number][0];
 export type TopLeft = (typeof Astrolabe.TOPLEFTOPTIONS)[number][0];
 export type TopRight = (typeof Astrolabe.TOPRIGHTOPTIONS)[number][0];
@@ -81,6 +82,10 @@ export class Astrolabe {
   static readonly LIMBNUMBERINGOPTIONS = [
     [5, 'front-limb-numbering-5'],
     [10, 'front-limb-numbering-10'],
+  ] as const;
+  static readonly HORIZONPLATESTYLEOPTIONS = [
+    ['half', 'front-horizon-style-half'],
+    ['full', 'front-horizon-style-full'],
   ] as const;
   static readonly LABELDETAILOPTIONS = [
     ['detailed', 'labels-detailed'],
@@ -389,6 +394,10 @@ export class Astrolabe {
     const form = ABJAD_FORMS[this.scaleNumerals];
     return form ? abjadOnScale(n, form, this.abjadVariant) : this.scaleDigits(n);
   }
+  /** The plate of horizons uses full abjad even when other scales use single letters, as on Oxford 37148. */
+  scaleNumberInFull(n: number): string {
+    return this.hasAbjadScales ? abjad(n, this.abjadVariant) : this.scaleDigits(n);
+  }
   /** Abjad inscriptions omit zero. */
   textNumber(n: number): string {
     const numerals = this.textNumerals;
@@ -490,6 +499,7 @@ export class Astrolabe {
   frontPrintOption: FrontPrintOption;
   /** show horizon plate */
   showHorizonPlate: boolean;
+  horizonPlateStyle: HorizonPlateStyle = 'full';
   /** show lunar mansions */
   showLunarMansions: boolean;
   /** show Equation of Time scale */

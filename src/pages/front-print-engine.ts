@@ -330,7 +330,7 @@ function drawTwilightLine(ctx: GraphicsContext, astrolabe: Astrolabe, altitude: 
  *
  * @param astrolabe the astrolabe object
  */
-function computeHorizonPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+function drawFullHorizons(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, gaps: MeridianGap[]): void {
   let latitude = 10;
   const interval = 5;
   // ================ Draw Horizons =================
@@ -355,7 +355,9 @@ function computeHorizonPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: As
         label = astrolabe.scaleDigits(`${latitude / 10} 0`);
         ctx.font = `${FONT_SIZES.small}px serif`;
       }
-      SVGToolKit.centerText(ctx, label, 0, -(center - radius - 2));
+      const baseline = -(center - radius - 2);
+      if (astrolabe.hasAbjadScales) leaveMeridianGap(ctx, gaps, label, baseline);
+      SVGToolKit.centerText(ctx, label, 0, baseline);
       ctx.setFont(arabicFont);
       ctx.restore();
     }
@@ -363,6 +365,346 @@ function computeHorizonPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: As
   }
 
   // ================ End Horizons =================
+}
+
+/**
+ * Fit the labels as close as possible to their anchors in the least-squares sense. Subtract the cumulative gaps so
+ * the only constraint is that positions stay in order. Apply isotonic regression (pool adjacent violators), cap the
+ * result at the upper limit and restore the gaps.
+ */
+function separatedPositions(anchors: number[], distances: number[], limit: number): number[] {
+  const offsets = anchors.map((_, i) => distances.slice(0, i).reduce((sum, distance) => sum + distance, 0));
+  const pools: { sum: number; count: number }[] = [];
+  anchors.forEach((anchor, i) => {
+    pools.push({ sum: anchor - offsets[i], count: 1 });
+    while (pools.length > 1 && pools.at(-2)!.sum * pools.at(-1)!.count > pools.at(-1)!.sum * pools.at(-2)!.count) {
+      const { sum, count } = pools.pop()!;
+      pools.at(-1)!.sum += sum;
+      pools.at(-1)!.count += count;
+    }
+  });
+  const positions = pools
+    .flatMap(({ sum, count }) => Array<number>(count).fill(sum / count))
+    .map((mean, i) => mean + offsets[i]);
+  for (let i = positions.length - 1; i >= 0; i--) {
+    positions[i] = Math.min(positions[i], i < positions.length - 1 ? positions[i + 1] - distances[i] : limit);
+  }
+  return positions;
+}
+
+/**
+ * Follow Oxford 37148 and Najm al-Dīn's construction «من الأربع جهات». Each of four sets of half-horizons meets at a
+ * point where a diameter crosses the equator. Starting at the upper left and going anticlockwise, the sets start at
+ * 32°, 33°, 34° and 35° and advance by 4° up to 89°. Lower latitudes would overlap the radii.
+ *
+ * In the upper right set, each arc runs from its north point on the left radius through the top of the equator to the
+ * tropic of Capricorn. From 90° − ε onwards, the arc starts and ends beyond the declination scales. Rotate this
+ * construction by quarter turns for the other sets.
+ *
+ * Label both ends of each arc. As on Oxford 37148, labels may cross adjacent arcs where they converge near the
+ * equator or at low latitudes. Mark declination in degrees and number the 3° cells from the equator to the tropics.
+ * On the upper radius, south is on the left and north on the right.
+ */
+function drawHalfHorizons(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+  const { cancerRadius: cancer, equatorRadius: equator, capricornRadius: rim } = astrolabe;
+  const face = fonts.get('arabic')!;
+  const numberFace = face.forNumbers();
+  // Font sizes for latitudes and names.
+  const size = FONT_SIZES.medium;
+  // Widths of the degree and cell bands.
+  const [tickBandWidth, boxes] = [4, 9];
+  const scaleWidth = tickBandWidth + boxes;
+  // Inset of the latitude label from the end of the arc.
+  const numberOffset = 0.15 * equator;
+  const obliquity = 90 - 2 * toDegrees(Math.atan(cancer / equator));
+  /** Distance from the centre for a declination, positive north. */
+  const declinationRadius = (declination: number) => equator * Math.tan(toRadians(45 - declination / 2));
+  /**
+   * Circle and angular limits of a half-horizon in the upper right set. Flag each end that extends beyond the
+   * declination scale.
+   */
+  const halfHorizon = (latitude: number) => {
+    const centre = equator / Math.tan(toRadians(latitude));
+    const radius = equator / Math.sin(toRadians(latitude));
+    const isPastScales = equator * Math.tan(toRadians(latitude / 2)) >= cancer;
+    const scaleAngle = Math.asin(scaleWidth / radius);
+    const start = isPastScales ? scaleAngle - Math.PI : -Math.PI;
+    const end = isPastScales ? -scaleAngle : -Math.acos((rim ** 2 - centre ** 2 - radius ** 2) / (2 * centre * radius));
+    return { centre, radius, start, end, isPastScales };
+  };
+  /** Latitudes for a set, counting quarter turns clockwise from the upper right. */
+  const familyLatitudes = (turn: number) => {
+    const lowest = 35 - turn;
+    return Array.from({ length: Math.floor((89 - lowest) / 4) + 1 }, (_, i) => lowest + 4 * i);
+  };
+  /**
+   * Returns latitudes justified in one width at a size: each with a kashida, its face stretched or shrunk along the MSHQ
+   * axis to the width, and its ink. The width is the narrowest to which all of them can be shrunk, so that the narrow
+   * ones stretch as little as possible; those that cannot stretch to it keep their width, to be centred in it.
+   */
+  const justify = (latitudes: number[], justifiedSize: number) => {
+    const labels = latitudes.map((latitude) => insertKashida(astrolabe.scaleNumberInFull(latitude)));
+    const width = Math.max(
+      ...labels.map((label) => {
+        const { left, right } = elongate(numberFace, label, justifiedSize, 0).inkBox(label, justifiedSize);
+        return right - left;
+      }),
+    );
+    const numbers = new Map(
+      latitudes.map((latitude, i) => {
+        const elongated = elongate(numberFace, labels[i], justifiedSize, width);
+        return [latitude, { label: labels[i], elongated, ink: elongated.inkBox(labels[i], justifiedSize) }];
+      }),
+    );
+    return { width, numbers };
+  };
+  // Place the latitude labels across each radius at their north points. Use size 6 and a common width. Move them as
+  // little as possible to leave one unit between labels and before the scale name at the tropic of Cancer.
+  const radialLabelSize = FONT_SIZES.small;
+  const acrossLatitudes = [0, 1, 2, 3].map((turn) =>
+    familyLatitudes(turn).filter((latitude) => !halfHorizon(latitude).isPastScales),
+  );
+  const { width: radialLabelWidth, numbers: radialLabels } = justify(acrossLatitudes.flat(), radialLabelSize);
+  const across = acrossLatitudes.map((latitudes) => {
+    const numbers = latitudes.map((latitude) => ({
+      ...radialLabels.get(latitude)!,
+      northPoint: equator * Math.tan(toRadians(latitude / 2)),
+    }));
+    // Face the tops of the letters towards the centre.
+    const descents = numbers.map(({ ink }) => Math.max(0, -ink.bottom));
+    const distances = numbers.slice(1).map(({ ink }, i) => descents[i] + 1 + ink.top);
+    const anchors = numbers.map(({ northPoint }) => northPoint);
+    const positions = separatedPositions(anchors, distances, cancer - descents.at(-1)!);
+    return numbers.map((number, i) => ({ ...number, position: positions[i] }));
+  });
+  // Line up the labels beyond the scales in two columns along each radius, one for each end of the arcs.
+  const { width: pastWidth, numbers: pastNumbers } = justify(
+    [0, 1, 2, 3].flatMap(familyLatitudes).filter((latitude) => halfHorizon(latitude).isPastScales),
+    size,
+  );
+  /** Measure each glyph along and across the baseline. */
+  const glyphInks = (font: Font, text: string, glyphSize: number) =>
+    font.glyphs(text, glyphSize).flatMap(({ outline, x, dx, dy }) => {
+      const values = outline.flatMap((segment) => segment.values);
+      const xs = values.filter((_, i) => i % 2 === 0).map((value) => x + dx + value);
+      const ys = values.filter((_, i) => i % 2 === 1).map((value) => dy + value);
+      if (!xs.length) return [];
+      return [{ left: Math.min(...xs), right: Math.max(...xs), bottom: Math.min(...ys), top: Math.max(...ys) }];
+    });
+  // Use each half-horizon as its label's baseline. Start labels one unit beyond the scale. Shift them radially just
+  // enough to leave one unit between neighbouring glyphs.
+  const outerLabelPositions = new Map<number, { angle: number; radius: number; side: 1 | -1 }[]>();
+  for (let turn = 0; turn < 4; turn++) {
+    const latitudes = familyLatitudes(turn).filter((latitude) => halfHorizon(latitude).isPastScales);
+    const columns = (['end', 'start'] as const).map((column) => {
+      const numbers = latitudes.map((latitude) => {
+        const { centre, radius, start } = halfHorizon(latitude);
+        const { label, elongated, ink } = pastNumbers.get(latitude)!;
+        // At the end, read towards the endpoint inside the arc. At the start, read away from it with the tops of the
+        // letters towards the plate centre. If that puts the text upside down, switch sides and reverse direction.
+        const side: 1 | -1 = column === 'end' || Math.sin(start + (turn * Math.PI) / 2) >= -0.5 ? -1 : 1;
+        const middle =
+          column === 'end' ? -Math.asin((scaleWidth + numberOffset) / radius) : start + (1 + pastWidth / 2) / radius;
+        // The next higher latitude lies inside the arc at the end and outside it at the start.
+        const upward = column === 'end' ? -1 : 1;
+        // Measure each glyph along the arc from the label centre and across it towards both neighbours.
+        const inkMiddle = (ink.left + ink.right) / 2;
+        const glyphs = glyphInks(elongated, label, size).map(({ left, right, top, bottom }) => ({
+          near: Math.min(side * (left - inkMiddle), side * (right - inkMiddle)),
+          far: Math.max(side * (left - inkMiddle), side * (right - inkMiddle)),
+          up: side === upward ? top : -bottom,
+          down: side === upward ? -bottom : top,
+        }));
+        const inkOffset = inkMiddle - elongated.stringWidth(label, size) / 2;
+        return { centre, radius, side, middle, upward, glyphs, inkOffset };
+      });
+      type PastNumber = (typeof numbers)[number];
+      /** Distance from the label centre to the next higher half-horizon. */
+      const gap = ({ centre, radius, middle }: PastNumber, next: PastNumber) => {
+        const [x, y] = [centre + radius * Math.cos(middle), radius * Math.sin(middle)];
+        return Math.abs(Math.hypot(x - next.centre, y) - next.radius);
+      };
+      /** Minimum baseline spacing for one unit of clearance between labels. */
+      const separation = (number: PastNumber, next: PastNumber) => {
+        const facing = number.glyphs.flatMap((glyph) =>
+          next.glyphs
+            .filter((other) => other.near < glyph.far + 1 && glyph.near < other.far + 1)
+            .map((other) => glyph.up + 1 + other.down),
+        );
+        return Math.max(0, ...facing);
+      };
+      const gaps = numbers.slice(1).map((next, i) => gap(numbers[i], next));
+      const separations = numbers.slice(1).map((next, i) => separation(numbers[i], next));
+      const anchors = gaps.reduce((sums, distance) => [...sums, sums.at(-1)! + distance], [0]);
+      const positions = separatedPositions(anchors, separations, Infinity);
+      return numbers.map(({ radius, side, middle, upward, inkOffset }, i) => {
+        const baseline = radius + upward * (positions[i] - anchors[i]);
+        return { angle: middle - (side * inkOffset) / baseline, radius: baseline, side };
+      });
+    });
+    latitudes.forEach((latitude, i) => outerLabelPositions.set(latitude, [columns[0][i], columns[1][i]]));
+  }
+  const boxLabels = Array.from({ length: 8 }, (_, i) => astrolabe.scaleNumberInFull(3 * (i + 1)));
+  /** Narrow the number along MSHQ only if it exceeds the available width. */
+  const boxFace = (boxLabel: string, size: number, room: number) => {
+    const { left, right } = numberFace.inkBox(boxLabel, size);
+    return right - left <= room ? numberFace : elongate(numberFace, boxLabel, size, room);
+  };
+  /** Can the number fit at this size after narrowing? */
+  const fitsBox = (boxLabel: string, size: number, room: number) => {
+    const { left, right } = boxFace(boxLabel, size, room).inkBox(boxLabel, size);
+    return right - left <= room;
+  };
+  // Fit each number into its cell with 0.25 units to spare at either end. Try narrowing before reducing the size
+  // from 8. Skip numbers that still won't fit.
+  const numberedBoxes = [-1, 1].flatMap((sign) =>
+    boxLabels.flatMap((boxLabel, i) => {
+      const near = declinationRadius(sign * 3 * i);
+      const far = declinationRadius(sign * Math.min(3 * (i + 1), obliquity));
+      const room = Math.abs(far - near) - 0.5;
+      const boxSize = SVGToolKit.LABEL_SIZES.find(
+        (labelSize) => labelSize <= FONT_SIZES.medium && fitsBox(boxLabel, labelSize, room),
+      );
+      return boxSize ? [{ sign, boxLabel, near, far, room, boxSize }] : [];
+    }),
+  );
+  // Start each scale name one unit from the tropic. Adjust MSHQ to leave one unit before the lowest half-horizon
+  // where possible.
+  const { centre: lowestCentre, radius: lowestRadius } = halfHorizon(32);
+  const nameHalves = [insertKashida('الميل الجنوبي'), insertKashida('الميل الشمالي')].map((name, i) => {
+    const sign = i ? 1 : -1;
+    const { top, bottom } = face.inkBox(name, size);
+    const near = Math.sqrt(lowestRadius ** 2 - (lowestCentre + sign * (top - bottom + 2)) ** 2);
+    const far = sign < 0 ? rim - 1 : cancer + 1;
+    const elongated = elongate(face, name, size, Math.abs(far - near));
+    const { left, right } = elongated.inkBox(name, size);
+    const length = Math.max(Math.abs(far - near), right - left);
+    return { name, sign, descent: -bottom, middle: far + (Math.sign(near - far) * length) / 2, elongated };
+  });
+  ctx.save();
+  ctx.direction = 'rtl';
+  ctx.lang = 'ar';
+  for (let turn = 0; turn < 4; turn++) {
+    ctx.save();
+    ctx.rotate((turn * Math.PI) / 2);
+    ctx.setFont(numberFace);
+    for (const latitude of familyLatitudes(turn)) {
+      const { centre, radius, start, end, isPastScales } = halfHorizon(latitude);
+      ctx.beginPath();
+      ctx.arc(centre, 0, radius, start, end, false);
+      ctx.stroke();
+      ctx.save();
+      ctx.translate(centre, 0);
+      // Inside the circle, reading toward the end.
+      const endAngle = isPastScales
+        ? -Math.asin((scaleWidth + numberOffset) / radius)
+        : -Math.acos(((rim - numberOffset) ** 2 - centre ** 2 - radius ** 2) / (2 * centre * radius));
+      if (isPastScales) {
+        const { label, elongated } = pastNumbers.get(latitude)!;
+        for (const { angle, radius: baseline, side } of outerLabelPositions.get(latitude)!) {
+          SVGToolKit.fillBentText(ctx, elongated, size, label, angle, baseline, side);
+        }
+      } else {
+        SVGToolKit.fillBentText(ctx, numberFace, size, astrolabe.scaleNumberInFull(latitude), endAngle, radius, -1);
+      }
+      ctx.restore();
+    }
+    // Read upwards from below the left radius, leaving one unit clear.
+    ctx.font = `${radialLabelSize}px arabic`;
+    for (const { label, elongated, ink, position } of across[turn]) {
+      ctx.setFont(elongated);
+      ctx.save();
+      ctx.translate(-position, 0);
+      ctx.rotate(Math.PI / 2);
+      ctx.textAlign = 'left';
+      ctx.fillText(label, 1 + (radialLabelWidth - ink.left - ink.right) / 2, 0);
+      ctx.restore();
+    }
+    ctx.setFont(numberFace);
+    // South lies to the left of the scale and north to the right.
+    ctx.beginPath();
+    for (const sign of [-1, 1]) {
+      const tropic = sign < 0 ? rim : cancer;
+      for (const x of [tickBandWidth, scaleWidth]) {
+        ctx.moveTo(sign * x, -equator);
+        ctx.lineTo(sign * x, -tropic);
+      }
+      for (let degree = 0; degree < obliquity; degree++) {
+        ctx.moveTo(0, -declinationRadius(sign * degree));
+        ctx.lineTo(sign * (degree % 3 ? tickBandWidth : scaleWidth), -declinationRadius(sign * degree));
+      }
+    }
+    ctx.stroke();
+    for (const { sign, boxLabel, near, far, room, boxSize } of numberedBoxes) {
+      ctx.setFont(boxFace(boxLabel, boxSize, room));
+      ctx.font = `${boxSize}px arabic`;
+      ctx.save();
+      ctx.translate(sign * (tickBandWidth + boxes / 2), -(near + far) / 2);
+      ctx.rotate((-sign * Math.PI) / 2);
+      SVGToolKit.centerText(ctx, boxLabel, 0, SVGToolKit.inkMiddleWithoutMarks(numberFace, boxLabels, boxSize));
+      ctx.restore();
+    }
+    ctx.font = `${size}px arabic`;
+    for (const { name, sign, descent, middle, elongated } of nameHalves) {
+      ctx.setFont(elongated);
+      ctx.save();
+      ctx.translate(-sign * (1 + descent), -middle);
+      ctx.rotate((-sign * Math.PI) / 2);
+      SVGToolKit.centerText(ctx, name, 0, 0);
+      ctx.restore();
+    }
+    ctx.setFont(numberFace);
+    ctx.restore();
+  }
+  // Centre each word of the equatorial horizon label between the pin hole and the nearest label or arc. Stretch it
+  // to two thirds of that space.
+  ctx.setFont(face);
+  ctx.font = `${size}px arabic`;
+  ctx.textAlign = 'left';
+  const { position: firstPosition, ink: firstInk } = across[2][0];
+  const lowestNorthPoint = equator * Math.tan(toRadians(familyLatitudes(0)[0] / 2));
+  for (const [word, near, far] of [
+    ['افق', 5, firstPosition - firstInk.top],
+    ['الاستوا', -5, -lowestNorthPoint],
+  ] as const) {
+    const text = insertKashida(word);
+    const elongated = elongate(face, text, size, (2 / 3) * Math.abs(far - near));
+    const { left, right } = elongated.inkBox(text, size);
+    ctx.setFont(elongated);
+    ctx.fillText(text, (near + far) / 2 - (left + right) / 2, 0);
+  }
+  ctx.setFont(face);
+  // Centre the two title lines 0.15 equatorial radii above and below the centre. Stretch each to within one unit of
+  // the nearest half-horizons.
+  const titleSize = FONT_SIZES.large;
+  ctx.font = `${titleSize}px arabic`;
+  /** Horizontal position of the lowest half-horizon at a given height. */
+  const crossing = (turn: number, y: number, side: number) => {
+    const { centre, radius } = halfHorizon(familyLatitudes(turn)[0]);
+    const [x0, y0] = [
+      [centre, 0],
+      [0, centre],
+      [-centre, 0],
+      [0, -centre],
+    ][turn];
+    return x0 + side * Math.sqrt(radius ** 2 - (y - y0) ** 2);
+  };
+  ['صفيحة افاقية لجميع', 'العروض كلها'].forEach((row, i) => {
+    const sign = i ? 1 : -1;
+    const text = insertKashida(row);
+    // Check the edge furthest from the horizontal diameter, where the half-horizons are closest.
+    const { top, bottom } = face.inkBox(text, titleSize);
+    const edge = sign * (0.15 * equator + (top - bottom) / 2);
+    const [leftTurn, rightTurn] = sign < 0 ? [0, 1] : [3, 2];
+    const [start, end] = [crossing(leftTurn, edge, -1) + 1, crossing(rightTurn, edge, 1) - 1];
+    const elongated = elongate(face, text, titleSize, end - start);
+    const { left, right } = elongated.inkBox(text, titleSize);
+    ctx.setFont(elongated);
+    const middle = SVGToolKit.inkMiddleWithoutMarks(elongated, [text], titleSize);
+    ctx.fillText(text, (start + end) / 2 - (left + right) / 2, sign * 0.15 * equator + middle);
+  });
+  ctx.setFont(face);
+  ctx.restore();
 }
 
 /**
@@ -837,7 +1179,8 @@ function buildPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe):
   if (astrolabe.showHorizonPlate) {
     // if we want the horizon plate
     ctx.beginPath();
-    computeHorizonPlate(ctx, fonts, astrolabe);
+    if (astrolabe.horizonPlateStyle === 'half') drawHalfHorizons(ctx, fonts, astrolabe);
+    else drawFullHorizons(ctx, fonts, astrolabe, gaps);
   } else {
     // otherwise...
     // Label the Plate
@@ -1174,7 +1517,7 @@ function labelLimbCells(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrola
   const [innerRadius, outerRadius] = hasHourRing
     ? [innerLimbRadius, innerLimbRadius + 10]
     : [innerLimbRadius + 10, materRadius - 4];
-  const face = fonts.get('arabic')!.forNumbers();
+  const face = SVGToolKit.scaleNumberFace(fonts, astrolabe);
   const span = astrolabe.degreeScaleType === '0-90' ? 90 : 360;
   const labels = Array.from({ length: 72 }, (_, i) => astrolabe.scaleNumber((5 * (i + 1)) % span || span));
   const { size, baselineRadius } = SVGToolKit.fitLabelsInBand(

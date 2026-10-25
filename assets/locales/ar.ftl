@@ -285,6 +285,11 @@ front-time-correction-tooltip =
 front-horizon-plate = اعرض الصفيحة الآفاقية
 front-horizon-plate-tooltip =
     .title = اعرض الصفيحة الآفاقية بدل صفيحة الإقليم
+front-horizon-style = الصفيحة الآفاقية
+front-horizon-style-tooltip =
+    .title = { front-horizon-style }
+front-horizon-style-half = أنصاف الآفاق (٣٢°–٨٩°)
+front-horizon-style-full = آفاق كاملة (١٠°–٧٠°)
 
 ## Back tab
 

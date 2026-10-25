@@ -294,6 +294,11 @@ front-time-correction-tooltip =
 front-horizon-plate = Show horizons climate plate
 front-horizon-plate-tooltip =
     .title = Show horizons plate instead
+front-horizon-style = Horizons plate
+front-horizon-style-tooltip =
+    .title = { front-horizon-style }
+front-horizon-style-half = Half-horizons (32°–89°)
+front-horizon-style-full = Full horizons (10°–70°)
 
 ## Back tab
 
