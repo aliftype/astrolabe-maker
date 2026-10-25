@@ -19,10 +19,11 @@
  */
 
 import { Astrolabe } from '../astrolabe.ts';
+import { elongate, insertKashida } from '../kashida.ts';
 import { Star } from '../star.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toDegrees, toRadians } from '../math/astro-math.ts';
-import type { FontSet } from '../graphics/font.ts';
+import type { Font, FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
@@ -218,7 +219,7 @@ function buildRete(ctx: GraphicsContext, astrolabe: Astrolabe): void {
  *  the array "label" to define the position of the labels. The ecliptic divisions
  *  are the same for north and south latitudes.
  */
-function zodiac(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+function zodiac(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
   let lin: number;
   let gl: number;
   let xro: number;
@@ -307,13 +308,15 @@ function zodiac(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // re-center
   ctx.translate(0, deltaY);
 
-  //draw ticks
-  for (const thisTic of eclipticTic) {
+  // The 3° scale has cells. Only the sidereal time pointer is common to both scales.
+  const useCells = astrolabe.eclipticDivision === 3;
+  for (const thisTic of useCells ? eclipticTic.slice(0, 1) : eclipticTic) {
     ctx.beginPath();
     ctx.moveTo(thisTic.start.x, -thisTic.start.y);
     ctx.lineTo(thisTic.end.x, -thisTic.end.y);
     ctx.stroke();
   }
+  if (useCells) divideEclipticRing(ctx, astrolabe, zodiacRadius);
 
   // translate positions saved in label[] and names[] from centered on rete to
   // centered on ecliptic, then compute angle for each
@@ -342,18 +345,22 @@ function zodiac(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   let marking: number;
   // center on ecliptic
   ctx.translate(0, -deltaY);
-  ctx.font = `${FONT_SIZES.xSmall}px serif`;
-  //mark ten degree lines
-  marking = isSouthern ? 20 : 10;
-  for (i = 0; i < 24; i++) {
-    SVGToolKit.drawOutsideCircularText(
-      ctx,
-      astrolabe.scaleDigits(marking),
-      FONT_SIZES.xSmall,
-      -label[i].angle,
-      zodiacRadius - 12,
-    );
-    marking = marking === 10 ? 20 : 10;
+  if (useCells) {
+    numberEclipticCells(ctx, fonts, astrolabe, zodiacRadius);
+  } else {
+    ctx.font = `${FONT_SIZES.xSmall}px serif`;
+    //mark ten degree lines
+    marking = isSouthern ? 20 : 10;
+    for (i = 0; i < 24; i++) {
+      SVGToolKit.drawOutsideCircularText(
+        ctx,
+        astrolabe.scaleNumber(marking),
+        FONT_SIZES.xSmall,
+        -label[i].angle,
+        zodiacRadius - 12,
+      );
+      marking = marking === 10 ? 20 : 10;
+    }
   }
   if (astrolabe.reteType === 'classic-with-zodiac') {
     //Mark Zodiac Symbols
@@ -366,6 +373,8 @@ function zodiac(ctx: GraphicsContext, astrolabe: Astrolabe): void {
       ctx.restore();
     }
     ctx.restore();
+  } else if (astrolabe.inscriptionLanguage === 'arabic') {
+    labelArabicSigns(ctx, fonts, astrolabe, zodiacRadius);
   } else {
     // place sign names
     ctx.font = `${FONT_SIZES.medium}px serif`;
@@ -383,6 +392,138 @@ function zodiac(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // recenter back
   ctx.translate(0, deltaY);
   // ================ END Ecliptic Zodiac =================
+}
+
+/**
+ * How far in from the ecliptic circle the ring is divided on the 3° scale, as on Oxford 51459: a strip
+ * divided every 3°, a strip of 6° cells for the numbers, and a double circle, inside which the names go, to the inner
+ * edge of the ring.
+ */
+const ECLIPTIC_RING = { divisions: 4.5, numbers: 11, names: 12.5, width: 25 } as const;
+
+/**
+ * Intersect the radius through the given longitude with a circle centred on the ecliptic. Coordinates are relative to
+ * the rete centre, with y up.
+ */
+function divisionPoint(astrolabe: Astrolabe, longitude: number, radius: number): { x: number; y: number } {
+  const centre = (astrolabe.capricornRadius - astrolabe.cancerRadius) / 2;
+  const { xb, yb, rr } = ecliptic(astrolabe, (longitude + 180) % 360);
+  const [ux, uy] = [-xb / rr, -yb / rr];
+  const along = xb * ux + (yb - centre) * uy;
+  const t = -along - Math.sqrt(along ** 2 - xb ** 2 - (yb - centre) ** 2 + radius ** 2);
+  return { x: xb + t * ux, y: yb + t * uy };
+}
+
+/** Midpoint and angular width in radians of the arc between two longitude divisions. */
+function divisionArc(
+  astrolabe: Astrolabe,
+  from: number,
+  to: number,
+  radius: number,
+): { middle: number; width: number } {
+  const centre = (astrolabe.capricornRadius - astrolabe.cancerRadius) / 2;
+  const [start, end] = [from, to].map((longitude) => {
+    const { x, y } = divisionPoint(astrolabe, longitude, radius);
+    return Math.atan2(centre - y, x);
+  });
+  const difference = end - start - 2 * Math.PI * Math.round((end - start) / (2 * Math.PI));
+  return { middle: start + difference / 2, width: Math.abs(difference) };
+}
+
+/** Centre the ink at the given angle around the origin. */
+function fillInkCentredBentText(
+  ctx: GraphicsContext,
+  face: Font,
+  size: number,
+  text: string,
+  angle: number,
+  radius: number,
+  side: 1 | -1,
+): void {
+  const { left, right } = face.inkBox(text, size);
+  const offset = (left + right) / 2 - face.stringWidth(text, size) / 2;
+  SVGToolKit.fillBentText(ctx, face, size, text, angle - (side * offset) / radius, radius, side);
+}
+
+/**
+ * Draw 3° ticks on the outer band. Extend 6° ticks across the number band and sign boundaries across the full ring.
+ */
+function divideEclipticRing(ctx: GraphicsContext, astrolabe: Astrolabe, zodiacRadius: number): void {
+  const centre = astrolabe.capricornRadius - zodiacRadius;
+  for (const depth of [ECLIPTIC_RING.divisions, ECLIPTIC_RING.numbers, ECLIPTIC_RING.names]) {
+    ctx.beginPath();
+    ctx.arc(0, -centre, zodiacRadius - depth, 0, 2 * Math.PI);
+    ctx.stroke();
+  }
+  for (let longitude = 0; longitude < 360; longitude += 3) {
+    let depth: number = ECLIPTIC_RING.divisions;
+    if (longitude % 6 === 0) depth = ECLIPTIC_RING.numbers;
+    if (longitude % 30 === 0) depth = ECLIPTIC_RING.width;
+    const start = divisionPoint(astrolabe, longitude, zodiacRadius);
+    const end = divisionPoint(astrolabe, longitude, zodiacRadius - depth);
+    ctx.beginPath();
+    ctx.moveTo(start.x, -start.y);
+    ctx.lineTo(end.x, -end.y);
+    ctx.stroke();
+  }
+}
+
+/**
+ * Centre the numbers in their 6° cells facing outwards. Count from 6 to 30 in each sign, reversing the order in the
+ * southern hemisphere.
+ */
+function numberEclipticCells(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, zodiacRadius: number): void {
+  const face = SVGToolKit.scaleNumberFace(fonts, astrolabe);
+  const [inner, outer] = [zodiacRadius - ECLIPTIC_RING.numbers, zodiacRadius - ECLIPTIC_RING.divisions];
+  const cells = Array.from({ length: 60 }, (_, cell) => 6 * cell);
+  const cellAngle = Math.min(
+    ...cells.map((longitude) => divisionArc(astrolabe, longitude, longitude + 6, (inner + outer) / 2).width),
+  );
+  const numbers = [6, 12, 18, 24, 30].map((n) => astrolabe.scaleNumber(n));
+  const { size, baselineRadius } = SVGToolKit.fitLabelsInBand(
+    face,
+    numbers,
+    inner,
+    outer,
+    cellAngle,
+    1,
+    FONT_SIZES.medium,
+    1,
+  );
+  const isSouthern = astrolabe.location.latHemisphere === 'S';
+  for (const longitude of cells) {
+    const step = (longitude % 30) / 6;
+    const number = numbers[isSouthern ? 4 - step : step];
+    const { middle } = divisionArc(astrolabe, longitude, longitude + 6, baselineRadius);
+    fillInkCentredBentText(ctx, face, size, number, middle, baselineRadius, 1);
+  }
+}
+
+/** Centre the Arabic sign names facing outwards. Use kashidas to fill each arc with 3 units clear at either end. */
+function labelArabicSigns(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, zodiacRadius: number): void {
+  const face = fonts.get('arabic')!;
+  const names = Astrolabe.ARABIC_ZODIAC.map((name) => insertKashida(name));
+  const [inner, outer] = [zodiacRadius - ECLIPTIC_RING.width, zodiacRadius - ECLIPTIC_RING.names];
+  const signAngle = Math.min(
+    ...names.map((_, sign) => divisionArc(astrolabe, 30 * sign, 30 * sign + 30, (inner + outer) / 2).width),
+  );
+  const { size, baselineRadius } = SVGToolKit.fitLabelsInBand(
+    face,
+    names,
+    inner,
+    outer,
+    signAngle,
+    1,
+    FONT_SIZES.large,
+    1,
+  );
+  const isSouthern = astrolabe.location.latHemisphere === 'S';
+  names.forEach((_, sign) => {
+    const name = names[isSouthern ? 11 - sign : sign];
+    const { middle, width } = divisionArc(astrolabe, 30 * sign, 30 * sign + 30, baselineRadius);
+    const elongated = elongate(face, name, size, width * baselineRadius - 6);
+    fillInkCentredBentText(ctx, elongated, size, name, middle, baselineRadius, 1);
+  });
 }
 
 function ecliptic(astrolabe: Astrolabe, gl: number): { b: number; xb: number; yb: number; rr: number } {
@@ -643,7 +784,7 @@ export function createRete(fonts: FontSet, astrolabe: Astrolabe): string {
     drawStars(ctx, astrolabe);
   }
 
-  zodiac(ctx, astrolabe);
+  zodiac(ctx, fonts, astrolabe);
 
   ctx.restore();
 

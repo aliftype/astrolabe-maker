@@ -46,6 +46,7 @@ export type ScaleNumerals = (typeof Astrolabe.SCALENUMERALSOPTIONS)[number][0];
 export type TextNumerals = (typeof Astrolabe.TEXTNUMERALSOPTIONS)[number][0];
 export type ArabicMonths = (typeof Astrolabe.ARABICMONTHSOPTIONS)[number][0];
 export type ReteType = (typeof Astrolabe.RETEOPTIONS)[number][0];
+export type EclipticDivision = (typeof Astrolabe.ECLIPTICDIVISIONOPTIONS)[number][0];
 export type InscriptionLanguage = 'english' | 'arabic';
 
 /** Abjad form for each scale numbering style. */
@@ -174,6 +175,10 @@ export class Astrolabe {
     ['classic', 'rete-style-classic'],
     ['classic-with-zodiac', 'rete-style-classic-with-zodiac'],
     ['modern', 'rete-style-modern'],
+  ] as const;
+  static readonly ECLIPTICDIVISIONOPTIONS = [
+    [3, 'rete-ecliptic-scale-3'],
+    [1, 'rete-ecliptic-scale-1'],
   ] as const;
 
   static readonly ROMANHOURS = ['XII', 'XI', 'X', 'IX', 'VIII', 'VII', 'VI', 'V', 'IIII', 'III', 'II', 'I'];
@@ -510,6 +515,8 @@ export class Astrolabe {
 
   /** rete type */
   reteType: ReteType;
+  /** The smallest division of the rete's ecliptic scale, in degrees. */
+  eclipticDivision: EclipticDivision = 1;
 
   /** radius of the tropic of capricorn in points */
   capricornRadius: number;

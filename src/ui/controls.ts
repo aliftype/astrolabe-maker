@@ -11,6 +11,7 @@ import {
   type CotangentScaleLayout,
   type DegreeInterval,
   type DegreeScaleType,
+  type EclipticDivision,
   type FrontPrintOption,
   type HorizontalShadowUnit,
   type HorizonPlateStyle,
@@ -463,6 +464,14 @@ export const RETE_CONTROLS: Control[] = [
     options: Astrolabe.RETEOPTIONS,
     get: (a) => a.reteType,
     set: (a, value: ReteType) => (a.reteType = value),
+  },
+  {
+    kind: 'select',
+    label: 'rete-ecliptic-scale',
+    title: 'rete-ecliptic-scale-tooltip',
+    options: Astrolabe.ECLIPTICDIVISIONOPTIONS,
+    get: (a) => a.eclipticDivision,
+    set: (a, value: EclipticDivision) => (a.eclipticDivision = value),
   },
 ];
 

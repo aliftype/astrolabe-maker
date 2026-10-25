@@ -418,6 +418,11 @@ rete-style-tooltip =
 rete-style-classic = Classic rete
 rete-style-classic-with-zodiac = Classic rete with zodiac
 rete-style-modern = Modern rete
+rete-ecliptic-scale = Ecliptic scale
+rete-ecliptic-scale-tooltip =
+    .title = { rete-ecliptic-scale }
+rete-ecliptic-scale-3 = 3° steps, labels every 6°
+rete-ecliptic-scale-1 = 1° steps, labels every 10°
 
 ## Astrolabe Variations tab
 

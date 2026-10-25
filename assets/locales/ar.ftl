@@ -409,6 +409,11 @@ rete-style-tooltip =
 rete-style-classic = عنكبوت تقليدي
 rete-style-classic-with-zodiac = عنكبوت تقليدي بالبروج
 rete-style-modern = عنكبوت حديث
+rete-ecliptic-scale = تدريج منطقة البروج
+rete-ecliptic-scale-tooltip =
+    .title = { rete-ecliptic-scale }
+rete-ecliptic-scale-3 = تقسيم كل ٣° وترقيم كل ٦°
+rete-ecliptic-scale-1 = تقسيم كل درجة وترقيم كل ١٠°
 
 ## Astrolabe Variations tab
 
