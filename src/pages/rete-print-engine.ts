@@ -53,56 +53,13 @@ class EclipticLine {
  */
 function buildRete(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   const plateEdge = astrolabe.innerLimbRadius;
-  const capricorn = astrolabe.capricornRadius;
-  const cancer = astrolabe.cancerRadius;
-  const equator = astrolabe.equatorRadius;
   const reteType = astrolabe.reteType;
 
   // ==================== Create Rete ====================
 
   if (reteType === 'classic' || reteType === 'classic-with-zodiac') {
-    // draw outer circle at radius of Tropic of Capricorn
-    // Draw outer circle
     ctx.strokeStyle = ctx.fillStyle = '#b3b3b3';
-    ctx.beginPath();
-    ctx.arc(0, 0, plateEdge, 0, 2 * Math.PI);
-    ctx.fill();
-    ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(0, 0, plateEdge - 15, 0, 2 * Math.PI);
-    ctx.fill();
-
-    // compute locaton of zodiac ring and draw it
-    // Draw Zodiac
-
-    const zodiacRadius = (capricorn + cancer) / 2.0;
-    const deltaY = capricorn - zodiacRadius;
-
-    // move center to zodiac center
-    ctx.translate(0, -deltaY);
-    // draw whitespace around zodiac
-    ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(0, 0, zodiacRadius + 20, 0, 2 * Math.PI);
-    ctx.fill();
-    // draw zodiac ring and remove center
-    ctx.strokeStyle = ctx.fillStyle = '#b3b3b3';
-    ctx.beginPath();
-    ctx.arc(0, 0, zodiacRadius, 0, 2 * Math.PI);
-    ctx.fill();
-    ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(0, 0, zodiacRadius - 25, 0, 2 * Math.PI);
-    ctx.fill();
-    // re-center
-    ctx.translate(0, deltaY);
-
-    // Mark center pivot
-    ctx.strokeStyle = ctx.fillStyle = '#b3b3b3';
-    // Mark rule pivot
-    ctx.beginPath();
-    ctx.arc(0, 0, 25, 0, 2 * Math.PI);
-    ctx.fill();
+    for (const { polygons } of indicatorLineFrame(astrolabe)) fillPolygons(ctx, polygons);
 
     // mark index
     // Mark index
@@ -120,66 +77,6 @@ function buildRete(ctx: GraphicsContext, astrolabe: Astrolabe): void {
     ctx.moveTo(0, -(plateEdge - 7));
     ctx.lineTo(0, -plateEdge);
     ctx.stroke();
-    ctx.strokeStyle = ctx.fillStyle = '#b3b3b3';
-
-    // mark vertical support
-    ctx.lineWidth = 10;
-    // Mark vertical
-    ctx.beginPath();
-    ctx.moveTo(5, -equator);
-    ctx.lineTo(5, -55);
-    ctx.lineTo(-5, -55);
-    ctx.lineTo(-5, 0);
-    ctx.lineTo(5, 0);
-    ctx.lineTo(5, 75);
-    ctx.lineTo(-5, 75);
-    ctx.lineTo(-5, equator);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(5, equator);
-    ctx.lineTo(5, capricorn);
-    ctx.stroke();
-
-    // mark horizonal support
-    // Mark Horizonal
-    ctx.beginPath();
-    ctx.moveTo(-capricorn, 5);
-    ctx.lineTo(-120, 5);
-    ctx.lineTo(-120, -5);
-    ctx.lineTo(-60, -5);
-    ctx.lineTo(-60, 5);
-    ctx.lineTo(60, 5);
-    ctx.lineTo(60, -5);
-    ctx.lineTo(120, -5);
-    ctx.lineTo(120, 5);
-    ctx.lineTo(capricorn, 5);
-    ctx.stroke();
-
-    // draw top arc
-    ctx.beginPath();
-    ctx.moveTo(105, -140);
-    ctx.arc(0, 0, equator + 5, toRadians(-60), toRadians(-120), true);
-    ctx.lineTo(-105, -140);
-    ctx.stroke();
-
-    // draw bottom arc
-    ctx.beginPath();
-    ctx.moveTo(-180, 110);
-    ctx.arc(0, 0, equator + 5, toRadians(-210), toRadians(-330), true);
-    ctx.lineTo(180, 110);
-    ctx.stroke();
-
-    // draw top supports
-    ctx.beginPath();
-    ctx.moveTo(-170, -120);
-    ctx.lineTo(-125, -100);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(170, -120);
-    ctx.lineTo(125, -100);
-    ctx.stroke();
-
-    ctx.lineWidth = 0.1;
   }
   // mark pivot point
   // Mark pivot
@@ -207,6 +104,733 @@ function buildRete(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.stroke();
 
   // ==================== End Create Rete ====================
+}
+
+/** Coordinates relative to the rete centre, with y up. */
+type Point = { x: number; y: number };
+
+/**
+ * Model the frame on Oxford 47632 and 48470. Use fractions of the plate radius and the median Oxford rim width.
+ * Measure rimEnd clockwise from the top and arcEnd either side of the bottom. Join the arc to the rim over connector
+ * degrees.
+ */
+const INDICATOR_LINE = {
+  hub: 0.195,
+  rim: 0.895,
+  rimEnd: 53.5,
+  strut: 0.054,
+  bar: 0.07,
+  stub: 0.097,
+  arc: 0.103,
+  arcEnd: 62,
+  connector: 11,
+} as const;
+
+/** Trace an annular sector clockwise from the top, in degrees. An inner radius of zero gives a circular sector. */
+function band(centre: Point, inner: number, outer: number, from: number, to: number): Point[] {
+  const steps = Math.ceil(to - from);
+  const at = (radius: number, i: number) => {
+    const bearing = toRadians(from + ((to - from) * i) / steps);
+    return { x: centre.x + radius * Math.sin(bearing), y: centre.y + radius * Math.cos(bearing) };
+  };
+  return [
+    ...Array.from({ length: steps + 1 }, (_, i) => at(outer, i)),
+    ...(inner > 0 ? Array.from({ length: steps + 1 }, (_, i) => at(inner, steps - i)) : []),
+  ];
+}
+
+function strip(from: Point, to: Point, width: number): Point[] {
+  const length = Math.hypot(to.x - from.x, to.y - from.y);
+  const nx = (-(to.y - from.y) / length) * (width / 2);
+  const ny = ((to.x - from.x) / length) * (width / 2);
+  return [
+    { x: from.x + nx, y: from.y + ny },
+    { x: to.x + nx, y: to.y + ny },
+    { x: to.x - nx, y: to.y - ny },
+    { x: from.x - nx, y: from.y - ny },
+  ];
+}
+
+/** How far every star stays from the classic rete's frame, room for the tip of its pointer. */
+const STAR_CLEARANCE = 5;
+
+/** The size of the names of the stars on the classic rete. */
+const STAR_NAME_SIZE = FONT_SIZES.medium;
+
+/**
+ * Frame contours and label bounds. Wind holes opposite the enclosing outline. Place names and flags along the
+ * circular band, disc edge or straight segment. Either end can point to a star.
+ */
+interface Part {
+  kind: 'hub' | 'ring' | 'rim' | 'arc' | 'bar' | 'stub' | 'strut' | 'connector';
+  polygons: Point[][];
+  band?: { centre: Point; inner: number; outer: number; from: number; to: number };
+  line?: { from: Point; to: Point };
+  tips?: Point[];
+}
+
+/** Measure the bearing from the start of a full ring or by the shortest route from the midpoint of a partial arc. */
+function bearingOnBand(bearing: number, { from, to }: { from: number; to: number }): number {
+  if (to - from >= 360) return ((bearing - from + 360) % 360) + from;
+  const middle = (from + to) / 2;
+  return ((((bearing - middle) % 360) + 540) % 360) - 180 + middle;
+}
+
+/**
+ * Returns the stars of the classic rete with their places on it at the astrolabe's epoch. A star on the ecliptic
+ * ring less than 1° from the ecliptic is placed on the ring's outer edge, the ecliptic, as on the retes that point at
+ * Regulus there, and one further in is left out.
+ */
+function placedStars(astrolabe: Astrolabe): { star: Star; at: Point }[] {
+  const t = AstroMath.getT(astrolabe.epochYear);
+  const obliquity = toRadians(AstroMath.obliquity(t));
+  const zodiacRadius = (astrolabe.capricornRadius + astrolabe.cancerRadius) / 2;
+  const centre = { x: 0, y: astrolabe.capricornRadius - zodiacRadius };
+  return Star.getStarsList(astrolabe.location.latHemisphere).flatMap((star) => {
+    const { precessedRA, precessedDec } = AstroMath.precess(star.ra, star.dec, t);
+    const at = locateStar(astrolabe, precessedRA, precessedDec);
+    const distance = Math.hypot(at.x - centre.x, at.y - centre.y);
+    if (distance <= zodiacRadius - ECLIPTIC_RING.width || distance >= zodiacRadius) return [{ star, at }];
+    const [ra, dec] = [toRadians(15 * precessedRA), toRadians(precessedDec)];
+    const latitude = Math.asin(
+      Math.sin(dec) * Math.cos(obliquity) - Math.cos(dec) * Math.sin(obliquity) * Math.sin(ra),
+    );
+    if (Math.abs(toDegrees(latitude)) > 1) return [];
+    const scale = zodiacRadius / distance;
+    return [{ star, at: { x: centre.x + (at.x - centre.x) * scale, y: centre.y + (at.y - centre.y) * scale } }];
+  });
+}
+
+/** Bearing in degrees clockwise from the top. */
+function bearingOf({ x, y }: Point): number {
+  return (toDegrees(Math.atan2(x, y)) + 360) % 360;
+}
+
+/**
+ * Fit the frame to the stars as on Oxford 47632 and 48470. Narrow the frame and move struts and connectors to clear
+ * the stars.
+ */
+function indicatorLineFrame(astrolabe: Astrolabe): Part[] {
+  const edge = astrolabe.innerLimbRadius;
+  const zodiacRadius = (astrolabe.capricornRadius + astrolabe.cancerRadius) / 2;
+  const deltaY = astrolabe.capricornRadius - zodiacRadius;
+  const ringInner = zodiacRadius - ECLIPTIC_RING.width;
+  const clearance = STAR_CLEARANCE;
+  const stars = placedStars(astrolabe).map(({ at }) => ({ ...at, r: Math.hypot(at.x, at.y), bearing: bearingOf(at) }));
+  // Angular clearance at the star's radius.
+  const spread = (r: number) => toDegrees(clearance / r);
+  const hub = Math.min(INDICATOR_LINE.hub * edge, ...stars.map(({ r }) => r - clearance));
+  const narrowed = (half: number, offsets: number[]) =>
+    Math.min(half, ...offsets.filter((offset) => offset < half + clearance).map((offset) => offset - clearance));
+  const stubHalf = narrowed(
+    (INDICATOR_LINE.stub * edge) / 2,
+    stars.filter(({ y }) => y < -hub && y > deltaY - ringInner).map(({ x }) => Math.abs(x)),
+  );
+  // Distance to the ecliptic along this bearing.
+  const ecliptic = (bearing: number) => {
+    const c = Math.cos(toRadians(bearing));
+    return deltaY * c + Math.sqrt(deltaY ** 2 * c ** 2 - deltaY ** 2 + zodiacRadius ** 2);
+  };
+  let [arcInner, arcOuter] = [astrolabe.equatorRadius, astrolabe.equatorRadius + INDICATOR_LINE.arc * edge];
+  let [arcFrom, arcTo] = [180 - INDICATOR_LINE.arcEnd, 180 + INDICATOR_LINE.arcEnd];
+  let rimInner = INDICATOR_LINE.rim * edge;
+  let [rightStrut, leftStrut] = [INDICATOR_LINE.rimEnd, 360 - INDICATOR_LINE.rimEnd];
+  // Stars at the rim tips.
+  let [rightTip, leftTip]: (Point | undefined)[] = [];
+  const strutHalf = (INDICATOR_LINE.strut * edge) / 2;
+  // Angular width of a strut at the star's radius.
+  const strutWidth = (r: number) => toDegrees((2 * strutHalf) / r);
+  for (const { x, y, r, bearing } of stars) {
+    if (bearing > arcFrom && bearing < arcTo && r > arcInner - clearance && r < arcOuter + clearance) {
+      if (arcOuter - r < r - arcInner) arcOuter = r - clearance;
+      else arcInner = r + clearance;
+    }
+    // Within 20° of an end, taper the rim to the star and move the strut to the start of the taper, as at Antares on
+    // Oxford 47632. Elsewhere, narrow the rim.
+    if (bearing > rightStrut && bearing < leftStrut && r > rimInner - clearance) {
+      const pointLength = toDegrees((edge - rimInner) / r);
+      if (bearing - rightStrut < 20) {
+        rightStrut = bearing + pointLength;
+        rightTip = { x, y };
+      } else if (leftStrut - bearing < 20) {
+        leftStrut = bearing - pointLength;
+        leftTip = { x, y };
+      } else {
+        rimInner = r + clearance;
+      }
+    }
+  }
+  let [rightConnector, leftConnector] = [arcFrom + INDICATOR_LINE.connector, arcTo - INDICATOR_LINE.connector];
+  for (const { r, bearing } of stars) {
+    if (r > arcOuter - clearance && r < rimInner + clearance) {
+      const margin = spread(r);
+      // Shorten the arc or taper the connector to clear the star.
+      if (bearing > arcFrom - margin && bearing < rightConnector + margin) {
+        if (bearing - arcFrom < rightConnector - bearing) arcFrom = bearing + margin;
+        else rightConnector = bearing - margin;
+      }
+      if (bearing > leftConnector - margin && bearing < arcTo + margin) {
+        if (arcTo - bearing < bearing - leftConnector) arcTo = bearing - margin;
+        else leftConnector = bearing + margin;
+      }
+    }
+    // Shift the strut and rim end together to clear the star.
+    if (r > ecliptic(bearing) - clearance && r < rimInner) {
+      const [near, far] = [spread(r), strutWidth(r) + spread(r)];
+      if (bearing > rightStrut - near && bearing < rightStrut + far) rightStrut = bearing + near;
+      if (bearing < leftStrut + near && bearing > leftStrut - far) leftStrut = bearing - near;
+    }
+  }
+  const radial = (bearing: number, radius: number) => ({
+    x: radius * Math.sin(toRadians(bearing)),
+    y: radius * Math.cos(toRadians(bearing)),
+  });
+  const centre = { x: 0, y: 0 };
+  const ringCentre = { x: 0, y: deltaY };
+  // Align the outer edge of each strut with the end of the rim.
+  const strut = (bearing: number, sign: number): Part => {
+    const shift = {
+      x: sign * strutHalf * Math.cos(toRadians(bearing)),
+      y: -sign * strutHalf * Math.sin(toRadians(bearing)),
+    };
+    const alongEnd = (radius: number) => {
+      const { x, y } = radial(bearing, radius);
+      return { x: x + shift.x, y: y + shift.y };
+    };
+    // It starts inside the ring under both its sides, and its names go between the ring and the rim.
+    const rings = [ecliptic(bearing), ecliptic(bearing + sign * strutWidth(ecliptic(bearing)))];
+    return {
+      kind: 'strut',
+      polygons: [strip(alongEnd(Math.min(...rings) - 2), alongEnd(rimInner + 1), 2 * strutHalf)],
+      line: { from: alongEnd(Math.max(...rings)), to: alongEnd(rimInner) },
+    };
+  };
+  // Keep labels and flags between the struts.
+  const rim = band(centre, rimInner, edge, rightStrut, leftStrut);
+  if (leftTip) rim.splice(Math.ceil(leftStrut - rightStrut) + 1, 0, leftTip);
+  if (rightTip) rim.push(rightTip);
+  const connector = (from: number, to: number): Part => ({
+    kind: 'connector',
+    polygons: [band(centre, arcOuter - 1, rimInner + 1, from, to)],
+    line: { from: radial((from + to) / 2, arcOuter), to: radial((from + to) / 2, rimInner) },
+  });
+  // The bar is in four pieces, from the hub to under the ecliptic ring and on to the edge on each side, each made
+  // narrower for the stars beside it alone. Their names go between the hub, the ring and the rim.
+  const ringCrossing = Math.sqrt(ringInner ** 2 - deltaY ** 2);
+  const underRing = (ringCrossing + astrolabe.equatorRadius) / 2;
+  const bar = [-1, 1].flatMap((sign) =>
+    [
+      { from: 0, to: underRing, names: [hub, ringCrossing] },
+      { from: underRing, to: edge, names: [astrolabe.equatorRadius, rimInner] },
+    ].map(({ from, to, names }): Part => {
+      const beside = stars.filter(({ x, r }) => r > hub && sign * x > from && sign * x < to);
+      const half = narrowed(
+        (INDICATOR_LINE.bar * edge) / 2,
+        beside.map(({ y }) => Math.abs(y)),
+      );
+      return {
+        kind: 'bar',
+        polygons: [strip({ x: sign * from, y: 0 }, { x: sign * to, y: 0 }, 2 * half)],
+        line: { from: { x: sign * names[0], y: 0 }, to: { x: sign * names[1], y: 0 } },
+      };
+    }),
+  );
+  // Extend the stub into both the ring and hub, leaving the label between them.
+  const stub = { from: { x: 0, y: deltaY - ringInner }, to: { x: 0, y: -hub } };
+  // The hub and the ring go round from the bottom, where the stub joins them.
+  return [
+    {
+      kind: 'hub',
+      polygons: [band(centre, 0, hub, 180, 540)],
+      band: { centre, inner: 0, outer: hub, from: 180, to: 540 },
+    },
+    {
+      kind: 'ring',
+      polygons: [band(ringCentre, 0, zodiacRadius, 180, 540), band(ringCentre, 0, ringInner, 180, 540).reverse()],
+      band: { centre: ringCentre, inner: ringInner, outer: zodiacRadius, from: 180, to: 540 },
+    },
+    {
+      kind: 'rim',
+      polygons: [rim],
+      band: {
+        centre,
+        inner: rimInner,
+        outer: edge,
+        from: rightStrut + strutWidth(rimInner),
+        to: leftStrut - strutWidth(rimInner),
+      },
+      tips: [rightTip, leftTip].filter((tip) => tip !== undefined),
+    },
+    strut(rightStrut, 1),
+    strut(leftStrut, -1),
+    ...bar,
+    {
+      kind: 'stub',
+      polygons: [strip({ x: 0, y: stub.from.y - 2 }, { x: 0, y: stub.to.y + 2 }, 2 * stubHalf)],
+      line: stub,
+    },
+    {
+      kind: 'arc',
+      polygons: [band(centre, arcInner, arcOuter, arcFrom, arcTo)],
+      band: { centre, inner: arcInner, outer: arcOuter, from: arcFrom, to: arcTo },
+    },
+    connector(arcFrom, rightConnector),
+    connector(leftConnector, arcTo),
+  ];
+}
+
+/** Opposite winding cuts holes in the enclosing polygon. */
+function fillPolygons(ctx: GraphicsContext, polygons: Point[][]): void {
+  ctx.beginPath();
+  for (const polygon of polygons) {
+    polygon.forEach(({ x, y }, i) => (i ? ctx.lineTo(x, -y) : ctx.moveTo(x, -y)));
+    ctx.closePath();
+  }
+  ctx.fill();
+}
+
+/** Nearest point on a frame edge, its direction, side and distance. */
+interface Edge {
+  part: Part;
+  segment: [Point, Point];
+  at: Point;
+  along: Point;
+  distance: number;
+  isInside: boolean;
+}
+
+/** Returns whether a point is inside polygons, by the even-odd rule. */
+function isInsidePolygons(polygons: Point[][], { x, y }: Point): boolean {
+  let crossings = 0;
+  for (const polygon of polygons) {
+    polygon.forEach((from, i) => {
+      const to = polygon[(i + 1) % polygon.length];
+      if (from.y > y !== to.y > y && from.x + ((y - from.y) / (to.y - from.y)) * (to.x - from.x) > x) crossings++;
+    });
+  }
+  return crossings % 2 === 1;
+}
+
+/** Find the closest edge of each part and flag parts containing the point. Sort by distance. */
+function nearestEdges(parts: Part[], point: Point): Edge[] {
+  return parts
+    .map((part) => {
+      let nearest: Omit<Edge, 'isInside'> = {
+        part,
+        segment: [point, point],
+        at: point,
+        along: { x: 1, y: 0 },
+        distance: Infinity,
+      };
+      for (const polygon of part.polygons) {
+        polygon.forEach((from, i) => {
+          const to = polygon[(i + 1) % polygon.length];
+          const [dx, dy] = [to.x - from.x, to.y - from.y];
+          const length = Math.hypot(dx, dy);
+          if (length === 0) return;
+          const t = Math.min(1, Math.max(0, ((point.x - from.x) * dx + (point.y - from.y) * dy) / length ** 2));
+          const at = { x: from.x + t * dx, y: from.y + t * dy };
+          const distance = Math.hypot(point.x - at.x, point.y - at.y);
+          if (distance < nearest.distance) {
+            nearest = { part, segment: [from, to], at, along: { x: dx / length, y: dy / length }, distance };
+          }
+        });
+      }
+      return { ...nearest, isInside: isInsidePolygons(part.polygons, point) };
+    })
+    .sort((a, b) => a.distance - b.distance);
+}
+
+/** Padding around the name, minimum corner projection and gap between flags. */
+const FLAG = { margin: 2, drop: 2, gap: 6 } as const;
+
+/** Minimum length for a flag. Shorter pointers carry their names on the frame. */
+const FLAG_LENGTH = 24;
+
+/**
+ * Keep labels within the line and maintain the minimum gap. Centre each group of colliding labels on the weighted
+ * mean of their target positions.
+ */
+function spreadLabels(
+  targetPositions: number[],
+  widths: number[],
+  gap: number,
+  start: number,
+  end: number,
+  weights = targetPositions.map(() => 1),
+): number[] {
+  const clusters: { members: number[]; start: number; width: number }[] = [];
+  for (const i of targetPositions.map((_, i) => i).sort((a, b) => targetPositions[a] - targetPositions[b])) {
+    let cluster = { members: [i], start: targetPositions[i] - widths[i] / 2, width: widths[i] };
+    while (clusters.length && clusters.at(-1)!.start + clusters.at(-1)!.width + gap > cluster.start) {
+      const members = [...clusters.pop()!.members, ...cluster.members];
+      const offsets = members.map((_, k) => members.slice(0, k).reduce((sum, m) => sum + widths[m] + gap, 0));
+      const width = offsets.at(-1)! + widths[members.at(-1)!];
+      const weight = members.reduce((sum, m) => sum + weights[m], 0);
+      const clusterStart =
+        members.reduce((sum, m, k) => sum + weights[m] * (targetPositions[m] - widths[m] / 2 - offsets[k]), 0) / weight;
+      cluster = { members, start: clusterStart, width };
+    }
+    clusters.push(cluster);
+  }
+  const places: number[] = [];
+  for (const cluster of clusters) {
+    let place = Math.max(start + gap, Math.min(cluster.start, end - gap - cluster.width));
+    for (const m of cluster.members) {
+      places[m] = place + widths[m] / 2;
+      place += widths[m] + gap;
+    }
+  }
+  return places;
+}
+
+/** Centre the ink at the given point and keep the label upright. */
+function fillInkCentredText(
+  ctx: GraphicsContext,
+  face: Font,
+  size: number,
+  text: string,
+  at: Point,
+  along: Point,
+): void {
+  const { left, right, top, bottom } = face.inkBox(text, size);
+  // Upright: the tops of the letters point up, or left along a vertical line.
+  const isFlipped = along.x < -1e-9 || (Math.abs(along.x) <= 1e-9 && along.y < 0);
+  ctx.save();
+  ctx.translate(at.x, -at.y);
+  ctx.rotate(-Math.atan2(isFlipped ? -along.y : along.y, isFlipped ? -along.x : along.x));
+  SVGToolKit.centerText(ctx, text, face.stringWidth(text, size) / 2 - (left + right) / 2, (top + bottom) / 2);
+  ctx.restore();
+}
+
+/** Spread flags along the edge nearest the star. Use a circular arc for a band and a straight segment otherwise. */
+function lineAlong(edge: Edge): {
+  key: string;
+  place: number;
+  start: number;
+  end: number;
+  pointAt: (place: number) => { at: Point; along: Point };
+  circle?: { centre: Point; radius: number };
+} {
+  const { part, segment, at } = edge;
+  if (part.band) {
+    const { centre, inner, outer, from, to } = part.band;
+    const offset = { x: at.x - centre.x, y: at.y - centre.y };
+    const radius = [outer, inner].find((r) => r > 0 && Math.abs(Math.hypot(offset.x, offset.y) - r) < 0.5);
+    if (radius !== undefined) {
+      return {
+        key: `${radius}`,
+        place: toRadians(bearingOnBand(bearingOf(offset), part.band)) * radius,
+        start: toRadians(from) * radius,
+        end: toRadians(to) * radius,
+        circle: { centre, radius },
+        pointAt: (place) => {
+          const angle = place / radius;
+          return {
+            at: { x: centre.x + radius * Math.sin(angle), y: centre.y + radius * Math.cos(angle) },
+            along: { x: Math.cos(angle), y: -Math.sin(angle) },
+          };
+        },
+      };
+    }
+  }
+  const [from, to] = segment;
+  const length = Math.hypot(to.x - from.x, to.y - from.y);
+  const along = { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
+  return {
+    key: `${from.x} ${from.y} ${to.x} ${to.y}`,
+    place: (at.x - from.x) * along.x + (at.y - from.y) * along.y,
+    start: 0,
+    end: length,
+    pointAt: (place) => ({ at: { x: from.x + place * along.x, y: from.y + place * along.y }, along }),
+  };
+}
+
+/**
+ * Writes a name bent around a centre at a bearing in degrees, centred between two radii, upright: the tops of the
+ * letters point away from the centre in the upper half and toward it in the lower half.
+ */
+function writeBentName(
+  ctx: GraphicsContext,
+  face: Font,
+  size: number,
+  name: string,
+  centre: Point,
+  inner: number,
+  outer: number,
+  bearing: number,
+): void {
+  const side = bearing < 90 || bearing > 270 ? 1 : -1;
+  const { baselineRadius } = SVGToolKit.fitLabelsInBand(face, [name], inner, outer, 2 * Math.PI, 1, size, side);
+  ctx.save();
+  ctx.translate(centre.x, -centre.y);
+  if (side > 0) SVGToolKit.drawOutsideCircularText(ctx, name, size, bearing - 90, baselineRadius);
+  else SVGToolKit.drawInsideCircularText(ctx, name, size, bearing - 90, baselineRadius);
+  ctx.restore();
+}
+
+/**
+ * Returns an outline in a frame along an edge and away from it with its sides cut into pieces of at most 2, so that it
+ * follows a circle when bent round it, but for the two sides that meet at the given point, which stay straight.
+ */
+function subdivideOutline(outline: [number, number][], straightAt: [number, number]): [number, number][] {
+  return outline.flatMap((from, i) => {
+    const to = outline[(i + 1) % outline.length];
+    const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    const pieces = from === straightAt || to === straightAt ? 1 : Math.max(1, Math.ceil(length / 2));
+    return Array.from({ length: pieces }, (_, k): [number, number] => [
+      from[0] + ((to[0] - from[0]) * k) / pieces,
+      from[1] + ((to[1] - from[1]) * k) / pieces,
+    ]);
+  });
+}
+
+/** The smallest detail of the outline of the classic rete, half a millimetre on the page. */
+const SMALLEST_DETAIL = 1.5;
+
+/**
+ * The spike has one long central point flanked by two shorter ones, as on Oxford 47632. Start the base inside the
+ * frame.
+ */
+function spikeOutline(half: number, base: number, tip: [number, number]): [number, number][] {
+  const side = Math.min(0.38 * tip[1], 1.1 * half);
+  const hasSmallPoints = Math.min(0.35 * side, 0.45 * half) >= SMALLEST_DETAIL;
+  const smallPoint = (sign: number): [number, number][] =>
+    hasSmallPoints
+      ? [
+          [sign * 0.85 * half, side],
+          [sign * 0.4 * half, 0.65 * side],
+        ]
+      : [];
+  return [[-half, base], [half, base], [half, 0], ...smallPoint(1), tip, ...smallPoint(-1).reverse(), [-half, 0]];
+}
+
+/**
+ * Returns the outline of a flag in a frame along the edge it hangs from and away from it, as on 47632: its body of the
+ * given half-width and depth, from the given base below the edge, with a point at each far corner, from which the edge
+ * slants up to a blade a little over half as wide as the body that runs to the tip.
+ */
+function flagOutline(half: number, depth: number, base: number, tip: [number, number]): [number, number][] {
+  const [blade, drop] = [0.55 * half, cornerDrop(half)];
+  return [
+    [-half, base],
+    [half, base],
+    [half, depth + drop],
+    [blade, depth],
+    tip,
+    [-blade, depth],
+    [-half, depth + drop],
+  ];
+}
+
+/** Projection of the flag's corner points beyond its body. */
+function cornerDrop(half: number): number {
+  return Math.max(FLAG.drop, 0.18 * half);
+}
+
+/**
+ * Attach pointers perpendicular to the nearest frame edge (Oxford 47632 and 48470). Put short spikes' names on the
+ * frame and longer pointers' names on flags. Slide the flags apart without moving the tips.
+ */
+function drawStarPointers(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+  const frame = indicatorLineFrame(astrolabe);
+  const ring = frame.find(({ kind }) => kind === 'ring')!;
+  const face = fonts.get('serif')!;
+  const size = STAR_NAME_SIZE;
+  const stars = placedStars(astrolabe).map(({ star: { name }, at }) => {
+    const ink = face.inkBox(name, size);
+    return { name, at, width: ink.right - ink.left + 2 * FLAG.margin, depth: ink.top - ink.bottom + 2 * FLAG.margin };
+  });
+  const outlines: Point[][] = [];
+  const namesOnParts = new Map<Part, { name: string; at: Point }[]>();
+  const flagNameWriters: (() => void)[] = [];
+  const flagsOnLines = new Map<
+    string,
+    { star: (typeof stars)[number]; edge: Edge; line: ReturnType<typeof lineAlong> }[]
+  >();
+  // Point at a given distance along and across the edge.
+  const frameAt = (at: Point, along: Point, across: Point) => (u: number, v: number) => ({
+    x: at.x + u * along.x + v * across.x,
+    y: at.y + u * along.y + v * across.y,
+  });
+  // Extend the base into the frame far enough for both corners to meet a curved edge.
+  const baseOverlap = (part: Part, point: (u: number, v: number) => Point, from: number, to: number) =>
+    -1 -
+    Math.max(
+      ...[from, to].map((u) => {
+        const corner = nearestEdges([part], point(u, 0))[0];
+        return corner.isInside ? 0 : corner.distance;
+      }),
+    );
+  // A flag points inwards if its star lies inside the circle.
+  const isInsideCircle = ({ at }: (typeof stars)[number], { centre, radius }: { centre: Point; radius: number }) =>
+    Math.hypot(at.x - centre.x, at.y - centre.y) < radius;
+  // Measure a curved flag at mid-depth, where the name sets its width.
+  const flagHalf = (star: (typeof stars)[number], { circle }: ReturnType<typeof lineAlong>) => {
+    if (!circle) return star.width / 2;
+    const middle = circle.radius + ((isInsideCircle(star, circle) ? -1 : 1) * star.depth) / 2;
+    return (star.width / 2) * (circle.radius / middle);
+  };
+  // Build the flag and its label along the same straight or circular edge.
+  const flagFrom = (star: (typeof stars)[number], edge: Edge, line: ReturnType<typeof lineAlong>, place: number) => {
+    const { name, at: tip, depth } = star;
+    const half = flagHalf(star, line);
+    if (line.circle) {
+      const { centre, radius } = line.circle;
+      const inward = isInsideCircle(star, line.circle) ? 1 : -1;
+      // Measure the offset from the circle towards the star.
+      const point = (u: number, v: number) => {
+        const [angle, r] = [(place + u) / radius, radius - inward * v];
+        return { x: centre.x + r * Math.sin(angle), y: centre.y + r * Math.cos(angle) };
+      };
+      // Use the shorter arc from the flag centre to the star's bearing.
+      const offset = { x: tip.x - centre.x, y: tip.y - centre.y };
+      const turn = (toRadians(bearingOf(offset)) - place / radius) % (2 * Math.PI);
+      const tipInFrame: [number, number] = [
+        (((turn + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) * radius,
+        inward * (radius - Math.hypot(offset.x, offset.y)),
+      ];
+      // The blade runs straight to the star.
+      const outline = subdivideOutline(flagOutline(half, depth, -1, tipInFrame), tipInFrame).map(([u, v]) =>
+        point(u, v),
+      );
+      const [inner, outer] = inward > 0 ? [radius - depth, radius] : [radius, radius + depth];
+      const bearing = (toDegrees(place / radius) + 360) % 360;
+      return { outline, writeName: () => writeBentName(ctx, face, size, name, centre, inner, outer, bearing) };
+    }
+    const { at, along } = line.pointAt(place);
+    // Perpendicular to the edge, towards the star.
+    const nearest = line.pointAt(line.place);
+    const side = Math.sign(nearest.along.x * (tip.y - nearest.at.y) - nearest.along.y * (tip.x - nearest.at.x));
+    const across = { x: -side * along.y, y: side * along.x };
+    const point = frameAt(at, along, across);
+    const tipInFrame: [number, number] = [
+      (tip.x - at.x) * along.x + (tip.y - at.y) * along.y,
+      (tip.x - at.x) * across.x + (tip.y - at.y) * across.y,
+    ];
+    const outline = flagOutline(half, depth, baseOverlap(edge.part, point, -half, half), tipInFrame).map(([u, v]) =>
+      point(u, v),
+    );
+    return { outline, writeName: () => fillInkCentredText(ctx, face, size, name, point(0, depth / 2), along) };
+  };
+  const spikeHalf = (length: number) => Math.min(9, Math.max(3, 0.45 * length));
+  // Attach the spike perpendicular to the edge.
+  const spikeFrom = ({ at: tip }: (typeof stars)[number], { part, at, along, distance }: Edge) => {
+    const point = frameAt(at, along, { x: (tip.x - at.x) / distance, y: (tip.y - at.y) / distance });
+    const half = spikeHalf(distance);
+    return spikeOutline(half, baseOverlap(part, point, -half, half), [0, distance]).map(([u, v]) => point(u, v));
+  };
+  const spikesOnLines = new Map<string, { place: number; width: number }[]>();
+  for (const star of stars) {
+    // At a frame tip, the part itself points to the star and carries its name.
+    const pointingPart = frame.find(({ tips }) => tips?.some(({ x, y }) => x === star.at.x && y === star.at.y));
+    if (pointingPart) {
+      namesOnParts.set(pointingPart, [...(namesOnParts.get(pointingPart) ?? []), { name: star.name, at: star.at }]);
+      continue;
+    }
+    const hasFlagRoom = ({ distance }: Edge) => distance >= star.depth + cornerDrop(star.width / 2) + 4;
+    const isFlag = (edge: Edge) => hasFlagRoom(edge) && (edge.part === ring || edge.distance >= FLAG_LENGTH);
+    const outlineFrom = (edge: Edge) => {
+      if (!isFlag(edge)) return spikeFrom(star, edge);
+      const line = lineAlong(edge);
+      return flagFrom(star, edge, line, line.place).outline;
+    };
+    const covers = (outline: Point[]) => stars.some((other) => other !== star && isInsidePolygons([outline], other.at));
+    // Check the available length between the endpoints. Limit labels on a band to a third of a turn.
+    const fitsWidth = ({ band, line }: Part, width: number) => {
+      if (band) {
+        const radius = band.inner > 0 ? (band.inner + band.outer) / 2 : band.outer - size;
+        return width <= Math.min((2 * Math.PI) / 3, toRadians(band.to - band.from)) * radius;
+      }
+      return line !== undefined && width <= Math.hypot(line.to.x - line.from.x, line.to.y - line.from.y) - 2;
+    };
+    // Try the next nearest part if the pointer covers another star or its flag or name cannot fit at full size.
+    const candidates = nearestEdges(frame, star.at).filter(
+      (candidate) => candidate.part !== ring || hasFlagRoom(candidate),
+    );
+    const edge =
+      candidates.find(
+        (candidate) =>
+          fitsWidth(candidate.part, isFlag(candidate) ? star.width : star.width - 2 * FLAG.margin) &&
+          !covers(outlineFrom(candidate)),
+      ) ?? candidates[0];
+    const line = lineAlong(edge);
+    const key = `${frame.indexOf(edge.part)} ${line.key}`;
+    if (isFlag(edge)) {
+      flagsOnLines.set(key, [...(flagsOnLines.get(key) ?? []), { star, edge, line }]);
+    } else {
+      outlines.push(spikeFrom(star, edge));
+      namesOnParts.set(edge.part, [...(namesOnParts.get(edge.part) ?? []), { name: star.name, at: edge.at }]);
+      const spike = { place: line.place, width: 2 * spikeHalf(edge.distance) };
+      spikesOnLines.set(key, [...(spikesOnLines.get(key) ?? []), spike]);
+    }
+  }
+  for (const [key, flags] of flagsOnLines) {
+    const { start, end } = flags[0].line;
+    // Move flags around fixed spikes.
+    const spikes = spikesOnLines.get(key) ?? [];
+    const places = spreadLabels(
+      [...flags.map(({ line }) => line.place), ...spikes.map(({ place }) => place)],
+      [...flags.map(({ star, line }) => 2 * flagHalf(star, line)), ...spikes.map(({ width }) => width)],
+      FLAG.gap,
+      start,
+      end,
+      [...flags.map(() => 1), ...spikes.map(() => 1e6)],
+    );
+    flags.forEach(({ star, edge, line }, i) => {
+      const { outline, writeName } = flagFrom(star, edge, line, places[i]);
+      outlines.push(outline);
+      flagNameWriters.push(writeName);
+    });
+  }
+  ctx.save();
+  ctx.font = `${size}px serif`;
+  ctx.fillStyle = '#b3b3b3';
+  for (const outline of outlines) fillPolygons(ctx, [outline]);
+  ctx.fillStyle = '#000000';
+  for (const writeName of flagNameWriters) writeName();
+  for (const [part, names] of namesOnParts) {
+    const inkWidth = (name: string, nameSize: number) => {
+      const { left, right } = face.inkBox(name, nameSize);
+      return right - left;
+    };
+    // Each name takes at most a third of the way round a band, or the length of a line, at a smaller size if need be.
+    const fit = (room: number) =>
+      SVGToolKit.labelSizeAtMost(Math.min(size, ...names.map(({ name }) => (size * room) / inkWidth(name, size))));
+    if (part.band) {
+      // Put labels around the disc edge.
+      const { centre, from, to } = part.band;
+      const [inner, outer] =
+        part.band.inner > 0 ? [part.band.inner, part.band.outer] : [part.band.outer - 2 * size, part.band.outer];
+      const radius = (inner + outer) / 2;
+      const nameSize = fit((2 * Math.PI * radius) / 3);
+      ctx.font = `${nameSize}px serif`;
+      const targetPositions = names.map(
+        ({ at }) =>
+          toRadians(bearingOnBand(bearingOf({ x: at.x - centre.x, y: at.y - centre.y }), part.band!)) * radius,
+      );
+      const widths = names.map(({ name }) => inkWidth(name, nameSize));
+      const places = spreadLabels(targetPositions, widths, 2, toRadians(from) * radius, toRadians(to) * radius);
+      names.forEach(({ name }, i) => {
+        const bearing = toDegrees(places[i] / radius) % 360;
+        writeBentName(ctx, face, nameSize, name, centre, inner, outer, bearing);
+      });
+    } else if (part.line) {
+      const { from, to } = part.line;
+      const length = Math.hypot(to.x - from.x, to.y - from.y);
+      const along = { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
+      const nameSize = fit(length - 2);
+      ctx.font = `${nameSize}px serif`;
+      const targetPositions = names.map(({ at }) => (at.x - from.x) * along.x + (at.y - from.y) * along.y);
+      const widths = names.map(({ name }) => inkWidth(name, nameSize));
+      const places = spreadLabels(targetPositions, widths, 2, 0, length);
+      names.forEach(({ name }, i) => {
+        const at = { x: from.x + places[i] * along.x, y: from.y + places[i] * along.y };
+        fillInkCentredText(ctx, face, nameSize, name, at, along);
+      });
+    }
+  }
+  ctx.restore();
 }
 
 /**
@@ -666,98 +1290,6 @@ function drawStars(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // ================ END Stars =================
 }
 
-/** Draws a star that lies over an arm of the rete as a hole with the star in it. */
-function drawStarHole(ctx: GraphicsContext, starLocation: { x: number; y: number }): void {
-  // if the star position is over an arm of the rete we need a hole not a pointer
-  ctx.strokeStyle = ctx.fillStyle = '#ffffff'; //white
-  ctx.beginPath();
-  ctx.arc(starLocation.x, -starLocation.y, 3, 0, 2 * Math.PI);
-  ctx.fill();
-  ctx.strokeStyle = ctx.fillStyle = '#000000'; //black
-  ctx.beginPath();
-  ctx.arc(starLocation.x, -starLocation.y, 1, 0, 2 * Math.PI);
-  ctx.fill();
-}
-
-/**
- * Locates pointer to star properly
- * @param starPointer Star containing settings for the pointer
- */
-function placeStarPointer(ctx: GraphicsContext, astrolabe: Astrolabe, starPointer: Star): void {
-  const starLocation = locateStar(astrolabe, starPointer.ra, starPointer.dec);
-
-  // draw pointer
-  if (
-    starPointer.base1.x === 0 &&
-    starPointer.base1.y === 0 &&
-    starPointer.base2.x === 0 &&
-    starPointer.base2.y === 0
-  ) {
-    drawStarHole(ctx, starLocation);
-  } else {
-    ctx.strokeStyle = ctx.fillStyle = '#b3b3b3'; //grey
-    ctx.beginPath();
-    ctx.moveTo(starPointer.base1.x, -starPointer.base1.y);
-    ctx.lineTo(starPointer.base2.x, -starPointer.base2.y);
-    ctx.lineTo(starLocation.x, -starLocation.y);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = ctx.fillStyle = '#000000'; //black
-  }
-}
-
-/**
- * Labels a given starpointer
- * @param starLabel Star containing settings for the pointer
- */
-function labelStarPointer(ctx: GraphicsContext, starLabel: Star): void {
-  // label star
-  //20 300 12 80 (text1) outputtext
-  ctx.beginPath();
-  // Label Star
-  SVGToolKit.outputText(
-    ctx,
-    starLabel.labelPos.x,
-    -starLabel.labelPos.y,
-    FONT_SIZES.small,
-    -starLabel.labelOrient,
-    starLabel.name,
-  );
-}
-
-/**
- * Draws the pointers for the Rete
- */
-function drawStarPointers(ctx: GraphicsContext, astrolabe: Astrolabe): void {
-  //get star position
-  // ================ Draw Star pointers =================
-  const stars = Star.getStarsList(astrolabe.location.latHemisphere);
-  // ================ Draw pointers =================
-  for (const star of stars) {
-    //get precessed star position
-    const starPointer = new Star();
-    const star1 = AstroMath.precess(star.ra, star.dec, AstroMath.getT(astrolabe.epochYear));
-    starPointer.ra = star1.precessedRA;
-    starPointer.dec = star1.precessedDec;
-    starPointer.base1 = { x: star.base1.x, y: star.base1.y };
-    starPointer.base2 = { x: star.base2.x, y: star.base2.y };
-
-    // draw star pointer
-    placeStarPointer(ctx, astrolabe, starPointer);
-  }
-  // ================ Label pointers =================
-  for (const star of stars) {
-    const starLabel = new Star();
-    starLabel.name = star.name;
-    starLabel.labelPos = { x: star.labelPos.x, y: star.labelPos.y };
-    starLabel.labelOrient = star.labelOrient;
-
-    // Label star pointer
-    labelStarPointer(ctx, starLabel);
-  }
-  // ================ END pointers =================
-}
-
 /**
  * Draws the rete and rules
  * @param astrolabe Astrolabe containing settings
@@ -778,7 +1310,7 @@ export function createRete(fonts: FontSet, astrolabe: Astrolabe): string {
   buildRete(ctx, astrolabe);
 
   if (astrolabe.reteType === 'classic' || astrolabe.reteType === 'classic-with-zodiac') {
-    drawStarPointers(ctx, astrolabe);
+    drawStarPointers(ctx, fonts, astrolabe);
   } else {
     drawStars(ctx, astrolabe);
   }

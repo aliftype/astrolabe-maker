@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { Astrolabe } from '../../src/astrolabe.ts';
 import * as SVGToolKit from '../../src/graphics/svg-tool-kit.ts';
+import * as AstroMath from '../../src/math/astro-math.ts';
 import * as RetePrintEngine from '../../src/pages/rete-print-engine.ts';
+import { Star } from '../../src/star.ts';
 import { bentOutlines, loadFonts, loadKashida } from '../helpers.ts';
 
 const fonts = loadFonts();
@@ -48,6 +50,65 @@ function eclipticAngle(longitude: number): number {
 function eclipticLongitude(angle: number): number {
   const alpha = ((270 - angle) * Math.PI) / 180;
   return ((Math.atan2(Math.sin(alpha), Math.cos(OBLIQUITY) * Math.cos(alpha)) * 180) / Math.PI + 360) % 360;
+}
+
+/** Page coordinates relative to the centre, with y down. */
+type Point = { x: number; y: number };
+
+/** Returns an astrolabe with the classic rete, at the given location or the default one. */
+function classicReteAstrolabe(location?: string): Astrolabe {
+  const a = new Astrolabe();
+  if (location) a.location.setLocation(location);
+  return a;
+}
+
+/** Collect polygons from the grey fills that represent brass. */
+function brass(svg: string): Point[][][] {
+  return [...svg.matchAll(/<path d="([^"]+)" fill="#b3b3b3"/g)].map(([, d]) =>
+    d
+      .split('M')
+      .filter(Boolean)
+      .map((polygon) =>
+        [...polygon.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]) => ({ x: Number(x) - 306, y: Number(y) - 396 })),
+      ),
+  );
+}
+
+function hasCornerAt(shape: Point[][], { x, y }: Point): boolean {
+  return shape.some((polygon) => polygon.some((corner) => Math.hypot(corner.x - x, corner.y - y) < 0.01));
+}
+
+/** Test the shape's polygons with the even–odd rule. */
+function isInside(shape: Point[][], { x, y }: Point): boolean {
+  let crossings = 0;
+  for (const polygon of shape) {
+    polygon.forEach((from, i) => {
+      const to = polygon[(i + 1) % polygon.length];
+      if (from.y > y !== to.y > y && from.x + ((y - from.y) / (to.y - from.y)) * (to.x - from.x) > x) crossings++;
+    });
+  }
+  return crossings % 2 === 1;
+}
+
+/** Project the star at the selected epoch. */
+function starPlace(a: Astrolabe, star: Star): Point {
+  const { precessedRA, precessedDec } = AstroMath.precess(star.ra, star.dec, AstroMath.getT(a.epochYear));
+  const sign = a.location.latHemisphere === 'S' ? -1 : 1;
+  const angle = ((sign * 15 * precessedRA + 180) * Math.PI) / 180;
+  const radius = a.equatorRadius * Math.tan(((90 - sign * precessedDec) * Math.PI) / 360);
+  return { x: radius * Math.cos(angle), y: -radius * Math.sin(angle) };
+}
+
+/** The ring extends 25 units inwards from the ecliptic. */
+function isOnRing(a: Astrolabe, point: Point): boolean {
+  return depth(a, point) > 0 && depth(a, point) < 25;
+}
+
+/** Ecliptic latitude in degrees. */
+function eclipticLatitude({ ra, dec }: Star): number {
+  const [alpha, delta] = [(15 * ra * Math.PI) / 180, (dec * Math.PI) / 180];
+  const sine = Math.sin(delta) * Math.cos(OBLIQUITY) - Math.cos(delta) * Math.sin(OBLIQUITY) * Math.sin(alpha);
+  return (Math.asin(sine) * 180) / Math.PI;
 }
 
 describe('RetePrintEngine', () => {
@@ -126,5 +187,56 @@ describe('RetePrintEngine', () => {
     const outlines = bentOutlines(svg);
     const [yaBa, lam] = [outlines[1], outlines[4]].map((points) => Math.min(...points.map((point) => depth(a, point))));
     expect(lam).to.be.lessThan(yaBa - 1);
+  });
+
+  it('points at every star on the classic rete from the open, with no holes in the brass', () => {
+    for (const location of [undefined, '333900S 1511200E']) {
+      const a = classicReteAstrolabe(location);
+      const svg = RetePrintEngine.createRete(fonts, a);
+      const shapes = brass(svg);
+      for (const star of Star.getStarsList(a.location.latHemisphere)) {
+        const place = starPlace(a, star);
+        if (isOnRing(a, place)) continue;
+        const pointers = shapes.filter((shape) => hasCornerAt(shape, place));
+        expect(pointers, `the pointer at ${star.name}`).to.have.length(1);
+        const covering = shapes.filter((shape) => !pointers.includes(shape) && isInside(shape, place));
+        expect(covering, `the brass over ${star.name}`).to.have.length(0);
+      }
+      // The only white besides the page is the pivot.
+      expect(svg.match(/fill="#ffffff"/g)).to.have.length(2);
+    }
+  });
+
+  it('leaves out the stars on the ecliptic ring more than 1° from the ecliptic', () => {
+    const a = classicReteAstrolabe('333900S 1511200E');
+    const shapes = brass(RetePrintEngine.createRete(fonts, a));
+    const onRing = Star.getStarsList('S').filter((star) => isOnRing(a, starPlace(a, star)));
+    expect(onRing.map(({ name }) => name)).to.deep.equal(['Aldebaran', 'Spica']);
+    for (const star of onRing) {
+      expect(Math.abs(eclipticLatitude(star)), star.name).to.be.above(1);
+      const pointers = shapes.filter((shape) => hasCornerAt(shape, starPlace(a, star)));
+      expect(pointers, `a pointer at ${star.name}`).to.have.length(0);
+    }
+  });
+
+  it('points from the outer edge to a star on the ring within 1° of the ecliptic', () => {
+    const regulus = new Star('Regulus', 10.1395, 11.96722222);
+    const getStarsList = Star.getStarsList;
+    const starsList = vi
+      .spyOn(Star, 'getStarsList')
+      .mockImplementation((hemisphere) => [...getStarsList(hemisphere), regulus]);
+    const a = classicReteAstrolabe();
+    const shapes = brass(RetePrintEngine.createRete(fonts, a));
+    starsList.mockRestore();
+    const place = starPlace(a, regulus);
+    expect(Math.abs(eclipticLatitude(regulus))).to.be.below(1);
+    expect(isOnRing(a, place)).to.equal(true);
+    // Nearest point on the ecliptic to Regulus. The ecliptic centre lies above the rete centre.
+    const zodiacRadius = (a.capricornRadius + a.cancerRadius) / 2;
+    const centre = { x: 0, y: zodiacRadius - a.capricornRadius };
+    const scale = zodiacRadius / Math.hypot(place.x - centre.x, place.y - centre.y);
+    const edge = { x: centre.x + (place.x - centre.x) * scale, y: centre.y + (place.y - centre.y) * scale };
+    expect(shapes.filter((shape) => hasCornerAt(shape, edge))).to.have.length(1);
+    expect(shapes.filter((shape) => hasCornerAt(shape, place))).to.have.length(0);
   });
 });
