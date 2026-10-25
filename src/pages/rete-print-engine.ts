@@ -249,14 +249,6 @@ function zodiac(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // Calculate geocentric longitude for each degree from Aries 0
   for (i = 1; i <= 360; i++) {
     gl = (i + 180) % 360;
-    //if (gl == 0)
-    if (i === 90) {
-      ticStart = { x: 0.0, y: -astrolabe.cancerRadius };
-      ticEnd = { x: 0.0, y: -astrolabe.cancerRadius + astrolabe.LONGL };
-      tic = new EclipticLine(ticStart, ticEnd);
-      eclipticTic.push(tic);
-      continue;
-    }
     lonLine = ecliptic(astrolabe, gl); //Get line for longitude
 
     // Calculate line ends and tic length
@@ -477,7 +469,7 @@ function ecliptic(astrolabe: Astrolabe, gl: number): { b: number; xb: number; yb
     } else if (gl === 90) {
       result.yb = astrolabe.capricornRadius;
     } else if (gl === 270) {
-      result.yb = astrolabe.cancerRadius;
+      result.yb = -astrolabe.cancerRadius;
     }
   } else {
     //Points not at quadrants
