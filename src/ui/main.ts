@@ -183,13 +183,13 @@ function render(): void {
 }
 
 /** The zoom factor of the preview pages, 1 for pages that fit the preview. */
-let zoom = typeof savedView?.zoom === 'number' ? Math.min(Math.max(savedView.zoom, 1), 16) : 1;
+let zoom = typeof savedView?.zoom === 'number' ? Math.min(Math.max(savedView.zoom, 0.2), 16) : 1;
 preview.style.setProperty('--zoom', String(zoom));
 
 /** Zooms the pages by a factor, scrolling to keep the given point of the window fixed. */
 function zoomAt(svg: SVGSVGElement, { clientX, clientY }: { clientX: number; clientY: number }, factor: number): void {
   const point = new DOMPoint(clientX, clientY).matrixTransform(svg.getScreenCTM()!.inverse());
-  zoom = Math.min(Math.max(zoom * factor, 1), 16);
+  zoom = Math.min(Math.max(zoom * factor, 0.2), 16);
   preview.style.setProperty('--zoom', String(zoom));
   saveView();
   const { x, y } = point.matrixTransform(svg.getScreenCTM()!);
@@ -663,7 +663,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-action]
   button.addEventListener('click', () => ACTIONS[button.dataset.action!]());
 }
 
-// Ctrl or Cmd with + or − zooms around the preview's centre; 0 fits the whole page.
+// Ctrl or Cmd with + or − zooms around the preview's centre; 0 zooms to fit.
 // These shortcuts replace the browser's zoom shortcuts.
 const ZOOM_KEYS = new Map([
   ['+', 'zoom-in'],
