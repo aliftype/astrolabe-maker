@@ -113,17 +113,14 @@ function buildRete(ctx: GraphicsContext, astrolabe: Astrolabe): void {
 type Point = { x: number; y: number };
 
 /**
- * Model the frame on Oxford 47632 and 48470. Use fractions of the plate radius and the median Oxford rim width.
- * Measure rimEnd clockwise from the top and arcEnd either side of the bottom. Join the arc to the rim over connector
- * degrees.
+ * Base frame dimensions on Oxford 47632 and 48470, in fractions of the plate radius. Measure rimEnd clockwise from
+ * the top and arcEnd either side of the bottom. Match the horizontal bar and stub to the rim width.
  */
 const INDICATOR_LINE = {
   hub: 0.195,
-  rim: 0.895,
+  rim: 0.93,
   rimEnd: 53.5,
   strut: 0.054,
-  bar: 0.07,
-  stub: 0.097,
   arc: 0.103,
   arcEnd: 62,
   connector: 11,
@@ -210,8 +207,8 @@ function bearingOf({ x, y }: Point): number {
 }
 
 /**
- * Fit the frame to the stars as on Oxford 47632 and 48470. Narrow the frame and move struts and connectors to clear
- * the stars.
+ * Adjust the frame to clear the stars, following Oxford 47632 and 48470. Mirror each star across the vertical
+ * diameter to keep the frame symmetrical. Aim the rim tips only at actual stars.
  */
 function indicatorLineFrame(astrolabe: Astrolabe): Part[] {
   const edge = astrolabe.innerLimbRadius;
@@ -219,16 +216,15 @@ function indicatorLineFrame(astrolabe: Astrolabe): Part[] {
   const deltaY = astrolabe.capricornRadius - zodiacRadius;
   const ringInner = zodiacRadius - ECLIPTIC_RING.width;
   const clearance = STAR_CLEARANCE;
-  const stars = placedStars(astrolabe).map(({ at }) => ({ ...at, r: Math.hypot(at.x, at.y), bearing: bearingOf(at) }));
+  const placed = placedStars(astrolabe).map(({ at }) => ({ ...at, isMirror: false }));
+  const stars = [...placed, ...placed.map(({ x, y }) => ({ x: -x, y, isMirror: true }))].map((star) => ({
+    ...star,
+    r: Math.hypot(star.x, star.y),
+    bearing: bearingOf(star),
+  }));
   // Angular clearance at the star's radius.
   const spread = (r: number) => toDegrees(clearance / r);
   const hub = Math.min(INDICATOR_LINE.hub * edge, ...stars.map(({ r }) => r - clearance));
-  const narrowed = (half: number, offsets: number[]) =>
-    Math.min(half, ...offsets.filter((offset) => offset < half + clearance).map((offset) => offset - clearance));
-  const stubHalf = narrowed(
-    (INDICATOR_LINE.stub * edge) / 2,
-    stars.filter(({ y }) => y < -hub && y > deltaY - ringInner).map(({ x }) => Math.abs(x)),
-  );
   // Distance to the ecliptic along this bearing.
   const ecliptic = (bearing: number) => {
     const c = Math.cos(toRadians(bearing));
@@ -243,7 +239,7 @@ function indicatorLineFrame(astrolabe: Astrolabe): Part[] {
   const strutHalf = (INDICATOR_LINE.strut * edge) / 2;
   // Angular width of a strut at the star's radius.
   const strutWidth = (r: number) => toDegrees((2 * strutHalf) / r);
-  for (const { x, y, r, bearing } of stars) {
+  for (const { x, y, r, bearing, isMirror } of stars) {
     if (bearing > arcFrom && bearing < arcTo && r > arcInner - clearance && r < arcOuter + clearance) {
       if (arcOuter - r < r - arcInner) arcOuter = r - clearance;
       else arcInner = r + clearance;
@@ -254,10 +250,10 @@ function indicatorLineFrame(astrolabe: Astrolabe): Part[] {
       const pointLength = toDegrees((edge - rimInner) / r);
       if (bearing - rightStrut < 20) {
         rightStrut = bearing + pointLength;
-        rightTip = { x, y };
+        if (!isMirror) rightTip = { x, y };
       } else if (leftStrut - bearing < 20) {
         leftStrut = bearing - pointLength;
-        leftTip = { x, y };
+        if (!isMirror) leftTip = { x, y };
       } else {
         rimInner = r + clearance;
       }
@@ -317,26 +313,25 @@ function indicatorLineFrame(astrolabe: Astrolabe): Part[] {
     polygons: [band(centre, arcOuter - 1, rimInner + 1, from, to)],
     line: { from: radial((from + to) / 2, arcOuter), to: radial((from + to) / 2, rimInner) },
   });
-  // The bar is in four pieces, from the hub to under the ecliptic ring and on to the edge on each side, each made
-  // narrower for the stars beside it alone. Their names go between the hub, the ring and the rim.
+  // Start with the rim width and narrow the bar and stub only where needed to clear stars.
+  const rimHalf = (edge - rimInner) / 2;
+  const halfOff = (offsets: number[]) =>
+    Math.min(rimHalf, ...offsets.filter((offset) => offset < rimHalf).map((offset) => offset - clearance));
+  const barHalf = halfOff(stars.filter(({ r }) => r > hub).map(({ y }) => Math.abs(y)));
+  const stubHalf = halfOff(stars.filter(({ y }) => y < -hub && y > deltaY - ringInner).map(({ x }) => Math.abs(x)));
+  // The bar is in four pieces, from the hub to under the ecliptic ring and on into the rim on each side, their names
+  // going between the hub, the ring and the rim.
   const ringCrossing = Math.sqrt(ringInner ** 2 - deltaY ** 2);
   const underRing = (ringCrossing + astrolabe.equatorRadius) / 2;
   const bar = [-1, 1].flatMap((sign) =>
     [
       { from: 0, to: underRing, names: [hub, ringCrossing] },
-      { from: underRing, to: edge, names: [astrolabe.equatorRadius, rimInner] },
-    ].map(({ from, to, names }): Part => {
-      const beside = stars.filter(({ x, r }) => r > hub && sign * x > from && sign * x < to);
-      const half = narrowed(
-        (INDICATOR_LINE.bar * edge) / 2,
-        beside.map(({ y }) => Math.abs(y)),
-      );
-      return {
-        kind: 'bar',
-        polygons: [strip({ x: sign * from, y: 0 }, { x: sign * to, y: 0 }, 2 * half)],
-        line: { from: { x: sign * names[0], y: 0 }, to: { x: sign * names[1], y: 0 } },
-      };
-    }),
+      { from: underRing, to: rimInner + 1, names: [astrolabe.equatorRadius, rimInner] },
+    ].map(({ from, to, names }): Part => ({
+      kind: 'bar',
+      polygons: [strip({ x: sign * from, y: 0 }, { x: sign * to, y: 0 }, 2 * barHalf)],
+      line: { from: { x: sign * names[0], y: 0 }, to: { x: sign * names[1], y: 0 } },
+    })),
   );
   // Extend the stub into both the ring and hub, leaving the label between them.
   const stub = { from: { x: 0, y: deltaY - ringInner }, to: { x: 0, y: -hub } };
