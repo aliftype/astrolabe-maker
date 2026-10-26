@@ -12,18 +12,27 @@ menu-file = File
 menu-file-save = Save
 menu-file-print-all = Print all
 menu-file-print-current = Print current view
-menu-view = View
-menu-view-automatic = Automatic
-menu-view-light = Light
-menu-view-dark = Dark
-# The other languages are listed by their own names
-menu-view-language-auto = Browser language
 menu-presets = Predefined Astrolabes
 menu-help = Help
 menu-help-about = About
 menu-help-program-help = Program Help
 menu-help-resources = Astrolabe Resources
 menu-help-assembly = Assembly Instructions
+# The theme button shows the current theme; each click goes on to the next.
+menu-theme-auto =
+    .title = Automatic theme
+    .aria-label = Automatic theme
+menu-theme-light =
+    .title = Light theme
+    .aria-label = Light theme
+menu-theme-dark =
+    .title = Dark theme
+    .aria-label = Dark theme
+menu-language =
+    .title = Language
+    .aria-label = Language
+# The other languages are listed by their own names
+menu-language-auto = Browser language
 
 ## Toolbar
 

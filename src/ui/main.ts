@@ -39,6 +39,10 @@ import zoomOutIcon from '@tabler/icons/outline/minus.svg?raw';
 import zoomToFitIcon from '@tabler/icons/outline/focus-2.svg?raw';
 import fullScreenIcon from '@tabler/icons/outline/maximize.svg?raw';
 import exitFullScreenIcon from '@tabler/icons/outline/minimize.svg?raw';
+import languageIcon from '@tabler/icons/outline/world.svg?raw';
+import automaticThemeIcon from '@tabler/icons/filled/contrast.svg?raw';
+import lightThemeIcon from '@tabler/icons/outline/sun.svg?raw';
+import darkThemeIcon from '@tabler/icons/outline/moon.svg?raw';
 
 const fonts = new FontSet([
   new Font('Nimbus Roman', await (await fetch(fontUrl)).arrayBuffer()),
@@ -712,6 +716,28 @@ const TOOLBAR_ICONS: Record<string, string> = {
 for (const button of document.querySelectorAll<HTMLButtonElement>('#toolbar [data-action]')) {
   button.innerHTML = TOOLBAR_ICONS[button.dataset.action!];
 }
+document.querySelector('#languageMenu > summary')!.innerHTML = languageIcon;
+
+/** Themes in toggle order. */
+const THEMES: { scheme: string; icon: string; name: MessageId }[] = [
+  { scheme: 'auto', icon: automaticThemeIcon, name: 'menu-theme-auto' },
+  { scheme: 'light', icon: lightThemeIcon, name: 'menu-theme-light' },
+  { scheme: 'dark', icon: darkThemeIcon, name: 'menu-theme-dark' },
+];
+const themeButton = document.querySelector<HTMLButtonElement>('#themeButton')!;
+let theme = 0;
+
+function showTheme(): void {
+  const { scheme, icon, name } = THEMES[theme];
+  document.documentElement.dataset.colorScheme = scheme;
+  themeButton.innerHTML = icon;
+  localize(themeButton, name);
+}
+showTheme();
+themeButton.addEventListener('click', () => {
+  theme = (theme + 1) % THEMES.length;
+  showTheme();
+});
 
 refresh();
 selectTab(activeTab);

@@ -20,30 +20,6 @@
           </div>
         </details>
         <details class="menu">
-          <summary data-l10n-id="menu-view"></summary>
-          <div class="menu-items">
-            <label
-              ><input type="radio" name="color-scheme" value="auto" checked /><span
-                data-l10n-id="menu-view-automatic"
-              ></span
-            ></label>
-            <label
-              ><input type="radio" name="color-scheme" value="light" /><span data-l10n-id="menu-view-light"></span
-            ></label>
-            <label
-              ><input type="radio" name="color-scheme" value="dark" /><span data-l10n-id="menu-view-dark"></span
-            ></label>
-            <hr />
-            <label
-              ><input type="radio" name="language" value="auto" checked /><span
-                data-l10n-id="menu-view-language-auto"
-              ></span
-            ></label>
-            <label lang="en"><input type="radio" name="language" value="en" />English</label>
-            <label lang="ar"><input type="radio" name="language" value="ar" />العربية</label>
-          </div>
-        </details>
-        <details class="menu">
           <summary data-l10n-id="menu-presets"></summary>
           <div class="menu-items" id="presets"></div>
         </details>
@@ -54,6 +30,17 @@
             <button type="button" data-dialog="help" data-l10n-id="menu-help-program-help"></button>
             <button type="button" data-dialog="resources" data-l10n-id="menu-help-resources"></button>
             <a id="assembly" download data-l10n-id="menu-help-assembly"></a>
+          </div>
+        </details>
+        <button type="button" id="themeButton"></button>
+        <details class="menu" id="languageMenu">
+          <summary data-l10n-id="menu-language"></summary>
+          <div class="menu-items">
+            <label
+              ><input type="radio" name="language" value="auto" checked /><span data-l10n-id="menu-language-auto"></span
+            ></label>
+            <label lang="en"><input type="radio" name="language" value="en" />English</label>
+            <label lang="ar"><input type="radio" name="language" value="ar" />العربية</label>
           </div>
         </details>
       </div>

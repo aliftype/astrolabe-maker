@@ -59,11 +59,11 @@
   font-weight: bold;
 }
 
-:root:has([name='color-scheme'][value='light']:checked) {
+:root[data-color-scheme='light'] {
   color-scheme: light;
 }
 
-:root:has([name='color-scheme'][value='dark']:checked) {
+:root[data-color-scheme='dark'] {
   color-scheme: dark;
 }
 
@@ -106,7 +106,33 @@ header {
 
 #menubar {
   display: flex;
+  flex: 1;
   align-items: center;
+}
+
+/* The theme button and the language menu are at the far end of the menu bar; the menu opens toward its start. */
+#themeButton {
+  margin-inline-start: auto;
+  padding: 0.4rem 0.6rem;
+  border: none;
+  border-radius: 5px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+#themeButton:hover {
+  background: var(--hover);
+}
+
+:is(#themeButton, #languageMenu) svg {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+#languageMenu .menu-items {
+  inset-inline: auto 0;
 }
 
 .menu {

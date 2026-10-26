@@ -10,17 +10,25 @@ menu-file = ملف
 menu-file-save = احفظ
 menu-file-print-all = اطبع الكل
 menu-file-print-current = اطبع المنظور الحالي
-menu-view = عرض
-menu-view-automatic = تلقائي
-menu-view-light = فاتح
-menu-view-dark = داكن
-menu-view-language-auto = لغة المتصفح
 menu-presets = أسطرلابات جاهزة
 menu-help = مساعدة
 menu-help-about = عن البرنامج
 menu-help-program-help = مساعدة البرنامج
 menu-help-resources = مراجع عن الأسطرلاب
 menu-help-assembly = تعليمات التركيب
+menu-theme-auto =
+    .title = مظهر تلقائي
+    .aria-label = مظهر تلقائي
+menu-theme-light =
+    .title = مظهر فاتح
+    .aria-label = مظهر فاتح
+menu-theme-dark =
+    .title = مظهر داكن
+    .aria-label = مظهر داكن
+menu-language =
+    .title = اللغة
+    .aria-label = اللغة
+menu-language-auto = لغة المتصفح
 
 ## Toolbar
 
