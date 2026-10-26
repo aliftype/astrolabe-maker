@@ -19,7 +19,7 @@
  */
 
 import { Astrolabe } from '../astrolabe.ts';
-import { elongate, insertKashida } from '../kashida.ts';
+import { insertKashida, stretch } from '../kashida.ts';
 import { Star } from '../star.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toDegrees, toRadians } from '../math/astro-math.ts';
@@ -1169,10 +1169,10 @@ function labelArabicSigns(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astro
   );
   const isSouthern = astrolabe.location.latHemisphere === 'S';
   names.forEach((_, sign) => {
-    const name = names[isSouthern ? 11 - sign : sign];
+    const name = Astrolabe.ARABIC_ZODIAC[isSouthern ? 11 - sign : sign];
     const { middle, width } = divisionArc(astrolabe, 30 * sign, 30 * sign + 30, baselineRadius);
-    const elongated = elongate(face, name, size, width * baselineRadius - 6);
-    fillInkCentredBentText(ctx, elongated, size, name, middle, baselineRadius, 1);
+    const stretched = stretch(face, name, size, width * baselineRadius - 6);
+    fillInkCentredBentText(ctx, stretched.face, size, stretched.text, middle, baselineRadius, 1);
   });
 }
 
@@ -1320,7 +1320,10 @@ function modernReteStars(fonts: FontSet, astrolabe: Astrolabe): { at: Point; nam
       return right - left;
     }),
   );
-  return stars.map((star) => ({ ...star, face: elongate(face, star.name, size, 1.5 * widest) }));
+  return stars.map((star) => {
+    const { text, face: elongated } = stretch(face, star.name, size, 1.5 * widest);
+    return { ...star, name: text, face: elongated };
+  });
 }
 
 /** Start to the right of the star. Try the left if another star or label blocks the way. */

@@ -20,7 +20,7 @@
 
 import { Astrolabe } from '../astrolabe.ts';
 import { formatDigits } from '../inscriptions.ts';
-import { elongate, elongateWithin, insertKashida } from '../kashida.ts';
+import { elongate, insertKashida, stretch, stretchWithin } from '../kashida.ts';
 import { InterSect } from '../math/inter-sect.ts';
 import { ThreePointCenter } from '../math/three-point-center.ts';
 import { getTimeCorrection, longestDay, timeCorrection, toDegrees, toRadians } from '../math/astro-math.ts';
@@ -437,9 +437,8 @@ function drawHalfHorizons(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astro
     return Array.from({ length: Math.floor((89 - lowest) / 4) + 1 }, (_, i) => lowest + 4 * i);
   };
   /**
-   * Returns latitudes justified in one width at a size: each with a kashida, its face stretched or shrunk along the MSHQ
-   * axis to the width, and its ink. The width is the narrowest to which all of them can be shrunk, so that the narrow
-   * ones stretch as little as possible; those that cannot stretch to it keep their width, to be centred in it.
+   * Fit all latitudes to the smallest common width. Start with one kashida per joined run and take the widest label
+   * at minimum MSHQ. Stretch the others to match, centring any that fall short.
    */
   const justify = (latitudes: number[], justifiedSize: number) => {
     const labels = latitudes.map((latitude) => insertKashida(astrolabe.scaleNumberInFull(latitude)));
@@ -450,9 +449,10 @@ function drawHalfHorizons(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astro
       }),
     );
     const numbers = new Map(
-      latitudes.map((latitude, i) => {
-        const elongated = elongate(numberFace, labels[i], justifiedSize, width);
-        return [latitude, { label: labels[i], elongated, ink: elongated.inkBox(labels[i], justifiedSize) }];
+      latitudes.map((latitude) => {
+        const stretched = stretch(numberFace, astrolabe.scaleNumberInFull(latitude), justifiedSize, width);
+        const { text: label, face: elongated } = stretched;
+        return [latitude, { label, elongated, ink: elongated.inkBox(label, justifiedSize) }];
       }),
     );
     return { width, numbers };
@@ -570,12 +570,12 @@ function drawHalfHorizons(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astro
   // Start each scale name one unit from the tropic. Adjust MSHQ to leave one unit before the lowest half-horizon
   // where possible.
   const { centre: lowestCentre, radius: lowestRadius } = halfHorizon(32);
-  const nameHalves = [insertKashida('الميل الجنوبي'), insertKashida('الميل الشمالي')].map((name, i) => {
+  const nameHalves = ['الميل الجنوبي', 'الميل الشمالي'].map((half, i) => {
     const sign = i ? 1 : -1;
-    const { top, bottom } = face.inkBox(name, size);
+    const { top, bottom } = face.inkBox(insertKashida(half), size);
     const near = Math.sqrt(lowestRadius ** 2 - (lowestCentre + sign * (top - bottom + 2)) ** 2);
     const far = sign < 0 ? rim - 1 : cancer + 1;
-    const elongated = elongate(face, name, size, Math.abs(far - near));
+    const { text: name, face: elongated } = stretch(face, half, size, Math.abs(far - near));
     const { left, right } = elongated.inkBox(name, size);
     const length = Math.max(Math.abs(far - near), right - left);
     return { name, sign, descent: -bottom, middle: far + (Math.sign(near - far) * length) / 2, elongated };
@@ -666,8 +666,7 @@ function drawHalfHorizons(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astro
     ['افق', 5, firstPosition - firstInk.top],
     ['الاستوا', -5, -lowestNorthPoint],
   ] as const) {
-    const text = insertKashida(word);
-    const elongated = elongate(face, text, size, (2 / 3) * Math.abs(far - near));
+    const { text, face: elongated } = stretch(face, word, size, (2 / 3) * Math.abs(far - near));
     const { left, right } = elongated.inkBox(text, size);
     ctx.setFont(elongated);
     ctx.fillText(text, (near + far) / 2 - (left + right) / 2, 0);
@@ -690,13 +689,12 @@ function drawHalfHorizons(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astro
   };
   ['صفيحة افاقية لجميع', 'العروض كلها'].forEach((row, i) => {
     const sign = i ? 1 : -1;
-    const text = insertKashida(row);
     // Check the edge furthest from the horizontal diameter, where the half-horizons are closest.
-    const { top, bottom } = face.inkBox(text, titleSize);
+    const { top, bottom } = face.inkBox(insertKashida(row), titleSize);
     const edge = sign * (0.15 * equator + (top - bottom) / 2);
     const [leftTurn, rightTurn] = sign < 0 ? [0, 1] : [3, 2];
     const [start, end] = [crossing(leftTurn, edge, -1) + 1, crossing(rightTurn, edge, 1) - 1];
-    const elongated = elongate(face, text, titleSize, end - start);
+    const { text, face: elongated } = stretch(face, row, titleSize, end - start);
     const { left, right } = elongated.inkBox(text, titleSize);
     ctx.setFont(elongated);
     const middle = SVGToolKit.inkMiddleWithoutMarks(elongated, [text], titleSize);
@@ -928,20 +926,28 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
   const isStretchable = (number: string) => astrolabe.textNumerals !== 'abjad' && /\p{L}/u.test(number);
   /** Stretch the words to fill the line if possible. */
   const justify = (words: Word[], width: number) => {
-    const texts = words.map(({ text, face }) => (face === arabicFont ? insertKashida(text) : text));
-    const stretch = (elongated: Font) => {
+    const arabicWords = words.filter(({ face }) => face === arabicFont);
+    /** Returns the words in the elongated face, with the given texts for the Arabic ones. */
+    const measureWords = (arabicTexts: string[], elongated: Font) => {
       const elongatedNumbers = numberFont.withVariations(elongated.variationSettings);
-      return words.map((word, i) => {
+      return words.map((word) => {
         if (word.face === arabicFont) {
-          return { ...word, text: texts[i], face: elongated, width: elongated.stringWidth(texts[i], FONT_SIZES.large) };
+          const text = arabicTexts[arabicWords.indexOf(word)];
+          return { ...word, text, face: elongated, width: elongated.stringWidth(text, FONT_SIZES.large) };
         }
         return isStretchable(word.text)
           ? { ...word, face: elongatedNumbers, width: elongatedNumbers.stringWidth(word.text, FONT_SIZES.large) }
           : word;
       });
     };
-    const stretched = stretch(elongateWithin(arabicFont, (elongated) => wordsWidth(stretch(elongated)), width));
-    return width - wordsWidth(stretched) < 0.5 ? stretched : words;
+    const stretched = stretchWithin(
+      arabicFont,
+      arabicWords.map(({ text }) => text),
+      (arabicTexts, elongated) => wordsWidth(measureWords(arabicTexts, elongated)),
+      width,
+    );
+    const justified = measureWords(stretched.texts, stretched.face);
+    return width - wordsWidth(justified) < 0.5 ? justified : words;
   };
   // The parts of each row with their sides, the right one first: the cells of a row of two, or a row of one split to
   // balance its sides.
@@ -1044,11 +1050,13 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
   ctx.setFont(arabicFont);
   ctx.font = `${FONT_SIZES.large}px arabic`;
   const { center: horizonCenter, radius: horizonRadius } = almucantar(astrolabe, 0);
-  [insertKashida('المشرق'), insertKashida('المغرب')].forEach((text, i) => {
+  ['المشرق', 'المغرب'].forEach((name, i) => {
     const side = i ? 1 : -1;
-    const { actualBoundingBoxAscent: ascent, actualBoundingBoxDescent: descent } = ctx.measureText(text);
+    const measured = ctx.measureText(insertKashida(name));
+    const { actualBoundingBoxAscent: ascent, actualBoundingBoxDescent: descent } = measured;
     if (latitude === 0) {
-      ctx.setFont(elongate(arabicFont, text, FONT_SIZES.large, capricornRadius - equatorRadius - 9));
+      const { text, face } = stretch(arabicFont, name, FONT_SIZES.large, capricornRadius - equatorRadius - 9);
+      ctx.setFont(face);
       SVGToolKit.centerText(ctx, text, (side * (capricornRadius + equatorRadius + 3)) / 2, 2 + ascent);
       ctx.setFont(arabicFont);
     } else {
@@ -1066,7 +1074,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
           : pointAngle - (side * Math.PI) / 2;
       // Leave 6 units free at the east or west point.
       const startAngle = pointAngle + (Math.sign(rimAngle - pointAngle) * 6) / radius;
-      const face = elongate(arabicFont, text, FONT_SIZES.large, radius * Math.abs(rimAngle - startAngle));
+      const { text, face } = stretch(arabicFont, name, FONT_SIZES.large, radius * Math.abs(rimAngle - startAngle));
       ctx.save();
       ctx.translate(0, -horizonCenter);
       SVGToolKit.fillBentText(ctx, face, FONT_SIZES.large, text, (startAngle + rimAngle) / 2, radius, -1);
@@ -1133,8 +1141,8 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
 
   const meridianTop = equatorRadius + 3;
   const meridianBottom = capricornRadius - 3;
-  const meridianName = insertKashida('خط الزوال');
-  const meridianFace = elongate(arabicFont, meridianName, FONT_SIZES.large, meridianBottom - meridianTop);
+  const meridian = stretch(arabicFont, 'خط الزوال', FONT_SIZES.large, meridianBottom - meridianTop);
+  const { text: meridianName, face: meridianFace } = meridian;
   const { left, right } = meridianFace.inkBox(meridianName, FONT_SIZES.large);
   if (right - left <= meridianBottom - meridianTop) {
     ctx.setFont(meridianFace);

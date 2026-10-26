@@ -618,7 +618,7 @@ describe('FrontPrintEngine', () => {
       const numbers = latitudes
         .filter((latitude) => familyTurns(latitude) === turns)
         .map((latitude) => {
-          const found = texts.filter(({ text }) => text === insertKashida(a.scaleNumberInFull(latitude)));
+          const found = texts.filter(({ text }) => text.replaceAll('ـ', '') === a.scaleNumberInFull(latitude));
           expect(found, `${latitude}°`).to.have.length(1);
           const { text, direction, point, size, variations } = found[0];
           const [x, y] = turnBack(point, turns);
@@ -716,13 +716,13 @@ describe('FrontPrintEngine', () => {
     const texts = placedTexts(svg);
     // The room runs from the circle marking the centre, of radius 5, to the first latitude across the right radius, 33°,
     // or to the lowest half-horizon of the upper right family, 35°, rising from its north point on the left radius.
-    const first = texts.find(({ text }) => text === insertKashida(a.scaleNumberInFull(33)))!;
+    const first = texts.find(({ text }) => text.replaceAll('ـ', '') === a.scaleNumberInFull(33))!;
     const firstTop = face.forNumbers().withVariations(first.variations).inkBox(first.text, first.size).top;
     for (const [word, near, far] of [
       ['افق', 5, first.point[0] - firstTop],
       ['الاستوا', -5, -a.equatorRadius * Math.tan(toRadians(35 / 2))],
     ] as const) {
-      const found = texts.filter(({ text }) => text === insertKashida(word));
+      const found = texts.filter(({ text }) => text.replaceAll('ـ', '') === word);
       expect(found, word).to.have.length(1);
       const { text, point, size, variations } = found[0];
       const ink = face.withVariations(variations).inkBox(text, size);
@@ -764,7 +764,9 @@ describe('FrontPrintEngine', () => {
         ['الميل الجنوبي', 1, [0, 1]],
         ['الميل الشمالي', -1, [0, -1]],
       ] as const) {
-        const found = turned.filter(({ text, point: [x, y] }) => text === insertKashida(name) && side * x > 0 && y < 0);
+        const found = turned.filter(
+          ({ text, point: [x, y] }) => text.replaceAll('ـ', '') === name && side * x > 0 && y < 0,
+        );
         expect(found, `${name}, turn ${turns}`).to.have.length(1);
         expect(found[0].direction, `${name}, turn ${turns}`).to.deep.equal(direction);
         expect(-found[0].point[1], `${name}, turn ${turns}`).to.be.within(
@@ -775,7 +777,7 @@ describe('FrontPrintEngine', () => {
     }
     // The title straddles the horizontal diameter.
     const placeOf = (text: string) => {
-      const found = texts.filter((placed) => placed.text === insertKashida(text));
+      const found = texts.filter((placed) => placed.text.replaceAll('ـ', '') === text);
       expect(found, text).to.have.length(1);
       return found[0].point;
     };
