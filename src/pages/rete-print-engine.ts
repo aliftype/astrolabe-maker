@@ -548,7 +548,8 @@ function lineAlong(edge: Edge): {
 
 /**
  * Writes a name bent around a centre at a bearing in degrees, centred between two radii, upright: the tops of the
- * letters point away from the centre in the upper half and toward it in the lower half.
+ * letters point away from the centre in the upper half and toward it in the lower half. An Arabic name is bent as the
+ * names on the ecliptic ring are.
  */
 function writeBentName(
   ctx: GraphicsContext,
@@ -559,12 +560,14 @@ function writeBentName(
   inner: number,
   outer: number,
   bearing: number,
+  isArabic: boolean,
 ): void {
   const side = bearing < 90 || bearing > 270 ? 1 : -1;
   const { baselineRadius } = SVGToolKit.fitLabelsInBand(face, [name], inner, outer, 2 * Math.PI, 1, size, side);
   ctx.save();
   ctx.translate(centre.x, -centre.y);
-  if (side > 0) SVGToolKit.drawOutsideCircularText(ctx, name, size, bearing - 90, baselineRadius);
+  if (isArabic) fillInkCentredBentText(ctx, face, size, name, toRadians(bearing - 90), baselineRadius, side);
+  else if (side > 0) SVGToolKit.drawOutsideCircularText(ctx, name, size, bearing - 90, baselineRadius);
   else SVGToolKit.drawInsideCircularText(ctx, name, size, bearing - 90, baselineRadius);
   ctx.restore();
 }
@@ -635,9 +638,12 @@ function cornerDrop(half: number): number {
 function drawStarPointers(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
   const frame = indicatorLineFrame(astrolabe);
   const ring = frame.find(({ kind }) => kind === 'ring')!;
-  const face = fonts.get('serif')!;
+  const isArabic = astrolabe.inscriptionLanguage === 'arabic';
+  const family = isArabic ? 'arabic' : 'serif';
+  const face = fonts.get(family)!;
   const size = STAR_NAME_SIZE;
-  const stars = placedStars(astrolabe).map(({ star: { name }, at }) => {
+  const stars = placedStars(astrolabe).map(({ star, at }) => {
+    const name = isArabic ? Star.ARABIC_NAMES[star.name] : star.name;
     const ink = face.inkBox(name, size);
     return { name, at, width: ink.right - ink.left + 2 * FLAG.margin, depth: ink.top - ink.bottom + 2 * FLAG.margin };
   });
@@ -696,7 +702,10 @@ function drawStarPointers(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astro
       );
       const [inner, outer] = inward > 0 ? [radius - depth, radius] : [radius, radius + depth];
       const bearing = (toDegrees(place / radius) + 360) % 360;
-      return { outline, writeName: () => writeBentName(ctx, face, size, name, centre, inner, outer, bearing) };
+      return {
+        outline,
+        writeName: () => writeBentName(ctx, face, size, name, centre, inner, outer, bearing, isArabic),
+      };
     }
     const { at, along } = line.pointAt(place);
     // Perpendicular to the edge, towards the star.
@@ -784,7 +793,11 @@ function drawStarPointers(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astro
     });
   }
   ctx.save();
-  ctx.font = `${size}px serif`;
+  ctx.font = `${size}px ${family}`;
+  if (isArabic) {
+    ctx.direction = 'rtl';
+    ctx.lang = 'ar';
+  }
   ctx.fillStyle = '#b3b3b3';
   for (const outline of outlines) fillPolygons(ctx, [outline]);
   ctx.fillStyle = '#000000';
@@ -804,7 +817,7 @@ function drawStarPointers(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astro
         part.band.inner > 0 ? [part.band.inner, part.band.outer] : [part.band.outer - 2 * size, part.band.outer];
       const radius = (inner + outer) / 2;
       const nameSize = fit((2 * Math.PI * radius) / 3);
-      ctx.font = `${nameSize}px serif`;
+      ctx.font = `${nameSize}px ${family}`;
       const targetPositions = names.map(
         ({ at }) =>
           toRadians(bearingOnBand(bearingOf({ x: at.x - centre.x, y: at.y - centre.y }), part.band!)) * radius,
@@ -813,14 +826,14 @@ function drawStarPointers(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astro
       const places = spreadLabels(targetPositions, widths, 2, toRadians(from) * radius, toRadians(to) * radius);
       names.forEach(({ name }, i) => {
         const bearing = toDegrees(places[i] / radius) % 360;
-        writeBentName(ctx, face, nameSize, name, centre, inner, outer, bearing);
+        writeBentName(ctx, face, nameSize, name, centre, inner, outer, bearing, isArabic);
       });
     } else if (part.line) {
       const { from, to } = part.line;
       const length = Math.hypot(to.x - from.x, to.y - from.y);
       const along = { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
       const nameSize = fit(length - 2);
-      ctx.font = `${nameSize}px serif`;
+      ctx.font = `${nameSize}px ${family}`;
       const targetPositions = names.map(({ at }) => (at.x - from.x) * along.x + (at.y - from.y) * along.y);
       const widths = names.map(({ name }) => inkWidth(name, nameSize));
       const places = spreadLabels(targetPositions, widths, 2, 0, length);

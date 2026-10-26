@@ -13,6 +13,9 @@ loadKashida();
 /** Obliquity in radians used to draw the rete's tropics. */
 const OBLIQUITY = (23.44 * Math.PI) / 180;
 
+/** The 3° scale has 60 numbered cells and 12 sign names, drawn after the star names. */
+const RING_LABELS = 72;
+
 /**
  * Returns an astrolabe with Arabic inscriptions and abjad numerals, its rete, and the text, without kashidas, and the
  * side of each bent label in the order they are drawn.
@@ -145,10 +148,12 @@ describe('RetePrintEngine', () => {
     const numbers = ['و', 'يب', 'يح', 'كد', 'ل'];
     const southernLabels = arabicRete('333900S 1511200E').labels;
     const inEachSign = (sign: string[]) => Array.from({ length: 12 }, () => sign).flat();
-    expect(labels.slice(0, 60).map(({ text }) => text)).to.deep.equal(inEachSign(numbers));
-    expect(southernLabels.slice(0, 60).map(({ text }) => text)).to.deep.equal(inEachSign([...numbers].reverse()));
+    expect(labels.slice(-RING_LABELS, -12).map(({ text }) => text)).to.deep.equal(inEachSign(numbers));
+    expect(southernLabels.slice(-RING_LABELS, -12).map(({ text }) => text)).to.deep.equal(
+      inEachSign([...numbers].reverse()),
+    );
     bentOutlines(svg)
-      .slice(0, 60)
+      .slice(-RING_LABELS, -12)
       .forEach((points, cell) => {
         const [start, end] = [eclipticAngle(6 * cell + 6), eclipticAngle(6 * cell)];
         for (const point of points) {
@@ -164,10 +169,10 @@ describe('RetePrintEngine', () => {
   it('stretches Arabic sign names inside the double circle and reverses their order in the south', () => {
     const { a, svg, labels } = arabicRete();
     const southernLabels = arabicRete('333900S 1511200E').labels;
-    expect(labels.slice(60).map(({ text }) => text)).to.deep.equal(Astrolabe.ARABIC_ZODIAC);
-    expect(southernLabels.slice(60).map(({ text }) => text)).to.deep.equal([...Astrolabe.ARABIC_ZODIAC].reverse());
+    expect(labels.slice(-12).map(({ text }) => text)).to.deep.equal(Astrolabe.ARABIC_ZODIAC);
+    expect(southernLabels.slice(-12).map(({ text }) => text)).to.deep.equal([...Astrolabe.ARABIC_ZODIAC].reverse());
     bentOutlines(svg)
-      .slice(60)
+      .slice(-12)
       .forEach((points, sign) => {
         const name = Astrolabe.ARABIC_ZODIAC[sign];
         const [start, end] = [eclipticAngle(30 * sign + 30), eclipticAngle(30 * sign)];
@@ -182,11 +187,24 @@ describe('RetePrintEngine', () => {
 
   it('faces the ecliptic numbers and names outwards', () => {
     const { a, svg, labels } = arabicRete();
-    expect(labels.every(({ side }) => side === 1)).to.equal(true);
+    expect(labels.slice(-RING_LABELS).every(({ side }) => side === 1)).to.equal(true);
     // On their shared baseline, ل (30) reaches farther out than يب (12).
-    const outlines = bentOutlines(svg);
+    const outlines = bentOutlines(svg).slice(-RING_LABELS);
     const [yaBa, lam] = [outlines[1], outlines[4]].map((points) => Math.min(...points.map((point) => depth(a, point))));
     expect(lam).to.be.lessThan(yaBa - 1);
+  });
+
+  it('labels classic rete stars in Arabic', () => {
+    for (const location of [undefined, '333900S 1511200E']) {
+      const { a, svg, labels } = arabicRete(location);
+      // Collect curved names before the ecliptic labels and include the straight names.
+      const written = [
+        ...labels.slice(0, -RING_LABELS).map(({ text }) => text),
+        ...[...svg.matchAll(/>([^<>]+)<\/text>/g)].map(([, text]) => text),
+      ];
+      const shown = Star.getStarsList(a.location.latHemisphere).filter((star) => !isOnRing(a, starPlace(a, star)));
+      expect(written.sort()).to.deep.equal(shown.map(({ name }) => Star.ARABIC_NAMES[name]).sort());
+    }
   });
 
   it('points at every star on the classic rete from the open, with no holes in the brass', () => {

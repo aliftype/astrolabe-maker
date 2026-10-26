@@ -26,6 +26,34 @@ export class Star {
   ra: number;
   dec: number;
 
+  /** Arabic star names from Wikidata and the Arabic Wikipedia, keyed by display name. */
+  static readonly ARABIC_NAMES: Record<string, string> = {
+    Achernar: 'السلبار',
+    Aldeb: 'الدبران',
+    Aldebaran: 'الدبران',
+    Alioth: 'الإلية',
+    Aliphard: 'الفرد',
+    'Alpha Centaurus': 'رجل قنطورس',
+    Alpheca: 'نير الفكة',
+    Altair: 'النسر الطائر',
+    Arcturus: 'السماك الرامح',
+    Bellatrix: 'المرزم',
+    Betelg: 'منكب الجوزاء',
+    Betelgeuse: 'منكب الجوزاء',
+    Canopus: 'سهيل',
+    Capella: 'العيوق',
+    Deneb: 'ذنب الدجاجة',
+    Hamal: 'الناطح',
+    Markab: 'منكب الفرس',
+    Procyon: 'الشعرى الشامية',
+    Regulus: 'قلب الأسد',
+    Rigel: 'رجل الجبار',
+    Rosalhague: 'رأس الحواء',
+    Sirius: 'الشعرى اليمانية',
+    Spica: 'السماك الأعزل',
+    Vega: 'النسر الواقع',
+  };
+
   /**
    * Generates an array of Star objects
    * A Star object consists of:
