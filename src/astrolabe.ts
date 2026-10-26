@@ -47,6 +47,7 @@ export type TextNumerals = (typeof Astrolabe.TEXTNUMERALSOPTIONS)[number][0];
 export type ArabicMonths = (typeof Astrolabe.ARABICMONTHSOPTIONS)[number][0];
 export type ReteType = (typeof Astrolabe.RETEOPTIONS)[number][0];
 export type EclipticDivision = (typeof Astrolabe.ECLIPTICDIVISIONOPTIONS)[number][0];
+export type Calendar = (typeof Astrolabe.CALENDAROPTIONS)[number][0];
 export type InscriptionLanguage = 'english' | 'arabic';
 
 /** Abjad form for each scale numbering style. */
@@ -54,6 +55,24 @@ const ABJAD_FORMS: Partial<Record<ScaleNumerals, AbjadForm>> = {
   abjad: 'full',
   'abjad-single-letters': 'single-letters',
 };
+
+/** Calendar date with a localised month name. */
+export interface CalendarDate {
+  year: number;
+  month: string;
+  day: number;
+}
+
+/** Use the Unicode calendar ID and the requested locale for the month name. */
+function dateIn(calendar: Calendar, date: Date, locale: string): CalendarDate {
+  const parts = new Intl.DateTimeFormat(`${locale}-u-ca-${calendar}-nu-latn`, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).formatToParts(date);
+  const part = (type: string) => parts.find((p) => p.type === type)!.value;
+  return { year: Number(part('year')), month: part('month'), day: Number(part('day')) };
+}
 
 /**
  * This class exists to serve as a holder for settings and common functions
@@ -179,6 +198,11 @@ export class Astrolabe {
   static readonly ECLIPTICDIVISIONOPTIONS = [
     [3, 'rete-ecliptic-scale-3'],
     [1, 'rete-ecliptic-scale-1'],
+  ] as const;
+  /** Unicode calendar IDs. Use Umm al-Qurā for Hijri dates. */
+  static readonly CALENDAROPTIONS = [
+    ['gregory', 'signature-calendar-gregorian'],
+    ['islamic-umalqura', 'signature-calendar-hijri'],
   ] as const;
 
   static readonly ROMANHOURS = ['XII', 'XI', 'X', 'IX', 'VIII', 'VII', 'VI', 'V', 'IIII', 'III', 'II', 'I'];
@@ -367,6 +391,25 @@ export class Astrolabe {
   /** location of astrolabe */
   location: Location;
   epochYear: number;
+  calendar: Calendar = 'gregory';
+  /** Days to add to the Umm al-Qurā date when local Hijri months begin on different days. */
+  hijriAdjustment = 0;
+  /**
+   * Use today's date with the local Hijri adjustment. For Gregorian dates in Arabic, match the month names on the
+   * calendar ring.
+   */
+  get signatureDate(): CalendarDate {
+    const adjustment = this.calendar === 'gregory' ? 0 : this.hijriAdjustment;
+    const locale = this.inscriptionLanguage === 'english' ? 'en' : this.arabicMonths === 'syriac' ? 'ar-SY' : 'ar';
+    return dateIn(this.calendar, new Date(Date.now() + adjustment * 24 * 60 * 60 * 1000), locale);
+  }
+  /** Each signature template accepts name and date placeholders in either inscription language. */
+  signatureTemplates: Record<InscriptionLanguage, string> = {
+    english: 'Made by {name} in {year}',
+    arabic: 'صنعه {الاسم} سنة {السنة}',
+  };
+  /** Stretch each line of Arabic text to the available width. */
+  hasStretchedSignature = false;
   inscriptionLanguage: InscriptionLanguage = 'english';
   /** Font family for inscriptions in each language. */
   inscriptionFonts: Record<InscriptionLanguage, string> = { english: 'Nimbus Roman', arabic: 'Astrolabe' };
@@ -382,7 +425,7 @@ export class Astrolabe {
   };
   /** Scale labels can use digits, full abjad or single letters. */
   scaleNumerals: ScaleNumerals = 'european';
-  /** Numeral style used in the plate inscription. */
+  /** Numeral style used in the plate inscription and the signature. */
   textNumerals: TextNumerals = 'european';
   /** Mashriqi or Maghribi letter values. */
   abjadVariant: AbjadVariant = 'mashriqi';

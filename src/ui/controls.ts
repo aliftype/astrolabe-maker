@@ -8,6 +8,7 @@ import {
   type BackScaleLayout,
   type BottomLeft,
   type BottomRight,
+  type Calendar,
   type CotangentScaleLayout,
   type DegreeInterval,
   type DegreeScaleType,
@@ -58,6 +59,25 @@ export type Control = InputControl | { kind: 'caption'; label: MessageId } | { k
 const climateOnly = (a: Astrolabe) => a.frontPrintOption === 'climate-only';
 const hasPlate = (a: Astrolabe) => a.frontPrintOption === 'climate-and-mater' || a.frontPrintOption === 'climate-only';
 const hasClimatePlate = (a: Astrolabe) => hasPlate(a) && !a.showHorizonPlate;
+
+export const SIGNATURE_CONTROLS: InputControl[] = [
+  {
+    kind: 'checkbox',
+    label: 'signature-stretch',
+    title: 'signature-stretch-tooltip',
+    enabled: (a) => a.inscriptionLanguage === 'arabic',
+    get: (a) => a.hasStretchedSignature,
+    set: (a, v) => (a.hasStretchedSignature = v),
+  },
+  {
+    kind: 'select',
+    label: 'signature-calendar',
+    title: 'signature-calendar-tooltip',
+    options: Astrolabe.CALENDAROPTIONS,
+    get: (a) => a.calendar,
+    set: (a, value: Calendar) => (a.calendar = value),
+  },
+];
 
 /** Numeral styles for scales and inscriptions. */
 export const NUMERALS_CONTROLS: SelectControl[] = [
@@ -588,6 +608,7 @@ export const EXTRAS_CONTROLS: Control[] = [
 
 /** Select and checkbox controls from the general settings and all tabs */
 export const INPUT_CONTROLS: InputControl[] = [
+  ...SIGNATURE_CONTROLS,
   ...NUMERALS_CONTROLS,
   ...PAGES_CONTROLS,
   ...FRONT_CONTROLS,

@@ -85,16 +85,13 @@ tab-extras-button =
     .title = Extras to add
     .aria-label = { tab-extras }
 
-## Name and location
+## Location
 
-location-heading = Name and Location
+location-heading = Location
 settings-tab =
     .title = General settings
     .aria-label = General settings
-location-user-name = Name
-location-user-name-tooltip =
-    .title = Name on astrolabe (optional)
-location-name = Location name
+location-name = Location
 location-name-tooltip =
     .title = Name of location (optional)
 location-coordinates = Location
@@ -103,6 +100,27 @@ location-coordinates-tooltip =
 location-error = Enter coordinates as DDMMSSH DDDMMSSH, for example 453025N 1204013W (45°30′25″N, 120°40′13″W).
 # Joins a place's name, region and country in the suggested place names, as in “Springfield, Illinois, United States”
 place-separator = {", "}
+
+## Signature
+
+signature-heading = Signature
+signature-name = Name
+signature-name-tooltip =
+    .title = Name on astrolabe (optional)
+signature-template = Template
+signature-template-tooltip =
+    .title = Wording of the signature, with {"{name}"}, {"{day}"}, {"{month}"} and {"{year}"} for the name and date
+signature-stretch = Stretch to fill
+signature-stretch-tooltip =
+    .title = Stretch the Arabic words of each line to fill its space under the shadow squares
+signature-calendar = Calendar
+signature-calendar-tooltip =
+    .title = Calendar used for the signature date
+signature-calendar-gregorian = Gregorian
+signature-calendar-hijri = Hijri
+signature-hijri-adjustment = Hijri date adjustment
+signature-hijri-adjustment-tooltip =
+    .title = Days to add to the signature's Umm al-Qura date when local months begin on different days
 
 ## Inscriptions
 

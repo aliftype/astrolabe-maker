@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { Astrolabe } from '../src/astrolabe.ts';
 import type { FontSet } from '../src/graphics/font.ts';
@@ -18,6 +18,8 @@ import { ROOT, loadFonts, loadKashida } from './helpers.ts';
 const CASES_DIR = path.join(ROOT, 'test', 'cases');
 /** Use a fixed year so test output doesn't change from year to year. */
 const YEAR = 2026;
+// Fix today's date too because it determines the Hijri year in the signature.
+vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-26T12:00:00Z') });
 
 const RENDERERS: Record<string, (fonts: FontSet, astrolabe: Astrolabe) => string> = {
   AstrolabeFront: (fonts, astrolabe) => FrontPrintEngine.createFront(fonts, astrolabe),

@@ -81,16 +81,13 @@ tab-extras-button =
     .title = خيارات الملحقات
     .aria-label = { tab-extras }
 
-## Name and location
+## Location
 
-location-heading = الاسم والموقع
+location-heading = الموقع
 settings-tab =
     .title = الإعدادات العامة
     .aria-label = الإعدادات العامة
-location-user-name = الاسم
-location-user-name-tooltip =
-    .title = الاسم المكتوب على الأسطرلاب (اختياري)
-location-name = اسم الموقع
+location-name = الموقع
 location-name-tooltip =
     .title = اسم الموقع (اختياري)
 location-coordinates = الإحداثيات
@@ -98,6 +95,27 @@ location-coordinates-tooltip =
     .title = إحداثيات الموقع (DDMMSSH DDDMMSSH)
 location-error = اكتب الإحداثيات بالصيغة DDMMSSH DDDMMSSH، مثل 453025N 1204013W (٤٥°٣٠′٢٥″ شمالًا، ١٢٠°٤٠′١٣″ غربًا).
 place-separator = {"، "}
+
+## Signature
+
+signature-heading = التوقيع
+signature-name = الاسم
+signature-name-tooltip =
+    .title = الاسم المكتوب على الأسطرلاب (اختياري)
+signature-template = القالب
+signature-template-tooltip =
+    .title = نص التوقيع، وفيه {"{الاسم}"} و{"{اليوم}"} و{"{الشهر}"} و{"{السنة}"} للاسم والتاريخ
+signature-stretch = مد النص لملء المساحة
+signature-stretch-tooltip =
+    .title = مد الكلمات العربية في كل سطر لتملأ مساحته تحت مربعي الظل
+signature-calendar = التقويم
+signature-calendar-tooltip =
+    .title = التقويم المستخدم لتاريخ التوقيع
+signature-calendar-gregorian = ميلادي
+signature-calendar-hijri = هجري
+signature-hijri-adjustment = تعديل التاريخ الهجري
+signature-hijri-adjustment-tooltip =
+    .title = أيام تضاف إلى تاريخ أم القرى في التوقيع لمراعاة اختلاف بداية الشهور محليًا
 
 ## Inscriptions
 

@@ -19,13 +19,14 @@
  */
 
 import { Astrolabe } from '../astrolabe.ts';
-import { elongate, insertKashida } from '../kashida.ts';
+import { formatDigits } from '../inscriptions.ts';
+import { elongate, elongateWithin, insertKashida } from '../kashida.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toRadians } from '../math/astro-math.ts';
 import { InterSect } from '../math/inter-sect.ts';
 import * as ArcsOfTheSigns from './arcs-of-the-signs.ts';
 import * as SineGrid from './sine-grid.ts';
-import type { FontSet } from '../graphics/font.ts';
+import type { Font, FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
@@ -474,12 +475,8 @@ function buildCotangentScale(ctx: GraphicsContext, fonts: FontSet, astrolabe: As
   ctx.stroke();
 }
 
-/**
- * computes and draws the shadow squares
- */
-function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
-  const isArabic = astrolabe.inscriptionLanguage === 'arabic';
-  const detailed = astrolabe.shadowSquareNumbers === 'detailed';
+/** Returns the side of the shadow squares, which fill the square inscribed in the circle inside the cotangent scale. */
+function shadowSquareSide(astrolabe: Astrolabe): number {
   //compute size of box
   // note eventually this will be done by looking at what rings are drawn and figuring
   // the remaining radius
@@ -488,7 +485,16 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
     //if we want to show the cotangent scale make room
     shadowRadius = shadowRadius - 13;
   }
-  const shadowSide = Math.sqrt((shadowRadius * shadowRadius) / 2.0); //from pythagoras
+  return Math.sqrt((shadowRadius * shadowRadius) / 2.0); //from pythagoras
+}
+
+/**
+ * computes and draws the shadow squares
+ */
+function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+  const isArabic = astrolabe.inscriptionLanguage === 'arabic';
+  const detailed = astrolabe.shadowSquareNumbers === 'detailed';
+  const shadowSide = shadowSquareSide(astrolabe);
   let count: number;
   let div = 0.0;
   /**
@@ -1495,27 +1501,89 @@ function labelDayCells(
 }
 
 /**
- * Labels the back of the Astrolabe
+ * Curve the signature below the shadow squares facing inwards (Oxford 52473). Start with the innermost line (Oxford
+ * 55331). Align both ends of the arcs and leave 3 units clear when stretching Arabic words. Omit the signature if the
+ * name is empty.
+ *
+ * The default templates follow Oxford 50853 and Humfrey Cole's 1574 astrolabe. Accept the name, day, month and year
+ * placeholders in either language. Use text numerals for the day and year. Apply number features in Arabic.
  *
  * @param astrolabe the astrolabe object
  */
-function labelBack(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+function labelBack(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
   // get labels
   const owner = astrolabe.userName;
+  if (owner.length === 0 || owner === 'Your Name') return;
 
-  // determine label positions
-  let ownerPos: number;
+  // The radius of the last line's baseline, which makes room for the cotangent scale.
+  const radius = astrolabe.backInnerRadius - (astrolabe.showCotangentScale ? 24 : 11);
+  const size = FONT_SIZES.medium;
+  const { day, month, year } = astrolabe.signatureDate;
+  const textValues: [RegExp, string][] = [
+    [/\{name\}|\{الاسم\}/g, owner],
+    [/\{month\}|\{الشهر\}/g, month],
+  ];
+  const dayNumber = astrolabe.textNumber(day);
+  const yearNumber = astrolabe.textNumber(year);
+  const numberValues: Record<string, string> = {
+    '{day}': dayNumber,
+    '{اليوم}': dayNumber,
+    '{year}': yearNumber,
+    '{السنة}': yearNumber,
+  };
+  // Separate each line into words and numbers.
+  const lines = astrolabe.signatureTemplates[astrolabe.inscriptionLanguage]
+    .trim()
+    .split('\n')
+    .map((line) =>
+      textValues
+        .reduce((text, [pattern, value]) => text.replace(pattern, value), line)
+        .split(/(\{day\}|\{اليوم\}|\{year\}|\{السنة\})/)
+        .map((text, i) =>
+          i % 2
+            ? { text: numberValues[text], isNumber: true }
+            : { text: formatDigits(text, astrolabe.textNumerals), isNumber: false },
+        ),
+    );
+  /** Space the signature baselines 1.25 em apart. */
+  const lineRadius = (i: number) => radius - 1.25 * size * (lines.length - 1 - i);
 
-  if (astrolabe.showCotangentScale) {
-    // make room
-    ownerPos = astrolabe.backInnerRadius - 24;
+  if (astrolabe.inscriptionLanguage === 'arabic') {
+    const words = fonts.get('arabic')!;
+    const numbers = words.forNumbers();
+    // The lines end on the same radii, where the tops of the first line's letters stay below the shadow squares.
+    const halfAngle = Math.acos(Math.min(1, shadowSquareSide(astrolabe) / (lineRadius(0) - size)));
+    lines.forEach((tokens, line) => {
+      const baselineRadius = lineRadius(line);
+      const texts = tokens.map(({ text, isNumber }) => ({
+        text: !isNumber && astrolabe.hasStretchedSignature ? insertKashida(text) : text,
+        isNumber,
+      }));
+      /** Returns the runs of the line, with its words in the given face and its numbers in the number face. */
+      const runsIn = (face: Font) =>
+        texts.filter(({ text }) => text).map(({ text, isNumber }) => ({ text, face: isNumber ? numbers : face }));
+      const lineWidth = (face: Font) =>
+        runsIn(face).reduce((sum, run) => sum + run.face.stringWidth(run.text, size), 0);
+      // Leave 3 units at each end of the arc.
+      const space = 2 * baselineRadius * halfAngle - 6;
+      const runs = runsIn(astrolabe.hasStretchedSignature ? elongateWithin(words, lineWidth, space) : words);
+      // Centre the right-to-left runs at the bottom.
+      const widths = runs.map(({ text, face }) => face.stringWidth(text, size));
+      let right = widths.reduce((sum, width) => sum + width, 0) / 2;
+      runs.forEach(({ text, face }, i) => {
+        const angle = toRadians(90) - (right - widths[i] / 2) / baselineRadius;
+        SVGToolKit.fillBentText(ctx, face, size, text, angle, baselineRadius, -1);
+        right -= widths[i];
+      });
+    });
   } else {
-    ownerPos = astrolabe.backInnerRadius - 11;
-  }
-  ctx.font = `${FONT_SIZES.medium}px serif`;
-
-  if (owner.length > 0 && owner !== 'Your Name') {
-    SVGToolKit.centerText(ctx, astrolabe.scaleDigits(owner), 0, ownerPos);
+    const face = fonts.get('serif')!;
+    ctx.setFont(face);
+    ctx.font = `${size}px serif`;
+    lines.forEach((tokens, line) =>
+      SVGToolKit.drawInsideCircularText(ctx, tokens.map(({ text }) => text).join(''), size, 90, lineRadius(line)),
+    );
+    ctx.setFont(face);
   }
 }
 
@@ -1581,7 +1649,7 @@ export function createBack(fonts: FontSet, astrolabe: Astrolabe): string {
   buildShadowSquare(ctx, fonts, astrolabe);
   ctx.restore();
 
-  labelBack(ctx, astrolabe);
+  labelBack(ctx, fonts, astrolabe);
   if (astrolabe.showLunarMansions) {
     //Arcs
     ctx.save();

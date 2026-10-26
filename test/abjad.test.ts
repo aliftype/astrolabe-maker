@@ -29,10 +29,16 @@ describe('abjad', () => {
 
   it('writes the thousand first', () => {
     expect(abjad(1446)).to.equal('غتمو');
+    expect(abjad(1002), "al-Bīrūnī's example, Tafhīm §118").to.equal('غب');
   });
 
-  it('rejects non-integers and numbers outside 1–1999', () => {
-    for (const n of [0, 2000, 1.5, -3]) expect(() => abjad(n), String(n)).to.throw(RangeError);
+  it('puts the multiplier before the thousands symbol from 2000 onwards', () => {
+    expect(abjad(2000), "al-Bīrūnī's example, Tafhīm §118").to.equal('بغ');
+    expect(abjad(2026)).to.equal('بغكو');
+  });
+
+  it('rejects non-integers and numbers outside 1–9999', () => {
+    for (const n of [0, 10000, 1.5, -3]) expect(() => abjad(n), String(n)).to.throw(RangeError);
   });
 });
 

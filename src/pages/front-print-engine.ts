@@ -57,7 +57,7 @@ function computeTropics(ctx: GraphicsContext, astrolabe: Astrolabe): void {
  * minute signs, a figure space between hours and minutes, and د and ث for corrections.
  */
 export function detailedPlateInscription(astrolabe: Astrolabe): string[][][] {
-  const { locationName, latDegrees, latMinutes, latHemisphere, latitude } = astrolabe.location;
+  const { city, latDegrees, latMinutes, latHemisphere, latitude } = astrolabe.location;
   const { lonDegrees, lonMinutes, lonSeconds, lonHemisphere } = astrolabe.location;
   const isAbjad = astrolabe.textNumerals === 'abjad';
   const plurals = new Intl.PluralRules('ar');
@@ -79,7 +79,6 @@ export function detailedPlateInscription(astrolabe: Astrolabe): string[][][] {
   const hours = withMinutes(Math.floor(minutes / 60), minutes % 60);
   const [latitudeWord, longestDayWord] = ['عرض', 'ساعاته'];
   const rows: string[][][] = [];
-  const city = locationName.split(/[،,]/)[0].trim();
   if (city.length > 0) {
     rows.push([[`مدينة ${formatDigits(city, astrolabe.textNumerals)}`]]);
   }

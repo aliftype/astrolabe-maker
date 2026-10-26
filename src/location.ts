@@ -125,6 +125,11 @@ export class Location {
     return Location.toDisplayString(this.latitude, this.longitude);
   }
 
+  /** The city name ends at the first comma. */
+  get city(): string {
+    return this.locationName.split(/[،,]/)[0].trim();
+  }
+
   /** Formats signed decimal degrees as ddmmssh dddmmssh, rounded to whole seconds. */
   static toDisplayString(latitude: number, longitude: number): string {
     return Location.convertLatitudeToString(latitude) + ' ' + Location.convertLongitudeToString(longitude);

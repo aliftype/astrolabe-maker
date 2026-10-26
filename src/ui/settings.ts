@@ -32,6 +32,7 @@ export function collectSavedSettings(astrolabe: Astrolabe, preset: Preset = PRES
   const saved: SavedSettings = {};
   if (preset !== PRESETS[0]) saved.preset = preset.id;
   if (astrolabe.userName !== defaults.userName) saved.userName = astrolabe.userName;
+  if (astrolabe.hijriAdjustment !== defaults.hijriAdjustment) saved.hijriAdjustment = astrolabe.hijriAdjustment;
   if (astrolabe.inscriptionLanguage !== defaults.inscriptionLanguage) {
     saved.inscriptionLanguage = astrolabe.inscriptionLanguage;
   }
@@ -44,6 +45,8 @@ export function collectSavedSettings(astrolabe: Astrolabe, preset: Preset = PRES
     if (numberFeatures !== defaults.inscriptionNumberFeatures[language].join(' ')) {
       saved[`${language}NumberFeatures`] = numberFeatures;
     }
+    const signature = astrolabe.signatureTemplates[language];
+    if (signature !== defaults.signatureTemplates[language]) saved[`${language}Signature`] = signature;
   }
   if (astrolabe.location.locationName !== defaults.location.locationName) {
     saved.locationName = astrolabe.location.locationName;
@@ -67,6 +70,7 @@ export function applySavedSettings(astrolabe: Astrolabe, saved: unknown): Preset
   const preset = PRESETS.find(({ id }) => id === values.preset) ?? PRESETS[0];
   applyPreset(astrolabe, preset);
   if (typeof values.userName === 'string') astrolabe.userName = values.userName;
+  if (Number.isInteger(values.hijriAdjustment)) astrolabe.hijriAdjustment = values.hijriAdjustment as number;
   if (values.inscriptionLanguage === 'english' || values.inscriptionLanguage === 'arabic') {
     astrolabe.inscriptionLanguage = values.inscriptionLanguage;
   }
@@ -81,6 +85,8 @@ export function applySavedSettings(astrolabe: Astrolabe, saved: unknown): Preset
     if (typeof numberFeatures === 'string' && /^([0-9A-Za-z]{4}( |$))*$/.test(numberFeatures)) {
       astrolabe.inscriptionNumberFeatures[language] = numberFeatures.split(' ').filter(Boolean);
     }
+    const signature = values[`${language}Signature`];
+    if (typeof signature === 'string') astrolabe.signatureTemplates[language] = signature;
   }
   if (typeof values.locationName === 'string') astrolabe.location.locationName = values.locationName;
   const location = typeof values.location === 'string' ? values.location.trim().toUpperCase() : '';

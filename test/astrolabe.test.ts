@@ -1,8 +1,57 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { Astrolabe } from '../src/astrolabe.ts';
 
 describe('Astrolabe', () => {
+  it('uses the current year in the selected calendar after applying the Hijri adjustment', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const a = new Astrolabe();
+    // 1 Muḥarram 1448 was on 16 June 2026 in the Umm al-Qurā calendar, and on 17 June in Morocco. The adjustment
+    // leaves Gregorian years alone.
+    for (const [date, calendar, hijriAdjustment, year] of [
+      ['2026-10-26', 'gregory', 0, 2026],
+      ['2026-12-31', 'gregory', 1, 2026],
+      ['2026-01-01', 'islamic-umalqura', 0, 1447],
+      ['2026-10-26', 'islamic-umalqura', 0, 1448],
+      ['2026-06-16', 'islamic-umalqura', 0, 1448],
+      ['2026-06-16', 'islamic-umalqura', -1, 1447],
+      ['2026-06-17', 'islamic-umalqura', -2, 1447],
+      ['2026-06-15', 'islamic-umalqura', 1, 1448],
+      ['2026-06-14', 'islamic-umalqura', 2, 1448],
+    ] as const) {
+      vi.setSystemTime(new Date(`${date}T12:00:00Z`));
+      a.calendar = calendar;
+      a.hijriAdjustment = hijriAdjustment;
+      expect(a.signatureDate.year, `${date}, ${calendar}, ${hijriAdjustment} days`).to.equal(year);
+    }
+    vi.useRealTimers();
+  });
+
+  it('uses the inscription language for signature months and matches the ring for Gregorian names', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-26T12:00:00Z') });
+    const a = new Astrolabe();
+    const dates = (
+      [
+        ['english', 'syriac', 'gregory'],
+        ['english', 'syriac', 'islamic-umalqura'],
+        ['arabic', 'european', 'gregory'],
+        ['arabic', 'syriac', 'gregory'],
+        ['arabic', 'syriac', 'islamic-umalqura'],
+      ] as const
+    ).map(([inscriptionLanguage, arabicMonths, calendar]) => {
+      Object.assign(a, { inscriptionLanguage, arabicMonths, calendar });
+      return a.signatureDate;
+    });
+    vi.useRealTimers();
+    expect(dates).to.deep.equal([
+      { year: 2026, month: 'October', day: 26 },
+      { year: 1448, month: 'Jumada I', day: 15 },
+      { year: 2026, month: 'أكتوبر', day: 26 },
+      { year: 2026, month: 'تشرين الأول', day: 26 },
+      { year: 1448, month: 'جمادى الأولى', day: 15 },
+    ]);
+  });
+
   it('a new astrolabe has the default radii', () => {
     const a = new Astrolabe();
     expect(a.capricornRadius).to.equal(202);

@@ -388,4 +388,124 @@ describe('BackPrintEngine', () => {
     expect(dotless).to.have.length.above(28);
     expect(placements([])).to.deep.equal(dotless);
   });
+
+  it('curves «صنعه», the name, «سنة» and the Hijri year below the shadow squares', () => {
+    const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'arabic';
+    a.textNumerals = 'abjad';
+    a.userName = 'عبد الكريم المصري';
+    a.calendar = 'islamic-umalqura';
+    const faces = new FontSet(fonts);
+    setInscriptionFonts(faces, a);
+    // A day of 625 AH.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('1228-06-01T12:00:00Z') });
+    BackPrintEngine.createBack(faces, a);
+    vi.useRealTimers();
+    const calls = fillBentText.mock.calls.filter(([, , , text]) => text.startsWith('صنعه') || text === 'خكه');
+    fillBentText.mockRestore();
+    // Oxford 37148: «صنعه عبد الكريم المصري الأصطرلابي في سنة خكه الهجرية».
+    expect(calls.map(([, , size, text, , radius, side]) => [text, size, radius, side])).to.deep.equal([
+      ['صنعه عبد الكريم المصري سنة ', 8, a.backInnerRadius - 24, -1],
+      ['خكه', 8, a.backInnerRadius - 24, -1],
+    ]);
+    // The words run right of the bottom and the year left of it, in the number face.
+    const [[, words, , , wordsAngle], [, year, , , yearAngle]] = calls;
+    expect(wordsAngle).to.be.below(Math.PI / 2);
+    expect(yearAngle).to.be.above(Math.PI / 2);
+    expect(words.featureSettings).to.not.equal(year.featureSettings);
+    expect(year.featureSettings).to.equal(words.numberFeatureSettings);
+  });
+
+  it('draws each line of the signature on its own circle', () => {
+    const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'arabic';
+    a.textNumerals = 'abjad';
+    a.abjadVariant = 'maghribi';
+    a.userName = 'إبراهيم بن سعيد السهلي';
+    a.calendar = 'islamic-umalqura';
+    a.signatureTemplates.arabic = 'صنعه {الاسم} بمدينة طليطلة\nفي {الشهر} سنة {السنة} الهجري';
+    // 12 Shawwāl 460.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('1068-08-20T12:00:00Z') });
+    BackPrintEngine.createBack(fonts, a);
+    vi.useRealTimers();
+    const calls = fillBentText.mock.calls.filter(([, , , text]) => /صنعه|سنة|^تص$|الهجري/.test(text));
+    fillBentText.mockRestore();
+    // The two lines of Oxford 55331: «صنعه ٳبراهيم بن سعيد السهلي بمدينة طليطلة» and «في شوال سنة تص الهجري», in
+    // the Maghribi order, where ص is 60.
+    const radius = a.backInnerRadius - 24;
+    expect(calls.map(([, , , text, , baselineRadius]) => [text, baselineRadius])).to.deep.equal([
+      ['صنعه إبراهيم بن سعيد السهلي بمدينة طليطلة', radius - 10],
+      ['في شوال سنة ', radius],
+      ['تص', radius],
+      [' الهجري', radius],
+    ]);
+  });
+
+  it('accepts English placeholders in Arabic templates', () => {
+    const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'arabic';
+    a.userName = 'عبد الكريم المصري';
+    a.signatureTemplates.arabic = 'صنعه {name} سنة {year}';
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-26T12:00:00Z') });
+    BackPrintEngine.createBack(fonts, a);
+    vi.useRealTimers();
+    const texts = fillBentText.mock.calls.map(([, , , text]) => text).filter((text) => /^صنعه|^2026$/.test(text));
+    fillBentText.mockRestore();
+    expect(texts).to.deep.equal(['صنعه عبد الكريم المصري سنة ', '2026']);
+  });
+
+  it('stretches each Arabic signature line with kashidas to fill the arc', () => {
+    const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'arabic';
+    a.userName = 'عبد الكريم المصري';
+    a.hasStretchedSignature = true;
+    BackPrintEngine.createBack(fonts, a);
+    const radius = a.backInnerRadius - 24;
+    const calls = fillBentText.mock.calls.filter(([, , , , , baselineRadius]) => baselineRadius === radius);
+    fillBentText.mockRestore();
+    const [[, words, size, text], [, year]] = calls;
+    expect(text).to.include('ـ');
+    expect(words.variationSettings).to.not.equal('normal');
+    expect(year.variationSettings).to.equal('normal');
+    // The arc where the tops of the letters stay below the shadow squares, but 3 units at each end.
+    const side = (a.backInnerRadius - 13) / Math.SQRT2;
+    const space = 2 * radius * Math.acos(side / (radius - size)) - 6;
+    const width = calls.reduce((sum, [, face, , run]) => sum + face.stringWidth(run, size), 0);
+    expect(width).to.be.within(space - 1, space);
+  });
+
+  it('curves “Made by”, the name, “in” and the year below the shadow squares', () => {
+    const drawInsideCircularText = vi.spyOn(SVGToolKit, 'drawInsideCircularText');
+    const a = new Astrolabe();
+    BackPrintEngine.createBack(fonts, a);
+    a.userName = 'Humfrey Cole';
+    a.showCotangentScale = false;
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('1574-06-01T12:00:00Z') });
+    BackPrintEngine.createBack(fonts, a);
+    vi.useRealTimers();
+    const calls = drawInsideCircularText.mock.calls.filter(([, text]) => text.startsWith('Made by'));
+    drawInsideCircularText.mockRestore();
+    // Cole’s astrolabe of 1574 is signed “Made by Humfrey Cole” and dated “1574” (Epact 88308). The default name
+    // signs nothing.
+    expect(calls.map(([, text, size, angle, radius]) => [text, size, angle, radius])).to.deep.equal([
+      ['Made by Humfrey Cole in 1574', 8, 90, a.backInnerRadius - 11],
+    ]);
+  });
+
+  it('fills the name and date in the signature template', () => {
+    const drawInsideCircularText = vi.spyOn(SVGToolKit, 'drawInsideCircularText');
+    const a = new Astrolabe();
+    a.userName = 'Test Owner';
+    a.signatureTemplates.english = 'Made by {name} on {day} {month} {year}';
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-26T12:00:00Z') });
+    BackPrintEngine.createBack(fonts, a);
+    vi.useRealTimers();
+    const texts = drawInsideCircularText.mock.calls.map(([, text]) => text).filter((text) => text.startsWith('Made'));
+    drawInsideCircularText.mockRestore();
+    expect(texts).to.deep.equal(['Made by Test Owner on 26 October 2026']);
+  });
 });

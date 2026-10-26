@@ -18,7 +18,7 @@ import {
   nameAfterCoordinateChange,
   nameAfterLanguageChange,
 } from './cities.ts';
-import { type InputControl, NUMERALS_CONTROLS, PAGES_CONTROLS } from './controls.ts';
+import { type InputControl, NUMERALS_CONTROLS, PAGES_CONTROLS, SIGNATURE_CONTROLS } from './controls.ts';
 import { formatMessage, isMessageId, l10n, localize, setLanguage } from './l10n.ts';
 import type { MessageId } from './messages.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages } from './pages.ts';
@@ -112,6 +112,8 @@ const options = document.querySelector<HTMLFormElement>('#options')!;
 const locationTab = document.querySelector<HTMLButtonElement>('#locationTab')!;
 const locationPanel = document.querySelector<HTMLElement>('#locationPanel')!;
 const userName = document.querySelector<HTMLInputElement>('#userName')!;
+const signatureTemplate = document.querySelector<HTMLTextAreaElement>('#signatureTemplate')!;
+const hijriAdjustment = document.querySelector<HTMLInputElement>('#hijriAdjustment')!;
 const locationName = document.querySelector<HTMLInputElement>('#locationName')!;
 const inscriptionLanguage = document.querySelector<HTMLSelectElement>('#inscriptionLanguage')!;
 const inscriptionFont = document.querySelector<HTMLSelectElement>('#inscriptionFont')!;
@@ -245,6 +247,8 @@ function refresh(): void {
     input.disabled = control.enabled ? !control.enabled(astrolabe) : false;
     localize(input.closest('label')!, input.disabled && control.disabledTitle ? control.disabledTitle : control.title);
   }
+  signatureTemplate.value = astrolabe.signatureTemplates[astrolabe.inscriptionLanguage];
+  hijriAdjustment.disabled = astrolabe.calendar === 'gregory';
 }
 
 function saveSettings(): void {
@@ -342,6 +346,7 @@ for (const tab of TABS) {
   panels.set(tab, panel);
 }
 
+signatureTemplate.closest('label')!.after(...SIGNATURE_CONTROLS.map(createControl));
 inscriptionLanguage.closest('label')!.after(...NUMERALS_CONTROLS.map(createControl));
 document.querySelector('#pagesHeading')!.after(...PAGES_CONTROLS.map(createControl));
 
@@ -352,11 +357,24 @@ locationTab.addEventListener('click', () => {
 });
 
 userName.value = astrolabe.userName;
+hijriAdjustment.value = String(astrolabe.hijriAdjustment);
 locationName.value = astrolabe.location.locationName;
 location.value = astrolabe.location.getDisplayString();
 
 userName.addEventListener('input', () => {
   astrolabe.userName = userName.value;
+  render();
+  saveSettings();
+});
+
+signatureTemplate.addEventListener('input', () => {
+  astrolabe.signatureTemplates[astrolabe.inscriptionLanguage] = signatureTemplate.value;
+  render();
+  saveSettings();
+});
+
+hijriAdjustment.addEventListener('input', () => {
+  astrolabe.hijriAdjustment = Math.trunc(hijriAdjustment.valueAsNumber) || 0;
   render();
   saveSettings();
 });

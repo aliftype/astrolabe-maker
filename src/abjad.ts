@@ -10,15 +10,19 @@ const LETTERS: Record<AbjadVariant, string> = {
   maghribi: 'ابجدهوزحطيكلمنصعفضقرستثخذظغش',
 };
 
-/** Writes a whole number from 1 to 1999 in abjad letters: thousands, hundreds, tens and units, so 115 is قيه. */
+/**
+ * Write 1–9999 in descending powers of ten. For multiples of 1000, put the multiplier first. Al-Bīrūnī distinguishes
+ * 1002 غب from 2000 بغ this way (Tafhīm §118).
+ */
 export function abjad(n: number, variant: AbjadVariant = 'mashriqi'): string {
-  if (!Number.isInteger(n) || n < 1 || n > 1999) {
-    throw new RangeError(`Expected an integer from 1 to 1999, got ${n}`);
+  if (!Number.isInteger(n) || n < 1 || n > 9999) {
+    throw new RangeError(`Expected an integer from 1 to 9999, got ${n}`);
   }
   const letters = LETTERS[variant];
   const letter = (digit: number, start: number) => (digit ? letters[start + digit - 1] : '');
+  const thousands = Math.floor(n / 1000);
   return (
-    letter(Math.floor(n / 1000), 27) +
+    (thousands ? (thousands > 1 ? letter(thousands, 0) : '') + letters[27] : '') +
     letter(Math.floor(n / 100) % 10, 18) +
     letter(Math.floor(n / 10) % 10, 9) +
     letter(n % 10, 0)

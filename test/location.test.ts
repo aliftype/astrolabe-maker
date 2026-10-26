@@ -4,6 +4,17 @@ import { Location } from '../src/location.ts';
 import { close, fixtures, parseLocation } from './helpers.ts';
 
 describe('Location', () => {
+  it('takes the city name up to the first English or Arabic comma', () => {
+    const location = new Location('Cairo, Egypt', 30, 3, 45, 'N', 31, 14, 59, 'E');
+    expect(location.city).to.equal('Cairo');
+    location.locationName = 'القاهرة، مصر';
+    expect(location.city).to.equal('القاهرة');
+    location.locationName = 'Springfield, Illinois, United States';
+    expect(location.city).to.equal('Springfield');
+    location.locationName = 'Toledo';
+    expect(location.city).to.equal('Toledo');
+  });
+
   it('setLocation matches the fixtures and getDisplayString preserves the input', () => {
     for (const row of fixtures.locations) {
       const loc = parseLocation(row.text);

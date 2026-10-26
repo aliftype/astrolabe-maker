@@ -79,7 +79,8 @@ body {
 }
 
 input:not([type='checkbox']),
-select {
+select,
+textarea {
   padding: 0.1em 0.3em;
   border: none;
   border-radius: 0.25em;
@@ -432,7 +433,8 @@ main {
 }
 
 #locationPanel input:not([type='checkbox']),
-#locationPanel select {
+#locationPanel select,
+#locationPanel textarea {
   box-sizing: border-box;
   width: 11em;
 }
