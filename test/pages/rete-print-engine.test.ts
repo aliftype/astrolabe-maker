@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { Astrolabe, type ReteType } from '../../src/astrolabe.ts';
+import { Astrolabe, type InscriptionLanguage, type ReteType } from '../../src/astrolabe.ts';
+import type { Box } from '../../src/graphics/font.ts';
 import * as SVGToolKit from '../../src/graphics/svg-tool-kit.ts';
+import { insertKashida } from '../../src/kashida.ts';
 import * as AstroMath from '../../src/math/astro-math.ts';
 import * as RetePrintEngine from '../../src/pages/rete-print-engine.ts';
 import { Star } from '../../src/star.ts';
@@ -64,6 +66,64 @@ function classicReteAstrolabe(location?: string): Astrolabe {
   const a = new Astrolabe();
   if (location) a.location.setLocation(location);
   return a;
+}
+
+/**
+ * Returns an astrolabe with the modern rete, its star names curved, and inscriptions in a language, at the given
+ * location or the default one.
+ */
+function curvedNamesAstrolabe(language: InscriptionLanguage, location?: string): Astrolabe {
+  const a = classicReteAstrolabe(location);
+  a.reteType = 'modern';
+  a.hasCurvedStarNames = true;
+  a.inscriptionLanguage = language;
+  return a;
+}
+
+/**
+ * Find the baseline centre relative to the rete centre, with y up. Inside the ring use the ecliptic centre. Outside
+ * it, the centre approaches the pole as the radius grows.
+ */
+function curvedNameCentre(a: Astrolabe, radius: number): Point {
+  const zodiacRadius = (a.capricornRadius + a.cancerRadius) / 2;
+  const step = radius > zodiacRadius ? (radius - zodiacRadius) / (a.innerLimbRadius - zodiacRadius) : 0;
+  return { x: 0, y: (a.capricornRadius - zodiacRadius) * (1 - step) };
+}
+
+/**
+ * Capture each curved star name without kashidas, its ink, baseline radius and centre bearing clockwise from the top
+ * in degrees. Side 1 faces outwards and −1 inwards.
+ */
+function curvedStarNames(a: Astrolabe): { name: string; bearing: number; radius: number; side: number; ink: Box }[] {
+  const names = Star.getStarsList(a.location.latHemisphere).map(({ name }) =>
+    a.inscriptionLanguage === 'arabic' ? Star.ARABIC_NAMES[name] : name,
+  );
+  const bent = vi.spyOn(SVGToolKit, 'fillBentText');
+  const outside = vi.spyOn(SVGToolKit, 'drawOutsideCircularText');
+  const inside = vi.spyOn(SVGToolKit, 'drawInsideCircularText');
+  RetePrintEngine.createRete(fonts, a);
+  const serif = fonts.get('serif')!;
+  const drawn = [
+    ...bent.mock.calls.map(([, face, size, text, angle, radius, side]) => ({
+      name: text.replaceAll('ـ', ''),
+      bearing: (angle * 180) / Math.PI + 90,
+      radius,
+      side,
+      ink: face.inkBox(text, size),
+    })),
+    ...[
+      ...outside.mock.calls.map((call) => [call, 1] as const),
+      ...inside.mock.calls.map((call) => [call, -1] as const),
+    ].map(([[, text, size, angle, radius], side]) => ({
+      name: text,
+      bearing: angle + 90,
+      radius,
+      side,
+      ink: serif.inkBox(text, size),
+    })),
+  ];
+  for (const spy of [bent, outside, inside]) spy.mockRestore();
+  return drawn.filter(({ name }) => names.includes(name));
 }
 
 /** Collect polygons from the grey fills that represent brass. */
@@ -262,6 +322,84 @@ describe('RetePrintEngine', () => {
         }
       }
     }
+  });
+
+  describe('with curved star names', () => {
+    it('labels modern rete stars in Arabic', () => {
+      for (const location of [undefined, '333900S 1511200E']) {
+        const a = curvedNamesAstrolabe('arabic', location);
+        const written = curvedStarNames(a).map(({ name }) => name);
+        const names = Star.getStarsList(a.location.latHemisphere).map(({ name }) => Star.ARABIC_NAMES[name]);
+        expect(written.sort()).to.deep.equal(names.sort());
+      }
+    });
+
+    it('stretches Arabic star names on the modern rete to 1.5 times the widest name', () => {
+      const face = fonts.get('arabic')!;
+      for (const location of [undefined, '333900S 1511200E']) {
+        const a = curvedNamesAstrolabe('arabic', location);
+        const widest = Math.max(
+          ...Star.getStarsList(a.location.latHemisphere).map(({ name }) => {
+            const { left, right } = face.inkBox(insertKashida(Star.ARABIC_NAMES[name]), SVGToolKit.FONT_SIZES.small);
+            return right - left;
+          }),
+        );
+        for (const { name, ink } of curvedStarNames(a)) {
+          expect(ink.right - ink.left, `${location} ${name}`).to.be.closeTo(1.5 * widest, 0.5);
+        }
+      }
+    });
+
+    it('moves a modern rete label left to avoid a star on the right', () => {
+      for (const language of ['english', 'arabic'] as const) {
+        for (const location of [undefined, '333900S 1511200E']) {
+          const a = curvedNamesAstrolabe(language, location);
+          const names = curvedStarNames(a);
+          // For upright text, the name lies to the right (1) or left (−1) of its star.
+          const sideOf = (star: Star) => {
+            const text = language === 'arabic' ? Star.ARABIC_NAMES[star.name] : star.name;
+            const { bearing, radius, side } = names.find(({ name }) => name === text)!;
+            const centre = curvedNameCentre(a, radius);
+            const { x, y } = starPlace(a, star);
+            const starBearing = (Math.atan2(x - centre.x, -y - centre.y) * 180) / Math.PI;
+            return Math.sign(side * (((bearing - starBearing + 540) % 360) - 180));
+          };
+          // Bellatrix lies 15.5 units left of Betelgeuse, leaving too little room on the right for its name.
+          const [betelgeuse, bellatrix] = Star.getStarsList(a.location.latHemisphere).filter(({ name }) =>
+            ['Betelg', 'Betelgeuse', 'Bellatrix'].includes(name),
+          );
+          expect(sideOf(bellatrix), `${language} ${location}`).to.equal(-1);
+          expect(sideOf(betelgeuse), `${language} ${location}`).to.equal(1);
+        }
+      }
+    });
+
+    it('keeps modern rete labels clear of the ecliptic ring', () => {
+      for (const language of ['english', 'arabic'] as const) {
+        for (const location of [undefined, '333900S 1511200E']) {
+          const a = curvedNamesAstrolabe(language, location);
+          const zodiacRadius = (a.capricornRadius + a.cancerRadius) / 2;
+          const eclipticCentre = curvedNameCentre(a, 0);
+          const names = curvedStarNames(a);
+          expect(names).to.have.length(Star.getStarsList(a.location.latHemisphere).length);
+          for (const { name, bearing, radius, side, ink } of names) {
+            // Sample the ink boundary relative to the label circle and measure distances from the ecliptic centre.
+            const centre = curvedNameCentre(a, radius);
+            const half = (ink.right - ink.left) / 2 / radius;
+            const [inner, outer] =
+              side > 0 ? [radius + ink.bottom, radius + ink.top] : [radius - ink.top, radius - ink.bottom];
+            const distances = [-1, -0.5, 0, 0.5, 1].flatMap((part) =>
+              [inner, outer].map((r) => {
+                const angle = (bearing * Math.PI) / 180 + part * half;
+                return Math.hypot(centre.x + r * Math.sin(angle), centre.y + r * Math.cos(angle) - eclipticCentre.y);
+              }),
+            );
+            const isOffRing = Math.min(...distances) >= zodiacRadius || Math.max(...distances) <= zodiacRadius - 25;
+            expect(isOffRing, `${language} ${name}`).to.equal(true);
+          }
+        }
+      }
+    });
   });
 
   it('points at every star on the classic rete from the open, with no holes in the brass', () => {

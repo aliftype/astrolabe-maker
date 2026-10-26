@@ -473,6 +473,14 @@ export const RETE_CONTROLS: Control[] = [
     get: (a) => a.eclipticDivision,
     set: (a, value: EclipticDivision) => (a.eclipticDivision = value),
   },
+  {
+    kind: 'checkbox',
+    label: 'rete-curved-star-names',
+    title: 'rete-curved-star-names-tooltip',
+    get: (a) => a.hasCurvedStarNames,
+    set: (a, v) => (a.hasCurvedStarNames = v),
+    enabled: (a) => a.reteType === 'modern',
+  },
 ];
 
 export const VARIATIONS_CONTROLS: Control[] = [

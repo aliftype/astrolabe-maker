@@ -517,6 +517,8 @@ export class Astrolabe {
   reteType: ReteType;
   /** The smallest division of the rete's ecliptic scale, in degrees. */
   eclipticDivision: EclipticDivision = 1;
+  /** Curve star names on the modern rete. Stretch Arabic names to 1.5 times the width of the widest name. */
+  hasCurvedStarNames: boolean;
 
   /** radius of the tropic of capricorn in points */
   capricornRadius: number;
@@ -607,6 +609,7 @@ export class Astrolabe {
     this.showHorizonPlate = false;
 
     this.reteType = 'classic';
+    this.hasCurvedStarNames = false;
 
     this.topLeft = 'unequal-hours'; // Unequal hours
     this.topRight = 'unequal-hours'; // Unequal hours

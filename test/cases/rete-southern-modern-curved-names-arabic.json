@@ -1,0 +1,12 @@
+{
+  "components": ["AstrolabeRete"],
+  "settings": {
+    "location": "333900S 1511200E",
+    "locationName": "Sydney",
+    "reteType": "modern",
+    "hasCurvedStarNames": true,
+    "inscriptionLanguage": "arabic",
+    "scaleNumerals": "abjad",
+    "eclipticDivision": 3
+  }
+}

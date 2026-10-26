@@ -562,11 +562,26 @@ function writeBentName(
 ): void {
   const side = bearing < 90 || bearing > 270 ? 1 : -1;
   const { baselineRadius } = SVGToolKit.fitLabelsInBand(face, [name], inner, outer, 2 * Math.PI, 1, size, side);
+  writeBentNameAtRadius(ctx, face, size, name, centre, baselineRadius, bearing, side, isArabic);
+}
+
+/** Centre the name at the given bearing in degrees on a circular baseline. Side 1 faces outwards and −1 inwards. */
+function writeBentNameAtRadius(
+  ctx: GraphicsContext,
+  face: Font,
+  size: number,
+  name: string,
+  centre: Point,
+  radius: number,
+  bearing: number,
+  side: 1 | -1,
+  isArabic: boolean,
+): void {
   ctx.save();
   ctx.translate(centre.x, -centre.y);
-  if (isArabic) fillInkCentredBentText(ctx, face, size, name, toRadians(bearing - 90), baselineRadius, side);
-  else if (side > 0) SVGToolKit.drawOutsideCircularText(ctx, name, size, bearing - 90, baselineRadius);
-  else SVGToolKit.drawInsideCircularText(ctx, name, size, bearing - 90, baselineRadius);
+  if (isArabic) fillInkCentredBentText(ctx, face, size, name, toRadians(bearing - 90), radius, side);
+  else if (side > 0) SVGToolKit.drawOutsideCircularText(ctx, name, size, bearing - 90, radius);
+  else SVGToolKit.drawInsideCircularText(ctx, name, size, bearing - 90, radius);
   ctx.restore();
 }
 
@@ -1276,22 +1291,47 @@ function locateStar(astrolabe: Astrolabe, ra: number, dec: number): { x: number;
   return { x: radius * Math.cos(toRadians(angle)), y: radius * Math.sin(toRadians(angle)) };
 }
 
-/** Start to the right of the star. Try the left if another star or label blocks the way. */
-function drawStars(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+/** Clearance between each star and the ink of its label. */
+const STAR_NAME_GAP = 1.5;
+
+/**
+ * Project stars and select their names and fonts. For curved Arabic names, insert one kashida per joined run and
+ * stretch to 1.5 times the widest name.
+ */
+function modernReteStars(fonts: FontSet, astrolabe: Astrolabe): { at: Point; name: string; face: Font }[] {
   const isArabic = astrolabe.inscriptionLanguage === 'arabic';
-  const family = isArabic ? 'arabic' : 'serif';
-  const face = fonts.get(family)!;
-  const size = FONT_SIZES.small;
-  // Minimum clearance from the star and its neighbours.
-  const gap = 1.5;
-  const zodiacRadius = (astrolabe.capricornRadius + astrolabe.cancerRadius) / 2;
-  const ringCentre = { x: 0, y: astrolabe.capricornRadius - zodiacRadius };
+  const isElongated = isArabic && astrolabe.hasCurvedStarNames;
+  const face = fonts.get(isArabic ? 'arabic' : 'serif')!;
   const t = AstroMath.getT(astrolabe.epochYear);
   const stars = Star.getStarsList(astrolabe.location.latHemisphere).map((star) => {
     const { precessedRA, precessedDec } = AstroMath.precess(star.ra, star.dec, t);
     const name = isArabic ? Star.ARABIC_NAMES[star.name] : star.name;
-    return { at: locateStar(astrolabe, precessedRA, precessedDec), name, ink: face.inkBox(name, size) };
+    return {
+      at: locateStar(astrolabe, precessedRA, precessedDec),
+      name: isElongated ? insertKashida(name) : name,
+      face,
+    };
   });
+  if (!isElongated) return stars;
+  const size = FONT_SIZES.small;
+  const widest = Math.max(
+    ...stars.map(({ name }) => {
+      const { left, right } = face.inkBox(name, size);
+      return right - left;
+    }),
+  );
+  return stars.map((star) => ({ ...star, face: elongate(face, star.name, size, 1.5 * widest) }));
+}
+
+/** Start to the right of the star. Try the left if another star or label blocks the way. */
+function drawStars(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+  const isArabic = astrolabe.inscriptionLanguage === 'arabic';
+  const family = isArabic ? 'arabic' : 'serif';
+  const size = FONT_SIZES.small;
+  const gap = STAR_NAME_GAP;
+  const zodiacRadius = (astrolabe.capricornRadius + astrolabe.cancerRadius) / 2;
+  const ringCentre = { x: 0, y: astrolabe.capricornRadius - zodiacRadius };
+  const stars = modernReteStars(fonts, astrolabe).map((star) => ({ ...star, ink: star.face.inkBox(star.name, size) }));
   // Bounds of stars and labels already placed, with y up.
   const taken: Box[] = stars.map(({ at }) => ({ left: at.x - 1, right: at.x + 1, bottom: at.y - 1, top: at.y + 1 }));
   // Returns whether a box comes within a line across, or the gap up or down, of another star's dot or a name.
@@ -1351,6 +1391,139 @@ function drawStars(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): 
 }
 
 /**
+ * Keep each name upright on a circle through its star. Inside the ecliptic ring, use concentric circles. Outside it,
+ * shift the centre towards the pole as the radius increases. Prefer the right side of the star unless another star or
+ * label is in the way.
+ */
+function drawStarsWithCurvedNames(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+  const isArabic = astrolabe.inscriptionLanguage === 'arabic';
+  const family = isArabic ? 'arabic' : 'serif';
+  const size = FONT_SIZES.small;
+  const gap = STAR_NAME_GAP;
+  const edge = astrolabe.innerLimbRadius;
+  const zodiacRadius = (astrolabe.capricornRadius + astrolabe.cancerRadius) / 2;
+  const ringInner = zodiacRadius - ECLIPTIC_RING.width;
+  const ringCentre = { x: 0, y: astrolabe.capricornRadius - zodiacRadius };
+  type Circle = { centre: Point; radius: number };
+  // Interpolate from the ecliptic (0) to the plate edge (1).
+  const crescentCircle = (step: number): Circle => ({
+    centre: { x: 0, y: ringCentre.y * (1 - step) },
+    radius: zodiacRadius + step * (edge - zodiacRadius),
+  });
+  // Solve for the circle through the point. Only the quadratic root between 0 and 1 lies in the crescent.
+  const crescentStep = ({ x, y }: Point) => {
+    const grow = edge - zodiacRadius;
+    const a = ringCentre.y ** 2 - grow ** 2;
+    const b = 2 * (y - ringCentre.y) * ringCentre.y - 2 * zodiacRadius * grow;
+    const c = (y - ringCentre.y) ** 2 + x ** 2 - zodiacRadius ** 2;
+    return (-b - Math.sqrt(b ** 2 - 4 * a * c)) / (2 * a);
+  };
+  // Bearing in radians and distance from the centre.
+  const polar = (point: Point, centre: Point) => {
+    const from = { x: point.x - centre.x, y: point.y - centre.y };
+    return { bearing: toRadians(bearingOf(from)), distance: Math.hypot(from.x, from.y) };
+  };
+  // Candidate label arc with centre bearing and angular half-width in radians, inner and outer ink radii and text
+  // orientation.
+  type LabelArc = Circle & { middle: number; half: number; inner: number; outer: number; side: 1 | -1 };
+  // Sample the label boundary at roughly one-unit intervals.
+  const outlineOf = ({ centre, middle, half, inner, outer }: LabelArc): Point[] => {
+    const at = (bearing: number, radius: number) => ({
+      x: centre.x + radius * Math.sin(bearing),
+      y: centre.y + radius * Math.cos(bearing),
+    });
+    const [along, across] = [Math.ceil(2 * half * outer), Math.ceil(outer - inner)];
+    return [
+      ...Array.from({ length: along + 1 }, (_, i) => middle - half + (2 * half * i) / along).flatMap((bearing) => [
+        at(bearing, inner),
+        at(bearing, outer),
+      ]),
+      ...Array.from({ length: across + 1 }, (_, i) => inner + ((outer - inner) * i) / across).flatMap((radius) => [
+        at(middle - half, radius),
+        at(middle + half, radius),
+      ]),
+    ];
+  };
+  // Test the point against the label with separate tangential and radial margins.
+  const pointInLabel = (point: Point, place: LabelArc, along: number, across: number) => {
+    const { bearing, distance } = polar(point, place.centre);
+    const angleFromCentre = bearing - place.middle - 2 * Math.PI * Math.round((bearing - place.middle) / (2 * Math.PI));
+    return (
+      Math.abs(angleFromCentre) < place.half + along / distance &&
+      distance > place.inner - across &&
+      distance < place.outer + across
+    );
+  };
+  // Check the label's clearance from the ring.
+  const isOnRing = (place: LabelArc) => {
+    const distances = outlineOf(place).map((point) => polar(point, ringCentre).distance);
+    return Math.min(...distances) < zodiacRadius + gap && Math.max(...distances) > ringInner - gap;
+  };
+  const stars = modernReteStars(fonts, astrolabe).map((star) => ({ ...star, ink: star.face.inkBox(star.name, size) }));
+  const placed: { place: LabelArc; outline: Point[] }[] = [];
+  // Allow a line's width along the arc and the specified gap across it when checking for nearby stars and names.
+  const isCrowded = (place: LabelArc, own: number) => {
+    const outline = outlineOf(place);
+    return (
+      stars.some(({ at }, i) => i !== own && pointInLabel(at, place, size + 1, gap + 1)) ||
+      placed.some(
+        (other) =>
+          other.outline.some((point) => pointInLabel(point, place, size, gap)) ||
+          outline.some((point) => pointInLabel(point, other.place, 0, 0)),
+      )
+    );
+  };
+  ctx.save();
+  ctx.font = `${size}px ${family}`;
+  stars.forEach(({ at, name, face, ink }, i) => {
+    const width = ink.right - ink.left;
+    // Place the name on the right or, for −1, on the left. Keep it upright by reading clockwise above the circle
+    // centre and anticlockwise below it.
+    const nameOn = ({ centre, radius }: Circle, toRight: number): LabelArc => {
+      const { bearing } = polar(at, centre);
+      const side = Math.cos(bearing) > 0 ? 1 : -1;
+      return {
+        centre,
+        radius,
+        middle: bearing + (toRight * side * (gap + width / 2)) / radius,
+        half: width / 2 / radius,
+        inner: radius + (side > 0 ? ink.bottom : -ink.top),
+        outer: radius + (side > 0 ? ink.top : -ink.bottom),
+        side,
+      };
+    };
+    // Use the nearer clear circle inside or outside the ring.
+    const { distance } = polar(at, ringCentre);
+    const offRing = (toRight: number) => {
+      let radius = Math.min(distance, ringInner);
+      while (isOnRing(nameOn({ centre: ringCentre, radius }, toRight))) radius -= 0.25;
+      let step = distance > zodiacRadius ? crescentStep(at) : 0;
+      while (isOnRing(nameOn(crescentCircle(step), toRight))) step += 0.002;
+      const outside = crescentCircle(step);
+      const outward = Math.abs(outside.radius - polar(at, outside.centre).distance);
+      return nameOn(distance - radius < outward ? { centre: ringCentre, radius } : outside, toRight);
+    };
+    const circle =
+      distance <= ringInner
+        ? { centre: ringCentre, radius: distance }
+        : distance >= zodiacRadius
+          ? crescentCircle(crescentStep(at))
+          : undefined;
+    const sides = circle ? [nameOn(circle, 1), nameOn(circle, -1)] : [];
+    const moved = sides.length && !sides.some(isOnRing) ? sides : [offRing(1), offRing(-1)];
+    const place =
+      [...sides, ...moved].find((candidate) => !isOnRing(candidate) && !isCrowded(candidate, i)) ?? moved[0];
+    placed.push({ place, outline: outlineOf(place) });
+    ctx.beginPath();
+    ctx.arc(at.x, -at.y, 1, 0, 2 * Math.PI);
+    ctx.fill();
+    const { centre, radius, middle, side } = place;
+    writeBentNameAtRadius(ctx, face, size, name, centre, radius, toDegrees(middle), side, isArabic);
+  });
+  ctx.restore();
+}
+
+/**
  * Draws the rete and rules
  * @param astrolabe Astrolabe containing settings
  * @returns returns String containing SVG code for Rete printing
@@ -1371,6 +1544,8 @@ export function createRete(fonts: FontSet, astrolabe: Astrolabe): string {
 
   if (astrolabe.reteType === 'classic' || astrolabe.reteType === 'classic-with-zodiac') {
     drawStarPointers(ctx, fonts, astrolabe);
+  } else if (astrolabe.hasCurvedStarNames) {
+    drawStarsWithCurvedNames(ctx, fonts, astrolabe);
   } else {
     drawStars(ctx, fonts, astrolabe);
   }

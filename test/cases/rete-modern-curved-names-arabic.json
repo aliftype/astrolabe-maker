@@ -1,0 +1,10 @@
+{
+  "components": ["AstrolabeRete"],
+  "settings": {
+    "reteType": "modern",
+    "hasCurvedStarNames": true,
+    "inscriptionLanguage": "arabic",
+    "scaleNumerals": "abjad",
+    "eclipticDivision": 3
+  }
+}

@@ -414,6 +414,9 @@ rete-ecliptic-scale-tooltip =
     .title = { rete-ecliptic-scale }
 rete-ecliptic-scale-3 = تقسيم كل ٣° وترقيم كل ٦°
 rete-ecliptic-scale-1 = تقسيم كل درجة وترقيم كل ١٠°
+rete-curved-star-names = أسماء كواكب مقوسة
+rete-curved-star-names-tooltip =
+    .title = اكتب أسماء الكواكب على دوائر حول مركز منطقة البروج
 
 ## Astrolabe Variations tab
 

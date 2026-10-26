@@ -295,6 +295,8 @@ export type MessageId =
   | 'rete-ecliptic-scale-tooltip'
   | 'rete-ecliptic-scale-3'
   | 'rete-ecliptic-scale-1'
+  | 'rete-curved-star-names'
+  | 'rete-curved-star-names-tooltip'
   | 'variations-caption'
   | 'variations-universal'
   | 'variations-universal-tooltip'

@@ -423,6 +423,9 @@ rete-ecliptic-scale-tooltip =
     .title = { rete-ecliptic-scale }
 rete-ecliptic-scale-3 = 3° steps, labels every 6°
 rete-ecliptic-scale-1 = 1° steps, labels every 10°
+rete-curved-star-names = Curved star names
+rete-curved-star-names-tooltip =
+    .title = Write the star names along circles round the centre of the ecliptic
 
 ## Astrolabe Variations tab
 
