@@ -457,6 +457,7 @@ export const BACK_CONTROLS: Control[] = [
 ];
 
 export const RETE_CONTROLS: Control[] = [
+  { kind: 'caption', label: 'rete-options' },
   {
     kind: 'select',
     label: 'rete-style',
@@ -480,6 +481,15 @@ export const RETE_CONTROLS: Control[] = [
     get: (a) => a.hasCurvedStarNames,
     set: (a, v) => (a.hasCurvedStarNames = v),
     enabled: (a) => a.reteType === 'modern',
+  },
+  { kind: 'caption', label: 'rete-rules-options' },
+  {
+    kind: 'checkbox',
+    label: 'rete-signed-declinations',
+    title: 'rete-signed-declinations-tooltip',
+    get: (a) => a.hasSignedDeclinations,
+    set: (a, v) => (a.hasSignedDeclinations = v),
+    enabled: (a) => !a.hasAbjadScales,
   },
 ];
 

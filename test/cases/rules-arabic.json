@@ -1,0 +1,9 @@
+{
+  "components": ["AstrolabeRules", "AstrolabeRulesSheet", "AstrolabeAlidadeSheet"],
+  "settings": {
+    "inscriptionLanguage": "arabic",
+    "scaleNumerals": "abjad",
+    "backScaleLayout": "cells",
+    "showEquationOfTime": true
+  }
+}

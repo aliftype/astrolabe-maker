@@ -68,9 +68,9 @@ tab-back = Back
 tab-back-button =
     .title = Back options
     .aria-label = { tab-back }
-tab-rete = Rete and Rules
+tab-rete = Rete
 tab-rete-button =
-    .title = Rete and Rules options
+    .title = Rete options
     .aria-label = { tab-rete }
 tab-variations = Astrolabe Variations
 tab-variations-button =
@@ -419,8 +419,9 @@ back-equation-of-time = Show equation of time
 back-equation-of-time-tooltip =
     .title = Show equation of time
 
-## Rete and Rules tab
+## Rete tab
 
+rete-options = Rete
 rete-style = Rete style
 rete-style-tooltip =
     .title = Select the type of rete
@@ -435,6 +436,10 @@ rete-ecliptic-scale-1 = 1° steps, labels every 10°
 rete-curved-star-names = Curved star names
 rete-curved-star-names-tooltip =
     .title = Write the star names along circles round the centre of the ecliptic
+rete-rules-options = Rules
+rete-signed-declinations = Signed declinations
+rete-signed-declinations-tooltip =
+    .title = Show southern declinations on the rule as negative numbers
 
 ## Astrolabe Variations tab
 

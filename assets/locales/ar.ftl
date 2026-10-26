@@ -64,9 +64,9 @@ tab-back = الظهر
 tab-back-button =
     .title = خيارات الظهر
     .aria-label = { tab-back }
-tab-rete = العنكبوت والمساطر
+tab-rete = العنكبوت
 tab-rete-button =
-    .title = خيارات العنكبوت والمساطر
+    .title = خيارات العنكبوت
     .aria-label = { tab-rete }
 tab-variations = تنويعات الأسطرلاب
 tab-variations-button =
@@ -409,8 +409,9 @@ back-equation-of-time = اعرض معادلة الزمن
 back-equation-of-time-tooltip =
     .title = اعرض معادلة الزمن
 
-## Rete and Rules tab
+## Rete tab
 
+rete-options = العنكبوت
 rete-style = طراز العنكبوت
 rete-style-tooltip =
     .title = اختر نوع العنكبوت
@@ -425,6 +426,10 @@ rete-ecliptic-scale-1 = تقسيم كل درجة وترقيم كل ١٠°
 rete-curved-star-names = أسماء كواكب مقوسة
 rete-curved-star-names-tooltip =
     .title = اكتب أسماء الكواكب على دوائر حول مركز منطقة البروج
+rete-rules-options = المساطر
+rete-signed-declinations = ميل موجب وسالب
+rete-signed-declinations-tooltip =
+    .title = اعرض الميل الجنوبي في المسطرة بأعداد سالبة
 
 ## Astrolabe Variations tab
 
