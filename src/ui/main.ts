@@ -144,10 +144,17 @@ function uniqueIds(container: Element): void {
   }
 }
 
+/** Previously shown tab and pages, used to identify newly added pages. */
+let shownTab: Tab | undefined;
+let shownPages: Page[] = [];
+
+/** Scroll the selected tab to the first newly added page. */
 function render(): void {
+  const pages = includedPages([activeTab]);
+  const added = activeTab === shownTab ? pages.find((page) => !shownPages.includes(page)) : undefined;
+  [shownTab, shownPages] = [activeTab, pages];
   preview.replaceChildren();
-  for (const page of activeTab.pages) {
-    if (page.included && !page.included()) continue;
+  for (const page of pages) {
     const figure = document.createElement('figure');
     try {
       figure.innerHTML = page.createPage();
@@ -166,6 +173,7 @@ function render(): void {
     localize(empty, 'no-pages');
     preview.append(empty);
   }
+  if (added) preview.children[pages.indexOf(added)].scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
 /** The zoom factor of the preview pages, 1 for pages that fit the preview. */
