@@ -98,10 +98,13 @@ function buildRete(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.stroke();
 
   //mark rim of rete
-  ctx.strokeStyle = ctx.fillStyle = '#000000';
-  ctx.beginPath();
-  ctx.arc(0, 0, plateEdge, 0, 2 * Math.PI);
-  ctx.stroke();
+  // Only the modern rete needs a cutting line at the plate edge.
+  if (reteType === 'modern') {
+    ctx.strokeStyle = ctx.fillStyle = '#000000';
+    ctx.beginPath();
+    ctx.arc(0, 0, plateEdge, 0, 2 * Math.PI);
+    ctx.stroke();
+  }
 
   // ==================== End Create Rete ====================
 }
