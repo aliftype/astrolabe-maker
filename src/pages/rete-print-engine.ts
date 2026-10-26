@@ -23,7 +23,7 @@ import { elongate, insertKashida } from '../kashida.ts';
 import { Star } from '../star.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toDegrees, toRadians } from '../math/astro-math.ts';
-import type { Font, FontSet } from '../graphics/font.ts';
+import type { Box, Font, FontSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
@@ -1276,29 +1276,78 @@ function locateStar(astrolabe: Astrolabe, ra: number, dec: number): { x: number;
   return { x: radius * Math.cos(toRadians(angle)), y: radius * Math.sin(toRadians(angle)) };
 }
 
-function placeStar(ctx: GraphicsContext, astrolabe: Astrolabe, star: Star): void {
-  const starLocation = locateStar(astrolabe, star.ra, star.dec);
-
-  ctx.beginPath();
-  ctx.arc(starLocation.x, -starLocation.y, 1, 0, 2 * Math.PI);
-  ctx.fill();
-  ctx.beginPath();
-  // Label Star
-  ctx.font = `${FONT_SIZES.small}px serif`;
-  ctx.fillText(' ' + star.name, starLocation.x, -starLocation.y);
-}
-
-function drawStars(ctx: GraphicsContext, astrolabe: Astrolabe): void {
-  //get star position
-  // ================ Draw Stars =================
-  const stars = Star.getStarsList(astrolabe.location.latHemisphere);
-  for (const star of stars) {
-    const star1 = AstroMath.precess(star.ra, star.dec, AstroMath.getT(astrolabe.epochYear));
-    star.ra = star1.precessedRA;
-    star.dec = star1.precessedDec;
-    placeStar(ctx, astrolabe, star);
+/** Start to the right of the star. Try the left if another star or label blocks the way. */
+function drawStars(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+  const isArabic = astrolabe.inscriptionLanguage === 'arabic';
+  const family = isArabic ? 'arabic' : 'serif';
+  const face = fonts.get(family)!;
+  const size = FONT_SIZES.small;
+  // Minimum clearance from the star and its neighbours.
+  const gap = 1.5;
+  const zodiacRadius = (astrolabe.capricornRadius + astrolabe.cancerRadius) / 2;
+  const ringCentre = { x: 0, y: astrolabe.capricornRadius - zodiacRadius };
+  const t = AstroMath.getT(astrolabe.epochYear);
+  const stars = Star.getStarsList(astrolabe.location.latHemisphere).map((star) => {
+    const { precessedRA, precessedDec } = AstroMath.precess(star.ra, star.dec, t);
+    const name = isArabic ? Star.ARABIC_NAMES[star.name] : star.name;
+    return { at: locateStar(astrolabe, precessedRA, precessedDec), name, ink: face.inkBox(name, size) };
+  });
+  // Bounds of stars and labels already placed, with y up.
+  const taken: Box[] = stars.map(({ at }) => ({ left: at.x - 1, right: at.x + 1, bottom: at.y - 1, top: at.y + 1 }));
+  // Returns whether a box comes within a line across, or the gap up or down, of another star's dot or a name.
+  const isCrowded = (box: Box, own: number) =>
+    taken.some(
+      (other, i) =>
+        i !== own &&
+        other.left < box.right + size &&
+        other.right > box.left - size &&
+        other.bottom < box.top + gap &&
+        other.top > box.bottom - gap,
+    );
+  // Check the minimum and maximum distances from the ring centre against the required clearance.
+  const isOnRing = ({ left, right, bottom, top }: Box) => {
+    const [x0, x1, y0, y1] = [left - ringCentre.x, right - ringCentre.x, bottom - ringCentre.y, top - ringCentre.y];
+    const nearest = Math.hypot(Math.max(x0, 0, -x1), Math.max(y0, 0, -y1));
+    const farthest = Math.hypot(Math.max(-x0, x1), Math.max(-y0, y1));
+    return nearest < zodiacRadius + gap && farthest > zodiacRadius - ECLIPTIC_RING.width - gap;
+  };
+  ctx.save();
+  ctx.font = `${size}px ${family}`;
+  if (isArabic) {
+    ctx.direction = 'rtl';
+    ctx.lang = 'ar';
   }
-  // ================ END Stars =================
+  ctx.textAlign = 'left';
+  stars.forEach(({ at, name, ink }, i) => {
+    // Leave the same gap on either side of the star.
+    const width = ink.right - ink.left;
+    const sides = [at.x + gap, at.x - gap - width].map((left): Box => ({
+      left,
+      right: left + width,
+      bottom: at.y + ink.bottom,
+      top: at.y + ink.top,
+    }));
+    // Move the box along the radius through the star.
+    const distance = Math.hypot(at.x - ringCentre.x, at.y - ringCentre.y);
+    const moved = (box: Box, shift: number): Box => {
+      const [dx, dy] = [(shift * (at.x - ringCentre.x)) / distance, (shift * (at.y - ringCentre.y)) / distance];
+      return { left: box.left + dx, right: box.right + dx, bottom: box.bottom + dy, top: box.top + dy };
+    };
+    // Move the box clear of the ring by the shorter route.
+    const offRing = (box: Box) => {
+      let shift = 0;
+      while (isOnRing(moved(box, shift)) && isOnRing(moved(box, -shift))) shift += 0.5;
+      return isOnRing(moved(box, shift)) ? moved(box, -shift) : moved(box, shift);
+    };
+    const places = [...sides, ...sides.map(offRing)];
+    const box = places.find((place) => !isOnRing(place) && !isCrowded(place, i)) ?? places[2];
+    taken.push(box);
+    ctx.beginPath();
+    ctx.arc(at.x, -at.y, 1, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.fillText(name, box.left - ink.left, -(box.bottom - ink.bottom));
+  });
+  ctx.restore();
 }
 
 /**
@@ -1323,7 +1372,7 @@ export function createRete(fonts: FontSet, astrolabe: Astrolabe): string {
   if (astrolabe.reteType === 'classic' || astrolabe.reteType === 'classic-with-zodiac') {
     drawStarPointers(ctx, fonts, astrolabe);
   } else {
-    drawStars(ctx, astrolabe);
+    drawStars(ctx, fonts, astrolabe);
   }
 
   zodiac(ctx, fonts, astrolabe);

@@ -1,0 +1,4 @@
+{
+  "components": ["AstrolabeRete"],
+  "settings": { "reteType": "modern", "inscriptionLanguage": "arabic", "scaleNumerals": "abjad", "eclipticDivision": 3 }
+}

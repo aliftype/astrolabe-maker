@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { Astrolabe } from '../../src/astrolabe.ts';
+import { Astrolabe, type ReteType } from '../../src/astrolabe.ts';
 import * as SVGToolKit from '../../src/graphics/svg-tool-kit.ts';
 import * as AstroMath from '../../src/math/astro-math.ts';
 import * as RetePrintEngine from '../../src/pages/rete-print-engine.ts';
@@ -16,12 +16,13 @@ const OBLIQUITY = (23.44 * Math.PI) / 180;
 /** The 3° scale has 60 numbered cells and 12 sign names, drawn after the star names. */
 const RING_LABELS = 72;
 
-/**
- * Returns an astrolabe with Arabic inscriptions and abjad numerals, its rete, and the text, without kashidas, and the
- * side of each bent label in the order they are drawn.
- */
-function arabicRete(location?: string): { a: Astrolabe; svg: string; labels: { text: string; side: number }[] } {
+/** Render the selected rete with Arabic inscriptions and abjad numerals. Keep the astrolabe, SVG and labels. */
+function arabicRete(
+  location?: string,
+  reteType: ReteType = 'classic',
+): { a: Astrolabe; svg: string; labels: { text: string; side: number }[] } {
   const a = new Astrolabe();
+  a.reteType = reteType;
   a.eclipticDivision = 3;
   a.inscriptionLanguage = 'arabic';
   a.scaleNumerals = 'abjad';
@@ -204,6 +205,62 @@ describe('RetePrintEngine', () => {
       ];
       const shown = Star.getStarsList(a.location.latHemisphere).filter((star) => !isOnRing(a, starPlace(a, star)));
       expect(written.sort()).to.deep.equal(shown.map(({ name }) => Star.ARABIC_NAMES[name]).sort());
+    }
+  });
+
+  it('labels modern rete stars in Arabic', () => {
+    for (const location of [undefined, '333900S 1511200E']) {
+      const { a, svg } = arabicRete(location, 'modern');
+      const written = [...svg.matchAll(/>([^<>]+)<\/text>/g)].map(([, text]) => text);
+      const names = Star.getStarsList(a.location.latHemisphere).map(({ name }) => Star.ARABIC_NAMES[name]);
+      expect(written.sort()).to.deep.equal(names.sort());
+    }
+  });
+
+  it('moves a modern rete label left to avoid a star on the right', () => {
+    for (const language of ['english', 'arabic'] as const) {
+      for (const location of [undefined, '333900S 1511200E']) {
+        const a = classicReteAstrolabe(location);
+        a.reteType = 'modern';
+        a.inscriptionLanguage = language;
+        const svg = RetePrintEngine.createRete(fonts, a);
+        // The name starts on the left (−1) or right (1) of its star.
+        const sideOf = (star: Star) => {
+          const name = language === 'arabic' ? Star.ARABIC_NAMES[star.name] : star.name;
+          const [, x] = svg.match(new RegExp(`matrix\\(1 0 0 1 (-?[\\d.]+) [^>]*>${name}</text>`))!;
+          return Math.sign(Number(x) - 306 - starPlace(a, star).x);
+        };
+        // Bellatrix lies 15.5 units left of Betelgeuse, leaving too little room on the right for its name.
+        const [betelgeuse, bellatrix] = Star.getStarsList(a.location.latHemisphere).filter(({ name }) =>
+          ['Betelg', 'Betelgeuse', 'Bellatrix'].includes(name),
+        );
+        expect(sideOf(bellatrix), `${language} ${location}`).to.equal(-1);
+        expect(sideOf(betelgeuse), `${language} ${location}`).to.equal(1);
+      }
+    }
+  });
+
+  it('keeps modern rete labels clear of the ecliptic ring', () => {
+    for (const language of ['english', 'arabic'] as const) {
+      for (const location of [undefined, '333900S 1511200E']) {
+        const a = classicReteAstrolabe(location);
+        a.reteType = 'modern';
+        a.inscriptionLanguage = language;
+        const face = fonts.get(language === 'arabic' ? 'arabic' : 'serif')!;
+        const zodiacRadius = (a.capricornRadius + a.cancerRadius) / 2;
+        // The ring's centre, from the centre of the page with y down.
+        const centre = { x: 0, y: zodiacRadius - a.capricornRadius };
+        const svg = RetePrintEngine.createRete(fonts, a);
+        for (const [, x, y, name] of svg.matchAll(/matrix\(1 0 0 1 (-?[\d.]+) (-?[\d.]+)\)[^>]*>([^<]+)<\/text>/g)) {
+          // The name's ink, from the ring's centre.
+          const ink = face.inkBox(name, SVGToolKit.FONT_SIZES.small);
+          const [left, right] = [ink.left, ink.right].map((inkX) => Number(x) - 306 + inkX - centre.x);
+          const [top, bottom] = [ink.top, ink.bottom].map((inkY) => Number(y) - 396 - inkY - centre.y);
+          const nearest = Math.hypot(Math.max(left, 0, -right), Math.max(top, 0, -bottom));
+          const farthest = Math.hypot(Math.max(-left, right), Math.max(-top, bottom));
+          expect(nearest >= zodiacRadius || farthest <= zodiacRadius - 25, `${language} ${name}`).to.equal(true);
+        }
+      }
     }
   });
 
