@@ -15,7 +15,7 @@ function front(location: string, showAllTwilightLines: boolean): { a: Astrolabe;
   const a = new Astrolabe();
   a.location.setLocation(location);
   a.showAllTwilightLines = showAllTwilightLines;
-  return { a, svg: FrontPrintEngine.createFront(fonts, a) };
+  return { a, svg: FrontPrintEngine.createPlate(fonts, a) };
 }
 
 function fmt(v: number): string {
@@ -53,7 +53,7 @@ function arabicHorizonPlate(): { a: Astrolabe; svg: string; faces: FontSet } {
   a.showHorizonPlate = true;
   const faces = new FontSet(fonts);
   setInscriptionFonts(faces, a);
-  return { a, svg: FrontPrintEngine.createFront(faces, a), faces };
+  return { a, svg: FrontPrintEngine.createPlate(faces, a), faces };
 }
 
 /** Rotate anticlockwise by whole quarter turns. */
@@ -186,7 +186,7 @@ describe('FrontPrintEngine', () => {
       const a = new Astrolabe();
       a.location.setLocation(`${latitude} 0800809W`);
       a.degreeInterval = 10;
-      const svg = FrontPrintEngine.createFront(fonts, a);
+      const svg = FrontPrintEngine.createPlate(fonts, a);
       expect(svg, latitude).to.not.match(/NaN/);
       const radii = [...svg.matchAll(/A([\d.e+]+) /g)].map((m) => Number(m[1]));
       expect(Math.max(...radii), `${latitude}: largest arc radius ${Math.max(...radii)}`).to.be.lessThan(1e6);
@@ -278,7 +278,7 @@ describe('FrontPrintEngine', () => {
   it('writes the location, longitude and time correction on the plate when shown', () => {
     const a = new Astrolabe();
     const texts = () =>
-      [...FrontPrintEngine.createFront(fonts, a).matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(([, text]) => text);
+      [...FrontPrintEngine.createPlate(fonts, a).matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(([, text]) => text);
     expect(texts()).to.include.members([
       'Cairo, Egypt',
       'Longitude: 31° 14′E',
@@ -291,7 +291,7 @@ describe('FrontPrintEngine', () => {
     a.plateLabels = 'detailed';
     a.location.locationName = 'القاهرة، مصر';
     // Justifying the inscription may elongate the name with kashidas.
-    const svg = FrontPrintEngine.createFront(fonts, a).replaceAll('ـ', '');
+    const svg = FrontPrintEngine.createPlate(fonts, a).replaceAll('ـ', '');
     expect(svg, 'the city without its country').to.match(/direction="rtl" xml:lang="ar"[^>]*>القاهرة</);
     expect(svg).to.not.include('مصر');
   });
@@ -301,7 +301,7 @@ describe('FrontPrintEngine', () => {
     a.showUnequalHoursLines = true;
     a.degreeInterval = 10;
     a.location.setLocation('300345N 0311459E');
-    const svg = FrontPrintEngine.createFront(fonts, a);
+    const svg = FrontPrintEngine.createPlate(fonts, a);
     /** Find all occurrences with their positions and rotations, ignoring kashidas. The plate centre is (306, 396). */
     const textPlacements = (text: string) =>
       [
@@ -393,7 +393,7 @@ describe('FrontPrintEngine', () => {
     const a = arabicAstrolabe();
     a.showLongitude = false;
     a.location.setLocation('300345N 0311459E');
-    const svg = FrontPrintEngine.createFront(fonts, a);
+    const svg = FrontPrintEngine.createPlate(fonts, a);
     const [latitudeLabel, latitude, hoursLabel, hours] = ['عرض', 'ل ج', 'ساعاته', 'يج نو'].map((text) => {
       const [, , , , x, y] = svg
         .replaceAll('ـ', '')
@@ -414,7 +414,7 @@ describe('FrontPrintEngine', () => {
       const a = arabicAstrolabe();
       a.showUnequalHoursLines = true;
       a.location.setLocation(`${latitude} 0311459E`);
-      const svg = FrontPrintEngine.createFront(fonts, a);
+      const svg = FrontPrintEngine.createPlate(fonts, a);
       expect(svg, latitude).to.not.match(/NaN|Infinity/);
       // The names are horizontal text at the equator and bent outlines elsewhere.
       const outlines = svg.match(/<path d="M[^"]*Q[^"]*" fill="#000000"\/>/g) ?? [];
@@ -431,7 +431,6 @@ describe('FrontPrintEngine', () => {
       a.scaleNumerals = scaleNumerals;
       a.degreeScaleType = '0-360';
       a.hourMarkings = 'none';
-      a.frontPrintOption = 'mater-only';
       // Each number is a bent outline.
       const numberOutlines = bentOutlines(FrontPrintEngine.createFront(fonts, a));
       expect(numberOutlines, scaleNumerals).to.have.length(72);
@@ -457,7 +456,6 @@ describe('FrontPrintEngine', () => {
       a.scaleNumerals = 'abjad';
       a.degreeScaleType = degreeScaleType;
       a.hourMarkings = 'none';
-      a.frontPrintOption = 'mater-only';
       return bentOutlines(FrontPrintEngine.createFront(fonts, a));
     };
     /** Compare outlines after a quarter turn clockwise about the centre. */
@@ -479,13 +477,14 @@ describe('FrontPrintEngine', () => {
     const settingsList: Partial<Astrolabe>[] = [
       { degreeScaleType: '0-360', hourMarkings: 'digits' },
       { showHorizonPlate: true },
-      { frontPrintOption: 'mater-and-nauticum' },
+      { hasNauticum: true },
     ];
     for (const settings of settingsList) {
       const a = Object.assign(new Astrolabe(), settings);
       a.scaleNumerals = 'abjad';
       a.textNumerals = 'abjad';
-      const textsWithDigits = FrontPrintEngine.createFront(fonts, a).match(/<text[^>]*>[^<]*[0-9][^<]*<\/text>/g);
+      const pages = FrontPrintEngine.createFront(fonts, a) + FrontPrintEngine.createPlate(fonts, a);
+      const textsWithDigits = pages.match(/<text[^>]*>[^<]*[0-9][^<]*<\/text>/g);
       expect(textsWithDigits, JSON.stringify(settings)).to.equal(null);
     }
   });
@@ -493,7 +492,7 @@ describe('FrontPrintEngine', () => {
   it('fits abjad labels inside the nauticum cells without touching ticks or borders', () => {
     const a = new Astrolabe();
     a.scaleNumerals = 'abjad';
-    a.frontPrintOption = 'mater-and-nauticum';
+    a.hasNauticum = true;
     const svg = FrontPrintEngine.createFront(fonts, a);
     // Measure inwards from the box edge. The ticks start at 20 units, 5° ticks end at 12 and the outer line sits at
     // 4.
@@ -520,7 +519,6 @@ describe('FrontPrintEngine', () => {
   it('uses abjad on the hour scale', () => {
     const a = arabicAstrolabe();
     a.hourMarkings = 'digits';
-    a.frontPrintOption = 'mater-only';
     const hourOutlines = bentOutlines(FrontPrintEngine.createFront(fonts, a));
     expect(hourOutlines).to.have.length(24);
     hourOutlines.forEach((points, i) => {
@@ -800,7 +798,7 @@ describe('FrontPrintEngine', () => {
       a.showLongitude = showLongitude;
       const faces = new FontSet(fonts);
       setInscriptionFonts(faces, a);
-      const svg = FrontPrintEngine.createFront(faces, a);
+      const svg = FrontPrintEngine.createPlate(faces, a);
       const cells = FrontPrintEngine.detailedPlateInscription(a).flat();
       const numbers = new Set(cells.flatMap((runs) => runs.filter((_, i) => i % 2)));
       const words = new Set(cells.flatMap((runs) => runs.flatMap((run, i) => (i % 2 ? [run] : run.split(' ')))));
@@ -849,7 +847,7 @@ describe('FrontPrintEngine', () => {
 
   it('sets Arabic inscriptions in the Astrolabe font, right to left', () => {
     const a = arabicAstrolabe();
-    const svg = FrontPrintEngine.createFront(fonts, a);
+    const svg = FrontPrintEngine.createPlate(fonts, a);
     expect(svg.replaceAll('ـ', '')).to.match(
       /<text [^>]*font-family="Astrolabe" direction="rtl" xml:lang="ar"[^>]*>عرض</,
     );
@@ -869,7 +867,7 @@ describe('FrontPrintEngine', () => {
       a.inscriptionNumberFeatures.arabic = features;
       const faces = new FontSet(fonts);
       setInscriptionFonts(faces, a);
-      const svg = FrontPrintEngine.createFront(faces, a);
+      const svg = FrontPrintEngine.createPlate(faces, a);
       const lines = new Map<string, string[]>();
       for (const [, matrix, size, text] of svg.matchAll(
         /transform="matrix\(([^)]*)\)"[^>]*font-size="([^"]*)"[^>]*>([^<]*)<\/text>/g,
@@ -899,7 +897,7 @@ describe('FrontPrintEngine', () => {
     /** Returns the feature settings for the element containing the given text. */
     const featureSettings = (text: string) => {
       setInscriptionFonts(faces, a);
-      const svg = FrontPrintEngine.createFront(faces, a).replaceAll('ـ', '');
+      const svg = FrontPrintEngine.createPlate(faces, a).replaceAll('ـ', '');
       return svg.match(new RegExp(`font-feature-settings: ([^;"]*)[^>]*>${text}<`))![1];
     };
     expect(featureSettings('عرض'), 'dotless by default').to.equal("'ss01'");
@@ -916,7 +914,7 @@ describe('FrontPrintEngine', () => {
     const faces = new FontSet(fonts);
     const renderFront = () => {
       setInscriptionFonts(faces, a);
-      return FrontPrintEngine.createFront(faces, a);
+      return FrontPrintEngine.createFront(faces, a) + FrontPrintEngine.createPlate(faces, a);
     };
     // Apply the Arabic font to the limb's Roman numerals and degree labels too.
     a.inscriptionLanguage = 'arabic';
@@ -933,7 +931,7 @@ describe('FrontPrintEngine', () => {
     a.degreeScaleType = '0-360';
     const faces = new FontSet(fonts);
     setInscriptionFonts(faces, a);
-    const svg = FrontPrintEngine.createFront(faces, a);
+    const svg = FrontPrintEngine.createFront(faces, a) + FrontPrintEngine.createPlate(faces, a);
     expect(svg).to.match(/<text [^>]*>٣<\/text>/);
     expect(svg, 'no European digits left').to.not.match(/<text [^>]*>[^<]*[0-9][^<]*<\/text>/);
   });
@@ -945,7 +943,7 @@ describe('FrontPrintEngine', () => {
     const texts = (textNumerals: TextNumerals) => {
       a.textNumerals = textNumerals;
       setInscriptionFonts(faces, a);
-      const svg = FrontPrintEngine.createFront(faces, a);
+      const svg = FrontPrintEngine.createPlate(faces, a);
       return [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(([, text]) => text);
     };
     // Cairo, at 30°3′ and 31°14′ with a longest day of 13 hours 56 minutes and a time correction of 4 minutes 59

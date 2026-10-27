@@ -1,1 +1,1 @@
-{ "components": ["AstrolabeFront"], "settings": { "frontPrintOption": "mater-and-nauticum" } }
+{ "components": ["AstrolabeFront"], "settings": { "hasNauticum": true } }

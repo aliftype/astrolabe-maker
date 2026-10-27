@@ -60,14 +60,18 @@ toolbar-full-screen-button =
 
 ## Tabs: each has a panel heading and an icon button
 
-tab-front = Front
+tab-front = Mater (front)
 tab-front-button =
-    .title = Front options
+    .title = Mater (front) options
     .aria-label = { tab-front }
-tab-back = Back
+tab-back = Mater (back)
 tab-back-button =
-    .title = Back options
+    .title = Mater (back) options
     .aria-label = { tab-back }
+tab-plates = Plates
+tab-plates-button =
+    .title = Plates options
+    .aria-label = { tab-plates }
 tab-rete = Rete
 tab-rete-button =
     .title = Rete options
@@ -252,13 +256,6 @@ save-error = { $file } could not be drawn: { $message }
 
 ## Front tab
 
-front-show = Show
-front-show-tooltip =
-    .title = Select which parts to print
-front-show-climate-and-mater = Climate and mater
-front-show-climate-only = Climate only
-front-show-mater-only = Mater only
-front-show-mater-and-nauticum = Mater and nauticum
 front-limb-shape = Limb shape
 front-limb-shape-tooltip =
     .title = Select the astrolabe's shape
@@ -282,50 +279,9 @@ front-limb-numbering-tooltip =
     .title = { front-limb-numbering }
 front-limb-numbering-5 = Every 5°
 front-limb-numbering-10 = Every 10°
-front-altitude-interval = Altitude degree interval
-front-altitude-interval-tooltip =
-    .title = Set the altitude angle interval
-front-altitude-interval-1 = 1
-front-altitude-interval-2 = 2
-front-altitude-interval-5 = 5
-front-altitude-interval-10 = 10
-front-labels = Plate labels
-front-labels-tooltip =
-    .title = { front-labels }
-front-almucantar-numbers = Almucantar numbers
-front-almucantar-numbers-tooltip =
-    .title = { front-almucantar-numbers }
-front-almucantar-numbers-both-sides = Both sides of the meridian
-front-almucantar-numbers-meridian = On the meridian
-front-azimuth-lines = Show azimuth lines
-front-azimuth-lines-tooltip =
-    .title = Show azimuth lines
-front-unequal-hours = Show unequal hours
-front-unequal-hours-tooltip =
-    .title = Show unequal hours
-front-twilight-line = Show twilight line
-front-twilight-line-tooltip =
-    .title = Show twilight line
-front-all-twilight-lines = Show all three twilight lines
-front-all-twilight-lines-tooltip =
-    .title = Show all three twilight lines
-front-houses-of-heaven = Show houses of heaven
-front-houses-of-heaven-tooltip =
-    .title = Show houses of heaven
-front-longitude = Show longitude
-front-longitude-tooltip =
-    .title = Show longitude
-front-time-correction = Show time correction
-front-time-correction-tooltip =
-    .title = Show time correction
-front-horizon-plate = Show horizons climate plate
-front-horizon-plate-tooltip =
-    .title = Show horizons plate instead
-front-horizon-style = Horizons plate
-front-horizon-style-tooltip =
-    .title = { front-horizon-style }
-front-horizon-style-half = Half-horizons (32°–89°)
-front-horizon-style-full = Full horizons (10°–70°)
+front-nauticum = Show nauticum
+front-nauticum-tooltip =
+    .title = Show nauticum inside the mater
 
 ## Back tab
 
@@ -436,6 +392,53 @@ back-concentric-calendar-tooltip =
 back-equation-of-time = Show equation of time
 back-equation-of-time-tooltip =
     .title = Show equation of time
+
+## Plates tab
+
+plates-altitude-interval = Altitude degree interval
+plates-altitude-interval-tooltip =
+    .title = Set the altitude angle interval
+plates-altitude-interval-1 = 1
+plates-altitude-interval-2 = 2
+plates-altitude-interval-5 = 5
+plates-altitude-interval-10 = 10
+plates-labels = Plate labels
+plates-labels-tooltip =
+    .title = { plates-labels }
+plates-almucantar-numbers = Almucantar numbers
+plates-almucantar-numbers-tooltip =
+    .title = { plates-almucantar-numbers }
+plates-almucantar-numbers-both-sides = Both sides of the meridian
+plates-almucantar-numbers-meridian = On the meridian
+plates-azimuth-lines = Show azimuth lines
+plates-azimuth-lines-tooltip =
+    .title = Show azimuth lines
+plates-unequal-hours = Show unequal hours
+plates-unequal-hours-tooltip =
+    .title = Show unequal hours
+plates-twilight-line = Show twilight line
+plates-twilight-line-tooltip =
+    .title = Show twilight line
+plates-all-twilight-lines = Show all three twilight lines
+plates-all-twilight-lines-tooltip =
+    .title = Show all three twilight lines
+plates-houses-of-heaven = Show houses of heaven
+plates-houses-of-heaven-tooltip =
+    .title = Show houses of heaven
+plates-longitude = Show longitude
+plates-longitude-tooltip =
+    .title = Show longitude
+plates-time-correction = Show time correction
+plates-time-correction-tooltip =
+    .title = Show time correction
+plates-horizon-plate = Show horizons climate plate
+plates-horizon-plate-tooltip =
+    .title = Show horizons plate instead
+plates-horizon-style = Horizons plate
+plates-horizon-style-tooltip =
+    .title = { plates-horizon-style }
+plates-horizon-style-half = Half-horizons (32°–89°)
+plates-horizon-style-full = Full horizons (10°–70°)
 
 ## Rete tab
 

@@ -13,7 +13,6 @@ import {
   type DegreeInterval,
   type DegreeScaleType,
   type EclipticDivision,
-  type FrontPrintOption,
   type HorizontalShadowUnit,
   type HorizonPlateStyle,
   type HourMarkings,
@@ -56,9 +55,7 @@ export type InputControl = SelectControl | CheckboxControl;
 
 export type Control = InputControl | { kind: 'caption'; label: MessageId } | { kind: 'separator' };
 
-const climateOnly = (a: Astrolabe) => a.frontPrintOption === 'climate-only';
-const hasPlate = (a: Astrolabe) => a.frontPrintOption === 'climate-and-mater' || a.frontPrintOption === 'climate-only';
-const hasClimatePlate = (a: Astrolabe) => hasPlate(a) && !a.showHorizonPlate;
+const hasClimatePlate = (a: Astrolabe) => !a.showHorizonPlate;
 
 export const SIGNATURE_CONTROLS: InputControl[] = [
   {
@@ -129,20 +126,11 @@ export const PAGES_CONTROLS: CheckboxControl[] = [
 export const FRONT_CONTROLS: Control[] = [
   {
     kind: 'select',
-    label: 'front-show',
-    title: 'front-show-tooltip',
-    options: Astrolabe.SHOWOPTIONS,
-    get: (a) => a.frontPrintOption,
-    set: (a, value: FrontPrintOption) => (a.frontPrintOption = value),
-  },
-  {
-    kind: 'select',
     label: 'front-limb-shape',
     title: 'front-limb-shape-tooltip',
     options: Astrolabe.SHAPEOPTIONS,
     get: (a) => a.shapeOption,
     set: (a, value: ShapeOption) => (a.shapeOption = value),
-    enabled: (a) => !climateOnly(a),
   },
   {
     kind: 'select',
@@ -151,7 +139,6 @@ export const FRONT_CONTROLS: Control[] = [
     options: Astrolabe.HOUROPTIONS,
     get: (a) => a.hourMarkings,
     set: (a, value: HourMarkings) => (a.hourMarkings = value),
-    enabled: (a) => !climateOnly(a),
   },
   {
     kind: 'select',
@@ -160,7 +147,6 @@ export const FRONT_CONTROLS: Control[] = [
     options: Astrolabe.DEGREESCALEOPTIONS,
     get: (a) => a.degreeScaleType,
     set: (a, value: DegreeScaleType) => (a.degreeScaleType = value),
-    enabled: (a) => !climateOnly(a),
   },
   {
     kind: 'select',
@@ -169,12 +155,22 @@ export const FRONT_CONTROLS: Control[] = [
     options: Astrolabe.LIMBNUMBERINGOPTIONS,
     get: (a) => a.limbNumbering,
     set: (a, value: LimbNumbering) => (a.limbNumbering = value),
-    enabled: (a) => !climateOnly(a) && a.degreeScaleType !== 'none',
+    enabled: (a) => a.degreeScaleType !== 'none',
   },
   {
+    kind: 'checkbox',
+    label: 'front-nauticum',
+    title: 'front-nauticum-tooltip',
+    get: (a) => a.hasNauticum,
+    set: (a, v) => (a.hasNauticum = v),
+  },
+];
+
+export const PLATES_CONTROLS: Control[] = [
+  {
     kind: 'select',
-    label: 'front-altitude-interval',
-    title: 'front-altitude-interval-tooltip',
+    label: 'plates-altitude-interval',
+    title: 'plates-altitude-interval-tooltip',
     options: Astrolabe.ALTITUDEINTERVALOPTIONS,
     get: (a) => a.degreeInterval,
     set: (a, value: DegreeInterval) => (a.degreeInterval = value),
@@ -182,8 +178,8 @@ export const FRONT_CONTROLS: Control[] = [
   },
   {
     kind: 'select',
-    label: 'front-labels',
-    title: 'front-labels-tooltip',
+    label: 'plates-labels',
+    title: 'plates-labels-tooltip',
     options: Astrolabe.LABELDETAILOPTIONS,
     get: (a) => a.plateLabels,
     set: (a, value: LabelDetail) => (a.plateLabels = value),
@@ -191,8 +187,8 @@ export const FRONT_CONTROLS: Control[] = [
   },
   {
     kind: 'select',
-    label: 'front-almucantar-numbers',
-    title: 'front-almucantar-numbers-tooltip',
+    label: 'plates-almucantar-numbers',
+    title: 'plates-almucantar-numbers-tooltip',
     options: Astrolabe.ALMUCANTARNUMBERSOPTIONS,
     get: (a) => a.almucantarNumbers,
     set: (a, value: AlmucantarNumbers) => (a.almucantarNumbers = value),
@@ -201,56 +197,56 @@ export const FRONT_CONTROLS: Control[] = [
   { kind: 'separator' },
   {
     kind: 'checkbox',
-    label: 'front-azimuth-lines',
-    title: 'front-azimuth-lines-tooltip',
+    label: 'plates-azimuth-lines',
+    title: 'plates-azimuth-lines-tooltip',
     get: (a) => a.showAzimuthLines,
     set: (a, v) => (a.showAzimuthLines = v),
     enabled: hasClimatePlate,
   },
   {
     kind: 'checkbox',
-    label: 'front-unequal-hours',
-    title: 'front-unequal-hours-tooltip',
+    label: 'plates-unequal-hours',
+    title: 'plates-unequal-hours-tooltip',
     get: (a) => a.showUnequalHoursLines,
     set: (a, v) => (a.showUnequalHoursLines = v),
     enabled: hasClimatePlate,
   },
   {
     kind: 'checkbox',
-    label: 'front-twilight-line',
-    title: 'front-twilight-line-tooltip',
+    label: 'plates-twilight-line',
+    title: 'plates-twilight-line-tooltip',
     get: (a) => a.showTwilightLines,
     set: (a, v) => (a.showTwilightLines = v),
     enabled: hasClimatePlate,
   },
   {
     kind: 'checkbox',
-    label: 'front-all-twilight-lines',
-    title: 'front-all-twilight-lines-tooltip',
+    label: 'plates-all-twilight-lines',
+    title: 'plates-all-twilight-lines-tooltip',
     get: (a) => a.showAllTwilightLines,
     set: (a, v) => (a.showAllTwilightLines = v),
     enabled: (a) => hasClimatePlate(a) && a.showTwilightLines,
   },
   {
     kind: 'checkbox',
-    label: 'front-houses-of-heaven',
-    title: 'front-houses-of-heaven-tooltip',
+    label: 'plates-houses-of-heaven',
+    title: 'plates-houses-of-heaven-tooltip',
     get: (a) => a.showHousesofHeavenLines,
     set: (a, v) => (a.showHousesofHeavenLines = v),
     enabled: hasClimatePlate,
   },
   {
     kind: 'checkbox',
-    label: 'front-longitude',
-    title: 'front-longitude-tooltip',
+    label: 'plates-longitude',
+    title: 'plates-longitude-tooltip',
     get: (a) => a.showLongitude,
     set: (a, v) => (a.showLongitude = v),
     enabled: hasClimatePlate,
   },
   {
     kind: 'checkbox',
-    label: 'front-time-correction',
-    title: 'front-time-correction-tooltip',
+    label: 'plates-time-correction',
+    title: 'plates-time-correction-tooltip',
     get: (a) => a.showTimeCorrection,
     set: (a, v) => (a.showTimeCorrection = v),
     enabled: hasClimatePlate,
@@ -258,16 +254,15 @@ export const FRONT_CONTROLS: Control[] = [
   { kind: 'separator' },
   {
     kind: 'checkbox',
-    label: 'front-horizon-plate',
-    title: 'front-horizon-plate-tooltip',
+    label: 'plates-horizon-plate',
+    title: 'plates-horizon-plate-tooltip',
     get: (a) => a.showHorizonPlate,
     set: (a, v) => (a.showHorizonPlate = v),
-    enabled: hasPlate,
   },
   {
     kind: 'select',
-    label: 'front-horizon-style',
-    title: 'front-horizon-style-tooltip',
+    label: 'plates-horizon-style',
+    title: 'plates-horizon-style-tooltip',
     options: Astrolabe.HORIZONPLATESTYLEOPTIONS,
     get: (a) => a.horizonPlateStyle,
     set: (a, value: HorizonPlateStyle) => (a.horizonPlateStyle = value),
@@ -613,6 +608,7 @@ export const INPUT_CONTROLS: InputControl[] = [
   ...PAGES_CONTROLS,
   ...FRONT_CONTROLS,
   ...BACK_CONTROLS,
+  ...PLATES_CONTROLS,
   ...RETE_CONTROLS,
   ...VARIATIONS_CONTROLS,
   ...QUADRANT_CONTROLS,

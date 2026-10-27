@@ -56,14 +56,18 @@ toolbar-full-screen-button =
 
 ## Tabs
 
-tab-front = الوجه
+tab-front = الأم (الوجه)
 tab-front-button =
-    .title = خيارات الوجه
+    .title = خيارات الأم (الوجه)
     .aria-label = { tab-front }
-tab-back = الظهر
+tab-back = الأم (الظهر)
 tab-back-button =
-    .title = خيارات الظهر
+    .title = خيارات الأم (الظهر)
     .aria-label = { tab-back }
+tab-plates = الصفائح
+tab-plates-button =
+    .title = خيارات الصفائح
+    .aria-label = { tab-plates }
 tab-rete = العنكبوت
 tab-rete-button =
     .title = خيارات العنكبوت
@@ -242,13 +246,6 @@ save-error = تعذّر رسم { $file }: { $message }
 
 ## Front tab
 
-front-show = اعرض
-front-show-tooltip =
-    .title = اختر الأجزاء التي تُطبع
-front-show-climate-and-mater = الصفيحة والأم
-front-show-climate-only = الصفيحة وحدها
-front-show-mater-only = الأم وحدها
-front-show-mater-and-nauticum = الأم والمربع الملاحي
 front-limb-shape = شكل الحجرة
 front-limb-shape-tooltip =
     .title = اختر شكل الأسطرلاب
@@ -272,50 +269,9 @@ front-limb-numbering-tooltip =
     .title = { front-limb-numbering }
 front-limb-numbering-5 = كل ٥°
 front-limb-numbering-10 = كل ١٠°
-front-altitude-interval = تقسيم المقنطرات
-front-altitude-interval-tooltip =
-    .title = اختر تقسيم المقنطرات بالدرجات
-front-altitude-interval-1 = ١
-front-altitude-interval-2 = ٢
-front-altitude-interval-5 = ٥
-front-altitude-interval-10 = ١٠
-front-labels = كتابات الصفيحة
-front-labels-tooltip =
-    .title = { front-labels }
-front-almucantar-numbers = أعداد المقنطرات
-front-almucantar-numbers-tooltip =
-    .title = { front-almucantar-numbers }
-front-almucantar-numbers-both-sides = على جانبي خط الزوال
-front-almucantar-numbers-meridian = على خط الزوال
-front-azimuth-lines = اعرض خطوط السموت
-front-azimuth-lines-tooltip =
-    .title = اعرض خطوط السموت
-front-unequal-hours = اعرض الساعات الزمانية
-front-unequal-hours-tooltip =
-    .title = اعرض الساعات الزمانية
-front-twilight-line = اعرض خط الشفق
-front-twilight-line-tooltip =
-    .title = اعرض خط الشفق
-front-all-twilight-lines = اعرض خطوط الشفق الثلاثة
-front-all-twilight-lines-tooltip =
-    .title = اعرض خطوط الشفق الثلاثة
-front-houses-of-heaven = اعرض البيوت
-front-houses-of-heaven-tooltip =
-    .title = اعرض البيوت
-front-longitude = اعرض خط الطول
-front-longitude-tooltip =
-    .title = اعرض خط الطول
-front-time-correction = اعرض تصحيح الوقت
-front-time-correction-tooltip =
-    .title = اعرض تصحيح الوقت
-front-horizon-plate = اعرض الصفيحة الآفاقية
-front-horizon-plate-tooltip =
-    .title = اعرض الصفيحة الآفاقية بدل صفيحة الإقليم
-front-horizon-style = الصفيحة الآفاقية
-front-horizon-style-tooltip =
-    .title = { front-horizon-style }
-front-horizon-style-half = أنصاف الآفاق (٣٢°–٨٩°)
-front-horizon-style-full = آفاق كاملة (١٠°–٧٠°)
+front-nauticum = اعرض المربع الملاحي
+front-nauticum-tooltip =
+    .title = اعرض المربع الملاحي داخل الأم
 
 ## Back tab
 
@@ -426,6 +382,53 @@ back-concentric-calendar-tooltip =
 back-equation-of-time = اعرض معادلة الزمن
 back-equation-of-time-tooltip =
     .title = اعرض معادلة الزمن
+
+## Plates tab
+
+plates-altitude-interval = تقسيم المقنطرات
+plates-altitude-interval-tooltip =
+    .title = اختر تقسيم المقنطرات بالدرجات
+plates-altitude-interval-1 = ١
+plates-altitude-interval-2 = ٢
+plates-altitude-interval-5 = ٥
+plates-altitude-interval-10 = ١٠
+plates-labels = كتابات الصفيحة
+plates-labels-tooltip =
+    .title = { plates-labels }
+plates-almucantar-numbers = أعداد المقنطرات
+plates-almucantar-numbers-tooltip =
+    .title = { plates-almucantar-numbers }
+plates-almucantar-numbers-both-sides = على جانبي خط الزوال
+plates-almucantar-numbers-meridian = على خط الزوال
+plates-azimuth-lines = اعرض خطوط السموت
+plates-azimuth-lines-tooltip =
+    .title = اعرض خطوط السموت
+plates-unequal-hours = اعرض الساعات الزمانية
+plates-unequal-hours-tooltip =
+    .title = اعرض الساعات الزمانية
+plates-twilight-line = اعرض خط الشفق
+plates-twilight-line-tooltip =
+    .title = اعرض خط الشفق
+plates-all-twilight-lines = اعرض خطوط الشفق الثلاثة
+plates-all-twilight-lines-tooltip =
+    .title = اعرض خطوط الشفق الثلاثة
+plates-houses-of-heaven = اعرض البيوت
+plates-houses-of-heaven-tooltip =
+    .title = اعرض البيوت
+plates-longitude = اعرض خط الطول
+plates-longitude-tooltip =
+    .title = اعرض خط الطول
+plates-time-correction = اعرض تصحيح الوقت
+plates-time-correction-tooltip =
+    .title = اعرض تصحيح الوقت
+plates-horizon-plate = اعرض الصفيحة الآفاقية
+plates-horizon-plate-tooltip =
+    .title = اعرض الصفيحة الآفاقية بدل صفيحة الإقليم
+plates-horizon-style = الصفيحة الآفاقية
+plates-horizon-style-tooltip =
+    .title = { plates-horizon-style }
+plates-horizon-style-half = أنصاف الآفاق (٣٢°–٨٩°)
+plates-horizon-style-full = آفاق كاملة (١٠°–٧٠°)
 
 ## Rete tab
 

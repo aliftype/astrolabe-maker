@@ -1163,13 +1163,6 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
 function buildPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
   const gaps: MeridianGap[] = [];
   // ==================== Build Plate ====================
-  if (astrolabe.frontPrintOption === 'climate-only') {
-    // if the plate alone is being drawn, draw line for edge (inner rim of limb)
-    ctx.beginPath();
-    ctx.strokeStyle = ctx.fillStyle = '#000000';
-    ctx.arc(0, 0, astrolabe.innerLimbRadius, 0, 2 * Math.PI);
-    ctx.stroke();
-  }
   // Set Clipping
   ctx.beginPath();
   ctx.arc(0, 0, astrolabe.capricornRadius, 0, 2 * Math.PI);
@@ -1888,57 +1881,44 @@ function computeHousesofHeaven(ctx: GraphicsContext, fonts: FontSet, astrolabe: 
 }
 
 /**
- * Draws the front of an astrolabe
- *
- * @param astrolabe the astrolabe object
- * @returns returns the svg code for drawing the front of the astrolabe
+ * The tab at the bottom of each plate that holds it in the mater, and the slot inside the rim that takes it, as shares
+ * of the plate's radius.
  */
-export function createFront(fonts: FontSet, astrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(fonts);
+const PLATE_TAB = { width: 0.08, depth: 0.05 };
 
-  // setup
+/**
+ * Draws the outline of the plate: its circumference, which fits inside the rim of the mater, with the tab at the
+ * bottom.
+ */
+function drawPlateOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+  const radius = astrolabe.innerLimbRadius;
+  const halfWidth = (radius * PLATE_TAB.width) / 2;
+  const halfAngle = Math.asin(halfWidth / radius);
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, Math.PI / 2 - halfAngle, Math.PI / 2 + halfAngle, true);
+  ctx.lineTo(-halfWidth, radius * (1 + PLATE_TAB.depth));
+  ctx.lineTo(halfWidth, radius * (1 + PLATE_TAB.depth));
+  ctx.closePath();
+  ctx.stroke();
+}
 
-  SVGToolKit.registrationMarks(ctx, astrolabe);
+/** Draws, dashed as it is hidden under the rim, the slot inside the rim of the mater that takes the plates' tabs. */
+function drawPlateSlot(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+  const radius = astrolabe.innerLimbRadius;
+  const halfWidth = (radius * PLATE_TAB.width) / 2;
+  const edge = Math.sqrt(radius * radius - halfWidth * halfWidth);
+  ctx.save();
+  ctx.setLineDash([2, 2]);
+  ctx.beginPath();
+  ctx.moveTo(halfWidth, edge);
+  ctx.lineTo(halfWidth, radius * (1 + PLATE_TAB.depth));
+  ctx.lineTo(-halfWidth, radius * (1 + PLATE_TAB.depth));
+  ctx.lineTo(-halfWidth, edge);
+  ctx.stroke();
+  ctx.restore();
+}
 
-  ctx.translate(306, 396);
-  ctx.lineWidth = 0.1;
-
-  if (astrolabe.showThrone && astrolabe.frontPrintOption !== 'climate-only') {
-    ctx.save();
-    if (astrolabe.shapeOption === 'octagonal') {
-      SVGToolKit.buildMaterThrone2(ctx, astrolabe);
-    } else {
-      SVGToolKit.buildMaterThrone(ctx, astrolabe);
-    }
-    ctx.restore();
-  }
-  if (astrolabe.frontPrintOption !== 'climate-only') {
-    // not just the plate
-    if (astrolabe.shapeOption === 'octagonal') {
-      ctx.save();
-      SVGToolKit.buildOctagon(ctx, astrolabe);
-      ctx.restore();
-    }
-    ctx.save();
-    buildMaterLimb(ctx, fonts, astrolabe);
-    ctx.restore();
-  }
-
-  if (astrolabe.frontPrintOption === 'mater-and-nauticum') {
-    // if the mater and quad
-    ctx.save();
-    buildNauticum(ctx, fonts, astrolabe);
-    ctx.restore();
-  }
-  if (astrolabe.frontPrintOption === 'climate-and-mater' || astrolabe.frontPrintOption === 'climate-only') {
-    // if not just the mater
-    ctx.save();
-    buildPlate(ctx, fonts, astrolabe);
-    ctx.restore();
-  }
-
-  // mark pivot point
-  // Mark pivot
+function markPivot(ctx: GraphicsContext): void {
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
   ctx.beginPath();
   ctx.arc(0, 0, 5, 0, 2 * Math.PI);
@@ -1955,6 +1935,69 @@ export function createFront(fonts: FontSet, astrolabe: Astrolabe): string {
   ctx.moveTo(0, -5);
   ctx.lineTo(0, 5);
   ctx.stroke();
+}
+
+/**
+ * Draws the front of the mater of an astrolabe
+ *
+ * @param astrolabe the astrolabe object
+ * @returns SVG for the front of the mater
+ */
+export function createFront(fonts: FontSet, astrolabe: Astrolabe): string {
+  const ctx = new GraphicsContext(fonts);
+
+  // setup
+
+  SVGToolKit.registrationMarks(ctx, astrolabe);
+
+  ctx.translate(306, 396);
+  ctx.lineWidth = 0.1;
+
+  if (astrolabe.showThrone) {
+    ctx.save();
+    if (astrolabe.shapeOption === 'octagonal') {
+      SVGToolKit.buildMaterThrone2(ctx, astrolabe);
+    } else {
+      SVGToolKit.buildMaterThrone(ctx, astrolabe);
+    }
+    ctx.restore();
+  }
+  if (astrolabe.shapeOption === 'octagonal') {
+    ctx.save();
+    SVGToolKit.buildOctagon(ctx, astrolabe);
+    ctx.restore();
+  }
+  ctx.save();
+  buildMaterLimb(ctx, fonts, astrolabe);
+  ctx.restore();
+  drawPlateSlot(ctx, astrolabe);
+
+  if (astrolabe.hasNauticum) {
+    ctx.save();
+    buildNauticum(ctx, fonts, astrolabe);
+    ctx.restore();
+  }
+
+  markPivot(ctx);
+
+  return ctx.toSVG();
+}
+
+/** Returns the SVG of the plate for the astrolabe's location, with the tab that holds it in the mater. */
+export function createPlate(fonts: FontSet, astrolabe: Astrolabe): string {
+  const ctx = new GraphicsContext(fonts);
+
+  SVGToolKit.registrationMarks(ctx, astrolabe);
+
+  ctx.translate(306, 396);
+  ctx.lineWidth = 0.1;
+
+  drawPlateOutline(ctx, astrolabe);
+  ctx.save();
+  buildPlate(ctx, fonts, astrolabe);
+  ctx.restore();
+
+  markPivot(ctx);
 
   return ctx.toSVG();
 }

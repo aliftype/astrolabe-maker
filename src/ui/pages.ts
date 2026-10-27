@@ -14,6 +14,7 @@ import {
   type Control,
   EXTRAS_CONTROLS,
   FRONT_CONTROLS,
+  PLATES_CONTROLS,
   QUADRANT_CONTROLS,
   RETE_CONTROLS,
   VARIATIONS_CONTROLS,
@@ -22,6 +23,7 @@ import {
 import type { MessageId } from './messages.ts';
 import frontIcon from '../../assets/icons/front.svg?raw';
 import backIcon from '../../assets/icons/back.svg?raw';
+import plateIcon from '../../assets/icons/plate.svg?raw';
 import reteIcon from '../../assets/icons/rete.svg?raw';
 import variationsIcon from '../../assets/icons/universal.svg?raw';
 import quadrantsIcon from '../../assets/icons/quadrant.svg?raw';
@@ -59,6 +61,13 @@ export function createTabs(fonts: FontSet, astrolabe: Astrolabe): Tab[] {
       icon: backIcon,
       controls: BACK_CONTROLS,
       pages: [{ file: 'AstrolabeBack.svg', createPage: () => BackPrintEngine.createBack(fonts, astrolabe) }],
+    },
+    {
+      name: 'tab-plates',
+      button: 'tab-plates-button',
+      icon: plateIcon,
+      controls: PLATES_CONTROLS,
+      pages: [{ file: 'AstrolabePlate.svg', createPage: () => FrontPrintEngine.createPlate(fonts, astrolabe) }],
     },
     {
       name: 'tab-rete',
@@ -158,7 +167,15 @@ export function createTabs(fonts: FontSet, astrolabe: Astrolabe): Tab[] {
 }
 
 /** Tabs included in "all pages", in export order. */
-const ALL: MessageId[] = ['tab-front', 'tab-back', 'tab-rete', 'tab-variations', 'tab-extras', 'tab-quadrants'];
+const ALL: MessageId[] = [
+  'tab-front',
+  'tab-back',
+  'tab-plates',
+  'tab-rete',
+  'tab-variations',
+  'tab-extras',
+  'tab-quadrants',
+];
 
 export function includedPages(tabs: Tab[]): Page[] {
   return tabs.flatMap((tab) => tab.pages.filter((page) => !page.included || page.included()));

@@ -23,7 +23,6 @@ import { INSCRIPTION_FEATURES, INSCRIPTION_NUMBER_FEATURES, formatDigits } from 
 import { Location } from './location.ts';
 import { toRadians } from './math/astro-math.ts';
 
-export type FrontPrintOption = (typeof Astrolabe.SHOWOPTIONS)[number][0];
 export type ShapeOption = (typeof Astrolabe.SHAPEOPTIONS)[number][0];
 export type HourMarkings = (typeof Astrolabe.HOUROPTIONS)[number][0];
 export type DegreeScaleType = (typeof Astrolabe.DEGREESCALEOPTIONS)[number][0];
@@ -78,12 +77,6 @@ function dateIn(calendar: Calendar, date: Date, locale: string): CalendarDate {
  * This class exists to serve as a holder for settings and common functions
  */
 export class Astrolabe {
-  static readonly SHOWOPTIONS = [
-    ['climate-and-mater', 'front-show-climate-and-mater'],
-    ['climate-only', 'front-show-climate-only'],
-    ['mater-only', 'front-show-mater-only'],
-    ['mater-and-nauticum', 'front-show-mater-and-nauticum'],
-  ] as const;
   static readonly SHAPEOPTIONS = [
     ['classic', 'front-limb-shape-classic'],
     ['octagonal', 'front-limb-shape-octagonal'],
@@ -104,22 +97,22 @@ export class Astrolabe {
     [10, 'front-limb-numbering-10'],
   ] as const;
   static readonly HORIZONPLATESTYLEOPTIONS = [
-    ['half', 'front-horizon-style-half'],
-    ['full', 'front-horizon-style-full'],
+    ['half', 'plates-horizon-style-half'],
+    ['full', 'plates-horizon-style-full'],
   ] as const;
   static readonly LABELDETAILOPTIONS = [
     ['detailed', 'labels-detailed'],
     ['simple', 'labels-simple'],
   ] as const;
   static readonly ALMUCANTARNUMBERSOPTIONS = [
-    ['both-sides', 'front-almucantar-numbers-both-sides'],
-    ['meridian', 'front-almucantar-numbers-meridian'],
+    ['both-sides', 'plates-almucantar-numbers-both-sides'],
+    ['meridian', 'plates-almucantar-numbers-meridian'],
   ] as const;
   static readonly ALTITUDEINTERVALOPTIONS = [
-    [1, 'front-altitude-interval-1'],
-    [2, 'front-altitude-interval-2'],
-    [5, 'front-altitude-interval-5'],
-    [10, 'front-altitude-interval-10'],
+    [1, 'plates-altitude-interval-1'],
+    [2, 'plates-altitude-interval-2'],
+    [5, 'plates-altitude-interval-5'],
+    [10, 'plates-altitude-interval-10'],
   ] as const;
   static readonly TOPLEFTOPTIONS = [
     ['blank', 'back-top-left-blank'],
@@ -544,7 +537,8 @@ export class Astrolabe {
   showZodiacAndCalendar: boolean;
   /** Gregorian month names for Arabic inscriptions. */
   arabicMonths: ArabicMonths;
-  frontPrintOption: FrontPrintOption;
+  /** Show the quadratum nauticum inside the rim. */
+  hasNauticum: boolean;
   /** show horizon plate */
   showHorizonPlate: boolean;
   horizonPlateStyle: HorizonPlateStyle = 'full';
@@ -650,7 +644,7 @@ export class Astrolabe {
     this.horizontalShadowUnit = 'gnomon';
     this.showZodiacAndCalendar = true;
     this.arabicMonths = 'syriac';
-    this.frontPrintOption = 'climate-and-mater'; // default to printing both
+    this.hasNauticum = false;
     this.showHorizonPlate = false;
 
     this.reteType = 'classic';
