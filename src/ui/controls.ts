@@ -472,7 +472,6 @@ export const BACK_CONTROLS: Control[] = [
 ];
 
 export const RETE_CONTROLS: Control[] = [
-  { kind: 'caption', label: 'rete-options' },
   {
     kind: 'select',
     label: 'rete-style',
@@ -497,14 +496,38 @@ export const RETE_CONTROLS: Control[] = [
     set: (a, v) => (a.hasCurvedStarNames = v),
     enabled: (a) => a.reteType === 'modern',
   },
-  { kind: 'caption', label: 'rete-rules-options' },
+];
+
+export const RULERS_CONTROLS: Control[] = [
   {
     kind: 'checkbox',
-    label: 'rete-signed-declinations',
-    title: 'rete-signed-declinations-tooltip',
+    label: 'rulers-single-rule',
+    title: 'rulers-single-rule-tooltip',
+    get: (a) => a.hasSingleRule,
+    set: (a, v) => (a.hasSingleRule = v),
+  },
+  {
+    kind: 'checkbox',
+    label: 'rulers-signed-declinations',
+    title: 'rulers-signed-declinations-tooltip',
     get: (a) => a.hasSignedDeclinations,
     set: (a, v) => (a.hasSignedDeclinations = v),
     enabled: (a) => !a.hasAbjadScales,
+  },
+  {
+    kind: 'checkbox',
+    label: 'rulers-counterchange',
+    title: 'rulers-counterchange-tooltip',
+    get: (a) => a.counterChanged,
+    set: (a, v) => (a.counterChanged = v),
+  },
+  { kind: 'separator' },
+  {
+    kind: 'checkbox',
+    label: 'rulers-sheets-of-ten',
+    title: 'rulers-sheets-of-ten-tooltip',
+    get: (a) => a.hasRulerSheetsOfTen,
+    set: (a, v) => (a.hasRulerSheetsOfTen = v),
   },
 ];
 
@@ -576,31 +599,6 @@ export const QUADRANT_CONTROLS: Control[] = [
   },
 ];
 
-export const EXTRAS_CONTROLS: Control[] = [
-  { kind: 'caption', label: 'extras-caption' },
-  {
-    kind: 'checkbox',
-    label: 'extras-alidade-sheet',
-    title: 'extras-alidade-sheet-tooltip',
-    get: (a) => a.printAlidadeSheet,
-    set: (a, v) => (a.printAlidadeSheet = v),
-  },
-  {
-    kind: 'checkbox',
-    label: 'extras-rule-sheet',
-    title: 'extras-rule-sheet-tooltip',
-    get: (a) => a.printRuleSheet,
-    set: (a, v) => (a.printRuleSheet = v),
-  },
-  {
-    kind: 'checkbox',
-    label: 'extras-counterchange',
-    title: 'extras-counterchange-tooltip',
-    get: (a) => a.counterChanged,
-    set: (a, v) => (a.counterChanged = v),
-  },
-];
-
 /** Select and checkbox controls from the general settings and all tabs */
 export const INPUT_CONTROLS: InputControl[] = [
   ...SIGNATURE_CONTROLS,
@@ -610,7 +608,7 @@ export const INPUT_CONTROLS: InputControl[] = [
   ...BACK_CONTROLS,
   ...PLATES_CONTROLS,
   ...RETE_CONTROLS,
+  ...RULERS_CONTROLS,
   ...VARIATIONS_CONTROLS,
   ...QUADRANT_CONTROLS,
-  ...EXTRAS_CONTROLS,
 ].filter((control) => control.kind === 'select' || control.kind === 'checkbox');

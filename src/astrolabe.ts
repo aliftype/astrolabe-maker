@@ -556,6 +556,8 @@ export class Astrolabe {
   eclipticDivision: EclipticDivision = 1;
   /** Curve star names on the modern rete. Stretch Arabic names to 1.5 times the width of the widest name. */
   hasCurvedStarNames: boolean;
+  /** A single rule reaches from the centre to the limb. A double rule spans the face. */
+  hasSingleRule: boolean;
   /** Use negative values for southern declinations on a signed scale. */
   hasSignedDeclinations: boolean;
 
@@ -582,10 +584,8 @@ export class Astrolabe {
 
   /** print Universal Astrolabe sheets */
   printUniversalAstrolabe: boolean;
-  /** print alidadeSheet page */
-  printAlidadeSheet: boolean;
-  /** print ruleSheet page */
-  printRuleSheet: boolean;
+  /** Print ten rules and ten alidades on separate sheets or one of each on a single sheet. */
+  hasRulerSheetsOfTen: boolean;
   /** print alidadeSheet and ruleSheet counterchanged */
   counterChanged: boolean;
 
@@ -649,6 +649,7 @@ export class Astrolabe {
 
     this.reteType = 'classic';
     this.hasCurvedStarNames = false;
+    this.hasSingleRule = false;
     this.hasSignedDeclinations = false;
 
     this.topLeft = 'unequal-hours'; // Unequal hours
@@ -656,8 +657,7 @@ export class Astrolabe {
     this.bottomLeft = '7-shadow-square'; // 7 Shadow Square
     this.bottomRight = '10-shadow-square';
     this.printUniversalAstrolabe = false;
-    this.printAlidadeSheet = false;
-    this.printRuleSheet = false;
+    this.hasRulerSheetsOfTen = false;
     this.counterChanged = true;
 
     this.capricornRadius = (72 * this.plateDiameter) / 2.0 - this.plateGap;

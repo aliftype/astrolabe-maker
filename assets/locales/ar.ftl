@@ -72,6 +72,10 @@ tab-rete = العنكبوت
 tab-rete-button =
     .title = خيارات العنكبوت
     .aria-label = { tab-rete }
+tab-rulers = المساطر
+tab-rulers-button =
+    .title = خيارات المساطر
+    .aria-label = { tab-rulers }
 tab-variations = تنويعات الأسطرلاب
 tab-variations-button =
     .title = تنويعات الأسطرلاب
@@ -80,10 +84,6 @@ tab-quadrants = الأرباع
 tab-quadrants-button =
     .title = خيارات الأرباع
     .aria-label = { tab-quadrants }
-tab-extras = ملحقات
-tab-extras-button =
-    .title = خيارات الملحقات
-    .aria-label = { tab-extras }
 
 ## Location
 
@@ -432,7 +432,6 @@ plates-horizon-style-full = آفاق كاملة (١٠°–٧٠°)
 
 ## Rete tab
 
-rete-options = العنكبوت
 rete-style = طراز العنكبوت
 rete-style-tooltip =
     .title = اختر نوع العنكبوت
@@ -447,10 +446,21 @@ rete-ecliptic-scale-1 = تقسيم كل درجة وترقيم كل ١٠°
 rete-curved-star-names = أسماء كواكب مقوسة
 rete-curved-star-names-tooltip =
     .title = اكتب أسماء الكواكب على دوائر حول مركز منطقة البروج
-rete-rules-options = المساطر
-rete-signed-declinations = ميل موجب وسالب
-rete-signed-declinations-tooltip =
+
+## Rulers tab
+
+rulers-single-rule = مسطرة مفردة
+rulers-single-rule-tooltip =
+    .title = ارسم مسطرة مفردة، من المركز إلى الحجرة، بدل مسطرة مزدوجة عبر الوجه
+rulers-signed-declinations = ميل موجب وسالب
+rulers-signed-declinations-tooltip =
     .title = اعرض الميل الجنوبي في المسطرة بأعداد سالبة
+rulers-counterchange = عضادات متعاكسة
+rulers-counterchange-tooltip =
+    .title = اعكس إزاحة الذراعين
+rulers-sheets-of-ten = أوراق بعشر مساطر وعشر عضادات
+rulers-sheets-of-ten-tooltip =
+    .title = ارسم عشر مساطر وعشر عضادات، لصنع أسطرلابات كثيرة، بدل واحدة من كلٍّ منها
 
 ## Astrolabe Variations tab
 
@@ -482,19 +492,6 @@ quadrants-color-sine-tooltip =
 quadrants-vernier-sine = الربع المجيّب بمقياس بورنيه
 quadrants-vernier-sine-tooltip =
     .title = أدرج ربعًا مجيّبًا بمقياس بورنيه
-
-## Extras tab
-
-extras-caption = أوراق بعدّة قطع (مفيدة لصنع أسطرلابات كثيرة)
-extras-alidade-sheet = ورقة بعشر عضادات
-extras-alidade-sheet-tooltip =
-    .title = أدرج ورقة بعشر عضادات
-extras-rule-sheet = ورقة بعشر مساطر
-extras-rule-sheet-tooltip =
-    .title = أدرج ورقة بعشر مساطر
-extras-counterchange = عضادات متعاكسة
-extras-counterchange-tooltip =
-    .title = اعكس إزاحة الذراعين
 
 ## Predefined astrolabes
 

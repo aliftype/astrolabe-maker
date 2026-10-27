@@ -49,16 +49,8 @@ function labelPart(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, e
 
 /**
  * Draws a single Rule
- *
- * @param scale Is the scale wanted?
  */
-function buildSingleRule(
-  ctx: GraphicsContext,
-  fonts: FontSet,
-  astrolabe: Astrolabe,
-  scale: boolean,
-  showLabel: boolean,
-): void {
+function buildSingleRule(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, showLabel: boolean): void {
   const ruleLength = astrolabe.innerLimbRadius + 8;
 
   // ==================== Create Single Rule ====================
@@ -92,10 +84,8 @@ function buildSingleRule(
   ctx.lineTo(0, 5);
   ctx.stroke();
 
-  if (scale) {
-    // Mark rule
-    markRule(ctx, fonts, astrolabe);
-  }
+  // Mark rule
+  markRule(ctx, fonts, astrolabe);
 
   if (showLabel) {
     // label rule
@@ -107,16 +97,8 @@ function buildSingleRule(
 
 /**
  * Draws a double Rule
- *
- * @param scale Is the scale wanted?
  */
-function buildDoubleRule(
-  ctx: GraphicsContext,
-  fonts: FontSet,
-  astrolabe: Astrolabe,
-  scale: boolean,
-  showLabel: boolean,
-): void {
+function buildDoubleRule(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, showLabel: boolean): void {
   const ruleLength = astrolabe.innerLimbRadius + 8;
 
   // ==================== Create Double Rule ====================
@@ -161,10 +143,8 @@ function buildDoubleRule(
   ctx.lineTo(0, 5);
   ctx.stroke();
 
-  if (scale) {
-    // mark rule
-    markRule(ctx, fonts, astrolabe);
-  }
+  // mark rule
+  markRule(ctx, fonts, astrolabe);
 
   if (showLabel) {
     // label rule
@@ -423,21 +403,22 @@ function tenRows(draw: (ctx: GraphicsContext) => void): [y: number, draw: (ctx: 
   return Array.from({ length: 10 }, (_, i) => [PAGE_HEIGHT - (i + 1) * 72, draw]);
 }
 
+function buildRule(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, showLabel: boolean): void {
+  if (astrolabe.hasSingleRule) buildSingleRule(ctx, fonts, astrolabe, showLabel);
+  else buildDoubleRule(ctx, fonts, astrolabe, showLabel);
+}
+
 /**
- * Draws the alidade and rules
+ * Draws the alidade and the rule
  *
  * @param astrolabe the astrolabe object
  * @param showLabel is the sheet labeled
- * @returns returns the svg code for drawing the rules and pointers
+ * @returns SVG for the rule and alidade
  */
 export function createCombinedSheet(fonts: FontSet, astrolabe: Astrolabe, showLabel: boolean): string {
   return buildSheet(fonts, astrolabe, [
-    [682, (ctx) => buildSingleRule(ctx, fonts, astrolabe, true, false)],
-    [572, (ctx) => buildSingleRule(ctx, fonts, astrolabe, false, showLabel)],
-    [462, (ctx) => buildDoubleRule(ctx, fonts, astrolabe, true, false)],
-    [352, (ctx) => buildDoubleRule(ctx, fonts, astrolabe, false, showLabel)],
-    [242, (ctx) => buildAlidade(ctx, fonts, astrolabe, true, false)],
-    [132, (ctx) => buildAlidade(ctx, fonts, astrolabe, false, showLabel)],
+    [296, (ctx) => buildAlidade(ctx, fonts, astrolabe, astrolabe.counterChanged, showLabel)],
+    [496, (ctx) => buildRule(ctx, fonts, astrolabe, showLabel)],
   ]);
 }
 
@@ -466,6 +447,6 @@ export function buildRulesSheet(fonts: FontSet, astrolabe: Astrolabe): string {
   return buildSheet(
     fonts,
     astrolabe,
-    tenRows((ctx) => buildDoubleRule(ctx, fonts, astrolabe, true, false)),
+    tenRows((ctx) => buildRule(ctx, fonts, astrolabe, false)),
   );
 }

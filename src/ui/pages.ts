@@ -12,11 +12,11 @@ import type { FontSet } from '../graphics/font.ts';
 import {
   BACK_CONTROLS,
   type Control,
-  EXTRAS_CONTROLS,
   FRONT_CONTROLS,
   PLATES_CONTROLS,
   QUADRANT_CONTROLS,
   RETE_CONTROLS,
+  RULERS_CONTROLS,
   VARIATIONS_CONTROLS,
   withinLimits,
 } from './controls.ts';
@@ -25,9 +25,9 @@ import frontIcon from '../../assets/icons/front.svg?raw';
 import backIcon from '../../assets/icons/back.svg?raw';
 import plateIcon from '../../assets/icons/plate.svg?raw';
 import reteIcon from '../../assets/icons/rete.svg?raw';
+import rulersIcon from '../../assets/icons/rule.svg?raw';
 import variationsIcon from '../../assets/icons/universal.svg?raw';
 import quadrantsIcon from '../../assets/icons/quadrant.svg?raw';
-import extrasIcon from '../../assets/icons/rule.svg?raw';
 
 export interface Page {
   file: string;
@@ -74,9 +74,29 @@ export function createTabs(fonts: FontSet, astrolabe: Astrolabe): Tab[] {
       button: 'tab-rete-button',
       icon: reteIcon,
       controls: RETE_CONTROLS,
+      pages: [{ file: 'AstrolabeRete.svg', createPage: () => RetePrintEngine.createRete(fonts, astrolabe) }],
+    },
+    {
+      name: 'tab-rulers',
+      button: 'tab-rulers-button',
+      icon: rulersIcon,
+      controls: RULERS_CONTROLS,
       pages: [
-        { file: 'AstrolabeRete.svg', createPage: () => RetePrintEngine.createRete(fonts, astrolabe) },
-        { file: 'AstrolabeRules.svg', createPage: () => RulePrintEngine.createCombinedSheet(fonts, astrolabe, true) },
+        {
+          file: 'AstrolabeRules.svg',
+          createPage: () => RulePrintEngine.createCombinedSheet(fonts, astrolabe, true),
+          included: () => !astrolabe.hasRulerSheetsOfTen,
+        },
+        {
+          file: 'AstrolabeRulesSheet.svg',
+          createPage: () => RulePrintEngine.buildRulesSheet(fonts, astrolabe),
+          included: () => astrolabe.hasRulerSheetsOfTen,
+        },
+        {
+          file: 'AstrolabeAlidadeSheet.svg',
+          createPage: () => RulePrintEngine.buildAlidadeSheet(fonts, astrolabe, astrolabe.counterChanged),
+          included: () => astrolabe.hasRulerSheetsOfTen,
+        },
       ],
     },
     {
@@ -145,24 +165,6 @@ export function createTabs(fonts: FontSet, astrolabe: Astrolabe): Tab[] {
         },
       ],
     },
-    {
-      name: 'tab-extras',
-      button: 'tab-extras-button',
-      icon: extrasIcon,
-      controls: EXTRAS_CONTROLS,
-      pages: [
-        {
-          file: 'AstrolabeRulesSheet.svg',
-          createPage: () => RulePrintEngine.buildRulesSheet(fonts, astrolabe),
-          included: () => astrolabe.printRuleSheet,
-        },
-        {
-          file: 'AstrolabeAlidadeSheet.svg',
-          createPage: () => RulePrintEngine.buildAlidadeSheet(fonts, astrolabe, astrolabe.counterChanged),
-          included: () => astrolabe.printAlidadeSheet,
-        },
-      ],
-    },
   ];
 }
 
@@ -172,8 +174,8 @@ const ALL: MessageId[] = [
   'tab-back',
   'tab-plates',
   'tab-rete',
+  'tab-rulers',
   'tab-variations',
-  'tab-extras',
   'tab-quadrants',
 ];
 

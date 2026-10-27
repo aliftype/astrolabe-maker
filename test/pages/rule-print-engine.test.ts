@@ -69,10 +69,20 @@ describe('RulePrintEngine', () => {
     expect(written).to.include.members(['الميل الشمالي', 'الميل الجنوبي']);
   });
 
+  it('draws the selected single or double rule and one alidade on the combined sheet', () => {
+    for (const hasSingleRule of [false, true]) {
+      const svg = RulePrintEngine.createCombinedSheet(fonts, astrolabeWith({ hasSingleRule }), true);
+      const labels = texts(svg).filter((text) => /Rule|Alidade/.test(text));
+      expect(labels.sort(), `single rule: ${hasSingleRule}`).to.deep.equal(
+        [hasSingleRule ? 'Single Rule' : 'Double Rule', 'Alidade'].sort(),
+      );
+    }
+  });
+
   it('uses the inscription language for part labels with the sheet’s own typography', () => {
     for (const [language, names] of [
-      ['english', ['Single Rule', 'Double Rule', 'Alidade']],
-      ['arabic', ['مسطرة مفردة', 'مسطرة مزدوجة', 'عضادة']],
+      ['english', ['Double Rule', 'Alidade']],
+      ['arabic', ['مسطرة مزدوجة', 'عضادة']],
     ] as const) {
       const a = astrolabeWith({ inscriptionLanguage: language });
       a.inscriptionFeatures[language] = ['hist'];

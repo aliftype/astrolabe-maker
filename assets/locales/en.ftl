@@ -76,6 +76,10 @@ tab-rete = Rete
 tab-rete-button =
     .title = Rete options
     .aria-label = { tab-rete }
+tab-rulers = Rulers
+tab-rulers-button =
+    .title = Rulers options
+    .aria-label = { tab-rulers }
 tab-variations = Astrolabe Variations
 tab-variations-button =
     .title = Astrolabe Variations
@@ -84,10 +88,6 @@ tab-quadrants = Quadrants
 tab-quadrants-button =
     .title = Quadrants options
     .aria-label = { tab-quadrants }
-tab-extras = Extras
-tab-extras-button =
-    .title = Extras to add
-    .aria-label = { tab-extras }
 
 ## Location
 
@@ -442,7 +442,6 @@ plates-horizon-style-full = Full horizons (10°–70°)
 
 ## Rete tab
 
-rete-options = Rete
 rete-style = Rete style
 rete-style-tooltip =
     .title = Select the type of rete
@@ -457,10 +456,21 @@ rete-ecliptic-scale-1 = 1° steps, labels every 10°
 rete-curved-star-names = Curved star names
 rete-curved-star-names-tooltip =
     .title = Write the star names along circles round the centre of the ecliptic
-rete-rules-options = Rules
-rete-signed-declinations = Signed declinations
-rete-signed-declinations-tooltip =
+
+## Rulers tab
+
+rulers-single-rule = Single rule
+rulers-single-rule-tooltip =
+    .title = Draw a single rule, from the centre to the limb, instead of a double rule across the face
+rulers-signed-declinations = Signed declinations
+rulers-signed-declinations-tooltip =
     .title = Show southern declinations on the rule as negative numbers
+rulers-counterchange = Counterchange alidades
+rulers-counterchange-tooltip =
+    .title = Counterchange the offset of the arms
+rulers-sheets-of-ten = Sheets of 10 rules and 10 alidades
+rulers-sheets-of-ten-tooltip =
+    .title = Draw ten rules and ten alidades, for making many astrolabes, instead of one of each
 
 ## Astrolabe Variations tab
 
@@ -493,19 +503,6 @@ quadrants-color-sine-tooltip =
 quadrants-vernier-sine = Sine quadrant with vernier scale
 quadrants-vernier-sine-tooltip =
     .title = Include a sine quadrant with vernier scale
-
-## Extras tab
-
-extras-caption = Multi-piece sheets (handy for making a lot of astrolabes)
-extras-alidade-sheet = Sheet of 10 alidades
-extras-alidade-sheet-tooltip =
-    .title = Include a sheet of ten alidades
-extras-rule-sheet = Sheet of 10 rules
-extras-rule-sheet-tooltip =
-    .title = Include a sheet of ten rules
-extras-counterchange = Counterchange alidades
-extras-counterchange-tooltip =
-    .title = Counterchange the offset of the arms
 
 ## Predefined astrolabes
 
