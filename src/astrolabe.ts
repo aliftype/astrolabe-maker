@@ -31,6 +31,7 @@ export type DegreeInterval = (typeof Astrolabe.ALTITUDEINTERVALOPTIONS)[number][
 export type AlmucantarNumbers = (typeof Astrolabe.ALMUCANTARNUMBERSOPTIONS)[number][0];
 export type HorizonPlateStyle = (typeof Astrolabe.HORIZONPLATESTYLEOPTIONS)[number][0];
 export type LabelDetail = (typeof Astrolabe.LABELDETAILOPTIONS)[number][0];
+export type PlateMode = (typeof Astrolabe.PLATEMODEOPTIONS)[number][0];
 export type TopLeft = (typeof Astrolabe.TOPLEFTOPTIONS)[number][0];
 export type TopRight = (typeof Astrolabe.TOPRIGHTOPTIONS)[number][0];
 export type BottomLeft = (typeof Astrolabe.BOTTOMLEFTOPTIONS)[number][0];
@@ -113,6 +114,10 @@ export class Astrolabe {
     [2, 'plates-altitude-interval-2'],
     [5, 'plates-altitude-interval-5'],
     [10, 'plates-altitude-interval-10'],
+  ] as const;
+  static readonly PLATEMODEOPTIONS = [
+    ['one', 'plates-mode-one'],
+    ['range', 'plates-mode-range'],
   ] as const;
   static readonly TOPLEFTOPTIONS = [
     ['blank', 'back-top-left-blank'],
@@ -542,6 +547,14 @@ export class Astrolabe {
   /** show horizon plate */
   showHorizonPlate: boolean;
   horizonPlateStyle: HorizonPlateStyle = 'full';
+  /** Which plates the astrolabe has: one for the location, or a side for each latitude of a range. */
+  plateMode: PlateMode;
+  /** First latitude in whole degrees. */
+  plateLatitudeFrom: number;
+  /** Last latitude in whole degrees. */
+  plateLatitudeTo: number;
+  /** Interval in degrees between successive plate latitudes. */
+  plateLatitudeStep: number;
   /** show lunar mansions */
   showLunarMansions: boolean;
   /** show Equation of Time scale */
@@ -646,6 +659,10 @@ export class Astrolabe {
     this.arabicMonths = 'syriac';
     this.hasNauticum = false;
     this.showHorizonPlate = false;
+    this.plateMode = 'one';
+    this.plateLatitudeFrom = 21;
+    this.plateLatitudeTo = 36;
+    this.plateLatitudeStep = 3;
 
     this.reteType = 'classic';
     this.hasCurvedStarNames = false;

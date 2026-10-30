@@ -21,6 +21,7 @@
 import { Astrolabe } from '../astrolabe.ts';
 import { formatDigits } from '../inscriptions.ts';
 import { elongate, insertKashida, stretch, stretchWithin } from '../kashida.ts';
+import { Location } from '../location.ts';
 import { InterSect } from '../math/inter-sect.ts';
 import { ThreePointCenter } from '../math/three-point-center.ts';
 import { getTimeCorrection, longestDay, timeCorrection, toDegrees, toRadians } from '../math/astro-math.ts';
@@ -2000,4 +2001,23 @@ export function createPlate(fonts: FontSet, astrolabe: Astrolabe): string {
   markPivot(ctx);
 
   return ctx.toSVG();
+}
+
+/**
+ * Returns an astrolabe for each side of the plates, which createPlate draws: the astrolabe itself with one plate, or,
+ * for a range, one for each of its latitudes in the location's hemisphere, with no place, longitude or time correction.
+ * Assign successive sides to the front and back of each plate.
+ */
+export function plateSides(astrolabe: Astrolabe): Astrolabe[] {
+  if (astrolabe.plateMode === 'one') return [astrolabe];
+  const { plateLatitudeFrom: from, plateLatitudeTo: to, plateLatitudeStep: step } = astrolabe;
+  const sides: Astrolabe[] = [];
+  for (let latitude = Math.min(from, to); latitude <= Math.max(from, to); latitude += step) {
+    const side: Astrolabe = Object.assign(Object.create(Astrolabe.prototype), astrolabe);
+    side.location = new Location('', latitude, 0, 0, astrolabe.location.latHemisphere ?? 'N', 0, 0, 0, 'E');
+    side.showLongitude = false;
+    side.showTimeCorrection = false;
+    sides.push(side);
+  }
+  return sides;
 }

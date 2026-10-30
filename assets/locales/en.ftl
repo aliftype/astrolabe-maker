@@ -395,6 +395,20 @@ back-equation-of-time-tooltip =
 
 ## Plates tab
 
+plates-mode = Plates
+plates-mode-tooltip =
+    .title = Draw one plate, or plates for a range of latitudes
+plates-mode-one = One plate
+plates-mode-range = Set of plates
+plates-latitude-from = From
+plates-latitude-from-tooltip =
+    .title = The first latitude, in degrees
+plates-latitude-to = To
+plates-latitude-to-tooltip =
+    .title = The last latitude, in degrees
+plates-latitude-step = Every
+plates-latitude-step-tooltip =
+    .title = The number of degrees between one latitude and the next
 plates-altitude-interval = Altitude degree interval
 plates-altitude-interval-tooltip =
     .title = Set the altitude angle interval

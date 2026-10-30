@@ -18,6 +18,7 @@ import {
   type HourMarkings,
   type LabelDetail,
   type LimbNumbering,
+  type PlateMode,
   type ReteType,
   type ScaleNumerals,
   type ShapeOption,
@@ -51,7 +52,16 @@ export interface CheckboxControl extends Common {
   set: (a: Astrolabe, checked: boolean) => void;
 }
 
-export type InputControl = SelectControl | CheckboxControl;
+/** Integer input with inclusive bounds. */
+export interface NumberControl extends Common {
+  kind: 'number';
+  min: number;
+  max: number;
+  get: (a: Astrolabe) => number;
+  set: (a: Astrolabe, value: number) => void;
+}
+
+export type InputControl = SelectControl | CheckboxControl | NumberControl;
 
 export type Control = InputControl | { kind: 'caption'; label: MessageId } | { kind: 'separator' };
 
@@ -166,7 +176,48 @@ export const FRONT_CONTROLS: Control[] = [
   },
 ];
 
+const hasPlateRange = (a: Astrolabe) => a.plateMode === 'range';
+
 export const PLATES_CONTROLS: Control[] = [
+  {
+    kind: 'select',
+    label: 'plates-mode',
+    title: 'plates-mode-tooltip',
+    options: Astrolabe.PLATEMODEOPTIONS,
+    get: (a) => a.plateMode,
+    set: (a, value: PlateMode) => (a.plateMode = value),
+  },
+  {
+    kind: 'number',
+    label: 'plates-latitude-from',
+    title: 'plates-latitude-from-tooltip',
+    min: 0,
+    max: 90,
+    get: (a) => a.plateLatitudeFrom,
+    set: (a, value) => (a.plateLatitudeFrom = value),
+    enabled: hasPlateRange,
+  },
+  {
+    kind: 'number',
+    label: 'plates-latitude-to',
+    title: 'plates-latitude-to-tooltip',
+    min: 0,
+    max: 90,
+    get: (a) => a.plateLatitudeTo,
+    set: (a, value) => (a.plateLatitudeTo = value),
+    enabled: hasPlateRange,
+  },
+  {
+    kind: 'number',
+    label: 'plates-latitude-step',
+    title: 'plates-latitude-step-tooltip',
+    min: 1,
+    max: 90,
+    get: (a) => a.plateLatitudeStep,
+    set: (a, value) => (a.plateLatitudeStep = value),
+    enabled: hasPlateRange,
+  },
+  { kind: 'separator' },
   {
     kind: 'select',
     label: 'plates-altitude-interval',
@@ -241,7 +292,7 @@ export const PLATES_CONTROLS: Control[] = [
     title: 'plates-longitude-tooltip',
     get: (a) => a.showLongitude,
     set: (a, v) => (a.showLongitude = v),
-    enabled: hasClimatePlate,
+    enabled: (a) => hasClimatePlate(a) && !hasPlateRange(a),
   },
   {
     kind: 'checkbox',
@@ -249,7 +300,7 @@ export const PLATES_CONTROLS: Control[] = [
     title: 'plates-time-correction-tooltip',
     get: (a) => a.showTimeCorrection,
     set: (a, v) => (a.showTimeCorrection = v),
-    enabled: hasClimatePlate,
+    enabled: (a) => hasClimatePlate(a) && !hasPlateRange(a),
   },
   { kind: 'separator' },
   {
@@ -611,4 +662,4 @@ export const INPUT_CONTROLS: InputControl[] = [
   ...RULERS_CONTROLS,
   ...VARIATIONS_CONTROLS,
   ...QUADRANT_CONTROLS,
-].filter((control) => control.kind === 'select' || control.kind === 'checkbox');
+].filter((control) => control.kind !== 'caption' && control.kind !== 'separator');

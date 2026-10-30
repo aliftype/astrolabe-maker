@@ -960,4 +960,29 @@ describe('FrontPrintEngine', () => {
     a.location.setLocation('311200N 0295457E');
     expect(FrontPrintEngine.detailedPlateInscription(a).at(-1)).to.deep.equal([['تصحيح الوقت', '−0د 20ث']]);
   });
+
+  it('limits range plates to latitude and longest day in the selected hemisphere', () => {
+    const a = arabicAstrolabe();
+    expect(FrontPrintEngine.plateSides(a)).to.deep.equal([a]);
+    a.plateMode = 'range';
+    a.plateLatitudeFrom = 36;
+    a.plateLatitudeTo = 21;
+    a.plateLatitudeStep = 3;
+    const sides = FrontPrintEngine.plateSides(a);
+    expect(sides.map(({ location }) => location.latitude)).to.deep.equal([21, 24, 27, 30, 33, 36]);
+    expect(new Set(sides.map(({ location }) => location.latHemisphere))).to.deep.equal(new Set(['N']));
+    // As on the plates of Oxford 37148: «عرض» right of the meridian and «ساعاته» left of it, with no place.
+    expect(FrontPrintEngine.detailedPlateInscription(sides[3])).to.deep.equal([
+      [['عرض'], ['ساعاته']],
+      [
+        ['', 'ل'],
+        ['', 'يج نو'],
+      ],
+    ]);
+    expect([a.showLongitude, a.showTimeCorrection], 'the astrolabe keeps its own').to.deep.equal([true, true]);
+    a.location.setLocation('333900S 1511200E');
+    expect(new Set(FrontPrintEngine.plateSides(a).map(({ location }) => location.latHemisphere))).to.deep.equal(
+      new Set(['S']),
+    );
+  });
 });

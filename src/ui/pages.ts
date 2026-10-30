@@ -46,6 +46,18 @@ export interface Tab {
   pages: Page[];
 }
 
+/**
+ * Returns the pages of the plates: the plate for the location, or a page for each side of the plates of a range, named
+ * by the plate's number and the side, a or b.
+ */
+function platePages(fonts: FontSet, astrolabe: Astrolabe): Page[] {
+  return FrontPrintEngine.plateSides(astrolabe).map((side, i) => ({
+    file:
+      astrolabe.plateMode === 'one' ? 'AstrolabePlate.svg' : `AstrolabePlate${Math.floor(i / 2) + 1}${'ab'[i % 2]}.svg`,
+    createPage: () => FrontPrintEngine.createPlate(fonts, side),
+  }));
+}
+
 export function createTabs(fonts: FontSet, astrolabe: Astrolabe): Tab[] {
   return [
     {
@@ -67,7 +79,9 @@ export function createTabs(fonts: FontSet, astrolabe: Astrolabe): Tab[] {
       button: 'tab-plates-button',
       icon: plateIcon,
       controls: PLATES_CONTROLS,
-      pages: [{ file: 'AstrolabePlate.svg', createPage: () => FrontPrintEngine.createPlate(fonts, astrolabe) }],
+      get pages() {
+        return platePages(fonts, astrolabe);
+      },
     },
     {
       name: 'tab-rete',

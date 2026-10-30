@@ -385,6 +385,20 @@ back-equation-of-time-tooltip =
 
 ## Plates tab
 
+plates-mode = الصفائح
+plates-mode-tooltip =
+    .title = ارسم صفيحة واحدة، أو صفائح لعروض متتالية
+plates-mode-one = صفيحة واحدة
+plates-mode-range = مجموعة صفائح
+plates-latitude-from = من
+plates-latitude-from-tooltip =
+    .title = أول عرض، بالدرجات
+plates-latitude-to = إلى
+plates-latitude-to-tooltip =
+    .title = آخر عرض، بالدرجات
+plates-latitude-step = كل
+plates-latitude-step-tooltip =
+    .title = عدد الدرجات بين كل عرض والذي يليه
 plates-altitude-interval = تقسيم المقنطرات
 plates-altitude-interval-tooltip =
     .title = اختر تقسيم المقنطرات بالدرجات

@@ -157,7 +157,8 @@ let shownPages: Page[] = [];
 /** Scroll the selected tab to the first newly added page. */
 function render(): void {
   const pages = includedPages([activeTab]);
-  const added = activeTab === shownTab ? pages.find((page) => !shownPages.includes(page)) : undefined;
+  const added =
+    activeTab === shownTab ? pages.find((page) => !shownPages.some(({ file }) => file === page.file)) : undefined;
   [shownTab, shownPages] = [activeTab, pages];
   preview.replaceChildren();
   for (const page of pages) {
@@ -241,6 +242,9 @@ function refresh(): void {
       (input as HTMLSelectElement).selectedIndex = control.options.findIndex(
         ([value]) => value === control.get(astrolabe),
       );
+    } else if (control.kind === 'number') {
+      const value = control.get(astrolabe);
+      if ((input as HTMLInputElement).valueAsNumber !== value) input.value = String(value);
     } else {
       (input as HTMLInputElement).checked = control.get(astrolabe);
     }
@@ -291,6 +295,19 @@ function createControl(control: InputControl): HTMLLabelElement {
     });
     label.append(text, select);
     inputs.set(control, select);
+  } else if (control.kind === 'number') {
+    const field = Object.assign(document.createElement('input'), {
+      type: 'number',
+      min: String(control.min),
+      max: String(control.max),
+    });
+    field.addEventListener('input', () => {
+      if (!Number.isFinite(field.valueAsNumber)) return;
+      control.set(astrolabe, Math.min(Math.max(Math.trunc(field.valueAsNumber), control.min), control.max));
+      changed();
+    });
+    label.append(text, field);
+    inputs.set(control, field);
   } else {
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
