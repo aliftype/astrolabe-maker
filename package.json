@@ -1,6 +1,6 @@
 {
   "name": "astrolabe-maker",
-  "version": "4.0.0-dev",
+  "version": "1.0.0",
   "description": "A tool for generating files for constructing astrolabes and related tools",
   "license": "GPL-3.0-or-later",
   "homepage": "https://github.com/khaledhosny/astrolabe-maker",
