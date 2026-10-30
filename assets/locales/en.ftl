@@ -530,7 +530,7 @@ preset-modern = Modern Astrolabe
 
 dialog-title = The { -app-name }
 # Variables:
-#   $version (String) - the version of the program, such as 4.0.0
+#   $version (String) - the version of the program, such as 1.0.0
 dialog-version = Version { $version }
 dialog-project-page = Project page:
 dialog-ok = OK

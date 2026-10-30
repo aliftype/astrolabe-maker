@@ -1,4 +1,4 @@
-import { FluentBundle, FluentResource } from '@fluent/bundle';
+import { FluentBundle, FluentResource, type FluentVariable } from '@fluent/bundle';
 import { DOMLocalization } from '@fluent/dom';
 import { negotiateLanguages } from '@fluent/langneg';
 
@@ -15,12 +15,33 @@ const CATALOGUES: Record<string, { source: string; locale: string; dir: 'ltr' | 
 /** Fall back to English for missing messages. */
 let languages = ['en'];
 
-function* generateBundles(): Generator<FluentBundle> {
-  for (const language of languages) {
-    const bundle = new FluentBundle(CATALOGUES[language].locale);
-    bundle.addResource(new FluentResource(CATALOGUES[language].source));
-    yield bundle;
+class Bundle extends FluentBundle {
+  override formatPattern(...[pattern, args, errors]: Parameters<FluentBundle['formatPattern']>): string {
+    const variables =
+      args && Object.fromEntries(Object.entries(args).map(([name, value]) => [name, this.format(name, value)]));
+    return super.formatPattern(pattern, variables, errors);
   }
+
+  /** Use the locale's digits and decimal separator for the version number. */
+  private format(name: string, value: FluentVariable): FluentVariable {
+    if (name !== 'version' || typeof value !== 'string') return value;
+    const numbers = new Intl.NumberFormat(this.locales, { useGrouping: false });
+    const separator = numbers.formatToParts(0.5).find(({ type }) => type === 'decimal')!.value;
+    return value
+      .split('.')
+      .map((part) => numbers.format(Number(part)))
+      .join(separator);
+  }
+}
+
+function createBundle(language: string): FluentBundle {
+  const bundle = new Bundle(CATALOGUES[language].locale);
+  bundle.addResource(new FluentResource(CATALOGUES[language].source));
+  return bundle;
+}
+
+function* generateBundles(): Generator<FluentBundle> {
+  for (const language of languages) yield createBundle(language);
 }
 
 /** Translates elements with data-l10n-id once their root is connected. */
@@ -36,8 +57,7 @@ export function isMessageId(id: string): id is MessageId {
 
 /** Formats a message in the requested language, regardless of the interface language. */
 export function formatMessage(language: string, id: MessageId): string {
-  const bundle = new FluentBundle(CATALOGUES[language].locale);
-  bundle.addResource(new FluentResource(CATALOGUES[language].source));
+  const bundle = createBundle(language);
   const message = bundle.getMessage(id);
   return message?.value ? bundle.formatPattern(message.value) : '';
 }
