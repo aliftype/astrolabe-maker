@@ -1,8 +1,8 @@
-# The Astrolabe Generator
+# The Astrolabe Maker
 
 A web-based tool for generating SVG files for constructing astrolabes and related tools
 
-This is a port of the [Java version](https://github.com/wymarc/astrolabe-generator) to TypeScript, running in the browser and generating SVG instead of EPS.
+This is a port of the Java [Astrolabe Generator](https://github.com/wymarc/astrolabe-generator) to TypeScript, running in the browser and generating SVG instead of EPS.
 
 ## Features:
 

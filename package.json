@@ -1,12 +1,12 @@
 {
-  "name": "astrolabe-generator",
+  "name": "astrolabe-maker",
   "version": "4.0.0-dev",
   "description": "A tool for generating files for constructing astrolabes and related tools",
   "license": "GPL-3.0-or-later",
-  "homepage": "https://github.com/khaledhosny/astrolabe-generator",
+  "homepage": "https://github.com/khaledhosny/astrolabe-maker",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/khaledhosny/astrolabe-generator.git"
+    "url": "git+https://github.com/khaledhosny/astrolabe-maker.git"
   },
   "private": true,
   "type": "module",

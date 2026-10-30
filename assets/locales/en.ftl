@@ -1,8 +1,8 @@
-### The interface of the Astrolabe Generator.
+### The interface of the Astrolabe Maker.
 ### Messages with only attributes are used on elements with other content, such as icon buttons and labels
 ### containing inputs. .title provides the tooltip; .aria-label provides an accessible name.
 
--app-name = Astrolabe Generator
+-app-name = Astrolabe Maker
 
 app-title = { -app-name }
 

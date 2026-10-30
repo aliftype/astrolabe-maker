@@ -1,4 +1,4 @@
-### Arabic translations for the Astrolabe Generator interface.
+### Arabic translations for the Astrolabe Maker interface.
 
 -app-name = صانع الأسطرلابات
 

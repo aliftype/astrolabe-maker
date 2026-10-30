@@ -56,7 +56,7 @@ await initKashida({ module_or_path: kashidaUrl });
 /** Store fonts by family in IndexedDB when available. */
 const fontDatabase = await new Promise<IDBDatabase | undefined>((resolve) => {
   try {
-    const request = indexedDB.open('astrolabe-generator-fonts', 1);
+    const request = indexedDB.open('astrolabe-maker-fonts', 1);
     request.onupgradeneeded = () => request.result.createObjectStore('fonts', { keyPath: 'family' });
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => resolve(undefined);
@@ -79,9 +79,9 @@ if (fontDatabase) {
   });
   for (const { family, data } of storedFonts) addLoadedFont(family, data);
 }
-const STORAGE_KEY = 'astrolabe-generator';
-const LANGUAGE_KEY = 'astrolabe-generator-language';
-const VIEW_KEY = 'astrolabe-generator-view';
+const STORAGE_KEY = 'astrolabe-maker';
+const LANGUAGE_KEY = 'astrolabe-maker-language';
+const VIEW_KEY = 'astrolabe-maker-view';
 
 function loadSavedSettings(): unknown {
   try {
