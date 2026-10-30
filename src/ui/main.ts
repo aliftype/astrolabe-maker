@@ -19,7 +19,7 @@ import {
   nameAfterLanguageChange,
 } from './cities.ts';
 import { type InputControl, NUMERALS_CONTROLS, PAGES_CONTROLS, SIGNATURE_CONTROLS } from './controls.ts';
-import { formatMessage, isMessageId, l10n, localize, setLanguage } from './l10n.ts';
+import { formatMessage, interfaceLanguage, isMessageId, l10n, localize, setLanguage } from './l10n.ts';
 import type { MessageId } from './messages.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages } from './pages.ts';
 import { PRESETS, applyPreset } from './presets.ts';
@@ -407,9 +407,9 @@ function showInscriptionFont(): void {
   const addFontOption = localize(new Option('', ''), 'inscriptions-font-file');
   inscriptionFont.replaceChildren(addFontOption, ...families.map((family) => new Option(family, family)));
   inscriptionFont.value = astrolabe.inscriptionFonts[language];
-  const features = (
-    fonts.get(astrolabe.inscriptionFonts[language])?.features(document.documentElement.lang) ?? []
-  ).filter(({ tag }) => !DEFAULT_FEATURES.has(tag));
+  const features = (fonts.get(astrolabe.inscriptionFonts[language])?.features(interfaceLanguage()) ?? []).filter(
+    ({ tag }) => !DEFAULT_FEATURES.has(tag),
+  );
   inscriptionFeatures.replaceChildren(...featureCheckboxes(features, astrolabe.inscriptionFeatures[language]));
   inscriptionNumberFeatures.replaceChildren(
     ...featureCheckboxes(features, astrolabe.inscriptionNumberFeatures[language]),
@@ -492,7 +492,7 @@ let cityDataPromise: Promise<City[]> | undefined;
 const citySearches = new Map<string, Promise<CitySearch | undefined>>();
 
 /** Load the city data once. Default to the interface language and return undefined if loading fails. */
-function loadCities(language = document.documentElement.lang): Promise<CitySearch | undefined> {
+function loadCities(language = interfaceLanguage()): Promise<CitySearch | undefined> {
   cityDataPromise ??= fetch(citiesUrl).then((response) => response.json());
   let searchPromise = citySearches.get(language);
   if (!searchPromise) {
@@ -602,7 +602,7 @@ async function updateLocationNameLanguage(previousLanguage: InscriptionLanguage)
 async function showLocationName(): Promise<void> {
   const name = astrolabe.location.locationName;
   const coordinates = astrolabe.location.getDisplayString();
-  if (document.documentElement.lang === INSCRIPTION_LANGUAGE_TAGS[astrolabe.inscriptionLanguage]) {
+  if (interfaceLanguage() === INSCRIPTION_LANGUAGE_TAGS[astrolabe.inscriptionLanguage]) {
     locationName.value = name;
     return;
   }

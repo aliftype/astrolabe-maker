@@ -73,9 +73,14 @@ export function localize<T extends Element>(element: T, id: MessageId, args?: Re
   return element;
 }
 
+/** Returns the interface language code, such as 'ar'. */
+export function interfaceLanguage(): string {
+  return languages[0];
+}
+
 /**
- * Translates the document into a language, or into the browser's preferred language for any other choice, such
- * as 'auto', and sets the document's language and direction.
+ * Set the document language and direction. Include the number locale so browsers use the same digits in input fields.
+ * Use the browser's language for automatic selection.
  */
 export function setLanguage(choice: string): void {
   const requested = choice in CATALOGUES ? [choice] : [...navigator.languages];
@@ -84,7 +89,11 @@ export function setLanguage(choice: string): void {
     defaultLocale: 'en',
   });
   languages = language === 'en' ? ['en'] : [language, 'en'];
-  document.documentElement.lang = language;
+  document.documentElement.lang = CATALOGUES[language].locale;
   document.documentElement.dir = CATALOGUES[language].dir;
+  // Reassign the values so the browser updates the digits after a language change.
+  for (const input of document.querySelectorAll<HTMLInputElement>('input[type=number]')) {
+    input.value = String(input.valueAsNumber);
+  }
   l10n.onChange();
 }
