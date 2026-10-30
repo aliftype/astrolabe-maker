@@ -544,8 +544,13 @@ about-warranty = The { -app-name } is distributed in the hope that it will be us
 about-place-names = Place names:
 # The licence of the place names: Creative Commons Attribution 4.0 International
 about-place-names-license = CC BY { 4.0 }
-about-copyright-mitchell = Copyright(c) 2014 - 2017 Timothy J. Mitchell
-about-copyright-hosny = Copyright(c) 2026 Khaled Hosny
+# Variables:
+#   $from (Number) - the first year of the copyright
+#   $to (Number) - the last year of the copyright
+about-copyright-mitchell = Copyright(c) { $from } - { $to } Timothy J. Mitchell
+# Variables:
+#   $year (Number) - the year of the copyright
+about-copyright-hosny = Copyright(c) { $year } Khaled Hosny
 help-dialog =
     .aria-label = Help
 help-text = This program generates SVG files for printing or other use. Enter a city name in ‘{ location-name }’ and select a suggestion to fill in its coordinates, or type your location in degrees, minutes and seconds (for example, 454545N 1232323E).

@@ -1,4 +1,4 @@
-import { FluentBundle, FluentResource, type FluentVariable } from '@fluent/bundle';
+import { FluentBundle, FluentNumber, FluentResource, type FluentVariable } from '@fluent/bundle';
 import { DOMLocalization } from '@fluent/dom';
 import { negotiateLanguages } from '@fluent/langneg';
 
@@ -22,8 +22,12 @@ class Bundle extends FluentBundle {
     return super.formatPattern(pattern, variables, errors);
   }
 
-  /** Use the locale's digits and decimal separator for the version number. */
+  /**
+   * Formats a variable for the locale: numbers without grouping, such as years, and the version, such as
+   * 1.0.0, in the locale's digits and decimal separator.
+   */
   private format(name: string, value: FluentVariable): FluentVariable {
+    if (typeof value === 'number') return new FluentNumber(value, { useGrouping: false });
     if (name !== 'version' || typeof value !== 'string') return value;
     const numbers = new Intl.NumberFormat(this.locales, { useGrouping: false });
     const separator = numbers.formatToParts(0.5).find(({ type }) => type === 'decimal')!.value;
