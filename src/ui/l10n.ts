@@ -15,6 +15,17 @@ const CATALOGUES: Record<string, { source: string; locale: string; dir: 'ltr' | 
 /** Fall back to English for missing messages. */
 let languages = ['en'];
 
+/** Coordinate messages keyed by hemisphere letter, as in 453025N. */
+const HEMISPHERES = {
+  N: 'location-north',
+  S: 'location-south',
+  E: 'location-east',
+  W: 'location-west',
+} as const;
+
+/** Directional isolation marks around message variables. */
+const ISOLATION_MARKS = /[⁨⁩]/g;
+
 class Bundle extends FluentBundle {
   override formatPattern(...[pattern, args, errors]: Parameters<FluentBundle['formatPattern']>): string {
     const variables =
@@ -22,23 +33,53 @@ class Bundle extends FluentBundle {
     return super.formatPattern(pattern, variables, errors);
   }
 
+  formatMessage(id: MessageId, args?: Record<string, FluentVariable>): string {
+    const message = this.getMessage(id);
+    return message?.value ? this.formatPattern(message.value, args) : '';
+  }
+
+  /** The locale's digits, from zero to nine. */
+  get digits(): string[] {
+    const numbers = new Intl.NumberFormat(this.locales);
+    return Array.from({ length: 10 }, (_, digit) => numbers.format(digit));
+  }
+
+  /** Format coordinates such as 453025N 1204013W with local digits and hemisphere labels. */
+  formatCoordinates(code: string): string {
+    return code
+      .split(' ')
+      .map((coordinate) => {
+        const id = HEMISPHERES[coordinate.at(-1) as keyof typeof HEMISPHERES];
+        return id ? this.formatMessage(id, { degrees: coordinate.slice(0, -1) }) : coordinate;
+      })
+      .join(' ');
+  }
+
   /**
-   * Formats a variable for the locale: numbers without grouping, such as years, and the version, such as
-   * 1.0.0, in the locale's digits and decimal separator.
+   * Formats a variable for the locale: numbers without grouping, such as years; the version, such as 1.0.0,
+   * in the locale's digits and decimal separator; the degrees of a coordinate in the locale's digits; and example
+   * coordinates as formatCoordinates() writes them.
    */
   private format(name: string, value: FluentVariable): FluentVariable {
     if (typeof value === 'number') return new FluentNumber(value, { useGrouping: false });
-    if (name !== 'version' || typeof value !== 'string') return value;
-    const numbers = new Intl.NumberFormat(this.locales, { useGrouping: false });
-    const separator = numbers.formatToParts(0.5).find(({ type }) => type === 'decimal')!.value;
-    return value
-      .split('.')
-      .map((part) => numbers.format(Number(part)))
-      .join(separator);
+    if (typeof value !== 'string') return value;
+    if (name === 'version') {
+      const decimal = new Intl.NumberFormat(this.locales).formatToParts(0.5).find(({ type }) => type === 'decimal');
+      return this.writeDigits(value).replaceAll('.', decimal!.value);
+    }
+    if (name === 'degrees') return this.writeDigits(value);
+    if (name === 'coordinates') return this.formatCoordinates(value);
+    return value;
+  }
+
+  /** Replaces digits in the text with the locale's digits. */
+  private writeDigits(text: string): string {
+    const digits = this.digits;
+    return text.replace(/\d/g, (digit) => digits[Number(digit)]);
   }
 }
 
-function createBundle(language: string): FluentBundle {
+function createBundle(language: string): Bundle {
   const bundle = new Bundle(CATALOGUES[language].locale);
   bundle.addResource(new FluentResource(CATALOGUES[language].source));
   return bundle;
@@ -61,9 +102,29 @@ export function isMessageId(id: string): id is MessageId {
 
 /** Formats a message in the requested language, regardless of the interface language. */
 export function formatMessage(language: string, id: MessageId): string {
-  const bundle = createBundle(language);
-  const message = bundle.getMessage(id);
-  return message?.value ? bundle.formatPattern(message.value) : '';
+  return createBundle(language).formatMessage(id);
+}
+
+/** Format coordinates for display, e.g. ٤٥٣٠٢٥ ش ١٢٠٤٠١٣ غ. */
+export function formatCoordinates(code: string): string {
+  return createBundle(interfaceLanguage()).formatCoordinates(code).replace(ISOLATION_MARKS, '');
+}
+
+/** Convert input in any supported language to the form 453025N 1204013W. */
+export function readCoordinates(text: string): string {
+  let code = text.replace(/[؜‎‏⁦-⁩]/g, '');
+  for (const language of Object.keys(CATALOGUES)) {
+    const bundle = createBundle(language);
+    bundle.digits.forEach((digit, value) => (code = code.replaceAll(digit, String(value))));
+    for (const [letter, id] of Object.entries(HEMISPHERES)) {
+      const hemisphere = bundle.formatMessage(id, { degrees: '' }).replace(ISOLATION_MARKS, '').trim();
+      code = code.replaceAll(hemisphere, letter);
+    }
+  }
+  return code
+    .toUpperCase()
+    .replace(/\s*([NSEW])\s*/g, '$1 ')
+    .trim();
 }
 
 /** Sets the message ID and variables on an element and returns it. */

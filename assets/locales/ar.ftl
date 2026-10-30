@@ -97,8 +97,12 @@ location-name-tooltip =
 location-coordinates = الإحداثيات
 location-coordinates-tooltip =
     .title = إحداثيات الموقع (DDMMSSH DDDMMSSH)
-location-error = اكتب الإحداثيات بالصيغة DDMMSSH DDDMMSSH، مثل 453025N 1204013W ({ 45 }°{ 30 }′{ 25 }″ شمالًا، { 120 }°{ 40 }′{ 13 }″ غربًا).
+location-error = اكتب الإحداثيات بالصيغة DDMMSSH DDDMMSSH، مثل { $coordinates } ({ 45 }°{ 30 }′{ 25 }″ شمالًا، { 120 }°{ 40 }′{ 13 }″ غربًا).
 place-separator = {"، "}
+location-north = { $degrees } ش
+location-south = { $degrees } ج
+location-east = { $degrees } ق
+location-west = { $degrees } غ
 
 ## Signature
 
@@ -532,7 +536,7 @@ about-copyright-mitchell = حقوق النشر © { $from }–{ $to } تيموث
 about-copyright-hosny = حقوق النشر © { $year } خالد حسني
 help-dialog =
     .aria-label = مساعدة
-help-text = يُنشئ هذا البرنامج ملفات SVG للطباعة أو لاستخدامات أخرى. اكتب اسم مدينة في «{ location-name }» واختر أحد الاقتراحات لتُملأ إحداثياتها، أو اكتب موقعك بالدرجات والدقائق والثواني (مثل 454545N 1232323E).
+help-text = يُنشئ هذا البرنامج ملفات SVG للطباعة أو لاستخدامات أخرى. اكتب اسم مدينة في «{ location-name }» واختر أحد الاقتراحات لتُملأ إحداثياتها، أو اكتب موقعك بالدرجات والدقائق والثواني (مثل { $coordinates }).
 resources-dialog =
     .aria-label = مراجع
 resources-useful-links = روابط مفيدة:

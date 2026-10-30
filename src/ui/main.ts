@@ -19,7 +19,16 @@ import {
   nameAfterLanguageChange,
 } from './cities.ts';
 import { type InputControl, NUMERALS_CONTROLS, PAGES_CONTROLS, SIGNATURE_CONTROLS } from './controls.ts';
-import { formatMessage, interfaceLanguage, isMessageId, l10n, localize, setLanguage } from './l10n.ts';
+import {
+  formatCoordinates,
+  formatMessage,
+  interfaceLanguage,
+  isMessageId,
+  l10n,
+  localize,
+  readCoordinates,
+  setLanguage,
+} from './l10n.ts';
 import type { MessageId } from './messages.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages } from './pages.ts';
 import { PRESETS, applyPreset } from './presets.ts';
@@ -373,10 +382,17 @@ locationTab.addEventListener('click', () => {
   locationTab.setAttribute('aria-expanded', String(!locationPanel.hidden));
 });
 
+const LOCATION_EXAMPLE = { coordinates: '453025N 1204013W' };
+
+/** Format coordinates in the interface language. */
+function showCoordinates(): void {
+  location.value = formatCoordinates(astrolabe.location.getDisplayString());
+}
+
 userName.value = astrolabe.userName;
 hijriAdjustment.value = String(astrolabe.hijriAdjustment);
 locationName.value = astrolabe.location.locationName;
-location.value = astrolabe.location.getDisplayString();
+showCoordinates();
 
 userName.addEventListener('input', () => {
   astrolabe.userName = userName.value;
@@ -528,7 +544,7 @@ locationName.addEventListener('input', async () => {
   if (picked) {
     locationName.value = picked.label;
     astrolabe.location.locationName = (await loadInscriptionCities())?.labelAt(picked.location) ?? picked.label;
-    location.value = picked.location;
+    location.value = formatCoordinates(picked.location);
     location.setAttribute('aria-invalid', 'false');
     showMessage(locationError, null);
     astrolabe.location.setLocation(picked.location);
@@ -546,10 +562,10 @@ locationName.addEventListener('input', async () => {
 });
 
 location.addEventListener('input', () => {
-  const value = location.value.trim().toUpperCase();
+  const value = readCoordinates(location.value);
   const valid = Location.isValidLocation(value);
   location.setAttribute('aria-invalid', String(!valid));
-  showMessage(locationError, valid ? null : 'location-error');
+  showMessage(locationError, valid ? null : 'location-error', LOCATION_EXAMPLE);
   if (valid) {
     const from = astrolabe.location.getDisplayString();
     astrolabe.location.setLocation(value);
@@ -631,8 +647,8 @@ function showMessage(element: HTMLElement, id: MessageId | null, args?: Record<s
 /** Validate the location before export or printing. */
 function createPages(pages: Page[]): { file: string; svg: string }[] | null {
   showMessage(status, null);
-  if (!Location.isValidLocation(location.value.trim().toUpperCase())) {
-    showMessage(status, 'location-error');
+  if (!Location.isValidLocation(readCoordinates(location.value))) {
+    showMessage(status, 'location-error', LOCATION_EXAMPLE);
     location.focus();
     return null;
   }
@@ -788,14 +804,16 @@ try {
 }
 (languageInputs.find(({ value }) => value === savedLanguage) ?? languageInputs[0]).checked = true;
 setLanguage(savedLanguage ?? 'auto');
-// Refresh feature names and the location name for the interface language.
+// Refresh feature names, the location name and the coordinates for the interface language.
 showInscriptionFont();
 showLocationName();
+showCoordinates();
 for (const input of languageInputs) {
   input.addEventListener('change', () => {
     setLanguage(input.value);
     showInscriptionFont();
     showLocationName();
+    showCoordinates();
     try {
       localStorage.setItem(LANGUAGE_KEY, input.value);
     } catch {

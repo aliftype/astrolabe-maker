@@ -101,9 +101,19 @@ location-name-tooltip =
 location-coordinates = Location
 location-coordinates-tooltip =
     .title = Location Coordinates (DDMMSSH DDDMMSSH)
-location-error = Enter coordinates as DDMMSSH DDDMMSSH, for example 453025N 1204013W ({ 45 }°{ 30 }′{ 25 }″N, { 120 }°{ 40 }′{ 13 }″W).
+# Variables:
+#   $coordinates (String) - example coordinates, such as 453025N 1204013W, formatted for the coordinates field
+location-error = Enter coordinates as DDMMSSH DDDMMSSH, for example { $coordinates } ({ 45 }°{ 30 }′{ 25 }″N, { 120 }°{ 40 }′{ 13 }″W).
 # Joins a place's name, region and country in the suggested place names, as in “Springfield, Illinois, United States”
 place-separator = {", "}
+# The coordinates field writes a coordinate as its degrees, minutes and seconds followed by its hemisphere: north,
+# south, east or west, as in 453025N 1204013W.
+# Variables:
+#   $degrees (String) - the degrees, minutes and seconds, such as 453025
+location-north = { $degrees }N
+location-south = { $degrees }S
+location-east = { $degrees }E
+location-west = { $degrees }W
 
 ## Signature
 
@@ -553,7 +563,9 @@ about-copyright-mitchell = Copyright(c) { $from } - { $to } Timothy J. Mitchell
 about-copyright-hosny = Copyright(c) { $year } Khaled Hosny
 help-dialog =
     .aria-label = Help
-help-text = This program generates SVG files for printing or other use. Enter a city name in ‘{ location-name }’ and select a suggestion to fill in its coordinates, or type your location in degrees, minutes and seconds (for example, 454545N 1232323E).
+# Variables:
+#   $coordinates (String) - example coordinates, such as 454545N 1232323E, formatted for the coordinates field
+help-text = This program generates SVG files for printing or other use. Enter a city name in ‘{ location-name }’ and select a suggestion to fill in its coordinates, or type your location in degrees, minutes and seconds (for example, { $coordinates }).
 resources-dialog =
     .aria-label = Resources
 resources-useful-links = Useful Links:
