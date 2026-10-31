@@ -625,7 +625,7 @@
 <text transform="matrix(-0.009 1 -1 -0.009 526.991 397.982)" font-size="8" text-anchor="middle" fill="#000000">0</text>
 <text transform="matrix(-0.009 -1 1 -0.009 85.009 397.982)" font-size="8" text-anchor="middle" fill="#000000">0</text>
 <text transform="matrix(0.009 -1 1 0.009 85.009 394.018)" font-size="8" text-anchor="middle" fill="#000000">0</text>
-<path d="M314.64 611.827L314.64 622.8L297.36 622.8L297.36 611.827" stroke="#000000" stroke-width="0.1" stroke-dasharray="2 2"/>
+<path d="M314.64 611.827L314.64 601.2L297.36 601.2L297.36 611.827" stroke="#000000" stroke-width="0.1"/>
 <path d="M311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" fill="#ffffff"/>
 <path d="M311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" stroke="#000000" stroke-width="0.1"/>
 <path d="M301 396L311 396" stroke="#000000" stroke-width="0.1"/>

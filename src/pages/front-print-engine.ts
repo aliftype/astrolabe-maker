@@ -1935,15 +1935,12 @@ function computeHousesofHeaven(ctx: GraphicsContext, fonts: FontSet, astrolabe: 
   // ================ End Label Houses of Heaven =================
 }
 
-/**
- * The tab at the bottom of each plate that holds it in the mater, and the slot inside the rim that takes it, as shares
- * of the plate's radius.
- */
+/** The tab at the bottom of the rim engages the plate notch. */
 const PLATE_TAB = { width: 0.08, depth: 0.05 };
 
 /**
- * Draws the outline of the plate: its circumference, which fits inside the rim of the mater, with the tab at the
- * bottom.
+ * Draws the outline of the plate: its circumference, which fits inside the rim of the mater, with the notch at the
+ * bottom that takes the rim's tab.
  */
 function drawPlateOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   const radius = astrolabe.innerLimbRadius;
@@ -1951,26 +1948,23 @@ function drawPlateOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   const halfAngle = Math.asin(halfWidth / radius);
   ctx.beginPath();
   ctx.arc(0, 0, radius, Math.PI / 2 - halfAngle, Math.PI / 2 + halfAngle, true);
-  ctx.lineTo(-halfWidth, radius * (1 + PLATE_TAB.depth));
-  ctx.lineTo(halfWidth, radius * (1 + PLATE_TAB.depth));
+  ctx.lineTo(-halfWidth, radius * (1 - PLATE_TAB.depth));
+  ctx.lineTo(halfWidth, radius * (1 - PLATE_TAB.depth));
   ctx.closePath();
   ctx.stroke();
 }
 
-/** Draws, dashed as it is hidden under the rim, the slot inside the rim of the mater that takes the plates' tabs. */
-function drawPlateSlot(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+/** Draw the retaining tab at the bottom of the rim. */
+function drawRimTab(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   const radius = astrolabe.innerLimbRadius;
   const halfWidth = (radius * PLATE_TAB.width) / 2;
   const edge = Math.sqrt(radius * radius - halfWidth * halfWidth);
-  ctx.save();
-  ctx.setLineDash([2, 2]);
   ctx.beginPath();
   ctx.moveTo(halfWidth, edge);
-  ctx.lineTo(halfWidth, radius * (1 + PLATE_TAB.depth));
-  ctx.lineTo(-halfWidth, radius * (1 + PLATE_TAB.depth));
+  ctx.lineTo(halfWidth, radius * (1 - PLATE_TAB.depth));
+  ctx.lineTo(-halfWidth, radius * (1 - PLATE_TAB.depth));
   ctx.lineTo(-halfWidth, edge);
   ctx.stroke();
-  ctx.restore();
 }
 
 function markPivot(ctx: GraphicsContext): void {
@@ -2025,7 +2019,7 @@ export function createFront(fonts: FontSet, astrolabe: Astrolabe): string {
   ctx.save();
   buildMaterLimb(ctx, fonts, astrolabe);
   ctx.restore();
-  drawPlateSlot(ctx, astrolabe);
+  drawRimTab(ctx, astrolabe);
 
   if (astrolabe.hasNauticum) {
     ctx.save();
@@ -2038,7 +2032,7 @@ export function createFront(fonts: FontSet, astrolabe: Astrolabe): string {
   return ctx.toSVG();
 }
 
-/** Returns the SVG of the plate for the astrolabe's location, with the tab that holds it in the mater. */
+/** Returns the SVG of the plate for the astrolabe's location, with the notch that takes the mater's tab. */
 export function createPlate(fonts: FontSet, astrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
 
