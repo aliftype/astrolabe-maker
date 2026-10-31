@@ -818,7 +818,9 @@ const ZOOM_KEYS = new Map([
   ['0', 'zoom-to-fit'],
 ]);
 document.addEventListener('keydown', (event) => {
-  const action = ZOOM_KEYS.get(event.key);
+  // A digit key stands for its digit in any keyboard layout, such as the Arabic one, where it types ٠ to ٩.
+  const key = event.code.startsWith('Digit') ? event.code.slice(-1) : event.key;
+  const action = ZOOM_KEYS.get(key);
   if ((!event.ctrlKey && !event.metaKey) || !action) return;
   event.preventDefault();
   ACTIONS[action]();
