@@ -518,6 +518,16 @@ hijriAdjustment.addEventListener('input', () => {
   saveSettings();
 });
 
+// Clear and reassign the value so the browser reformats the digits after typing.
+document.addEventListener('change', (event) => {
+  const field = event.target;
+  if (field instanceof HTMLInputElement && field.type === 'number' && Number.isFinite(field.valueAsNumber)) {
+    const value = String(field.valueAsNumber);
+    field.value = '';
+    field.value = value;
+  }
+});
+
 /**
  * Shows the selected inscription font and separate feature checkboxes for text and numbers.
  * Lists features HarfBuzz does not enable by default.
