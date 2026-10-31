@@ -61,6 +61,9 @@ import languageIcon from '@tabler/icons/outline/world.svg?raw';
 import automaticThemeIcon from '@tabler/icons/filled/contrast.svg?raw';
 import lightThemeIcon from '@tabler/icons/outline/sun.svg?raw';
 import darkThemeIcon from '@tabler/icons/outline/moon.svg?raw';
+import closedIcon from '@tabler/icons/outline/chevron-right.svg?raw';
+import closedRightToLeftIcon from '@tabler/icons/outline/chevron-left.svg?raw';
+import openIcon from '@tabler/icons/outline/chevron-down.svg?raw';
 
 const fonts = new FontSet([
   new Font('Nimbus Roman', await (await fetch(fontUrl)).arrayBuffer()),
@@ -494,6 +497,9 @@ inscriptionLanguage.closest('label')!.after(...NUMERALS_CONTROLS.map(createContr
 document.querySelector('#pagesHeading')!.after(...PAGES_CONTROLS.map(createControl));
 
 settingsTab.innerHTML = settingsIcon;
+// The style sheet shows the chevron for the section's state and the writing direction.
+for (const summary of settingsPanel.querySelectorAll('summary'))
+  summary.insertAdjacentHTML('afterbegin', closedIcon + closedRightToLeftIcon + openIcon);
 settingsTab.addEventListener('click', () => {
   settingsPanel.hidden = !settingsPanel.hidden;
   settingsTab.setAttribute('aria-expanded', String(!settingsPanel.hidden));

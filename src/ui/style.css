@@ -508,6 +508,35 @@ main {
   margin-top: 0;
 }
 
+.panel summary {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+  list-style: none;
+  cursor: pointer;
+}
+
+.panel summary::-webkit-details-marker {
+  display: none;
+}
+
+.panel summary svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+/* Point the chevron down when expanded and along the caption when collapsed. */
+.panel details[open] > summary svg:not(.icon-tabler-chevron-down),
+.panel details:not([open]) > summary .icon-tabler-chevron-down,
+.panel summary .icon-tabler-chevron-left:dir(ltr),
+.panel summary .icon-tabler-chevron-right:dir(rtl) {
+  display: none;
+}
+
+.panel details > div {
+  margin-top: 0.6em;
+}
+
 .panel hr,
 .menu-items hr {
   width: 100%;

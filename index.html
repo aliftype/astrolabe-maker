@@ -106,10 +106,14 @@
             <select id="inscriptionFont"></select
           ></label>
           <input type="file" id="fontFile" accept=".ttf,.otf" hidden />
-          <p class="caption" data-l10n-id="inscriptions-text-features"></p>
-          <div id="inscriptionFeatures"></div>
-          <p class="caption" data-l10n-id="inscriptions-number-features"></p>
-          <div id="inscriptionNumberFeatures"></div>
+          <details>
+            <summary class="caption"><span data-l10n-id="inscriptions-text-features"></span></summary>
+            <div id="inscriptionFeatures"></div>
+          </details>
+          <details>
+            <summary class="caption"><span data-l10n-id="inscriptions-number-features"></span></summary>
+            <div id="inscriptionNumberFeatures"></div>
+          </details>
           <h2 data-l10n-id="signature-heading"></h2>
           <label data-l10n-id="signature-name-tooltip"
             ><span data-l10n-id="signature-name"></span> <input id="userName" dir="auto"
