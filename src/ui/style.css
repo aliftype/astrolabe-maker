@@ -514,7 +514,7 @@ main {
   align-items: safe center;
   justify-content: safe center;
   gap: 1.5em;
-  padding: 3.6em 1em 1em;
+  padding: 1em;
 }
 
 #preview figure {
