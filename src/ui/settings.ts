@@ -23,8 +23,25 @@ export function createDefaultAstrolabe(preset: Preset = PRESETS[0]): Astrolabe {
 
 const INSCRIPTION_LANGUAGES = Object.keys(INSCRIPTION_GENERICS) as InscriptionLanguage[];
 
+/** A plate location saved by name and coordinates, e.g. 300345N 0311459E. */
+interface SavedPlace {
+  name: string;
+  location: string;
+}
+
 /** Saved settings contain a preset ID and overrides for its defaults. */
-export type SavedSettings = Record<string, string | number | boolean>;
+export type SavedSettings = Record<string, string | number | boolean | SavedPlace | SavedPlace[]>;
+
+function savedPlace(place: Location): SavedPlace {
+  return { name: place.locationName, location: place.getDisplayString() };
+}
+
+/** Return undefined for an invalid place. */
+function placeOf(saved: unknown): Location | undefined {
+  const { name, location } = (typeof saved === 'object' && saved !== null ? saved : {}) as Record<string, unknown>;
+  if (typeof name !== 'string' || typeof location !== 'string' || !Location.isValidLocation(location)) return;
+  return Location.at(location, name);
+}
 
 /** Save the preset ID and only the settings that differ from its defaults. */
 export function collectSavedSettings(astrolabe: Astrolabe, preset: Preset = PRESETS[0]): SavedSettings {
@@ -54,6 +71,7 @@ export function collectSavedSettings(astrolabe: Astrolabe, preset: Preset = PRES
   if (astrolabe.location.getDisplayString() !== defaults.location.getDisplayString()) {
     saved.location = astrolabe.location.getDisplayString();
   }
+  if (astrolabe.platePlaces.length > 0) saved.platePlaces = astrolabe.platePlaces.map(savedPlace);
   for (const control of INPUT_CONTROLS) {
     const value = control.get(astrolabe);
     if (value !== control.get(defaults)) saved[settingKey(control)] = value;
@@ -91,6 +109,9 @@ export function applySavedSettings(astrolabe: Astrolabe, saved: unknown): Preset
   if (typeof values.locationName === 'string') astrolabe.location.locationName = values.locationName;
   const location = typeof values.location === 'string' ? values.location.trim().toUpperCase() : '';
   if (Location.isValidLocation(location)) astrolabe.location.setLocation(location);
+  if (Array.isArray(values.platePlaces)) {
+    astrolabe.platePlaces = values.platePlaces.flatMap((place: unknown) => placeOf(place) ?? []);
+  }
 
   for (const control of INPUT_CONTROLS) {
     const value = values[settingKey(control)];

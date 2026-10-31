@@ -18,7 +18,13 @@ import {
   nameAfterCoordinateChange,
   nameAfterLanguageChange,
 } from './cities.ts';
-import { type InputControl, NUMERALS_CONTROLS, PAGES_CONTROLS, SIGNATURE_CONTROLS } from './controls.ts';
+import {
+  type InputControl,
+  NUMERALS_CONTROLS,
+  PAGES_CONTROLS,
+  type PlacesControl,
+  SIGNATURE_CONTROLS,
+} from './controls.ts';
 import {
   formatCoordinates,
   formatMessage,
@@ -48,6 +54,8 @@ import zoomOutIcon from '@tabler/icons/outline/minus.svg?raw';
 import zoomToFitIcon from '@tabler/icons/outline/focus-2.svg?raw';
 import fullScreenIcon from '@tabler/icons/outline/maximize.svg?raw';
 import exitFullScreenIcon from '@tabler/icons/outline/minimize.svg?raw';
+import addIcon from '@tabler/icons/outline/plus.svg?raw';
+import removeIcon from '@tabler/icons/outline/x.svg?raw';
 import languageIcon from '@tabler/icons/outline/world.svg?raw';
 import automaticThemeIcon from '@tabler/icons/filled/contrast.svg?raw';
 import lightThemeIcon from '@tabler/icons/outline/sun.svg?raw';
@@ -118,19 +126,17 @@ const TABS = createTabs(fonts, astrolabe);
 const tabs = document.querySelector<HTMLElement>('#tabs')!;
 const preview = document.querySelector<HTMLDivElement>('#preview')!;
 const options = document.querySelector<HTMLFormElement>('#options')!;
-const locationTab = document.querySelector<HTMLButtonElement>('#locationTab')!;
-const locationPanel = document.querySelector<HTMLElement>('#locationPanel')!;
+const settingsTab = document.querySelector<HTMLButtonElement>('#settingsTab')!;
+const settingsPanel = document.querySelector<HTMLElement>('#settingsPanel')!;
 const userName = document.querySelector<HTMLInputElement>('#userName')!;
 const signatureTemplate = document.querySelector<HTMLTextAreaElement>('#signatureTemplate')!;
 const hijriAdjustment = document.querySelector<HTMLInputElement>('#hijriAdjustment')!;
-const locationName = document.querySelector<HTMLInputElement>('#locationName')!;
+const placeTemplate = document.querySelector<HTMLTemplateElement>('#place')!;
 const inscriptionLanguage = document.querySelector<HTMLSelectElement>('#inscriptionLanguage')!;
 const inscriptionFont = document.querySelector<HTMLSelectElement>('#inscriptionFont')!;
 const fontFile = document.querySelector<HTMLInputElement>('#fontFile')!;
 const inscriptionFeatures = document.querySelector<HTMLDivElement>('#inscriptionFeatures')!;
 const inscriptionNumberFeatures = document.querySelector<HTMLDivElement>('#inscriptionNumberFeatures')!;
-const location = document.querySelector<HTMLInputElement>('#location')!;
-const locationError = document.querySelector<HTMLParagraphElement>('#locationError')!;
 const cityList = document.querySelector<HTMLDataListElement>('#cities')!;
 const presets = document.querySelector<HTMLDivElement>('#presets')!;
 const status = document.querySelector<HTMLParagraphElement>('#status')!;
@@ -245,6 +251,30 @@ preview.addEventListener('pointermove', (event) => {
 
 const inputs = new Map<InputControl, HTMLSelectElement | HTMLInputElement>();
 
+/** The main location and the button to add another place. */
+const locationFields = createPlaceFields(astrolabe.location, addIcon, 'plates-places-add', () => {
+  const place = Location.at(astrolabe.location.getDisplayString(), astrolabe.location.locationName);
+  astrolabe.platePlaces.unshift(place);
+  platePlaces.prepend(createPlatePlaceFields(place));
+});
+const addPlace = locationFields.querySelector('button')!;
+const platePlaces = document.createElement('fieldset');
+let placesControl: PlacesControl | undefined;
+
+/** Each additional place has a remove button. */
+function createPlatePlaceFields(place: Location): HTMLDivElement {
+  const fields = createPlaceFields(place, removeIcon, 'plates-places-remove', () => {
+    astrolabe.platePlaces.splice(astrolabe.platePlaces.indexOf(place), 1);
+    fields.remove();
+  });
+  showPlace(fields, place);
+  return fields;
+}
+
+function showPlatePlaces(): void {
+  platePlaces.replaceChildren(...astrolabe.platePlaces.map(createPlatePlaceFields));
+}
+
 function refresh(): void {
   for (const [control, input] of inputs) {
     if (control.kind === 'select') {
@@ -260,6 +290,7 @@ function refresh(): void {
     input.disabled = control.enabled ? !control.enabled(astrolabe) : false;
     localize(input.closest('label')!, input.disabled && control.disabledTitle ? control.disabledTitle : control.title);
   }
+  if (placesControl) platePlaces.disabled = addPlace.disabled = !placesControl.enabled(astrolabe);
   signatureTemplate.value = astrolabe.signatureTemplates[astrolabe.inscriptionLanguage];
   hijriAdjustment.disabled = astrolabe.calendar === 'gregory';
 }
@@ -364,6 +395,14 @@ for (const tab of TABS) {
       const caption = localize(document.createElement('p'), control.label);
       caption.className = 'caption';
       panel.append(caption);
+    } else if (control.kind === 'places') {
+      panel.append(locationFields, platePlaces);
+      placesControl = control;
+    } else if (control.kind === 'row') {
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.append(...control.controls.map(createControl));
+      panel.append(row);
     } else {
       panel.append(createControl(control));
     }
@@ -376,23 +415,33 @@ signatureTemplate.closest('label')!.after(...SIGNATURE_CONTROLS.map(createContro
 inscriptionLanguage.closest('label')!.after(...NUMERALS_CONTROLS.map(createControl));
 document.querySelector('#pagesHeading')!.after(...PAGES_CONTROLS.map(createControl));
 
-locationTab.innerHTML = settingsIcon;
-locationTab.addEventListener('click', () => {
-  locationPanel.hidden = !locationPanel.hidden;
-  locationTab.setAttribute('aria-expanded', String(!locationPanel.hidden));
+settingsTab.innerHTML = settingsIcon;
+settingsTab.addEventListener('click', () => {
+  settingsPanel.hidden = !settingsPanel.hidden;
+  settingsTab.setAttribute('aria-expanded', String(!settingsPanel.hidden));
 });
 
 const LOCATION_EXAMPLE = { coordinates: '453025N 1204013W' };
 
-/** Format coordinates in the interface language. */
-function showCoordinates(): void {
-  location.value = formatCoordinates(astrolabe.location.getDisplayString());
+/** Show the name and coordinates in the interface language. */
+function showPlace(fields: HTMLElement, place: Location): void {
+  const name = fields.querySelector('input')!;
+  // Show the inscription language until city names load.
+  name.value = place.locationName;
+  showCityName(name, place);
+  showCoordinates(fields, place);
+}
+
+/** Display localised coordinates and clear any validation error. */
+function showCoordinates(fields: HTMLElement, place: Location): void {
+  const coordinates = fields.querySelectorAll('input')[1];
+  coordinates.value = formatCoordinates(place.getDisplayString());
+  coordinates.setAttribute('aria-invalid', 'false');
+  showMessage(fields.querySelector('p')!, null);
 }
 
 userName.value = astrolabe.userName;
 hijriAdjustment.value = String(astrolabe.hijriAdjustment);
-locationName.value = astrolabe.location.locationName;
-showCoordinates();
 
 userName.addEventListener('input', () => {
   astrolabe.userName = userName.value;
@@ -464,7 +513,7 @@ inscriptionLanguage.addEventListener('change', () => {
   astrolabe.inscriptionLanguage = inscriptionLanguage.value as InscriptionLanguage;
   showInscriptionFont();
   changed();
-  updateLocationNameLanguage(previousLanguage);
+  translateCityNames(previousLanguage);
 });
 inscriptionFont.addEventListener('change', () => {
   const language = astrolabe.inscriptionLanguage;
@@ -531,101 +580,125 @@ function showCitySuggestions(found: Suggestion[]): void {
   cityList.replaceChildren(...found.map(({ value }) => Object.assign(document.createElement('option'), { value })));
 }
 
-for (const input of [locationName, location]) {
-  input.addEventListener('focus', () => {
-    loadCities();
-    loadInscriptionCities();
-  });
+/** Preload both sets of city names on focus. */
+function preloadCities(): void {
+  loadCities();
+  loadInscriptionCities();
 }
 
-locationName.addEventListener('input', async () => {
-  // Selecting a city fills in its coordinates and stores its name in the inscription language.
-  const picked = suggestions.find(({ value }) => value === locationName.value);
-  if (picked) {
-    locationName.value = picked.label;
-    astrolabe.location.locationName = (await loadInscriptionCities())?.labelAt(picked.location) ?? picked.label;
-    location.value = formatCoordinates(picked.location);
-    location.setAttribute('aria-invalid', 'false');
-    showMessage(locationError, null);
-    astrolabe.location.setLocation(picked.location);
-    showCitySuggestions([]);
-    changed();
-    return;
+/** Suggest cities in the interface language and return the selected city's name in the inscription language. */
+async function pickCity(input: HTMLInputElement): Promise<Location | undefined> {
+  const picked = suggestions.find(({ value }) => value === input.value);
+  if (!picked) {
+    const typed = input.value;
+    loadCities().then((search) => {
+      // Only update suggestions if the input has not changed.
+      if (input.value === typed) showCitySuggestions(search?.search(typed) ?? []);
+    });
+    return undefined;
   }
-  astrolabe.location.locationName = locationName.value;
-  render();
-  saveSettings();
-  const typed = locationName.value;
-  const search = await loadCities();
-  // Only update suggestions if the input has not changed.
-  if (locationName.value === typed) showCitySuggestions(search?.search(typed) ?? []);
-});
+  input.value = picked.label;
+  showCitySuggestions([]);
+  return Location.at(picked.location, (await loadInscriptionCities())?.labelAt(picked.location) ?? picked.label);
+}
 
-location.addEventListener('input', () => {
-  const value = readCoordinates(location.value);
-  const valid = Location.isValidLocation(value);
-  location.setAttribute('aria-invalid', String(!valid));
-  showMessage(locationError, valid ? null : 'location-error', LOCATION_EXAMPLE);
-  if (valid) {
-    const from = astrolabe.location.getDisplayString();
-    astrolabe.location.setLocation(value);
+function createPlaceFields(place: Location, icon: string, id: MessageId, change: () => void): HTMLDivElement {
+  const fields = placeTemplate.content.firstElementChild!.cloneNode(true) as HTMLDivElement;
+  const [name, coordinates] = fields.querySelectorAll('input');
+  const error = fields.querySelector('p')!;
+  const button = localize(Object.assign(document.createElement('button'), { type: 'button', innerHTML: icon }), id);
+  button.addEventListener('click', () => {
+    change();
     changed();
-    updateLocationName(from);
-  }
-});
+  });
+  fields.append(button);
+  for (const input of [name, coordinates]) input.addEventListener('focus', preloadCities);
+  name.addEventListener('input', async () => {
+    // Selecting a city fills in its coordinates and stores its name in the inscription language.
+    const city = await pickCity(name);
+    if (city) {
+      place.locationName = city.locationName;
+      place.setLocation(city.getDisplayString());
+      showCoordinates(fields, place);
+      changed();
+      return;
+    }
+    place.locationName = name.value;
+    render();
+    saveSettings();
+  });
+  coordinates.addEventListener('input', () => {
+    const value = readCoordinates(coordinates.value);
+    const valid = Location.isValidLocation(value);
+    coordinates.setAttribute('aria-invalid', String(!valid));
+    showMessage(error, valid ? null : 'location-error', LOCATION_EXAMPLE);
+    if (valid) {
+      const from = place.getDisplayString();
+      place.setLocation(value);
+      changed();
+      updateLocationName(name, place, from);
+    }
+  });
+  return fields;
+}
 
-/** Update the automatic place name when coordinates change. Clear it if no city matches. */
-async function updateLocationName(from: string): Promise<void> {
-  const to = astrolabe.location.getDisplayString();
-  const name = astrolabe.location.locationName;
+/** Update automatic names after a coordinate change. Clear the name if no city matches. */
+async function updateLocationName(input: HTMLInputElement, place: Location, from: string): Promise<void> {
+  const to = place.getDisplayString();
+  const name = place.locationName;
   const search = await loadInscriptionCities();
   // Ignore the result if the name or coordinates changed while the city data was loading.
-  if (astrolabe.location.getDisplayString() !== to || astrolabe.location.locationName !== name) return;
+  if (place.getDisplayString() !== to || place.locationName !== name) return;
   const newName = nameAfterCoordinateChange(name, from, to, (at) => search?.labelAt(at));
   if (newName === name) return;
-  astrolabe.location.locationName = newName;
-  showLocationName();
+  place.locationName = newName;
+  showCityName(input, place);
   render();
   saveSettings();
 }
 
-/** Update automatically chosen city names when the inscription language changes. */
-async function updateLocationNameLanguage(previousLanguage: InscriptionLanguage): Promise<void> {
-  const name = astrolabe.location.locationName;
-  const coordinates = astrolabe.location.getDisplayString();
+/** Translate automatic location names on the plates when the inscription language changes. */
+async function translateCityNames(previousLanguage: InscriptionLanguage): Promise<void> {
+  const { location } = astrolabe;
+  const name = location.locationName;
+  const coordinates = location.getDisplayString();
   const [fromSearch, toSearch] = await Promise.all([
     loadCities(INSCRIPTION_LANGUAGE_TAGS[previousLanguage]),
     loadInscriptionCities(),
   ]);
-  // Ignore the result if the name or coordinates changed while the city data was loading.
-  if (astrolabe.location.locationName !== name || astrolabe.location.getDisplayString() !== coordinates) return;
-  const newName = nameAfterLanguageChange(
-    name,
-    coordinates,
-    (at) => fromSearch?.labelAt(at),
-    (at) => toSearch?.labelAt(at),
-  );
-  if (newName === name) return;
-  astrolabe.location.locationName = newName;
+  let renamedAnyPlace = false;
+  const rename = (place: Location): void => {
+    const newName = nameAfterLanguageChange(
+      place.locationName,
+      place.getDisplayString(),
+      (at) => fromSearch?.labelAt(at),
+      (at) => toSearch?.labelAt(at),
+    );
+    if (newName === place.locationName) return;
+    place.locationName = newName;
+    renamedAnyPlace = true;
+  };
+  for (const place of astrolabe.platePlaces) rename(place);
+  // Keep any edits made while the city data was loading.
+  if (location.locationName === name && location.getDisplayString() === coordinates) rename(location);
+  if (!renamedAnyPlace) return;
+  showPlatePlaces();
   render();
   saveSettings();
 }
 
-/**
- * Shows automatic city names in the interface language.
- * Displays names typed by the user unchanged.
- */
-async function showLocationName(): Promise<void> {
-  const name = astrolabe.location.locationName;
-  const coordinates = astrolabe.location.getDisplayString();
+/** Translate automatic city names for display. Leave names entered by hand alone. */
+async function showCityName(input: HTMLInputElement, city: Location): Promise<void> {
+  const name = city.locationName;
+  const coordinates = city.getDisplayString();
   if (interfaceLanguage() === INSCRIPTION_LANGUAGE_TAGS[astrolabe.inscriptionLanguage]) {
-    locationName.value = name;
+    input.value = name;
     return;
   }
   const [inscriptionSearch, interfaceSearch] = await Promise.all([loadInscriptionCities(), loadCities()]);
   // Ignore the result if the name or coordinates changed while the city data was loading.
-  if (astrolabe.location.locationName !== name || astrolabe.location.getDisplayString() !== coordinates) return;
-  locationName.value = nameAfterLanguageChange(
+  if (city.locationName !== name || city.getDisplayString() !== coordinates) return;
+  input.value = nameAfterLanguageChange(
     name,
     coordinates,
     (at) => inscriptionSearch?.labelAt(at),
@@ -644,12 +717,13 @@ function showMessage(element: HTMLElement, id: MessageId | null, args?: Record<s
   }
 }
 
-/** Validate the location before export or printing. */
+/** Draws pages to save or print; this needs valid coordinates in the fields of the places. */
 function createPages(pages: Page[]): { file: string; svg: string }[] | null {
   showMessage(status, null);
-  if (!Location.isValidLocation(readCoordinates(location.value))) {
+  const invalid = options.querySelector<HTMLInputElement>('.place [aria-invalid="true"]:enabled');
+  if (invalid) {
     showMessage(status, 'location-error', LOCATION_EXAMPLE);
-    location.focus();
+    invalid.focus();
     return null;
   }
   const drawn: { file: string; svg: string }[] = [];
@@ -803,17 +877,19 @@ try {
   // If browser storage is unavailable, the interface follows the browser's language.
 }
 (languageInputs.find(({ value }) => value === savedLanguage) ?? languageInputs[0]).checked = true;
+/** Refresh feature names, city names and coordinates after a language change. */
+function localizeFields(): void {
+  showInscriptionFont();
+  showPlace(locationFields, astrolabe.location);
+  showPlatePlaces();
+}
+
 setLanguage(savedLanguage ?? 'auto');
-// Refresh feature names, the location name and the coordinates for the interface language.
-showInscriptionFont();
-showLocationName();
-showCoordinates();
+localizeFields();
 for (const input of languageInputs) {
   input.addEventListener('change', () => {
     setLanguage(input.value);
-    showInscriptionFont();
-    showLocationName();
-    showCoordinates();
+    localizeFields();
     try {
       localStorage.setItem(LANGUAGE_KEY, input.value);
     } catch {

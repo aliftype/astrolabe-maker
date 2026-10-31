@@ -48,7 +48,20 @@
     </header>
     <main>
       <nav id="tabs" role="tablist" aria-orientation="vertical"></nav>
-      <form id="options" class="panel"></form>
+      <form id="options" class="panel">
+        <template id="place">
+          <div class="place">
+            <label data-l10n-id="location-name-tooltip"
+              ><span data-l10n-id="location-name"></span> <input list="cities" dir="auto"
+            /></label>
+            <label data-l10n-id="location-coordinates-tooltip"
+              ><span data-l10n-id="location-coordinates"></span> <input spellcheck="false" dir="auto"
+            /></label>
+            <p role="alert"></p>
+          </div>
+        </template>
+        <datalist id="cities"></datalist>
+      </form>
       <div id="preview"></div>
       <div id="toolbar">
         <div>
@@ -70,22 +83,13 @@
       </div>
       <button
         type="button"
-        id="locationTab"
+        id="settingsTab"
         data-l10n-id="settings-tab"
-        aria-controls="locationPanel"
+        aria-controls="settingsPanel"
         aria-expanded="true"
       ></button>
-      <aside id="locationPanel" class="panel">
+      <aside id="settingsPanel" class="panel">
         <div>
-          <h2 data-l10n-id="location-heading"></h2>
-          <label data-l10n-id="location-name-tooltip"
-            ><span data-l10n-id="location-name"></span> <input id="locationName" list="cities" dir="auto"
-          /></label>
-          <datalist id="cities"></datalist>
-          <label data-l10n-id="location-coordinates-tooltip"
-            ><span data-l10n-id="location-coordinates"></span> <input id="location" spellcheck="false" dir="auto"
-          /></label>
-          <p id="locationError" role="alert"></p>
           <h2 data-l10n-id="signature-heading"></h2>
           <label data-l10n-id="signature-name-tooltip"
             ><span data-l10n-id="signature-name"></span> <input id="userName" dir="auto"

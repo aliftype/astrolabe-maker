@@ -19,6 +19,7 @@ import {
   type LabelDetail,
   type LimbNumbering,
   type PlateMode,
+  type PlateSetBy,
   type ReteType,
   type ScaleNumerals,
   type ShapeOption,
@@ -63,7 +64,20 @@ export interface NumberControl extends Common {
 
 export type InputControl = SelectControl | CheckboxControl | NumberControl;
 
-export type Control = InputControl | { kind: 'caption'; label: MessageId } | { kind: 'separator' };
+/** The main location comes first. Enable this control to add or edit other locations in the plate set. */
+export interface PlacesControl {
+  kind: 'places';
+  enabled: (a: Astrolabe) => boolean;
+}
+
+/** Controls that share a row. */
+export interface RowControl {
+  kind: 'row';
+  controls: InputControl[];
+}
+
+export type Control =
+  InputControl | PlacesControl | RowControl | { kind: 'caption'; label: MessageId } | { kind: 'separator' };
 
 const hasClimatePlate = (a: Astrolabe) => !a.showHorizonPlate;
 
@@ -176,7 +190,8 @@ export const FRONT_CONTROLS: Control[] = [
   },
 ];
 
-const hasPlateRange = (a: Astrolabe) => a.plateMode === 'range';
+const hasPlateSet = (a: Astrolabe) => a.plateMode === 'set';
+const hasPlateRange = (a: Astrolabe) => hasPlateSet(a) && a.plateSetBy === 'latitudes';
 
 export const PLATES_CONTROLS: Control[] = [
   {
@@ -188,34 +203,49 @@ export const PLATES_CONTROLS: Control[] = [
     set: (a, value: PlateMode) => (a.plateMode = value),
   },
   {
-    kind: 'number',
-    label: 'plates-latitude-from',
-    title: 'plates-latitude-from-tooltip',
-    min: 0,
-    max: 90,
-    get: (a) => a.plateLatitudeFrom,
-    set: (a, value) => (a.plateLatitudeFrom = value),
-    enabled: hasPlateRange,
+    kind: 'select',
+    label: 'plates-set-by',
+    title: 'plates-set-by-tooltip',
+    options: Astrolabe.PLATESETBYOPTIONS,
+    get: (a) => a.plateSetBy,
+    set: (a, value: PlateSetBy) => (a.plateSetBy = value),
+    enabled: hasPlateSet,
   },
+  { kind: 'places', enabled: (a) => hasPlateSet(a) && a.plateSetBy === 'places' },
   {
-    kind: 'number',
-    label: 'plates-latitude-to',
-    title: 'plates-latitude-to-tooltip',
-    min: 0,
-    max: 90,
-    get: (a) => a.plateLatitudeTo,
-    set: (a, value) => (a.plateLatitudeTo = value),
-    enabled: hasPlateRange,
-  },
-  {
-    kind: 'number',
-    label: 'plates-latitude-step',
-    title: 'plates-latitude-step-tooltip',
-    min: 1,
-    max: 90,
-    get: (a) => a.plateLatitudeStep,
-    set: (a, value) => (a.plateLatitudeStep = value),
-    enabled: hasPlateRange,
+    kind: 'row',
+    controls: [
+      {
+        kind: 'number',
+        label: 'plates-latitude-from',
+        title: 'plates-latitude-from-tooltip',
+        min: 0,
+        max: 90,
+        get: (a) => a.plateLatitudeFrom,
+        set: (a, value) => (a.plateLatitudeFrom = value),
+        enabled: hasPlateRange,
+      },
+      {
+        kind: 'number',
+        label: 'plates-latitude-to',
+        title: 'plates-latitude-to-tooltip',
+        min: 0,
+        max: 90,
+        get: (a) => a.plateLatitudeTo,
+        set: (a, value) => (a.plateLatitudeTo = value),
+        enabled: hasPlateRange,
+      },
+      {
+        kind: 'number',
+        label: 'plates-latitude-step',
+        title: 'plates-latitude-step-tooltip',
+        min: 1,
+        max: 90,
+        get: (a) => a.plateLatitudeStep,
+        set: (a, value) => (a.plateLatitudeStep = value),
+        enabled: hasPlateRange,
+      },
+    ],
   },
   { kind: 'separator' },
   {
@@ -650,7 +680,7 @@ export const QUADRANT_CONTROLS: Control[] = [
   },
 ];
 
-/** Select and checkbox controls from the general settings and all tabs */
+/** Select, checkbox and number controls from the general settings and all tabs, including those in rows */
 export const INPUT_CONTROLS: InputControl[] = [
   ...SIGNATURE_CONTROLS,
   ...NUMERALS_CONTROLS,
@@ -662,4 +692,9 @@ export const INPUT_CONTROLS: InputControl[] = [
   ...RULERS_CONTROLS,
   ...VARIATIONS_CONTROLS,
   ...QUADRANT_CONTROLS,
-].filter((control) => control.kind !== 'caption' && control.kind !== 'separator');
+]
+  .flatMap((control) => (control.kind === 'row' ? control.controls : [control]))
+  .filter(
+    (control): control is InputControl =>
+      control.kind === 'select' || control.kind === 'checkbox' || control.kind === 'number',
+  );

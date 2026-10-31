@@ -4,6 +4,7 @@ import { Astrolabe, type DegreeScaleType, type TextNumerals } from '../../src/as
 import { Font, FontSet } from '../../src/graphics/font.ts';
 import { setInscriptionFonts } from '../../src/inscriptions.ts';
 import { insertKashida } from '../../src/kashida.ts';
+import { Location } from '../../src/location.ts';
 import { toRadians } from '../../src/math/astro-math.ts';
 import * as FrontPrintEngine from '../../src/pages/front-print-engine.ts';
 import { bentOutlines, loadFonts, loadKashida } from '../helpers.ts';
@@ -964,7 +965,7 @@ describe('FrontPrintEngine', () => {
   it('limits range plates to latitude and longest day in the selected hemisphere', () => {
     const a = arabicAstrolabe();
     expect(FrontPrintEngine.plateSides(a)).to.deep.equal([a]);
-    a.plateMode = 'range';
+    a.plateMode = 'set';
     a.plateLatitudeFrom = 36;
     a.plateLatitudeTo = 21;
     a.plateLatitudeStep = 3;
@@ -984,5 +985,23 @@ describe('FrontPrintEngine', () => {
     expect(new Set(FrontPrintEngine.plateSides(a).map(({ location }) => location.latHemisphere))).to.deep.equal(
       new Set(['S']),
     );
+  });
+
+  it('gives each listed place a face with its name, longitude and time correction', () => {
+    const a = arabicAstrolabe();
+    a.plateMode = 'set';
+    a.plateSetBy = 'places';
+    a.location = Location.at('300345N 0311459E', 'القاهرة، مصر');
+    a.platePlaces = [Location.at('333000N 0361800E', 'دمشق، سوريا')];
+    const sides = FrontPrintEngine.plateSides(a);
+    expect(sides.map(({ location }) => [location.locationName, location.getDisplayString()])).to.deep.equal([
+      ['القاهرة، مصر', '300345N 0311459E'],
+      ['دمشق، سوريا', '333000N 0361800E'],
+    ]);
+    expect(sides.map((side) => [side.showLongitude, side.showTimeCorrection])).to.deep.equal([
+      [true, true],
+      [true, true],
+    ]);
+    expect(JSON.stringify(FrontPrintEngine.detailedPlateInscription(sides[1]))).to.include('دمشق');
   });
 });

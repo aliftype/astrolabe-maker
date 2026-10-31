@@ -32,6 +32,7 @@ export type AlmucantarNumbers = (typeof Astrolabe.ALMUCANTARNUMBERSOPTIONS)[numb
 export type HorizonPlateStyle = (typeof Astrolabe.HORIZONPLATESTYLEOPTIONS)[number][0];
 export type LabelDetail = (typeof Astrolabe.LABELDETAILOPTIONS)[number][0];
 export type PlateMode = (typeof Astrolabe.PLATEMODEOPTIONS)[number][0];
+export type PlateSetBy = (typeof Astrolabe.PLATESETBYOPTIONS)[number][0];
 export type TopLeft = (typeof Astrolabe.TOPLEFTOPTIONS)[number][0];
 export type TopRight = (typeof Astrolabe.TOPRIGHTOPTIONS)[number][0];
 export type BottomLeft = (typeof Astrolabe.BOTTOMLEFTOPTIONS)[number][0];
@@ -117,7 +118,11 @@ export class Astrolabe {
   ] as const;
   static readonly PLATEMODEOPTIONS = [
     ['one', 'plates-mode-one'],
-    ['range', 'plates-mode-range'],
+    ['set', 'plates-mode-set'],
+  ] as const;
+  static readonly PLATESETBYOPTIONS = [
+    ['latitudes', 'plates-set-by-latitudes'],
+    ['places', 'plates-set-by-places'],
   ] as const;
   static readonly TOPLEFTOPTIONS = [
     ['blank', 'back-top-left-blank'],
@@ -547,8 +552,12 @@ export class Astrolabe {
   /** show horizon plate */
   showHorizonPlate: boolean;
   horizonPlateStyle: HorizonPlateStyle = 'full';
-  /** Which plates the astrolabe has: one for the location, or a side for each latitude of a range. */
+  /** Draw one plate for the main location or a set of plates. */
   plateMode: PlateMode;
+  /** Whether the plate set covers a latitude range or a list of places. */
+  plateSetBy: PlateSetBy;
+  /** Additional places in the plate set, after the main location. */
+  platePlaces: Location[];
   /** First latitude in whole degrees. */
   plateLatitudeFrom: number;
   /** Last latitude in whole degrees. */
@@ -660,6 +669,8 @@ export class Astrolabe {
     this.hasNauticum = false;
     this.showHorizonPlate = false;
     this.plateMode = 'one';
+    this.plateSetBy = 'latitudes';
+    this.platePlaces = [];
     this.plateLatitudeFrom = 21;
     this.plateLatitudeTo = 36;
     this.plateLatitudeStep = 3;

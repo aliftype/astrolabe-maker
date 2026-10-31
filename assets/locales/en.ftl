@@ -91,14 +91,13 @@ tab-quadrants-button =
 
 ## Location
 
-location-heading = Location
 settings-tab =
     .title = General settings
     .aria-label = General settings
 location-name = Location
 location-name-tooltip =
     .title = Name of location (optional)
-location-coordinates = Location
+location-coordinates = Coordinates
 location-coordinates-tooltip =
     .title = Location Coordinates (DDMMSSH DDDMMSSH)
 # Variables:
@@ -407,9 +406,14 @@ back-equation-of-time-tooltip =
 
 plates-mode = Plates
 plates-mode-tooltip =
-    .title = Draw one plate, or plates for a range of latitudes
+    .title = Draw one plate, or a set of plates for a range of latitudes or for places
 plates-mode-one = One plate
-plates-mode-range = Set of plates
+plates-mode-set = Set of plates
+plates-set-by = By
+plates-set-by-tooltip =
+    .title = Draw a plate side for each latitude in a range or each place in a list
+plates-set-by-latitudes = Latitudes
+plates-set-by-places = Places
 plates-latitude-from = From
 plates-latitude-from-tooltip =
     .title = The first latitude, in degrees
@@ -419,6 +423,12 @@ plates-latitude-to-tooltip =
 plates-latitude-step = Every
 plates-latitude-step-tooltip =
     .title = The number of degrees between one latitude and the next
+plates-places-add =
+    .title = Add a place
+    .aria-label = Add a place
+plates-places-remove =
+    .title = Remove the place
+    .aria-label = Remove the place
 plates-altitude-interval = Altitude degree interval
 plates-altitude-interval-tooltip =
     .title = Set the altitude angle interval

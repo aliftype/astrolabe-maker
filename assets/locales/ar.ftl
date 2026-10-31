@@ -87,7 +87,6 @@ tab-quadrants-button =
 
 ## Location
 
-location-heading = الموقع
 settings-tab =
     .title = الإعدادات العامة
     .aria-label = الإعدادات العامة
@@ -391,9 +390,14 @@ back-equation-of-time-tooltip =
 
 plates-mode = الصفائح
 plates-mode-tooltip =
-    .title = ارسم صفيحة واحدة، أو صفائح لعروض متتالية
+    .title = ارسم صفيحة واحدة، أو صفائح لعروض متتالية أو لأماكن
 plates-mode-one = صفيحة واحدة
-plates-mode-range = مجموعة صفائح
+plates-mode-set = مجموعة صفائح
+plates-set-by = حسب
+plates-set-by-tooltip =
+    .title = ارسم وجه صفيحة لكل عرض من العروض المتتالية، أو لكل مكان في القائمة
+plates-set-by-latitudes = العروض
+plates-set-by-places = الأماكن
 plates-latitude-from = من
 plates-latitude-from-tooltip =
     .title = أول عرض، بالدرجات
@@ -403,6 +407,12 @@ plates-latitude-to-tooltip =
 plates-latitude-step = كل
 plates-latitude-step-tooltip =
     .title = عدد الدرجات بين كل عرض والذي يليه
+plates-places-add =
+    .title = أضف مكانًا
+    .aria-label = أضف مكانًا
+plates-places-remove =
+    .title = احذف المكان
+    .aria-label = احذف المكان
 plates-altitude-interval = تقسيم المقنطرات
 plates-altitude-interval-tooltip =
     .title = اختر تقسيم المقنطرات بالدرجات

@@ -125,6 +125,13 @@ export class Location {
     return Location.toDisplayString(this.latitude, this.longitude);
   }
 
+  /** Create a named location from coordinates such as 300345N 0311459E. */
+  static at(coordinates: string, name: string): Location {
+    const location = new Location(name, 0, 0, 0, 'N', 0, 0, 0, 'E');
+    location.setLocation(coordinates);
+    return location;
+  }
+
   /** The city name ends at the first comma. */
   get city(): string {
     return this.locationName.split(/[،,]/)[0].trim();

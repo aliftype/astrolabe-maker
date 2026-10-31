@@ -276,13 +276,13 @@ header {
   color: var(--error);
 }
 
-#locationError {
+.place p {
   margin: 0;
   color: var(--error);
 }
 
 #status:empty,
-#locationError:empty {
+.place p:empty {
   display: none;
 }
 
@@ -292,7 +292,7 @@ main {
   display: grid;
   grid-template-columns: auto 3.5em 1fr 3.5em auto;
   grid-template-rows: minmax(0, 1fr);
-  grid-template-areas: 'options tabs preview location-tab location-panel';
+  grid-template-areas: 'options tabs preview settings-tab settings-panel';
 }
 
 #tabs {
@@ -305,7 +305,7 @@ main {
 }
 
 #tabs button,
-#locationTab {
+#settingsTab {
   display: flex;
   align-items: center;
   width: 3em;
@@ -332,8 +332,8 @@ main {
   clip-path: inset(-1em 0 -1em -1em);
 }
 
-#locationTab {
-  grid-area: location-tab;
+#settingsTab {
+  grid-area: settings-tab;
   align-self: start;
   justify-self: end;
   justify-content: flex-start;
@@ -346,23 +346,23 @@ main {
   fill: currentColor;
 }
 
-#locationTab:dir(rtl) {
+#settingsTab:dir(rtl) {
   clip-path: inset(-1em -1em -1em 0);
 }
 
 #tabs button:hover,
-#locationTab:hover {
+#settingsTab:hover {
   width: 3.2em;
 }
 
 #tabs button[aria-selected='true'],
-#locationTab[aria-expanded='true'] {
+#settingsTab[aria-expanded='true'] {
   z-index: 2;
   color: inherit;
 }
 
 #tabs svg,
-#locationTab svg {
+#settingsTab svg {
   width: 2.2em;
   height: 2.2em;
 }
@@ -380,8 +380,8 @@ main {
   grid-area: options;
 }
 
-#locationPanel {
-  grid-area: location-panel;
+#settingsPanel {
+  grid-area: settings-panel;
 }
 
 .panel > div {
@@ -415,6 +415,67 @@ main {
   width: 4em;
 }
 
+.panel .row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5em;
+}
+
+.panel fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.panel fieldset:empty {
+  display: none;
+}
+
+.place {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.6em 0.5em;
+}
+
+.place > :not(button) {
+  grid-column: 1;
+}
+
+.place button {
+  display: grid;
+  grid-area: 1 / 2 / 3;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  border: none;
+  border-radius: 0.4em;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.place button:not(:disabled):hover {
+  background: var(--tool-hover);
+}
+
+.place button:not(:disabled):active {
+  background: var(--tool-active);
+}
+
+.place button:disabled {
+  cursor: default;
+}
+
+.place svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
 .panel .caption {
   margin: 0.6em 0 0;
   font-weight: bold;
@@ -437,9 +498,10 @@ main {
   color: var(--muted);
 }
 
-#locationPanel input:not([type='checkbox']),
-#locationPanel select,
-#locationPanel textarea {
+#settingsPanel input:not([type='checkbox']),
+#settingsPanel select,
+#settingsPanel textarea,
+.place input {
   box-sizing: border-box;
   width: 11em;
 }
