@@ -63,19 +63,55 @@ function sunsAltitudeAtQiblaAngle(observer: Location, zodiacAngle: number): numb
 }
 
 /**
- * Returns an list of city names and locations
+ * Returns city locations with names in the inscription language.
  * Todo: replace with call to config file
  *
  * @returns list of city locations
  */
-function getCities(): Location[] {
-  const citys: Location[] = [];
-  citys[0] = new Location('Const', 41, 1, 0, 'N', 28, 58, 0, 'E');
-  citys[1] = new Location('Isfah', 32, 40, 0, 'N', 51, 38, 0, 'E');
-  citys[2] = new Location('Cairo', 30, 3, 0, 'N', 31, 15, 0, 'E');
-  citys[3] = new Location('Bagh', 33, 20, 0, 'N', 44, 26, 0, 'E');
+function getCities(astrolabe: Astrolabe): Location[] {
+  const [constantinople, isfahan, cairo, baghdad] =
+    astrolabe.inscriptionLanguage === 'arabic'
+      ? ['القسطنطينية', 'أصفهان', 'القاهرة', 'بغداد']
+      : ['Const', 'Isfah', 'Cairo', 'Bagh'];
+  const cities: Location[] = [];
+  cities[0] = new Location(constantinople, 41, 1, 0, 'N', 28, 58, 0, 'E');
+  cities[1] = new Location(isfahan, 32, 40, 0, 'N', 51, 38, 0, 'E');
+  cities[2] = new Location(cairo, 30, 3, 0, 'N', 31, 15, 0, 'E');
+  cities[3] = new Location(baghdad, 33, 20, 0, 'N', 44, 26, 0, 'E');
 
-  return citys;
+  return cities;
+}
+
+/**
+ * English names run outwards from 15 units inside the rim. Arabic names run inwards from 3 units inside it, on the
+ * side with more room before the next qibla line.
+ */
+function labelQiblaLine(
+  ctx: GraphicsContext,
+  astrolabe: Astrolabe,
+  cities: Location[],
+  index: number,
+  outerRadius: number,
+): void {
+  const ends = cities.map((city) => sunsAltitudeAtQiblaAngle(city, 90));
+  const angle = ends[index];
+  const name = cities[index].locationName;
+  ctx.save();
+  ctx.rotate(toRadians(-angle));
+  if (astrolabe.inscriptionLanguage === 'arabic') {
+    ctx.font = `${FONT_SIZES.xSmall}px arabic`;
+    ctx.direction = 'rtl';
+    ctx.lang = 'ar';
+    ctx.textAlign = 'right';
+    const above = Math.min(...ends.filter((end) => end > angle)) - angle;
+    const below = angle - Math.max(...ends.filter((end) => end < angle));
+    // Align the top of the ink with the radius on its clockwise side.
+    ctx.fillText(name, outerRadius - 3, above < below ? ctx.measureText(name).actualBoundingBoxAscent : 0);
+  } else {
+    ctx.font = `${FONT_SIZES.xSmall}px serif`;
+    ctx.fillText(name, outerRadius - 15, 0);
+  }
+  ctx.restore();
 }
 
 /**
@@ -180,7 +216,7 @@ export function buildArcsOfSignsEqual(ctx: GraphicsContext, fonts: FontSet, astr
   }
 
   //Qibla lines
-  const cities = getCities();
+  const cities = getCities(astrolabe);
   for (count1 = 0; count1 < cities.length; count1++) {
     let qiblaAlt = sunsAltitudeAtQiblaAngle(cities[count1], -90.0);
     previousPoint = {
@@ -198,10 +234,7 @@ export function buildArcsOfSignsEqual(ctx: GraphicsContext, fonts: FontSet, astr
       previousPoint = currentPoint;
     }
     // Label Qibla arcs
-    ctx.rotate(toRadians(-qiblaAlt));
-    ctx.font = `${FONT_SIZES.xSmall}px serif`;
-    ctx.fillText(cities[count1].locationName, outerRadius - 15, 0);
-    ctx.rotate(toRadians(qiblaAlt));
+    labelQiblaLine(ctx, astrolabe, cities, count1, outerRadius);
   }
 
   // label arcs with the correct Zodiac symbols
@@ -360,7 +393,7 @@ export function buildArcsOfSignsProjected(ctx: GraphicsContext, fonts: FontSet, 
   }
 
   //Qibla lines
-  const cities = getCities();
+  const cities = getCities(astrolabe);
   for (count1 = 0; count1 < cities.length; count1++) {
     let qiblaAlt = sunsAltitudeAtQiblaAngle(cities[count1], -90.0);
     previousPoint = {
@@ -380,10 +413,7 @@ export function buildArcsOfSignsProjected(ctx: GraphicsContext, fonts: FontSet, 
       previousPoint = currentPoint;
     }
     // Label Qibla lines
-    ctx.rotate(toRadians(-qiblaAlt));
-    ctx.font = `${FONT_SIZES.xSmall}px serif`;
-    ctx.fillText(cities[count1].locationName, outerRadius - 15, 0);
-    ctx.rotate(toRadians(qiblaAlt));
+    labelQiblaLine(ctx, astrolabe, cities, count1, outerRadius);
   }
 
   // compute radial locations for zodiac symbols use variation of code to project lines

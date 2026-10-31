@@ -361,6 +361,46 @@ describe('BackPrintEngine', () => {
     });
   });
 
+  it('places Arabic qibla city names along their radii, 3 units inside the rim, without overlaps', () => {
+    const face = fonts.get('arabic')!;
+    const size = SVGToolKit.FONT_SIZES.xSmall;
+    /** Returns whether an edge of either of two convex polygons separates them. */
+    const isSeparated = (p: number[][], q: number[][]) =>
+      [p, q].some((polygon) =>
+        polygon.some(([x0, y0], i) => {
+          const [x1, y1] = polygon[(i + 1) % polygon.length];
+          const project = (points: number[][]) => points.map(([x, y]) => x * (y1 - y0) + y * (x0 - x1));
+          return Math.max(...project(p)) < Math.min(...project(q)) || Math.max(...project(q)) < Math.min(...project(p));
+        }),
+      );
+    for (const topRight of ['arcs-of-the-signs-equal', 'arcs-of-the-signs-projected'] as const) {
+      const a = new Astrolabe();
+      a.inscriptionLanguage = 'arabic';
+      a.topRight = topRight;
+      const svg = BackPrintEngine.createBack(fonts, a);
+      const inks = [...svg.matchAll(/<text transform="matrix\(([^)]+)\)"[^>]*direction="rtl"[^>]*>([^<]*)</g)]
+        .filter(([, , text]) => ['القسطنطينية', 'أصفهان', 'القاهرة', 'بغداد'].includes(text))
+        .map(([, matrix, text]) => {
+          const [cos, sin, , , x, y] = matrix.split(' ').map(Number);
+          // SVG rounds both rotation coefficients to three decimals.
+          const along = ((x - 306) * cos + (y - 396) * sin) / Math.hypot(cos, sin);
+          expect(along, `${topRight} ${text}`).to.be.closeTo(a.backInnerRadius - 3, 0.01);
+          // The corners of the name's ink, which runs right to left to the start of the text.
+          const width = face.stringWidth(text, size);
+          const { left, right, bottom, top } = face.inkBox(text, size);
+          return [
+            [left, bottom],
+            [right, bottom],
+            [right, top],
+            [left, top],
+          ].map(([u, v]) => [x + cos * (u - width) + sin * v, y + sin * (u - width) - cos * v]);
+        });
+      expect(inks, topRight).to.have.length(4);
+      inks.forEach((p, i) => inks.slice(i + 1).forEach((q) => expect(isSeparated(p, q), topRight).to.equal(true)));
+      expect(svg, topRight).to.not.match(/>(Const|Isfah|Cairo|Bagh)</);
+    }
+  });
+
   it('keeps the shadow numbers and the lunar mansions in place with or without dots', () => {
     const a = new Astrolabe();
     a.inscriptionLanguage = 'arabic';
