@@ -401,6 +401,36 @@ describe('BackPrintEngine', () => {
     }
   });
 
+  it('joins noon altitude and qibla curves smoothly on the arcs of the signs', () => {
+    for (const topRight of ['arcs-of-the-signs-equal', 'arcs-of-the-signs-projected'] as const) {
+      const a = new Astrolabe();
+      a.topRight = topRight;
+      // Each path has 36 cubic Béziers with endpoints every 5° of solar longitude.
+      const lines = [...BackPrintEngine.createBack(fonts, a).matchAll(/<path d="M([^"]*)"/g)]
+        .map(([, d]) => d.split('C').map((piece) => piece.split(' ').map(Number)))
+        .filter((pieces) => pieces.length === 37);
+      expect(lines, topRight).to.have.length(8);
+      /** Sine of the angle subtended by the two points at the centre. */
+      const sine = ([ax, ay]: number[], [bx, by]: number[]) =>
+        ((ax - 306) * (by - 396) - (ay - 396) * (bx - 306)) /
+        (Math.hypot(ax - 306, ay - 396) * Math.hypot(bx - 306, by - 396));
+      for (const [start, ...curves] of lines) {
+        // At a smooth join the two adjacent controls share a tangent and their midpoint is the join.
+        curves.slice(1).forEach(([x1, y1], i) => {
+          const [, , x2, y2, x, y] = curves[i];
+          expect(Math.hypot(x1 + x2 - 2 * x, y1 + y2 - 2 * y), topRight).to.be.below(0.003);
+        });
+        // On equally spaced arcs, the line leaves the inner arc and meets the outer one along the radius, as the sun's
+        // altitude stops changing at the solstices.
+        if (topRight === 'arcs-of-the-signs-equal') {
+          const last = curves.at(-1)!;
+          expect(sine(start, curves[0]), 'start').to.be.closeTo(0, 1e-4);
+          expect(sine(last.slice(4), last.slice(2)), 'end').to.be.closeTo(0, 1e-4);
+        }
+      }
+    }
+  });
+
   it('keeps the shadow numbers and the lunar mansions in place with or without dots', () => {
     const a = new Astrolabe();
     a.inscriptionLanguage = 'arabic';

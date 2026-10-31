@@ -115,6 +115,29 @@ function labelQiblaLine(
 }
 
 /**
+ * Sample the Sun's zodiac angle from −90° to 90° in 5° steps. Join the polar points with cubic Béziers matching the
+ * tangents at both ends (Hermite interpolation). Measure angles anticlockwise from the right.
+ */
+function strokeCurve(ctx: GraphicsContext, polarAt: (zodiacAngle: number) => [radius: number, angle: number]): void {
+  const pointAt = (zodiacAngle: number): [number, number] => {
+    const [radius, angle] = polarAt(zodiacAngle);
+    return [radius * Math.cos(toRadians(angle)), -radius * Math.sin(toRadians(angle))];
+  };
+  /** Estimate the tangent by central differences and offset the control point by a third of the 5° step. */
+  const controlAt = (zodiacAngle: number, direction: 1 | -1): [number, number] => {
+    const [[x, y], [x0, y0], [x1, y1]] = [zodiacAngle, zodiacAngle - 0.01, zodiacAngle + 0.01].map(pointAt);
+    const scale = (direction * 5) / 3 / 0.02;
+    return [x + (x1 - x0) * scale, y + (y1 - y0) * scale];
+  };
+  ctx.beginPath();
+  ctx.moveTo(...pointAt(-90));
+  for (let zodiacAngle = -85; zodiacAngle <= 90; zodiacAngle += 5) {
+    ctx.bezierCurveTo(...controlAt(zodiacAngle - 5, 1), ...controlAt(zodiacAngle, -1), ...pointAt(zodiacAngle));
+  }
+  ctx.stroke();
+}
+
+/**
  * computes and draws the Arcs of the Signs equally spaced
  * and then computes and adds the Noon Sun lines and the Qibla Lines
  */
@@ -188,25 +211,15 @@ export function buildArcsOfSignsEqual(ctx: GraphicsContext, fonts: FontSet, astr
   // draw Noon altitude lines
   const latList = [35, 40, 45, 50]; //target latitudes
   let noonAlt: number;
-  let radius: number;
   const interval = (outerRadius - innerRadius) / 180;
-  let currentPoint: { x: number; y: number };
-  let previousPoint: { x: number; y: number };
+  const radiusAt = (zodiacAngle: number) => innerRadius + (zodiacAngle + 90) * interval;
 
   for (count1 = 0; count1 < latList.length; count1++) {
-    noonAlt = AstroMath.sunsNoonAltitude(latList[count1], -90.0);
-    previousPoint = { x: innerRadius * Math.cos(toRadians(noonAlt)), y: innerRadius * Math.sin(toRadians(noonAlt)) }; // set start
-
-    for (count = -85; count <= 90; count = count + 5) {
-      noonAlt = AstroMath.sunsNoonAltitude(latList[count1], count);
-      radius = innerRadius + (count + 90) * interval;
-      currentPoint = { x: radius * Math.cos(toRadians(noonAlt)), y: radius * Math.sin(toRadians(noonAlt)) };
-      ctx.beginPath();
-      ctx.moveTo(previousPoint.x, -previousPoint.y);
-      ctx.lineTo(currentPoint.x, -currentPoint.y);
-      ctx.stroke();
-      previousPoint = currentPoint;
-    }
+    strokeCurve(ctx, (zodiacAngle) => [
+      radiusAt(zodiacAngle),
+      AstroMath.sunsNoonAltitude(latList[count1], zodiacAngle),
+    ]);
+    noonAlt = AstroMath.sunsNoonAltitude(latList[count1], 90);
     // Label noon altitude lines
     ctx.rotate(toRadians(-(noonAlt - 90)));
     SVGToolKit.drawScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.xSmall, latList[count1], (label) => {
@@ -218,21 +231,7 @@ export function buildArcsOfSignsEqual(ctx: GraphicsContext, fonts: FontSet, astr
   //Qibla lines
   const cities = getCities(astrolabe);
   for (count1 = 0; count1 < cities.length; count1++) {
-    let qiblaAlt = sunsAltitudeAtQiblaAngle(cities[count1], -90.0);
-    previousPoint = {
-      x: innerRadius * Math.cos(toRadians(qiblaAlt)),
-      y: innerRadius * Math.sin(toRadians(qiblaAlt)),
-    }; // set start
-    for (count = -85; count <= 90; count = count + 5) {
-      qiblaAlt = sunsAltitudeAtQiblaAngle(cities[count1], count);
-      radius = innerRadius + (count + 90) * interval;
-      currentPoint = { x: radius * Math.cos(toRadians(qiblaAlt)), y: radius * Math.sin(toRadians(qiblaAlt)) };
-      ctx.beginPath();
-      ctx.moveTo(previousPoint.x, -previousPoint.y);
-      ctx.lineTo(currentPoint.x, -currentPoint.y);
-      ctx.stroke();
-      previousPoint = currentPoint;
-    }
+    strokeCurve(ctx, (zodiacAngle) => [radiusAt(zodiacAngle), sunsAltitudeAtQiblaAngle(cities[count1], zodiacAngle)]);
     // Label Qibla arcs
     labelQiblaLine(ctx, astrolabe, cities, count1, outerRadius);
   }
@@ -365,25 +364,17 @@ export function buildArcsOfSignsProjected(ctx: GraphicsContext, fonts: FontSet, 
   // draw Noon altitude lines for 35,40,45,50 deg lat
   const latList = [35, 40, 45, 50]; //target latitudes
   let noonAlt: number;
-  let currentPoint: { x: number; y: number };
-  let previousPoint: { x: number; y: number };
+  const radiusAt = (zodiacAngle: number) => {
+    const declination = toDegrees(Math.asin(Math.sin(toRadians(23.44)) * Math.sin(toRadians(-zodiacAngle))));
+    return radEQ * Math.tan(toRadians(90 - declination) / 2.0);
+  };
 
   for (count1 = 0; count1 < latList.length; count1++) {
-    noonAlt = AstroMath.sunsNoonAltitude(latList[count1], -90.0);
-    previousPoint = { x: innerRadius * Math.cos(toRadians(noonAlt)), y: innerRadius * Math.sin(toRadians(noonAlt)) }; // set start
-
-    for (count = -85; count <= 90; count = count + 5) {
-      zodiacPos = -count;
-      decl = toDegrees(Math.asin(Math.sin(toRadians(23.44)) * Math.sin(toRadians(zodiacPos))));
-      radius = radEQ * Math.tan(toRadians(90 - decl) / 2.0);
-      noonAlt = AstroMath.sunsNoonAltitude(latList[count1], count);
-      currentPoint = { x: radius * Math.cos(toRadians(noonAlt)), y: radius * Math.sin(toRadians(noonAlt)) };
-      ctx.beginPath();
-      ctx.moveTo(previousPoint.x, -previousPoint.y);
-      ctx.lineTo(currentPoint.x, -currentPoint.y);
-      ctx.stroke();
-      previousPoint = currentPoint;
-    }
+    strokeCurve(ctx, (zodiacAngle) => [
+      radiusAt(zodiacAngle),
+      AstroMath.sunsNoonAltitude(latList[count1], zodiacAngle),
+    ]);
+    noonAlt = AstroMath.sunsNoonAltitude(latList[count1], 90);
     // Label Noon altitude lines
     ctx.rotate(toRadians(-(noonAlt - 90)));
     SVGToolKit.drawScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.xSmall, latList[count1], (label) => {
@@ -395,23 +386,7 @@ export function buildArcsOfSignsProjected(ctx: GraphicsContext, fonts: FontSet, 
   //Qibla lines
   const cities = getCities(astrolabe);
   for (count1 = 0; count1 < cities.length; count1++) {
-    let qiblaAlt = sunsAltitudeAtQiblaAngle(cities[count1], -90.0);
-    previousPoint = {
-      x: innerRadius * Math.cos(toRadians(qiblaAlt)),
-      y: innerRadius * Math.sin(toRadians(qiblaAlt)),
-    }; // set start
-    for (count = -85; count <= 90; count = count + 5) {
-      zodiacPos = -count;
-      decl = toDegrees(Math.asin(Math.sin(toRadians(23.44)) * Math.sin(toRadians(zodiacPos))));
-      radius = radEQ * Math.tan(toRadians(90 - decl) / 2.0);
-      qiblaAlt = sunsAltitudeAtQiblaAngle(cities[count1], count);
-      currentPoint = { x: radius * Math.cos(toRadians(qiblaAlt)), y: radius * Math.sin(toRadians(qiblaAlt)) };
-      ctx.beginPath();
-      ctx.moveTo(previousPoint.x, -previousPoint.y);
-      ctx.lineTo(currentPoint.x, -currentPoint.y);
-      ctx.stroke();
-      previousPoint = currentPoint;
-    }
+    strokeCurve(ctx, (zodiacAngle) => [radiusAt(zodiacAngle), sunsAltitudeAtQiblaAngle(cities[count1], zodiacAngle)]);
     // Label Qibla lines
     labelQiblaLine(ctx, astrolabe, cities, count1, outerRadius);
   }
