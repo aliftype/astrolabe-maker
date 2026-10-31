@@ -19,6 +19,8 @@
  */
 
 import { Astrolabe } from '../astrolabe.ts';
+import type { InscriptionMessages } from '../inscription-messages.ts';
+import { inscriptionText } from '../inscriptions.ts';
 import { toRadians } from '../math/astro-math.ts';
 import { Font, type FontSet } from '../graphics/font.ts';
 import { GraphicsContext, PAGE_HEIGHT } from '../graphics/graphics-context.ts';
@@ -30,7 +32,12 @@ import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
  * so it has none of the inscriptions' font, features or digits: it is in the page's own font, which Nimbus Roman, with
  * no features, leaves to the SVG renderer.
  */
-function labelPart(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, english: string, arabic: string): void {
+function labelPart(
+  ctx: GraphicsContext,
+  fonts: FontSet,
+  astrolabe: Astrolabe,
+  part: InscriptionMessages['parts'],
+): void {
   const face = fonts.get('Nimbus Roman')!;
   fonts.add(new Font('Nimbus Roman', face.data));
   ctx.save();
@@ -39,10 +46,8 @@ function labelPart(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, e
   if (astrolabe.inscriptionLanguage === 'arabic') {
     ctx.direction = 'rtl';
     ctx.lang = 'ar';
-    ctx.fillText(arabic, 0, 55);
-  } else {
-    ctx.fillText(english, 0, 55);
   }
+  ctx.fillText(inscriptionText(astrolabe.inscriptionLanguage, 'parts', part), 0, 55);
   ctx.restore();
   fonts.add(face);
 }
@@ -89,7 +94,7 @@ function buildSingleRule(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrol
 
   if (showLabel) {
     // label rule
-    labelPart(ctx, fonts, astrolabe, 'Single Rule', 'مسطرة مفردة');
+    labelPart(ctx, fonts, astrolabe, 'single-rule');
   }
 
   // ==================== End Create Single Rule ====================
@@ -148,7 +153,7 @@ function buildDoubleRule(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrol
 
   if (showLabel) {
     // label rule
-    labelPart(ctx, fonts, astrolabe, 'Double Rule', 'مسطرة مزدوجة');
+    labelPart(ctx, fonts, astrolabe, 'double-rule');
   }
 
   // ==================== End Create Double Rule ====================
@@ -201,7 +206,9 @@ function markRule(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): v
   // Centre each name below its numbers. The inner half corresponds to the instrument's hemisphere.
   const radius = (declination: number) => astrolabe.equatorRadius * Math.tan(toRadians((90 - declination) / 2));
   const isArabic = astrolabe.inscriptionLanguage === 'arabic';
-  const names = isArabic ? ['الميل الشمالي', 'الميل الجنوبي'] : ['Northern declination', 'Southern declination'];
+  const names = (['north', 'south'] as const).map((half) =>
+    inscriptionText(astrolabe.inscriptionLanguage, 'declinations', half),
+  );
   const [inner, outer] = astrolabe.location.latHemisphere === 'S' ? [names[1], names[0]] : names;
   ctx.save();
   ctx.font = `${FONT_SIZES.small}px ${isArabic ? 'arabic' : 'serif'}`;
@@ -371,7 +378,7 @@ function buildAlidade(
 
   if (showLabel) {
     // label on the sheet
-    labelPart(ctx, fonts, astrolabe, 'Alidade', 'عضادة');
+    labelPart(ctx, fonts, astrolabe, 'alidade');
   }
 
   // ==================== End Create Alidade ====================

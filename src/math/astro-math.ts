@@ -20,6 +20,8 @@
 
 import * as Astronomy from 'astronomy-engine';
 
+import type { InscriptionLanguage } from '../astrolabe.ts';
+import { inscriptionText } from '../inscriptions.ts';
 import { Location } from '../location.ts';
 
 const DEGREES_TO_RADIANS = 0.017453292519943295;
@@ -279,9 +281,29 @@ export function timeCorrection(lonDegree: number, lonMin: number, lonSec: number
   return (Math.abs(longitude) - timeZone * 15) * 4;
 }
 
+/** Keep each unit with its number and put the sign on the first number shown. */
+export function timeCorrectionWords(
+  language: InscriptionLanguage,
+  { negative, minutes, seconds }: { negative: boolean; minutes: number; seconds: number },
+  writeNumber: (n: number) => string,
+): string[] {
+  const words: string[] = [];
+  for (const [unit, count] of [
+    ['minutes', minutes],
+    ['seconds', seconds],
+  ] as const) {
+    const number = writeNumber(count);
+    if (number) words.push(number, inscriptionText(language, 'plate', unit, { count }));
+  }
+  if (negative && words.length) words[0] = '−' + words[0];
+  return words;
+}
+
 /**
- * Returns the time correction for location within time zone, in minutes and seconds
+ * Returns the time correction for location within time zone, in minutes and seconds, with the words of the plate in an
+ * inscription language
  *
+ * @param language the inscription language
  * @param lonDegree double longitude degrees
  * @param lonMin double longitude minutes
  * @param lonSec double longitude seconds
@@ -290,6 +312,7 @@ export function timeCorrection(lonDegree: number, lonMin: number, lonSec: number
  * @returns time correct string
  */
 export function getTimeCorrection(
+  language: InscriptionLanguage,
   lonDegree: number,
   lonMin: number,
   lonSec: number,
@@ -299,12 +322,9 @@ export function getTimeCorrection(
   const offset = timeCorrection(lonDegree, lonMin, lonSec, lonDir);
   const minutes = Math.trunc(Math.abs(offset));
   const seconds = Math.trunc((Math.abs(offset) - minutes) * 60);
-  const sign = offset < 0 ? '\u2212' : '';
-  const units = [
-    writeNumber(minutes) && writeNumber(minutes) + ' Minutes',
-    writeNumber(seconds) && writeNumber(seconds) + ' Seconds',
-  ].filter(Boolean);
-  return units.length ? `Time correction: ${sign}${units.join(' ')}` : '';
+  const parts = { negative: offset < 0, minutes, seconds };
+  const words = timeCorrectionWords(language, parts, writeNumber);
+  return words.length ? `${inscriptionText(language, 'plate', 'time-correction')}: ${words.join(' ')}` : '';
 }
 
 /**

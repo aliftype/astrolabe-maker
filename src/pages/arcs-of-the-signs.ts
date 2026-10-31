@@ -19,6 +19,7 @@
  */
 
 import { Astrolabe } from '../astrolabe.ts';
+import { inscriptionText } from '../inscriptions.ts';
 import { Location } from '../location.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toDegrees, toRadians } from '../math/astro-math.ts';
@@ -69,10 +70,9 @@ function sunsAltitudeAtQiblaAngle(observer: Location, zodiacAngle: number): numb
  * @returns list of city locations
  */
 function getCities(astrolabe: Astrolabe): Location[] {
-  const [constantinople, isfahan, cairo, baghdad] =
-    astrolabe.inscriptionLanguage === 'arabic'
-      ? ['القسطنطينية', 'أصفهان', 'القاهرة', 'بغداد']
-      : ['Const', 'Isfah', 'Cairo', 'Bagh'];
+  const [constantinople, isfahan, cairo, baghdad] = (['constantinople', 'isfahan', 'cairo', 'baghdad'] as const).map(
+    (city) => inscriptionText(astrolabe.inscriptionLanguage, 'qibla-cities', city),
+  );
   const cities: Location[] = [];
   cities[0] = new Location(constantinople, 41, 1, 0, 'N', 28, 58, 0, 'E');
   cities[1] = new Location(isfahan, 32, 40, 0, 'N', 51, 38, 0, 'E');

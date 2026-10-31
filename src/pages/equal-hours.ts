@@ -615,7 +615,9 @@ function drawMedallion(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.beginPath();
   SVGToolKit.centerText(
     ctx,
+    // The quadrant has English inscriptions only.
     AstroMath.getTimeCorrection(
+      'english',
       astrolabe.location.lonDegrees,
       astrolabe.location.lonMinutes,
       astrolabe.location.lonSeconds,

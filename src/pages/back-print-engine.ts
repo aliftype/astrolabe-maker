@@ -19,7 +19,7 @@
  */
 
 import { Astrolabe } from '../astrolabe.ts';
-import { formatDigits } from '../inscriptions.ts';
+import { type SignaturePlaceholder, formatDigits, inscriptionText, signaturePlaceholders } from '../inscriptions.ts';
 import { elongate, insertKashida, stretch, stretchWithin } from '../kashida.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toRadians } from '../math/astro-math.ts';
@@ -490,12 +490,20 @@ function shadowSquareSide(astrolabe: Astrolabe): number {
   return Math.sqrt((shadowRadius * shadowRadius) / 2.0); //from pythagoras
 }
 
+/** Names of the direct and reversed shadows (umbra recta and umbra versa). */
+function namesOfShadows(astrolabe: Astrolabe): string[] {
+  return (['recta', 'versa'] as const).map((shadow) =>
+    inscriptionText(astrolabe.inscriptionLanguage, 'shadows', shadow),
+  );
+}
+
 /**
  * computes and draws the shadow squares
  */
 function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
   const isArabic = astrolabe.inscriptionLanguage === 'arabic';
   const detailed = astrolabe.shadowSquareNumbers === 'detailed';
+  const shadowNames = namesOfShadows(astrolabe);
   const shadowSide = shadowSquareSide(astrolabe);
   let count: number;
   let div = 0.0;
@@ -630,11 +638,11 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
       labelArabicShadowSquare(ctx, fonts, astrolabe, shadowSide, 1);
     } else {
       ctx.font = `${FONT_SIZES.medium}px serif`;
-      SVGToolKit.centerText(ctx, 'Umbra Recta', shadowSide / 2.0, shadowSide - 15);
+      SVGToolKit.centerText(ctx, shadowNames[0], shadowSide / 2.0, shadowSide - 15);
 
       ctx.rotate(toRadians(-90));
       ctx.font = `${FONT_SIZES.medium}px serif`;
-      SVGToolKit.centerText(ctx, 'Umbra Versa', -(shadowSide / 2.0), shadowSide - 15);
+      SVGToolKit.centerText(ctx, shadowNames[1], -(shadowSide / 2.0), shadowSide - 15);
       ctx.rotate(toRadians(90));
     }
     // =============== End Right Shadow Square =================
@@ -747,11 +755,11 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
       labelArabicShadowSquare(ctx, fonts, astrolabe, shadowSide, -1);
     } else {
       ctx.font = `${FONT_SIZES.medium}px serif`;
-      SVGToolKit.centerText(ctx, 'Umbra Recta', -(shadowSide / 2.0), shadowSide - 15);
+      SVGToolKit.centerText(ctx, shadowNames[0], -(shadowSide / 2.0), shadowSide - 15);
 
       ctx.rotate(toRadians(90));
       ctx.font = `${FONT_SIZES.medium}px serif`;
-      SVGToolKit.centerText(ctx, 'Umbra Versa', shadowSide / 2.0, shadowSide - 15);
+      SVGToolKit.centerText(ctx, shadowNames[1], shadowSide / 2.0, shadowSide - 15);
       ctx.rotate(toRadians(-90));
     }
     // =============== End Left Shadow Square =================
@@ -1417,7 +1425,7 @@ function labelArabicShadowSquare(
   ctx.direction = 'rtl';
   ctx.lang = 'ar';
   ctx.font = `${FONT_SIZES.medium}px arabic`;
-  const labels = ['الظل المبسوط', 'الظل المنكوس'];
+  const labels = namesOfShadows(astrolabe);
   const ascent = Math.max(...labels.map((label) => face.inkBox(insertKashida(label), FONT_SIZES.medium).top));
   // Start the labels beyond the lunar mansions arc, which crosses their baseline.
   const baseline = side - 15;
@@ -1524,7 +1532,7 @@ function labelDayCells(
  * name is empty.
  *
  * The default templates follow Oxford 50853 and Humfrey Cole's 1574 astrolabe. Accept the name, day, month and year
- * placeholders in either language. Use text numerals for the day and year. Apply number features in Arabic.
+ * placeholders in either language. Use text numerals for the day and year.
  *
  * @param astrolabe the astrolabe object
  */
@@ -1537,18 +1545,21 @@ function labelBack(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): 
   const radius = astrolabe.backInnerRadius - (astrolabe.showCotangentScale ? 24 : 11);
   const size = FONT_SIZES.medium;
   const { day, month, year } = astrolabe.signatureDate;
+  /** Returns a pattern matching a placeholder in any inscription language. */
+  const placeholderPattern = (placeholder: SignaturePlaceholder) =>
+    signaturePlaceholders(placeholder)
+      .map((text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      .join('|');
   const textValues: [RegExp, string][] = [
-    [/\{name\}|\{الاسم\}/g, owner],
-    [/\{month\}|\{الشهر\}/g, month],
+    [new RegExp(placeholderPattern('name'), 'g'), owner],
+    [new RegExp(placeholderPattern('month'), 'g'), month],
   ];
   const dayNumber = astrolabe.textNumber(day);
   const yearNumber = astrolabe.textNumber(year);
-  const numberValues: Record<string, string> = {
-    '{day}': dayNumber,
-    '{اليوم}': dayNumber,
-    '{year}': yearNumber,
-    '{السنة}': yearNumber,
-  };
+  const numberValues: Record<string, string> = Object.fromEntries([
+    ...signaturePlaceholders('day').map((text) => [text, dayNumber]),
+    ...signaturePlaceholders('year').map((text) => [text, yearNumber]),
+  ]);
   // The parts of each line: its text, with the numbers in it at the odd places.
   const lines = astrolabe.signatureTemplates[astrolabe.inscriptionLanguage]
     .trim()
@@ -1556,7 +1567,7 @@ function labelBack(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): 
     .map((line) =>
       textValues
         .reduce((text, [pattern, value]) => text.replace(pattern, value), line)
-        .split(/(\{day\}|\{اليوم\}|\{year\}|\{السنة\})/)
+        .split(new RegExp(`(${placeholderPattern('day')}|${placeholderPattern('year')})`))
         .map((part, i) => (i % 2 ? numberValues[part] : formatDigits(part, astrolabe.textNumerals))),
     );
   /** Space the signature baselines 1.25 em apart. */

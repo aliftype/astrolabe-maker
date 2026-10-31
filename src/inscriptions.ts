@@ -12,9 +12,9 @@ export const INSCRIPTION_GENERICS: Record<InscriptionLanguage, string> = { engli
 /** Language tag of each inscription language. */
 export const INSCRIPTION_LANGUAGE_TAGS: Record<InscriptionLanguage, string> = { english: 'en', arabic: 'ar' };
 
-/** Load the catalogue for the inscription language. */
+/** Set label direction explicitly and keep the editable signature templates free of isolation marks. */
 function createCatalogue(language: InscriptionLanguage, source: string): FluentBundle {
-  const bundle = new FluentBundle(INSCRIPTION_LANGUAGE_TAGS[language]);
+  const bundle = new FluentBundle(INSCRIPTION_LANGUAGE_TAGS[language], { useIsolating: false });
   bundle.addResource(new FluentResource(source));
   return bundle;
 }
@@ -40,6 +40,32 @@ export function inscriptionText<Id extends keyof InscriptionMessages>(
 ): string {
   const catalogue = INSCRIPTION_CATALOGUES[language];
   return catalogue.formatPattern(catalogue.getMessage(id)!.attributes[attribute], args);
+}
+
+/** Each placeholder corresponds to a catalogue attribute. */
+export type SignaturePlaceholder = Exclude<InscriptionMessages['signature'], 'template'>;
+
+const SIGNATURE_PLACEHOLDERS: SignaturePlaceholder[] = ['name', 'day', 'month', 'year'];
+
+/** Write the localised placeholder in braces. */
+function writePlaceholder(language: InscriptionLanguage, placeholder: SignaturePlaceholder): string {
+  return `{${inscriptionText(language, 'signature', placeholder)}}`;
+}
+
+/** All accepted spellings of this placeholder. */
+export function signaturePlaceholders(placeholder: SignaturePlaceholder): string[] {
+  return (Object.keys(INSCRIPTION_CATALOGUES) as InscriptionLanguage[]).map((language) =>
+    writePlaceholder(language, placeholder),
+  );
+}
+
+/** Use localised placeholders in the default template. */
+export function defaultSignatureTemplate(language: InscriptionLanguage): string {
+  const placeholders = SIGNATURE_PLACEHOLDERS.map((placeholder) => [
+    placeholder,
+    writePlaceholder(language, placeholder),
+  ]);
+  return inscriptionText(language, 'signature', 'template', Object.fromEntries(placeholders));
 }
 
 /**

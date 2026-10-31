@@ -20,7 +20,13 @@
 
 import { type AbjadForm, type AbjadVariant, abjad, abjadOnScale } from './abjad.ts';
 import type { InscriptionMessages } from './inscription-messages.ts';
-import { INSCRIPTION_FEATURES, INSCRIPTION_NUMBER_FEATURES, inscriptionText, formatDigits } from './inscriptions.ts';
+import {
+  INSCRIPTION_FEATURES,
+  INSCRIPTION_NUMBER_FEATURES,
+  defaultSignatureTemplate,
+  formatDigits,
+  inscriptionText,
+} from './inscriptions.ts';
 import { Location } from './location.ts';
 import { toRadians } from './math/astro-math.ts';
 
@@ -334,8 +340,8 @@ export class Astrolabe {
   }
   /** Each signature template accepts name and date placeholders in either inscription language. */
   signatureTemplates: Record<InscriptionLanguage, string> = {
-    english: 'Made by {name} in {year}',
-    arabic: 'صنعه {الاسم} سنة {السنة}',
+    english: defaultSignatureTemplate('english'),
+    arabic: defaultSignatureTemplate('arabic'),
   };
   /** Stretch each line of Arabic text to the available width. */
   hasStretchedSignature = false;

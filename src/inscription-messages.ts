@@ -82,4 +82,27 @@ export interface InscriptionMessages {
     | 'sirius'
     | 'spica'
     | 'vega';
+  directions: 'north' | 'south' | 'west' | 'east';
+  declinations: 'north' | 'south';
+  shadows: 'recta' | 'versa';
+  parts: 'single-rule' | 'double-rule' | 'alidade';
+  'qibla-cities': 'constantinople' | 'isfahan' | 'cairo' | 'baghdad';
+  plate:
+    | 'city'
+    | 'latitude'
+    | 'longest-day'
+    | 'longitude'
+    | 'south'
+    | 'east'
+    | 'west'
+    | 'time-correction'
+    | 'minutes'
+    | 'seconds'
+    | 'minute-letter'
+    | 'second-letter'
+    | 'meridian'
+    | 'horizon-east'
+    | 'horizon-west';
+  'horizons-plate': 'title-start' | 'title-end' | 'horizon' | 'equator';
+  signature: 'template' | 'name' | 'day' | 'month' | 'year';
 }

@@ -136,3 +136,75 @@ stars =
     .sirius = الشعرى اليمانية
     .spica = السماك الأعزل
     .vega = النسر الواقع
+
+## Words
+
+directions =
+    .north = الشمال
+    .south = الجنوب
+    .west = المغرب
+    .east = المشرق
+declinations =
+    .north = الميل الشمالي
+    .south = الميل الجنوبي
+# The shadows, as Ibn al-Ṣaffār names them.
+shadows =
+    .recta = الظل المبسوط
+    .versa = الظل المنكوس
+parts =
+    .single-rule = مسطرة مفردة
+    .double-rule = مسطرة مزدوجة
+    .alidade = عضادة
+qibla-cities =
+    .constantinople = القسطنطينية
+    .isfahan = أصفهان
+    .cairo = القاهرة
+    .baghdad = بغداد
+
+## The plate
+
+# The words of the plate's inscription: «مدينة» before the city's name and «طول» before the longitude, as the Gurmukhi
+# astrolabe of Patiala (1850, Sarma C031) writes “sahar lāhaur” and its “tūl”; «عرض» and «ساعاته» for the latitude and
+# the longest day, as on Oxford 37148; the counted words of the time correction, which agree with their numbers, and
+# the letters of its minutes and seconds in digits.
+plate =
+    .city = مدينة { $city }
+    .latitude = عرض
+    .longest-day = ساعاته
+    .longitude = طول
+    .south = جنوبي
+    .east = شرقي
+    .west = غربي
+    .time-correction = تصحيح الوقت
+    .minutes =
+        { $count ->
+            [two] دقيقتان
+            [few] دقائق
+           *[other] دقيقة
+        }
+    .seconds =
+        { $count ->
+            [two] ثانيتان
+            [few] ثوان
+           *[other] ثانية
+        }
+    .minute-letter = د
+    .second-letter = ث
+    .meridian = خط الزوال
+    .horizon-east = المشرق
+    .horizon-west = المغرب
+horizons-plate =
+    .title-start = صفيحة افاقية لجميع
+    .title-end = العروض كلها
+    .horizon = افق
+    .equator = الاستوا
+
+## The signature
+
+# The default wording, as on Oxford 50853 («صنعه علي بن ابراهيم الجزار … سنة ذكد»).
+signature =
+    .template = صنعه { $name } سنة { $year }
+    .name = الاسم
+    .day = اليوم
+    .month = الشهر
+    .year = السنة
