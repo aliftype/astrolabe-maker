@@ -1607,7 +1607,7 @@ function drawEOT(ctx: GraphicsContext, astrolabe: Astrolabe): void {
  * @returns returns the svg code for drawing the back of the astrolabe
  */
 export function createBack(fonts: FontSet, astrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(fonts);
+  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
 
   // setup
 

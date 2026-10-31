@@ -383,7 +383,7 @@ function buildSheet(
   astrolabe: Astrolabe,
   rows: [y: number, draw: (ctx: GraphicsContext) => void][],
 ): string {
-  const ctx = new GraphicsContext(fonts);
+  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
   SVGToolKit.registrationMarks(ctx, astrolabe);
 
   // setup

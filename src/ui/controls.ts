@@ -18,6 +18,7 @@ import {
   type HourMarkings,
   type LabelDetail,
   type LimbNumbering,
+  type PaperSize,
   type PlateMode,
   type PlateSetBy,
   type ReteType,
@@ -130,7 +131,15 @@ export const NUMERALS_CONTROLS: SelectControl[] = [
 ];
 
 /** Settings shared by all pages. */
-export const PAGES_CONTROLS: CheckboxControl[] = [
+export const PAGES_CONTROLS: InputControl[] = [
+  {
+    kind: 'select',
+    label: 'pages-paper-size',
+    title: 'pages-paper-size-tooltip',
+    options: Astrolabe.PAPERSIZEOPTIONS,
+    get: (a) => a.paperSize,
+    set: (a, value: PaperSize) => (a.paperSize = value),
+  },
   {
     kind: 'checkbox',
     label: 'pages-throne',

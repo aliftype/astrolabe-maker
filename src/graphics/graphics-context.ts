@@ -1,3 +1,4 @@
+import type { PaperSize } from '../astrolabe.ts';
 import type { Cluster, Font, FontSet } from './font.ts';
 
 export type Matrix = [a: number, b: number, c: number, d: number, e: number, f: number];
@@ -79,8 +80,15 @@ interface GraphicsState {
   clip: number | null;
 }
 
+/** Page dimensions in points. */
 export const PAGE_WIDTH = 612;
 export const PAGE_HEIGHT = 792;
+
+/** Paper dimensions in points, SVG/CSS size strings and CSS @page names. */
+export const PAPER_SIZES: Record<PaperSize, { width: number; height: number; size: [string, string]; page: string }> = {
+  a4: { width: (210 / 25.4) * 72, height: (297 / 25.4) * 72, size: ['210mm', '297mm'], page: 'A4' },
+  letter: { width: PAGE_WIDTH, height: PAGE_HEIGHT, size: ['8.5in', '11in'], page: 'letter' },
+};
 const FONT_FAMILY = "'Nimbus Roman', 'Nimbus Roman No9 L', 'TeX Gyre Termes', 'Times New Roman', Times, serif";
 const SYMBOLS_FAMILY = "'Noto Sans Symbols', 'Segoe UI Symbol', 'Apple Symbols', sans-serif";
 
@@ -139,8 +147,12 @@ export class GraphicsContext {
   /** Font families available to ctx.font. */
   private fonts: FontSet;
 
-  constructor(fonts: FontSet) {
+  /** Paper size for this page. */
+  private paperSize: PaperSize;
+
+  constructor(fonts: FontSet, paperSize: PaperSize = 'letter') {
     this.fonts = fonts;
+    this.paperSize = paperSize;
   }
 
   private transform(x: number, y: number): Point {
@@ -538,12 +550,16 @@ export class GraphicsContext {
     }
     if (group !== null) body.push('</g>');
 
+    // Centre the Letter layout on the chosen paper.
+    const { width, height, size } = PAPER_SIZES[this.paperSize];
+    const [dx, dy] = [(width - PAGE_WIDTH) / 2, (height - PAGE_HEIGHT) / 2];
+    const transform = dx || dy ? ` transform="translate(${fmt(dx)} ${fmt(dy)})"` : '';
     const lines = [
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${PAGE_WIDTH / 72}in" height="${PAGE_HEIGHT / 72}in" viewBox="0 0 ${PAGE_WIDTH} ${PAGE_HEIGHT}">`,
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${size[0]}" height="${size[1]}" viewBox="0 0 ${fmt(width)} ${fmt(height)}">`,
     ];
     if (defs.length) lines.push(`<defs>${defs.join('')}</defs>`);
     lines.push(
-      `<g fill="none" stroke-miterlimit="10" font-family="${FONT_FAMILY}" xml:space="preserve">`,
+      `<g fill="none" stroke-miterlimit="10" font-family="${FONT_FAMILY}" xml:space="preserve"${transform}>`,
       ...body,
       '</g>',
       '</svg>',

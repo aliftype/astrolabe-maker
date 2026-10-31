@@ -543,15 +543,14 @@ main {
   flex: none;
   width: max-content;
   margin: 0;
+  box-shadow: 0 1px 4px #0003;
 }
 
-/* At 100%, a Letter page is 11 inches tall. */
+/* The pages have the paper's size at a zoom of 1. */
 #preview svg {
   display: block;
-  width: auto;
-  height: calc(11in * var(--zoom, 1));
+  zoom: var(--zoom, 1);
   background: var(--page);
-  box-shadow: 0 1px 4px #0003;
   user-select: none;
 }
 
@@ -657,7 +656,6 @@ dialog.info button:active {
 
 @media print {
   @page {
-    size: letter;
     margin: 0;
   }
 

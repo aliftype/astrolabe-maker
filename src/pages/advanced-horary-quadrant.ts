@@ -567,7 +567,7 @@ function drawSineScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
 
 export function printQuadrant(fonts: FontSet, astrolabe: Astrolabe): string {
   const epochYear = astrolabe.epochYear;
-  const ctx = new GraphicsContext(fonts);
+  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
 
   // setup
   SVGToolKit.registrationMarks(ctx, astrolabe);

@@ -1967,7 +1967,7 @@ function markPivot(ctx: GraphicsContext): void {
  * @returns SVG for the front of the mater
  */
 export function createFront(fonts: FontSet, astrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(fonts);
+  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
 
   // setup
 
@@ -2008,7 +2008,7 @@ export function createFront(fonts: FontSet, astrolabe: Astrolabe): string {
 
 /** Returns the SVG of the plate for the astrolabe's location, with the tab that holds it in the mater. */
 export function createPlate(fonts: FontSet, astrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(fonts);
+  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
 

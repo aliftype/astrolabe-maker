@@ -128,7 +128,7 @@ function buildShadowSquare(ctx: GraphicsContext, astrolabe: Astrolabe): void {
 }
 
 export function printQuadrant(fonts: FontSet, astrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(fonts);
+  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
 
   let count: number;
   let ri: number;

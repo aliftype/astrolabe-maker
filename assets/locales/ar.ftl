@@ -163,6 +163,11 @@ inscriptions-number-features = خصائص الأعداد
 ## Options for all pages
 
 pages-heading = الصفحات
+pages-paper-size = مقاس الورق
+pages-paper-size-tooltip =
+    .title = اختر مقاس ورق الطباعة
+pages-paper-size-a4 = A4
+pages-paper-size-letter = بريد أمريكي
 pages-throne = اعرض الكرسي
 pages-throne-tooltip =
     .title = اعرض الكرسي

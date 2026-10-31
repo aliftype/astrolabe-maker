@@ -313,4 +313,14 @@ describe('GraphicsContext', () => {
     expect(svg).to.match(/<g clip-path="url\(#clip1\)">\n<path d="M0 0L1 0"/);
     expect(svg).to.match(/<\/g>\n<g clip-path="url\(#clip0\)">\n<path d="M0 0L2 0"/);
   });
+
+  it('centres the Letter layout on the selected paper', () => {
+    const a4 = new GraphicsContext(fonts, 'a4').toSVG();
+    expect(a4).to.include('width="210mm" height="297mm" viewBox="0 0 595.276 841.89"');
+    // (595.276 - 612) / 2 and (841.89 - 792) / 2
+    expect(a4).to.include('transform="translate(-8.362 24.945)"');
+    const letter = new GraphicsContext(fonts, 'letter').toSVG();
+    expect(letter).to.include('width="8.5in" height="11in" viewBox="0 0 612 792"');
+    expect(letter).not.to.include('transform=');
+  });
 });

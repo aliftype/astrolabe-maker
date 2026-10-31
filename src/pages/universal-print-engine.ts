@@ -358,7 +358,7 @@ function buildMaterLimb(ctx: GraphicsContext, astrolabe: Astrolabe): void {
  * @returns returns the svg code for drawing the front of the astrolabe
  */
 export function createRete(fonts: FontSet, astrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(fonts);
+  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
 
   // setup
 
@@ -379,7 +379,7 @@ export function createRete(fonts: FontSet, astrolabe: Astrolabe): string {
 }
 
 export function createRegula(fonts: FontSet, astrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(fonts);
+  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
 
   // setup
   SVGToolKit.registrationMarks(ctx, astrolabe);
@@ -607,7 +607,7 @@ export function createRegula(fonts: FontSet, astrolabe: Astrolabe): string {
  * @returns returns the svg code for drawing the front of the astrolabe
  */
 export function createPlate(fonts: FontSet, astrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(fonts);
+  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
 
   // setup
 

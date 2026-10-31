@@ -33,6 +33,7 @@ export type HorizonPlateStyle = (typeof Astrolabe.HORIZONPLATESTYLEOPTIONS)[numb
 export type LabelDetail = (typeof Astrolabe.LABELDETAILOPTIONS)[number][0];
 export type PlateMode = (typeof Astrolabe.PLATEMODEOPTIONS)[number][0];
 export type PlateSetBy = (typeof Astrolabe.PLATESETBYOPTIONS)[number][0];
+export type PaperSize = (typeof Astrolabe.PAPERSIZEOPTIONS)[number][0];
 export type TopLeft = (typeof Astrolabe.TOPLEFTOPTIONS)[number][0];
 export type TopRight = (typeof Astrolabe.TOPRIGHTOPTIONS)[number][0];
 export type BottomLeft = (typeof Astrolabe.BOTTOMLEFTOPTIONS)[number][0];
@@ -123,6 +124,10 @@ export class Astrolabe {
   static readonly PLATESETBYOPTIONS = [
     ['latitudes', 'plates-set-by-latitudes'],
     ['places', 'plates-set-by-places'],
+  ] as const;
+  static readonly PAPERSIZEOPTIONS = [
+    ['a4', 'pages-paper-size-a4'],
+    ['letter', 'pages-paper-size-letter'],
   ] as const;
   static readonly TOPLEFTOPTIONS = [
     ['blank', 'back-top-left-blank'],
@@ -571,6 +576,8 @@ export class Astrolabe {
 
   /** print registation marks for assembly */
   showRegistrationMarks: boolean;
+  /** Centre each drawing on the chosen paper size. */
+  paperSize: PaperSize;
 
   /** rete type */
   reteType: ReteType;
@@ -655,6 +662,7 @@ export class Astrolabe {
     this.hourMarkings = 'roman';
 
     this.showRegistrationMarks = true;
+    this.paperSize = 'a4';
     this.showTimeCorrection = true;
     this.showLongitude = true;
     this.showCotangentScale = true;

@@ -323,7 +323,7 @@ function buildQuadrant(
   outline: (ctx: GraphicsContext) => void,
   scales: ((ctx: GraphicsContext) => void)[],
 ): string {
-  const ctx = new GraphicsContext(fonts);
+  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
 
   // setup
   SVGToolKit.registrationMarks(ctx, astrolabe);

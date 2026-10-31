@@ -1532,7 +1532,7 @@ function drawStarsWithCurvedNames(ctx: GraphicsContext, fonts: FontSet, astrolab
  * @returns returns String containing SVG code for Rete printing
  */
 export function createRete(fonts: FontSet, astrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(fonts);
+  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
 
   // setup
   ctx.lineWidth = 0.1;

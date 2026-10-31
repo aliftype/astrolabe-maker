@@ -176,6 +176,11 @@ inscriptions-number-features = Number features
 ## Options for all pages
 
 pages-heading = Pages
+pages-paper-size = Paper size
+pages-paper-size-tooltip =
+    .title = Choose the paper size for printing
+pages-paper-size-a4 = A4
+pages-paper-size-letter = US Letter
 pages-throne = Show throne
 pages-throne-tooltip =
     .title = Show throne

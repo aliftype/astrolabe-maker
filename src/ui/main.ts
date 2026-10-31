@@ -10,6 +10,7 @@ import {
 } from '../inscriptions.ts';
 import { Location } from '../location.ts';
 import { DEFAULT_FEATURES, Font, FontSet, familyName } from '../graphics/font.ts';
+import { PAPER_SIZES } from '../graphics/graphics-context.ts';
 import {
   type City,
   type CitySearch,
@@ -211,15 +212,30 @@ function showZoom(): void {
 }
 
 /**
+ * Map page coordinates to screen coordinates. Use the page bounds because getScreenCTM omits CSS zoom. The pivot is
+ * at (306, 396).
+ */
+function pageMatrix(svg: SVGSVGElement): DOMMatrix {
+  const box = svg.getBoundingClientRect();
+  const { x, y, width, height } = svg.viewBox.baseVal;
+  const drawing = svg.querySelector<SVGGElement>(':scope > g')!;
+  return new DOMMatrix()
+    .translate(box.left, box.top)
+    .scale(box.width / width, box.height / height)
+    .translate(-x, -y)
+    .multiply(drawing.transform.baseVal.consolidate()?.matrix ?? new DOMMatrix());
+}
+
+/**
  * Zooms the pages to a zoom factor, from 0.1 to 25 as in Firefox's PDF viewer, scrolling to keep the given point of the
  * window fixed.
  */
 function zoomAt(svg: SVGSVGElement, { clientX, clientY }: { clientX: number; clientY: number }, newZoom: number): void {
-  const point = new DOMPoint(clientX, clientY).matrixTransform(svg.getScreenCTM()!.inverse());
+  const point = new DOMPoint(clientX, clientY).matrixTransform(pageMatrix(svg).inverse());
   zoom = Math.min(Math.max(newZoom, 0.1), 25);
   showZoom();
   saveView();
-  const { x, y } = point.matrixTransform(svg.getScreenCTM()!);
+  const { x, y } = point.matrixTransform(pageMatrix(svg));
   preview.scrollBy(x - clientX, y - clientY);
 }
 
@@ -263,7 +279,9 @@ const ZOOM_STEP = 1.25;
 function zoomAtMiddle(newZoom: number): void {
   const { left, top, width, height } = preview.getBoundingClientRect();
   const middle = { clientX: left + width / 2, clientY: top + height / 2 };
-  const svg = document.elementFromPoint(middle.clientX, middle.clientY)?.closest('svg') ?? preview.querySelector('svg');
+  const svg =
+    document.elementFromPoint(middle.clientX, middle.clientY)?.closest<SVGSVGElement>('#preview svg') ??
+    preview.querySelector('svg');
   if (svg) zoomAt(svg, middle, newZoom);
 }
 
@@ -787,9 +805,12 @@ function save(): void {
   download('astrolabe.zip', new Blob([zip as Uint8Array<ArrayBuffer>], { type: 'application/zip' }));
 }
 
+const pageStyle = document.head.appendChild(document.createElement('style'));
+
 function print(pages: Page[]): void {
   const drawn = createPages(pages);
   if (!drawn?.length) return;
+  pageStyle.textContent = `@page { size: ${PAPER_SIZES[astrolabe.paperSize].page}; }`;
   printArea.innerHTML = drawn.map(({ svg }) => `<div class="page">${svg}</div>`).join('');
   uniqueIds(printArea);
   window.print();
