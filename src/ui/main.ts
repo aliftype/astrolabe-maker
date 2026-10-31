@@ -125,6 +125,8 @@ const TABS = createTabs(fonts, astrolabe);
 
 const tabs = document.querySelector<HTMLElement>('#tabs')!;
 const preview = document.querySelector<HTMLDivElement>('#preview')!;
+const zoomLevel = document.querySelector<HTMLElement>('#zoomLevel')!;
+const zoomLevels = document.querySelector<HTMLDivElement>('#zoomLevels')!;
 const options = document.querySelector<HTMLFormElement>('#options')!;
 const settingsTab = document.querySelector<HTMLButtonElement>('#settingsTab')!;
 const settingsPanel = document.querySelector<HTMLElement>('#settingsPanel')!;
@@ -198,15 +200,24 @@ function render(): void {
   if (added) preview.children[pages.indexOf(added)].scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
-/** The zoom factor of the preview pages, 1 for pages that fit the preview. */
-let zoom = typeof savedView?.zoom === 'number' ? Math.min(Math.max(savedView.zoom, 0.2), 16) : 1;
-preview.style.setProperty('--zoom', String(zoom));
+/** At zoom 1, one printed inch occupies one CSS inch. */
+let zoom = typeof savedView?.zoom === 'number' ? Math.min(Math.max(savedView.zoom, 0.1), 25) : 1;
+showZoom();
 
-/** Zooms the pages by a factor, scrolling to keep the given point of the window fixed. */
-function zoomAt(svg: SVGSVGElement, { clientX, clientY }: { clientX: number; clientY: number }, factor: number): void {
-  const point = new DOMPoint(clientX, clientY).matrixTransform(svg.getScreenCTM()!.inverse());
-  zoom = Math.min(Math.max(zoom * factor, 0.2), 16);
+/** Resize the pages and update the toolbar zoom. */
+function showZoom(): void {
   preview.style.setProperty('--zoom', String(zoom));
+  localize(zoomLevel, 'toolbar-zoom-level', { zoom });
+}
+
+/**
+ * Zooms the pages to a zoom factor, from 0.1 to 25 as in Firefox's PDF viewer, scrolling to keep the given point of the
+ * window fixed.
+ */
+function zoomAt(svg: SVGSVGElement, { clientX, clientY }: { clientX: number; clientY: number }, newZoom: number): void {
+  const point = new DOMPoint(clientX, clientY).matrixTransform(svg.getScreenCTM()!.inverse());
+  zoom = Math.min(Math.max(newZoom, 0.1), 25);
+  showZoom();
   saveView();
   const { x, y } = point.matrixTransform(svg.getScreenCTM()!);
   preview.scrollBy(x - clientX, y - clientY);
@@ -218,25 +229,53 @@ preview.addEventListener('wheel', (event) => {
   if (!event.ctrlKey || !svg) return;
   event.preventDefault();
   // A pinch reports −100 times the change in scale as deltaY.
-  zoomAt(svg, event, Math.exp(-event.deltaY / 100));
+  zoomAt(svg, event, zoom * Math.exp(-event.deltaY / 100));
 });
+
+/** Keep the current zoom if there are no pages to fit. */
+function fitZoom(): number {
+  const svg = preview.querySelector('svg');
+  if (!svg) return zoom;
+  const { paddingTop, paddingRight, paddingBottom, paddingLeft } = getComputedStyle(preview);
+  const height = preview.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom);
+  const width = preview.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+  return Math.min(height / svg.height.baseVal.value, width / svg.width.baseVal.value);
+}
+
+/** Recalculate the fit after scrollbars appear or disappear. */
+function zoomToFit(): void {
+  zoomAtMiddle(fitZoom());
+  zoomAtMiddle(fitZoom());
+}
 
 // a double click zooms in, or back out to the whole page
 preview.addEventListener('dblclick', (event) => {
   const svg = (event.target as Element).closest('svg');
-  if (svg) zoomAt(svg, event, zoom > 1 ? 1 / zoom : 4);
+  if (!svg) return;
+  if (zoom > fitZoom()) zoomToFit();
+  else zoomAt(svg, event, zoom * 4);
 });
 
 /** Zoom step for keyboard shortcuts and buttons. */
 const ZOOM_STEP = 1.25;
 
 /** Zoom about the centre of the preview. */
-function zoomAtMiddle(factor: number): void {
+function zoomAtMiddle(newZoom: number): void {
   const { left, top, width, height } = preview.getBoundingClientRect();
   const middle = { clientX: left + width / 2, clientY: top + height / 2 };
   const svg = document.elementFromPoint(middle.clientX, middle.clientY)?.closest('svg') ?? preview.querySelector('svg');
-  if (svg) zoomAt(svg, middle, factor);
+  if (svg) zoomAt(svg, middle, newZoom);
 }
+
+/** Match the zoom levels in Firefox's PDF viewer (PDF.js). */
+const ZOOM_LEVELS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
+zoomLevels.append(
+  ...ZOOM_LEVELS.map((level) => {
+    const item = Object.assign(document.createElement('button'), { type: 'button' });
+    item.addEventListener('click', () => zoomAtMiddle(level));
+    return localize(item, 'toolbar-zoom-level', { zoom: level });
+  }),
+);
 
 function toggleFullScreen(): void {
   if (document.fullscreenElement) document.exitFullscreen();
@@ -761,9 +800,9 @@ const ACTIONS: Record<string, () => void> = {
   save,
   'print-all': () => print(allPages(TABS)),
   'print-current': () => print(includedPages([activeTab])),
-  'zoom-out': () => zoomAtMiddle(1 / ZOOM_STEP),
-  'zoom-in': () => zoomAtMiddle(ZOOM_STEP),
-  'zoom-to-fit': () => zoomAtMiddle(1 / zoom),
+  'zoom-out': () => zoomAtMiddle(zoom / ZOOM_STEP),
+  'zoom-in': () => zoomAtMiddle(zoom * ZOOM_STEP),
+  'zoom-to-fit': zoomToFit,
   'full-screen': toggleFullScreen,
 };
 for (const button of document.querySelectorAll<HTMLButtonElement>('[data-action]')) {
@@ -902,6 +941,8 @@ l10n.connectRoot(document.documentElement);
 await l10n.translateRoots();
 // Show the page after translating its text.
 document.body.hidden = false;
+// Fit the pages on the first visit.
+if (typeof savedView?.zoom !== 'number') zoomToFit();
 // Restore the scroll position from the last visit.
 if (typeof savedView?.x === 'number' && typeof savedView.y === 'number') {
   preview.scrollTo(

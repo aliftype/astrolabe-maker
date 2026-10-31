@@ -44,6 +44,7 @@ toolbar-print-current-button =
 toolbar-zoom-out-button =
     .title = صغّر
     .aria-label = صغّر
+toolbar-zoom-level = { $zoom }
 toolbar-zoom-in-button =
     .title = كبّر
     .aria-label = كبّر

@@ -256,6 +256,29 @@ header {
   height: 1.75rem;
 }
 
+#zoomMenu {
+  font-variant-numeric: tabular-nums;
+}
+
+#zoomMenu summary {
+  display: grid;
+  place-items: center;
+  min-width: 3.5em;
+  height: 2.1rem;
+  padding: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+#zoomMenu summary:hover,
+#zoomMenu[open] summary {
+  background: var(--tool-hover);
+}
+
+#zoomMenu .menu-items {
+  min-width: 100%;
+}
+
 #toolbar [data-action='print-all'] svg {
   grid-area: 1 / 1;
   /* Fill the front printer icon with the button's background color to hide overlapping lines. */
@@ -508,7 +531,6 @@ main {
 
 #preview {
   grid-area: preview;
-  container-type: size;
   overflow: auto;
   display: flex;
   align-items: safe center;
@@ -520,15 +542,14 @@ main {
 #preview figure {
   flex: none;
   width: max-content;
-  max-width: calc(100% * var(--zoom, 1));
   margin: 0;
 }
 
+/* At 100%, a Letter page is 11 inches tall. */
 #preview svg {
   display: block;
   width: auto;
-  max-width: 100%;
-  height: calc(100cqh * var(--zoom, 1));
+  height: calc(11in * var(--zoom, 1));
   background: var(--page);
   box-shadow: 0 1px 4px #0003;
   user-select: none;

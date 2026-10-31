@@ -56,12 +56,13 @@ class Bundle extends FluentBundle {
   }
 
   /**
-   * Formats a variable for the locale: numbers without grouping, such as years; the version, such as 1.0.0,
-   * in the locale's digits and decimal separator; the degrees of a coordinate in the locale's digits; and example
-   * coordinates as formatCoordinates() writes them.
+   * Formats a variable for the locale: numbers without grouping, such as years, and the zoom factor as a
+   * percentage; the version, such as 1.0.0, in the locale's digits and decimal separator; the degrees of a coordinate
+   * in the locale's digits; and example coordinates as formatCoordinates() writes them.
    */
   private format(name: string, value: FluentVariable): FluentVariable {
-    if (typeof value === 'number') return new FluentNumber(value, { useGrouping: false });
+    if (typeof value === 'number')
+      return new FluentNumber(value, { style: name === 'zoom' ? 'percent' : 'decimal', useGrouping: false });
     if (typeof value !== 'string') return value;
     if (name === 'version') {
       const decimal = new Intl.NumberFormat(this.locales).formatToParts(0.5).find(({ type }) => type === 'decimal');
