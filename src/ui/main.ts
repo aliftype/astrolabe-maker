@@ -803,19 +803,20 @@ const ACTIONS: Record<string, () => void> = {
   'zoom-out': () => zoomAtMiddle(zoom / ZOOM_STEP),
   'zoom-in': () => zoomAtMiddle(zoom * ZOOM_STEP),
   'zoom-to-fit': zoomToFit,
+  'actual-size': () => zoomAtMiddle(1),
   'full-screen': toggleFullScreen,
 };
 for (const button of document.querySelectorAll<HTMLButtonElement>('[data-action]')) {
   button.addEventListener('click', () => ACTIONS[button.dataset.action!]());
 }
 
-// Ctrl or Cmd with + or − zooms around the preview's centre; 0 zooms to fit.
+// Ctrl or Cmd with + or − zooms around the preview's centre; with 0, it resets to 100%, the pages' actual size.
 // These shortcuts replace the browser's zoom shortcuts.
 const ZOOM_KEYS = new Map([
   ['+', 'zoom-in'],
   ['=', 'zoom-in'],
   ['-', 'zoom-out'],
-  ['0', 'zoom-to-fit'],
+  ['0', 'actual-size'],
 ]);
 document.addEventListener('keydown', (event) => {
   // A digit key stands for its digit in any keyboard layout, such as the Arabic one, where it types ٠ to ٩.
