@@ -56,13 +56,15 @@ class Bundle extends FluentBundle {
   }
 
   /**
-   * Formats a variable for the locale: numbers without grouping, such as years, and the zoom factor as a
-   * percentage; the version, such as 1.0.0, in the locale's digits and decimal separator; the degrees of a coordinate
-   * in the locale's digits; and example coordinates as formatCoordinates() writes them.
+   * Omit grouping separators in years. Pad zoom percentages with figure spaces to align values up to 400%. Use local
+   * digits and decimal separators in versions and localise the coordinates in examples.
    */
   private format(name: string, value: FluentVariable): FluentVariable {
-    if (typeof value === 'number')
-      return new FluentNumber(value, { style: name === 'zoom' ? 'percent' : 'decimal', useGrouping: false });
+    if (typeof value === 'number' && name === 'zoom') {
+      const percentage = new Intl.NumberFormat(this.locales, { style: 'percent', useGrouping: false }).format(value);
+      return ' '.repeat(Math.max(3 - percentage.match(/\p{Nd}/gu)!.length, 0)) + percentage;
+    }
+    if (typeof value === 'number') return new FluentNumber(value, { useGrouping: false });
     if (typeof value !== 'string') return value;
     if (name === 'version') {
       const decimal = new Intl.NumberFormat(this.locales).formatToParts(0.5).find(({ type }) => type === 'decimal');
