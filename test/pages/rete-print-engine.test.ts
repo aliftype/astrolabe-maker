@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Astrolabe, type InscriptionLanguage, type ReteType } from '../../src/astrolabe.ts';
 import type { Box } from '../../src/graphics/font.ts';
 import * as SVGToolKit from '../../src/graphics/svg-tool-kit.ts';
+import { inscriptionText } from '../../src/inscriptions.ts';
 import { insertKashida } from '../../src/kashida.ts';
 import * as AstroMath from '../../src/math/astro-math.ts';
 import * as RetePrintEngine from '../../src/pages/rete-print-engine.ts';
@@ -17,6 +18,10 @@ const OBLIQUITY = (23.44 * Math.PI) / 180;
 
 /** The 3° scale has 60 numbered cells and 12 sign names, drawn after the star names. */
 const RING_LABELS = 72;
+
+function starName(language: InscriptionLanguage, star: Star): string {
+  return inscriptionText(language, 'stars', star.key);
+}
 
 /** Render the selected rete with Arabic inscriptions and abjad numerals. Keep the astrolabe, SVG and labels. */
 function arabicRete(
@@ -95,9 +100,7 @@ function curvedNameCentre(a: Astrolabe, radius: number): Point {
  * in degrees. Side 1 faces outwards and −1 inwards.
  */
 function curvedStarNames(a: Astrolabe): { name: string; bearing: number; radius: number; side: number; ink: Box }[] {
-  const names = Star.getStarsList(a.location.latHemisphere).map(({ name }) =>
-    a.inscriptionLanguage === 'arabic' ? Star.ARABIC_NAMES[name] : name,
-  );
+  const names = Star.getStarsList(a.location.latHemisphere).map((star) => starName(a.inscriptionLanguage, star));
   const bent = vi.spyOn(SVGToolKit, 'fillBentText');
   const outside = vi.spyOn(SVGToolKit, 'drawOutsideCircularText');
   const inside = vi.spyOn(SVGToolKit, 'drawInsideCircularText');
@@ -230,12 +233,13 @@ describe('RetePrintEngine', () => {
   it('stretches Arabic sign names inside the double circle and reverses their order in the south', () => {
     const { a, svg, labels } = arabicRete();
     const southernLabels = arabicRete('333900S 1511200E').labels;
-    expect(labels.slice(-12).map(({ text }) => text)).to.deep.equal(Astrolabe.ARABIC_ZODIAC);
-    expect(southernLabels.slice(-12).map(({ text }) => text)).to.deep.equal([...Astrolabe.ARABIC_ZODIAC].reverse());
+    const signNames = a.signNames;
+    expect(labels.slice(-12).map(({ text }) => text)).to.deep.equal(signNames);
+    expect(southernLabels.slice(-12).map(({ text }) => text)).to.deep.equal([...signNames].reverse());
     bentOutlines(svg)
       .slice(-12)
       .forEach((points, sign) => {
-        const name = Astrolabe.ARABIC_ZODIAC[sign];
+        const name = signNames[sign];
         const [start, end] = [eclipticAngle(30 * sign + 30), eclipticAngle(30 * sign)];
         const width = (end - start + 360) % 360;
         const offsets = points.map(({ angle }) => (angle - start + 360) % 360);
@@ -264,7 +268,7 @@ describe('RetePrintEngine', () => {
         ...[...svg.matchAll(/>([^<>]+)<\/text>/g)].map(([, text]) => text),
       ];
       const shown = Star.getStarsList(a.location.latHemisphere).filter((star) => !isOnRing(a, starPlace(a, star)));
-      expect(written.sort()).to.deep.equal(shown.map(({ name }) => Star.ARABIC_NAMES[name]).sort());
+      expect(written.sort()).to.deep.equal(shown.map((star) => starName('arabic', star)).sort());
     }
   });
 
@@ -272,7 +276,7 @@ describe('RetePrintEngine', () => {
     for (const location of [undefined, '333900S 1511200E']) {
       const { a, svg } = arabicRete(location, 'modern');
       const written = [...svg.matchAll(/>([^<>]+)<\/text>/g)].map(([, text]) => text);
-      const names = Star.getStarsList(a.location.latHemisphere).map(({ name }) => Star.ARABIC_NAMES[name]);
+      const names = Star.getStarsList(a.location.latHemisphere).map((star) => starName('arabic', star));
       expect(written.sort()).to.deep.equal(names.sort());
     }
   });
@@ -286,13 +290,13 @@ describe('RetePrintEngine', () => {
         const svg = RetePrintEngine.createRete(fonts, a);
         // The name starts on the left (−1) or right (1) of its star.
         const sideOf = (star: Star) => {
-          const name = language === 'arabic' ? Star.ARABIC_NAMES[star.name] : star.name;
+          const name = starName(language, star);
           const [, x] = svg.match(new RegExp(`matrix\\(1 0 0 1 (-?[\\d.]+) [^>]*>${name}</text>`))!;
           return Math.sign(Number(x) - 306 - starPlace(a, star).x);
         };
         // Bellatrix lies 15.5 units left of Betelgeuse, leaving too little room on the right for its name.
-        const [betelgeuse, bellatrix] = Star.getStarsList(a.location.latHemisphere).filter(({ name }) =>
-          ['Betelg', 'Betelgeuse', 'Bellatrix'].includes(name),
+        const [betelgeuse, bellatrix] = Star.getStarsList(a.location.latHemisphere).filter(({ key }) =>
+          ['betelg', 'betelgeuse', 'bellatrix'].includes(key),
         );
         expect(sideOf(bellatrix), `${language} ${location}`).to.equal(-1);
         expect(sideOf(betelgeuse), `${language} ${location}`).to.equal(1);
@@ -329,7 +333,7 @@ describe('RetePrintEngine', () => {
       for (const location of [undefined, '333900S 1511200E']) {
         const a = curvedNamesAstrolabe('arabic', location);
         const written = curvedStarNames(a).map(({ name }) => name);
-        const names = Star.getStarsList(a.location.latHemisphere).map(({ name }) => Star.ARABIC_NAMES[name]);
+        const names = Star.getStarsList(a.location.latHemisphere).map((star) => starName('arabic', star));
         expect(written.sort()).to.deep.equal(names.sort());
       }
     });
@@ -339,8 +343,8 @@ describe('RetePrintEngine', () => {
       for (const location of [undefined, '333900S 1511200E']) {
         const a = curvedNamesAstrolabe('arabic', location);
         const widest = Math.max(
-          ...Star.getStarsList(a.location.latHemisphere).map(({ name }) => {
-            const { left, right } = face.inkBox(insertKashida(Star.ARABIC_NAMES[name]), SVGToolKit.FONT_SIZES.small);
+          ...Star.getStarsList(a.location.latHemisphere).map((star) => {
+            const { left, right } = face.inkBox(insertKashida(starName('arabic', star)), SVGToolKit.FONT_SIZES.small);
             return right - left;
           }),
         );
@@ -357,7 +361,7 @@ describe('RetePrintEngine', () => {
           const names = curvedStarNames(a);
           // For upright text, the name lies to the right (1) or left (−1) of its star.
           const sideOf = (star: Star) => {
-            const text = language === 'arabic' ? Star.ARABIC_NAMES[star.name] : star.name;
+            const text = starName(language, star);
             const { bearing, radius, side } = names.find(({ name }) => name === text)!;
             const centre = curvedNameCentre(a, radius);
             const { x, y } = starPlace(a, star);
@@ -365,8 +369,8 @@ describe('RetePrintEngine', () => {
             return Math.sign(side * (((bearing - starBearing + 540) % 360) - 180));
           };
           // Bellatrix lies 15.5 units left of Betelgeuse, leaving too little room on the right for its name.
-          const [betelgeuse, bellatrix] = Star.getStarsList(a.location.latHemisphere).filter(({ name }) =>
-            ['Betelg', 'Betelgeuse', 'Bellatrix'].includes(name),
+          const [betelgeuse, bellatrix] = Star.getStarsList(a.location.latHemisphere).filter(({ key }) =>
+            ['betelg', 'betelgeuse', 'bellatrix'].includes(key),
           );
           expect(sideOf(bellatrix), `${language} ${location}`).to.equal(-1);
           expect(sideOf(betelgeuse), `${language} ${location}`).to.equal(1);
@@ -411,9 +415,9 @@ describe('RetePrintEngine', () => {
         const place = starPlace(a, star);
         if (isOnRing(a, place)) continue;
         const pointers = shapes.filter((shape) => hasCornerAt(shape, place));
-        expect(pointers, `the pointer at ${star.name}`).to.have.length(1);
+        expect(pointers, `the pointer at ${star.key}`).to.have.length(1);
         const covering = shapes.filter((shape) => !pointers.includes(shape) && isInside(shape, place));
-        expect(covering, `the brass over ${star.name}`).to.have.length(0);
+        expect(covering, `the brass over ${star.key}`).to.have.length(0);
       }
       // The only white besides the page is the pivot.
       expect(svg.match(/fill="#ffffff"/g)).to.have.length(2);
@@ -424,16 +428,16 @@ describe('RetePrintEngine', () => {
     const a = classicReteAstrolabe('333900S 1511200E');
     const shapes = brass(RetePrintEngine.createRete(fonts, a));
     const onRing = Star.getStarsList('S').filter((star) => isOnRing(a, starPlace(a, star)));
-    expect(onRing.map(({ name }) => name)).to.deep.equal(['Aldebaran', 'Spica']);
+    expect(onRing.map(({ key }) => key)).to.deep.equal(['aldebaran', 'spica']);
     for (const star of onRing) {
-      expect(Math.abs(eclipticLatitude(star)), star.name).to.be.above(1);
+      expect(Math.abs(eclipticLatitude(star)), star.key).to.be.above(1);
       const pointers = shapes.filter((shape) => hasCornerAt(shape, starPlace(a, star)));
-      expect(pointers, `a pointer at ${star.name}`).to.have.length(0);
+      expect(pointers, `a pointer at ${star.key}`).to.have.length(0);
     }
   });
 
   it('points from the outer edge to a star on the ring within 1° of the ecliptic', () => {
-    const regulus = new Star('Regulus', 10.1395, 11.96722222);
+    const regulus = new Star('regulus', 10.1395, 11.96722222);
     const getStarsList = Star.getStarsList;
     const starsList = vi
       .spyOn(Star, 'getStarsList')

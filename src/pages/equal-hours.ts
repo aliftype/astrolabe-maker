@@ -28,6 +28,7 @@
  */
 
 import { Astrolabe } from '../astrolabe.ts';
+import { inscriptionText } from '../inscriptions.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toDegrees, toRadians } from '../math/astro-math.ts';
 import { InterSect } from '../math/inter-sect.ts';
@@ -456,7 +457,14 @@ function labelBackGrid(ctx: GraphicsContext, astrolabe: Astrolabe, isColor: bool
   ctx.rotate(toRadians(90));
   for (let i = 0; i < 12; i++) {
     const x = 489.6 - i * 14.4 - 3;
-    ctx.fillText(Astrolabe.MONTHS[11 - i].substring(0, 3).toUpperCase(), -30, x);
+    // The quadrant has English inscriptions only.
+    ctx.fillText(
+      inscriptionText('english', 'months', Astrolabe.MONTHS[11 - i])
+        .substring(0, 3)
+        .toUpperCase(),
+      -30,
+      x,
+    );
   }
   ctx.rotate(toRadians(-90));
 

@@ -5,6 +5,7 @@ import { Astrolabe } from '../../src/astrolabe.ts';
 import { Font } from '../../src/graphics/font.ts';
 import { GraphicsContext } from '../../src/graphics/graphics-context.ts';
 import * as SVGToolKit from '../../src/graphics/svg-tool-kit.ts';
+import { inscriptionText } from '../../src/inscriptions.ts';
 import { ROOT, loadFonts } from '../helpers.ts';
 
 const fonts = loadFonts();
@@ -26,7 +27,7 @@ describe('SVGToolKit', () => {
     const fit = (featureSettings: string) =>
       SVGToolKit.fitLabelsInBand(
         new Font(arabic.family, arabic.data, { featureSettings }),
-        Astrolabe.ARABIC_ZODIAC,
+        Astrolabe.SIGNS.map((sign) => inscriptionText('arabic', 'signs', sign)),
         100,
         114,
         Math.PI / 6,

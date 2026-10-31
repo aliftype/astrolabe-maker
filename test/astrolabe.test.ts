@@ -85,7 +85,10 @@ describe('Astrolabe', () => {
     ] as const) {
       const format = new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' });
       const names = Array.from({ length: 12 }, (_, month) => format.format(Date.UTC(2026, month, 15)));
-      expect(Astrolabe.ARABIC_MONTHS[arabicMonths], locale).to.deep.equal(names);
+      const a = new Astrolabe();
+      a.inscriptionLanguage = 'arabic';
+      a.arabicMonths = arabicMonths;
+      expect(a.monthNames, locale).to.deep.equal(names);
     }
   });
 

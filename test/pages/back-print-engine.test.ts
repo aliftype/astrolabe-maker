@@ -225,7 +225,7 @@ describe('BackPrintEngine', () => {
     };
     // Measured clockwise from the top, sign s spans 60 − 30s to 90 − 30s. Degrees increase anticlockwise.
     const R = a.materRadius;
-    Astrolabe.ARABIC_ZODIAC.forEach((name, sign) => {
+    a.signNames.forEach((name, sign) => {
       within(outlines[sign], [R - 43, R - 29], [60 - 30 * sign, 30], name);
       for (let i = 0; i < 6; i++) {
         const degree = 5 * (i + 1);
@@ -292,7 +292,7 @@ describe('BackPrintEngine', () => {
     };
     const [syriac, european] = [calendar('syriac'), calendar('european')];
     expect(european.slice(12), 'day numbers').to.deep.equal(syriac.slice(12));
-    Astrolabe.ARABIC_MONTHS.european.forEach((name, month) => {
+    a.monthNames.forEach((name, month) => {
       expect(european[month], name).to.not.deep.equal(syriac[month]);
     });
   });
@@ -323,8 +323,9 @@ describe('BackPrintEngine', () => {
     const svg = BackPrintEngine.createBack(fonts, a);
     // The mansion names run along the radii and include kashidas.
     const texts = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(([, text]) => text.replaceAll('ـ', ''));
-    for (const name of Astrolabe.ARABIC_LUNAR_MANSIONS) expect(texts, name).to.include(name);
-    expect(svg).to.not.include(Astrolabe.LUNARHOUSESNAMES[0]);
+    const mansionNames = a.lunarMansionNames;
+    for (const name of mansionNames) expect(texts, name).to.include(name);
+    expect(svg).to.not.include(new Astrolabe().lunarMansionNames[0]);
     // Count 6.43° cells anticlockwise from the left. Read each name inwards along the centre of its cell.
     const turns = new Map(
       [...svg.matchAll(/<text transform="matrix\(([^ ]+) ([^ ]+) [^>]*>([^<]*)<\/text>/g)].map(([, a, b, text]) => [
@@ -332,13 +333,13 @@ describe('BackPrintEngine', () => {
         (Math.atan2(Number(b), Number(a)) * 180) / Math.PI,
       ]),
     );
-    Astrolabe.ARABIC_LUNAR_MANSIONS.forEach((name, mansion) => {
+    mansionNames.forEach((name, mansion) => {
       expect(turns.get(name), name).to.be.closeTo(180 - (mansion + 0.5) * 6.43, 0.1);
     });
     // All names are elongated to the same length.
     const face = fonts.get('arabic')!;
     const lengths = [...svg.matchAll(/'MSHQ' ([\d.]+)" font-size="([\d.]+)"[^>]*>([^<]*)<\/text>/g)]
-      .filter(([, , , text]) => Astrolabe.ARABIC_LUNAR_MANSIONS.includes(text.replaceAll('ـ', '')))
+      .filter(([, , , text]) => mansionNames.includes(text.replaceAll('ـ', '')))
       .map(([, value, size, text]) => {
         const elongated = new Font(face.family, face.data, {
           featureSettings: face.featureSettings,
@@ -355,9 +356,10 @@ describe('BackPrintEngine', () => {
       points.every(({ radius: r, angle }) => r > radius - 17 && r < radius + 1 && angle > 90 && angle < 270),
     );
     expect(signs).to.have.length(12);
+    const signNames = a.signNames;
     signs.forEach((points, sign) => {
       const start = 255 - 15 * sign;
-      for (const { angle } of points) expect(angle, Astrolabe.ARABIC_ZODIAC[sign]).to.be.within(start, start + 15);
+      for (const { angle } of points) expect(angle, signNames[sign]).to.be.within(start, start + 15);
     });
   });
 

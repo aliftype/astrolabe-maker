@@ -1,5 +1,29 @@
+import { FluentBundle, FluentResource, type FluentVariable } from '@fluent/bundle';
+
 import type { Astrolabe, InscriptionLanguage, ScaleNumerals, TextNumerals } from './astrolabe.ts';
 import { Font, type FontSet } from './graphics/font.ts';
+import type { InscriptionMessages } from './inscription-messages.ts';
+import arabic from '../assets/inscriptions/ar.ftl?raw';
+import english from '../assets/inscriptions/en.ftl?raw';
+
+/** Generic family for the inscriptions in each language. */
+export const INSCRIPTION_GENERICS: Record<InscriptionLanguage, string> = { english: 'serif', arabic: 'arabic' };
+
+/** Language tag of each inscription language. */
+export const INSCRIPTION_LANGUAGE_TAGS: Record<InscriptionLanguage, string> = { english: 'en', arabic: 'ar' };
+
+/** Load the catalogue for the inscription language. */
+function createCatalogue(language: InscriptionLanguage, source: string): FluentBundle {
+  const bundle = new FluentBundle(INSCRIPTION_LANGUAGE_TAGS[language]);
+  bundle.addResource(new FluentResource(source));
+  return bundle;
+}
+
+/** Inscription catalogues by language. */
+const INSCRIPTION_CATALOGUES: Record<InscriptionLanguage, FluentBundle> = {
+  english: createCatalogue('english', english),
+  arabic: createCatalogue('arabic', arabic),
+};
 
 /** Write decimal digits in the selected style, keeping signs, spaces and leading zeros. */
 export function formatDigits(value: number | string, numerals: ScaleNumerals | TextNumerals): string {
@@ -7,11 +31,16 @@ export function formatDigits(value: number | string, numerals: ScaleNumerals | T
   return numerals === 'arabic' ? text.replace(/[0-9]/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]) : text;
 }
 
-/** Generic family for the inscriptions in each language. */
-export const INSCRIPTION_GENERICS: Record<InscriptionLanguage, string> = { english: 'serif', arabic: 'arabic' };
-
-/** Language tag of each inscription language. */
-export const INSCRIPTION_LANGUAGE_TAGS: Record<InscriptionLanguage, string> = { english: 'en', arabic: 'ar' };
+/** Format an inscription using the selected catalogue. */
+export function inscriptionText<Id extends keyof InscriptionMessages>(
+  language: InscriptionLanguage,
+  id: Id,
+  attribute: InscriptionMessages[Id],
+  args?: Record<string, FluentVariable>,
+): string {
+  const catalogue = INSCRIPTION_CATALOGUES[language];
+  return catalogue.formatPattern(catalogue.getMessage(id)!.attributes[attribute], args);
+}
 
 /**
  * Default text features for bundled inscription fonts, by family.

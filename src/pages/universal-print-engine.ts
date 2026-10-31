@@ -19,6 +19,7 @@
  */
 
 import { Astrolabe } from '../astrolabe.ts';
+import { inscriptionText } from '../inscriptions.ts';
 import { toRadians } from '../math/astro-math.ts';
 import { ThreePointCenter } from '../math/three-point-center.ts';
 import type { FontSet } from '../graphics/font.ts';
@@ -249,18 +250,20 @@ function buildSaphea(ctx: GraphicsContext, astrolabe: Astrolabe, isRete: boolean
 
     //label signs
     ctx.font = `${FONT_SIZES.large}px serif`;
+    // The universal astrolabe has English inscriptions only.
+    const signNames = Astrolabe.SIGNS.map((sign) => inscriptionText('english', 'signs', sign));
     for (let i = 0; i < 3; i++) {
       const loc = [15, 45, 75];
       x = astrolabe.universalLimbRadius * Math.tan(toRadians(loc[i] / 2.0));
-      SVGToolKit.centerText(ctx, Astrolabe.ZODIAC[i], x, -5);
-      SVGToolKit.centerText(ctx, Astrolabe.ZODIAC[11 - i], -x, -5);
+      SVGToolKit.centerText(ctx, signNames[i], x, -5);
+      SVGToolKit.centerText(ctx, signNames[11 - i], -x, -5);
     }
     ctx.rotate(toRadians(-180)); // flip
     for (let i = 0; i < 3; i++) {
       const loc = [15, 45, 75];
       x = astrolabe.universalLimbRadius * Math.tan(toRadians(loc[i] / 2.0));
-      SVGToolKit.centerText(ctx, Astrolabe.ZODIAC[i + 6], x, -5);
-      SVGToolKit.centerText(ctx, Astrolabe.ZODIAC[5 - i], -x, -5);
+      SVGToolKit.centerText(ctx, signNames[i + 6], x, -5);
+      SVGToolKit.centerText(ctx, signNames[5 - i], -x, -5);
     }
 
     ctx.strokeStyle = ctx.fillStyle = '#000000';

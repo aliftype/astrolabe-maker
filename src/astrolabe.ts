@@ -19,7 +19,8 @@
  */
 
 import { type AbjadForm, type AbjadVariant, abjad, abjadOnScale } from './abjad.ts';
-import { INSCRIPTION_FEATURES, INSCRIPTION_NUMBER_FEATURES, formatDigits } from './inscriptions.ts';
+import type { InscriptionMessages } from './inscription-messages.ts';
+import { INSCRIPTION_FEATURES, INSCRIPTION_NUMBER_FEATURES, inscriptionText, formatDigits } from './inscriptions.ts';
 import { Location } from './location.ts';
 import { toRadians } from './math/astro-math.ts';
 
@@ -248,150 +249,70 @@ export class Astrolabe {
     'Z',
   ];
 
-  static readonly ZODIAC = [
-    'Aries',
-    'Taurus',
-    'Gemini',
-    'Cancer',
-    'Leo',
-    'Virgo',
-    'Libra',
-    'Scorpio',
-    'Sagittarius',
-    'Capricorn',
-    'Aquarius',
-    'Pisces',
-  ];
-  /** The signs in Arabic, without the final hamza of الجوزاء, as on the zodiac rings in the Oxford catalogue. */
-  static readonly ARABIC_ZODIAC = [
-    'الحمل',
-    'الثور',
-    'الجوزا',
-    'السرطان',
-    'الأسد',
-    'السنبلة',
-    'الميزان',
-    'العقرب',
-    'القوس',
-    'الجدي',
-    'الدلو',
-    'الحوت',
+  /** Zodiac keys in order from Aries. */
+  static readonly SIGNS: readonly InscriptionMessages['signs'][] = [
+    'aries',
+    'taurus',
+    'gemini',
+    'cancer',
+    'leo',
+    'virgo',
+    'libra',
+    'scorpio',
+    'sagittarius',
+    'capricorn',
+    'aquarius',
+    'pisces',
   ];
 
-  static readonly MONTHS = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
+  /** Month keys in order from January. */
+  static readonly MONTHS: readonly InscriptionMessages['months'][] = [
+    'january',
+    'february',
+    'march',
+    'april',
+    'may',
+    'june',
+    'july',
+    'august',
+    'september',
+    'october',
+    'november',
+    'december',
   ];
-  /**
-   * The month names for Arabic inscriptions: the Syriac names, which the calendars of Eastern instruments use, and the
-   * names taken from the European languages. Both are spelled as in CLDR, for ar-SY and for ar.
-   */
-  static readonly ARABIC_MONTHS: Record<ArabicMonths, string[]> = {
-    syriac: [
-      'كانون الثاني',
-      'شباط',
-      'آذار',
-      'نيسان',
-      'أيار',
-      'حزيران',
-      'تموز',
-      'آب',
-      'أيلول',
-      'تشرين الأول',
-      'تشرين الثاني',
-      'كانون الأول',
-    ],
-    european: [
-      'يناير',
-      'فبراير',
-      'مارس',
-      'أبريل',
-      'مايو',
-      'يونيو',
-      'يوليو',
-      'أغسطس',
-      'سبتمبر',
-      'أكتوبر',
-      'نوفمبر',
-      'ديسمبر',
-    ],
-  };
 
   static readonly MONTHSDAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
-  static readonly LUNARHOUSESNAMES = [
-    'Alnath',
-    'Allothaim',
-    'Achaomazon',
-    'Aldebaram',
-    'Alchatay',
-    'Alhanna',
-    'Aldimiach',
-    'Alnaza',
-    'Archaam',
-    'Algelioche',
-    'Azobra',
-    'Alzarpha',
-    'Alhaire',
-    'Achureth',
-    'Agrapha',
-    'Azubene',
-    'Alchil',
-    'Alchas',
-    'Allatha',
-    'Abnahaya',
-    'Abeda',
-    'Sadahacha',
-    'Zabadola',
-    'Sadabath',
-    'Sadalbracha',
-    'Alpharg',
-    'Alcharya',
-    'Albotham',
-  ];
-  /**
-   * The lunar mansions in Arabic, in al-Bīrūnī's order in al-Tafhīm, §164: with الفرغ المقدم and الفرغ المؤخر for the
-   * 26th and 27th, which he also gives, بطن الحوت for the 28th, and العواء without its final hamza.
-   */
-  static readonly ARABIC_LUNAR_MANSIONS = [
-    'الشرطان',
-    'البطين',
-    'الثريا',
-    'الدبران',
-    'الهقعة',
-    'الهنعة',
-    'الذراع',
-    'النثرة',
-    'الطرف',
-    'الجبهة',
-    'الزبرة',
-    'الصرفة',
-    'العوا',
-    'السماك',
-    'الغفر',
-    'الزبانى',
-    'الإكليل',
-    'القلب',
-    'الشولة',
-    'النعائم',
-    'البلدة',
-    'سعد الذابح',
-    'سعد بلع',
-    'سعد السعود',
-    'سعد الأخبية',
-    'الفرغ المقدم',
-    'الفرغ المؤخر',
-    'بطن الحوت',
+  /** Lunar mansion keys in catalogue order. */
+  static readonly LUNAR_MANSIONS: readonly InscriptionMessages['lunar-mansions'][] = [
+    'sharatan',
+    'butayn',
+    'thurayya',
+    'dabaran',
+    'haqa',
+    'hana',
+    'dhira',
+    'nathra',
+    'tarf',
+    'jabha',
+    'zubra',
+    'sarfa',
+    'awwa',
+    'simak',
+    'ghafr',
+    'zubana',
+    'iklil',
+    'qalb',
+    'shawla',
+    'naaim',
+    'balda',
+    'sad-dhabih',
+    'sad-bula',
+    'sad-suud',
+    'sad-akhbiya',
+    'fargh-muqaddam',
+    'fargh-muakhkhar',
+    'batn-hut',
   ];
 
   /** name of user */
@@ -440,6 +361,22 @@ export class Astrolabe {
 
   get hasAbjadScales(): boolean {
     return this.scaleNumerals in ABJAD_FORMS;
+  }
+  /** Localised zodiac names starting with Aries. */
+  get signNames(): string[] {
+    return Astrolabe.SIGNS.map((sign) => inscriptionText(this.inscriptionLanguage, 'signs', sign));
+  }
+  /** Localised month names starting with January. */
+  get monthNames(): string[] {
+    return Astrolabe.MONTHS.map((month) =>
+      inscriptionText(this.inscriptionLanguage, 'months', month, { names: this.arabicMonths }),
+    );
+  }
+  /** Localised lunar mansion names in order. */
+  get lunarMansionNames(): string[] {
+    return Astrolabe.LUNAR_MANSIONS.map((mansion) =>
+      inscriptionText(this.inscriptionLanguage, 'lunar-mansions', mansion),
+    );
   }
   /** Some scales always use decimal digits, even when the others use abjad. */
   scaleDigits(value: number | string): string {

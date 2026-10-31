@@ -23,7 +23,8 @@
     "test": "vitest run",
     "typecheck": "tsc",
     "update-cities": "node tools/cities.js",
-    "update-expectations": "vitest run test/render.test.ts -u"
+    "update-expectations": "vitest run test/render.test.ts -u",
+    "update-l10n-types": "vitest run test/inscriptions.test.ts -u"
   },
   "dependencies": {
     "@fluent/bundle": "^0.19.1",

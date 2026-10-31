@@ -19,6 +19,7 @@
  */
 
 import { Astrolabe } from '../astrolabe.ts';
+import { inscriptionText } from '../inscriptions.ts';
 import { insertKashida, stretch } from '../kashida.ts';
 import { Star } from '../star.ts';
 import * as AstroMath from '../math/astro-math.ts';
@@ -656,7 +657,7 @@ function drawStarPointers(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astro
   const face = fonts.get(family)!;
   const size = STAR_NAME_SIZE;
   const stars = placedStars(astrolabe).map(({ star, at }) => {
-    const name = isArabic ? Star.ARABIC_NAMES[star.name] : star.name;
+    const name = inscriptionText(astrolabe.inscriptionLanguage, 'stars', star.key);
     const ink = face.inkBox(name, size);
     return { name, at, width: ink.right - ink.left + 2 * FLAG.margin, depth: ink.top - ink.bottom + 2 * FLAG.margin };
   });
@@ -1028,10 +1029,11 @@ function zodiac(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): voi
   } else {
     // place sign names
     ctx.font = `${FONT_SIZES.medium}px serif`;
+    const signNames = astrolabe.signNames;
     for (i = 0; i < 12; i++) {
       SVGToolKit.drawOutsideCircularText(
         ctx,
-        Astrolabe.ZODIAC[isSouthern ? 11 - i : i],
+        signNames[isSouthern ? 11 - i : i],
         FONT_SIZES.medium,
         -name[i].angle,
         zodiacRadius - 20,
@@ -1152,7 +1154,8 @@ function numberEclipticCells(ctx: GraphicsContext, fonts: FontSet, astrolabe: As
 /** Centre the Arabic sign names facing outwards. Use kashidas to fill each arc with 3 units clear at either end. */
 function labelArabicSigns(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, zodiacRadius: number): void {
   const face = fonts.get('arabic')!;
-  const names = Astrolabe.ARABIC_ZODIAC.map((name) => insertKashida(name));
+  const signNames = astrolabe.signNames;
+  const names = signNames.map((name) => insertKashida(name));
   const [inner, outer] = [zodiacRadius - ECLIPTIC_RING.width, zodiacRadius - ECLIPTIC_RING.names];
   const signAngle = Math.min(
     ...names.map((_, sign) => divisionArc(astrolabe, 30 * sign, 30 * sign + 30, (inner + outer) / 2).width),
@@ -1169,7 +1172,7 @@ function labelArabicSigns(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astro
   );
   const isSouthern = astrolabe.location.latHemisphere === 'S';
   names.forEach((_, sign) => {
-    const name = Astrolabe.ARABIC_ZODIAC[isSouthern ? 11 - sign : sign];
+    const name = signNames[isSouthern ? 11 - sign : sign];
     const { middle, width } = divisionArc(astrolabe, 30 * sign, 30 * sign + 30, baselineRadius);
     const stretched = stretch(face, name, size, width * baselineRadius - 6);
     fillInkCentredBentText(ctx, stretched.face, size, stretched.text, middle, baselineRadius, 1);
@@ -1305,7 +1308,7 @@ function modernReteStars(fonts: FontSet, astrolabe: Astrolabe): { at: Point; nam
   const t = AstroMath.getT(astrolabe.epochYear);
   const stars = Star.getStarsList(astrolabe.location.latHemisphere).map((star) => {
     const { precessedRA, precessedDec } = AstroMath.precess(star.ra, star.dec, t);
-    const name = isArabic ? Star.ARABIC_NAMES[star.name] : star.name;
+    const name = inscriptionText(astrolabe.inscriptionLanguage, 'stars', star.key);
     return {
       at: locateStar(astrolabe, precessedRA, precessedDec),
       name: isElongated ? insertKashida(name) : name,
