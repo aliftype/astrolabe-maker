@@ -250,14 +250,21 @@ function zoomAt(svg: SVGSVGElement, { clientX, clientY }: { clientX: number; cli
   preview.scrollBy(x - clientX, y - clientY);
 }
 
-// Ctrl and the mouse wheel, or a touchpad pinch, zoom the pages around the pointer
-preview.addEventListener('wheel', (event) => {
-  const svg = (event.target as Element).closest('svg');
-  if (!event.ctrlKey || !svg) return;
-  event.preventDefault();
-  // A pinch reports −100 times the change in scale as deltaY.
-  zoomAt(svg, event, zoom * Math.exp(-event.deltaY / 100));
-});
+// Ctrl and the mouse wheel, or a touchpad pinch, zoom the pages anywhere in the window instead of the browser's zoom:
+// around the pointer on a page, or else around the middle of the preview.
+document.addEventListener(
+  'wheel',
+  (event) => {
+    if (!event.ctrlKey) return;
+    event.preventDefault();
+    // A pinch reports −100 times the change in scale as deltaY.
+    const newZoom = zoom * Math.exp(-event.deltaY / 100);
+    const svg = (event.target as Element).closest<SVGSVGElement>('#preview svg');
+    if (svg) zoomAt(svg, event, newZoom);
+    else zoomAtMiddle(newZoom);
+  },
+  { passive: false },
+);
 
 /** Keep the current zoom if there are no pages to fit. */
 function fitZoom(): number {
