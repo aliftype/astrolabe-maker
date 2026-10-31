@@ -80,8 +80,6 @@ export interface RowControl {
 export type Control =
   InputControl | PlacesControl | RowControl | { kind: 'caption'; label: MessageId } | { kind: 'separator' };
 
-const hasClimatePlate = (a: Astrolabe) => !a.showHorizonPlate;
-
 export const SIGNATURE_CONTROLS: InputControl[] = [
   {
     kind: 'checkbox',
@@ -264,7 +262,6 @@ export const PLATES_CONTROLS: Control[] = [
     options: Astrolabe.ALTITUDEINTERVALOPTIONS,
     get: (a) => a.degreeInterval,
     set: (a, value: DegreeInterval) => (a.degreeInterval = value),
-    enabled: hasClimatePlate,
   },
   {
     kind: 'select',
@@ -273,7 +270,6 @@ export const PLATES_CONTROLS: Control[] = [
     options: Astrolabe.LABELDETAILOPTIONS,
     get: (a) => a.plateLabels,
     set: (a, value: LabelDetail) => (a.plateLabels = value),
-    enabled: hasClimatePlate,
   },
   {
     kind: 'select',
@@ -282,7 +278,6 @@ export const PLATES_CONTROLS: Control[] = [
     options: Astrolabe.ALMUCANTARNUMBERSOPTIONS,
     get: (a) => a.almucantarNumbers,
     set: (a, value: AlmucantarNumbers) => (a.almucantarNumbers = value),
-    enabled: hasClimatePlate,
   },
   { kind: 'separator' },
   {
@@ -291,7 +286,6 @@ export const PLATES_CONTROLS: Control[] = [
     title: 'plates-azimuth-lines-tooltip',
     get: (a) => a.showAzimuthLines,
     set: (a, v) => (a.showAzimuthLines = v),
-    enabled: hasClimatePlate,
   },
   {
     kind: 'checkbox',
@@ -299,7 +293,6 @@ export const PLATES_CONTROLS: Control[] = [
     title: 'plates-unequal-hours-tooltip',
     get: (a) => a.showUnequalHoursLines,
     set: (a, v) => (a.showUnequalHoursLines = v),
-    enabled: hasClimatePlate,
   },
   {
     kind: 'checkbox',
@@ -307,7 +300,6 @@ export const PLATES_CONTROLS: Control[] = [
     title: 'plates-twilight-line-tooltip',
     get: (a) => a.showTwilightLines,
     set: (a, v) => (a.showTwilightLines = v),
-    enabled: hasClimatePlate,
   },
   {
     kind: 'checkbox',
@@ -315,7 +307,7 @@ export const PLATES_CONTROLS: Control[] = [
     title: 'plates-all-twilight-lines-tooltip',
     get: (a) => a.showAllTwilightLines,
     set: (a, v) => (a.showAllTwilightLines = v),
-    enabled: (a) => hasClimatePlate(a) && a.showTwilightLines,
+    enabled: (a) => a.showTwilightLines,
   },
   {
     kind: 'checkbox',
@@ -323,7 +315,6 @@ export const PLATES_CONTROLS: Control[] = [
     title: 'plates-houses-of-heaven-tooltip',
     get: (a) => a.showHousesofHeavenLines,
     set: (a, v) => (a.showHousesofHeavenLines = v),
-    enabled: hasClimatePlate,
   },
   {
     kind: 'checkbox',
@@ -331,7 +322,7 @@ export const PLATES_CONTROLS: Control[] = [
     title: 'plates-longitude-tooltip',
     get: (a) => a.showLongitude,
     set: (a, v) => (a.showLongitude = v),
-    enabled: (a) => hasClimatePlate(a) && !hasPlateRange(a),
+    enabled: (a) => !hasPlateRange(a),
   },
   {
     kind: 'checkbox',
@@ -339,7 +330,7 @@ export const PLATES_CONTROLS: Control[] = [
     title: 'plates-time-correction-tooltip',
     get: (a) => a.showTimeCorrection,
     set: (a, v) => (a.showTimeCorrection = v),
-    enabled: (a) => hasClimatePlate(a) && !hasPlateRange(a),
+    enabled: (a) => !hasPlateRange(a),
   },
   { kind: 'separator' },
   {

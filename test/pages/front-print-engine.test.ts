@@ -51,10 +51,9 @@ function arabicAstrolabe(): Astrolabe {
 /** Returns an Arabic plate of horizons, its astrolabe and its inscription fonts. */
 function arabicHorizonPlate(): { a: Astrolabe; svg: string; faces: FontSet } {
   const a = arabicAstrolabe();
-  a.showHorizonPlate = true;
   const faces = new FontSet(fonts);
   setInscriptionFonts(faces, a);
-  return { a, svg: FrontPrintEngine.createPlate(faces, a), faces };
+  return { a, svg: FrontPrintEngine.createPlate(faces, a, true), faces };
 }
 
 /** Rotate anticlockwise by whole quarter turns. */
@@ -474,10 +473,9 @@ describe('FrontPrintEngine', () => {
   });
 
   it('uses abjad on every scale and in the inscription', () => {
-    // The plate's almucantars and houses with the limb's degrees and hours, then the horizons plate and the nauticum.
+    // The plate's almucantars and houses with the limb's degrees and hours and the horizons plate, then the nauticum.
     const settingsList: Partial<Astrolabe>[] = [
       { degreeScaleType: '0-360', hourMarkings: 'digits' },
-      { showHorizonPlate: true },
       { hasNauticum: true },
     ];
     for (const settings of settingsList) {
@@ -487,7 +485,8 @@ describe('FrontPrintEngine', () => {
       const pages =
         FrontPrintEngine.createMater(fonts, a) +
         FrontPrintEngine.createLimb(fonts, a) +
-        FrontPrintEngine.createPlate(fonts, a);
+        FrontPrintEngine.createPlate(fonts, a) +
+        FrontPrintEngine.createPlate(fonts, a, true);
       const textsWithDigits = pages.match(/<text[^>]*>[^<]*[0-9][^<]*<\/text>/g);
       expect(textsWithDigits, JSON.stringify(settings)).to.equal(null);
     }

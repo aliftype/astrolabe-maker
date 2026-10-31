@@ -1191,9 +1191,9 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
 }
 
 /**
- * Draws the plate and its lines
+ * Draws the plate and its lines: the lines for the astrolabe's location, or the horizons of a plate of horizons
  */
-function buildPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+function buildPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, isHorizonPlate: boolean): void {
   const gaps: MeridianGap[] = [];
   // ==================== Build Plate ====================
   // Set Clipping
@@ -1209,7 +1209,7 @@ function buildPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe):
   ctx.beginPath();
   computeTropics(ctx, astrolabe);
 
-  if (astrolabe.showHorizonPlate) {
+  if (isHorizonPlate) {
     // if we want the horizon plate
     ctx.beginPath();
     if (astrolabe.horizonPlateStyle === 'half') drawHalfHorizons(ctx, fonts, astrolabe);
@@ -2023,8 +2023,8 @@ export function createLimb(fonts: FontSet, astrolabe: Astrolabe): string {
   return ctx.toSVG();
 }
 
-/** Returns the SVG of the plate for the astrolabe's location, with the notch that takes the limb's tab. */
-export function createPlate(fonts: FontSet, astrolabe: Astrolabe): string {
+/** Include the notch for the retaining ring on both local and horizons plates. */
+export function createPlate(fonts: FontSet, astrolabe: Astrolabe, isHorizonPlate = false): string {
   const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
@@ -2034,7 +2034,7 @@ export function createPlate(fonts: FontSet, astrolabe: Astrolabe): string {
 
   drawPlateOutline(ctx, astrolabe);
   ctx.save();
-  buildPlate(ctx, fonts, astrolabe);
+  buildPlate(ctx, fonts, astrolabe, isHorizonPlate);
   ctx.restore();
 
   markPivot(ctx);

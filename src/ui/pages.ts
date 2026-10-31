@@ -83,7 +83,14 @@ export function createTabs(fonts: FontSet, astrolabe: Astrolabe): Tab[] {
       icon: plateIcon,
       controls: PLATES_CONTROLS,
       get pages() {
-        return platePages(fonts, astrolabe);
+        return [
+          ...platePages(fonts, astrolabe),
+          {
+            file: 'AstrolabeHorizonPlate.svg',
+            createPage: () => FrontPrintEngine.createPlate(fonts, astrolabe, true),
+            included: () => astrolabe.showHorizonPlate,
+          },
+        ];
       },
     },
     {
