@@ -21,6 +21,7 @@ export type MessageId =
   | 'toolbar-print-all-button'
   | 'toolbar-print-current-button'
   | 'toolbar-zoom-out-button'
+  | 'toolbar-zoom-select'
   | 'toolbar-zoom-level'
   | 'toolbar-zoom-in-button'
   | 'toolbar-zoom-to-fit-button'

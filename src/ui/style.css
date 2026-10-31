@@ -40,7 +40,6 @@
   --button-active: light-dark(#bbb, #888);
   --rule: #aaa8;
   --muted: light-dark(#666, #aaa);
-  --accent: #f11759;
   --error: light-dark(#b00020, #ff3366);
   font-family: 'Inria Sans', sans-serif;
   font-size: 14px;
@@ -94,7 +93,7 @@ input[aria-invalid='true'] {
 }
 
 /* Replace the native dropdown arrow and number steppers. */
-label:has(> select, > input[type='number']) {
+:has(> select, > input[type='number']) {
   position: relative;
 }
 
@@ -214,7 +213,7 @@ header {
   z-index: 10;
   display: flex;
   flex-direction: column;
-  min-width: 14em;
+  min-width: 100%;
   padding: 0.2em 0 0.3em;
   background: var(--menu);
   border: 0.5px solid gray;
@@ -236,8 +235,8 @@ header {
 }
 
 .menu-items :is(button, a, label):hover {
-  background: var(--accent);
-  color: #fff;
+  background: SelectedItem;
+  color: SelectedItemText;
 }
 
 .menu-items input {
@@ -302,39 +301,21 @@ header {
   fill: var(--tool-active);
 }
 
-#toolbar svg {
+#toolbar button svg {
   width: 1.75rem;
   height: 1.75rem;
 }
 
-#zoomMenu {
-  font-variant-numeric: tabular-nums;
-}
-
-#zoomMenu summary {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.1em;
-  min-width: 3.5em;
+#zoomLevel {
   height: 2.1rem;
-  padding: 0 0.3em;
   border-radius: 0;
+  background: none;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 
-#zoomMenu summary svg {
-  width: 1.1em;
-  height: 1.1em;
-}
-
-#zoomMenu summary:hover,
-#zoomMenu[open] summary {
+#zoomLevel:is(:hover, :open) {
   background: var(--tool-hover);
-}
-
-#zoomMenu .menu-items {
-  min-width: 100%;
 }
 
 #toolbar [data-action='print-all'] svg {

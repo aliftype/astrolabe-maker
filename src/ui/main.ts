@@ -138,8 +138,7 @@ const TABS = createTabs(fonts, astrolabe);
 
 const tabs = document.querySelector<HTMLElement>('#tabs')!;
 const preview = document.querySelector<HTMLDivElement>('#preview')!;
-const zoomLevel = document.querySelector<HTMLElement>('#zoomLevel')!;
-const zoomLevels = document.querySelector<HTMLDivElement>('#zoomLevels')!;
+const zoomLevel = document.querySelector<HTMLSelectElement>('#zoomLevel')!;
 const ruler = document.querySelector<SVGSVGElement>('#ruler')!;
 const zoomCorrectionField = document.querySelector<HTMLInputElement>('#zoomCorrection')!;
 const options = document.querySelector<HTMLFormElement>('#options')!;
@@ -220,12 +219,26 @@ let zoomCorrection =
   typeof savedView?.zoomCorrection === 'number' ? Math.min(Math.max(savedView.zoomCorrection, 0.25), 4) : 1;
 /** A zoom of 1 shows the calibrated physical size. */
 let zoom = typeof savedView?.zoom === 'number' ? Math.min(Math.max(savedView.zoom, 0.1), 25) : 1;
+
+/** Use the zoom levels from Firefox's PDF viewer. */
+const ZOOM_LEVELS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
+// The hidden option displays zoom values between presets.
+zoomLevel.append(
+  Object.assign(document.createElement('option'), { hidden: true, disabled: true }),
+  ...ZOOM_LEVELS.map((level) => localize(new Option('', String(level)), 'toolbar-zoom-level', { zoom: level })),
+);
+zoomLevel.addEventListener('change', () => {
+  zoomAtMiddle(Number(zoomLevel.value));
+  showZoom();
+});
 showZoom();
 
 /** Apply the screen correction and update the toolbar zoom. */
 function showZoom(): void {
   preview.style.setProperty('--zoom', String(zoom * zoomCorrection));
-  localize(zoomLevel, 'toolbar-zoom-level', { zoom });
+  localize(zoomLevel.options[0], 'toolbar-zoom-level', { zoom });
+  zoomLevel.value = String(zoom);
+  if (zoomLevel.selectedIndex < 0) zoomLevel.selectedIndex = 0;
 }
 
 /**
@@ -308,16 +321,6 @@ function zoomAtMiddle(newZoom: number): void {
     preview.querySelector('svg');
   if (svg) zoomAt(svg, middle, newZoom);
 }
-
-/** Match the zoom levels in Firefox's PDF viewer (PDF.js). */
-const ZOOM_LEVELS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
-zoomLevels.append(
-  ...ZOOM_LEVELS.map((level) => {
-    const item = Object.assign(document.createElement('button'), { type: 'button' });
-    item.addEventListener('click', () => zoomAtMiddle(level));
-    return localize(item, 'toolbar-zoom-level', { zoom: level });
-  }),
-);
 
 function toggleFullScreen(): void {
   if (document.fullscreenElement) document.exitFullscreen();
@@ -504,7 +507,6 @@ settingsTab.innerHTML = settingsIcon;
 for (const summary of settingsPanel.querySelectorAll('summary'))
   summary.insertAdjacentHTML('afterbegin', closedIcon + closedRightToLeftIcon + openIcon);
 for (const select of document.querySelectorAll('select')) select.insertAdjacentHTML('afterend', dropDownIcon);
-zoomLevel.insertAdjacentHTML('afterend', dropDownIcon);
 for (const field of document.querySelectorAll<HTMLInputElement>('input[type=number]'))
   field.after(createStepper(field));
 

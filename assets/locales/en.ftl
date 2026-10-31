@@ -48,6 +48,8 @@ toolbar-print-current-button =
 toolbar-zoom-out-button =
     .title = Zoom out
     .aria-label = Zoom out
+toolbar-zoom-select =
+    .aria-label = Zoom level
 # Variables:
 #   $zoom (Number) - the zoom factor of the pages, 1 for their actual size, written as a percentage
 toolbar-zoom-level = { $zoom }
