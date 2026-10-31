@@ -93,6 +93,57 @@ input[aria-invalid='true'] {
   color: var(--error);
 }
 
+/* Replace the native dropdown arrow and number steppers. */
+label:has(> select, > input[type='number']) {
+  position: relative;
+}
+
+select {
+  appearance: none;
+  padding-inline-end: 1.4em;
+}
+
+input[type='number'] {
+  appearance: textfield;
+  padding-inline-end: 1.2em;
+}
+
+select + svg,
+.stepper {
+  position: absolute;
+  inset-inline-end: 0.2em;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+select + svg {
+  width: 1.1em;
+  height: 1.1em;
+  pointer-events: none;
+}
+
+.stepper {
+  display: flex;
+  flex-direction: column;
+}
+
+.stepper button {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  line-height: 0;
+  cursor: pointer;
+}
+
+.stepper svg {
+  width: 0.65em;
+  height: 0.65em;
+  /* Match the dropdown chevron's line width at this size. */
+  stroke-width: calc(1.7px * 1.1 / 0.65);
+}
+
 header {
   position: relative;
   z-index: 3;

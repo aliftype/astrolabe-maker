@@ -64,6 +64,9 @@ import darkThemeIcon from '@tabler/icons/outline/moon.svg?raw';
 import closedIcon from '@tabler/icons/outline/chevron-right.svg?raw';
 import closedRightToLeftIcon from '@tabler/icons/outline/chevron-left.svg?raw';
 import openIcon from '@tabler/icons/outline/chevron-down.svg?raw';
+import dropDownIcon from '@tabler/icons/outline/chevron-down.svg?raw';
+import stepUpIcon from '@tabler/icons/outline/chevron-up.svg?raw';
+import stepDownIcon from '@tabler/icons/outline/chevron-down.svg?raw';
 
 const fonts = new FontSet([
   new Font('Nimbus Roman', await (await fetch(fontUrl)).arrayBuffer()),
@@ -500,6 +503,28 @@ settingsTab.innerHTML = settingsIcon;
 // The style sheet shows the chevron for the section's state and the writing direction.
 for (const summary of settingsPanel.querySelectorAll('summary'))
   summary.insertAdjacentHTML('afterbegin', closedIcon + closedRightToLeftIcon + openIcon);
+for (const select of document.querySelectorAll('select')) select.insertAdjacentHTML('afterend', dropDownIcon);
+for (const field of document.querySelectorAll<HTMLInputElement>('input[type=number]'))
+  field.after(createStepper(field));
+
+/** Keep the step buttons out of the tab order. The field already handles the arrow keys. */
+function createStepper(field: HTMLInputElement): HTMLSpanElement {
+  const stepper = Object.assign(document.createElement('span'), { className: 'stepper' });
+  for (const [icon, step] of [
+    [stepUpIcon, () => field.stepUp()],
+    [stepDownIcon, () => field.stepDown()],
+  ] as const) {
+    const button = Object.assign(document.createElement('button'), { type: 'button', tabIndex: -1, innerHTML: icon });
+    button.setAttribute('aria-hidden', 'true');
+    button.addEventListener('click', () => {
+      step();
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    stepper.append(button);
+  }
+  return stepper;
+}
 settingsTab.addEventListener('click', () => {
   settingsPanel.hidden = !settingsPanel.hidden;
   settingsTab.setAttribute('aria-expanded', String(!settingsPanel.hidden));
