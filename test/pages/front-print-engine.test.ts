@@ -517,6 +517,29 @@ describe('FrontPrintEngine', () => {
     }
   });
 
+  it('localises the nauticum directions and stretches each Arabic name to a third of its side', () => {
+    const a = new Astrolabe();
+    a.hasNauticum = true;
+    const latin = ['SEPTENTRIO', 'MERIDIES', 'OCCIDENS', 'ORIENS'];
+    const latinTexts = placedTexts(FrontPrintEngine.createFront(fonts, a)).filter(({ text }) => latin.includes(text));
+    expect(latinTexts.map(({ text }) => text)).to.deep.equal(latin);
+    a.inscriptionLanguage = 'arabic';
+    const face = fonts.get('arabic')!;
+    const side = 2 * (a.capricornRadius / Math.SQRT2);
+    const texts = placedTexts(FrontPrintEngine.createFront(fonts, a));
+    for (const name of ['الشمال', 'الجنوب', 'المغرب', 'المشرق']) {
+      const found = texts.filter(({ text }) => text.replaceAll('ـ', '') === name);
+      expect(found, name).to.have.length(1);
+      const { text, direction, point, size, variations } = found[0];
+      const ink = face.withVariations(variations).inkBox(text, size);
+      // Allow stretch() to fall short by up to half a unit.
+      expect(ink.right - ink.left, `${name} a third of the side`).to.be.within(side / 3 - 0.5, side / 3 + 0.01);
+      // The axis across the square bisects the ink along the name.
+      const middle = point[0] * direction[0] + point[1] * direction[1] + (ink.left + ink.right) / 2;
+      expect(middle, `${name} centred on its side`).to.be.closeTo(0, 0.01);
+    }
+  });
+
   it('uses abjad on the hour scale', () => {
     const a = arabicAstrolabe();
     a.hourMarkings = 'digits';

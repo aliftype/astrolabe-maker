@@ -1780,18 +1780,40 @@ function buildNauticum(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolab
     ctx.rotate(toRadians(-22.5));
   }
 
-  // Label
-  ctx.font = `${FONT_SIZES.xLarge}px serif`;
-  SVGToolKit.centerText(ctx, 'SEPTENTRIO', 0, -(boxHalfSide + 10));
-  ctx.font = `${FONT_SIZES.xLarge}px serif`;
-  SVGToolKit.centerText(ctx, 'MERIDIES', 0, boxHalfSide + 20);
+  // Centre the Arabic cardinal directions on the four sides. Stretch each name to a third of its side using
+  // kashidas.
+  const isArabic = astrolabe.inscriptionLanguage === 'arabic';
+  const [north, south, west, east] = isArabic
+    ? ['الشمال', 'الجنوب', 'المغرب', 'المشرق']
+    : ['SEPTENTRIO', 'MERIDIES', 'OCCIDENS', 'ORIENS'];
+  const size = FONT_SIZES.xLarge;
+  const face = fonts.get('arabic')!;
+  /** Centre the name on the vertical axis. */
+  const label = (name: string, y: number): void => {
+    if (!isArabic) {
+      SVGToolKit.centerText(ctx, name, 0, y);
+      return;
+    }
+    const { text, face: elongated } = stretch(face, name, size, (2 * boxHalfSide) / 3);
+    const { left, right } = elongated.inkBox(text, size);
+    ctx.setFont(elongated);
+    ctx.fillText(text, -(left + right) / 2, y);
+  };
+  ctx.save();
+  if (isArabic) {
+    ctx.direction = 'rtl';
+    ctx.lang = 'ar';
+    ctx.textAlign = 'left';
+  }
+  ctx.font = `${size}px ${isArabic ? 'arabic' : 'serif'}`;
+  label(north, -(boxHalfSide + 10));
+  label(south, boxHalfSide + 20);
   ctx.rotate(toRadians(-90));
-  ctx.font = `${FONT_SIZES.xLarge}px serif`;
-  SVGToolKit.centerText(ctx, 'OCCIDENS', 0, -(boxHalfSide + 10));
+  label(west, -(boxHalfSide + 10));
   ctx.rotate(toRadians(-180));
-  ctx.font = `${FONT_SIZES.xLarge}px serif`;
-  SVGToolKit.centerText(ctx, 'ORIENS', 0, -(boxHalfSide + 10));
-  ctx.rotate(toRadians(-90));
+  label(east, -(boxHalfSide + 10));
+  if (isArabic) ctx.setFont(face);
+  ctx.restore();
 }
 
 /**
