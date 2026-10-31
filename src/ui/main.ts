@@ -504,6 +504,7 @@ settingsTab.innerHTML = settingsIcon;
 for (const summary of settingsPanel.querySelectorAll('summary'))
   summary.insertAdjacentHTML('afterbegin', closedIcon + closedRightToLeftIcon + openIcon);
 for (const select of document.querySelectorAll('select')) select.insertAdjacentHTML('afterend', dropDownIcon);
+zoomLevel.insertAdjacentHTML('afterend', dropDownIcon);
 for (const field of document.querySelectorAll<HTMLInputElement>('input[type=number]'))
   field.after(createStepper(field));
 

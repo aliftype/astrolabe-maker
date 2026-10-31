@@ -312,13 +312,20 @@ header {
 }
 
 #zoomMenu summary {
-  display: grid;
-  place-items: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.1em;
   min-width: 3.5em;
   height: 2.1rem;
-  padding: 0;
+  padding: 0 0.3em;
   border-radius: 0;
   cursor: pointer;
+}
+
+#zoomMenu summary svg {
+  width: 1.1em;
+  height: 1.1em;
 }
 
 #zoomMenu summary:hover,
