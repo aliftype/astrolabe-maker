@@ -175,6 +175,13 @@ pages-registration-marks = علامات التسجيل
 pages-registration-marks-tooltip =
     .title = اعرض علامات التسجيل للطباعة
 
+## The screen
+
+screen-heading = الشاشة
+screen-zoom-correction = معامل تصحيح التكبير (٪)
+screen-zoom-correction-tooltip =
+    .title = اضبط المعامل حتى يطابق طول المسطرة على شاشتك طولها الحقيقي. تُستخدم هذه المعلومة عند التكبير لعرض الصفحات بأحجامها الحقيقية
+
 ## OpenType features
 
 feature-stylistic-set = طقم أسلوبي { $number }

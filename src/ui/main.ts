@@ -110,7 +110,13 @@ function loadSavedSettings(): unknown {
 }
 
 /** Restore the saved tab, zoom and scroll position. */
-function loadSavedView(): { tab?: unknown; zoom?: unknown; x?: unknown; y?: unknown } | null {
+function loadSavedView(): {
+  tab?: unknown;
+  zoom?: unknown;
+  zoomCorrection?: unknown;
+  x?: unknown;
+  y?: unknown;
+} | null {
   try {
     return JSON.parse(localStorage.getItem(VIEW_KEY) ?? '{}');
   } catch {
@@ -128,6 +134,8 @@ const tabs = document.querySelector<HTMLElement>('#tabs')!;
 const preview = document.querySelector<HTMLDivElement>('#preview')!;
 const zoomLevel = document.querySelector<HTMLElement>('#zoomLevel')!;
 const zoomLevels = document.querySelector<HTMLDivElement>('#zoomLevels')!;
+const ruler = document.querySelector<SVGSVGElement>('#ruler')!;
+const zoomCorrectionField = document.querySelector<HTMLInputElement>('#zoomCorrection')!;
 const options = document.querySelector<HTMLFormElement>('#options')!;
 const settingsTab = document.querySelector<HTMLButtonElement>('#settingsTab')!;
 const settingsPanel = document.querySelector<HTMLElement>('#settingsPanel')!;
@@ -201,13 +209,16 @@ function render(): void {
   if (added) preview.children[pages.indexOf(added)].scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
-/** At zoom 1, one printed inch occupies one CSS inch. */
+/** Screen calibration factor from the 5 cm ruler. */
+let zoomCorrection =
+  typeof savedView?.zoomCorrection === 'number' ? Math.min(Math.max(savedView.zoomCorrection, 0.25), 4) : 1;
+/** A zoom of 1 shows the calibrated physical size. */
 let zoom = typeof savedView?.zoom === 'number' ? Math.min(Math.max(savedView.zoom, 0.1), 25) : 1;
 showZoom();
 
-/** Resize the pages and update the toolbar zoom. */
+/** Apply the screen correction and update the toolbar zoom. */
 function showZoom(): void {
-  preview.style.setProperty('--zoom', String(zoom));
+  preview.style.setProperty('--zoom', String(zoom * zoomCorrection));
   localize(zoomLevel, 'toolbar-zoom-level', { zoom });
 }
 
@@ -255,7 +266,7 @@ function fitZoom(): number {
   const { paddingTop, paddingRight, paddingBottom, paddingLeft } = getComputedStyle(preview);
   const height = preview.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom);
   const width = preview.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
-  return Math.min(height / svg.height.baseVal.value, width / svg.width.baseVal.value);
+  return Math.min(height / svg.height.baseVal.value, width / svg.width.baseVal.value) / zoomCorrection;
 }
 
 /** Recalculate the fit after scrollbars appear or disappear. */
@@ -360,12 +371,15 @@ function saveSettings(): void {
   }
 }
 
-/** Save the tab, zoom and scroll position. */
+/**
+ * Saves the tab, zoom level, zoom correction and part of the pages in view for the next visit. The part in view is saved
+ * as its centre, in fractions of the pages' width and height.
+ */
 function saveView(): void {
   const x = (preview.scrollLeft + preview.clientWidth / 2) / preview.scrollWidth;
   const y = (preview.scrollTop + preview.clientHeight / 2) / preview.scrollHeight;
   try {
-    localStorage.setItem(VIEW_KEY, JSON.stringify({ tab: activeTab.name, zoom, x, y }));
+    localStorage.setItem(VIEW_KEY, JSON.stringify({ tab: activeTab.name, zoom, zoomCorrection, x, y }));
   } catch {
     // The view still works without persistent storage.
   }
@@ -516,6 +530,24 @@ hijriAdjustment.addEventListener('input', () => {
   astrolabe.hijriAdjustment = Math.trunc(hijriAdjustment.valueAsNumber) || 0;
   render();
   saveSettings();
+});
+
+// Mark millimetres, with longer ticks at 5 mm and the longest at 1 cm.
+const ticks = Array.from({ length: 51 }, (_, mm) => `M${mm} 0v${mm % 10 === 0 ? 4 : mm % 5 === 0 ? 2.5 : 1.5}`);
+ruler.innerHTML = `<path d="M0 0H50${ticks.join('')}" stroke="currentColor" vector-effect="non-scaling-stroke"/>`;
+
+/** Draw the 5 cm ruler at the calibrated scale. */
+function showRuler(): void {
+  ruler.style.width = `${5 * zoomCorrection}cm`;
+}
+zoomCorrectionField.value = String(Math.round(zoomCorrection * 100));
+showRuler();
+zoomCorrectionField.addEventListener('input', () => {
+  if (!Number.isFinite(zoomCorrectionField.valueAsNumber)) return;
+  zoomCorrection = Math.min(Math.max(zoomCorrectionField.valueAsNumber / 100, 0.25), 4);
+  showRuler();
+  showZoom();
+  saveView();
 });
 
 // Clear and reassign the value so the browser reformats the digits after typing.

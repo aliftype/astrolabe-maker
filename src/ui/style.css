@@ -529,6 +529,12 @@ main {
   width: 11em;
 }
 
+/* Keep the top line and end ticks inside the ruler. */
+#ruler {
+  display: block;
+  overflow: visible;
+}
+
 #preview {
   grid-area: preview;
   overflow: auto;

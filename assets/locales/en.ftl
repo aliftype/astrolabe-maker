@@ -188,6 +188,13 @@ pages-registration-marks = Registration marks
 pages-registration-marks-tooltip =
     .title = Show printing registration marks
 
+## The screen
+
+screen-heading = Screen
+screen-zoom-correction = Zoom correction factor (%)
+screen-zoom-correction-tooltip =
+    .title = Adjust the factor until the on-screen ruler matches a real ruler. This makes 100% zoom show pages at their actual size
+
 ## OpenType features
 
 feature-stylistic-set = Stylistic Set { $number }
