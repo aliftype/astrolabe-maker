@@ -1,5 +1,12 @@
 {
-  "components": ["AstrolabeFront", "AstrolabeBack", "AstrolabePlate", "AstrolabeRete", "AstrolabeRules"],
+  "components": [
+    "AstrolabeMater",
+    "AstrolabeLimb",
+    "AstrolabeBack",
+    "AstrolabePlate",
+    "AstrolabeRete",
+    "AstrolabeRules"
+  ],
   "settings": {
     "showThrone": true,
     "shapeOption": "octagonal",

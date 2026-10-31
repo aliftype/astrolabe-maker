@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="8.5in" height="11in" viewBox="0 0 612 792">
-<g fill="none" stroke-miterlimit="10" font-family="'Nimbus Roman', 'Nimbus Roman No9 L', 'TeX Gyre Termes', 'Times New Roman', Times, serif" xml:space="preserve">
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 595.276 841.89">
+<g fill="none" stroke-miterlimit="10" font-family="'Nimbus Roman', 'Nimbus Roman No9 L', 'TeX Gyre Termes', 'Times New Roman', Times, serif" xml:space="preserve" transform="translate(-8.362 24.945)">
 <path d="M0 792L0 0L612 0L612 792Z" fill="#ffffff"/>
 <path d="M41 756A5 5 0 0 1 31 756A5 5 0 0 1 41 756" stroke="#000000" stroke-width="0.1"/>
 <path d="M30 756L50 756" stroke="#000000" stroke-width="0.1"/>
@@ -13,16 +13,15 @@
 <path d="M41 36A5 5 0 0 1 31 36A5 5 0 0 1 41 36" stroke="#000000" stroke-width="0.1"/>
 <path d="M30 36L50 36" stroke="#000000" stroke-width="0.1"/>
 <path d="M36 30L36 50" stroke="#000000" stroke-width="0.1"/>
-<path d="M313 124A7 7 0 0 1 299 124A7 7 0 0 1 313 124" stroke="#000000" stroke-width="0.1"/>
-<path d="M246 144L276 104L336 104L366 144" stroke="#000000" stroke-width="0.1"/>
-<path d="M306 127L306 121" stroke="#000000" stroke-width="0.1"/>
-<path d="M303 124L309 124" stroke="#000000" stroke-width="0.1"/>
-<path d="M561.915 502.003L561.915 289.997L412.003 140.085L199.997 140.085L50.085 289.997L50.085 502.003L199.997 651.915L412.003 651.915Z" fill="#ffffff"/>
-<path d="M561.915 502.003L561.915 289.997L412.003 140.085L199.997 140.085L50.085 289.997L50.085 502.003L199.997 651.915L412.003 651.915Z" stroke="#000000" stroke-width="0.1"/>
-<path d="M559.143 500.855L559.143 291.145L410.855 142.857L201.145 142.857L52.857 291.145L52.857 500.855L201.145 649.143L410.855 649.143Z" stroke="#000000" stroke-width="0.1"/>
+<path d="M313 116A7 7 0 0 1 299 116A7 7 0 0 1 313 116" stroke="#000000" stroke-width="0.1"/>
+<path d="M344 116A38 38 0 0 0 268 116" stroke="#000000" stroke-width="0.1"/>
+<path d="M268 116A38 38 0 0 0 268 192" stroke="#000000" stroke-width="0.1"/>
+<path d="M344 192A38 38 0 0 0 344 116" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 119L306 113" stroke="#000000" stroke-width="0.1"/>
+<path d="M303 116L309 116" stroke="#000000" stroke-width="0.1"/>
 <path d="M558 396A252 252 0 0 1 54 396A252 252 0 0 1 558 396" fill="#ffffff"/>
 <path d="M558 396A252 252 0 0 1 54 396A252 252 0 0 1 558 396" stroke="#000000" stroke-width="0.1"/>
-<path d="M522 396A216 216 0 0 1 90 396A216 216 0 0 1 522 396" stroke="#000000" stroke-width="0.1"/>
+<path d="M314.64 611.827A216 216 0 1 0 297.36 611.827L297.36 601.2L314.64 601.2Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M527 396A221 221 0 0 1 85 396A221 221 0 0 1 527 396" stroke="#000000" stroke-width="0.1"/>
 <path d="M527 396L522 396" stroke="#000000" stroke-width="0.1"/>
 <path d="M526.947 391.179L521.949 391.288" stroke="#000000" stroke-width="0.1"/>
@@ -488,10 +487,5 @@
 <text transform="matrix(-0.87 -0.493 0.493 -0.87 190.716 599.631)" font-size="12" text-anchor="middle" fill="#000000">I</text>
 <text transform="matrix(-0.862 -0.507 0.507 -0.862 187.292 597.654)" font-size="12" text-anchor="middle" fill="#000000">I</text>
 <text transform="matrix(-0.966 -0.259 0.259 -0.966 245.436 622.027)" font-size="12" text-anchor="middle" fill="#000000">I</text>
-<path d="M314.64 611.827L314.64 601.2L297.36 601.2L297.36 611.827" stroke="#000000" stroke-width="0.1"/>
-<path d="M311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" fill="#ffffff"/>
-<path d="M311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" stroke="#000000" stroke-width="0.1"/>
-<path d="M301 396L311 396" stroke="#000000" stroke-width="0.1"/>
-<path d="M306 391L306 401" stroke="#000000" stroke-width="0.1"/>
 </g>
 </svg>

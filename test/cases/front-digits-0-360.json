@@ -1,1 +1,4 @@
-{ "components": ["AstrolabeFront"], "settings": { "hourMarkings": "digits", "degreeScaleType": "0-360" } }
+{
+  "components": ["AstrolabeMater", "AstrolabeLimb"],
+  "settings": { "hourMarkings": "digits", "degreeScaleType": "0-360" }
+}

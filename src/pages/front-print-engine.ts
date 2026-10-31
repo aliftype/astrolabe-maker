@@ -1609,18 +1609,8 @@ function labelAbjadHours(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrol
  */
 function buildMaterLimb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
   // ==================== Create Mater Limb ====================
-  // Draw outer circle
-  ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.arc(0, 0, astrolabe.materRadius, 0, 2 * Math.PI);
-  ctx.fill();
-  ctx.strokeStyle = ctx.fillStyle = '#000000';
-  ctx.beginPath();
-  ctx.arc(0, 0, astrolabe.materRadius, 0, 2 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0, 0, astrolabe.innerLimbRadius, 0, 2 * Math.PI);
-  ctx.stroke();
+  SVGToolKit.drawLimbOutline(ctx, astrolabe);
+  drawPlateOutline(ctx, astrolabe);
 
   drawLimbScale(ctx, astrolabe);
   labelLimbScale(ctx, fonts, astrolabe);
@@ -1935,13 +1925,13 @@ function computeHousesofHeaven(ctx: GraphicsContext, fonts: FontSet, astrolabe: 
   // ================ End Label Houses of Heaven =================
 }
 
-/** The tab at the bottom of the rim engages the plate notch. */
+/**
+ * The tab inside the limb at the bottom that holds the plates, and the notch at the bottom of each plate that takes
+ * it, as shares of the plate's radius.
+ */
 const PLATE_TAB = { width: 0.08, depth: 0.05 };
 
-/**
- * Draws the outline of the plate: its circumference, which fits inside the rim of the mater, with the notch at the
- * bottom that takes the rim's tab.
- */
+/** The plate outline also defines the inner edge of the limb. */
 function drawPlateOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   const radius = astrolabe.innerLimbRadius;
   const halfWidth = (radius * PLATE_TAB.width) / 2;
@@ -1951,19 +1941,6 @@ function drawPlateOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.lineTo(-halfWidth, radius * (1 - PLATE_TAB.depth));
   ctx.lineTo(halfWidth, radius * (1 - PLATE_TAB.depth));
   ctx.closePath();
-  ctx.stroke();
-}
-
-/** Draw the retaining tab at the bottom of the rim. */
-function drawRimTab(ctx: GraphicsContext, astrolabe: Astrolabe): void {
-  const radius = astrolabe.innerLimbRadius;
-  const halfWidth = (radius * PLATE_TAB.width) / 2;
-  const edge = Math.sqrt(radius * radius - halfWidth * halfWidth);
-  ctx.beginPath();
-  ctx.moveTo(halfWidth, edge);
-  ctx.lineTo(halfWidth, radius * (1 - PLATE_TAB.depth));
-  ctx.lineTo(-halfWidth, radius * (1 - PLATE_TAB.depth));
-  ctx.lineTo(-halfWidth, edge);
   ctx.stroke();
 }
 
@@ -1986,40 +1963,34 @@ function markPivot(ctx: GraphicsContext): void {
   ctx.stroke();
 }
 
-/**
- * Draws the front of the mater of an astrolabe
- *
- * @param astrolabe the astrolabe object
- * @returns SVG for the front of the mater
- */
-export function createFront(fonts: FontSet, astrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
+/** Match the throne to the mater shape. */
+function drawThrone(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+  if (!astrolabe.showThrone) return;
+  ctx.save();
+  if (astrolabe.shapeOption === 'octagonal') {
+    SVGToolKit.buildMaterThrone2(ctx, astrolabe);
+  } else {
+    SVGToolKit.buildMaterThrone(ctx, astrolabe);
+  }
+  ctx.restore();
+}
 
-  // setup
+/**
+ * Returns the SVG of the front of the mater's back plate: its outline with the throne, the nauticum in the womb and
+ * the pivot. The limb, made separately, is joined on top of it.
+ */
+export function createMater(fonts: FontSet, astrolabe: Astrolabe): string {
+  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
 
   ctx.translate(306, 396);
   ctx.lineWidth = 0.1;
 
-  if (astrolabe.showThrone) {
-    ctx.save();
-    if (astrolabe.shapeOption === 'octagonal') {
-      SVGToolKit.buildMaterThrone2(ctx, astrolabe);
-    } else {
-      SVGToolKit.buildMaterThrone(ctx, astrolabe);
-    }
-    ctx.restore();
-  }
-  if (astrolabe.shapeOption === 'octagonal') {
-    ctx.save();
-    SVGToolKit.buildOctagon(ctx, astrolabe);
-    ctx.restore();
-  }
+  drawThrone(ctx, astrolabe);
   ctx.save();
-  buildMaterLimb(ctx, fonts, astrolabe);
+  SVGToolKit.drawMaterOutline(ctx, astrolabe);
   ctx.restore();
-  drawRimTab(ctx, astrolabe);
 
   if (astrolabe.hasNauticum) {
     ctx.save();
@@ -2032,7 +2003,27 @@ export function createFront(fonts: FontSet, astrolabe: Astrolabe): string {
   return ctx.toSVG();
 }
 
-/** Returns the SVG of the plate for the astrolabe's location, with the notch that takes the mater's tab. */
+/**
+ * Returns the SVG of the limb, made separately and joined on top of the mater's back plate: the ring with the scales
+ * and the tab for the plates, and the throne, which both pieces carry.
+ */
+export function createLimb(fonts: FontSet, astrolabe: Astrolabe): string {
+  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
+
+  SVGToolKit.registrationMarks(ctx, astrolabe);
+
+  ctx.translate(306, 396);
+  ctx.lineWidth = 0.1;
+
+  drawThrone(ctx, astrolabe);
+  ctx.save();
+  buildMaterLimb(ctx, fonts, astrolabe);
+  ctx.restore();
+
+  return ctx.toSVG();
+}
+
+/** Returns the SVG of the plate for the astrolabe's location, with the notch that takes the limb's tab. */
 export function createPlate(fonts: FontSet, astrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
 

@@ -1,4 +1,4 @@
 {
-  "components": ["AstrolabeFront", "AstrolabePlate"],
+  "components": ["AstrolabeMater", "AstrolabeLimb", "AstrolabePlate"],
   "settings": { "location": "333900S 1511200E", "hourMarkings": "digits" }
 }

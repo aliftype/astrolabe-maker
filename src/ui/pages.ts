@@ -65,7 +65,10 @@ export function createTabs(fonts: FontSet, astrolabe: Astrolabe): Tab[] {
       button: 'tab-front-button',
       icon: frontIcon,
       controls: FRONT_CONTROLS,
-      pages: [{ file: 'AstrolabeFront.svg', createPage: () => FrontPrintEngine.createFront(fonts, astrolabe) }],
+      pages: [
+        { file: 'AstrolabeMater.svg', createPage: () => FrontPrintEngine.createMater(fonts, astrolabe) },
+        { file: 'AstrolabeLimb.svg', createPage: () => FrontPrintEngine.createLimb(fonts, astrolabe) },
+      ],
     },
     {
       name: 'tab-back',

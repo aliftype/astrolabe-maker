@@ -1,5 +1,5 @@
 {
-  "components": ["AstrolabeFront", "AstrolabePlate"],
+  "components": ["AstrolabeMater", "AstrolabeLimb", "AstrolabePlate"],
   "settings": {
     "hourMarkings": "digits",
     "degreeScaleType": "0-90",

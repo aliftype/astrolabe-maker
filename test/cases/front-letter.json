@@ -1,1 +1,1 @@
-{ "components": ["AstrolabeFront", "AstrolabePlate"], "settings": { "paperSize": "letter" } }
+{ "components": ["AstrolabeMater", "AstrolabeLimb", "AstrolabePlate"], "settings": { "paperSize": "letter" } }

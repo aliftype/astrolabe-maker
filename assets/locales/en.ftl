@@ -276,7 +276,7 @@ feature-zero = Slashed Zero
 page-error = This page could not be drawn: { $message }
 no-pages = No pages selected
 # Variables:
-#   $file (String) - the page's file name, such as AstrolabeFront.svg
+#   $file (String) - the page's file name, such as AstrolabeMater.svg
 #   $message (String) - why the page could not be drawn
 save-error = { $file } could not be drawn: { $message }
 

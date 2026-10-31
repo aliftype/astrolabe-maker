@@ -21,7 +21,7 @@
 <path d="M303 116L309 116" stroke="#000000" stroke-width="0.1"/>
 <path d="M558 396A252 252 0 0 1 54 396A252 252 0 0 1 558 396" fill="#ffffff"/>
 <path d="M558 396A252 252 0 0 1 54 396A252 252 0 0 1 558 396" stroke="#000000" stroke-width="0.1"/>
-<path d="M522 396A216 216 0 0 1 90 396A216 216 0 0 1 522 396" stroke="#000000" stroke-width="0.1"/>
+<path d="M314.64 611.827A216 216 0 1 0 297.36 611.827L297.36 601.2L314.64 601.2Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M527 396A221 221 0 0 1 85 396A221 221 0 0 1 527 396" stroke="#000000" stroke-width="0.1"/>
 <path d="M527 396L522 396" stroke="#000000" stroke-width="0.1"/>
 <path d="M526.947 391.179L521.949 391.288" stroke="#000000" stroke-width="0.1"/>
@@ -487,10 +487,5 @@
 <text transform="matrix(-0.87 -0.493 0.493 -0.87 190.716 599.631)" font-size="12" text-anchor="middle" fill="#000000">I</text>
 <text transform="matrix(-0.862 -0.507 0.507 -0.862 187.292 597.654)" font-size="12" text-anchor="middle" fill="#000000">I</text>
 <text transform="matrix(-0.966 -0.259 0.259 -0.966 245.436 622.027)" font-size="12" text-anchor="middle" fill="#000000">I</text>
-<path d="M314.64 611.827L314.64 601.2L297.36 601.2L297.36 611.827" stroke="#000000" stroke-width="0.1"/>
-<path d="M311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" fill="#ffffff"/>
-<path d="M311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" stroke="#000000" stroke-width="0.1"/>
-<path d="M301 396L311 396" stroke="#000000" stroke-width="0.1"/>
-<path d="M306 391L306 401" stroke="#000000" stroke-width="0.1"/>
 </g>
 </svg>

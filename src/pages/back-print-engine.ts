@@ -960,15 +960,7 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolab
   const nameCentre = (degreeInner + rimInner) / 2;
 
   // ==================== Create Back ====================
-  // Draw outer circle
-  ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.arc(0, 0, outerRadius, 0, 2 * Math.PI);
-  ctx.fill();
-  ctx.strokeStyle = ctx.fillStyle = '#000000';
-  ctx.beginPath();
-  ctx.arc(0, 0, outerRadius, 0, 2 * Math.PI);
-  ctx.stroke();
+  SVGToolKit.drawLimbOutline(ctx, astrolabe);
 
   // Draw degree rings
   ctx.strokeStyle = ctx.fillStyle = '#000000';
@@ -1648,11 +1640,6 @@ export function createBack(fonts: FontSet, astrolabe: Astrolabe): string {
     } else {
       SVGToolKit.buildMaterThrone(ctx, astrolabe);
     }
-    ctx.restore();
-  }
-  if (astrolabe.shapeOption === 'octagonal') {
-    ctx.save();
-    SVGToolKit.buildOctagon(ctx, astrolabe);
     ctx.restore();
   }
   ctx.save();

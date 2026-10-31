@@ -335,15 +335,7 @@ function labelLimbScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
  */
 function buildMaterLimb(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // ==================== Create Mater Limb ====================
-  // Draw outer circle
-  ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.arc(0, 0, astrolabe.materRadius, 0, 2 * Math.PI);
-  ctx.fill();
-  ctx.strokeStyle = ctx.fillStyle = '#000000';
-  ctx.beginPath();
-  ctx.arc(0, 0, astrolabe.materRadius, 0, 2 * Math.PI);
-  ctx.stroke();
+  SVGToolKit.drawLimbOutline(ctx, astrolabe);
   ctx.beginPath();
   ctx.arc(0, 0, astrolabe.universalLimbRadius, 0, 2 * Math.PI);
   ctx.stroke();
@@ -626,12 +618,6 @@ export function createPlate(fonts: FontSet, astrolabe: Astrolabe): string {
     } else {
       SVGToolKit.buildMaterThrone(ctx, astrolabe);
     }
-    ctx.restore();
-  }
-
-  if (astrolabe.shapeOption === 'octagonal') {
-    ctx.save();
-    SVGToolKit.buildOctagon(ctx, astrolabe);
     ctx.restore();
   }
 

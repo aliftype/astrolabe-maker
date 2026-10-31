@@ -21,7 +21,7 @@
 import type { Astrolabe } from '../astrolabe.ts';
 import { toRadians } from '../math/astro-math.ts';
 import type { Font, FontSet } from './font.ts';
-import type { GraphicsContext } from './graphics-context.ts';
+import { type GraphicsContext, PAGE_HEIGHT, PAGE_WIDTH } from './graphics-context.ts';
 
 /**
  * Fills the page (8.5" x 11") with white.
@@ -525,51 +525,67 @@ export function buildMaterThrone2(ctx: GraphicsContext, astrolabe: Astrolabe): v
   // ================ Draw Throne =================
 }
 
-/**
- * Draws an decorative octagonal frame around the limb
- *
- * Since 2.0
- */
-export function buildOctagon(ctx: GraphicsContext, astrolabe: Astrolabe): void {
-  /**
-   * The equation for the vertexes of an octagon is
-   * (r*cos(a), r*sin(a)) where r is the radius of the
-   * inscribed circle and a is the angle of the vertex
-   *
-   */
-  let radius = astrolabe.materRadius + 25;
-  const degreeInterval = 45.0;
-  // ==================== Create Octagon Limb ====================
-  ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-  ctx.rotate(toRadians(degreeInterval / 2.0));
+/** Exclude the traced shapes from the clip until restore(). */
+export function clipOutside(ctx: GraphicsContext, trace: () => void): void {
   ctx.beginPath();
+  trace();
+  ctx.moveTo(-PAGE_WIDTH, -PAGE_HEIGHT);
+  ctx.lineTo(PAGE_WIDTH, -PAGE_HEIGHT);
+  ctx.lineTo(PAGE_WIDTH, PAGE_HEIGHT);
+  ctx.lineTo(-PAGE_WIDTH, PAGE_HEIGHT);
+  ctx.closePath();
+  ctx.clip('evenodd');
+}
+
+/**
+ * Adds an octagon with its vertices on the circle of the given radius.
+ */
+function traceOctagon(ctx: GraphicsContext, radius: number): void {
   ctx.moveTo(radius, 0);
   for (let i = 1; i < 8; i++) {
-    ctx.lineTo(radius * Math.cos(toRadians(degreeInterval * i)), -radius * Math.sin(toRadians(degreeInterval * i)));
+    ctx.lineTo(radius * Math.cos(toRadians(45 * i)), -radius * Math.sin(toRadians(45 * i)));
   }
   ctx.closePath();
+}
+
+/** The flats touch the circular limb, so the same plates and rete fit both styles. */
+export function traceOctagonOutline(ctx: GraphicsContext, astrolabe: Astrolabe, inset = 0): void {
+  const halfAngle = toRadians(22.5);
+  ctx.save();
+  ctx.rotate(halfAngle);
+  traceOctagon(ctx, astrolabe.materRadius / Math.cos(halfAngle) - inset);
+  ctx.restore();
+}
+
+/** Draw the outline of the mater. */
+export function drawMaterOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+  const trace = () => {
+    ctx.beginPath();
+    if (astrolabe.shapeOption === 'octagonal') traceOctagonOutline(ctx, astrolabe);
+    else ctx.arc(0, 0, astrolabe.materRadius, 0, 2 * Math.PI);
+  };
+  trace();
+  ctx.fillStyle = '#ffffff';
   ctx.fill();
   ctx.strokeStyle = ctx.fillStyle = '#000000';
-  ctx.beginPath();
-  ctx.moveTo(radius, 0);
-
-  for (let i = 1; i < 8; i++) {
-    ctx.lineTo(radius * Math.cos(toRadians(degreeInterval * i)), -radius * Math.sin(toRadians(degreeInterval * i)));
-  }
-  ctx.closePath();
+  ctx.save();
+  trace();
   ctx.stroke();
+  ctx.restore();
+}
 
-  radius = radius - 3;
-
+/** On the octagon, engrave the circle and the corner decorations inside a single cut outline. */
+export function drawLimbOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+  drawMaterOutline(ctx, astrolabe);
+  if (astrolabe.shapeOption !== 'octagonal') return;
+  const circle = () => ctx.arc(0, 0, astrolabe.materRadius, 0, 2 * Math.PI);
+  ctx.save();
+  clipOutside(ctx, circle);
   ctx.beginPath();
-  ctx.moveTo(radius, 0);
-
-  for (let i = 1; i < 8; i++) {
-    ctx.lineTo(radius * Math.cos(toRadians(degreeInterval * i)), -radius * Math.sin(toRadians(degreeInterval * i)));
-  }
-  ctx.closePath();
+  traceOctagonOutline(ctx, astrolabe, 3);
   ctx.stroke();
-  ctx.rotate(toRadians(-degreeInterval / 2.0));
-
-  // ==================== End Create Octagon Limb ====================
+  ctx.restore();
+  ctx.beginPath();
+  circle();
+  ctx.stroke();
 }

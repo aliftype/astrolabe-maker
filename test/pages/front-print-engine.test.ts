@@ -433,7 +433,7 @@ describe('FrontPrintEngine', () => {
       a.degreeScaleType = '0-360';
       a.hourMarkings = 'none';
       // Each number is a bent outline.
-      const numberOutlines = bentOutlines(FrontPrintEngine.createFront(fonts, a));
+      const numberOutlines = bentOutlines(FrontPrintEngine.createLimb(fonts, a));
       expect(numberOutlines, scaleNumerals).to.have.length(72);
       numberOutlines.forEach((points, i) => {
         const labelDescription = `${scaleNumerals} ${5 * (i + 1)}`;
@@ -457,7 +457,7 @@ describe('FrontPrintEngine', () => {
       a.scaleNumerals = 'abjad';
       a.degreeScaleType = degreeScaleType;
       a.hourMarkings = 'none';
-      return bentOutlines(FrontPrintEngine.createFront(fonts, a));
+      return bentOutlines(FrontPrintEngine.createLimb(fonts, a));
     };
     /** Compare outlines after a quarter turn clockwise about the centre. */
     const isQuarterTurnOf = (turned: { x: number; y: number }[], outline: { x: number; y: number }[]) =>
@@ -484,7 +484,10 @@ describe('FrontPrintEngine', () => {
       const a = Object.assign(new Astrolabe(), settings);
       a.scaleNumerals = 'abjad';
       a.textNumerals = 'abjad';
-      const pages = FrontPrintEngine.createFront(fonts, a) + FrontPrintEngine.createPlate(fonts, a);
+      const pages =
+        FrontPrintEngine.createMater(fonts, a) +
+        FrontPrintEngine.createLimb(fonts, a) +
+        FrontPrintEngine.createPlate(fonts, a);
       const textsWithDigits = pages.match(/<text[^>]*>[^<]*[0-9][^<]*<\/text>/g);
       expect(textsWithDigits, JSON.stringify(settings)).to.equal(null);
     }
@@ -494,7 +497,7 @@ describe('FrontPrintEngine', () => {
     const a = new Astrolabe();
     a.scaleNumerals = 'abjad';
     a.hasNauticum = true;
-    const svg = FrontPrintEngine.createFront(fonts, a);
+    const svg = FrontPrintEngine.createMater(fonts, a);
     // Measure inwards from the box edge. The ticks start at 20 units, 5° ticks end at 12 and the outer line sits at
     // 4.
     const boxHalfSide = a.capricornRadius / Math.SQRT2;
@@ -521,12 +524,12 @@ describe('FrontPrintEngine', () => {
     const a = new Astrolabe();
     a.hasNauticum = true;
     const latin = ['SEPTENTRIO', 'MERIDIES', 'OCCIDENS', 'ORIENS'];
-    const latinTexts = placedTexts(FrontPrintEngine.createFront(fonts, a)).filter(({ text }) => latin.includes(text));
+    const latinTexts = placedTexts(FrontPrintEngine.createMater(fonts, a)).filter(({ text }) => latin.includes(text));
     expect(latinTexts.map(({ text }) => text)).to.deep.equal(latin);
     a.inscriptionLanguage = 'arabic';
     const face = fonts.get('arabic')!;
     const side = 2 * (a.capricornRadius / Math.SQRT2);
-    const texts = placedTexts(FrontPrintEngine.createFront(fonts, a));
+    const texts = placedTexts(FrontPrintEngine.createMater(fonts, a));
     for (const name of ['الشمال', 'الجنوب', 'المغرب', 'المشرق']) {
       const found = texts.filter(({ text }) => text.replaceAll('ـ', '') === name);
       expect(found, name).to.have.length(1);
@@ -543,7 +546,7 @@ describe('FrontPrintEngine', () => {
   it('uses abjad on the hour scale', () => {
     const a = arabicAstrolabe();
     a.hourMarkings = 'digits';
-    const hourOutlines = bentOutlines(FrontPrintEngine.createFront(fonts, a));
+    const hourOutlines = bentOutlines(FrontPrintEngine.createLimb(fonts, a));
     expect(hourOutlines).to.have.length(24);
     hourOutlines.forEach((points, i) => {
       // Each half counts hours anticlockwise, one from the bottom and one from the top.
@@ -558,7 +561,7 @@ describe('FrontPrintEngine', () => {
       }
     });
     a.scaleNumerals = 'european';
-    expect(bentOutlines(FrontPrintEngine.createFront(fonts, a)), 'digits').to.have.length(0);
+    expect(bentOutlines(FrontPrintEngine.createLimb(fonts, a)), 'digits').to.have.length(0);
   });
 
   it('distributes half-horizons from 32° to 89° across quadrants in 4° steps as on Oxford 37148', () => {
@@ -938,7 +941,11 @@ describe('FrontPrintEngine', () => {
     const faces = new FontSet(fonts);
     const renderFront = () => {
       setInscriptionFonts(faces, a);
-      return FrontPrintEngine.createFront(faces, a) + FrontPrintEngine.createPlate(faces, a);
+      return (
+        FrontPrintEngine.createMater(faces, a) +
+        FrontPrintEngine.createLimb(faces, a) +
+        FrontPrintEngine.createPlate(faces, a)
+      );
     };
     // Apply the Arabic font to the limb's Roman numerals and degree labels too.
     a.inscriptionLanguage = 'arabic';
@@ -955,7 +962,10 @@ describe('FrontPrintEngine', () => {
     a.degreeScaleType = '0-360';
     const faces = new FontSet(fonts);
     setInscriptionFonts(faces, a);
-    const svg = FrontPrintEngine.createFront(faces, a) + FrontPrintEngine.createPlate(faces, a);
+    const svg =
+      FrontPrintEngine.createMater(faces, a) +
+      FrontPrintEngine.createLimb(faces, a) +
+      FrontPrintEngine.createPlate(faces, a);
     expect(svg).to.match(/<text [^>]*>٣<\/text>/);
     expect(svg, 'no European digits left').to.not.match(/<text [^>]*>[^<]*[0-9][^<]*<\/text>/);
   });

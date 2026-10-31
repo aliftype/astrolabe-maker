@@ -22,7 +22,8 @@ const YEAR = 2026;
 vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-26T12:00:00Z') });
 
 const RENDERERS: Record<string, (fonts: FontSet, astrolabe: Astrolabe) => string> = {
-  AstrolabeFront: (fonts, astrolabe) => FrontPrintEngine.createFront(fonts, astrolabe),
+  AstrolabeMater: (fonts, astrolabe) => FrontPrintEngine.createMater(fonts, astrolabe),
+  AstrolabeLimb: (fonts, astrolabe) => FrontPrintEngine.createLimb(fonts, astrolabe),
   AstrolabePlate: (fonts, astrolabe) => FrontPrintEngine.createPlate(fonts, astrolabe),
   AstrolabeBack: (fonts, astrolabe) => BackPrintEngine.createBack(fonts, astrolabe),
   AstrolabeRete: (fonts, astrolabe) => RetePrintEngine.createRete(fonts, astrolabe),
