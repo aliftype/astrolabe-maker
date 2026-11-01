@@ -37,6 +37,7 @@ import {
   setLanguage,
 } from './l10n.ts';
 import type { MessageId } from './messages.ts';
+import type { CameraView } from './model.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages } from './pages.ts';
 import { PRESETS, applyPreset } from './presets.ts';
 import { applySavedSettings, createDefaultAstrolabe, collectSavedSettings } from './settings.ts';
@@ -53,6 +54,7 @@ import printIcon from '@tabler/icons/outline/printer.svg?raw';
 import zoomInIcon from '@tabler/icons/outline/plus.svg?raw';
 import zoomOutIcon from '@tabler/icons/outline/minus.svg?raw';
 import zoomToFitIcon from '@tabler/icons/outline/focus-2.svg?raw';
+import resetRotationIcon from '@tabler/icons/outline/restore.svg?raw';
 import fullScreenIcon from '@tabler/icons/outline/maximize.svg?raw';
 import exitFullScreenIcon from '@tabler/icons/outline/minimize.svg?raw';
 import addIcon from '@tabler/icons/outline/plus.svg?raw';
@@ -115,13 +117,14 @@ function loadSavedSettings(): unknown {
   }
 }
 
-/** Restore the saved tab, zoom and scroll position. */
+/** Loads the tab, zoom level, part of the pages in view and camera of the model saved in the browser. */
 function loadSavedView(): {
   tab?: unknown;
   zoom?: unknown;
   zoomCorrection?: unknown;
   x?: unknown;
   y?: unknown;
+  camera?: { target?: unknown; direction?: unknown };
 } | null {
   try {
     return JSON.parse(localStorage.getItem(VIEW_KEY) ?? '{}');
@@ -130,6 +133,12 @@ function loadSavedView(): {
   }
 }
 const savedView = loadSavedView();
+/** A saved point or direction must have three finite components. */
+const isPoint = (value: unknown) => Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
+const savedCamera =
+  isPoint(savedView?.camera?.target) && isPoint(savedView?.camera?.direction)
+    ? (savedView!.camera as CameraView)
+    : undefined;
 
 const astrolabe = createDefaultAstrolabe();
 let activePreset = applySavedSettings(astrolabe, loadSavedSettings());
@@ -157,6 +166,7 @@ const cityList = document.querySelector<HTMLDataListElement>('#cities')!;
 const presets = document.querySelector<HTMLSelectElement>('#presets')!;
 const status = document.querySelector<HTMLParagraphElement>('#status')!;
 const printArea = document.querySelector<HTMLDivElement>('#print')!;
+const resetRotationButton = document.querySelector<HTMLButtonElement>('#resetRotation')!;
 
 let activeTab = TABS.find(({ name }) => name === savedView?.tab) ?? TABS[0];
 
@@ -184,24 +194,60 @@ function uniqueIds(container: Element): void {
 /** Previously shown tab and pages, used to identify newly added pages. */
 let shownTab: Tab | undefined;
 let shownPages: Page[] = [];
+/** Load the model and three.js on the first switch to 3D. */
+let modelView: typeof import('./model.ts') | undefined;
+/** Keep the page zoom and scroll position while the model is visible. */
+let pagesView: { zoom: number; left: number; top: number } | undefined;
+let modelZoom: number | undefined;
 
-/** Scroll the selected tab to the first newly added page. */
+/** Show the page error in its figure. */
+function showPageError(figure: HTMLElement, error: unknown): void {
+  const message = document.createElement('p');
+  message.className = 'error';
+  localize(message, 'page-error', { message: error instanceof Error ? error.message : String(error) });
+  figure.append(message);
+}
+
+/** Scroll to the first new page. Restore the zoom for each view and the scroll position for the pages. */
 function render(): void {
   const pages = includedPages([activeTab]);
   const added =
     activeTab === shownTab ? pages.find((page) => !shownPages.some(({ file }) => file === page.file)) : undefined;
+  const hadModel = shownPages.some((page) => 'createModel' in page);
+  const hasModel = pages.some((page) => 'createModel' in page);
   [shownTab, shownPages] = [activeTab, pages];
+  if (hasModel !== hadModel) {
+    if (hasModel) pagesView = { zoom, left: preview.scrollLeft, top: preview.scrollTop };
+    else modelZoom = zoom;
+    const lastZoom = hasModel ? modelZoom : pagesView?.zoom;
+    if (lastZoom !== undefined) {
+      zoom = lastZoom;
+      showZoom();
+    }
+  }
   preview.replaceChildren();
+  if (!hasModel) modelView?.clearModel();
+  resetRotationButton.disabled = !hasModel;
   for (const page of pages) {
     const figure = document.createElement('figure');
     try {
-      figure.innerHTML = page.createPage();
-      uniqueIds(figure);
+      if ('createModel' in page) {
+        const parts = page.createModel();
+        figure.className = 'model';
+        import('./model.ts')
+          .then((module) => {
+            if (!modelView) module.watchCamera(savedCamera, saveView);
+            modelView = module;
+            const scale = CSS_PIXELS_PER_POINT * zoom * zoomCorrection;
+            return module.showModel(figure, parts, fonts, scale, astrolabe.showExploded);
+          })
+          .catch((error: unknown) => showPageError(figure, error));
+      } else {
+        figure.innerHTML = page.createPage();
+        uniqueIds(figure);
+      }
     } catch (error) {
-      const message = document.createElement('p');
-      message.className = 'error';
-      localize(message, 'page-error', { message: error instanceof Error ? error.message : String(error) });
-      figure.append(message);
+      showPageError(figure, error);
     }
     preview.append(figure);
   }
@@ -212,6 +258,8 @@ function render(): void {
     preview.append(empty);
   }
   if (added) preview.children[pages.indexOf(added)].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (hadModel && !hasModel && pagesView) preview.scrollTo(pagesView.left, pagesView.top);
+  if (hasModel !== hadModel) saveView();
 }
 
 /** Screen calibration factor from the 5 cm ruler. */
@@ -219,6 +267,8 @@ let zoomCorrection =
   typeof savedView?.zoomCorrection === 'number' ? Math.min(Math.max(savedView.zoomCorrection, 0.25), 4) : 1;
 /** A zoom of 1 shows the calibrated physical size. */
 let zoom = typeof savedView?.zoom === 'number' ? Math.min(Math.max(savedView.zoom, 0.1), 25) : 1;
+/** CSS pixels per point. */
+const CSS_PIXELS_PER_POINT = 96 / 72;
 
 /** Use the zoom levels from Firefox's PDF viewer. */
 const ZOOM_LEVELS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
@@ -233,9 +283,13 @@ zoomLevel.addEventListener('change', () => {
 });
 showZoom();
 
-/** Apply the screen correction and update the toolbar zoom. */
-function showZoom(): void {
+/**
+ * Apply the calibrated zoom to the pages and model. Keep the point under the pointer fixed and update the toolbar
+ * percentage.
+ */
+function showZoom(point?: { clientX: number; clientY: number }): void {
   preview.style.setProperty('--zoom', String(zoom * zoomCorrection));
+  modelView?.scaleModel(CSS_PIXELS_PER_POINT * zoom * zoomCorrection, point);
   localize(zoomLevel.options[0], 'toolbar-zoom-level', { zoom });
   zoomLevel.value = String(zoom);
   if (zoomLevel.selectedIndex < 0) zoomLevel.selectedIndex = 0;
@@ -256,21 +310,23 @@ function pageMatrix(svg: SVGSVGElement): DOMMatrix {
     .multiply(drawing.transform.baseVal.consolidate()?.matrix ?? new DOMMatrix());
 }
 
-/**
- * Zooms the pages to a zoom factor, from 0.1 to 25 as in Firefox's PDF viewer, scrolling to keep the given point of the
- * window fixed.
- */
+/** Limit zoom to 10–2500%, keeping the model anchored at the given screen point. */
+function setZoom(newZoom: number, point?: { clientX: number; clientY: number }): void {
+  zoom = Math.min(Math.max(newZoom, 0.1), 25);
+  showZoom(point);
+  saveView();
+}
+
+/** Scroll as the page scales to keep the given screen point fixed. */
 function zoomAt(svg: SVGSVGElement, { clientX, clientY }: { clientX: number; clientY: number }, newZoom: number): void {
   const point = new DOMPoint(clientX, clientY).matrixTransform(pageMatrix(svg).inverse());
-  zoom = Math.min(Math.max(newZoom, 0.1), 25);
-  showZoom();
-  saveView();
+  setZoom(newZoom);
   const { x, y } = point.matrixTransform(pageMatrix(svg));
   preview.scrollBy(x - clientX, y - clientY);
 }
 
-// Ctrl and the mouse wheel, or a touchpad pinch, zoom the pages anywhere in the window instead of the browser's zoom:
-// around the pointer on a page, or else around the middle of the preview.
+// Handle Ctrl+wheel and pinch anywhere in the window. Zoom around the pointer over a page or model, and around the
+// preview centre elsewhere.
 document.addEventListener(
   'wheel',
   (event) => {
@@ -280,6 +336,7 @@ document.addEventListener(
     const newZoom = zoom * Math.exp(-event.deltaY / 100);
     const svg = (event.target as Element).closest<SVGSVGElement>('#preview svg');
     if (svg) zoomAt(svg, event, newZoom);
+    else if ((event.target as Element).closest('#preview .model')) setZoom(newZoom, event);
     else zoomAtMiddle(newZoom);
   },
   { passive: false },
@@ -294,41 +351,49 @@ function drawingRect(svg: SVGSVGElement): DOMRect {
   return rect;
 }
 
-/** Fit the first drawing to the preview. Keep the current zoom if there are no pages. */
+/** Fit the first drawing or the 3D model. Keep the current zoom if neither is available. */
 function fitZoom(): number {
   const svg = preview.querySelector('svg');
-  if (!svg) return zoom;
+  const model = svg ? undefined : modelView?.modelSize();
+  if (!svg && !model) return zoom;
   const { paddingTop, paddingRight, paddingBottom, paddingLeft } = getComputedStyle(preview);
   const height = preview.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom);
   const width = preview.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
-  const rect = drawingRect(svg);
+  if (model) return Math.min(height / model.height, width / model.width) / CSS_PIXELS_PER_POINT / zoomCorrection;
+  const rect = drawingRect(svg!);
   return zoom * Math.min(height / rect.height, width / rect.width);
 }
 
-/** Centre the first drawing and refit it if the scrollbars change. */
+/** Centre the drawing or model and refit after a change in scrollbars or perspective. */
 function zoomToFit(): void {
+  const hasModel = Boolean(preview.querySelector('.model'));
   for (let i = 0; i < 2; i++) {
     zoomAtMiddle(fitZoom());
+    if (hasModel) modelView?.centreModel();
     const svg = preview.querySelector('svg');
     if (!svg) continue;
     const rect = drawingRect(svg);
     const { left, top, width, height } = preview.getBoundingClientRect();
     preview.scrollBy(rect.x + rect.width / 2 - left - width / 2, rect.y + rect.height / 2 - top - height / 2);
   }
+  // The model's camera has moved since the zoom was saved.
+  saveView();
 }
 
-// a double click zooms in, or back out to the whole page
+// Double-click to zoom in or fit the page or model again.
 preview.addEventListener('dblclick', (event) => {
   const svg = (event.target as Element).closest('svg');
-  if (!svg) return;
+  const isOnModel = Boolean((event.target as Element).closest('.model'));
+  if (!svg && !isOnModel) return;
   if (zoom > fitZoom()) zoomToFit();
-  else zoomAt(svg, event, zoom * 4);
+  else if (svg) zoomAt(svg, event, zoom * 4);
+  else setZoom(zoom * 4, event);
 });
 
 /** Zoom step for keyboard shortcuts and buttons. */
 const ZOOM_STEP = 1.25;
 
-/** Zoom about the centre of the preview. */
+/** Zoom around the centre of the preview. */
 function zoomAtMiddle(newZoom: number): void {
   const { left, top, width, height } = preview.getBoundingClientRect();
   const middle = { clientX: left + width / 2, clientY: top + height / 2 };
@@ -336,6 +401,7 @@ function zoomAtMiddle(newZoom: number): void {
     document.elementFromPoint(middle.clientX, middle.clientY)?.closest<SVGSVGElement>('#preview svg') ??
     preview.querySelector('svg');
   if (svg) zoomAt(svg, middle, newZoom);
+  else if (preview.querySelector('.model')) setZoom(newZoom, middle);
 }
 
 function toggleFullScreen(): void {
@@ -411,7 +477,8 @@ function saveView(): void {
   const x = (preview.scrollLeft + preview.clientWidth / 2) / preview.scrollWidth;
   const y = (preview.scrollTop + preview.clientHeight / 2) / preview.scrollHeight;
   try {
-    localStorage.setItem(VIEW_KEY, JSON.stringify({ tab: activeTab.name, zoom, zoomCorrection, x, y }));
+    const camera = modelView?.cameraView() ?? savedCamera;
+    localStorage.setItem(VIEW_KEY, JSON.stringify({ tab: activeTab.name, zoom, zoomCorrection, x, y, camera }));
   } catch {
     // The view still works without persistent storage.
   }
@@ -874,7 +941,7 @@ function showMessage(element: HTMLElement, id: MessageId | null, args?: Record<s
   }
 }
 
-/** Draws pages to save or print; this needs valid coordinates in the fields of the places. */
+/** Validate all locations before saving or printing. Skip 3D models. */
 function createPages(pages: Page[]): { file: string; svg: string }[] | null {
   showMessage(status, null);
   const invalid = options.querySelector<HTMLInputElement>('.place [aria-invalid="true"]:enabled');
@@ -885,6 +952,7 @@ function createPages(pages: Page[]): { file: string; svg: string }[] | null {
   }
   const drawn: { file: string; svg: string }[] = [];
   for (const page of pages) {
+    if (!('createPage' in page)) continue;
     try {
       drawn.push({ file: page.file, svg: page.createPage() });
     } catch (error) {
@@ -924,6 +992,7 @@ const ACTIONS: Record<string, () => void> = {
   'zoom-out': () => zoomAtMiddle(zoom / ZOOM_STEP),
   'zoom-in': () => zoomAtMiddle(zoom * ZOOM_STEP),
   'zoom-to-fit': zoomToFit,
+  'reset-rotation': () => modelView?.resetRotation(),
   'actual-size': () => zoomAtMiddle(1),
   'full-screen': toggleFullScreen,
 };
@@ -987,6 +1056,7 @@ const TOOLBAR_ICONS: Record<string, string> = {
   'zoom-out': zoomOutIcon,
   'zoom-in': zoomInIcon,
   'zoom-to-fit': zoomToFitIcon,
+  'reset-rotation': resetRotationIcon,
   'full-screen': fullScreenIcon,
 };
 for (const button of document.querySelectorAll<HTMLButtonElement>('#toolbar [data-action]')) {

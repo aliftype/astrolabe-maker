@@ -1578,3 +1578,15 @@ export function createRete(fonts: FontSet, astrolabe: Astrolabe): string {
 
   return ctx.toSVG();
 }
+
+/** Use a disc with a pin hole for the film in the 3D view. */
+export function createFilmShape(fonts: FontSet, astrolabe: Astrolabe): string {
+  const ctx = new GraphicsContext(fonts, astrolabe);
+  ctx.translate(306, 396);
+  ctx.beginPath();
+  ctx.arc(0, 0, astrolabe.innerLimbRadius, 0, 2 * Math.PI);
+  SVGToolKit.tracePinHole(ctx);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill('evenodd');
+  return ctx.toSVG();
+}

@@ -530,6 +530,9 @@ export class Astrolabe {
   paperSize: PaperSize;
   /** Whether the pages fill the shapes of the parts grey, like the frame of the classic rete. */
   fillsShapes: boolean;
+  showIn3D: boolean;
+  /** Separate the layers along the pivot in 3D. */
+  showExploded: boolean;
 
   /** rete type */
   reteType: ReteType;
@@ -616,6 +619,8 @@ export class Astrolabe {
     this.showRegistrationMarks = true;
     this.paperSize = 'a4';
     this.fillsShapes = false;
+    this.showIn3D = false;
+    this.showExploded = false;
     this.showTimeCorrection = true;
     this.showLongitude = true;
     this.showCotangentScale = true;

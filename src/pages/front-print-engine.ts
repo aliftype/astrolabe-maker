@@ -1932,13 +1932,13 @@ function computeHousesofHeaven(ctx: GraphicsContext, fonts: FontSet, astrolabe: 
  */
 const PLATE_TAB = { width: 0.08, depth: 0.05 };
 
-/** The plate outline defines the inner edge of the limb. */
-function tracePlateOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+/** Trace the notched plate outline or, for isTab, the matching tab. */
+function tracePlateOutline(ctx: GraphicsContext, astrolabe: Astrolabe, isTab = false): void {
   const radius = astrolabe.innerLimbRadius;
   const halfWidth = (radius * PLATE_TAB.width) / 2;
   const halfAngle = Math.asin(halfWidth / radius);
   ctx.beginPath();
-  ctx.arc(0, 0, radius, Math.PI / 2 - halfAngle, Math.PI / 2 + halfAngle, true);
+  ctx.arc(0, 0, radius, Math.PI / 2 - halfAngle, Math.PI / 2 + halfAngle, !isTab);
   ctx.lineTo(-halfWidth, radius * (1 - PLATE_TAB.depth));
   ctx.lineTo(halfWidth, radius * (1 - PLATE_TAB.depth));
   ctx.closePath();
@@ -1986,6 +1986,16 @@ export function createMater(fonts: FontSet, astrolabe: Astrolabe): string {
   SVGToolKit.drawMaterOutline(ctx, astrolabe);
   ctx.restore();
 
+  drawWomb(ctx, fonts, astrolabe);
+  ctx.restore();
+
+  SVGToolKit.markPivot(ctx);
+
+  return ctx.toSVG();
+}
+
+/** Draw the selected womb engraving, if any. */
+function drawWomb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
   if (astrolabe.womb === 'nauticum') {
     ctx.save();
     buildNauticum(ctx, fonts, astrolabe);
@@ -1995,11 +2005,6 @@ export function createMater(fonts: FontSet, astrolabe: Astrolabe): string {
     buildPlate(ctx, fonts, astrolabe, true);
     ctx.restore();
   }
-  ctx.restore();
-
-  SVGToolKit.markPivot(ctx);
-
-  return ctx.toSVG();
 }
 
 /**
@@ -2032,6 +2037,73 @@ function drawLimb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): v
   ctx.restore();
   tracePlateOutline(ctx, astrolabe);
   ctx.stroke();
+}
+
+/**
+ * Returns the SVG of the mater as assembled, with the limb joined on the back plate: the limb, the womb inside it,
+ * which the limb's tab covers at the bottom, and the pivot.
+ */
+export function createAssembledMater(fonts: FontSet, astrolabe: Astrolabe): string {
+  const ctx = new GraphicsContext(fonts, astrolabe);
+
+  SVGToolKit.registrationMarks(ctx, astrolabe);
+
+  ctx.translate(306, 396);
+  ctx.lineWidth = 0.1;
+
+  ctx.save();
+  SVGToolKit.clipPinHole(ctx);
+  // The back plate shows in the womb, filled white, but for the hole for the pin, to cover what is drawn under it.
+  tracePlateOutline(ctx, astrolabe);
+  SVGToolKit.tracePinHole(ctx);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill('evenodd');
+  ctx.fillStyle = '#000000';
+  drawLimb(ctx, fonts, astrolabe);
+  ctx.save();
+  tracePlateOutline(ctx, astrolabe);
+  ctx.clip();
+  drawWomb(ctx, fonts, astrolabe);
+  ctx.restore();
+  ctx.restore();
+
+  SVGToolKit.markPivot(ctx);
+
+  return ctx.toSVG();
+}
+
+/**
+ * Returns the SVG of the limb's shape for the model of the astrolabe, filled white: the throne, and the ring round the
+ * plates, without the tab that holds them, which is only as thick as the plates.
+ */
+export function createLimbShape(fonts: FontSet, astrolabe: Astrolabe): string {
+  const ctx = new GraphicsContext(fonts, astrolabe);
+  ctx.translate(306, 396);
+  ctx.lineWidth = 0.1;
+
+  drawThrone(ctx, astrolabe);
+  ctx.beginPath();
+  ctx.arc(0, 0, astrolabe.innerLimbRadius, 0, 2 * Math.PI);
+  if (astrolabe.shapeOption === 'octagonal') {
+    SVGToolKit.traceOctagonOutline(ctx, astrolabe);
+  } else {
+    ctx.moveTo(astrolabe.materRadius, 0);
+    ctx.arc(0, 0, astrolabe.materRadius, 0, 2 * Math.PI);
+  }
+  ctx.fillStyle = '#ffffff';
+  ctx.fill('evenodd');
+
+  return ctx.toSVG();
+}
+
+/** Returns the SVG of the shape of the limb's tab for the model of the astrolabe, filled white. */
+export function createLimbTabShape(fonts: FontSet, astrolabe: Astrolabe): string {
+  const ctx = new GraphicsContext(fonts, astrolabe);
+  ctx.translate(306, 396);
+  tracePlateOutline(ctx, astrolabe, true);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  return ctx.toSVG();
 }
 
 /** Include the notch for the retaining ring on both local and horizons plates. */

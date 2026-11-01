@@ -1,0 +1,571 @@
+import {
+  Box2,
+  CanvasTexture,
+  ExtrudeGeometry,
+  Group,
+  HalfFloatType,
+  Mesh,
+  MeshStandardMaterial,
+  NeutralToneMapping,
+  type Object3D,
+  PMREMGenerator,
+  PerspectiveCamera,
+  Plane,
+  Raycaster,
+  SRGBColorSpace,
+  Scene,
+  type Shape,
+  ShapeGeometry,
+  Vector2,
+  Vector3,
+  WebGLRenderTarget,
+  WebGLRenderer,
+} from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import type { FontSet } from '../graphics/font.ts';
+
+/** A 3D part built from the printed pages. */
+export interface ModelPart {
+  /** An SVG page filled white or grey where the part is solid. */
+  shape: string;
+  /** The SVG page engraved on the part's face. */
+  face: string;
+  /** Reverse face as seen from behind. Filled regions mark solid material. */
+  backFace?: string;
+  /** Distance along the axis from the back of the mater to the base, in points. */
+  base: number;
+  /** The part's thickness, in points. */
+  thickness: number;
+  /** Face the part towards the back of the astrolabe. */
+  facesBack?: boolean;
+  /** Use transparent film for the modern rete. */
+  isFilm?: boolean;
+}
+
+/** Saved camera target in points and direction from the target, both in [x, y, z] order. */
+export interface CameraView {
+  target: number[];
+  direction: number[];
+}
+
+const BRASS = 0xc9a14a;
+/** Minimum line width in points, groove slope and shading. */
+const ENGRAVING = { width: 0.25, depth: 1, shade: 0.5 };
+/** Resolution of the full face in pixels per point. Redraw the visible area at screen resolution when zoomed in. */
+const PIXELS_PER_POINT = 4;
+/** The longest side of a face's texture, in pixels. */
+const TEXTURE_SIZE = 4096;
+/** Samples per curve on the outline. */
+const CURVE_SEGMENTS = 64;
+/** Front view. */
+const FRONT = new Vector3(0, 0, 1);
+/**
+ * The direction the model is seen from the first time its parts are shown apart, where its layers show: 27° above and
+ * 46° to the right of straight in front.
+ */
+const LAYERS = new Vector3().setFromSphericalCoords(1, ((90 - 27) * Math.PI) / 180, (46 * Math.PI) / 180);
+
+const brass = new MeshStandardMaterial({ color: BRASS, metalness: 1, roughness: 0.35 });
+const film = new MeshStandardMaterial({ metalness: 0, roughness: 0.1, transparent: true, opacity: 0.2 });
+const loader = new SVGLoader();
+
+/** Full-face texture and an optional high-resolution patch for the visible area. */
+interface Face {
+  mesh: Mesh<ShapeGeometry, MeshStandardMaterial>;
+  page: string;
+  isFilm: boolean;
+  /** Bounds in page coordinates. */
+  box: Box2;
+  /** Full-face resolution in pixels per point. */
+  scale: number;
+  /** Visible area at higher resolution, with its page bounds and scale. */
+  detail?: { mesh: Mesh; box: Box2; scale: number };
+}
+
+interface Viewer {
+  renderer: WebGLRenderer;
+  scene: Scene;
+  camera: PerspectiveCamera;
+  controls: OrbitControls;
+  resize: ResizeObserver;
+  render: () => void;
+  model?: Group;
+  faces: Face[];
+  /** Embedded font rules for the face textures. */
+  fontFaces: string;
+  /** CSS pixels per point at the target. This sets the camera distance. */
+  scale: number;
+}
+
+let viewer: Viewer | undefined;
+/** Discard results from earlier model requests. */
+let requests = 0;
+/** Discard detail renders superseded by a newer request. */
+let detailRequests = 0;
+/** Whether the exploded view has been shown; its first appearance turns the model to reveal its layers. */
+let hasShownLayers = false;
+let detailTimer: ReturnType<typeof setTimeout> | undefined;
+/** Initial camera from the saved view. */
+let savedCamera: CameraView | undefined;
+/** Save the camera when it stops moving. */
+let saveCamera: (() => void) | undefined;
+
+/** Set up pointer controls and room lighting for reflections on the metal. */
+function createViewer(): Viewer {
+  const renderer = new WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.toneMapping = NeutralToneMapping;
+  renderer.localClippingEnabled = true;
+  const scene = new Scene();
+  scene.environment = new PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  const camera = new PerspectiveCamera(30, 1, 10, 10000);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  // Default to a head-on view of the pivot. Zoom determines camera distance.
+  controls.target.fromArray(savedCamera?.target ?? [0, 0, 0]);
+  camera.position
+    .fromArray(savedCamera?.direction ?? FRONT.toArray())
+    .multiplyScalar(1300)
+    .add(controls.target);
+  controls.enableZoom = false;
+  // Adjacent parts block some of the room light.
+  const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 }));
+  composer.addPass(new RenderPass(scene, camera));
+  const occlusion = new GTAOPass(scene, camera);
+  occlusion.updateGtaoMaterial({ radius: 12, thickness: 10, scale: 3 });
+  composer.addPass(occlusion);
+  composer.addPass(new OutputPass());
+  const render = () => composer.render();
+  controls.addEventListener('change', () => {
+    render();
+    scheduleDetails();
+  });
+  controls.addEventListener('end', () => saveCamera?.());
+  const resize = new ResizeObserver(([{ contentRect }]) => {
+    if (!contentRect.width || !contentRect.height) return;
+    renderer.setSize(contentRect.width, contentRect.height, false);
+    composer.setPixelRatio(window.devicePixelRatio);
+    composer.setSize(contentRect.width, contentRect.height);
+    camera.aspect = contentRect.width / contentRect.height;
+    camera.updateProjectionMatrix();
+    placeCamera();
+    render();
+    scheduleDetails();
+  });
+  return { renderer, scene, camera, controls, resize, render, faces: [], fontFaces: '', scale: 1 };
+}
+
+/**
+ * Set camera distance from the requested scale at the target. Keep the point under the pointer fixed in the target
+ * plane, or anchor the target itself.
+ */
+function placeCamera(point?: { clientX: number; clientY: number }): void {
+  if (!viewer) return;
+  const { renderer, camera, controls, scale } = viewer;
+  const canvas = renderer.domElement;
+  if (!canvas.clientHeight) return;
+  const distance = canvas.clientHeight / (2 * Math.tan((camera.fov * Math.PI) / 360) * scale);
+  // Keep the far plane beyond the model at every zoom level.
+  camera.far = Math.max(10000, 2 * distance);
+  camera.updateProjectionMatrix();
+  const anchor = controls.target.clone();
+  if (point) {
+    const { left, top, width, height } = canvas.getBoundingClientRect();
+    const raycaster = new Raycaster();
+    raycaster.setFromCamera(
+      new Vector2(((point.clientX - left) / width) * 2 - 1, 1 - ((point.clientY - top) / height) * 2),
+      camera,
+    );
+    const plane = new Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(new Vector3()), controls.target);
+    raycaster.ray.intersectPlane(plane, anchor);
+  }
+  const ratio = distance / camera.position.distanceTo(controls.target);
+  camera.position.sub(anchor).multiplyScalar(ratio).add(anchor);
+  controls.target.sub(anchor).multiplyScalar(ratio).add(anchor);
+  controls.update();
+}
+
+/** Zoom around the pointer or, by default, the camera target. Scale is in CSS pixels per point at the target. */
+export function scaleModel(scale: number, point?: { clientX: number; clientY: number }): void {
+  if (!viewer) return;
+  viewer.scale = scale;
+  placeCamera(point);
+}
+
+/**
+ * Turns the model back so that it is seen straight in front, keeping the camera's target and distance, and saves the
+ * camera with the view.
+ */
+export function resetRotation(): void {
+  turnTo(FRONT);
+  saveCamera?.();
+}
+
+/** Change the viewing direction while keeping the target and distance fixed. */
+function turnTo(direction: Vector3): void {
+  if (!viewer) return;
+  const { camera, controls } = viewer;
+  const distance = camera.position.distanceTo(controls.target);
+  camera.position.copy(direction).multiplyScalar(distance).add(controls.target);
+  controls.update();
+}
+
+/**
+ * Takes the camera saved with the view, which the model is first shown with, and the function that saves the camera,
+ * called each time it stops moving. A saved camera has seen the parts apart already, so it isn't turned to the layers.
+ */
+export function watchCamera(saved: CameraView | undefined, save: () => void): void {
+  savedCamera = saved;
+  saveCamera = save;
+  if (saved) hasShownLayers = true;
+}
+
+/**
+ * Returns the camera to save with the view: its target, and the way the model is turned; or the camera saved before,
+ * if no model has been shown.
+ */
+export function cameraView(): CameraView | undefined {
+  if (!viewer) return savedCamera;
+  const { camera, controls } = viewer;
+  return {
+    target: controls.target.toArray(),
+    direction: camera.position.clone().sub(controls.target).normalize().toArray(),
+  };
+}
+
+/** Project the model bounds relative to the camera target, in points at the target depth. */
+function projectedBounds(): Box2 | undefined {
+  if (!viewer?.model) return undefined;
+  const { camera, controls, model } = viewer;
+  camera.updateMatrixWorld();
+  model.updateMatrixWorld();
+  const distance = camera.position.distanceTo(controls.target);
+  const extent = new Box2();
+  const point = new Vector3();
+  const projectedPoint = new Vector2();
+  model.traverse((object) => {
+    if (!(object instanceof Mesh)) return;
+    const positions = object.geometry.getAttribute('position');
+    for (let i = 0; i < positions.count; i++) {
+      point.fromBufferAttribute(positions, i).applyMatrix4(object.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
+      extent.expandByPoint(projectedPoint.set((point.x * distance) / -point.z, (point.y * distance) / -point.z));
+    }
+  });
+  return extent;
+}
+
+/** Projected width and height in points at the target depth. */
+export function modelSize(): { width: number; height: number } | undefined {
+  const size = projectedBounds()?.getSize(new Vector2());
+  return size && { width: size.x, height: size.y };
+}
+
+/** Moves the camera and its target across the view to bring the model shown to the middle of it. */
+export function centreModel(): void {
+  const extent = projectedBounds();
+  if (!viewer || !extent) return;
+  const { camera, controls } = viewer;
+  const { x, y } = extent.getCenter(new Vector2());
+  const offset = new Vector3()
+    .setFromMatrixColumn(camera.matrixWorld, 0)
+    .multiplyScalar(x)
+    .add(new Vector3().setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(y));
+  camera.position.add(offset);
+  controls.target.add(offset);
+  controls.update();
+}
+
+/** Embed the page fonts using @font-face. */
+async function fontFaces(fonts: FontSet): Promise<string> {
+  const rules: string[] = [];
+  for (const { family, data } of fonts) {
+    const url = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(new Blob([data as BlobPart]));
+    });
+    rules.push(`@font-face { font-family: ${JSON.stringify(family)}; src: url(${url}); }`);
+  }
+  return rules.join('\n');
+}
+
+/**
+ * Render the page region in pixels per point. Keep strokes at least one pixel wide and no thinner than the finest
+ * engraving. Show the metal through the fill and leave unprinted film transparent.
+ */
+async function pageTexture(
+  svg: string,
+  box: Box2,
+  scale: number,
+  fontFaces: string,
+  isFilm: boolean,
+  renderer: WebGLRenderer,
+): Promise<CanvasTexture> {
+  const { x, y } = box.min;
+  const { x: width, y: height } = box.getSize(new Vector2());
+  const [pixelWidth, pixelHeight] = [Math.ceil(width * scale), Math.ceil(height * scale)];
+  const page = svg
+    .replace(
+      /^<svg [^>]*>/,
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${pixelWidth}" height="${pixelHeight}"` +
+        ` viewBox="${x} ${y} ${pixelWidth / scale} ${pixelHeight / scale}"><style><![CDATA[${fontFaces}]]></style>`,
+    )
+    .replace(
+      /stroke-width="([^"]*)"/g,
+      (_, lineWidth: string) => `stroke-width="${Math.max(Number(lineWidth), ENGRAVING.width, 1 / scale)}"`,
+    )
+    .replaceAll(isFilm ? 'fill="#ffffff"' : 'fill="#b3b3b3"', isFilm ? 'fill="none"' : 'fill="#ffffff"');
+  const image = new Image();
+  image.src = URL.createObjectURL(new Blob([page], { type: 'image/svg+xml' }));
+  try {
+    await image.decode();
+  } finally {
+    URL.revokeObjectURL(image.src);
+  }
+  const canvas = Object.assign(document.createElement('canvas'), { width: pixelWidth, height: pixelHeight });
+  const context = canvas.getContext('2d')!;
+  if (!isFilm) {
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, pixelWidth, pixelHeight);
+  }
+  context.drawImage(image, 0, 0);
+  const texture = new CanvasTexture(canvas);
+  if (isFilm) texture.colorSpace = SRGBColorSpace;
+  texture.flipY = false;
+  texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  texture.repeat.set(scale / pixelWidth, scale / pixelHeight);
+  texture.offset.set((-x * scale) / pixelWidth, (-y * scale) / pixelHeight);
+  return texture;
+}
+
+/** Create a material from the page texture. */
+function faceMaterial(page: CanvasTexture, isFilm: boolean): MeshStandardMaterial {
+  // Draw the face over the solid.
+  const decalOffset = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 };
+  return isFilm
+    ? new MeshStandardMaterial({ map: page, transparent: true, metalness: 0, roughness: 0.5, ...decalOffset })
+    : new MeshStandardMaterial({
+        color: BRASS,
+        metalness: 1,
+        roughness: 0.35,
+        // Shade engraved lines as grooves in the brass.
+        bumpMap: page,
+        bumpScale: ENGRAVING.depth,
+        aoMap: page,
+        aoMapIntensity: ENGRAVING.shade,
+        ...decalOffset,
+      });
+}
+
+/** Release the material and its textures. */
+function disposeMaterial(material: MeshStandardMaterial): void {
+  (material.map ?? material.bumpMap)?.dispose();
+  material.dispose();
+}
+
+/** Extrude the outline to the part thickness and apply the page textures to its faces. */
+async function buildPart(
+  part: ModelPart,
+  fontFaces: string,
+  renderer: WebGLRenderer,
+): Promise<{ placed: Group; faces: Face[] }> {
+  const shapes = filledShapes(part.shape);
+  const isFilm = Boolean(part.isFilm);
+  const face = await buildFace(shapes, part.face, isFilm, fontFaces, renderer);
+  face.mesh.position.z = part.thickness;
+  const geometry = new ExtrudeGeometry(shapes, {
+    depth: part.thickness,
+    bevelEnabled: false,
+    curveSegments: CURVE_SEGMENTS,
+  });
+  const placed = new Group().add(onPage(new Mesh(geometry, isFilm ? film : brass), face.mesh));
+  const faces = [face];
+  if (part.backFace) {
+    // Turn the back page around to face outwards.
+    const back = await buildFace(filledShapes(part.backFace), part.backFace, isFilm, fontFaces, renderer);
+    const turned = new Group().add(onPage(back.mesh));
+    turned.rotation.y = Math.PI;
+    placed.add(turned);
+    faces.push(back);
+  }
+  placed.position.z = part.base;
+  if (part.facesBack) placed.rotation.y = Math.PI;
+  return { placed, faces };
+}
+
+/** Treat white and grey fills as solid material. */
+function filledShapes(page: string): Shape[] {
+  return loader
+    .parse(page)
+    .paths.filter(({ userData }) => ['#ffffff', '#b3b3b3'].includes((userData.style as { fill: string }).fill))
+    .flatMap((path) => path.toShapes());
+}
+
+/** Returns a face of shapes with a page drawn whole on it, the shapes' points being the page's. */
+async function buildFace(
+  shapes: Shape[],
+  page: string,
+  isFilm: boolean,
+  fontFaces: string,
+  renderer: WebGLRenderer,
+): Promise<Face> {
+  const geometry = new ShapeGeometry(shapes, CURVE_SEGMENTS);
+  geometry.computeBoundingBox();
+  const { min, max } = geometry.boundingBox!;
+  const box = new Box2(new Vector2(min.x, min.y), new Vector2(max.x, max.y)).expandByScalar(2);
+  const size = box.getSize(new Vector2());
+  const largest = Math.min(TEXTURE_SIZE, renderer.capabilities.maxTextureSize);
+  const scale = Math.min(PIXELS_PER_POINT, largest / Math.max(size.x, size.y));
+  const texture = await pageTexture(page, box, scale, fontFaces, isFilm, renderer);
+  return { mesh: new Mesh(geometry, faceMaterial(texture, isFilm)), page, isFilm, box, scale };
+}
+
+/** Convert from page coordinates (y down, pivot at 306, 396) to model coordinates (y up, pivot at the origin). */
+function onPage(...objects: Object3D[]): Group {
+  const group = new Group().add(...objects);
+  group.position.set(-306, 396, 0);
+  group.scale.y = -1;
+  return group;
+}
+
+/**
+ * Find the visible page region and the resolution needed at its nearest point. Skip faces turned away from the
+ * camera.
+ */
+function viewOf(face: Face, camera: PerspectiveCamera, screenHeight: number): { box: Box2; scale: number } | undefined {
+  const plane = new Plane(new Vector3(0, 0, 1), 0).applyMatrix4(face.mesh.matrixWorld);
+  const distance = plane.distanceToPoint(camera.position);
+  if (distance <= 0) return undefined;
+  const scale = screenHeight / (2 * distance * Math.tan((camera.fov * Math.PI) / 360));
+  const box = new Box2();
+  const raycaster = new Raycaster();
+  for (const [x, y] of [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ]) {
+    raycaster.setFromCamera(new Vector2(x, y), camera);
+    const point = raycaster.ray.intersectPlane(plane, new Vector3());
+    // If a corner ray misses the plane, include the whole face.
+    if (!point) return { box: face.box.clone(), scale };
+    const onPage = face.mesh.worldToLocal(point);
+    box.expandByPoint(new Vector2(onPage.x, onPage.y));
+  }
+  box.intersect(face.box);
+  return box.isEmpty() ? undefined : { box, scale };
+}
+
+/** Use the higher-resolution patch where available and the full texture elsewhere. */
+function setDetail(face: Face, detail?: { page: CanvasTexture; box: Box2; scale: number }): void {
+  if (face.detail) {
+    face.mesh.remove(face.detail.mesh);
+    disposeMaterial(face.detail.mesh.material as MeshStandardMaterial);
+    face.detail = undefined;
+    face.mesh.material.clippingPlanes = null;
+  }
+  if (!detail) return;
+  const { min, max } = detail.box;
+  // Inward-facing clipping planes around the visible region.
+  const planes = [
+    new Plane(new Vector3(1, 0, 0), -min.x),
+    new Plane(new Vector3(-1, 0, 0), max.x),
+    new Plane(new Vector3(0, 1, 0), -min.y),
+    new Plane(new Vector3(0, -1, 0), max.y),
+  ].map((plane) => plane.applyMatrix4(face.mesh.matrixWorld));
+  const material = faceMaterial(detail.page, face.isFilm);
+  material.clippingPlanes = planes;
+  face.mesh.material.clippingPlanes = planes.map((plane) => plane.clone().negate());
+  face.mesh.material.clipIntersection = true;
+  const mesh = new Mesh(face.mesh.geometry, material);
+  face.mesh.add(mesh);
+  face.detail = { mesh, box: detail.box, scale: detail.scale };
+}
+
+/** Redraw visible regions where the full texture lacks detail. Restore the full texture alone when it suffices. */
+async function showDetails(): Promise<void> {
+  if (!viewer) return;
+  const { renderer, camera, faces, fontFaces, render } = viewer;
+  const request = ++detailRequests;
+  const largest = Math.min(TEXTURE_SIZE, renderer.capabilities.maxTextureSize);
+  await Promise.all(
+    faces.map(async (face) => {
+      const view = viewOf(face, camera, renderer.domElement.height);
+      const size = view?.box.getSize(new Vector2());
+      const scale = view && size ? Math.min(view.scale, largest / Math.max(size.x, size.y)) : 0;
+      if (!view || scale < face.scale * 1.25) return setDetail(face);
+      const { detail } = face;
+      if (detail && detail.box.containsBox(view.box) && detail.scale >= scale && detail.scale < scale * 1.5) return;
+      const page = await pageTexture(face.page, view.box, scale, fontFaces, face.isFilm, renderer);
+      if (request !== detailRequests) return page.dispose();
+      setDetail(face, { page, box: view.box, scale });
+    }),
+  );
+  if (request === detailRequests) render();
+}
+
+/** Wait for the view to settle before redrawing fine detail. */
+function scheduleDetails(): void {
+  clearTimeout(detailTimer);
+  detailTimer = setTimeout(() => void showDetails(), 300);
+}
+
+/** Free the model geometry and face textures. */
+function dispose(model: Group): void {
+  model.traverse((object) => {
+    if (!(object instanceof Mesh)) return;
+    object.geometry.dispose();
+    if (object.material !== brass && object.material !== film) disposeMaterial(object.material);
+  });
+}
+
+export function clearModel(): void {
+  if (!viewer?.model) return;
+  viewer.scene.remove(viewer.model);
+  dispose(viewer.model);
+  viewer.model = undefined;
+  viewer.faces = [];
+  // Ignore unfinished texture renders.
+  detailRequests++;
+}
+
+/**
+ * Retain the pointer controls and zoom when replacing the model. Tilt the first exploded view to reveal the layers.
+ */
+export async function showModel(
+  container: HTMLElement,
+  parts: ModelPart[],
+  fonts: FontSet,
+  scale: number,
+  isExploded: boolean,
+): Promise<void> {
+  const request = ++requests;
+  viewer ??= createViewer();
+  viewer.scale = scale;
+  const { renderer, scene, resize, render } = viewer;
+  container.append(renderer.domElement);
+  resize.disconnect();
+  resize.observe(container);
+  const faceRules = await fontFaces(fonts);
+  const built = await Promise.all(parts.map((part) => buildPart(part, faceRules, renderer)));
+  const model = new Group().add(...built.map(({ placed }) => placed));
+  if (request !== requests) {
+    dispose(model);
+    return;
+  }
+  clearModel();
+  Object.assign(viewer, { model, faces: built.flatMap(({ faces }) => faces), fontFaces: faceRules });
+  scene.add(model);
+  if (isExploded && !hasShownLayers) {
+    hasShownLayers = true;
+    turnTo(LAYERS);
+  }
+  render();
+  scheduleDetails();
+}

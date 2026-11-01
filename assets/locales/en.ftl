@@ -59,12 +59,19 @@ toolbar-zoom-in-button =
 toolbar-zoom-to-fit-button =
     .title = Zoom to fit
     .aria-label = Zoom to fit
+toolbar-reset-rotation-button =
+    .title = Reset rotation
+    .aria-label = Reset rotation
 toolbar-full-screen-button =
     .title = Full screen
     .aria-label = Full screen
 
 ## Tabs: each has a panel heading and an icon button
 
+tab-astrolabe = Astrolabe
+tab-astrolabe-button =
+    .title = Astrolabe options
+    .aria-label = { tab-astrolabe }
 tab-front = Mater (front)
 tab-front-button =
     .title = Mater (front) options
@@ -282,6 +289,15 @@ no-pages = No pages selected
 #   $file (String) - the page's file name, such as AstrolabeMater.svg
 #   $message (String) - why the page could not be drawn
 save-error = { $file } could not be drawn: { $message }
+
+## Astrolabe tab
+
+astrolabe-3d = 3D
+astrolabe-3d-tooltip =
+    .title = Show a 3D model of the astrolabe that you can rotate, move and zoom
+astrolabe-exploded = Exploded view
+astrolabe-exploded-tooltip =
+    .title = Separate the parts into layers
 
 ## Front tab
 

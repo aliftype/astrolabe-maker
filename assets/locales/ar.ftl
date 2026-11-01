@@ -53,12 +53,19 @@ toolbar-zoom-in-button =
 toolbar-zoom-to-fit-button =
     .title = لائم الصفحة
     .aria-label = لائم الصفحة
+toolbar-reset-rotation-button =
+    .title = صفر التدوير
+    .aria-label = صفر التدوير
 toolbar-full-screen-button =
     .title = املأ الشاشة
     .aria-label = املأ الشاشة
 
 ## Tabs
 
+tab-astrolabe = الأسطرلاب
+tab-astrolabe-button =
+    .title = خيارات الأسطرلاب
+    .aria-label = { tab-astrolabe }
 tab-front = الأم (الوجه)
 tab-front-button =
     .title = خيارات الأم (الوجه)
@@ -264,6 +271,15 @@ feature-zero = صفر بشرطة
 page-error = تعذّر رسم هذه الصفحة: { $message }
 no-pages = لم تختر أي صفحة
 save-error = تعذّر رسم { $file }: { $message }
+
+## Astrolabe tab
+
+astrolabe-3d = ثلاثي الأبعاد
+astrolabe-3d-tooltip =
+    .title = اعرض مجسمًا للأسطرلاب بالأبعاد الثلاثة، لتديره وتحركه وتكبّره
+astrolabe-exploded = فكك الأجزاء
+astrolabe-exploded-tooltip =
+    .title = اعرض الأجزاء متباعدة في طبقات
 
 ## Front tab
 

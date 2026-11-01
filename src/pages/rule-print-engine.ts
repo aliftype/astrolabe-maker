@@ -386,6 +386,18 @@ export function createCombinedSheet(fonts: FontSet, astrolabe: Astrolabe, showLa
   ]);
 }
 
+/** Front view of the rule aligned with the pivot. */
+export function createRule(fonts: FontSet, astrolabe: Astrolabe): string {
+  return buildSheet(fonts, astrolabe, [[396, (ctx) => buildRule(ctx, fonts, astrolabe, false)]]);
+}
+
+/** Back view of the alidade aligned with the pivot. */
+export function createAlidade(fonts: FontSet, astrolabe: Astrolabe): string {
+  return buildSheet(fonts, astrolabe, [
+    [396, (ctx) => buildAlidade(ctx, fonts, astrolabe, astrolabe.counterChanged, false)],
+  ]);
+}
+
 /**
  * Draws a sheet of ten alidades
  *

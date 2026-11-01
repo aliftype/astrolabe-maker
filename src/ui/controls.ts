@@ -162,6 +162,24 @@ export const PAGES_CONTROLS: InputControl[] = [
   },
 ];
 
+export const ASTROLABE_CONTROLS: Control[] = [
+  {
+    kind: 'checkbox',
+    label: 'astrolabe-3d',
+    title: 'astrolabe-3d-tooltip',
+    get: (a) => a.showIn3D,
+    set: (a, v) => (a.showIn3D = v),
+  },
+  {
+    kind: 'checkbox',
+    label: 'astrolabe-exploded',
+    title: 'astrolabe-exploded-tooltip',
+    enabled: (a) => a.showIn3D,
+    get: (a) => a.showExploded,
+    set: (a, v) => (a.showExploded = v),
+  },
+];
+
 export const FRONT_CONTROLS: Control[] = [
   {
     kind: 'select',
@@ -694,6 +712,7 @@ export const INPUT_CONTROLS: InputControl[] = [
   ...SIGNATURE_CONTROLS,
   ...NUMERALS_CONTROLS,
   ...PAGES_CONTROLS,
+  ...ASTROLABE_CONTROLS,
   ...FRONT_CONTROLS,
   ...BACK_CONTROLS,
   ...PLATES_CONTROLS,

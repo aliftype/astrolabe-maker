@@ -1,4 +1,4 @@
-import type { Astrolabe } from '../astrolabe.ts';
+import { Astrolabe } from '../astrolabe.ts';
 import * as BackPrintEngine from '../pages/back-print-engine.ts';
 import * as FrontPrintEngine from '../pages/front-print-engine.ts';
 import * as RetePrintEngine from '../pages/rete-print-engine.ts';
@@ -10,6 +10,7 @@ import * as SineQuadrant from '../pages/sine-quadrant.ts';
 import * as UniversalPrintEngine from '../pages/universal-print-engine.ts';
 import type { FontSet } from '../graphics/font.ts';
 import {
+  ASTROLABE_CONTROLS,
   BACK_CONTROLS,
   type Control,
   FRONT_CONTROLS,
@@ -21,6 +22,8 @@ import {
   withinLimits,
 } from './controls.ts';
 import type { MessageId } from './messages.ts';
+import type { ModelPart } from './model.ts';
+import astrolabeIcon from '../../assets/icons/astrolabe.svg?raw';
 import frontIcon from '../../assets/icons/front.svg?raw';
 import backIcon from '../../assets/icons/back.svg?raw';
 import plateIcon from '../../assets/icons/plate.svg?raw';
@@ -29,11 +32,10 @@ import rulersIcon from '../../assets/icons/rule.svg?raw';
 import variationsIcon from '../../assets/icons/universal.svg?raw';
 import quadrantsIcon from '../../assets/icons/quadrant.svg?raw';
 
-export interface Page {
-  file: string;
-  createPage: () => string;
-  included?: () => boolean;
-}
+/** Only printable pages can be saved or printed. The 3D model is for preview. */
+export type Page = { file: string; included?: () => boolean } & (
+  { createPage: () => string } | { createModel: () => ModelPart[] }
+);
 
 export interface Tab {
   /** Message ID for the tab name, also used as the panel heading. */
@@ -58,8 +60,93 @@ function platePages(fonts: FontSet, astrolabe: Astrolabe): Page[] {
   }));
 }
 
+/** Returns a copy of an astrolabe with some of its settings changed. */
+function withSettings(astrolabe: Astrolabe, settings: Partial<Astrolabe>): Astrolabe {
+  return Object.assign(Object.create(Astrolabe.prototype), astrolabe, settings);
+}
+
+/**
+ * Returns a face of the assembled astrolabe: its parts from the bottom up, each drawn as a page with no registration
+ * marks, which the style sheet lays on one another.
+ */
+function assembly(astrolabe: Astrolabe, parts: ((part: Astrolabe) => string)[]): string {
+  const unmarked = withSettings(astrolabe, { showRegistrationMarks: false });
+  return `<div class="assembly">${parts.map((draw) => draw(unmarked)).join('')}</div>`;
+}
+
+/** Points per millimetre. */
+const MM = 72 / 25.4;
+/** Distance between layers along the pivot axis in the exploded view. */
+const LAYER_GAP = 20 * MM;
+
+/**
+ * Centre the layers on the pivot and omit registration marks. The 3 mm limb surrounds a 1.5 mm plate and rete. Limit
+ * the tab to the plate thickness so the rete can turn. Keep the limb and base together in the exploded view.
+ */
+function modelParts(fonts: FontSet, astrolabe: Astrolabe): ModelPart[] {
+  const part = withSettings(astrolabe, { showRegistrationMarks: false, paperSize: 'letter' });
+  const mater = FrontPrintEngine.createMater(fonts, part);
+  const back = BackPrintEngine.createBack(fonts, part);
+  const alidade = RulePrintEngine.createAlidade(fonts, part);
+  const limb = FrontPrintEngine.createLimb(fonts, part);
+  const plate = FrontPrintEngine.createPlate(fonts, FrontPrintEngine.plateSides(part)[0]);
+  const rete = RetePrintEngine.createRete(fonts, part);
+  const rule = RulePrintEngine.createRule(fonts, part);
+  const isFilm = part.reteType === 'modern';
+  /** Returns how far the parts of a layer are moved along the axis, the mater's layer being 0. */
+  const layer = (index: number) => (part.showExploded ? index * LAYER_GAP : 0);
+  return [
+    { shape: mater, face: mater, backFace: back, base: 0, thickness: 1.5 * MM },
+    { shape: alidade, face: alidade, base: layer(-1), thickness: 2 * MM, facesBack: true },
+    { shape: FrontPrintEngine.createLimbShape(fonts, part), face: limb, base: 1.5 * MM, thickness: 3 * MM },
+    { shape: FrontPrintEngine.createLimbTabShape(fonts, part), face: limb, base: 1.5 * MM, thickness: 1.5 * MM },
+    { shape: plate, face: plate, base: 1.5 * MM + layer(1), thickness: 1.5 * MM },
+    {
+      shape: isFilm ? RetePrintEngine.createFilmShape(fonts, part) : rete,
+      face: rete,
+      base: 3 * MM + layer(2),
+      thickness: 1.5 * MM,
+      isFilm,
+    },
+    { shape: rule, face: rule, base: 4.5 * MM + layer(3), thickness: 2 * MM },
+  ];
+}
+
 export function createTabs(fonts: FontSet, astrolabe: Astrolabe): Tab[] {
   return [
+    {
+      name: 'tab-astrolabe',
+      button: 'tab-astrolabe-button',
+      icon: astrolabeIcon,
+      controls: ASTROLABE_CONTROLS,
+      pages: [
+        {
+          file: 'AstrolabeAssembledFront.svg',
+          createPage: () =>
+            assembly(astrolabe, [
+              (part) => FrontPrintEngine.createAssembledMater(fonts, part),
+              (part) => FrontPrintEngine.createPlate(fonts, FrontPrintEngine.plateSides(part)[0]),
+              (part) => RetePrintEngine.createRete(fonts, part),
+              (part) => RulePrintEngine.createRule(fonts, part),
+            ]),
+          included: () => !astrolabe.showIn3D,
+        },
+        {
+          file: 'AstrolabeAssembledBack.svg',
+          createPage: () =>
+            assembly(astrolabe, [
+              (part) => BackPrintEngine.createBack(fonts, part),
+              (part) => RulePrintEngine.createAlidade(fonts, part),
+            ]),
+          included: () => !astrolabe.showIn3D,
+        },
+        {
+          file: 'AstrolabeModel',
+          createModel: () => modelParts(fonts, astrolabe),
+          included: () => astrolabe.showIn3D,
+        },
+      ],
+    },
     {
       name: 'tab-front',
       button: 'tab-front-button',

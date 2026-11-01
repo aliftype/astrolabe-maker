@@ -246,14 +246,14 @@ header {
   border-end-end-radius: 0.65em;
 }
 
-#toolbar button:hover,
+#toolbar button:not(:disabled):hover,
 #zoomLevel:is(:hover, :open),
 .place button:not(:disabled):hover {
   background: var(--tool-hover);
   fill: var(--tool-hover);
 }
 
-#toolbar button:active,
+#toolbar button:not(:disabled):active,
 .place button:not(:disabled):active {
   background: var(--tool-active);
   fill: var(--tool-active);
@@ -521,6 +521,7 @@ dialog.info h2 {
 
 .panel :disabled,
 .panel label:has(:disabled),
+#toolbar :disabled,
 #preview .empty,
 dialog.info .version {
   color: var(--muted);
@@ -569,6 +570,33 @@ dialog.info .version {
 #print svg {
   display: block;
   direction: ltr;
+}
+
+/* Stack the parts over the bottom layer's paper. */
+.assembly {
+  display: grid;
+}
+
+.assembly > svg {
+  grid-area: 1 / 1;
+}
+
+#preview .assembly > svg + svg {
+  background: none;
+}
+
+#preview .model {
+  position: relative;
+  flex: auto;
+  align-self: stretch;
+  box-shadow: none;
+}
+
+#preview .model canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 /* Apply theme colours only to the preview. Preserve print and export colours. */

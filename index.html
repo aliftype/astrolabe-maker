@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title data-l10n-id="app-title"></title>
-    <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="assets/icons/astrolabe.svg" />
     <link rel="stylesheet" href="src/ui/style.css" />
     <script type="module" src="./src/ui/main.ts"></script>
   </head>
@@ -75,6 +75,13 @@
           <span><select id="zoomLevel" data-l10n-id="toolbar-zoom-select"></select></span>
           <button type="button" data-action="zoom-in" data-l10n-id="toolbar-zoom-in-button"></button>
           <button type="button" data-action="zoom-to-fit" data-l10n-id="toolbar-zoom-to-fit-button"></button>
+          <button
+            type="button"
+            id="resetRotation"
+            data-action="reset-rotation"
+            data-l10n-id="toolbar-reset-rotation-button"
+            disabled
+          ></button>
           <button
             type="button"
             data-action="full-screen"
