@@ -146,6 +146,10 @@ signature-calendar-hijri = Hijri
 signature-hijri-adjustment = Hijri date adjustment
 signature-hijri-adjustment-tooltip =
     .title = Days to add to the signature's Umm al-Qura date when local months begin on different days
+signature-features = Font features
+signature-features-text = Same as text
+signature-features-text-tooltip =
+    .title = Use the text's features for the signature
 
 ## Inscriptions
 

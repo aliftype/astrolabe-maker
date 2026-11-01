@@ -489,6 +489,32 @@ describe('BackPrintEngine', () => {
     expect(year.featureSettings).to.equal(words.numberFeatureSettings);
   });
 
+  it('uses text or signature features for words and number features for the year', () => {
+    const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'arabic';
+    a.textNumerals = 'abjad';
+    a.userName = 'عبد الكريم المصري';
+    const faces = new FontSet(fonts);
+    setInscriptionFonts(faces, a);
+    const text = faces.get('arabic')!;
+    const radius = a.backInnerRadius - 24;
+    for (const [features, featureSettings] of [
+      [null, text.featureSettings],
+      [['ss03'], "'ss03'"],
+    ] as const) {
+      a.signatureFeatures.arabic = features && [...features];
+      fillBentText.mockClear();
+      BackPrintEngine.createBack(faces, a);
+      const [[, words], [, year]] = fillBentText.mock.calls.filter(
+        ([, , , , , baselineRadius]) => baselineRadius === radius,
+      );
+      expect(words.featureSettings, String(features)).to.equal(featureSettings);
+      expect(year.featureSettings, String(features)).to.equal(text.numberFeatureSettings);
+    }
+    fillBentText.mockRestore();
+  });
+
   it('draws each line of the signature on its own circle', () => {
     const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
     const a = new Astrolabe();

@@ -19,7 +19,13 @@
  */
 
 import { Astrolabe } from '../astrolabe.ts';
-import { type SignaturePlaceholder, formatDigits, inscriptionText, signaturePlaceholders } from '../inscriptions.ts';
+import {
+  type SignaturePlaceholder,
+  formatDigits,
+  inscriptionText,
+  signatureFace,
+  signaturePlaceholders,
+} from '../inscriptions.ts';
 import { elongate, insertKashida, stretch, stretchWithin } from '../kashida.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toRadians } from '../math/astro-math.ts';
@@ -1532,7 +1538,8 @@ function labelDayCells(
  * name is empty.
  *
  * The default templates follow Oxford 50853 and Humfrey Cole's 1574 astrolabe. Accept the name, day, month and year
- * placeholders in either language. Use text numerals for the day and year.
+ * placeholders in either language. Use text numerals for the day and year. Use the signature's own text features if
+ * set.
  *
  * @param astrolabe the astrolabe object
  */
@@ -1574,7 +1581,7 @@ function labelBack(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): 
   const lineRadius = (i: number) => radius - 1.25 * size * (lines.length - 1 - i);
 
   if (astrolabe.inscriptionLanguage === 'arabic') {
-    const words = fonts.get('arabic')!;
+    const words = signatureFace(fonts, astrolabe);
     const numbers = words.forNumbers();
     // The lines end on the same radii, where the tops of the first line's letters stay below the shadow squares.
     const halfAngle = Math.acos(Math.min(1, shadowSquareSide(astrolabe) / (lineRadius(0) - size)));
@@ -1605,7 +1612,7 @@ function labelBack(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): 
     });
   } else {
     const face = fonts.get('serif')!;
-    ctx.setFont(face);
+    ctx.setFont(signatureFace(fonts, astrolabe));
     ctx.font = `${size}px serif`;
     lines.forEach((parts, line) => SVGToolKit.drawInsideCircularText(ctx, parts.join(''), size, 90, lineRadius(line)));
     ctx.setFont(face);

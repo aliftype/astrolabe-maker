@@ -162,6 +162,8 @@ const inscriptionFont = document.querySelector<HTMLSelectElement>('#inscriptionF
 const fontFile = document.querySelector<HTMLInputElement>('#fontFile')!;
 const inscriptionFeatures = document.querySelector<HTMLDivElement>('#inscriptionFeatures')!;
 const inscriptionNumberFeatures = document.querySelector<HTMLDivElement>('#inscriptionNumberFeatures')!;
+const signatureFeaturesText = document.querySelector<HTMLInputElement>('#signatureFeaturesText')!;
+const signatureFeatures = document.querySelector<HTMLDivElement>('#signatureFeatures')!;
 const cityList = document.querySelector<HTMLDataListElement>('#cities')!;
 const presets = document.querySelector<HTMLSelectElement>('#presets')!;
 const status = document.querySelector<HTMLParagraphElement>('#status')!;
@@ -685,10 +687,7 @@ document.addEventListener('change', (event) => {
   }
 });
 
-/**
- * Shows the selected inscription font and separate feature checkboxes for text and numbers.
- * Lists features HarfBuzz does not enable by default.
- */
+/** Shows the selected inscription font and separate feature checkboxes for text, numbers and the signature. */
 function showInscriptionFont(): void {
   const language = astrolabe.inscriptionLanguage;
   const families = [...fonts].map(({ family }) => family).filter((family) => family !== 'Noto Sans Symbols');
@@ -696,13 +695,34 @@ function showInscriptionFont(): void {
   const addFontOption = localize(new Option('', ''), 'inscriptions-font-file');
   inscriptionFont.replaceChildren(addFontOption, ...families.map((family) => new Option(family, family)));
   inscriptionFont.value = astrolabe.inscriptionFonts[language];
-  const features = (fonts.get(astrolabe.inscriptionFonts[language])?.features(interfaceLanguage()) ?? []).filter(
-    ({ tag }) => !DEFAULT_FEATURES.has(tag),
-  );
+  const features = inscriptionFontFeatures();
   inscriptionFeatures.replaceChildren(...featureCheckboxes(features, astrolabe.inscriptionFeatures[language]));
   inscriptionNumberFeatures.replaceChildren(
     ...featureCheckboxes(features, astrolabe.inscriptionNumberFeatures[language]),
   );
+  showSignatureFeatures();
+}
+
+/** Shows signature feature checkboxes, disabled when the signature uses the text's features. */
+function showSignatureFeatures(): void {
+  const language = astrolabe.inscriptionLanguage;
+  const signature = astrolabe.signatureFeatures[language];
+  signatureFeaturesText.checked = !signature;
+  signatureFeatures.replaceChildren(
+    ...featureCheckboxes(inscriptionFontFeatures(), signature ?? astrolabe.inscriptionFeatures[language]),
+  );
+  for (const checkbox of signatureFeatures.querySelectorAll('input')) checkbox.disabled = !signature;
+}
+
+/** Returns the features of the inscription font that HarfBuzz does not enable by default. */
+function inscriptionFontFeatures(): { tag: string; name?: string }[] {
+  const font = fonts.get(astrolabe.inscriptionFonts[astrolabe.inscriptionLanguage]);
+  return (font?.features(interfaceLanguage()) ?? []).filter(({ tag }) => !DEFAULT_FEATURES.has(tag));
+}
+
+/** Collect the tags of the checked features. */
+function checkedFeatures(list: HTMLElement): string[] {
+  return [...list.querySelectorAll<HTMLInputElement>('input:checked')].map(({ value }) => value);
 }
 
 /** Creates a labelled checkbox for each feature, checked when its tag is enabled. */
@@ -750,17 +770,29 @@ inscriptionFont.addEventListener('change', () => {
   astrolabe.inscriptionFonts[language] = inscriptionFont.value;
   astrolabe.inscriptionFeatures[language] = [...(INSCRIPTION_FEATURES[inscriptionFont.value] ?? [])];
   astrolabe.inscriptionNumberFeatures[language] = [...(INSCRIPTION_NUMBER_FEATURES[inscriptionFont.value] ?? [])];
+  astrolabe.signatureFeatures[language] = null;
   showInscriptionFont();
   changed();
 });
 inscriptionFeatures.addEventListener('change', () => {
-  const checked = inscriptionFeatures.querySelectorAll<HTMLInputElement>('input:checked');
-  astrolabe.inscriptionFeatures[astrolabe.inscriptionLanguage] = [...checked].map(({ value }) => value);
+  astrolabe.inscriptionFeatures[astrolabe.inscriptionLanguage] = checkedFeatures(inscriptionFeatures);
+  showSignatureFeatures();
   changed();
 });
 inscriptionNumberFeatures.addEventListener('change', () => {
-  const checked = inscriptionNumberFeatures.querySelectorAll<HTMLInputElement>('input:checked');
-  astrolabe.inscriptionNumberFeatures[astrolabe.inscriptionLanguage] = [...checked].map(({ value }) => value);
+  astrolabe.inscriptionNumberFeatures[astrolabe.inscriptionLanguage] = checkedFeatures(inscriptionNumberFeatures);
+  changed();
+});
+signatureFeaturesText.addEventListener('change', () => {
+  const language = astrolabe.inscriptionLanguage;
+  astrolabe.signatureFeatures[language] = signatureFeaturesText.checked
+    ? null
+    : [...astrolabe.inscriptionFeatures[language]];
+  showSignatureFeatures();
+  changed();
+});
+signatureFeatures.addEventListener('change', () => {
+  astrolabe.signatureFeatures[astrolabe.inscriptionLanguage] = checkedFeatures(signatureFeatures);
   changed();
 });
 fontFile.addEventListener('change', async () => {
@@ -774,6 +806,7 @@ fontFile.addEventListener('change', async () => {
   astrolabe.inscriptionFonts[astrolabe.inscriptionLanguage] = family;
   astrolabe.inscriptionFeatures[astrolabe.inscriptionLanguage] = [];
   astrolabe.inscriptionNumberFeatures[astrolabe.inscriptionLanguage] = [];
+  astrolabe.signatureFeatures[astrolabe.inscriptionLanguage] = null;
   showInscriptionFont();
   changed();
 });

@@ -32,6 +32,19 @@ interface SavedPlace {
 /** Saved settings contain a preset ID and overrides for its defaults. */
 export type SavedSettings = Record<string, string | number | boolean | SavedPlace | SavedPlace[]>;
 
+/** Text settings by inscription language and saved key. */
+const LANGUAGE_TEXTS = [
+  ['Font', 'inscriptionFonts'],
+  ['Signature', 'signatureTemplates'],
+] as const;
+
+/** OpenType features by language and saved key. */
+const LANGUAGE_FEATURES = [
+  ['Features', 'inscriptionFeatures'],
+  ['NumberFeatures', 'inscriptionNumberFeatures'],
+  ['SignatureFeatures', 'signatureFeatures'],
+] as const;
+
 function savedPlace(place: Location): SavedPlace {
   return { name: place.locationName, location: place.getDisplayString() };
 }
@@ -54,16 +67,16 @@ export function collectSavedSettings(astrolabe: Astrolabe, preset: Preset = PRES
     saved.inscriptionLanguage = astrolabe.inscriptionLanguage;
   }
   for (const language of INSCRIPTION_LANGUAGES) {
-    const font = astrolabe.inscriptionFonts[language];
-    if (font !== defaults.inscriptionFonts[language]) saved[`${language}Font`] = font;
-    const features = astrolabe.inscriptionFeatures[language].join(' ');
-    if (features !== defaults.inscriptionFeatures[language].join(' ')) saved[`${language}Features`] = features;
-    const numberFeatures = astrolabe.inscriptionNumberFeatures[language].join(' ');
-    if (numberFeatures !== defaults.inscriptionNumberFeatures[language].join(' ')) {
-      saved[`${language}NumberFeatures`] = numberFeatures;
+    for (const [ending, key] of LANGUAGE_TEXTS) {
+      const text = astrolabe[key][language];
+      if (text !== defaults[key][language]) saved[`${language}${ending}`] = text;
     }
-    const signature = astrolabe.signatureTemplates[language];
-    if (signature !== defaults.signatureTemplates[language]) saved[`${language}Signature`] = signature;
+    for (const [ending, key] of LANGUAGE_FEATURES) {
+      const features = astrolabe[key][language]?.join(' ');
+      if (features !== undefined && features !== defaults[key][language]?.join(' ')) {
+        saved[`${language}${ending}`] = features;
+      }
+    }
   }
   if (astrolabe.location.locationName !== defaults.location.locationName) {
     saved.locationName = astrolabe.location.locationName;
@@ -93,18 +106,16 @@ export function applySavedSettings(astrolabe: Astrolabe, saved: unknown): Preset
     astrolabe.inscriptionLanguage = values.inscriptionLanguage;
   }
   for (const language of INSCRIPTION_LANGUAGES) {
-    const font = values[`${language}Font`];
-    if (typeof font === 'string') astrolabe.inscriptionFonts[language] = font;
-    const features = values[`${language}Features`];
-    if (typeof features === 'string' && /^([0-9A-Za-z]{4}( |$))*$/.test(features)) {
-      astrolabe.inscriptionFeatures[language] = features.split(' ').filter(Boolean);
+    for (const [ending, key] of LANGUAGE_TEXTS) {
+      const text = values[`${language}${ending}`];
+      if (typeof text === 'string') astrolabe[key][language] = text;
     }
-    const numberFeatures = values[`${language}NumberFeatures`];
-    if (typeof numberFeatures === 'string' && /^([0-9A-Za-z]{4}( |$))*$/.test(numberFeatures)) {
-      astrolabe.inscriptionNumberFeatures[language] = numberFeatures.split(' ').filter(Boolean);
+    for (const [ending, key] of LANGUAGE_FEATURES) {
+      const features = values[`${language}${ending}`];
+      if (typeof features === 'string' && /^([0-9A-Za-z]{4}( |$))*$/.test(features)) {
+        astrolabe[key][language] = features.split(' ').filter(Boolean);
+      }
     }
-    const signature = values[`${language}Signature`];
-    if (typeof signature === 'string') astrolabe.signatureTemplates[language] = signature;
   }
   if (typeof values.locationName === 'string') astrolabe.location.locationName = values.locationName;
   const location = typeof values.location === 'string' ? values.location.trim().toUpperCase() : '';

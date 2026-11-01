@@ -93,7 +93,6 @@ export function setInscriptionFonts(fonts: FontSet, astrolabe: Astrolabe): void 
   const family = astrolabe.inscriptionFonts[language];
   const face = fonts.get(family);
   if (!face) return;
-  const formatFeatureSettings = (tags: string[]) => tags.map((tag) => `'${tag}'`).join(', ') || 'normal';
   fonts.replace(
     new Font(family, face.data, {
       featureSettings: formatFeatureSettings(astrolabe.inscriptionFeatures[language]),
@@ -101,4 +100,17 @@ export function setInscriptionFonts(fonts: FontSet, astrolabe: Astrolabe): void 
     }),
   );
   for (const generic of Object.values(INSCRIPTION_GENERICS)) fonts.setGeneric(generic, family);
+}
+
+/** Returns OpenType feature tags as the value of font-feature-settings. */
+function formatFeatureSettings(tags: string[]): string {
+  return tags.map((tag) => `'${tag}'`).join(', ') || 'normal';
+}
+
+/** Returns the face of the signature: the inscriptions' face, with the signature's own features unless it takes the text's. */
+export function signatureFace(fonts: FontSet, astrolabe: Astrolabe): Font {
+  const language = astrolabe.inscriptionLanguage;
+  const face = fonts.get(INSCRIPTION_GENERICS[language])!;
+  const features = astrolabe.signatureFeatures[language];
+  return features ? face.withFeatures(formatFeatureSettings(features)) : face;
 }

@@ -135,6 +135,15 @@ export class Font {
     });
   }
 
+  /** Returns a face like this one with the given features for text other than numbers, in the format of featureSettings. */
+  withFeatures(featureSettings: string): Font {
+    return new Font(this.family, this.data, {
+      featureSettings,
+      variationSettings: this.variationSettings,
+      numberFeatureSettings: this.numberFeatureSettings,
+    });
+  }
+
   /** Returns HarfBuzz features using numberFeatureSettings for digits and featureSettings for the rest of the text. */
   private featuresFor(text: string): hb.Feature[] {
     if (this.numberFeatureSettings === this.featureSettings) return this.hbFeatures;

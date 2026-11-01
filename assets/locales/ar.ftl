@@ -133,6 +133,10 @@ signature-calendar-hijri = هجري
 signature-hijri-adjustment = تعديل التاريخ الهجري
 signature-hijri-adjustment-tooltip =
     .title = أيام تضاف إلى تاريخ أم القرى في التوقيع لمراعاة اختلاف بداية الشهور محليًا
+signature-features = خصائص الخط
+signature-features-text = مثل النص
+signature-features-text-tooltip =
+    .title = استعمل خصائص النص للتوقيع
 
 ## Inscriptions
 

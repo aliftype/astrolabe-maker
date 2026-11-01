@@ -364,6 +364,8 @@ export class Astrolabe {
     english: [],
     arabic: [...INSCRIPTION_NUMBER_FEATURES.Astrolabe],
   };
+  /** OpenType features enabled for the signature's text in each inscription language, or null for the text's. */
+  signatureFeatures: Record<InscriptionLanguage, string[] | null> = { english: null, arabic: null };
   /** Scale labels can use digits, full abjad or single letters. */
   scaleNumerals: ScaleNumerals = 'european';
   /** Numeral style used in the plate inscription and the signature. */
