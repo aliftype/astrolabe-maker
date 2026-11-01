@@ -287,9 +287,12 @@ front-limb-numbering-tooltip =
     .title = { front-limb-numbering }
 front-limb-numbering-5 = كل { 5 }°
 front-limb-numbering-10 = كل { 10 }°
-front-nauticum = اعرض المربع الملاحي
-front-nauticum-tooltip =
-    .title = اعرض المربع الملاحي داخل الأم
+front-womb = الجوف
+front-womb-tooltip =
+    .title = ما يُرسم داخل الأم
+front-womb-blank = فارغ
+front-womb-nauticum = مربع ملاحي
+front-womb-horizon-plate = صفيحة آفاقية
 
 ## Back tab
 

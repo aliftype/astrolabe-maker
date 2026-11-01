@@ -1976,8 +1976,8 @@ function drawThrone(ctx: GraphicsContext, astrolabe: Astrolabe): void {
 }
 
 /**
- * Returns the SVG of the front of the mater's back plate: its outline with the throne, the nauticum in the womb and
- * the pivot. The limb, made separately, is joined on top of it.
+ * Returns the SVG of the front of the mater's back plate: its outline with the throne, the nauticum or a horizons plate
+ * in the womb, and the pivot. The limb, made separately, is joined on top of it.
  */
 export function createMater(fonts: FontSet, astrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
@@ -1992,9 +1992,13 @@ export function createMater(fonts: FontSet, astrolabe: Astrolabe): string {
   SVGToolKit.drawMaterOutline(ctx, astrolabe);
   ctx.restore();
 
-  if (astrolabe.hasNauticum) {
+  if (astrolabe.womb === 'nauticum') {
     ctx.save();
     buildNauticum(ctx, fonts, astrolabe);
+    ctx.restore();
+  } else if (astrolabe.womb === 'horizon-plate') {
+    ctx.save();
+    buildPlate(ctx, fonts, astrolabe, true);
     ctx.restore();
   }
 

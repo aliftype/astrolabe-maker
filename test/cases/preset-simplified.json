@@ -12,7 +12,7 @@
     "shapeOption": "classic",
     "zodiacSymbols": false,
     "showRegistrationMarks": true,
-    "hasNauticum": false,
+    "womb": "blank",
     "showHorizonPlate": false,
     "showTimeCorrection": true,
     "hourMarkings": "roman",

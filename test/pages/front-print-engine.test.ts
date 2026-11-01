@@ -476,7 +476,7 @@ describe('FrontPrintEngine', () => {
     // The plate's almucantars and houses with the limb's degrees and hours and the horizons plate, then the nauticum.
     const settingsList: Partial<Astrolabe>[] = [
       { degreeScaleType: '0-360', hourMarkings: 'digits' },
-      { hasNauticum: true },
+      { womb: 'nauticum' },
     ];
     for (const settings of settingsList) {
       const a = Object.assign(new Astrolabe(), settings);
@@ -495,7 +495,7 @@ describe('FrontPrintEngine', () => {
   it('fits abjad labels inside the nauticum cells without touching ticks or borders', () => {
     const a = new Astrolabe();
     a.scaleNumerals = 'abjad';
-    a.hasNauticum = true;
+    a.womb = 'nauticum';
     const svg = FrontPrintEngine.createMater(fonts, a);
     // Measure inwards from the box edge. The ticks start at 20 units, 5° ticks end at 12 and the outer line sits at
     // 4.
@@ -521,7 +521,7 @@ describe('FrontPrintEngine', () => {
 
   it('localises the nauticum directions and stretches each Arabic name to a third of its side', () => {
     const a = new Astrolabe();
-    a.hasNauticum = true;
+    a.womb = 'nauticum';
     const latin = ['SEPTENTRIO', 'MERIDIES', 'OCCIDENS', 'ORIENS'];
     const latinTexts = placedTexts(FrontPrintEngine.createMater(fonts, a)).filter(({ text }) => latin.includes(text));
     expect(latinTexts.map(({ text }) => text)).to.deep.equal(latin);

@@ -1,1 +1,1 @@
-{ "components": ["AstrolabeMater", "AstrolabeLimb"], "settings": { "hasNauticum": true } }
+{ "components": ["AstrolabeMater", "AstrolabeLimb"], "settings": { "womb": "nauticum" } }

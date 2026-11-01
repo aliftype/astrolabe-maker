@@ -305,9 +305,12 @@ front-limb-numbering-tooltip =
     .title = { front-limb-numbering }
 front-limb-numbering-5 = Every { 5 }°
 front-limb-numbering-10 = Every { 10 }°
-front-nauticum = Show nauticum
-front-nauticum-tooltip =
-    .title = Show nauticum inside the mater
+front-womb = Womb
+front-womb-tooltip =
+    .title = What to draw inside the mater
+front-womb-blank = Blank
+front-womb-nauticum = Nauticum
+front-womb-horizon-plate = Horizons plate
 
 ## Back tab
 

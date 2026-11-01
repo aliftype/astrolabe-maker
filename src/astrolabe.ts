@@ -34,6 +34,7 @@ export type ShapeOption = (typeof Astrolabe.SHAPEOPTIONS)[number][0];
 export type HourMarkings = (typeof Astrolabe.HOUROPTIONS)[number][0];
 export type DegreeScaleType = (typeof Astrolabe.DEGREESCALEOPTIONS)[number][0];
 export type LimbNumbering = (typeof Astrolabe.LIMBNUMBERINGOPTIONS)[number][0];
+export type WombOption = (typeof Astrolabe.WOMBOPTIONS)[number][0];
 export type DegreeInterval = (typeof Astrolabe.ALTITUDEINTERVALOPTIONS)[number][0];
 export type AlmucantarNumbers = (typeof Astrolabe.ALMUCANTARNUMBERSOPTIONS)[number][0];
 export type HorizonPlateStyle = (typeof Astrolabe.HORIZONPLATESTYLEOPTIONS)[number][0];
@@ -105,6 +106,11 @@ export class Astrolabe {
   static readonly LIMBNUMBERINGOPTIONS = [
     [5, 'front-limb-numbering-5'],
     [10, 'front-limb-numbering-10'],
+  ] as const;
+  static readonly WOMBOPTIONS = [
+    ['blank', 'front-womb-blank'],
+    ['nauticum', 'front-womb-nauticum'],
+    ['horizon-plate', 'front-womb-horizon-plate'],
   ] as const;
   static readonly HORIZONPLATESTYLEOPTIONS = [
     ['half', 'plates-horizon-style-half'],
@@ -495,10 +501,11 @@ export class Astrolabe {
   showZodiacAndCalendar: boolean;
   /** Gregorian month names for Arabic inscriptions. */
   arabicMonths: ArabicMonths;
-  /** Show the quadratum nauticum inside the rim. */
-  hasNauticum: boolean;
+  /** Leave the womb blank or add the quadratum nauticum or a plate of horizons. */
+  womb: WombOption;
   /** show horizon plate */
   showHorizonPlate: boolean;
+  /** Applies to the separate plate and to the horizons drawn inside the mater. */
   horizonPlateStyle: HorizonPlateStyle = 'full';
   /** Draw one plate for the main location or a set of plates. */
   plateMode: PlateMode;
@@ -617,7 +624,7 @@ export class Astrolabe {
     this.horizontalShadowUnit = 'gnomon';
     this.showZodiacAndCalendar = true;
     this.arabicMonths = 'syriac';
-    this.hasNauticum = false;
+    this.womb = 'blank';
     this.showHorizonPlate = false;
     this.plateMode = 'one';
     this.plateSetBy = 'latitudes';

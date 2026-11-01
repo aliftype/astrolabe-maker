@@ -28,6 +28,7 @@ import {
   type TopLeft,
   type TopRight,
   type UnequalHourNumbers,
+  type WombOption,
 } from '../astrolabe.ts';
 import type { MessageId } from './messages.ts';
 
@@ -189,11 +190,12 @@ export const FRONT_CONTROLS: Control[] = [
     enabled: (a) => a.degreeScaleType !== 'none',
   },
   {
-    kind: 'checkbox',
-    label: 'front-nauticum',
-    title: 'front-nauticum-tooltip',
-    get: (a) => a.hasNauticum,
-    set: (a, v) => (a.hasNauticum = v),
+    kind: 'select',
+    label: 'front-womb',
+    title: 'front-womb-tooltip',
+    options: Astrolabe.WOMBOPTIONS,
+    get: (a) => a.womb,
+    set: (a, value: WombOption) => (a.womb = value),
   },
 ];
 
@@ -347,7 +349,7 @@ export const PLATES_CONTROLS: Control[] = [
     options: Astrolabe.HORIZONPLATESTYLEOPTIONS,
     get: (a) => a.horizonPlateStyle,
     set: (a, value: HorizonPlateStyle) => (a.horizonPlateStyle = value),
-    enabled: (a) => a.showHorizonPlate,
+    enabled: (a) => a.showHorizonPlate || a.womb === 'horizon-plate',
   },
 ];
 
