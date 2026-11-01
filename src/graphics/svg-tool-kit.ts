@@ -549,8 +549,19 @@ export function buildMaterThrone(ctx: GraphicsContext, astrolabe: Astrolabe): vo
     () => ctx.arc(38, -(outerRadius - 10), 38, toRadians(90), toRadians(-90), true),
   ];
 
+  // The fill ends on the line that touches the top of the womb, cutting the sides where they cross it.
+  const cut = Math.asin(Math.min(1, (outerRadius - 10 - innerRadius) / 38));
+
   // ================ Draw Throne =================
-  fillThrone(ctx, () => arcs.forEach((arc) => arc()), -(outerRadius + 28));
+  fillThrone(
+    ctx,
+    () => {
+      arcs[0]();
+      ctx.arc(-38, -(outerRadius - 10), 38, toRadians(-90), -Math.PI - cut, true);
+      ctx.arc(38, -(outerRadius - 10), 38, cut, toRadians(-90), true);
+    },
+    -(outerRadius + 28),
+  );
   ctx.beginPath();
   ctx.arc(0, -(outerRadius + 28), SHACKLE_RADIUS, 0, 2 * Math.PI);
   ctx.stroke();
