@@ -32,7 +32,6 @@
   --top-bar: light-dark(#eee, #3c3c3c);
   --input: light-dark(#eee, #333);
   --hover: light-dark(#e1e1e1, #2f2f2f);
-  --menu: light-dark(#f0f0f0, #333);
   --tool-hover: light-dark(#eee, #333);
   --tool-active: light-dark(#ccc, #555);
   --button: light-dark(#ddd, #666);
@@ -73,6 +72,22 @@ body {
   height: 100vh;
 }
 
+[hidden] {
+  display: none !important;
+}
+
+button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
 .icon {
   stroke-width: 1.7px;
 }
@@ -86,10 +101,6 @@ textarea {
   background: var(--input);
   color: inherit;
   font: inherit;
-}
-
-input[aria-invalid='true'] {
-  color: var(--error);
 }
 
 /* Replace the native dropdown arrow and number steppers. */
@@ -128,12 +139,7 @@ select + svg {
 
 .stepper button {
   display: block;
-  padding: 0;
-  border: none;
-  background: none;
-  color: inherit;
   line-height: 0;
-  cursor: pointer;
 }
 
 .stepper svg {
@@ -164,19 +170,19 @@ header {
 /* The theme button and the language menu are at the far end of the menu bar. */
 #themeButton {
   margin-inline-start: auto;
-  padding: 0.4rem 0.6rem;
-  border: none;
-  border-radius: 5px;
-  background: none;
-  color: inherit;
-  cursor: pointer;
 }
 
-#themeButton:hover {
+#menubar > * {
+  padding: 0.4rem 0.6rem;
+  border-radius: 5px;
+}
+
+#menubar > :hover,
+.menu:has(select:open) {
   background: var(--hover);
 }
 
-:is(#themeButton, .menu) svg {
+#menubar svg {
   display: block;
   width: 1.25rem;
   height: 1.25rem;
@@ -187,13 +193,7 @@ header {
  * after selection.
  */
 .menu {
-  padding: 0.4rem 0.6rem;
-  border-radius: 5px;
   user-select: none;
-}
-
-.menu:is(:hover, :has(select:open)) {
-  background: var(--hover);
 }
 
 .menu:has(select:focus-visible) {
@@ -223,17 +223,16 @@ header {
   box-shadow: 1px 1px 5px #0006;
 }
 
-#toolbar button {
+#toolbar button,
+.place button {
   display: grid;
   place-items: center;
+}
+
+#toolbar button {
   width: 2.4rem;
   height: 2.1rem;
-  padding: 0;
-  border: none;
-  background: none;
-  color: inherit;
   fill: var(--panel);
-  cursor: pointer;
   transition: 0.15s;
 }
 
@@ -247,12 +246,15 @@ header {
   border-end-end-radius: 0.65em;
 }
 
-#toolbar button:hover {
+#toolbar button:hover,
+#zoomLevel:is(:hover, :open),
+.place button:not(:disabled):hover {
   background: var(--tool-hover);
   fill: var(--tool-hover);
 }
 
-#toolbar button:active {
+#toolbar button:active,
+.place button:not(:disabled):active {
   background: var(--tool-active);
   fill: var(--tool-active);
 }
@@ -268,10 +270,6 @@ header {
   background: none;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-}
-
-#zoomLevel:is(:hover, :open) {
-  background: var(--tool-hover);
 }
 
 #toolbar [data-action='print-all'] svg {
@@ -291,16 +289,20 @@ header {
 #status {
   flex-basis: 100%;
   margin: 0 0 0.3em;
+}
+
+.error,
+input[aria-invalid='true'] {
   color: var(--error);
 }
 
-.place p {
+.place p,
+#preview p {
   margin: 0;
-  color: var(--error);
 }
 
-#status:empty,
-.place p:empty {
+.error:empty,
+.panel fieldset:empty {
   display: none;
 }
 
@@ -322,32 +324,22 @@ main {
   padding-top: 1em;
 }
 
-#tabs button,
-#settingsTab {
+.tab {
   display: flex;
   align-items: center;
   width: 3em;
   height: 2.8em;
-  border: none;
   background: var(--panel);
   color: var(--muted);
   box-shadow: 0 3px 8px #0006;
-  cursor: pointer;
   transition: width 120ms;
 }
 
 #tabs button {
   justify-content: flex-end;
-  padding: 0;
   padding-inline-end: 0.25em;
   border-start-end-radius: 0.8em;
   border-end-end-radius: 0.8em;
-  /* Clip the shadow on the panel side so the selected tab appears connected to its panel. */
-  clip-path: inset(-1em -1em -1em 0);
-}
-
-#tabs button:dir(rtl) {
-  clip-path: inset(-1em 0 -1em -1em);
 }
 
 #settingsTab {
@@ -356,31 +348,34 @@ main {
   justify-self: end;
   justify-content: flex-start;
   margin-top: 1em;
-  padding: 0;
   padding-inline-start: 0.25em;
   border-start-start-radius: 0.8em;
   border-end-start-radius: 0.8em;
-  clip-path: inset(-1em 0 -1em -1em);
   fill: currentColor;
 }
 
+/* Clip the shadow on the panel side so the selected tab appears connected to its panel. */
+#tabs button,
 #settingsTab:dir(rtl) {
   clip-path: inset(-1em -1em -1em 0);
 }
 
-#tabs button:hover,
-#settingsTab:hover {
+#tabs button:dir(rtl),
+#settingsTab {
+  clip-path: inset(-1em 0 -1em -1em);
+}
+
+.tab:hover {
   width: 3.2em;
 }
 
-#tabs button[aria-selected='true'],
-#settingsTab[aria-expanded='true'] {
+.tab[aria-selected='true'],
+.tab[aria-expanded='true'] {
   z-index: 2;
   color: inherit;
 }
 
-#tabs svg,
-#settingsTab svg {
+.tab svg {
   width: 2.2em;
   height: 2.2em;
 }
@@ -402,17 +397,15 @@ main {
   grid-area: settings-panel;
 }
 
-.panel > div {
+.panel > div,
+.panel fieldset {
   display: flex;
   flex-direction: column;
   gap: 0.6em;
 }
 
-.panel > div[hidden] {
-  display: none;
-}
-
-.panel h2 {
+.panel h2,
+dialog.info h2 {
   margin: 0;
   font-size: 1.25em;
 }
@@ -421,7 +414,8 @@ main {
   margin-top: 0.6em;
 }
 
-.panel label {
+.panel label,
+.panel .row {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -433,23 +427,10 @@ main {
   width: 4em;
 }
 
-.panel .row {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5em;
-}
-
 .panel fieldset {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6em;
   margin: 0;
   padding: 0;
   border: none;
-}
-
-.panel fieldset:empty {
-  display: none;
 }
 
 .place {
@@ -480,29 +461,10 @@ main {
 }
 
 .place button {
-  display: grid;
   grid-area: 1 / 2 / 3;
-  place-items: center;
   width: 1.6rem;
   height: 1.6rem;
-  padding: 0;
-  border: none;
   border-radius: 0.4em;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-}
-
-.place button:not(:disabled):hover {
-  background: var(--tool-hover);
-}
-
-.place button:not(:disabled):active {
-  background: var(--tool-active);
-}
-
-.place button:disabled {
-  cursor: default;
 }
 
 .place svg {
@@ -556,7 +518,9 @@ main {
 }
 
 .panel :disabled,
-.panel label:has(:disabled) {
+.panel label:has(:disabled),
+#preview .empty,
+dialog.info .version {
   color: var(--muted);
 }
 
@@ -593,15 +557,15 @@ main {
 
 /* The pages have the paper's size at a zoom of 1. */
 #preview svg {
-  display: block;
   zoom: var(--zoom, 1);
   background: var(--page);
   user-select: none;
 }
 
-/* Lay out the pages' text left to right, whatever the direction of the interface. */
+/* Keep page content left to right in either interface direction. */
 #preview svg,
 #print svg {
+  display: block;
   direction: ltr;
 }
 
@@ -630,16 +594,6 @@ main {
   fill: var(--page-shade);
 }
 
-#preview .empty {
-  margin: 0;
-  color: var(--muted);
-}
-
-#preview .error {
-  margin: 0;
-  color: var(--error);
-}
-
 dialog.info {
   max-width: 40em;
   padding: 1em 1.5em;
@@ -660,14 +614,8 @@ dialog.info::backdrop {
   gap: 24px;
 }
 
-dialog.info h2 {
-  margin: 0;
-  font-size: 1.25em;
-}
-
 dialog.info .version {
   margin: 0.2em 0 0.8em;
-  color: var(--muted);
 }
 
 .info-footer {
@@ -679,12 +627,9 @@ dialog.info .version {
 
 dialog.info button {
   padding: 0.35em 2em;
-  border: none;
   border-radius: 1em;
   background: var(--button);
-  color: inherit;
   font: inherit;
-  cursor: pointer;
 }
 
 dialog.info button:hover {
@@ -714,9 +659,5 @@ dialog.info button:active {
 
   #print .page {
     break-after: page;
-  }
-
-  #print svg {
-    display: block;
   }
 }

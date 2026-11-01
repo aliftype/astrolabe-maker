@@ -460,8 +460,7 @@ function selectTab(tab: Tab): void {
 }
 
 for (const tab of TABS) {
-  const button = document.createElement('button');
-  button.type = 'button';
+  const button = Object.assign(document.createElement('button'), { type: 'button', className: 'tab' });
   button.setAttribute('role', 'tab');
   localize(button, tab.button);
   button.innerHTML = tab.icon;
