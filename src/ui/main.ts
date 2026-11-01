@@ -154,7 +154,7 @@ const fontFile = document.querySelector<HTMLInputElement>('#fontFile')!;
 const inscriptionFeatures = document.querySelector<HTMLDivElement>('#inscriptionFeatures')!;
 const inscriptionNumberFeatures = document.querySelector<HTMLDivElement>('#inscriptionNumberFeatures')!;
 const cityList = document.querySelector<HTMLDataListElement>('#cities')!;
-const presets = document.querySelector<HTMLDivElement>('#presets')!;
+const presets = document.querySelector<HTMLSelectElement>('#presets')!;
 const status = document.querySelector<HTMLParagraphElement>('#status')!;
 const printArea = document.querySelector<HTMLDivElement>('#print')!;
 
@@ -506,7 +506,9 @@ settingsTab.innerHTML = settingsIcon;
 // The style sheet shows the chevron for the section's state and the writing direction.
 for (const summary of settingsPanel.querySelectorAll('summary'))
   summary.insertAdjacentHTML('afterbegin', closedIcon + closedRightToLeftIcon + openIcon);
-for (const select of document.querySelectorAll('select')) select.insertAdjacentHTML('afterend', dropDownIcon);
+for (const select of document.querySelectorAll('select:not(.menu select)'))
+  select.insertAdjacentHTML('afterend', dropDownIcon);
+document.querySelector('#languageMenu')!.insertAdjacentHTML('beforebegin', languageIcon);
 for (const field of document.querySelectorAll<HTMLInputElement>('input[type=number]'))
   field.after(createStepper(field));
 
@@ -940,41 +942,29 @@ document.addEventListener('fullscreenchange', () => {
   fullScreenButton.setAttribute('aria-pressed', String(isFullScreen));
 });
 
-for (const preset of PRESETS) {
-  const item = document.createElement('button');
-  item.type = 'button';
-  localize(item, preset.id);
-  item.addEventListener('click', () => {
-    activePreset = preset;
-    applyPreset(astrolabe, preset);
-    changed();
-  });
-  presets.append(item);
-}
+for (const [index, preset] of PRESETS.entries()) presets.append(localize(new Option('', String(index)), preset.id));
 
-// Close the menu on selection, on an outside click or when another menu opens.
-const menus = [...document.querySelectorAll<HTMLDetailsElement>('details.menu')];
-for (const menu of menus) {
-  menu.addEventListener('toggle', () => {
-    if (menu.open) for (const other of menus) if (other !== menu) other.open = false;
+/** Reset the menu after each choice so the same item can be selected again. */
+function onMenuChoice(menu: HTMLSelectElement, run: (item: string) => void): void {
+  menu.addEventListener('change', () => {
+    run(menu.value);
+    menu.selectedIndex = 0;
   });
 }
-document.addEventListener('click', (event) => {
-  const target = event.target as Element;
-  for (const menu of menus) {
-    if (menu.open && (!menu.contains(target) || target.closest('.menu-items :is(button, a, label)'))) menu.open = false;
-  }
+onMenuChoice(document.querySelector('#fileMenu')!, (action) => ACTIONS[action]());
+onMenuChoice(presets, (index) => {
+  activePreset = PRESETS[Number(index)];
+  applyPreset(astrolabe, activePreset);
+  changed();
+});
+onMenuChoice(document.querySelector('#helpMenu')!, (item) => {
+  if (item === 'assembly') Object.assign(document.createElement('a'), { href: assemblyUrl, download: '' }).click();
+  else document.querySelector<HTMLDialogElement>(`#${item}`)!.showModal();
 });
 
-for (const button of document.querySelectorAll<HTMLButtonElement>('[data-dialog]')) {
-  button.addEventListener('click', () =>
-    document.querySelector<HTMLDialogElement>(`#${button.dataset.dialog}`)!.showModal(),
-  );
-}
 for (const element of document.querySelectorAll('[data-l10n-id=dialog-version]')) {
   localize(element, 'dialog-version', { version });
 }
-document.querySelector<HTMLAnchorElement>('#assembly')!.href = assemblyUrl;
 const TOOLBAR_ICONS: Record<string, string> = {
   save: saveIcon,
   'print-all': printIcon + printIcon,
@@ -987,7 +977,6 @@ const TOOLBAR_ICONS: Record<string, string> = {
 for (const button of document.querySelectorAll<HTMLButtonElement>('#toolbar [data-action]')) {
   button.innerHTML = TOOLBAR_ICONS[button.dataset.action!];
 }
-document.querySelector('#languageMenu > summary')!.innerHTML = languageIcon;
 
 /** Themes in toggle order. */
 const THEMES: { scheme: string; icon: string; name: MessageId }[] = [
@@ -1014,15 +1003,16 @@ refresh();
 selectTab(activeTab);
 saveSettings();
 
-// Use the language chosen in the View menu: the browser's, unless another was picked on an earlier visit.
-const languageInputs = [...document.querySelectorAll<HTMLInputElement>('[name=language]')];
+// Use the saved language or the browser default.
+const languageMenu = document.querySelector<HTMLSelectElement>('#languageMenu')!;
 let savedLanguage: string | null = null;
 try {
   savedLanguage = localStorage.getItem(LANGUAGE_KEY);
 } catch {
   // If browser storage is unavailable, the interface follows the browser's language.
 }
-(languageInputs.find(({ value }) => value === savedLanguage) ?? languageInputs[0]).checked = true;
+languageMenu.value = savedLanguage ?? 'auto';
+if (languageMenu.selectedIndex < 0) languageMenu.value = 'auto';
 /** Refresh feature names, city names and coordinates after a language change. */
 function localizeFields(): void {
   showInscriptionFont();
@@ -1032,17 +1022,15 @@ function localizeFields(): void {
 
 setLanguage(savedLanguage ?? 'auto');
 localizeFields();
-for (const input of languageInputs) {
-  input.addEventListener('change', () => {
-    setLanguage(input.value);
-    localizeFields();
-    try {
-      localStorage.setItem(LANGUAGE_KEY, input.value);
-    } catch {
-      // Apply the language even if the browser cannot save it.
-    }
-  });
-}
+languageMenu.addEventListener('change', () => {
+  setLanguage(languageMenu.value);
+  localizeFields();
+  try {
+    localStorage.setItem(LANGUAGE_KEY, languageMenu.value);
+  } catch {
+    // Apply the language even if the browser cannot save it.
+  }
+});
 
 l10n.connectRoot(document.documentElement);
 await l10n.translateRoots();

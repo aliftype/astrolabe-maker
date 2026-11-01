@@ -11,38 +11,39 @@
   <body hidden>
     <header>
       <div id="menubar">
-        <details class="menu">
-          <summary data-l10n-id="menu-file"></summary>
-          <div class="menu-items">
-            <button type="button" data-action="save" data-l10n-id="menu-file-save"></button>
-            <button type="button" data-action="print-all" data-l10n-id="menu-file-print-all"></button>
-            <button type="button" data-action="print-current" data-l10n-id="menu-file-print-current"></button>
-          </div>
-        </details>
-        <details class="menu">
-          <summary data-l10n-id="menu-presets"></summary>
-          <div class="menu-items" id="presets"></div>
-        </details>
-        <details class="menu">
-          <summary data-l10n-id="menu-help"></summary>
-          <div class="menu-items">
-            <button type="button" data-dialog="about" data-l10n-id="menu-help-about"></button>
-            <button type="button" data-dialog="help" data-l10n-id="menu-help-program-help"></button>
-            <button type="button" data-dialog="resources" data-l10n-id="menu-help-resources"></button>
-            <a id="assembly" download data-l10n-id="menu-help-assembly"></a>
-          </div>
-        </details>
+        <label class="menu">
+          <span data-l10n-id="menu-file"></span>
+          <select id="fileMenu">
+            <option hidden disabled selected></option>
+            <option value="save" data-l10n-id="menu-file-save"></option>
+            <option value="print-all" data-l10n-id="menu-file-print-all"></option>
+            <option value="print-current" data-l10n-id="menu-file-print-current"></option>
+          </select>
+        </label>
+        <label class="menu">
+          <span data-l10n-id="menu-presets"></span>
+          <select id="presets">
+            <option hidden disabled selected></option>
+          </select>
+        </label>
+        <label class="menu">
+          <span data-l10n-id="menu-help"></span>
+          <select id="helpMenu">
+            <option hidden disabled selected></option>
+            <option value="about" data-l10n-id="menu-help-about"></option>
+            <option value="help" data-l10n-id="menu-help-program-help"></option>
+            <option value="resources" data-l10n-id="menu-help-resources"></option>
+            <option value="assembly" data-l10n-id="menu-help-assembly"></option>
+          </select>
+        </label>
         <button type="button" id="themeButton"></button>
-        <details class="menu" id="languageMenu">
-          <summary data-l10n-id="menu-language"></summary>
-          <div class="menu-items">
-            <label
-              ><input type="radio" name="language" value="auto" checked /><span data-l10n-id="menu-language-auto"></span
-            ></label>
-            <label lang="en"><input type="radio" name="language" value="en" />English</label>
-            <label lang="ar"><input type="radio" name="language" value="ar" />العربية</label>
-          </div>
-        </details>
+        <label class="menu">
+          <select id="languageMenu" data-l10n-id="menu-language">
+            <option value="auto" data-l10n-id="menu-language-auto"></option>
+            <option value="en" lang="en">English</option>
+            <option value="ar" lang="ar">العربية</option>
+          </select>
+        </label>
       </div>
       <p id="status" role="status"></p>
     </header>
