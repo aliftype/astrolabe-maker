@@ -1,6 +1,7 @@
 {
   "components": [
     "AstrolabeMater",
+    "AstrolabeRing",
     "AstrolabeLimb",
     "AstrolabePlate",
     "AstrolabeBack",

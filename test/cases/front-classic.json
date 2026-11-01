@@ -1,4 +1,4 @@
 {
-  "components": ["AstrolabeMater", "AstrolabeLimb"],
+  "components": ["AstrolabeMater", "AstrolabeRing", "AstrolabeLimb"],
   "settings": { "shapeOption": "classic", "showHousesofHeavenLines": false }
 }

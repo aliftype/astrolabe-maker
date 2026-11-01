@@ -80,14 +80,15 @@ const MM = 72 / 25.4;
 const LAYER_GAP = 20 * MM;
 
 /**
- * Centre the layers on the pivot and omit registration marks. The 3 mm limb surrounds a 1.5 mm plate and rete. Limit
- * the tab to the plate thickness so the rete can turn. Keep the limb and base together in the exploded view.
+ * Centre the layers on the pivot. Fit the tab of the plain ring into the plate notch and put the limb above it. Keep
+ * the mater layers together in the exploded view.
  */
 function modelParts(fonts: FontSet, astrolabe: Astrolabe): ModelPart[] {
   const part = withSettings(astrolabe, { showRegistrationMarks: false, paperSize: 'letter' });
   const mater = FrontPrintEngine.createMater(fonts, part);
   const back = BackPrintEngine.createBack(fonts, part);
   const alidade = RulePrintEngine.createAlidade(fonts, part);
+  const ring = FrontPrintEngine.createRing(fonts, part);
   const limb = FrontPrintEngine.createLimb(fonts, part);
   const plate = FrontPrintEngine.createPlate(fonts, FrontPrintEngine.plateSides(part)[0]);
   const rete = RetePrintEngine.createRete(fonts, part);
@@ -98,8 +99,8 @@ function modelParts(fonts: FontSet, astrolabe: Astrolabe): ModelPart[] {
   return [
     { shape: mater, face: mater, backFace: back, base: 0, thickness: 1.5 * MM },
     { shape: alidade, face: alidade, base: layer(-1), thickness: 2 * MM, facesBack: true },
-    { shape: FrontPrintEngine.createLimbShape(fonts, part), face: limb, base: 1.5 * MM, thickness: 3 * MM },
-    { shape: FrontPrintEngine.createLimbTabShape(fonts, part), face: limb, base: 1.5 * MM, thickness: 1.5 * MM },
+    { shape: ring, face: ring, base: 1.5 * MM, thickness: 1.5 * MM },
+    { shape: FrontPrintEngine.createLimbShape(fonts, part), face: limb, base: 3 * MM, thickness: 1.5 * MM },
     { shape: plate, face: plate, base: 1.5 * MM + layer(1), thickness: 1.5 * MM },
     {
       shape: isFilm ? RetePrintEngine.createFilmShape(fonts, part) : rete,
@@ -154,6 +155,7 @@ export function createTabs(fonts: FontSet, astrolabe: Astrolabe): Tab[] {
       controls: FRONT_CONTROLS,
       pages: [
         { file: 'AstrolabeMater.svg', createPage: () => FrontPrintEngine.createMater(fonts, astrolabe) },
+        { file: 'AstrolabeRing.svg', createPage: () => FrontPrintEngine.createRing(fonts, astrolabe) },
         { file: 'AstrolabeLimb.svg', createPage: () => FrontPrintEngine.createLimb(fonts, astrolabe) },
       ],
     },

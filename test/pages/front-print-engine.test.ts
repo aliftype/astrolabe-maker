@@ -542,7 +542,7 @@ describe('FrontPrintEngine', () => {
     }
   });
 
-  it('models the limb as a rim and throne with a tab matching the plate notch', () => {
+  it('fits the plain ring to the plate outline and the limb to the plate circle', () => {
     /** Collect white fills and their winding rules. */
     const fills = (svg: string) =>
       [...svg.matchAll(/<path d="([^"]*)" fill="#ffffff"( fill-rule="evenodd")?\/>/g)].map(([, d, evenOdd]) => ({
@@ -554,34 +554,29 @@ describe('FrontPrintEngine', () => {
       const a = new Astrolabe();
       a.showRegistrationMarks = false;
       a.shapeOption = shapeOption;
-      const [throne, ring, ...rest] = fills(FrontPrintEngine.createLimbShape(fonts, a));
       const [materThrone, materOutline] = fills(FrontPrintEngine.createMater(fonts, a));
       const [plateOutline] = fills(FrontPrintEngine.createPlate(fonts, a));
-      const [tab] = fills(FrontPrintEngine.createLimbTabShape(fonts, a));
-      expect(throne, shapeOption).to.deep.equal(materThrone);
-      // The plates' and the mater's outlines have the hole for the pin, which the limb has not.
+      // Only the plate and mater outlines include the pin hole.
       const pinHole = 'M311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396';
-      expect(ring, shapeOption).to.deep.equal({
-        d: `M522 396A216 216 0 0 1 90 396A216 216 0 0 1 522 396${materOutline.d.replace(pinHole, '')}`,
-        isEvenOdd: true,
-      });
-      expect(rest, shapeOption).to.deep.equal([]);
-      // The retaining tab spans the shorter arc of the plate notch.
-      expect(tab.d, shapeOption).to.equal(
-        plateOutline.d.replace(pinHole, '').replace('A216 216 0 1 0', 'A216 216 0 0 1'),
-      );
+      const outline = materOutline.d.replace(pinHole, '');
+      const ring = FrontPrintEngine.createRing(fonts, a);
+      expect(fills(ring), shapeOption).to.deep.equal([
+        materThrone,
+        { d: plateOutline.d.replace(pinHole, '') + outline, isEvenOdd: true },
+      ]);
+      expect(ring, shapeOption).not.to.include('<text');
+      expect(fills(FrontPrintEngine.createLimbShape(fonts, a)), shapeOption).to.deep.equal([
+        materThrone,
+        { d: `M522 396A216 216 0 0 1 90 396A216 216 0 0 1 522 396${outline}`, isEvenOdd: true },
+      ]);
     }
   });
 
-  it('leaves the plate area open inside the limb and marks the centre', () => {
+  it('leaves the plate circle open inside the limb and marks the centre', () => {
     const a = new Astrolabe();
     a.showRegistrationMarks = false;
     const limb = FrontPrintEngine.createLimb(fonts, a);
-    // The plates' outline, with the hole for the pin, is the first thing drawn on a plate.
-    const [, outline] = FrontPrintEngine.createPlate(fonts, a).match(
-      /<path d="([^"]*?)M311 396[^"]*" fill="#ffffff" fill-rule="evenodd"\/>/,
-    )!;
-    expect(limb).to.include(`<clipPath id="clip0"><path d="${outline}M`);
+    expect(limb).to.include('<clipPath id="clip0"><path d="M522 396A216 216 0 0 1 90 396A216 216 0 0 1 522 396M');
     expect(limb).to.match(/<clipPath id="clip0"><path d="[^"]*" clip-rule="evenodd"\/>/);
     expect(limb).to.include('<g fill="none" stroke-miterlimit="10"');
     expect(limb.split('<g fill="none"')[1].split('\n')[1]).to.equal('<g clip-path="url(#clip0)">');
@@ -591,12 +586,13 @@ describe('FrontPrintEngine', () => {
     );
   });
 
-  it('shows the back plate inside the limb on the assembled mater', () => {
+  it('assembles the mater from the base, retaining ring, limb and womb engraving', () => {
     const a = new Astrolabe();
     a.showRegistrationMarks = false;
     a.womb = 'nauticum';
     /** Ignore grouping because clip IDs depend on the page. */
     const drawn = (svg: string) => svg.split('\n').filter((line) => /^<(path|text) /.test(line));
+    const ring = drawn(FrontPrintEngine.createRing(fonts, a));
     // The limb's page ends with the cross at its centre.
     const limb = drawn(FrontPrintEngine.createLimb(fonts, a)).slice(0, -2);
     const mater = FrontPrintEngine.createAssembledMater(fonts, a);
@@ -604,7 +600,8 @@ describe('FrontPrintEngine', () => {
     // Each plate starts with its outline.
     const plateOutline = drawn(FrontPrintEngine.createPlate(fonts, a))[0];
     expect(lines[0]).to.equal(plateOutline);
-    expect(lines.slice(1, limb.length + 1)).to.deep.equal(limb);
+    expect(lines.slice(1, ring.length + 1)).to.deep.equal(ring);
+    expect(lines.slice(ring.length + 1, ring.length + limb.length + 1)).to.deep.equal(limb);
     // The womb follows the plate outline without the pin hole.
     const [, outline] = plateOutline.match(/^<path d="([^"]*?)M311 396[^"]*" fill="#ffffff" fill-rule="evenodd"\/>$/)!;
     const [, clip] = mater.match(new RegExp(`<clipPath id="(clip\\d+)"[^>]*><path d="${outline}"/></clipPath>`))!;

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 595.276 841.89">
-<defs><clipPath id="clip0"><path d="M314.64 611.827A216 216 0 1 0 297.36 611.827L297.36 601.2L314.64 601.2ZM-306 -396L918 -396L918 1188L-306 1188Z" clip-rule="evenodd"/></clipPath><clipPath id="clip1" clip-path="url(#clip0)"><path d="M558 396A252 252 0 0 1 54 396A252 252 0 0 1 558 396M-306 -396L918 -396L918 1188L-306 1188Z" clip-rule="evenodd"/></clipPath></defs>
+<defs><clipPath id="clip0"><path d="M522 396A216 216 0 0 1 90 396A216 216 0 0 1 522 396M-306 -396L918 -396L918 1188L-306 1188Z" clip-rule="evenodd"/></clipPath><clipPath id="clip1" clip-path="url(#clip0)"><path d="M558 396A252 252 0 0 1 54 396A252 252 0 0 1 558 396M-306 -396L918 -396L918 1188L-306 1188Z" clip-rule="evenodd"/></clipPath></defs>
 <g fill="none" stroke-miterlimit="10" font-family="'Nimbus Roman', 'Nimbus Roman No9 L', 'TeX Gyre Termes', 'Times New Roman', Times, serif" xml:space="preserve" transform="translate(-8.362 24.945)">
 <g class="registration-marks">
 <path d="M0 792L0 0L612 0L612 792Z" fill="#ffffff"/>
@@ -615,7 +615,7 @@
 <text transform="matrix(0.985 -0.174 0.174 0.985 267.624 178.357)" font-size="8" text-anchor="middle" fill="#000000">5</text>
 <text transform="matrix(0.988 -0.156 0.156 0.988 271.534 177.704)" font-size="8" text-anchor="middle" fill="#000000">0</text>
 </g>
-<path d="M314.64 611.827A216 216 0 1 0 297.36 611.827L297.36 601.2L314.64 601.2Z" stroke="#000000" stroke-width="0.1"/>
+<path d="M522 396A216 216 0 0 1 90 396A216 216 0 0 1 522 396" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 399L306 393" stroke="#000000" stroke-width="0.1"/>
 <path d="M303 396L309 396" stroke="#000000" stroke-width="0.1"/>
 </g>

@@ -1,1 +1,1 @@
-{ "components": ["AstrolabeMater", "AstrolabeLimb", "AstrolabePlate"], "settings": {} }
+{ "components": ["AstrolabeMater", "AstrolabeRing", "AstrolabeLimb", "AstrolabePlate"], "settings": {} }

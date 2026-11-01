@@ -1927,18 +1927,37 @@ function computeHousesofHeaven(ctx: GraphicsContext, fonts: FontSet, astrolabe: 
 }
 
 /**
- * The tab inside the limb at the bottom that holds the plates, and the notch at the bottom of each plate that takes
- * it, as shares of the plate's radius.
+ * Tab and notch dimensions as fractions of the plate radius. The tab at the bottom of the ring holds the plate in
+ * place.
  */
 const PLATE_TAB = { width: 0.08, depth: 0.05 };
 
-/** Trace the notched plate outline or, for isTab, the matching tab. */
-function tracePlateOutline(ctx: GraphicsContext, astrolabe: Astrolabe, isTab = false): void {
+/** Start at the inner edge of the limb, where the rete turns. */
+function traceLimbEdge(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+  ctx.beginPath();
+  ctx.arc(0, 0, astrolabe.innerLimbRadius, 0, 2 * Math.PI);
+}
+
+/** Add the circular or octagonal outline of the mater. */
+function traceMaterOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+  if (astrolabe.shapeOption === 'octagonal') {
+    SVGToolKit.traceOctagonOutline(ctx, astrolabe);
+  } else {
+    ctx.moveTo(astrolabe.materRadius, 0);
+    ctx.arc(0, 0, astrolabe.materRadius, 0, 2 * Math.PI);
+  }
+}
+
+/**
+ * Starts the path with the outline of the plates, which is also the inner edge of the ring under the limb: the circle
+ * with the notch at the bottom that takes the ring's tab.
+ */
+function tracePlateOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   const radius = astrolabe.innerLimbRadius;
   const halfWidth = (radius * PLATE_TAB.width) / 2;
   const halfAngle = Math.asin(halfWidth / radius);
   ctx.beginPath();
-  ctx.arc(0, 0, radius, Math.PI / 2 - halfAngle, Math.PI / 2 + halfAngle, !isTab);
+  ctx.arc(0, 0, radius, Math.PI / 2 - halfAngle, Math.PI / 2 + halfAngle, true);
   ctx.lineTo(-halfWidth, radius * (1 - PLATE_TAB.depth));
   ctx.lineTo(halfWidth, radius * (1 - PLATE_TAB.depth));
   ctx.closePath();
@@ -1969,7 +1988,7 @@ function drawThrone(ctx: GraphicsContext, astrolabe: Astrolabe): void {
 
 /**
  * Returns the SVG of the front of the mater's back plate: its outline with the throne, the nauticum or a horizons plate
- * in the womb, and the pivot. The limb, made separately, is joined on top of it.
+ * in the womb, and the pivot. The ring and the limb, made separately, are joined on top of it.
  */
 export function createMater(fonts: FontSet, astrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts, astrolabe);
@@ -2008,8 +2027,8 @@ function drawWomb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): v
 }
 
 /**
- * Returns the SVG of the limb, made separately and joined on top of the mater's back plate: the ring with the scales
- * and the tab for the plates, and the throne, which both pieces carry.
+ * Returns the SVG of the limb, made separately and joined on top of the ring on the mater's back plate: the ring with
+ * the scales round the rete, and the throne, which all three pieces carry.
  */
 export function createLimb(fonts: FontSet, astrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts, astrolabe);
@@ -2025,24 +2044,57 @@ export function createLimb(fonts: FontSet, astrolabe: Astrolabe): string {
   return ctx.toSVG();
 }
 
-/** Draws the limb with the throne, hollow inside the outline of the plates. */
+/** Draws the limb with the throne, hollow inside the circle of the plates. */
 function drawLimb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
   ctx.save();
-  // Clip the limb and throne to the outside of the plate outline.
-  SVGToolKit.clipOutside(ctx, () => tracePlateOutline(ctx, astrolabe));
+  // Keep the limb and throne outside the plate circle.
+  SVGToolKit.clipOutside(ctx, () => traceLimbEdge(ctx, astrolabe));
   drawThrone(ctx, astrolabe);
   ctx.save();
   buildMaterLimb(ctx, fonts, astrolabe);
   ctx.restore();
   ctx.restore();
-  tracePlateOutline(ctx, astrolabe);
+  traceLimbEdge(ctx, astrolabe);
   ctx.stroke();
 }
 
 /**
- * Returns the SVG of the mater as assembled, with the limb joined on the back plate: the limb, the womb inside it,
- * which the limb's tab covers at the bottom, and the pivot.
+ * The retaining ring fits between the mater and the limb. Its tab fits the plate notch, and all three layers share
+ * the throne outline.
  */
+export function createRing(fonts: FontSet, astrolabe: Astrolabe): string {
+  const ctx = new GraphicsContext(fonts, astrolabe);
+
+  SVGToolKit.registrationMarks(ctx, astrolabe);
+
+  ctx.translate(306, 396);
+  ctx.lineWidth = 0.1;
+
+  drawRing(ctx, astrolabe);
+
+  return ctx.toSVG();
+}
+
+/** Draws the ring under the limb, filled white to cover what is drawn under it, with the throne. */
+function drawRing(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+  ctx.save();
+  // Clip the throne to the outside of the plate outline.
+  SVGToolKit.clipOutside(ctx, () => tracePlateOutline(ctx, astrolabe));
+  drawThrone(ctx, astrolabe);
+  ctx.restore();
+  tracePlateOutline(ctx, astrolabe);
+  traceMaterOutline(ctx, astrolabe);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill('evenodd');
+  ctx.fillStyle = '#000000';
+  tracePlateOutline(ctx, astrolabe);
+  ctx.stroke();
+  ctx.beginPath();
+  traceMaterOutline(ctx, astrolabe);
+  ctx.stroke();
+}
+
+/** Assemble the retaining ring and limb on the mater base. */
 export function createAssembledMater(fonts: FontSet, astrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
@@ -2059,6 +2111,7 @@ export function createAssembledMater(fonts: FontSet, astrolabe: Astrolabe): stri
   ctx.fillStyle = '#ffffff';
   ctx.fill('evenodd');
   ctx.fillStyle = '#000000';
+  drawRing(ctx, astrolabe);
   drawLimb(ctx, fonts, astrolabe);
   ctx.save();
   tracePlateOutline(ctx, astrolabe);
@@ -2072,37 +2125,18 @@ export function createAssembledMater(fonts: FontSet, astrolabe: Astrolabe): stri
   return ctx.toSVG();
 }
 
-/**
- * Returns the SVG of the limb's shape for the model of the astrolabe, filled white: the throne, and the ring round the
- * plates, without the tab that holds them, which is only as thick as the plates.
- */
+/** The 3D limb includes the throne and the rim around the rete. */
 export function createLimbShape(fonts: FontSet, astrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts, astrolabe);
   ctx.translate(306, 396);
   ctx.lineWidth = 0.1;
 
   drawThrone(ctx, astrolabe);
-  ctx.beginPath();
-  ctx.arc(0, 0, astrolabe.innerLimbRadius, 0, 2 * Math.PI);
-  if (astrolabe.shapeOption === 'octagonal') {
-    SVGToolKit.traceOctagonOutline(ctx, astrolabe);
-  } else {
-    ctx.moveTo(astrolabe.materRadius, 0);
-    ctx.arc(0, 0, astrolabe.materRadius, 0, 2 * Math.PI);
-  }
+  traceLimbEdge(ctx, astrolabe);
+  traceMaterOutline(ctx, astrolabe);
   ctx.fillStyle = '#ffffff';
   ctx.fill('evenodd');
 
-  return ctx.toSVG();
-}
-
-/** Returns the SVG of the shape of the limb's tab for the model of the astrolabe, filled white. */
-export function createLimbTabShape(fonts: FontSet, astrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(fonts, astrolabe);
-  ctx.translate(306, 396);
-  tracePlateOutline(ctx, astrolabe, true);
-  ctx.fillStyle = '#ffffff';
-  ctx.fill();
   return ctx.toSVG();
 }
 
