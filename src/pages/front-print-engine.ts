@@ -875,7 +875,9 @@ function clearZenith(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
   ctx.beginPath();
   ctx.arc(0, -zenith.center, zenith.radius, 0, 2 * Math.PI);
-  ctx.fill();
+  // Near the poles the circle encloses the pivot.
+  if (Math.abs(zenith.center) + SVGToolKit.PIN_HOLE_RADIUS <= zenith.radius) SVGToolKit.tracePinHole(ctx);
+  ctx.fill('evenodd');
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   ctx.beginPath();
   ctx.arc(0, -zenith.center, zenith.radius, 0, 2 * Math.PI);
@@ -1610,7 +1612,6 @@ function labelAbjadHours(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrol
 function buildMaterLimb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
   // ==================== Create Mater Limb ====================
   SVGToolKit.drawLimbOutline(ctx, astrolabe);
-  drawPlateOutline(ctx, astrolabe);
 
   drawLimbScale(ctx, astrolabe);
   labelLimbScale(ctx, fonts, astrolabe);
@@ -1931,8 +1932,8 @@ function computeHousesofHeaven(ctx: GraphicsContext, fonts: FontSet, astrolabe: 
  */
 const PLATE_TAB = { width: 0.08, depth: 0.05 };
 
-/** The plate outline also defines the inner edge of the limb. */
-function drawPlateOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+/** The plate outline defines the inner edge of the limb. */
+function tracePlateOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   const radius = astrolabe.innerLimbRadius;
   const halfWidth = (radius * PLATE_TAB.width) / 2;
   const halfAngle = Math.asin(halfWidth / radius);
@@ -1941,25 +1942,16 @@ function drawPlateOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.lineTo(-halfWidth, radius * (1 - PLATE_TAB.depth));
   ctx.lineTo(halfWidth, radius * (1 - PLATE_TAB.depth));
   ctx.closePath();
-  ctx.stroke();
 }
 
-function markPivot(ctx: GraphicsContext): void {
-  ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.arc(0, 0, 5, 0, 2 * Math.PI);
-  ctx.fill();
-  ctx.strokeStyle = ctx.fillStyle = '#000000';
-  ctx.beginPath();
-  ctx.arc(0, 0, 5, 0, 2 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-5, 0);
-  ctx.lineTo(5, 0);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(0, -5);
-  ctx.lineTo(0, 5);
+/** Mask the parts beneath the plate, leaving the pin hole open. */
+function drawPlateOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+  tracePlateOutline(ctx, astrolabe);
+  SVGToolKit.tracePinHole(ctx);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill('evenodd');
+  ctx.fillStyle = '#000000';
+  tracePlateOutline(ctx, astrolabe);
   ctx.stroke();
 }
 
@@ -1980,13 +1972,15 @@ function drawThrone(ctx: GraphicsContext, astrolabe: Astrolabe): void {
  * in the womb, and the pivot. The limb, made separately, is joined on top of it.
  */
 export function createMater(fonts: FontSet, astrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
+  const ctx = new GraphicsContext(fonts, astrolabe);
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
 
   ctx.translate(306, 396);
   ctx.lineWidth = 0.1;
 
+  ctx.save();
+  SVGToolKit.clipPinHole(ctx);
   drawThrone(ctx, astrolabe);
   ctx.save();
   SVGToolKit.drawMaterOutline(ctx, astrolabe);
@@ -2001,8 +1995,9 @@ export function createMater(fonts: FontSet, astrolabe: Astrolabe): string {
     buildPlate(ctx, fonts, astrolabe, true);
     ctx.restore();
   }
+  ctx.restore();
 
-  markPivot(ctx);
+  SVGToolKit.markPivot(ctx);
 
   return ctx.toSVG();
 }
@@ -2012,36 +2007,51 @@ export function createMater(fonts: FontSet, astrolabe: Astrolabe): string {
  * and the tab for the plates, and the throne, which both pieces carry.
  */
 export function createLimb(fonts: FontSet, astrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
+  const ctx = new GraphicsContext(fonts, astrolabe);
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
 
   ctx.translate(306, 396);
   ctx.lineWidth = 0.1;
 
-  drawThrone(ctx, astrolabe);
-  ctx.save();
-  buildMaterLimb(ctx, fonts, astrolabe);
-  ctx.restore();
+  drawLimb(ctx, fonts, astrolabe);
+  SVGToolKit.markCentre(ctx, 0, 0);
 
   return ctx.toSVG();
 }
 
+/** Draws the limb with the throne, hollow inside the outline of the plates. */
+function drawLimb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+  ctx.save();
+  // Clip the limb and throne to the outside of the plate outline.
+  SVGToolKit.clipOutside(ctx, () => tracePlateOutline(ctx, astrolabe));
+  drawThrone(ctx, astrolabe);
+  ctx.save();
+  buildMaterLimb(ctx, fonts, astrolabe);
+  ctx.restore();
+  ctx.restore();
+  tracePlateOutline(ctx, astrolabe);
+  ctx.stroke();
+}
+
 /** Include the notch for the retaining ring on both local and horizons plates. */
 export function createPlate(fonts: FontSet, astrolabe: Astrolabe, isHorizonPlate = false): string {
-  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
+  const ctx = new GraphicsContext(fonts, astrolabe);
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
 
   ctx.translate(306, 396);
   ctx.lineWidth = 0.1;
 
+  ctx.save();
+  SVGToolKit.clipPinHole(ctx);
   drawPlateOutline(ctx, astrolabe);
   ctx.save();
   buildPlate(ctx, fonts, astrolabe, isHorizonPlate);
   ctx.restore();
+  ctx.restore();
 
-  markPivot(ctx);
+  SVGToolKit.markPivot(ctx);
 
   return ctx.toSVG();
 }

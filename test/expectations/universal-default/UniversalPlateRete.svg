@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 595.276 841.89">
-<defs><clipPath id="clip0"><path d="M540 396A234 234 0 0 1 72 396A234 234 0 0 1 540 396"/></clipPath></defs>
+<defs><clipPath id="clip0"><path d="M311 396L311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396M-306 -396L918 -396L918 1188L-306 1188Z" clip-rule="evenodd"/></clipPath><clipPath id="clip1" clip-path="url(#clip0)"><path d="M540 396A234 234 0 0 1 72 396A234 234 0 0 1 540 396"/></clipPath></defs>
 <g fill="none" stroke-miterlimit="10" font-family="'Nimbus Roman', 'Nimbus Roman No9 L', 'TeX Gyre Termes', 'Times New Roman', Times, serif" xml:space="preserve" transform="translate(-8.362 24.945)">
 <g class="registration-marks">
 <path d="M0 792L0 0L612 0L612 792Z" fill="#ffffff"/>
@@ -16,7 +16,7 @@
 <path d="M30 36L50 36" stroke="#000000" stroke-width="0.1"/>
 <path d="M36 30L36 50" stroke="#000000" stroke-width="0.1"/>
 </g>
-<g clip-path="url(#clip0)">
+<g clip-path="url(#clip1)">
 <path d="M-2368.632 -2288.849A2684.849 2684.849 0 0 0 -5053.481 396" stroke="#808080" stroke-width="0.4"/>
 <path d="M5665.481 396A2684.849 2684.849 0 0 0 2980.632 -2288.849" stroke="#808080" stroke-width="0.4"/>
 <path d="M-1021.08 -951.552A1347.552 1347.552 0 0 0 -2368.632 396" stroke="#000000" stroke-width="0.4"/>
@@ -133,9 +133,14 @@
 <path d="M322.363 161.429A16.363 16.363 0 0 1 289.637 161.429A16.363 16.363 0 0 1 322.363 161.429" stroke="#808080" stroke-width="0.4"/>
 <path d="M314.171 161.857A8.171 8.171 0 0 1 297.829 161.857A8.171 8.171 0 0 1 314.171 161.857" stroke="#808080" stroke-width="0.4"/>
 </g>
+<g clip-path="url(#clip0)">
 <path d="M540 396A234 234 0 0 1 72 396A234 234 0 0 1 540 396" stroke="#000000" stroke-width="0.4"/>
 <path d="M311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" stroke="#000000" stroke-width="0.4"/>
 <path d="M72 396L540 396" stroke="#000000" stroke-width="0.4"/>
 <path d="M306 630L306 162" stroke="#000000" stroke-width="0.4"/>
+</g>
+<path d="M311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" stroke="#000000" stroke-width="0.4"/>
+<path d="M306 399L306 393" stroke="#000000" stroke-width="0.4"/>
+<path d="M303 396L309 396" stroke="#000000" stroke-width="0.4"/>
 </g>
 </svg>

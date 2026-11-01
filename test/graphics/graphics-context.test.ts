@@ -118,6 +118,19 @@ describe('GraphicsContext', () => {
     );
   });
 
+  it("fill('evenodd') fills the ring between two circles", () => {
+    const ctx = new GraphicsContext(fonts);
+    ctx.arc(0, 0, 10, 0, 2 * Math.PI);
+    ctx.moveTo(5, 0);
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
+    ctx.fill('evenodd');
+    ctx.fill();
+    expect(ctx.toSVG()).to.include(
+      '<path d="M10 0A10 10 0 0 1 -10 0A10 10 0 0 1 10 0M5 0L5 0A5 5 0 0 1 -5 0A5 5 0 0 1 5 0" fill="#000000" fill-rule="evenodd"/>\n' +
+        '<path d="M10 0A10 10 0 0 1 -10 0A10 10 0 0 1 10 0M5 0L5 0A5 5 0 0 1 -5 0A5 5 0 0 1 5 0" fill="#000000"/>',
+    );
+  });
+
   it('restore resets the transform and preserves the current path', () => {
     const ctx = new GraphicsContext(fonts);
     ctx.save();
@@ -332,12 +345,26 @@ describe('GraphicsContext', () => {
   });
 
   it('centres the Letter layout on the selected paper', () => {
-    const a4 = new GraphicsContext(fonts, 'a4').toSVG();
+    const a4 = new GraphicsContext(fonts, { paperSize: 'a4' }).toSVG();
     expect(a4).to.include('width="210mm" height="297mm" viewBox="0 0 595.276 841.89"');
     // (595.276 - 612) / 2 and (841.89 - 792) / 2
     expect(a4).to.include('transform="translate(-8.362 24.945)"');
-    const letter = new GraphicsContext(fonts, 'letter').toSVG();
+    const letter = new GraphicsContext(fonts, { paperSize: 'letter' }).toSVG();
     expect(letter).to.include('width="8.5in" height="11in" viewBox="0 0 612 792"');
     expect(letter).not.to.include('transform=');
+  });
+
+  it('replaces white fills with grey for parts while preserving other colours', () => {
+    const ctx = new GraphicsContext(fonts, { paperSize: 'letter', fillsShapes: true });
+    ctx.moveTo(0, 0);
+    ctx.lineTo(10, 0);
+    ctx.lineTo(10, 10);
+    for (const color of ['#ffffff', '#000000']) {
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+    expect(ctx.toSVG()).to.include(
+      '<path d="M0 0L10 0L10 10" fill="#b3b3b3"/>\n<path d="M0 0L10 0L10 10" fill="#000000"/>',
+    );
   });
 });

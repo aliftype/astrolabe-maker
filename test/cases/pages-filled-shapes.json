@@ -1,0 +1,11 @@
+{
+  "components": [
+    "AstrolabeMater",
+    "AstrolabeLimb",
+    "AstrolabePlate",
+    "AstrolabeBack",
+    "AstrolabeRete",
+    "AstrolabeRules"
+  ],
+  "settings": { "fillsShapes": true }
+}

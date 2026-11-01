@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 595.276 841.89">
+<defs><clipPath id="clip0"><path d="M311 296L311 296A5 5 0 0 1 301 296A5 5 0 0 1 311 296M-306 -496L918 -496L918 1088L-306 1088Z" clip-rule="evenodd"/></clipPath><clipPath id="clip1"><path d="M311 496L311 496A5 5 0 0 1 301 496A5 5 0 0 1 311 496M-306 -296L918 -296L918 1288L-306 1288Z" clip-rule="evenodd"/></clipPath></defs>
 <g fill="none" stroke-miterlimit="10" font-family="'Nimbus Roman', 'Nimbus Roman No9 L', 'TeX Gyre Termes', 'Times New Roman', Times, serif" xml:space="preserve" transform="translate(-8.362 24.945)">
 <g class="registration-marks">
 <path d="M0 792L0 0L612 0L612 792Z" fill="#ffffff"/>
@@ -15,12 +16,13 @@
 <path d="M30 36L50 36" stroke="#000000" stroke-width="0.1"/>
 <path d="M36 30L36 50" stroke="#000000" stroke-width="0.1"/>
 </g>
+<g clip-path="url(#clip0)">
+<path d="M306 321L89 321L59 301L59 296L281 296Z" fill="#ffffff"/>
 <path d="M306 321L89 321L59 301L59 296L281 296L281 301L59 301" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 271L523 271L553 291L553 296L331 296Z" fill="#ffffff"/>
 <path d="M306 271L523 271L553 291L553 296L331 296L331 291L553 291" stroke="#000000" stroke-width="0.1"/>
+<path d="M331 296A25 25 0 0 1 281 296A25 25 0 0 1 331 296M311 296L311 296A5 5 0 0 1 301 296A5 5 0 0 1 311 296" fill="#ffffff" fill-rule="evenodd"/>
 <path d="M331 296A25 25 0 0 1 281 296A25 25 0 0 1 331 296" stroke="#000000" stroke-width="0.1"/>
-<path d="M311 296A5 5 0 0 1 301 296A5 5 0 0 1 311 296" stroke="#000000" stroke-width="0.1"/>
-<path d="M301 296L311 296" stroke="#000000" stroke-width="0.1"/>
-<path d="M306 291L306 301" stroke="#000000" stroke-width="0.1"/>
 <path d="M281 296L281 306" stroke="#000000" stroke-width="0.1"/>
 <text transform="matrix(1 0 0 1 276 311)" font-size="6" fill="#000000"> 0</text>
 <path d="M278.333 296L278.333 301" stroke="#000000" stroke-width="0.1"/>
@@ -96,12 +98,17 @@
 <path d="M121 296L121 306" stroke="#000000" stroke-width="0.1"/>
 <text transform="matrix(1 0 0 1 116 311)" font-size="6" fill="#000000"> 60</text>
 <text transform="matrix(1 0 0 1 306 351)" font-size="20" fill="#000000">Alidade</text>
+</g>
+<path d="M311 296A5 5 0 0 1 301 296A5 5 0 0 1 311 296" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 299L306 293" stroke="#000000" stroke-width="0.1"/>
+<path d="M303 296L309 296" stroke="#000000" stroke-width="0.1"/>
+<g clip-path="url(#clip1)">
+<path d="M306 521L112 521L82 501L82 496L281 496Z" fill="#ffffff"/>
 <path d="M306 521L112 521L82 501L82 496L281 496L281 501L82 501" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 471L500 471L530 491L530 496L331 496Z" fill="#ffffff"/>
 <path d="M306 471L500 471L530 491L530 496L331 496L331 491L530 491" stroke="#000000" stroke-width="0.1"/>
+<path d="M331 496A25 25 0 0 1 281 496A25 25 0 0 1 331 496M311 496L311 496A5 5 0 0 1 301 496A5 5 0 0 1 311 496" fill="#ffffff" fill-rule="evenodd"/>
 <path d="M331 496A25 25 0 0 1 281 496A25 25 0 0 1 331 496" stroke="#000000" stroke-width="0.1"/>
-<path d="M311 496A5 5 0 0 1 301 496A5 5 0 0 1 311 496" stroke="#000000" stroke-width="0.1"/>
-<path d="M301 496L311 496" stroke="#000000" stroke-width="0.1"/>
-<path d="M306 491L306 501" stroke="#000000" stroke-width="0.1"/>
 <path d="M502.57 496L502.57 491" stroke="#000000" stroke-width="0.1"/>
 <path d="M498.917 496L498.917 491" stroke="#000000" stroke-width="0.1"/>
 <path d="M495.356 496L495.356 486" stroke="#000000" stroke-width="0.1"/>
@@ -185,5 +192,9 @@
 <text transform="matrix(1 0 0 1 396.423 477)" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
 <text transform="matrix(1 0 0 1 470.579 477)" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
 <text transform="matrix(1 0 0 1 306 551)" font-size="20" fill="#000000">Double Rule</text>
+</g>
+<path d="M311 496A5 5 0 0 1 301 496A5 5 0 0 1 311 496" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 499L306 493" stroke="#000000" stroke-width="0.1"/>
+<path d="M303 496L309 496" stroke="#000000" stroke-width="0.1"/>
 </g>
 </svg>

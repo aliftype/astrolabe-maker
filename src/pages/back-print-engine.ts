@@ -67,7 +67,9 @@ function buildCalendarRing(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
   ctx.beginPath();
   ctx.arc(0, 0, calendarRadius, 0, 2 * Math.PI);
-  ctx.fill(); //use fill to remove hidden parts of line of apsides
+  // The calendar and pivot have different centres.
+  SVGToolKit.tracePinHole(ctx, delta, 0);
+  ctx.fill('evenodd'); //use fill to remove hidden parts of line of apsides
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   ctx.beginPath();
   ctx.arc(0, 0, calendarRadius, 0, 2 * Math.PI);
@@ -197,7 +199,8 @@ function buildConcentricCalendarRing(ctx: GraphicsContext, fonts: FontSet, astro
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
   ctx.beginPath();
   ctx.arc(0, 0, calendarRadius, 0, 2 * Math.PI);
-  ctx.fill(); //use fill to remove hidden parts of line of apsides
+  SVGToolKit.tracePinHole(ctx);
+  ctx.fill('evenodd'); //use fill to remove hidden parts of line of apsides
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   ctx.beginPath();
   ctx.arc(0, 0, calendarRadius, 0, 2 * Math.PI);
@@ -571,7 +574,8 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
 
     ctx.beginPath();
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-    ctx.moveTo(0, 0);
+    // Follow the pin hole at the pivot.
+    ctx.arc(0, 0, SVGToolKit.PIN_HOLE_RADIUS, Math.PI / 2, 0, true);
     ctx.lineTo(shadowSide - 6, 0);
     ctx.lineTo(shadowSide - 6, shadowSide - 6);
     ctx.lineTo(0, shadowSide - 6);
@@ -599,7 +603,8 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
       ctx.stroke();
       ctx.beginPath();
       ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-      ctx.moveTo(0, 0);
+      // Follow the pin hole at the pivot.
+      ctx.arc(0, 0, SVGToolKit.PIN_HOLE_RADIUS, Math.PI / 2, 0, true);
       ctx.lineTo(shadowSide - 12, 0);
       ctx.lineTo(shadowSide - 12, shadowSide - 12);
       ctx.lineTo(0, shadowSide - 12);
@@ -689,7 +694,8 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
 
     ctx.beginPath();
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-    ctx.moveTo(0, 0);
+    // Follow the pin hole at the pivot.
+    ctx.arc(0, 0, SVGToolKit.PIN_HOLE_RADIUS, Math.PI / 2, Math.PI);
     ctx.lineTo(-(shadowSide - 6), 0);
     ctx.lineTo(-(shadowSide - 6), shadowSide - 6);
     ctx.lineTo(0, shadowSide - 6);
@@ -716,7 +722,8 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
       ctx.stroke();
       ctx.beginPath();
       ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-      ctx.moveTo(0, 0);
+      // Follow the pin hole at the pivot.
+      ctx.arc(0, 0, SVGToolKit.PIN_HOLE_RADIUS, Math.PI / 2, Math.PI);
       ctx.lineTo(-(shadowSide - 12), 0);
       ctx.lineTo(-(shadowSide - 12), shadowSide - 12);
       ctx.lineTo(0, shadowSide - 12);
@@ -863,7 +870,8 @@ function buildLunarMansions(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
   // mark background
   ctx.strokeStyle = ctx.fillStyle = '#ffffff'; // set to white
   ctx.beginPath();
-  ctx.moveTo(0, 0);
+  // Route the diameter around the pin hole.
+  ctx.arc(0, 0, SVGToolKit.PIN_HOLE_RADIUS, 0, Math.PI);
   ctx.lineTo(-mansionRadius, 0);
   ctx.arc(0, 0, mansionRadius, toRadians(-180), -2 * Math.PI, true);
   ctx.closePath();
@@ -1624,7 +1632,7 @@ function drawEOT(ctx: GraphicsContext, astrolabe: Astrolabe): void {
  * @returns returns the svg code for drawing the back of the astrolabe
  */
 export function createBack(fonts: FontSet, astrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
+  const ctx = new GraphicsContext(fonts, astrolabe);
 
   // setup
 
@@ -1633,6 +1641,8 @@ export function createBack(fonts: FontSet, astrolabe: Astrolabe): string {
   ctx.translate(306, 396);
   ctx.lineWidth = 0.1;
 
+  ctx.save();
+  SVGToolKit.clipPinHole(ctx);
   if (astrolabe.showThrone) {
     ctx.save();
     if (astrolabe.shapeOption === 'octagonal') {
@@ -1697,25 +1707,11 @@ export function createBack(fonts: FontSet, astrolabe: Astrolabe): string {
   if (astrolabe.showEquationOfTime) {
     drawEOT(ctx, astrolabe);
   }
+  ctx.restore();
 
   // mark pivot point
   // Mark pivot
-  ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.arc(0, 0, 5, 0, 2 * Math.PI);
-  ctx.fill();
-  ctx.strokeStyle = ctx.fillStyle = '#000000';
-  ctx.beginPath();
-  ctx.arc(0, 0, 5, 0, 2 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-5, 0);
-  ctx.lineTo(5, 0);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(0, -5);
-  ctx.lineTo(0, 5);
-  ctx.stroke();
+  SVGToolKit.markPivot(ctx);
 
   return ctx.toSVG();
 }

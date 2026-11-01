@@ -528,6 +528,8 @@ export class Astrolabe {
   showRegistrationMarks: boolean;
   /** Centre each drawing on the chosen paper size. */
   paperSize: PaperSize;
+  /** Whether the pages fill the shapes of the parts grey, like the frame of the classic rete. */
+  fillsShapes: boolean;
 
   /** rete type */
   reteType: ReteType;
@@ -613,6 +615,7 @@ export class Astrolabe {
 
     this.showRegistrationMarks = true;
     this.paperSize = 'a4';
+    this.fillsShapes = false;
     this.showTimeCorrection = true;
     this.showLongitude = true;
     this.showCotangentScale = true;

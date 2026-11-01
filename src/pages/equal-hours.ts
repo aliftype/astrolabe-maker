@@ -724,7 +724,7 @@ function getHeader(ctx: GraphicsContext, astrolabe: Astrolabe): void {
  * @returns returns the svg code for drawing the quadrant
  */
 export function createQuadrantFront(fonts: FontSet, astrolabe: Astrolabe, isColor: boolean, forCAD: boolean): string {
-  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
+  const ctx = new GraphicsContext(fonts, astrolabe);
 
   //set up header
   getHeader(ctx, astrolabe);
@@ -760,7 +760,7 @@ export function createQuadrantFront(fonts: FontSet, astrolabe: Astrolabe, isColo
  * @returns returns the svg code for drawing the quadrant
  */
 export function createQuadrantBack(fonts: FontSet, astrolabe: Astrolabe, isColor: boolean, forCAD: boolean): string {
-  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
+  const ctx = new GraphicsContext(fonts, astrolabe);
 
   //set up header
   getHeader(ctx, astrolabe);

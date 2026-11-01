@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 595.276 841.89">
+<defs><clipPath id="clip0"><path d="M311 396L311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396M-306 -396L918 -396L918 1188L-306 1188Z" clip-rule="evenodd"/></clipPath></defs>
 <g fill="none" stroke-miterlimit="10" font-family="'Nimbus Roman', 'Nimbus Roman No9 L', 'TeX Gyre Termes', 'Times New Roman', Times, serif" xml:space="preserve" transform="translate(-8.362 24.945)">
 <g class="registration-marks">
 <path d="M0 792L0 0L612 0L612 792Z" fill="#ffffff"/>
@@ -15,10 +16,7 @@
 <path d="M30 36L50 36" stroke="#000000" stroke-width="0.1"/>
 <path d="M36 30L36 50" stroke="#000000" stroke-width="0.1"/>
 </g>
-<path d="M311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" fill="#ffffff"/>
-<path d="M311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" stroke="#000000" stroke-width="0.1"/>
-<path d="M301 396L311 396" stroke="#000000" stroke-width="0.1"/>
-<path d="M306 391L306 401" stroke="#000000" stroke-width="0.1"/>
+<g clip-path="url(#clip0)">
 <path d="M522 396A216 216 0 0 1 90 396A216 216 0 0 1 522 396" stroke="#000000" stroke-width="0.1"/>
 <path d="M253.758 295.907A1 1 0 0 1 251.758 295.907A1 1 0 0 1 253.758 295.907" fill="#000000"/>
 <text transform="matrix(0.667 -0.745 0.745 0.667 255.168 293.058)" font-size="6" text-anchor="middle" fill="#000000">A</text>
@@ -634,5 +632,9 @@
 <text transform="matrix(-0.162 -0.987 0.987 -0.162 183.123 358.641)" font-size="8" text-anchor="middle" fill="#000000">c</text>
 <text transform="matrix(-0.134 -0.991 0.991 -0.134 182.612 355.218)" font-size="8" text-anchor="middle" fill="#000000">e</text>
 <text transform="matrix(-0.108 -0.994 0.994 -0.108 182.217 351.991)" font-size="8" text-anchor="middle" fill="#000000">s</text>
+</g>
+<path d="M311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 399L306 393" stroke="#000000" stroke-width="0.1"/>
+<path d="M303 396L309 396" stroke="#000000" stroke-width="0.1"/>
 </g>
 </svg>

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 595.276 841.89">
-<defs><clipPath id="clip0"><path d="M508 396A202 202 0 0 1 104 396A202 202 0 0 1 508 396"/></clipPath><clipPath id="clip1" clip-path="url(#clip0)"><path d="M508 396A202 202 0 0 1 104 396A202 202 0 0 1 508 396M393.028 396L393.028 396A87.028 87.028 0 0 1 218.972 396A87.028 87.028 0 0 1 393.028 396" clip-rule="evenodd"/></clipPath></defs>
+<defs><clipPath id="clip0"><path d="M311 396L311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396M-306 -396L918 -396L918 1188L-306 1188Z" clip-rule="evenodd"/></clipPath><clipPath id="clip1" clip-path="url(#clip0)"><path d="M508 396A202 202 0 0 1 104 396A202 202 0 0 1 508 396"/></clipPath><clipPath id="clip2" clip-path="url(#clip1)"><path d="M508 396A202 202 0 0 1 104 396A202 202 0 0 1 508 396M393.028 396L393.028 396A87.028 87.028 0 0 1 218.972 396A87.028 87.028 0 0 1 393.028 396" clip-rule="evenodd"/></clipPath></defs>
 <g fill="none" stroke-miterlimit="10" font-family="'Nimbus Roman', 'Nimbus Roman No9 L', 'TeX Gyre Termes', 'Times New Roman', Times, serif" xml:space="preserve" transform="translate(-8.362 24.945)">
 <g class="registration-marks">
 <path d="M0 792L0 0L612 0L612 792Z" fill="#ffffff"/>
@@ -16,8 +16,11 @@
 <path d="M30 36L50 36" stroke="#000000" stroke-width="0.1"/>
 <path d="M36 30L36 50" stroke="#000000" stroke-width="0.1"/>
 </g>
-<path d="M314.64 611.827A216 216 0 1 0 297.36 611.827L297.36 601.2L314.64 601.2Z" stroke="#000000" stroke-width="0.1"/>
 <g clip-path="url(#clip0)">
+<path d="M314.64 611.827A216 216 0 1 0 297.36 611.827L297.36 601.2L314.64 601.2ZM311 396L311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M314.64 611.827A216 216 0 1 0 297.36 611.827L297.36 601.2L314.64 601.2Z" stroke="#000000" stroke-width="0.1"/>
+</g>
+<g clip-path="url(#clip1)">
 <path d="M508 396A202 202 0 0 1 104 396A202 202 0 0 1 508 396L311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" stroke="#000000" stroke-width="0.1"/>
 <path d="M508 396A202 202 0 0 1 104 396A202 202 0 0 1 508 396" stroke="#000000" stroke-width="0.1"/>
 <path d="M438.588 396A132.588 132.588 0 0 1 173.412 396A132.588 132.588 0 0 1 438.588 396" stroke="#000000" stroke-width="0.1"/>
@@ -50,10 +53,10 @@
 <path d="M317.963 372.437A11.963 11.963 0 0 1 294.037 372.437A11.963 11.963 0 0 1 317.963 372.437" stroke="#000000" stroke-width="0.4"/>
 <path d="M311.969 372.575A5.969 5.969 0 0 1 300.031 372.575A5.969 5.969 0 0 1 311.969 372.575" stroke="#000000" stroke-width="0.1"/>
 </g>
-<g clip-path="url(#clip1)">
+<g clip-path="url(#clip2)">
 <path d="M505.943 324.096A199.943 199.943 0 0 1 106.057 324.096A199.943 199.943 0 0 1 505.943 324.096" stroke="#000000" stroke-width="0.1" stroke-dasharray="4 4"/>
 </g>
-<g clip-path="url(#clip0)">
+<g clip-path="url(#clip1)">
 <path d="M314.619 488.576A4447.925 4447.925 0 0 0 288.472 207.737" stroke="#000000" stroke-width="0.1"/>
 <path d="M323.223 487.784A2232.458 2232.458 0 0 0 271.283 210.982" stroke="#000000" stroke-width="0.1"/>
 <path d="M331.795 486.461A1497.812 1497.812 0 0 0 254.754 216.28" stroke="#000000" stroke-width="0.1"/>
@@ -89,14 +92,13 @@
 <path d="M357.246 216.28A1497.812 1497.812 0 0 0 280.205 486.461" stroke="#000000" stroke-width="0.1"/>
 <path d="M340.717 210.982A2232.458 2232.458 0 0 0 288.777 487.784" stroke="#000000" stroke-width="0.1"/>
 <path d="M323.528 207.737A4447.925 4447.925 0 0 0 297.381 488.576" stroke="#000000" stroke-width="0.1"/>
-<path d="M317.963 372.437A11.963 11.963 0 0 1 294.037 372.437A11.963 11.963 0 0 1 317.963 372.437" fill="#ffffff"/>
+<path d="M317.963 372.437A11.963 11.963 0 0 1 294.037 372.437A11.963 11.963 0 0 1 317.963 372.437" fill="#ffffff" fill-rule="evenodd"/>
 <path d="M317.963 372.437A11.963 11.963 0 0 1 294.037 372.437A11.963 11.963 0 0 1 317.963 372.437" stroke="#000000" stroke-width="0.1"/>
 <path d="M438.588 396A387.662 387.662 0 0 0 173.412 396" stroke="#000000" stroke-width="0.4"/>
 <path d="M104 396L508 396M306 598L306 194" stroke="#000000" stroke-width="0.4"/>
 </g>
-<path d="M311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" fill="#ffffff"/>
 <path d="M311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" stroke="#000000" stroke-width="0.1"/>
-<path d="M301 396L311 396" stroke="#000000" stroke-width="0.1"/>
-<path d="M306 391L306 401" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 399L306 393" stroke="#000000" stroke-width="0.1"/>
+<path d="M303 396L309 396" stroke="#000000" stroke-width="0.1"/>
 </g>
 </svg>

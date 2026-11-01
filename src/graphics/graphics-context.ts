@@ -41,7 +41,7 @@ type Item =
       clip: number | null;
       className: string | null;
     }
-  | { kind: 'fill'; path: Segment[]; color: string; clip: number | null; className: string | null }
+  | { kind: 'fill'; path: Segment[]; color: string; evenOdd: boolean; clip: number | null; className: string | null }
   | {
       kind: 'text';
       text: string;
@@ -154,10 +154,14 @@ export class GraphicsContext {
 
   /** Paper size for this page. */
   private paperSize: PaperSize;
+  /** Use grey fills for solid parts. */
+  fillsShapes: boolean;
 
-  constructor(fonts: FontSet, paperSize: PaperSize = 'letter') {
+  /** Creates a page context with the given paper size and optional grey fills for the parts. */
+  constructor(fonts: FontSet, page: { paperSize: PaperSize; fillsShapes?: boolean } = { paperSize: 'letter' }) {
     this.fonts = fonts;
-    this.paperSize = paperSize;
+    this.paperSize = page.paperSize;
+    this.fillsShapes = page.fillsShapes ?? false;
   }
 
   private transform(x: number, y: number): Point {
@@ -285,11 +289,13 @@ export class GraphicsContext {
     });
   }
 
-  fill(): void {
+  /** With 'evenodd', a path of two nested circles fills the ring between them. */
+  fill(fillRule: 'nonzero' | 'evenodd' = 'nonzero'): void {
     this.items.push({
       kind: 'fill',
       path: [...this.path],
-      color: this.state.fillStyle,
+      color: this.fillsShapes && this.state.fillStyle === '#ffffff' ? '#b3b3b3' : this.state.fillStyle,
+      evenOdd: fillRule === 'evenodd',
       clip: this.state.clip,
       className: this.state.className,
     });
@@ -513,7 +519,8 @@ export class GraphicsContext {
       return `<path d="${this.pathData(item.path)}" stroke="${item.color}" stroke-width="${fmt(item.lineWidth)}"${dash}/>`;
     }
     if (item.kind === 'fill') {
-      return `<path d="${this.pathData(item.path)}" fill="${item.color}"/>`;
+      const rule = item.evenOdd ? ' fill-rule="evenodd"' : '';
+      return `<path d="${this.pathData(item.path)}" fill="${item.color}"${rule}/>`;
     }
     const matrix = item.matrix.map(fmt).join(' ');
     const anchor = item.anchor === 'start' ? '' : ` text-anchor="${item.anchor}"`;

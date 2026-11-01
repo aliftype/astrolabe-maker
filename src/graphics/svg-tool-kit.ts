@@ -29,15 +29,63 @@ import { type GraphicsContext, PAGE_HEIGHT, PAGE_WIDTH } from './graphics-contex
 export function fillBackground(ctx: GraphicsContext): void {
   // Fills the page (8.5" x 11") with white.
   // Fill Background
-  ctx.strokeStyle = ctx.fillStyle = '#ffffff';
   ctx.beginPath();
   ctx.moveTo(0, 792);
   ctx.lineTo(0, 0);
   ctx.lineTo(612, 0);
   ctx.lineTo(612, 792);
   ctx.closePath();
+  // The paper stays white when the shapes of the parts are filled grey.
+  const { fillsShapes } = ctx;
+  ctx.fillsShapes = false;
+  ctx.fillStyle = '#ffffff';
   ctx.fill();
-  ctx.strokeStyle = ctx.fillStyle = '#000000';
+  ctx.fillStyle = '#000000';
+  ctx.fillsShapes = fillsShapes;
+}
+
+/** Pin hole radius. */
+export const PIN_HOLE_RADIUS = 5;
+
+/** Add a circular hole for an even–odd fill. */
+function traceHole(ctx: GraphicsContext, x: number, y: number, radius: number): void {
+  ctx.moveTo(x + radius, y);
+  ctx.arc(x, y, radius, 0, 2 * Math.PI);
+}
+
+/** Add a pin hole at the specified point or at the pivot. */
+export function tracePinHole(ctx: GraphicsContext, x = 0, y = 0): void {
+  traceHole(ctx, x, y, PIN_HOLE_RADIUS);
+}
+
+/** Exclude the traced shapes from the clip until restore(). */
+export function clipOutside(ctx: GraphicsContext, trace: () => void): void {
+  ctx.beginPath();
+  trace();
+  ctx.moveTo(-PAGE_WIDTH, -PAGE_HEIGHT);
+  ctx.lineTo(PAGE_WIDTH, -PAGE_HEIGHT);
+  ctx.lineTo(PAGE_WIDTH, PAGE_HEIGHT);
+  ctx.lineTo(-PAGE_WIDTH, PAGE_HEIGHT);
+  ctx.closePath();
+  ctx.clip('evenodd');
+}
+
+/** Clip out the pin hole until restore(). */
+export function clipPinHole(ctx: GraphicsContext, x = 0, y = 0): void {
+  clipOutside(ctx, () => tracePinHole(ctx, x, y));
+}
+
+/** Marks a hole for a pin: a circle with a small cross at its centre. */
+export function markHole(ctx: GraphicsContext, x: number, y: number): void {
+  ctx.beginPath();
+  ctx.arc(x, y, PIN_HOLE_RADIUS, 0, 2 * Math.PI);
+  ctx.stroke();
+  markCentre(ctx, x, y);
+}
+
+/** Mark the pin hole at the origin. */
+export function markPivot(ctx: GraphicsContext): void {
+  markHole(ctx, 0, 0);
 }
 
 /**
@@ -459,6 +507,32 @@ export function diamond(ctx: GraphicsContext, x: number, y: number): void {
   ctx.restore();
 }
 
+/** The radius of the hole in the throne for the shackle. */
+const SHACKLE_RADIUS = 7;
+
+/** Marks a centre with a small cross, six points across. */
+export function markCentre(ctx: GraphicsContext, x: number, y: number): void {
+  ctx.beginPath();
+  ctx.moveTo(x, y + 3);
+  ctx.lineTo(x, y - 3);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x - 3, y);
+  ctx.lineTo(x + 3, y);
+  ctx.stroke();
+}
+
+/** Fills a throne white, but for the hole for the shackle at the given height, to cover what is drawn under it. */
+function fillThrone(ctx: GraphicsContext, traceOutline: () => void, shackleY: number): void {
+  ctx.beginPath();
+  traceOutline();
+  ctx.closePath();
+  traceHole(ctx, 0, shackleY, SHACKLE_RADIUS);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill('evenodd');
+  ctx.fillStyle = '#000000';
+}
+
 /**
  * Draws the astrolabe throne
  *
@@ -468,29 +542,25 @@ export function buildMaterThrone(ctx: GraphicsContext, astrolabe: Astrolabe): vo
   const innerRadius = (72 * astrolabe.plateDiameter) / 2;
   const limb = 72 * astrolabe.limbWidth;
   const outerRadius = innerRadius + limb;
+  // The top of the throne and its two sides
+  const arcs = [
+    () => ctx.arc(0, -(outerRadius + 28), 38, 0, toRadians(-180), true),
+    () => ctx.arc(-38, -(outerRadius - 10), 38, toRadians(-90), toRadians(-270), true),
+    () => ctx.arc(38, -(outerRadius - 10), 38, toRadians(90), toRadians(-90), true),
+  ];
 
   // ================ Draw Throne =================
+  fillThrone(ctx, () => arcs.forEach((arc) => arc()), -(outerRadius + 28));
   ctx.beginPath();
-  ctx.arc(0, -(outerRadius + 28), 7, 0, 2 * Math.PI);
+  ctx.arc(0, -(outerRadius + 28), SHACKLE_RADIUS, 0, 2 * Math.PI);
   ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0, -(outerRadius + 28), 38, 0, toRadians(-180), true);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(-38, -(outerRadius - 10), 38, toRadians(-90), toRadians(-270), true);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(38, -(outerRadius - 10), 38, toRadians(90), toRadians(-90), true);
-  ctx.stroke();
+  for (const arc of arcs) {
+    ctx.beginPath();
+    arc();
+    ctx.stroke();
+  }
   ctx.lineWidth = 0.1;
-  ctx.beginPath();
-  ctx.moveTo(0, -(outerRadius + 25));
-  ctx.lineTo(0, -(outerRadius + 31));
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-3, -(outerRadius + 28));
-  ctx.lineTo(3, -(outerRadius + 28));
-  ctx.stroke();
+  markCentre(ctx, 0, -(outerRadius + 28));
   // ================ Draw Throne =================
 }
 
@@ -503,40 +573,26 @@ export function buildMaterThrone2(ctx: GraphicsContext, astrolabe: Astrolabe): v
   const innerRadius = (72 * astrolabe.plateDiameter) / 2;
   const limb = 72 * astrolabe.limbWidth;
   const outerRadius = innerRadius + limb;
+  // The sides and the top of the throne
+  const traceSides = () => {
+    ctx.moveTo(-60, -outerRadius);
+    ctx.lineTo(-30, -(outerRadius + 40));
+    ctx.lineTo(30, -(outerRadius + 40));
+    ctx.lineTo(60, -outerRadius);
+  };
 
   // ================ Draw Throne =================
+  fillThrone(ctx, traceSides, -(outerRadius + 20));
   ctx.beginPath();
-  ctx.arc(0, -(outerRadius + 20), 7, 0, 2 * Math.PI);
+  ctx.arc(0, -(outerRadius + 20), SHACKLE_RADIUS, 0, 2 * Math.PI);
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(-60, -outerRadius);
-  ctx.lineTo(-30, -(outerRadius + 40));
-  ctx.lineTo(30, -(outerRadius + 40));
-  ctx.lineTo(60, -outerRadius);
+  traceSides();
   ctx.stroke();
 
   ctx.lineWidth = 0.1;
-  ctx.beginPath();
-  ctx.moveTo(0, -(outerRadius + 17));
-  ctx.lineTo(0, -(outerRadius + 23));
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-3, -(outerRadius + 20));
-  ctx.lineTo(3, -(outerRadius + 20));
-  ctx.stroke();
+  markCentre(ctx, 0, -(outerRadius + 20));
   // ================ Draw Throne =================
-}
-
-/** Exclude the traced shapes from the clip until restore(). */
-export function clipOutside(ctx: GraphicsContext, trace: () => void): void {
-  ctx.beginPath();
-  trace();
-  ctx.moveTo(-PAGE_WIDTH, -PAGE_HEIGHT);
-  ctx.lineTo(PAGE_WIDTH, -PAGE_HEIGHT);
-  ctx.lineTo(PAGE_WIDTH, PAGE_HEIGHT);
-  ctx.lineTo(-PAGE_WIDTH, PAGE_HEIGHT);
-  ctx.closePath();
-  ctx.clip('evenodd');
 }
 
 /**
@@ -559,7 +615,7 @@ export function traceOctagonOutline(ctx: GraphicsContext, astrolabe: Astrolabe, 
   ctx.restore();
 }
 
-/** Draw the outline of the mater. */
+/** Draw the mater with its pin hole. */
 export function drawMaterOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   const trace = () => {
     ctx.beginPath();
@@ -567,8 +623,9 @@ export function drawMaterOutline(ctx: GraphicsContext, astrolabe: Astrolabe): vo
     else ctx.arc(0, 0, astrolabe.materRadius, 0, 2 * Math.PI);
   };
   trace();
+  tracePinHole(ctx);
   ctx.fillStyle = '#ffffff';
-  ctx.fill();
+  ctx.fill('evenodd');
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   ctx.save();
   trace();

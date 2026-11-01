@@ -189,6 +189,9 @@ pages-throne-tooltip =
 pages-registration-marks = Registration marks
 pages-registration-marks-tooltip =
     .title = Show printing registration marks
+pages-fill-shapes = Fill shapes
+pages-fill-shapes-tooltip =
+    .title = Fill the solid metal of each part
 
 ## The screen
 

@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 595.276 841.89">
+<defs><clipPath id="clip0"><path d="M311 720L311 720A5 5 0 0 1 301 720A5 5 0 0 1 311 720M-306 -72L918 -72L918 1512L-306 1512Z" clip-rule="evenodd"/></clipPath><clipPath id="clip1"><path d="M311 648L311 648A5 5 0 0 1 301 648A5 5 0 0 1 311 648M-306 -144L918 -144L918 1440L-306 1440Z" clip-rule="evenodd"/></clipPath><clipPath id="clip2"><path d="M311 576L311 576A5 5 0 0 1 301 576A5 5 0 0 1 311 576M-306 -216L918 -216L918 1368L-306 1368Z" clip-rule="evenodd"/></clipPath><clipPath id="clip3"><path d="M311 504L311 504A5 5 0 0 1 301 504A5 5 0 0 1 311 504M-306 -288L918 -288L918 1296L-306 1296Z" clip-rule="evenodd"/></clipPath><clipPath id="clip4"><path d="M311 432L311 432A5 5 0 0 1 301 432A5 5 0 0 1 311 432M-306 -360L918 -360L918 1224L-306 1224Z" clip-rule="evenodd"/></clipPath><clipPath id="clip5"><path d="M311 360L311 360A5 5 0 0 1 301 360A5 5 0 0 1 311 360M-306 -432L918 -432L918 1152L-306 1152Z" clip-rule="evenodd"/></clipPath><clipPath id="clip6"><path d="M311 288L311 288A5 5 0 0 1 301 288A5 5 0 0 1 311 288M-306 -504L918 -504L918 1080L-306 1080Z" clip-rule="evenodd"/></clipPath><clipPath id="clip7"><path d="M311 216L311 216A5 5 0 0 1 301 216A5 5 0 0 1 311 216M-306 -576L918 -576L918 1008L-306 1008Z" clip-rule="evenodd"/></clipPath><clipPath id="clip8"><path d="M311 144L311 144A5 5 0 0 1 301 144A5 5 0 0 1 311 144M-306 -648L918 -648L918 936L-306 936Z" clip-rule="evenodd"/></clipPath><clipPath id="clip9"><path d="M311 72L311 72A5 5 0 0 1 301 72A5 5 0 0 1 311 72M-306 -720L918 -720L918 864L-306 864Z" clip-rule="evenodd"/></clipPath></defs>
 <g fill="none" stroke-miterlimit="10" font-family="'Nimbus Roman', 'Nimbus Roman No9 L', 'TeX Gyre Termes', 'Times New Roman', Times, serif" xml:space="preserve" transform="translate(-8.362 24.945)">
 <g class="registration-marks">
 <path d="M0 792L0 0L612 0L612 792Z" fill="#ffffff"/>
@@ -15,11 +16,11 @@
 <path d="M30 36L50 36" stroke="#000000" stroke-width="0.1"/>
 <path d="M36 30L36 50" stroke="#000000" stroke-width="0.1"/>
 </g>
+<g clip-path="url(#clip0)">
+<path d="M306 695L500 695L530 715L530 720L331 720Z" fill="#ffffff"/>
 <path d="M306 695L500 695L530 715L530 720L331 720L331 715L530 715" stroke="#000000" stroke-width="0.1"/>
+<path d="M331 720A25 25 0 0 1 281 720A25 25 0 0 1 331 720M311 720L311 720A5 5 0 0 1 301 720A5 5 0 0 1 311 720" fill="#ffffff" fill-rule="evenodd"/>
 <path d="M331 720A25 25 0 0 1 281 720A25 25 0 0 1 331 720" stroke="#000000" stroke-width="0.1"/>
-<path d="M311 720A5 5 0 0 1 301 720A5 5 0 0 1 311 720" stroke="#000000" stroke-width="0.1"/>
-<path d="M301 720L311 720" stroke="#000000" stroke-width="0.1"/>
-<path d="M306 715L306 725" stroke="#000000" stroke-width="0.1"/>
 <path d="M502.57 720L502.57 715" stroke="#000000" stroke-width="0.1"/>
 <path d="M498.917 720L498.917 715" stroke="#000000" stroke-width="0.1"/>
 <path d="M495.356 720L495.356 710" stroke="#000000" stroke-width="0.1"/>
@@ -102,11 +103,15 @@
 <text transform="matrix(1 0 0 1 354.258 710)" font-size="6" text-anchor="middle" fill="#000000">50</text>
 <text transform="matrix(1 0 0 1 396.423 701)" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
 <text transform="matrix(1 0 0 1 470.579 701)" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
+</g>
+<path d="M311 720A5 5 0 0 1 301 720A5 5 0 0 1 311 720" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 723L306 717" stroke="#000000" stroke-width="0.1"/>
+<path d="M303 720L309 720" stroke="#000000" stroke-width="0.1"/>
+<g clip-path="url(#clip1)">
+<path d="M306 623L500 623L530 643L530 648L331 648Z" fill="#ffffff"/>
 <path d="M306 623L500 623L530 643L530 648L331 648L331 643L530 643" stroke="#000000" stroke-width="0.1"/>
+<path d="M331 648A25 25 0 0 1 281 648A25 25 0 0 1 331 648M311 648L311 648A5 5 0 0 1 301 648A5 5 0 0 1 311 648" fill="#ffffff" fill-rule="evenodd"/>
 <path d="M331 648A25 25 0 0 1 281 648A25 25 0 0 1 331 648" stroke="#000000" stroke-width="0.1"/>
-<path d="M311 648A5 5 0 0 1 301 648A5 5 0 0 1 311 648" stroke="#000000" stroke-width="0.1"/>
-<path d="M301 648L311 648" stroke="#000000" stroke-width="0.1"/>
-<path d="M306 643L306 653" stroke="#000000" stroke-width="0.1"/>
 <path d="M502.57 648L502.57 643" stroke="#000000" stroke-width="0.1"/>
 <path d="M498.917 648L498.917 643" stroke="#000000" stroke-width="0.1"/>
 <path d="M495.356 648L495.356 638" stroke="#000000" stroke-width="0.1"/>
@@ -189,11 +194,15 @@
 <text transform="matrix(1 0 0 1 354.258 638)" font-size="6" text-anchor="middle" fill="#000000">50</text>
 <text transform="matrix(1 0 0 1 396.423 629)" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
 <text transform="matrix(1 0 0 1 470.579 629)" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
+</g>
+<path d="M311 648A5 5 0 0 1 301 648A5 5 0 0 1 311 648" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 651L306 645" stroke="#000000" stroke-width="0.1"/>
+<path d="M303 648L309 648" stroke="#000000" stroke-width="0.1"/>
+<g clip-path="url(#clip2)">
+<path d="M306 551L500 551L530 571L530 576L331 576Z" fill="#ffffff"/>
 <path d="M306 551L500 551L530 571L530 576L331 576L331 571L530 571" stroke="#000000" stroke-width="0.1"/>
+<path d="M331 576A25 25 0 0 1 281 576A25 25 0 0 1 331 576M311 576L311 576A5 5 0 0 1 301 576A5 5 0 0 1 311 576" fill="#ffffff" fill-rule="evenodd"/>
 <path d="M331 576A25 25 0 0 1 281 576A25 25 0 0 1 331 576" stroke="#000000" stroke-width="0.1"/>
-<path d="M311 576A5 5 0 0 1 301 576A5 5 0 0 1 311 576" stroke="#000000" stroke-width="0.1"/>
-<path d="M301 576L311 576" stroke="#000000" stroke-width="0.1"/>
-<path d="M306 571L306 581" stroke="#000000" stroke-width="0.1"/>
 <path d="M502.57 576L502.57 571" stroke="#000000" stroke-width="0.1"/>
 <path d="M498.917 576L498.917 571" stroke="#000000" stroke-width="0.1"/>
 <path d="M495.356 576L495.356 566" stroke="#000000" stroke-width="0.1"/>
@@ -276,11 +285,15 @@
 <text transform="matrix(1 0 0 1 354.258 566)" font-size="6" text-anchor="middle" fill="#000000">50</text>
 <text transform="matrix(1 0 0 1 396.423 557)" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
 <text transform="matrix(1 0 0 1 470.579 557)" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
+</g>
+<path d="M311 576A5 5 0 0 1 301 576A5 5 0 0 1 311 576" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 579L306 573" stroke="#000000" stroke-width="0.1"/>
+<path d="M303 576L309 576" stroke="#000000" stroke-width="0.1"/>
+<g clip-path="url(#clip3)">
+<path d="M306 479L500 479L530 499L530 504L331 504Z" fill="#ffffff"/>
 <path d="M306 479L500 479L530 499L530 504L331 504L331 499L530 499" stroke="#000000" stroke-width="0.1"/>
+<path d="M331 504A25 25 0 0 1 281 504A25 25 0 0 1 331 504M311 504L311 504A5 5 0 0 1 301 504A5 5 0 0 1 311 504" fill="#ffffff" fill-rule="evenodd"/>
 <path d="M331 504A25 25 0 0 1 281 504A25 25 0 0 1 331 504" stroke="#000000" stroke-width="0.1"/>
-<path d="M311 504A5 5 0 0 1 301 504A5 5 0 0 1 311 504" stroke="#000000" stroke-width="0.1"/>
-<path d="M301 504L311 504" stroke="#000000" stroke-width="0.1"/>
-<path d="M306 499L306 509" stroke="#000000" stroke-width="0.1"/>
 <path d="M502.57 504L502.57 499" stroke="#000000" stroke-width="0.1"/>
 <path d="M498.917 504L498.917 499" stroke="#000000" stroke-width="0.1"/>
 <path d="M495.356 504L495.356 494" stroke="#000000" stroke-width="0.1"/>
@@ -363,11 +376,15 @@
 <text transform="matrix(1 0 0 1 354.258 494)" font-size="6" text-anchor="middle" fill="#000000">50</text>
 <text transform="matrix(1 0 0 1 396.423 485)" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
 <text transform="matrix(1 0 0 1 470.579 485)" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
+</g>
+<path d="M311 504A5 5 0 0 1 301 504A5 5 0 0 1 311 504" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 507L306 501" stroke="#000000" stroke-width="0.1"/>
+<path d="M303 504L309 504" stroke="#000000" stroke-width="0.1"/>
+<g clip-path="url(#clip4)">
+<path d="M306 407L500 407L530 427L530 432L331 432Z" fill="#ffffff"/>
 <path d="M306 407L500 407L530 427L530 432L331 432L331 427L530 427" stroke="#000000" stroke-width="0.1"/>
+<path d="M331 432A25 25 0 0 1 281 432A25 25 0 0 1 331 432M311 432L311 432A5 5 0 0 1 301 432A5 5 0 0 1 311 432" fill="#ffffff" fill-rule="evenodd"/>
 <path d="M331 432A25 25 0 0 1 281 432A25 25 0 0 1 331 432" stroke="#000000" stroke-width="0.1"/>
-<path d="M311 432A5 5 0 0 1 301 432A5 5 0 0 1 311 432" stroke="#000000" stroke-width="0.1"/>
-<path d="M301 432L311 432" stroke="#000000" stroke-width="0.1"/>
-<path d="M306 427L306 437" stroke="#000000" stroke-width="0.1"/>
 <path d="M502.57 432L502.57 427" stroke="#000000" stroke-width="0.1"/>
 <path d="M498.917 432L498.917 427" stroke="#000000" stroke-width="0.1"/>
 <path d="M495.356 432L495.356 422" stroke="#000000" stroke-width="0.1"/>
@@ -450,11 +467,15 @@
 <text transform="matrix(1 0 0 1 354.258 422)" font-size="6" text-anchor="middle" fill="#000000">50</text>
 <text transform="matrix(1 0 0 1 396.423 413)" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
 <text transform="matrix(1 0 0 1 470.579 413)" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
+</g>
+<path d="M311 432A5 5 0 0 1 301 432A5 5 0 0 1 311 432" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 435L306 429" stroke="#000000" stroke-width="0.1"/>
+<path d="M303 432L309 432" stroke="#000000" stroke-width="0.1"/>
+<g clip-path="url(#clip5)">
+<path d="M306 335L500 335L530 355L530 360L331 360Z" fill="#ffffff"/>
 <path d="M306 335L500 335L530 355L530 360L331 360L331 355L530 355" stroke="#000000" stroke-width="0.1"/>
+<path d="M331 360A25 25 0 0 1 281 360A25 25 0 0 1 331 360M311 360L311 360A5 5 0 0 1 301 360A5 5 0 0 1 311 360" fill="#ffffff" fill-rule="evenodd"/>
 <path d="M331 360A25 25 0 0 1 281 360A25 25 0 0 1 331 360" stroke="#000000" stroke-width="0.1"/>
-<path d="M311 360A5 5 0 0 1 301 360A5 5 0 0 1 311 360" stroke="#000000" stroke-width="0.1"/>
-<path d="M301 360L311 360" stroke="#000000" stroke-width="0.1"/>
-<path d="M306 355L306 365" stroke="#000000" stroke-width="0.1"/>
 <path d="M502.57 360L502.57 355" stroke="#000000" stroke-width="0.1"/>
 <path d="M498.917 360L498.917 355" stroke="#000000" stroke-width="0.1"/>
 <path d="M495.356 360L495.356 350" stroke="#000000" stroke-width="0.1"/>
@@ -537,11 +558,15 @@
 <text transform="matrix(1 0 0 1 354.258 350)" font-size="6" text-anchor="middle" fill="#000000">50</text>
 <text transform="matrix(1 0 0 1 396.423 341)" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
 <text transform="matrix(1 0 0 1 470.579 341)" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
+</g>
+<path d="M311 360A5 5 0 0 1 301 360A5 5 0 0 1 311 360" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 363L306 357" stroke="#000000" stroke-width="0.1"/>
+<path d="M303 360L309 360" stroke="#000000" stroke-width="0.1"/>
+<g clip-path="url(#clip6)">
+<path d="M306 263L500 263L530 283L530 288L331 288Z" fill="#ffffff"/>
 <path d="M306 263L500 263L530 283L530 288L331 288L331 283L530 283" stroke="#000000" stroke-width="0.1"/>
+<path d="M331 288A25 25 0 0 1 281 288A25 25 0 0 1 331 288M311 288L311 288A5 5 0 0 1 301 288A5 5 0 0 1 311 288" fill="#ffffff" fill-rule="evenodd"/>
 <path d="M331 288A25 25 0 0 1 281 288A25 25 0 0 1 331 288" stroke="#000000" stroke-width="0.1"/>
-<path d="M311 288A5 5 0 0 1 301 288A5 5 0 0 1 311 288" stroke="#000000" stroke-width="0.1"/>
-<path d="M301 288L311 288" stroke="#000000" stroke-width="0.1"/>
-<path d="M306 283L306 293" stroke="#000000" stroke-width="0.1"/>
 <path d="M502.57 288L502.57 283" stroke="#000000" stroke-width="0.1"/>
 <path d="M498.917 288L498.917 283" stroke="#000000" stroke-width="0.1"/>
 <path d="M495.356 288L495.356 278" stroke="#000000" stroke-width="0.1"/>
@@ -624,11 +649,15 @@
 <text transform="matrix(1 0 0 1 354.258 278)" font-size="6" text-anchor="middle" fill="#000000">50</text>
 <text transform="matrix(1 0 0 1 396.423 269)" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
 <text transform="matrix(1 0 0 1 470.579 269)" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
+</g>
+<path d="M311 288A5 5 0 0 1 301 288A5 5 0 0 1 311 288" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 291L306 285" stroke="#000000" stroke-width="0.1"/>
+<path d="M303 288L309 288" stroke="#000000" stroke-width="0.1"/>
+<g clip-path="url(#clip7)">
+<path d="M306 191L500 191L530 211L530 216L331 216Z" fill="#ffffff"/>
 <path d="M306 191L500 191L530 211L530 216L331 216L331 211L530 211" stroke="#000000" stroke-width="0.1"/>
+<path d="M331 216A25 25 0 0 1 281 216A25 25 0 0 1 331 216M311 216L311 216A5 5 0 0 1 301 216A5 5 0 0 1 311 216" fill="#ffffff" fill-rule="evenodd"/>
 <path d="M331 216A25 25 0 0 1 281 216A25 25 0 0 1 331 216" stroke="#000000" stroke-width="0.1"/>
-<path d="M311 216A5 5 0 0 1 301 216A5 5 0 0 1 311 216" stroke="#000000" stroke-width="0.1"/>
-<path d="M301 216L311 216" stroke="#000000" stroke-width="0.1"/>
-<path d="M306 211L306 221" stroke="#000000" stroke-width="0.1"/>
 <path d="M502.57 216L502.57 211" stroke="#000000" stroke-width="0.1"/>
 <path d="M498.917 216L498.917 211" stroke="#000000" stroke-width="0.1"/>
 <path d="M495.356 216L495.356 206" stroke="#000000" stroke-width="0.1"/>
@@ -711,11 +740,15 @@
 <text transform="matrix(1 0 0 1 354.258 206)" font-size="6" text-anchor="middle" fill="#000000">50</text>
 <text transform="matrix(1 0 0 1 396.423 197)" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
 <text transform="matrix(1 0 0 1 470.579 197)" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
+</g>
+<path d="M311 216A5 5 0 0 1 301 216A5 5 0 0 1 311 216" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 219L306 213" stroke="#000000" stroke-width="0.1"/>
+<path d="M303 216L309 216" stroke="#000000" stroke-width="0.1"/>
+<g clip-path="url(#clip8)">
+<path d="M306 119L500 119L530 139L530 144L331 144Z" fill="#ffffff"/>
 <path d="M306 119L500 119L530 139L530 144L331 144L331 139L530 139" stroke="#000000" stroke-width="0.1"/>
+<path d="M331 144A25 25 0 0 1 281 144A25 25 0 0 1 331 144M311 144L311 144A5 5 0 0 1 301 144A5 5 0 0 1 311 144" fill="#ffffff" fill-rule="evenodd"/>
 <path d="M331 144A25 25 0 0 1 281 144A25 25 0 0 1 331 144" stroke="#000000" stroke-width="0.1"/>
-<path d="M311 144A5 5 0 0 1 301 144A5 5 0 0 1 311 144" stroke="#000000" stroke-width="0.1"/>
-<path d="M301 144L311 144" stroke="#000000" stroke-width="0.1"/>
-<path d="M306 139L306 149" stroke="#000000" stroke-width="0.1"/>
 <path d="M502.57 144L502.57 139" stroke="#000000" stroke-width="0.1"/>
 <path d="M498.917 144L498.917 139" stroke="#000000" stroke-width="0.1"/>
 <path d="M495.356 144L495.356 134" stroke="#000000" stroke-width="0.1"/>
@@ -798,11 +831,15 @@
 <text transform="matrix(1 0 0 1 354.258 134)" font-size="6" text-anchor="middle" fill="#000000">50</text>
 <text transform="matrix(1 0 0 1 396.423 125)" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
 <text transform="matrix(1 0 0 1 470.579 125)" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
+</g>
+<path d="M311 144A5 5 0 0 1 301 144A5 5 0 0 1 311 144" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 147L306 141" stroke="#000000" stroke-width="0.1"/>
+<path d="M303 144L309 144" stroke="#000000" stroke-width="0.1"/>
+<g clip-path="url(#clip9)">
+<path d="M306 47L500 47L530 67L530 72L331 72Z" fill="#ffffff"/>
 <path d="M306 47L500 47L530 67L530 72L331 72L331 67L530 67" stroke="#000000" stroke-width="0.1"/>
+<path d="M331 72A25 25 0 0 1 281 72A25 25 0 0 1 331 72M311 72L311 72A5 5 0 0 1 301 72A5 5 0 0 1 311 72" fill="#ffffff" fill-rule="evenodd"/>
 <path d="M331 72A25 25 0 0 1 281 72A25 25 0 0 1 331 72" stroke="#000000" stroke-width="0.1"/>
-<path d="M311 72A5 5 0 0 1 301 72A5 5 0 0 1 311 72" stroke="#000000" stroke-width="0.1"/>
-<path d="M301 72L311 72" stroke="#000000" stroke-width="0.1"/>
-<path d="M306 67L306 77" stroke="#000000" stroke-width="0.1"/>
 <path d="M502.57 72L502.57 67" stroke="#000000" stroke-width="0.1"/>
 <path d="M498.917 72L498.917 67" stroke="#000000" stroke-width="0.1"/>
 <path d="M495.356 72L495.356 62" stroke="#000000" stroke-width="0.1"/>
@@ -885,5 +922,9 @@
 <text transform="matrix(1 0 0 1 354.258 62)" font-size="6" text-anchor="middle" fill="#000000">50</text>
 <text transform="matrix(1 0 0 1 396.423 53)" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
 <text transform="matrix(1 0 0 1 470.579 53)" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
+</g>
+<path d="M311 72A5 5 0 0 1 301 72A5 5 0 0 1 311 72" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 75L306 69" stroke="#000000" stroke-width="0.1"/>
+<path d="M303 72L309 72" stroke="#000000" stroke-width="0.1"/>
 </g>
 </svg>

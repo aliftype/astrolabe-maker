@@ -153,6 +153,13 @@ export const PAGES_CONTROLS: InputControl[] = [
     get: (a) => a.showRegistrationMarks,
     set: (a, v) => (a.showRegistrationMarks = v),
   },
+  {
+    kind: 'checkbox',
+    label: 'pages-fill-shapes',
+    title: 'pages-fill-shapes-tooltip',
+    get: (a) => a.fillsShapes,
+    set: (a, v) => (a.fillsShapes = v),
+  },
 ];
 
 export const FRONT_CONTROLS: Control[] = [

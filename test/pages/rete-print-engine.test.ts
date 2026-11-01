@@ -66,9 +66,13 @@ function eclipticLongitude(angle: number): number {
 /** Page coordinates relative to the centre, with y down. */
 type Point = { x: number; y: number };
 
-/** Returns an astrolabe with the classic rete, at the given location or the default one. */
+/**
+ * Returns an astrolabe with the classic rete, at the given location or the default one, its shapes filled grey, so
+ * that its brass is grey.
+ */
 function classicReteAstrolabe(location?: string): Astrolabe {
   const a = new Astrolabe();
+  a.fillsShapes = true;
   if (location) a.location.setLocation(location);
   return a;
 }
@@ -419,8 +423,8 @@ describe('RetePrintEngine', () => {
         const covering = shapes.filter((shape) => !pointers.includes(shape) && isInside(shape, place));
         expect(covering, `the brass over ${star.key}`).to.have.length(0);
       }
-      // The only white besides the page is the pivot.
-      expect(svg.match(/fill="#ffffff"/g)).to.have.length(2);
+      // The only white left is the page.
+      expect(svg.match(/fill="#ffffff"/g)).to.have.length(1);
     }
   });
 

@@ -49,54 +49,48 @@ class EclipticLine {
   }
 }
 
+/** Returns the index mark at the top of the classic rete's rim, from the rete's centre with y up. */
+function indexMark(plateEdge: number): Point[] {
+  return [
+    { x: -8, y: plateEdge - 30 },
+    { x: -8, y: plateEdge - 4 },
+    { x: -4, y: plateEdge },
+    { x: 4, y: plateEdge },
+    { x: 8, y: plateEdge - 4 },
+    { x: 8, y: plateEdge - 30 },
+  ];
+}
+
 /**
- * Draws the Rete outlines
+ * Draws the Rete outlines, the classic rete's with the outlines of its star pointers, which are filled afterwards
  */
-function buildRete(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+function buildRete(ctx: GraphicsContext, astrolabe: Astrolabe, pointers: Point[][] = []): void {
   const plateEdge = astrolabe.innerLimbRadius;
   const reteType = astrolabe.reteType;
 
   // ==================== Create Rete ====================
 
   if (reteType === 'classic' || reteType === 'classic-with-zodiac') {
-    ctx.strokeStyle = ctx.fillStyle = '#b3b3b3';
-    for (const { polygons } of indicatorLineFrame(astrolabe)) fillPolygons(ctx, polygons);
+    const frame = indicatorLineFrame(astrolabe).map(({ polygons }) => polygons);
+    // Double the stroke width because the fill covers the inner half. This leaves the same border as on the other
+    // parts.
+    ctx.save();
+    ctx.lineWidth = 0.2;
+    tracePolygons(ctx, [...frame.flat(), indexMark(plateEdge), ...pointers]);
+    ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = '#ffffff';
+    for (const polygons of frame) fillPolygons(ctx, polygons);
 
     // mark index
     // Mark index
-    ctx.beginPath();
-    ctx.moveTo(-8, -(plateEdge - 30));
-    ctx.lineTo(-8, -(plateEdge - 4));
-    ctx.lineTo(-4, -plateEdge);
-    ctx.lineTo(4, -plateEdge);
-    ctx.lineTo(8, -(plateEdge - 4));
-    ctx.lineTo(8, -(plateEdge - 30));
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = ctx.fillStyle = '#000000';
+    fillPolygons(ctx, [indexMark(plateEdge)]);
+    ctx.fillStyle = '#000000';
     ctx.beginPath();
     ctx.moveTo(0, -(plateEdge - 7));
     ctx.lineTo(0, -plateEdge);
     ctx.stroke();
   }
-  // mark pivot point
-  // Mark pivot
-  ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.arc(0, 0, 5, 0, 2 * Math.PI);
-  ctx.fill();
-  ctx.strokeStyle = ctx.fillStyle = '#000000';
-  ctx.beginPath();
-  ctx.arc(0, 0, 5, 0, 2 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-5, 0);
-  ctx.lineTo(5, 0);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(0, -5);
-  ctx.lineTo(0, 5);
-  ctx.stroke();
 
   //mark rim of rete
   // Only the modern rete needs a cutting line at the plate edge.
@@ -320,13 +314,12 @@ function indicatorLineFrame(astrolabe: Astrolabe): Part[] {
     Math.min(rimHalf, ...offsets.filter((offset) => offset < rimHalf).map((offset) => offset - clearance));
   const barHalf = halfOff(stars.filter(({ r }) => r > hub).map(({ y }) => Math.abs(y)));
   const stubHalf = halfOff(stars.filter(({ y }) => y < -hub && y > deltaY - ringInner).map(({ x }) => Math.abs(x)));
-  // The bar is in four pieces, from the hub to under the ecliptic ring and on into the rim on each side, their names
-  // going between the hub, the ring and the rim.
+  // Split the bar at the hub and ecliptic ring. Overlap each joint but keep the labels clear.
   const ringCrossing = Math.sqrt(ringInner ** 2 - deltaY ** 2);
   const underRing = (ringCrossing + astrolabe.equatorRadius) / 2;
   const bar = [-1, 1].flatMap((sign) =>
     [
-      { from: 0, to: underRing, names: [hub, ringCrossing] },
+      { from: hub - 2, to: underRing, names: [hub, ringCrossing] },
       { from: underRing, to: rimInner + 1, names: [astrolabe.equatorRadius, rimInner] },
     ].map(({ from, to, names }): Part => ({
       kind: 'bar',
@@ -336,11 +329,11 @@ function indicatorLineFrame(astrolabe: Astrolabe): Part[] {
   );
   // Extend the stub into both the ring and hub, leaving the label between them.
   const stub = { from: { x: 0, y: deltaY - ringInner }, to: { x: 0, y: -hub } };
-  // The hub and the ring go round from the bottom, where the stub joins them.
+  // Start both circles at the bottom where they meet the stub.
   return [
     {
       kind: 'hub',
-      polygons: [band(centre, 0, hub, 180, 540)],
+      polygons: [band(centre, 0, hub, 180, 540), band(centre, 0, SVGToolKit.PIN_HOLE_RADIUS, 180, 540).reverse()],
       band: { centre, inner: 0, outer: hub, from: 180, to: 540 },
     },
     {
@@ -380,12 +373,17 @@ function indicatorLineFrame(astrolabe: Astrolabe): Part[] {
 
 /** Opposite winding cuts holes in the enclosing polygon. */
 function fillPolygons(ctx: GraphicsContext, polygons: Point[][]): void {
+  tracePolygons(ctx, polygons);
+  ctx.fill();
+}
+
+/** Trace polygons in coordinates relative to the rete centre with y up. */
+function tracePolygons(ctx: GraphicsContext, polygons: Point[][]): void {
   ctx.beginPath();
   for (const polygon of polygons) {
     polygon.forEach(({ x, y }, i) => (i ? ctx.lineTo(x, -y) : ctx.moveTo(x, -y)));
     ctx.closePath();
   }
-  ctx.fill();
 }
 
 /** Nearest point on a frame edge, its direction, side and distance. */
@@ -646,10 +644,15 @@ function cornerDrop(half: number): number {
 }
 
 /**
- * Attach pointers perpendicular to the nearest frame edge (Oxford 47632 and 48470). Put short spikes' names on the
- * frame and longer pointers' names on flags. Slide the flags apart without moving the tips.
+ * Attach spikes and flags to the nearest suitable frame edge (Oxford 47632 and 48470). Keep short names on the frame.
+ * Slide flags apart and aim their blades at their stars. Stroke the outlines with the frame before drawing fills and
+ * labels.
  */
-function drawStarPointers(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+function placeStarPointers(
+  ctx: GraphicsContext,
+  fonts: FontSet,
+  astrolabe: Astrolabe,
+): { outlines: Point[][]; draw: () => void } {
   const frame = indicatorLineFrame(astrolabe);
   const ring = frame.find(({ kind }) => kind === 'ring')!;
   const isArabic = astrolabe.inscriptionLanguage === 'arabic';
@@ -806,58 +809,62 @@ function drawStarPointers(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astro
       flagNameWriters.push(writeName);
     });
   }
-  ctx.save();
-  ctx.font = `${size}px ${family}`;
-  if (isArabic) {
-    ctx.direction = 'rtl';
-    ctx.lang = 'ar';
-  }
-  ctx.fillStyle = '#b3b3b3';
-  for (const outline of outlines) fillPolygons(ctx, [outline]);
-  ctx.fillStyle = '#000000';
-  for (const writeName of flagNameWriters) writeName();
-  for (const [part, names] of namesOnParts) {
-    const inkWidth = (name: string, nameSize: number) => {
-      const { left, right } = face.inkBox(name, nameSize);
-      return right - left;
-    };
-    // Each name takes at most a third of the way round a band, or the length of a line, at a smaller size if need be.
-    const fit = (room: number) =>
-      SVGToolKit.labelSizeAtMost(Math.min(size, ...names.map(({ name }) => (size * room) / inkWidth(name, size))));
-    if (part.band) {
-      // Put labels around the disc edge.
-      const { centre, from, to } = part.band;
-      const [inner, outer] =
-        part.band.inner > 0 ? [part.band.inner, part.band.outer] : [part.band.outer - 2 * size, part.band.outer];
-      const radius = (inner + outer) / 2;
-      const nameSize = fit((2 * Math.PI * radius) / 3);
-      ctx.font = `${nameSize}px ${family}`;
-      const targetPositions = names.map(
-        ({ at }) =>
-          toRadians(bearingOnBand(bearingOf({ x: at.x - centre.x, y: at.y - centre.y }), part.band!)) * radius,
-      );
-      const widths = names.map(({ name }) => inkWidth(name, nameSize));
-      const places = spreadLabels(targetPositions, widths, 2, toRadians(from) * radius, toRadians(to) * radius);
-      names.forEach(({ name }, i) => {
-        const bearing = toDegrees(places[i] / radius) % 360;
-        writeBentName(ctx, face, nameSize, name, centre, inner, outer, bearing, isArabic);
-      });
-    } else if (part.line) {
-      const { from, to } = part.line;
-      const length = Math.hypot(to.x - from.x, to.y - from.y);
-      const along = { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
-      const nameSize = fit(length - 2);
-      ctx.font = `${nameSize}px ${family}`;
-      const targetPositions = names.map(({ at }) => (at.x - from.x) * along.x + (at.y - from.y) * along.y);
-      const widths = names.map(({ name }) => inkWidth(name, nameSize));
-      const places = spreadLabels(targetPositions, widths, 2, 0, length);
-      names.forEach(({ name }, i) => {
-        const at = { x: from.x + places[i] * along.x, y: from.y + places[i] * along.y };
-        fillInkCentredText(ctx, face, nameSize, name, at, along);
-      });
+  const draw = () => {
+    ctx.save();
+    ctx.font = `${size}px ${family}`;
+    if (isArabic) {
+      ctx.direction = 'rtl';
+      ctx.lang = 'ar';
     }
-  }
-  ctx.restore();
+    ctx.fillStyle = '#ffffff';
+    for (const outline of outlines) fillPolygons(ctx, [outline]);
+    ctx.fillStyle = '#000000';
+    for (const writeName of flagNameWriters) writeName();
+    for (const [part, names] of namesOnParts) {
+      const inkWidth = (name: string, nameSize: number) => {
+        const { left, right } = face.inkBox(name, nameSize);
+        return right - left;
+      };
+      // Each name takes at most a third of the way round a band, or the length of a line, at a smaller size if need
+      // be.
+      const fit = (room: number) =>
+        SVGToolKit.labelSizeAtMost(Math.min(size, ...names.map(({ name }) => (size * room) / inkWidth(name, size))));
+      if (part.band) {
+        // Put labels around the disc edge.
+        const { centre, from, to } = part.band;
+        const [inner, outer] =
+          part.band.inner > 0 ? [part.band.inner, part.band.outer] : [part.band.outer - 2 * size, part.band.outer];
+        const radius = (inner + outer) / 2;
+        const nameSize = fit((2 * Math.PI * radius) / 3);
+        ctx.font = `${nameSize}px ${family}`;
+        const targetPositions = names.map(
+          ({ at }) =>
+            toRadians(bearingOnBand(bearingOf({ x: at.x - centre.x, y: at.y - centre.y }), part.band!)) * radius,
+        );
+        const widths = names.map(({ name }) => inkWidth(name, nameSize));
+        const places = spreadLabels(targetPositions, widths, 2, toRadians(from) * radius, toRadians(to) * radius);
+        names.forEach(({ name }, i) => {
+          const bearing = toDegrees(places[i] / radius) % 360;
+          writeBentName(ctx, face, nameSize, name, centre, inner, outer, bearing, isArabic);
+        });
+      } else if (part.line) {
+        const { from, to } = part.line;
+        const length = Math.hypot(to.x - from.x, to.y - from.y);
+        const along = { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
+        const nameSize = fit(length - 2);
+        ctx.font = `${nameSize}px ${family}`;
+        const targetPositions = names.map(({ at }) => (at.x - from.x) * along.x + (at.y - from.y) * along.y);
+        const widths = names.map(({ name }) => inkWidth(name, nameSize));
+        const places = spreadLabels(targetPositions, widths, 2, 0, length);
+        names.forEach(({ name }, i) => {
+          const at = { x: from.x + places[i] * along.x, y: from.y + places[i] * along.y };
+          fillInkCentredText(ctx, face, nameSize, name, at, along);
+        });
+      }
+    }
+    ctx.restore();
+  };
+  return { outlines, draw };
 }
 
 /**
@@ -1535,7 +1542,7 @@ function drawStarsWithCurvedNames(ctx: GraphicsContext, fonts: FontSet, astrolab
  * @returns returns String containing SVG code for Rete printing
  */
 export function createRete(fonts: FontSet, astrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
+  const ctx = new GraphicsContext(fonts, astrolabe);
 
   // setup
   ctx.lineWidth = 0.1;
@@ -1546,10 +1553,14 @@ export function createRete(fonts: FontSet, astrolabe: Astrolabe): string {
   ctx.save();
   ctx.translate(306, 396);
 
-  buildRete(ctx, astrolabe);
+  ctx.save();
+  SVGToolKit.clipPinHole(ctx);
+  const isClassic = astrolabe.reteType === 'classic' || astrolabe.reteType === 'classic-with-zodiac';
+  const pointers = isClassic ? placeStarPointers(ctx, fonts, astrolabe) : undefined;
+  buildRete(ctx, astrolabe, pointers?.outlines);
 
-  if (astrolabe.reteType === 'classic' || astrolabe.reteType === 'classic-with-zodiac') {
-    drawStarPointers(ctx, fonts, astrolabe);
+  if (pointers) {
+    pointers.draw();
   } else if (astrolabe.hasCurvedStarNames) {
     drawStarsWithCurvedNames(ctx, fonts, astrolabe);
   } else {
@@ -1557,6 +1568,11 @@ export function createRete(fonts: FontSet, astrolabe: Astrolabe): string {
   }
 
   zodiac(ctx, fonts, astrolabe);
+  ctx.restore();
+
+  // mark pivot point
+  // Mark pivot
+  SVGToolKit.markPivot(ctx);
 
   ctx.restore();
 

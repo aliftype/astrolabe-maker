@@ -353,7 +353,7 @@ function buildMaterLimb(ctx: GraphicsContext, astrolabe: Astrolabe): void {
  * @returns returns the svg code for drawing the front of the astrolabe
  */
 export function createRete(fonts: FontSet, astrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
+  const ctx = new GraphicsContext(fonts, astrolabe);
 
   // setup
 
@@ -362,6 +362,8 @@ export function createRete(fonts: FontSet, astrolabe: Astrolabe): string {
   ctx.translate(306, 396);
   ctx.lineWidth = 0.4;
 
+  ctx.save();
+  SVGToolKit.clipPinHole(ctx);
   // Draw the Saphea
   ctx.save();
   buildSaphea(ctx, astrolabe, true);
@@ -369,12 +371,16 @@ export function createRete(fonts: FontSet, astrolabe: Astrolabe): string {
 
   // Draw edge and diameters
   buildPlate(ctx, astrolabe);
+  ctx.restore();
+
+  // Mark pivot
+  SVGToolKit.markPivot(ctx);
 
   return ctx.toSVG();
 }
 
 export function createRegula(fonts: FontSet, astrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
+  const ctx = new GraphicsContext(fonts, astrolabe);
 
   // setup
   SVGToolKit.registrationMarks(ctx, astrolabe);
@@ -383,6 +389,7 @@ export function createRegula(fonts: FontSet, astrolabe: Astrolabe): string {
 
   // Draw the Regula
   ctx.save();
+  SVGToolKit.clipPinHole(ctx);
   const regulaLength = astrolabe.universalLimbRadius;
 
   // ==================== Create Regula ====================
@@ -408,25 +415,8 @@ export function createRegula(fonts: FontSet, astrolabe: Astrolabe): string {
   ctx.stroke();
 
   // draw rule pivot
-  // Mark pivot
   ctx.beginPath();
   ctx.arc(0, 0, 15, 0, toRadians(-180), true);
-  ctx.stroke();
-  ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.arc(0, 0, 5, 0, 2 * Math.PI);
-  ctx.fill();
-  ctx.strokeStyle = ctx.fillStyle = '#000000';
-  ctx.beginPath();
-  ctx.arc(0, 0, 5, 0, 2 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-5, 0);
-  ctx.lineTo(5, 0);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(0, -5);
-  ctx.lineTo(0, 5);
   ctx.stroke();
 
   //mark
@@ -502,36 +492,19 @@ export function createRegula(fonts: FontSet, astrolabe: Astrolabe): string {
       ctx.fillText(' ' + astrolabe.scaleDigits(180 + i * 10), -x, 18);
     }
   }
+  ctx.restore();
+
+  // Mark pivot
+  SVGToolKit.markPivot(ctx);
 
   // Draw the Brachiolus
   const sectionLength = astrolabe.universalLimbRadius / 2;
   ctx.translate(0, -150);
-
-  //right pivot
-  ctx.beginPath();
-  ctx.arc(0, 0, 5, 0, 2 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-5, 0);
-  ctx.lineTo(5, 0);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(0, -5);
-  ctx.lineTo(0, 5);
-  ctx.stroke();
-
-  //left pivot
-  ctx.beginPath();
-  ctx.arc(-sectionLength, 0, 5, 0, 2 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-(sectionLength + 5), 0);
-  ctx.lineTo(-(sectionLength - 5), 0);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-sectionLength, -5);
-  ctx.lineTo(-sectionLength, 5);
-  ctx.stroke();
+  ctx.save();
+  SVGToolKit.clipOutside(ctx, () => {
+    SVGToolKit.tracePinHole(ctx);
+    SVGToolKit.tracePinHole(ctx, -sectionLength, 0);
+  });
 
   //outline
   ctx.beginPath();
@@ -557,22 +530,18 @@ export function createRegula(fonts: FontSet, astrolabe: Astrolabe): string {
   ctx.lineTo(-5, 15);
   ctx.lineTo(0, 15);
   ctx.stroke();
+  ctx.restore();
+
+  //right pivot
+  SVGToolKit.markPivot(ctx);
+
+  //left pivot
+  SVGToolKit.markHole(ctx, -sectionLength, 0);
 
   //second section
   ctx.translate(0, -75);
-
-  //pivot
-  ctx.beginPath();
-  ctx.arc(0, 0, 5, 0, 2 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-5, 0);
-  ctx.lineTo(5, 0);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(0, -5);
-  ctx.lineTo(0, 5);
-  ctx.stroke();
+  ctx.save();
+  SVGToolKit.clipPinHole(ctx);
 
   //outline
   ctx.beginPath();
@@ -591,6 +560,10 @@ export function createRegula(fonts: FontSet, astrolabe: Astrolabe): string {
   ctx.lineTo(5, 15);
   ctx.lineTo(0, 15);
   ctx.stroke();
+  ctx.restore();
+
+  //pivot
+  SVGToolKit.markPivot(ctx);
 
   return ctx.toSVG();
 }
@@ -602,7 +575,7 @@ export function createRegula(fonts: FontSet, astrolabe: Astrolabe): string {
  * @returns returns the svg code for drawing the front of the astrolabe
  */
 export function createPlate(fonts: FontSet, astrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
+  const ctx = new GraphicsContext(fonts, astrolabe);
 
   // setup
 
@@ -611,6 +584,8 @@ export function createPlate(fonts: FontSet, astrolabe: Astrolabe): string {
   ctx.translate(306, 396);
   ctx.lineWidth = 0.4;
 
+  ctx.save();
+  SVGToolKit.clipPinHole(ctx);
   if (astrolabe.showThrone) {
     ctx.save();
     if (astrolabe.shapeOption === 'octagonal') {
@@ -635,25 +610,11 @@ export function createPlate(fonts: FontSet, astrolabe: Astrolabe): string {
   ctx.save();
   buildPlate(ctx, astrolabe);
   ctx.restore();
+  ctx.restore();
 
   // mark pivot point
   // Mark pivot
-  ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.arc(0, 0, 5, 0, 2 * Math.PI);
-  ctx.fill();
-  ctx.strokeStyle = ctx.fillStyle = '#000000';
-  ctx.beginPath();
-  ctx.arc(0, 0, 5, 0, 2 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-5, 0);
-  ctx.lineTo(5, 0);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(0, -5);
-  ctx.lineTo(0, 5);
-  ctx.stroke();
+  SVGToolKit.markPivot(ctx);
 
   return ctx.toSVG();
 }

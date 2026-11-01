@@ -23,9 +23,9 @@ function fmt(v: number): string {
   return String(Math.round(v * 1000) / 1000);
 }
 
-/** The paths drawn under the even-odd clip of the twilight lines */
+/** Twilight paths inside both the plate clip and the even–odd clip. */
 function twilightLines(svg: string): string {
-  const id = svg.match(/<clipPath id="(clip\d+)"[^>]*><path d="[^"]*" clip-rule="evenodd"\/>/)?.[1];
+  const id = svg.match(/<clipPath id="(clip\d+)" clip-path="[^"]*"><path d="[^"]*" clip-rule="evenodd"\/>/)?.[1];
   expect(id, 'the twilight clip').to.be.a('string');
   const start = svg.indexOf(`<g clip-path="url(#${id})">`);
   return svg.slice(svg.indexOf('\n', start) + 1, svg.indexOf('</g>', start));
@@ -99,7 +99,7 @@ describe('FrontPrintEngine', () => {
       const { a, svg } = front('400000N 0800809W', all);
       const ring = circle(a.capricornRadius).replace(/^M\S+ 396L/, 'M') + circle(a.cancerRadius);
       const id = svg.match(
-        new RegExp(`<clipPath id="(clip\\d+)" clip-path="url\\(#clip0\\)"><path d="${ring}" clip-rule="evenodd"/>`),
+        new RegExp(`<clipPath id="(clip\\d+)" clip-path="url\\(#clip\\d+\\)"><path d="${ring}" clip-rule="evenodd"/>`),
       )?.[1];
       expect(id, 'the ring clip').to.be.a('string');
       const group = svg.slice(svg.indexOf(`<g clip-path="url(#${id})">`)).split('</g>')[0];
@@ -540,6 +540,24 @@ describe('FrontPrintEngine', () => {
       const middle = point[0] * direction[0] + point[1] * direction[1] + (ink.left + ink.right) / 2;
       expect(middle, `${name} centred on its side`).to.be.closeTo(0, 0.01);
     }
+  });
+
+  it('leaves the plate area open inside the limb and marks the centre', () => {
+    const a = new Astrolabe();
+    a.showRegistrationMarks = false;
+    const limb = FrontPrintEngine.createLimb(fonts, a);
+    // The plates' outline, with the hole for the pin, is the first thing drawn on a plate.
+    const [, outline] = FrontPrintEngine.createPlate(fonts, a).match(
+      /<path d="([^"]*?)M311 396[^"]*" fill="#ffffff" fill-rule="evenodd"\/>/,
+    )!;
+    expect(limb).to.include(`<clipPath id="clip0"><path d="${outline}M`);
+    expect(limb).to.match(/<clipPath id="clip0"><path d="[^"]*" clip-rule="evenodd"\/>/);
+    expect(limb).to.include('<g fill="none" stroke-miterlimit="10"');
+    expect(limb.split('<g fill="none"')[1].split('\n')[1]).to.equal('<g clip-path="url(#clip0)">');
+    expect(limb).to.include(
+      '<path d="M306 399L306 393" stroke="#000000" stroke-width="0.1"/>\n' +
+        '<path d="M303 396L309 396" stroke="#000000" stroke-width="0.1"/>',
+    );
   });
 
   it('uses abjad on the hour scale', () => {

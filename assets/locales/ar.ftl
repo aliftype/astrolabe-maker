@@ -176,6 +176,9 @@ pages-throne-tooltip =
 pages-registration-marks = علامات التسجيل
 pages-registration-marks-tooltip =
     .title = اعرض علامات التسجيل للطباعة
+pages-fill-shapes = املأ الأشكال
+pages-fill-shapes-tooltip =
+    .title = املأ المعدن المصمت من كل جزء
 
 ## The screen
 

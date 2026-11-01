@@ -53,6 +53,46 @@ function labelPart(
 }
 
 /**
+ * Draws a rule or alidade arm extending length from the centre, filled white to cover what is beneath it. Its
+ * edge runs along the x axis to the right when direction is 1 and to the left when it is -1. The arm lies below the
+ * axis when side is 1 and above it when side is -1. The fill ends inside the pivot, clear of the hole for the pin.
+ */
+function buildArm(ctx: GraphicsContext, length: number, direction: 1 | -1, side: 1 | -1): void {
+  ctx.beginPath();
+  ctx.moveTo(0, 25 * side);
+  ctx.lineTo((length - 30) * direction, 25 * side);
+  ctx.lineTo(length * direction, 5 * side);
+  ctx.lineTo(length * direction, 0);
+  ctx.lineTo(25 * direction, 0);
+  ctx.closePath();
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.fillStyle = '#000000';
+  ctx.beginPath();
+  ctx.moveTo(0, 25 * side);
+  ctx.lineTo((length - 30) * direction, 25 * side);
+  ctx.lineTo(length * direction, 5 * side);
+  ctx.lineTo(length * direction, 0);
+  ctx.lineTo(25 * direction, 0);
+  ctx.lineTo(25 * direction, 5 * side);
+  ctx.lineTo(length * direction, 5 * side);
+  ctx.stroke();
+}
+
+/** Draws the pivot of a rule or of the alidade, filled white, but for the hole for the pin, to cover what is under it. */
+function buildPivot(ctx: GraphicsContext): void {
+  ctx.beginPath();
+  ctx.arc(0, 0, 25, 0, 2 * Math.PI);
+  SVGToolKit.tracePinHole(ctx);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill('evenodd');
+  ctx.fillStyle = '#000000';
+  ctx.beginPath();
+  ctx.arc(0, 0, 25, 0, 2 * Math.PI);
+  ctx.stroke();
+}
+
+/**
  * Draws a single Rule
  */
 function buildSingleRule(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, showLabel: boolean): void {
@@ -62,32 +102,11 @@ function buildSingleRule(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrol
 
   // draw right rule
   // Draw rule
-  ctx.beginPath();
-  ctx.moveTo(0, -25);
-  ctx.lineTo(ruleLength - 30, -25);
-  ctx.lineTo(ruleLength, -5);
-  ctx.lineTo(ruleLength, 0);
-  ctx.lineTo(25, 0);
-  ctx.lineTo(25, -5);
-  ctx.lineTo(ruleLength, -5);
-  ctx.stroke();
+  buildArm(ctx, ruleLength, 1, -1);
 
   // draw rule pivot
   // Mark pivot
-  ctx.beginPath();
-  ctx.arc(0, 0, 25, 0, 2 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0, 0, 5, 0, 2 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-5, 0);
-  ctx.lineTo(5, 0);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(0, -5);
-  ctx.lineTo(0, 5);
-  ctx.stroke();
+  buildPivot(ctx);
 
   // Mark rule
   markRule(ctx, fonts, astrolabe);
@@ -109,44 +128,15 @@ function buildDoubleRule(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrol
   // ==================== Create Double Rule ====================
 
   // draw left rule
-  ctx.beginPath();
-  ctx.moveTo(0, 25);
-  ctx.lineTo(-(ruleLength - 30), 25);
-  ctx.lineTo(-ruleLength, 5);
-  ctx.lineTo(-ruleLength, 0);
-  ctx.lineTo(-25, 0);
-  ctx.lineTo(-25, 5);
-  ctx.lineTo(-ruleLength, 5);
-  ctx.stroke();
+  buildArm(ctx, ruleLength, -1, 1);
 
   // draw right rule
   // Draw rule
-  ctx.beginPath();
-  ctx.moveTo(0, -25);
-  ctx.lineTo(ruleLength - 30, -25);
-  ctx.lineTo(ruleLength, -5);
-  ctx.lineTo(ruleLength, 0);
-  ctx.lineTo(25, 0);
-  ctx.lineTo(25, -5);
-  ctx.lineTo(ruleLength, -5);
-  ctx.stroke();
+  buildArm(ctx, ruleLength, 1, -1);
 
   // draw rule pivot
   // Mark pivot
-  ctx.beginPath();
-  ctx.arc(0, 0, 25, 0, 2 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0, 0, 5, 0, 2 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-5, 0);
-  ctx.lineTo(5, 0);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(0, -5);
-  ctx.lineTo(0, 5);
-  ctx.stroke();
+  buildPivot(ctx);
 
   // mark rule
   markRule(ctx, fonts, astrolabe);
@@ -238,58 +228,21 @@ function buildAlidade(
   // ==================== Create Alidade ====================
 
   // draw left Alidade
-  ctx.beginPath();
-  ctx.moveTo(0, 25);
-  ctx.lineTo(-(ruleLength - 30), 25);
-  ctx.lineTo(-ruleLength, 5);
-  ctx.lineTo(-ruleLength, 0);
-  ctx.lineTo(-25, 0);
-  ctx.lineTo(-25, 5);
-  ctx.lineTo(-ruleLength, 5);
-  ctx.stroke();
+  buildArm(ctx, ruleLength, -1, 1);
 
   if (counterChange) {
     // draw right Alidade arm counterchanged
     // Draw rule
-    ctx.beginPath();
-    ctx.moveTo(0, -25);
-    ctx.lineTo(ruleLength - 30, -25);
-    ctx.lineTo(ruleLength, -5);
-    ctx.lineTo(ruleLength, 0);
-    ctx.lineTo(25, 0);
-    ctx.lineTo(25, -5);
-    ctx.lineTo(ruleLength, -5);
-    ctx.stroke();
+    buildArm(ctx, ruleLength, 1, -1);
   } else {
     // do not counterchange the Alidade
     // Draw rule
-    ctx.beginPath();
-    ctx.moveTo(0, 25);
-    ctx.lineTo(ruleLength - 30, 25);
-    ctx.lineTo(ruleLength, 5);
-    ctx.lineTo(ruleLength, 0);
-    ctx.lineTo(25, 0);
-    ctx.lineTo(25, 5);
-    ctx.lineTo(ruleLength, 5);
-    ctx.stroke();
+    buildArm(ctx, ruleLength, 1, 1);
   }
 
   // draw Alidade pivot
   // Mark pivot
-  ctx.beginPath();
-  ctx.arc(0, 0, 25, 0, 2 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0, 0, 5, 0, 2 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-5, 0);
-  ctx.lineTo(5, 0);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(0, -5);
-  ctx.lineTo(0, 5);
-  ctx.stroke();
+  buildPivot(ctx);
 
   // Equation of time scale
   if (astrolabe.showEquationOfTime) {
@@ -384,13 +337,13 @@ function buildAlidade(
   // ==================== End Create Alidade ====================
 }
 
-/** Returns a sheet's SVG, drawing each row from the sheet's horizontal centre at that row's height. */
+/** Centre each row horizontally at its assigned height. */
 function buildSheet(
   fonts: FontSet,
   astrolabe: Astrolabe,
   rows: [y: number, draw: (ctx: GraphicsContext) => void][],
 ): string {
-  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
+  const ctx = new GraphicsContext(fonts, astrolabe);
   SVGToolKit.registrationMarks(ctx, astrolabe);
 
   // setup
@@ -398,7 +351,11 @@ function buildSheet(
   for (const [y, draw] of rows) {
     ctx.save();
     ctx.translate(306, y);
+    ctx.save();
+    SVGToolKit.clipPinHole(ctx);
     draw(ctx);
+    ctx.restore();
+    SVGToolKit.markPivot(ctx);
     ctx.restore();
   }
 

@@ -70,7 +70,8 @@ function buildShadowSquare(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   }
   ctx.beginPath();
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-  ctx.moveTo(0, 0);
+  // Follow the pin hole at the pivot.
+  ctx.arc(0, 0, SVGToolKit.PIN_HOLE_RADIUS, Math.PI / 2, 0, true);
   ctx.lineTo(shadowSide - 6, 0);
   ctx.lineTo(shadowSide - 6, shadowSide - 6);
   ctx.lineTo(0, shadowSide - 6);
@@ -96,7 +97,8 @@ function buildShadowSquare(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.stroke();
   ctx.beginPath();
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-  ctx.moveTo(0, 0);
+  // Follow the pin hole at the pivot.
+  ctx.arc(0, 0, SVGToolKit.PIN_HOLE_RADIUS, Math.PI / 2, 0, true);
   ctx.lineTo(shadowSide - 12, 0);
   ctx.lineTo(shadowSide - 12, shadowSide - 12);
   ctx.lineTo(0, shadowSide - 12);
@@ -128,7 +130,7 @@ function buildShadowSquare(ctx: GraphicsContext, astrolabe: Astrolabe): void {
 }
 
 export function printQuadrant(fonts: FontSet, astrolabe: Astrolabe): string {
-  const ctx = new GraphicsContext(fonts, astrolabe.paperSize);
+  const ctx = new GraphicsContext(fonts, astrolabe);
 
   let count: number;
   let ri: number;
@@ -139,6 +141,8 @@ export function printQuadrant(fonts: FontSet, astrolabe: Astrolabe): string {
   ctx.lineWidth = 0.4;
 
   ctx.save();
+  // The pin hole lies at the apex.
+  SVGToolKit.clipPinHole(ctx, 36, 36);
 
   // draw limbs
   // draw Limb
@@ -155,9 +159,6 @@ export function printQuadrant(fonts: FontSet, astrolabe: Astrolabe): string {
   // draw quadrants
   // quadrants
   ctx.translate(36, 36);
-  ctx.beginPath();
-  ctx.arc(0, 0, 5, 0, 2 * Math.PI);
-  ctx.stroke();
   ctx.beginPath();
   ctx.arc(0, 0, 396, toRadians(-270), -2 * Math.PI, true);
   ctx.stroke();
@@ -238,6 +239,9 @@ export function printQuadrant(fonts: FontSet, astrolabe: Astrolabe): string {
       380,
     );
   }
+  ctx.restore();
+
+  SVGToolKit.markHole(ctx, 36, 36);
 
   return ctx.toSVG();
 }

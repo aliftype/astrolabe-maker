@@ -98,6 +98,8 @@ export type MessageId =
   | 'pages-throne-tooltip'
   | 'pages-registration-marks'
   | 'pages-registration-marks-tooltip'
+  | 'pages-fill-shapes'
+  | 'pages-fill-shapes-tooltip'
   | 'screen-heading'
   | 'screen-zoom-correction'
   | 'screen-zoom-correction-tooltip'

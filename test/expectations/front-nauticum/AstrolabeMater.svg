@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 595.276 841.89">
+<defs><clipPath id="clip0"><path d="M311 396L311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396M-306 -396L918 -396L918 1188L-306 1188Z" clip-rule="evenodd"/></clipPath></defs>
 <g fill="none" stroke-miterlimit="10" font-family="'Nimbus Roman', 'Nimbus Roman No9 L', 'TeX Gyre Termes', 'Times New Roman', Times, serif" xml:space="preserve" transform="translate(-8.362 24.945)">
 <g class="registration-marks">
 <path d="M0 792L0 0L612 0L612 792Z" fill="#ffffff"/>
@@ -15,11 +16,13 @@
 <path d="M30 36L50 36" stroke="#000000" stroke-width="0.1"/>
 <path d="M36 30L36 50" stroke="#000000" stroke-width="0.1"/>
 </g>
+<g clip-path="url(#clip0)">
+<path d="M246 144L276 104L336 104L366 144ZM313 124L313 124A7 7 0 0 1 299 124A7 7 0 0 1 313 124" fill="#ffffff" fill-rule="evenodd"/>
 <path d="M313 124A7 7 0 0 1 299 124A7 7 0 0 1 313 124" stroke="#000000" stroke-width="0.1"/>
 <path d="M246 144L276 104L336 104L366 144" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 127L306 121" stroke="#000000" stroke-width="0.1"/>
 <path d="M303 124L309 124" stroke="#000000" stroke-width="0.1"/>
-<path d="M558 500.382L558 291.618L410.382 144L201.618 144L54 291.618L54 500.382L201.618 648L410.382 648Z" fill="#ffffff"/>
+<path d="M558 500.382L558 291.618L410.382 144L201.618 144L54 291.618L54 500.382L201.618 648L410.382 648ZM311 396L311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" fill="#ffffff" fill-rule="evenodd"/>
 <path d="M558 500.382L558 291.618L410.382 144L201.618 144L54 291.618L54 500.382L201.618 648L410.382 648Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M448.836 253.164L448.836 538.836L163.164 538.836L163.164 253.164Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M444.836 257.164L444.836 534.836L167.164 534.836L167.164 257.164Z" stroke="#000000" stroke-width="0.1"/>
@@ -1125,9 +1128,9 @@
 <text transform="matrix(1 0 0 1 306 558.836)" font-size="20" text-anchor="middle" fill="#000000">MERIDIES</text>
 <text transform="matrix(0 -1 1 0 153.164 396)" font-size="20" text-anchor="middle" fill="#000000">OCCIDENS</text>
 <text transform="matrix(0 1 -1 0 458.836 396)" font-size="20" text-anchor="middle" fill="#000000">ORIENS</text>
-<path d="M311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" fill="#ffffff"/>
+</g>
 <path d="M311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" stroke="#000000" stroke-width="0.1"/>
-<path d="M301 396L311 396" stroke="#000000" stroke-width="0.1"/>
-<path d="M306 391L306 401" stroke="#000000" stroke-width="0.1"/>
+<path d="M306 399L306 393" stroke="#000000" stroke-width="0.1"/>
+<path d="M303 396L309 396" stroke="#000000" stroke-width="0.1"/>
 </g>
 </svg>
