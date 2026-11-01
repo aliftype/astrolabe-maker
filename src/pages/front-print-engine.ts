@@ -874,9 +874,18 @@ function clearZenith(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   //draw over zenith
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
   ctx.beginPath();
-  ctx.arc(0, -zenith.center, zenith.radius, 0, 2 * Math.PI);
-  // Near the poles the circle encloses the pivot.
-  if (Math.abs(zenith.center) + SVGToolKit.PIN_HOLE_RADIUS <= zenith.radius) SVGToolKit.tracePinHole(ctx);
+  const holeRadius = SVGToolKit.PIN_HOLE_RADIUS;
+  if (Math.abs(zenith.radius - zenith.center) < holeRadius) {
+    // At (±x, y), follow the edge of the pin hole inside the circle.
+    const y = (zenith.radius ** 2 - holeRadius ** 2 - zenith.center ** 2) / (2 * zenith.center);
+    const x = Math.sqrt(holeRadius ** 2 - y ** 2);
+    ctx.arc(0, -zenith.center, zenith.radius, Math.atan2(y + zenith.center, -x), Math.atan2(y + zenith.center, x));
+    ctx.arc(0, 0, holeRadius, Math.atan2(y, x), Math.atan2(y, -x), true);
+  } else {
+    ctx.arc(0, -zenith.center, zenith.radius, 0, 2 * Math.PI);
+    // Near the poles the circle encloses the pivot.
+    if (zenith.center + holeRadius <= zenith.radius) SVGToolKit.tracePinHole(ctx);
+  }
   ctx.fill('evenodd');
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   ctx.beginPath();
