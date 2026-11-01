@@ -41,10 +41,11 @@ export function fillBackground(ctx: GraphicsContext): void {
 }
 
 /**
- * Draws four registration marks to ease assembly and fills background
+ * Draws four registration marks to ease assembly and fills background, in a group of the class registration-marks
  */
 export function registrationMarks(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   if (!astrolabe.showRegistrationMarks) return;
+  ctx.className = 'registration-marks';
   // ================ Draw Registration Marks =================
   // Fills the page (8.5" x 11") with white.
   fillBackground(ctx);
@@ -73,6 +74,7 @@ export function registrationMarks(ctx: GraphicsContext, astrolabe: Astrolabe): v
   }
   //612 x 792
   // ================ End Registration Marks =================
+  ctx.className = null;
 }
 
 /**

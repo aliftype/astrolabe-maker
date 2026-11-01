@@ -39,8 +39,9 @@ type Item =
       dash: number[];
       dashOffset: number;
       clip: number | null;
+      className: string | null;
     }
-  | { kind: 'fill'; path: Segment[]; color: string; clip: number | null }
+  | { kind: 'fill'; path: Segment[]; color: string; clip: number | null; className: string | null }
   | {
       kind: 'text';
       text: string;
@@ -55,6 +56,7 @@ type Item =
       anchor: Anchor;
       color: string;
       clip: number | null;
+      className: string | null;
     };
 
 interface ClipPath {
@@ -78,6 +80,8 @@ interface GraphicsState {
   lang: string;
   textAlign: TextAlign;
   clip: number | null;
+  /** CSS class of the enclosing SVG group, or null. */
+  className: string | null;
 }
 
 /** Page dimensions in points. */
@@ -136,6 +140,7 @@ export class GraphicsContext {
     lang: 'inherit',
     textAlign: 'start',
     clip: null,
+    className: null,
   };
   private stack: GraphicsState[] = [];
   private items: Item[] = [];
@@ -276,11 +281,18 @@ export class GraphicsContext {
       dash: this.state.dash.map((v) => v * s),
       dashOffset: this.state.dashOffset * s,
       clip: this.state.clip,
+      className: this.state.className,
     });
   }
 
   fill(): void {
-    this.items.push({ kind: 'fill', path: [...this.path], color: this.state.fillStyle, clip: this.state.clip });
+    this.items.push({
+      kind: 'fill',
+      path: [...this.path],
+      color: this.state.fillStyle,
+      clip: this.state.clip,
+      className: this.state.className,
+    });
   }
 
   /** With 'evenodd', a path of two nested circles clips to the ring between them */
@@ -398,6 +410,14 @@ export class GraphicsContext {
     this.state.lang = value;
   }
 
+  get className(): string | null {
+    return this.state.className;
+  }
+
+  set className(value: string | null) {
+    this.state.className = value;
+  }
+
   private currentFont(): Font {
     const face = this.fonts.get(this.state.family)!;
     return this.state.face?.family === face.family ? this.state.face : face;
@@ -450,6 +470,7 @@ export class GraphicsContext {
       anchor: this.anchor(),
       color: this.state.fillStyle,
       clip: this.state.clip,
+      className: this.state.className,
     });
   }
 
@@ -538,17 +559,21 @@ export class GraphicsContext {
         return `<clipPath id="clip${id}"${parent}><path d="${this.pathData(clip.path)}"${rule}/></clipPath>`;
       });
 
+    // Group consecutive items that share a clip or class.
     const body: string[] = [];
-    let group: number | null = null;
+    let group: { clip: number | null; className: string | null } = { clip: null, className: null };
+    const isGrouped = ({ clip, className }: typeof group) => clip !== null || className !== null;
     for (const item of this.items) {
-      if (item.clip !== group) {
-        if (group !== null) body.push('</g>');
-        if (item.clip !== null) body.push(`<g clip-path="url(#clip${item.clip})">`);
-        group = item.clip;
+      if (item.clip !== group.clip || item.className !== group.className) {
+        if (isGrouped(group)) body.push('</g>');
+        const className = item.className === null ? '' : ` class="${item.className}"`;
+        const clipPath = item.clip === null ? '' : ` clip-path="url(#clip${item.clip})"`;
+        if (isGrouped(item)) body.push(`<g${className}${clipPath}>`);
+        group = item;
       }
       body.push(this.itemElement(item));
     }
-    if (group !== null) body.push('</g>');
+    if (isGrouped(group)) body.push('</g>');
 
     // Centre the Letter layout on the chosen paper.
     const { width, height, size } = PAPER_SIZES[this.paperSize];

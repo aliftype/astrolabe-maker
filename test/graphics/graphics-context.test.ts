@@ -101,6 +101,23 @@ describe('GraphicsContext', () => {
     expect(svg).to.match(/<g clip-path="url\(#clip0\)">\n<path d="M0 0L10 0"/);
   });
 
+  it('groups drawing items under their assigned class', () => {
+    const ctx = new GraphicsContext(fonts);
+    ctx.className = 'marks';
+    ctx.moveTo(0, 0);
+    ctx.lineTo(10, 0);
+    ctx.stroke();
+    ctx.className = null;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, 10);
+    ctx.stroke();
+    expect(ctx.toSVG()).to.include(
+      '<g class="marks">\n<path d="M0 0L10 0" stroke="#000000" stroke-width="1"/>\n</g>\n' +
+        '<path d="M0 0L0 10" stroke="#000000" stroke-width="1"/>',
+    );
+  });
+
   it('restore resets the transform and preserves the current path', () => {
     const ctx = new GraphicsContext(fonts);
     ctx.save();

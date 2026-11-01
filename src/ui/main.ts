@@ -285,20 +285,36 @@ document.addEventListener(
   { passive: false },
 );
 
-/** Keep the current zoom if there are no pages to fit. */
+/** Returns the drawing's screen bounds, excluding registration marks and the page background. */
+function drawingRect(svg: SVGSVGElement): DOMRect {
+  const marks = svg.querySelector('.registration-marks');
+  marks?.setAttribute('display', 'none');
+  const rect = svg.querySelector(':scope > g')!.getBoundingClientRect();
+  marks?.removeAttribute('display');
+  return rect;
+}
+
+/** Fit the first drawing to the preview. Keep the current zoom if there are no pages. */
 function fitZoom(): number {
   const svg = preview.querySelector('svg');
   if (!svg) return zoom;
   const { paddingTop, paddingRight, paddingBottom, paddingLeft } = getComputedStyle(preview);
   const height = preview.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom);
   const width = preview.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
-  return Math.min(height / svg.height.baseVal.value, width / svg.width.baseVal.value) / zoomCorrection;
+  const rect = drawingRect(svg);
+  return zoom * Math.min(height / rect.height, width / rect.width);
 }
 
-/** Recalculate the fit after scrollbars appear or disappear. */
+/** Centre the first drawing and refit it if the scrollbars change. */
 function zoomToFit(): void {
-  zoomAtMiddle(fitZoom());
-  zoomAtMiddle(fitZoom());
+  for (let i = 0; i < 2; i++) {
+    zoomAtMiddle(fitZoom());
+    const svg = preview.querySelector('svg');
+    if (!svg) continue;
+    const rect = drawingRect(svg);
+    const { left, top, width, height } = preview.getBoundingClientRect();
+    preview.scrollBy(rect.x + rect.width / 2 - left - width / 2, rect.y + rect.height / 2 - top - height / 2);
+  }
 }
 
 // a double click zooms in, or back out to the whole page
