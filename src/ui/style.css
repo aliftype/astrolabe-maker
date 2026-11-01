@@ -387,7 +387,7 @@ main {
 
 .panel {
   z-index: 1;
-  width: 20em;
+  width: 24em;
   overflow-y: auto;
   padding: 1em;
   background: var(--panel);
@@ -454,13 +454,29 @@ main {
 
 .place {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr auto auto;
   align-items: center;
   gap: 0.6em 0.5em;
 }
 
-.place > :not(button) {
-  grid-column: 1;
+/* Align the fields with the dropdowns and put the button before the field. */
+.place > label {
+  display: grid;
+  grid-row: 1;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.place > label + label {
+  grid-row: 2;
+}
+
+.place > label input {
+  grid-column: 3;
+}
+
+.place > p {
+  grid-column: 1 / -1;
 }
 
 .place button {
@@ -544,12 +560,12 @@ main {
   color: var(--muted);
 }
 
+.panel select,
 #settingsPanel input:not([type='checkbox']),
-#settingsPanel select,
 #settingsPanel textarea,
 .place input {
   box-sizing: border-box;
-  width: 11em;
+  width: 14em;
 }
 
 /* Keep the top line and end ticks inside the ruler. */
