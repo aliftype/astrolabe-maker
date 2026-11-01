@@ -506,8 +506,10 @@ dialog.info h2 {
   display: none;
 }
 
+/* Align the section content with its caption after the chevron. */
 .panel details > div {
   margin-top: 0.6em;
+  padding-inline-start: 1.4em;
 }
 
 .panel hr {
