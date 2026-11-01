@@ -183,8 +183,8 @@ inscriptions-font = Font
 inscriptions-font-tooltip =
     .title = Font for inscriptions in the selected language
 inscriptions-font-file = Add a file…
-inscriptions-text-features = Text features
-inscriptions-number-features = Number features
+inscriptions-text-features = Text font features
+inscriptions-number-features = Number font features
 
 ## Options for all pages
 

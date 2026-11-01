@@ -170,8 +170,8 @@ inscriptions-font = الخط
 inscriptions-font-tooltip =
     .title = خط الكتابة باللغة المحددة
 inscriptions-font-file = أضف ملفًا…
-inscriptions-text-features = خصائص النص
-inscriptions-number-features = خصائص الأعداد
+inscriptions-text-features = خصائص خط النصوص
+inscriptions-number-features = خصائص خط الأعداد
 
 ## Options for all pages
 
