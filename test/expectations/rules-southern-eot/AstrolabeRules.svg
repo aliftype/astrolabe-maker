@@ -64,7 +64,7 @@
 <path d="M356.588 296L356.588 289" stroke="#000000" stroke-width="0.1"/>
 <text transform="matrix(1 0 0 1 351.588 286)" font-size="6" fill="#000000"> 15</text>
 <path d="M352.794 296L352.794 291" stroke="#000000" stroke-width="0.1"/>
-<text transform="matrix(1 0 0 1 306 351)" font-size="20" fill="#000000">Alidade</text>
+<text transform="matrix(1 0 0 1 306 351)" xml:lang="en" font-size="20" fill="#000000">Alidade</text>
 </g>
 <path d="M311 296A5 5 0 0 1 301 296A5 5 0 0 1 311 296" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 299L306 293" stroke="#000000" stroke-width="0.1"/>
@@ -156,9 +156,9 @@
 <path d="M355.573 496L355.573 491" stroke="#000000" stroke-width="0.1"/>
 <path d="M354.258 496L354.258 486" stroke="#000000" stroke-width="0.1"/>
 <text transform="matrix(1 0 0 1 354.258 486)" font-size="6" text-anchor="middle" fill="#000000">50</text>
-<text transform="matrix(1 0 0 1 396.423 477)" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
-<text transform="matrix(1 0 0 1 470.579 477)" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
-<text transform="matrix(1 0 0 1 306 551)" font-size="20" fill="#000000">Double Rule</text>
+<text transform="matrix(1 0 0 1 396.423 477)" xml:lang="en" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
+<text transform="matrix(1 0 0 1 470.579 477)" xml:lang="en" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
+<text transform="matrix(1 0 0 1 306 551)" xml:lang="en" font-size="20" fill="#000000">Double Rule</text>
 </g>
 <path d="M311 496A5 5 0 0 1 301 496A5 5 0 0 1 311 496" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 499L306 493" stroke="#000000" stroke-width="0.1"/>

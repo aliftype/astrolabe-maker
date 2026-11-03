@@ -1351,7 +1351,7 @@ function labelArabicMansions(ctx: GraphicsContext, fonts: FontSet, astrolabe: As
   ctx.save();
   ctx.font = `${nameSize}px arabic`;
   ctx.direction = 'rtl';
-  ctx.lang = 'ar';
+  ctx.lang = astrolabe.inscriptionLanguage;
   mansionNames.forEach((name, mansion) => {
     // Rotate the cell so the Arabic name starts at the wider, outer end.
     const angle = 180 - (mansion + 0.5) * 6.43;
@@ -1429,7 +1429,7 @@ function labelArabicShadowSquare(
   const face = fonts.get('arabic')!;
   ctx.save();
   ctx.direction = 'rtl';
-  ctx.lang = 'ar';
+  ctx.lang = astrolabe.inscriptionLanguage;
   ctx.font = `${FONT_SIZES.medium}px arabic`;
   const labels = namesOfShadows(astrolabe);
   const ascent = Math.max(...labels.map((label) => face.inkBox(insertKashida(label), FONT_SIZES.medium).top));

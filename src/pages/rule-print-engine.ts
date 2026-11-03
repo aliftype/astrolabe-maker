@@ -43,10 +43,8 @@ function labelPart(
   ctx.save();
   ctx.beginPath();
   ctx.font = `${FONT_SIZES.xLarge}px Nimbus Roman`;
-  if (astrolabe.inscriptionLanguage === 'ar') {
-    ctx.direction = 'rtl';
-    ctx.lang = 'ar';
-  }
+  ctx.lang = astrolabe.inscriptionLanguage;
+  if (astrolabe.inscriptionLanguage === 'ar') ctx.direction = 'rtl';
   ctx.fillText(inscriptionText(astrolabe.inscriptionLanguage, 'parts', part), 0, 55);
   ctx.restore();
   fonts.add(face);
@@ -202,10 +200,8 @@ function markRule(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): v
   const [inner, outer] = astrolabe.location.latHemisphere === 'S' ? [names[1], names[0]] : names;
   ctx.save();
   ctx.font = `${FONT_SIZES.small}px ${isArabic ? 'arabic' : 'serif'}`;
-  if (isArabic) {
-    ctx.direction = 'rtl';
-    ctx.lang = 'ar';
-  }
+  ctx.lang = astrolabe.inscriptionLanguage;
+  if (isArabic) ctx.direction = 'rtl';
   SVGToolKit.centerText(ctx, inner, (radius(0) + radius(50)) / 2, -19);
   SVGToolKit.centerText(ctx, outer, (radius(0) + radius(-22)) / 2, -19);
   ctx.restore();

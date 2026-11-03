@@ -812,10 +812,8 @@ function placeStarPointers(
   const draw = () => {
     ctx.save();
     ctx.font = `${size}px ${family}`;
-    if (isArabic) {
-      ctx.direction = 'rtl';
-      ctx.lang = 'ar';
-    }
+    ctx.lang = astrolabe.inscriptionLanguage;
+    if (isArabic) ctx.direction = 'rtl';
     ctx.fillStyle = '#ffffff';
     for (const outline of outlines) fillPolygons(ctx, [outline]);
     ctx.fillStyle = '#000000';
@@ -1366,10 +1364,8 @@ function drawStars(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): 
   };
   ctx.save();
   ctx.font = `${size}px ${family}`;
-  if (isArabic) {
-    ctx.direction = 'rtl';
-    ctx.lang = 'ar';
-  }
+  ctx.lang = astrolabe.inscriptionLanguage;
+  if (isArabic) ctx.direction = 'rtl';
   ctx.textAlign = 'left';
   stars.forEach(({ at, name, ink }, i) => {
     // Leave the same gap on either side of the star.

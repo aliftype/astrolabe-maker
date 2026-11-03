@@ -47,89 +47,89 @@
 <path d="M261.647 226.458L263.473 225.753L265.311 225.077L267.159 224.431L269.017 223.815L270.885 223.229L272.762 222.674L274.649 222.149L276.543 221.656L278.445 221.192L280.355 220.76L282.271 220.359L284.193 219.989L286.122 219.651L288.055 219.344L289.993 219.068L291.936 218.823L293.882 218.611L294.076 220.532L294.27 222.453L294.464 224.373L294.658 226.294L294.853 228.215L295.047 230.136L295.241 232.057L293.502 231.499L291.744 230.97L289.966 230.47L288.169 229.999L284.432 249.355L271.955 233.947L270.576 235.19L269.227 236.452L267.908 237.73L266.621 239.024L265.91 237.229L265.2 235.434L264.489 233.639L263.779 231.844L263.068 230.049L262.358 228.254Z" fill="#ffffff"/>
 <path d="M421.989 305.8L422.516 307.731L423.011 309.67L423.474 311.617L423.905 313.571L424.303 315.533L424.668 317.5L425 319.474L425.3 321.453L425.567 323.436L425.801 325.424L426.002 327.415L426.17 329.409L426.304 331.406L426.406 333.405L426.474 335.405L426.509 337.406L426.511 339.408L424.606 339.393L422.702 339.379L420.797 339.365L418.893 339.351L416.988 339.337L415.083 339.323L413.179 339.309L411.274 339.295L411.883 337.954L412.475 336.598L413.049 335.227L413.605 333.841L414.144 332.44L395.861 326.341L411.903 315.788L411.014 314.58L410.111 313.39L409.195 312.22L408.266 311.068L407.324 309.936L409.157 309.419L410.99 308.902L412.823 308.385L414.657 307.868L416.49 307.351L418.323 306.834L420.156 306.317Z" fill="#ffffff"/>
 <path d="M113.635 457.248L113.052 455.385L112.486 453.516L111.939 451.641L111.41 449.761L110.899 447.876L110.406 445.986L109.932 444.092L109.476 442.193L109.038 440.29L108.619 438.383L108.218 436.471L107.836 434.556L107.472 432.637L107.127 430.715L106.801 428.79L108.657 428.484L110.513 428.179L112.369 427.873L114.225 427.568L116.081 427.262L117.937 426.957L119.793 426.651L119.403 428.282L119.028 429.921L118.667 431.568L118.32 433.223L136.917 436.547L121.885 448.067L122.945 449.385L124.015 450.688L125.094 451.978L126.182 453.254L124.39 453.824L122.597 454.395L120.805 454.966L119.013 455.536L117.22 456.107L115.428 456.678Z" fill="#ffffff"/>
-<text transform="matrix(0.929 0.369 -0.369 0.929 347.389 234.388)" font-size="8" text-anchor="middle" fill="#000000">S</text>
-<text transform="matrix(0.918 0.396 -0.396 0.918 350.323 235.603)" font-size="8" text-anchor="middle" fill="#000000">i</text>
-<text transform="matrix(0.909 0.416 -0.416 0.909 352.586 236.607)" font-size="8" text-anchor="middle" fill="#000000">r</text>
-<text transform="matrix(0.9 0.436 -0.436 0.9 354.826 237.661)" font-size="8" text-anchor="middle" fill="#000000">i</text>
-<text transform="matrix(0.888 0.46 -0.46 0.888 357.559 239.031)" font-size="8" text-anchor="middle" fill="#000000">u</text>
-<text transform="matrix(0.873 0.488 -0.488 0.873 360.635 240.687)" font-size="8" text-anchor="middle" fill="#000000">s</text>
-<text transform="matrix(0.812 0.584 -0.584 0.812 371.512 247.404)" font-size="8" text-anchor="middle" fill="#000000">P</text>
-<text transform="matrix(0.794 0.609 -0.609 0.794 374.292 249.468)" font-size="8" text-anchor="middle" fill="#000000">r</text>
-<text transform="matrix(0.776 0.631 -0.631 0.776 376.836 251.478)" font-size="8" text-anchor="middle" fill="#000000">o</text>
-<text transform="matrix(0.755 0.656 -0.656 0.755 379.606 253.808)" font-size="8" text-anchor="middle" fill="#000000">c</text>
-<text transform="matrix(0.734 0.679 -0.679 0.734 382.192 256.127)" font-size="8" text-anchor="middle" fill="#000000">y</text>
-<text transform="matrix(0.711 0.703 -0.703 0.711 384.927 258.743)" font-size="8" text-anchor="middle" fill="#000000">o</text>
-<text transform="matrix(0.686 0.728 -0.728 0.686 387.672 261.555)" font-size="8" text-anchor="middle" fill="#000000">n</text>
-<text transform="matrix(1 -0.011 0.011 1 304.803 226.47)" font-size="8" text-anchor="middle" fill="#000000">B</text>
-<text transform="matrix(1 0.028 -0.028 1 309.133 226.508)" font-size="8" text-anchor="middle" fill="#000000">e</text>
-<text transform="matrix(0.999 0.053 -0.053 0.999 311.933 226.621)" font-size="8" text-anchor="middle" fill="#000000">t</text>
-<text transform="matrix(0.997 0.077 -0.077 0.997 314.678 226.801)" font-size="8" text-anchor="middle" fill="#000000">e</text>
-<text transform="matrix(0.995 0.101 -0.101 0.995 317.304 227.036)" font-size="8" text-anchor="middle" fill="#000000">l</text>
-<text transform="matrix(0.992 0.126 -0.126 0.992 320.111 227.356)" font-size="8" text-anchor="middle" fill="#000000">g</text>
-<text transform="matrix(0.987 0.158 -0.158 0.987 323.667 227.866)" font-size="8" text-anchor="middle" fill="#000000">e</text>
-<text transform="matrix(0.982 0.19 -0.19 0.982 327.32 228.511)" font-size="8" text-anchor="middle" fill="#000000">u</text>
-<text transform="matrix(0.975 0.221 -0.221 0.975 330.739 229.229)" font-size="8" text-anchor="middle" fill="#000000">s</text>
-<text transform="matrix(0.968 0.249 -0.249 0.968 333.921 229.998)" font-size="8" text-anchor="middle" fill="#000000">e</text>
-<text transform="matrix(0.844 -0.536 0.536 0.844 245.894 243.95)" font-size="8" text-anchor="middle" fill="#000000">R</text>
-<text transform="matrix(0.861 -0.509 0.509 0.861 248.955 242.072)" font-size="8" text-anchor="middle" fill="#000000">i</text>
-<text transform="matrix(0.873 -0.487 0.487 0.873 251.398 240.668)" font-size="8" text-anchor="middle" fill="#000000">g</text>
-<text transform="matrix(0.888 -0.46 0.46 0.888 254.486 239.008)" font-size="8" text-anchor="middle" fill="#000000">e</text>
-<text transform="matrix(0.899 -0.438 0.438 0.899 256.944 237.773)" font-size="8" text-anchor="middle" fill="#000000">l</text>
-<text transform="matrix(0.943 -0.332 0.332 0.943 268.83 232.809)" font-size="8" text-anchor="middle" fill="#000000">B</text>
-<text transform="matrix(0.955 -0.295 0.295 0.955 272.894 231.467)" font-size="8" text-anchor="middle" fill="#000000">e</text>
-<text transform="matrix(0.962 -0.272 0.272 0.962 275.531 230.686)" font-size="8" text-anchor="middle" fill="#000000">l</text>
-<text transform="matrix(0.967 -0.253 0.253 0.967 277.64 230.112)" font-size="8" text-anchor="middle" fill="#000000">l</text>
-<text transform="matrix(0.973 -0.229 0.229 0.973 280.359 229.437)" font-size="8" text-anchor="middle" fill="#000000">a</text>
-<text transform="matrix(0.979 -0.204 0.204 0.979 283.137 228.821)" font-size="8" text-anchor="middle" fill="#000000">t</text>
-<text transform="matrix(0.983 -0.182 0.182 0.983 285.608 228.335)" font-size="8" text-anchor="middle" fill="#000000">r</text>
-<text transform="matrix(0.987 -0.16 0.16 0.987 288.048 227.912)" font-size="8" text-anchor="middle" fill="#000000">i</text>
-<text transform="matrix(0.991 -0.133 0.133 0.991 291.072 227.463)" font-size="8" text-anchor="middle" fill="#000000">x</text>
-<text transform="matrix(0.231 0.973 -0.973 0.231 415.029 312.673)" font-size="8" text-anchor="middle" fill="#000000">A</text>
-<text transform="matrix(0.196 0.981 -0.981 0.196 415.869 316.512)" font-size="8" text-anchor="middle" fill="#000000">l</text>
-<text transform="matrix(0.177 0.984 -0.984 0.177 416.277 318.658)" font-size="8" text-anchor="middle" fill="#000000">i</text>
-<text transform="matrix(0.15 0.989 -0.989 0.15 416.777 321.674)" font-size="8" text-anchor="middle" fill="#000000">p</text>
-<text transform="matrix(0.116 0.993 -0.993 0.116 417.3 325.569)" font-size="8" text-anchor="middle" fill="#000000">h</text>
-<text transform="matrix(0.083 0.997 -0.997 0.083 417.667 329.26)" font-size="8" text-anchor="middle" fill="#000000">a</text>
-<text transform="matrix(0.056 0.998 -0.998 0.056 417.876 332.263)" font-size="8" text-anchor="middle" fill="#000000">r</text>
-<text transform="matrix(0.027 1 -1 0.027 418.009 335.491)" font-size="8" text-anchor="middle" fill="#000000">d</text>
-<text transform="matrix(0.189 0.982 -0.982 0.189 110.8 433.659)" font-size="8" text-anchor="middle" fill="#000000">M</text>
-<text transform="matrix(0.216 0.976 -0.976 0.216 111.895 438.951)" font-size="8" text-anchor="middle" fill="#000000">a</text>
-<text transform="matrix(0.231 0.973 -0.973 0.231 112.59 441.978)" font-size="8" text-anchor="middle" fill="#000000">r</text>
-<text transform="matrix(0.248 0.969 -0.969 0.248 113.39 445.222)" font-size="8" text-anchor="middle" fill="#000000">k</text>
-<text transform="matrix(0.266 0.964 -0.964 0.266 114.375 448.929)" font-size="8" text-anchor="middle" fill="#000000">a</text>
-<text transform="matrix(0.285 0.959 -0.959 0.285 115.43 452.608)" font-size="8" text-anchor="middle" fill="#000000">b</text>
-<text transform="matrix(1 0 0 1 364.327 397.864)" font-size="8" text-anchor="middle" fill="#000000">Alpha Centaurus</text>
-<text transform="matrix(0.927 -0.375 0.375 0.927 298.684 377.925)" font-size="8" text-anchor="middle" fill="#000000">C</text>
-<text transform="matrix(0.984 -0.178 0.178 0.984 302.531 376.812)" font-size="8" text-anchor="middle" fill="#000000">a</text>
-<text transform="matrix(1 -0.003 0.003 1 305.937 376.501)" font-size="8" text-anchor="middle" fill="#000000">n</text>
-<text transform="matrix(0.983 0.182 -0.182 0.983 309.545 376.826)" font-size="8" text-anchor="middle" fill="#000000">o</text>
-<text transform="matrix(0.933 0.361 -0.361 0.933 313.031 377.813)" font-size="8" text-anchor="middle" fill="#000000">p</text>
-<text transform="matrix(0.85 0.527 -0.527 0.85 316.274 379.427)" font-size="8" text-anchor="middle" fill="#000000">u</text>
-<text transform="matrix(0.752 0.66 -0.66 0.752 318.862 381.345)" font-size="8" text-anchor="middle" fill="#000000">s</text>
-<text transform="matrix(1 0 0 1 259.865 398.692)" font-size="8" text-anchor="middle" fill="#000000">Achernar</text>
-<text transform="matrix(0.86 0.509 -0.509 0.86 232.628 519.925)" font-size="8" text-anchor="middle" fill="#000000">A</text>
-<text transform="matrix(0.875 0.485 -0.485 0.875 236.164 521.951)" font-size="8" text-anchor="middle" fill="#000000">l</text>
-<text transform="matrix(0.882 0.471 -0.471 0.882 238.191 523.054)" font-size="8" text-anchor="middle" fill="#000000">t</text>
-<text transform="matrix(0.892 0.452 -0.452 0.892 240.837 524.431)" font-size="8" text-anchor="middle" fill="#000000">a</text>
-<text transform="matrix(0.901 0.434 -0.434 0.901 243.474 525.735)" font-size="8" text-anchor="middle" fill="#000000">i</text>
-<text transform="matrix(0.908 0.419 -0.419 0.908 245.727 526.797)" font-size="8" text-anchor="middle" fill="#000000">r</text>
-<text transform="matrix(1 0.009 -0.009 1 304.768 539.179)" font-size="8" text-anchor="middle" fill="#000000">R</text>
-<text transform="matrix(1 -0.024 0.024 1 309.378 539.145)" font-size="8" text-anchor="middle" fill="#000000">o</text>
-<text transform="matrix(0.999 -0.049 0.049 0.999 312.958 539.015)" font-size="8" text-anchor="middle" fill="#000000">s</text>
-<text transform="matrix(0.997 -0.072 0.072 0.997 316.306 538.813)" font-size="8" text-anchor="middle" fill="#000000">a</text>
-<text transform="matrix(0.996 -0.092 0.092 0.996 319.239 538.571)" font-size="8" text-anchor="middle" fill="#000000">l</text>
-<text transform="matrix(0.993 -0.114 0.114 0.993 322.393 538.243)" font-size="8" text-anchor="middle" fill="#000000">h</text>
-<text transform="matrix(0.99 -0.141 0.141 0.99 326.177 537.756)" font-size="8" text-anchor="middle" fill="#000000">a</text>
-<text transform="matrix(0.986 -0.167 0.167 0.986 329.946 537.168)" font-size="8" text-anchor="middle" fill="#000000">g</text>
-<text transform="matrix(0.981 -0.195 0.195 0.981 333.954 536.429)" font-size="8" text-anchor="middle" fill="#000000">u</text>
-<text transform="matrix(0.975 -0.222 0.222 0.975 337.717 535.627)" font-size="8" text-anchor="middle" fill="#000000">e</text>
-<text transform="matrix(0.291 -0.957 0.957 0.291 109.14 336.179)" font-size="8" text-anchor="middle" fill="#000000">H</text>
-<text transform="matrix(0.312 -0.95 0.95 0.312 110.524 331.801)" font-size="8" text-anchor="middle" fill="#000000">a</text>
-<text transform="matrix(0.334 -0.942 0.942 0.334 112.089 327.22)" font-size="8" text-anchor="middle" fill="#000000">m</text>
-<text transform="matrix(0.356 -0.934 0.934 0.356 113.761 322.677)" font-size="8" text-anchor="middle" fill="#000000">a</text>
-<text transform="matrix(0.369 -0.929 0.929 0.369 114.798 320.012)" font-size="8" text-anchor="middle" fill="#000000">l</text>
-<text transform="matrix(0.863 0.505 -0.505 0.863 464.454 491.824)" font-size="8" text-anchor="middle" fill="#000000">Arcturus</text>
-<text transform="matrix(0.9 -0.435 0.435 0.9 466.665 326.863)" font-size="8" text-anchor="middle" fill="#000000">Regulus</text>
+<text transform="matrix(0.929 0.369 -0.369 0.929 347.389 234.388)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">S</text>
+<text transform="matrix(0.918 0.396 -0.396 0.918 350.323 235.603)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">i</text>
+<text transform="matrix(0.909 0.416 -0.416 0.909 352.586 236.607)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">r</text>
+<text transform="matrix(0.9 0.436 -0.436 0.9 354.826 237.661)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">i</text>
+<text transform="matrix(0.888 0.46 -0.46 0.888 357.559 239.031)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">u</text>
+<text transform="matrix(0.873 0.488 -0.488 0.873 360.635 240.687)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">s</text>
+<text transform="matrix(0.812 0.584 -0.584 0.812 371.512 247.404)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">P</text>
+<text transform="matrix(0.794 0.609 -0.609 0.794 374.292 249.468)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">r</text>
+<text transform="matrix(0.776 0.631 -0.631 0.776 376.836 251.478)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">o</text>
+<text transform="matrix(0.755 0.656 -0.656 0.755 379.606 253.808)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">c</text>
+<text transform="matrix(0.734 0.679 -0.679 0.734 382.192 256.127)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">y</text>
+<text transform="matrix(0.711 0.703 -0.703 0.711 384.927 258.743)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">o</text>
+<text transform="matrix(0.686 0.728 -0.728 0.686 387.672 261.555)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">n</text>
+<text transform="matrix(1 -0.011 0.011 1 304.803 226.47)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">B</text>
+<text transform="matrix(1 0.028 -0.028 1 309.133 226.508)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">e</text>
+<text transform="matrix(0.999 0.053 -0.053 0.999 311.933 226.621)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">t</text>
+<text transform="matrix(0.997 0.077 -0.077 0.997 314.678 226.801)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">e</text>
+<text transform="matrix(0.995 0.101 -0.101 0.995 317.304 227.036)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">l</text>
+<text transform="matrix(0.992 0.126 -0.126 0.992 320.111 227.356)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">g</text>
+<text transform="matrix(0.987 0.158 -0.158 0.987 323.667 227.866)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">e</text>
+<text transform="matrix(0.982 0.19 -0.19 0.982 327.32 228.511)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">u</text>
+<text transform="matrix(0.975 0.221 -0.221 0.975 330.739 229.229)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">s</text>
+<text transform="matrix(0.968 0.249 -0.249 0.968 333.921 229.998)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">e</text>
+<text transform="matrix(0.844 -0.536 0.536 0.844 245.894 243.95)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">R</text>
+<text transform="matrix(0.861 -0.509 0.509 0.861 248.955 242.072)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">i</text>
+<text transform="matrix(0.873 -0.487 0.487 0.873 251.398 240.668)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">g</text>
+<text transform="matrix(0.888 -0.46 0.46 0.888 254.486 239.008)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">e</text>
+<text transform="matrix(0.899 -0.438 0.438 0.899 256.944 237.773)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">l</text>
+<text transform="matrix(0.943 -0.332 0.332 0.943 268.83 232.809)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">B</text>
+<text transform="matrix(0.955 -0.295 0.295 0.955 272.894 231.467)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">e</text>
+<text transform="matrix(0.962 -0.272 0.272 0.962 275.531 230.686)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">l</text>
+<text transform="matrix(0.967 -0.253 0.253 0.967 277.64 230.112)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">l</text>
+<text transform="matrix(0.973 -0.229 0.229 0.973 280.359 229.437)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">a</text>
+<text transform="matrix(0.979 -0.204 0.204 0.979 283.137 228.821)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">t</text>
+<text transform="matrix(0.983 -0.182 0.182 0.983 285.608 228.335)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">r</text>
+<text transform="matrix(0.987 -0.16 0.16 0.987 288.048 227.912)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">i</text>
+<text transform="matrix(0.991 -0.133 0.133 0.991 291.072 227.463)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">x</text>
+<text transform="matrix(0.231 0.973 -0.973 0.231 415.029 312.673)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">A</text>
+<text transform="matrix(0.196 0.981 -0.981 0.196 415.869 316.512)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">l</text>
+<text transform="matrix(0.177 0.984 -0.984 0.177 416.277 318.658)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">i</text>
+<text transform="matrix(0.15 0.989 -0.989 0.15 416.777 321.674)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">p</text>
+<text transform="matrix(0.116 0.993 -0.993 0.116 417.3 325.569)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">h</text>
+<text transform="matrix(0.083 0.997 -0.997 0.083 417.667 329.26)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">a</text>
+<text transform="matrix(0.056 0.998 -0.998 0.056 417.876 332.263)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">r</text>
+<text transform="matrix(0.027 1 -1 0.027 418.009 335.491)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">d</text>
+<text transform="matrix(0.189 0.982 -0.982 0.189 110.8 433.659)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">M</text>
+<text transform="matrix(0.216 0.976 -0.976 0.216 111.895 438.951)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">a</text>
+<text transform="matrix(0.231 0.973 -0.973 0.231 112.59 441.978)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">r</text>
+<text transform="matrix(0.248 0.969 -0.969 0.248 113.39 445.222)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">k</text>
+<text transform="matrix(0.266 0.964 -0.964 0.266 114.375 448.929)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">a</text>
+<text transform="matrix(0.285 0.959 -0.959 0.285 115.43 452.608)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">b</text>
+<text transform="matrix(1 0 0 1 364.327 397.864)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">Alpha Centaurus</text>
+<text transform="matrix(0.927 -0.375 0.375 0.927 298.684 377.925)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">C</text>
+<text transform="matrix(0.984 -0.178 0.178 0.984 302.531 376.812)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">a</text>
+<text transform="matrix(1 -0.003 0.003 1 305.937 376.501)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">n</text>
+<text transform="matrix(0.983 0.182 -0.182 0.983 309.545 376.826)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">o</text>
+<text transform="matrix(0.933 0.361 -0.361 0.933 313.031 377.813)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">p</text>
+<text transform="matrix(0.85 0.527 -0.527 0.85 316.274 379.427)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">u</text>
+<text transform="matrix(0.752 0.66 -0.66 0.752 318.862 381.345)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">s</text>
+<text transform="matrix(1 0 0 1 259.865 398.692)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">Achernar</text>
+<text transform="matrix(0.86 0.509 -0.509 0.86 232.628 519.925)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">A</text>
+<text transform="matrix(0.875 0.485 -0.485 0.875 236.164 521.951)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">l</text>
+<text transform="matrix(0.882 0.471 -0.471 0.882 238.191 523.054)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">t</text>
+<text transform="matrix(0.892 0.452 -0.452 0.892 240.837 524.431)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">a</text>
+<text transform="matrix(0.901 0.434 -0.434 0.901 243.474 525.735)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">i</text>
+<text transform="matrix(0.908 0.419 -0.419 0.908 245.727 526.797)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">r</text>
+<text transform="matrix(1 0.009 -0.009 1 304.768 539.179)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">R</text>
+<text transform="matrix(1 -0.024 0.024 1 309.378 539.145)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">o</text>
+<text transform="matrix(0.999 -0.049 0.049 0.999 312.958 539.015)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">s</text>
+<text transform="matrix(0.997 -0.072 0.072 0.997 316.306 538.813)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">a</text>
+<text transform="matrix(0.996 -0.092 0.092 0.996 319.239 538.571)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">l</text>
+<text transform="matrix(0.993 -0.114 0.114 0.993 322.393 538.243)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">h</text>
+<text transform="matrix(0.99 -0.141 0.141 0.99 326.177 537.756)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">a</text>
+<text transform="matrix(0.986 -0.167 0.167 0.986 329.946 537.168)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">g</text>
+<text transform="matrix(0.981 -0.195 0.195 0.981 333.954 536.429)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">u</text>
+<text transform="matrix(0.975 -0.222 0.222 0.975 337.717 535.627)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">e</text>
+<text transform="matrix(0.291 -0.957 0.957 0.291 109.14 336.179)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">H</text>
+<text transform="matrix(0.312 -0.95 0.95 0.312 110.524 331.801)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">a</text>
+<text transform="matrix(0.334 -0.942 0.942 0.334 112.089 327.22)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">m</text>
+<text transform="matrix(0.356 -0.934 0.934 0.356 113.761 322.677)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">a</text>
+<text transform="matrix(0.369 -0.929 0.929 0.369 114.798 320.012)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">l</text>
+<text transform="matrix(0.863 0.505 -0.505 0.863 464.454 491.824)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">Arcturus</text>
+<text transform="matrix(0.9 -0.435 0.435 0.9 466.665 326.863)" xml:lang="en" font-size="8" text-anchor="middle" fill="#000000">Regulus</text>
 <path d="M450.514 338.514A144.514 144.514 0 0 1 161.486 338.514A144.514 144.514 0 0 1 450.514 338.514" stroke="#000000" stroke-width="0.1"/>
 <path d="M90 396L193.412 396" stroke="#000000" stroke-width="0.1"/>
 <path d="M174.346 398.108L179.345 398.028" stroke="#000000" stroke-width="0.1"/>

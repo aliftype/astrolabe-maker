@@ -611,7 +611,7 @@ function drawHalfHorizons(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astro
   });
   ctx.save();
   ctx.direction = 'rtl';
-  ctx.lang = 'ar';
+  ctx.lang = astrolabe.inscriptionLanguage;
   for (let turn = 0; turn < 4; turn++) {
     ctx.save();
     ctx.rotate((turn * Math.PI) / 2);
@@ -931,7 +931,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
   const numberFont = textFont.forNumbers();
   ctx.save();
   ctx.direction = rtl ? 'rtl' : 'ltr';
-  ctx.lang = 'ar';
+  ctx.lang = astrolabe.inscriptionLanguage;
   const distance = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
 
   // Justify both columns to the widest half-row (Oxford 47632 and 37148). Centre text that cannot stretch to that
@@ -1832,9 +1832,9 @@ function buildNauticum(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolab
     ctx.fillText(text, -(left + right) / 2, y);
   };
   ctx.save();
+  ctx.lang = astrolabe.inscriptionLanguage;
   if (isArabic) {
     ctx.direction = 'rtl';
-    ctx.lang = 'ar';
     ctx.textAlign = 'left';
   }
   ctx.font = `${size}px ${isArabic ? 'arabic' : 'serif'}`;

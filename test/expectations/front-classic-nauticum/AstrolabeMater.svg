@@ -1126,10 +1126,10 @@
 <path d="M306 396L357.199 374.793" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 396L345.186 356.814" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 396L327.207 344.801" stroke="#000000" stroke-width="0.1"/>
-<text transform="matrix(1 0 0 1 306 243.164)" font-size="20" text-anchor="middle" fill="#000000">SEPTENTRIO</text>
-<text transform="matrix(1 0 0 1 306 558.836)" font-size="20" text-anchor="middle" fill="#000000">MERIDIES</text>
-<text transform="matrix(0 -1 1 0 153.164 396)" font-size="20" text-anchor="middle" fill="#000000">OCCIDENS</text>
-<text transform="matrix(0 1 -1 0 458.836 396)" font-size="20" text-anchor="middle" fill="#000000">ORIENS</text>
+<text transform="matrix(1 0 0 1 306 243.164)" xml:lang="en" font-size="20" text-anchor="middle" fill="#000000">SEPTENTRIO</text>
+<text transform="matrix(1 0 0 1 306 558.836)" xml:lang="en" font-size="20" text-anchor="middle" fill="#000000">MERIDIES</text>
+<text transform="matrix(0 -1 1 0 153.164 396)" xml:lang="en" font-size="20" text-anchor="middle" fill="#000000">OCCIDENS</text>
+<text transform="matrix(0 1 -1 0 458.836 396)" xml:lang="en" font-size="20" text-anchor="middle" fill="#000000">ORIENS</text>
 </g>
 <path d="M311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 399L306 393" stroke="#000000" stroke-width="0.1"/>

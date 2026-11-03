@@ -101,8 +101,8 @@
 <path d="M355.573 720L355.573 715" stroke="#000000" stroke-width="0.1"/>
 <path d="M354.258 720L354.258 710" stroke="#000000" stroke-width="0.1"/>
 <text transform="matrix(1 0 0 1 354.258 710)" font-size="6" text-anchor="middle" fill="#000000">50</text>
-<text transform="matrix(1 0 0 1 396.423 701)" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
-<text transform="matrix(1 0 0 1 470.579 701)" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
+<text transform="matrix(1 0 0 1 396.423 701)" xml:lang="en" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
+<text transform="matrix(1 0 0 1 470.579 701)" xml:lang="en" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
 </g>
 <path d="M311 720A5 5 0 0 1 301 720A5 5 0 0 1 311 720" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 723L306 717" stroke="#000000" stroke-width="0.1"/>
@@ -192,8 +192,8 @@
 <path d="M355.573 648L355.573 643" stroke="#000000" stroke-width="0.1"/>
 <path d="M354.258 648L354.258 638" stroke="#000000" stroke-width="0.1"/>
 <text transform="matrix(1 0 0 1 354.258 638)" font-size="6" text-anchor="middle" fill="#000000">50</text>
-<text transform="matrix(1 0 0 1 396.423 629)" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
-<text transform="matrix(1 0 0 1 470.579 629)" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
+<text transform="matrix(1 0 0 1 396.423 629)" xml:lang="en" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
+<text transform="matrix(1 0 0 1 470.579 629)" xml:lang="en" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
 </g>
 <path d="M311 648A5 5 0 0 1 301 648A5 5 0 0 1 311 648" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 651L306 645" stroke="#000000" stroke-width="0.1"/>
@@ -283,8 +283,8 @@
 <path d="M355.573 576L355.573 571" stroke="#000000" stroke-width="0.1"/>
 <path d="M354.258 576L354.258 566" stroke="#000000" stroke-width="0.1"/>
 <text transform="matrix(1 0 0 1 354.258 566)" font-size="6" text-anchor="middle" fill="#000000">50</text>
-<text transform="matrix(1 0 0 1 396.423 557)" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
-<text transform="matrix(1 0 0 1 470.579 557)" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
+<text transform="matrix(1 0 0 1 396.423 557)" xml:lang="en" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
+<text transform="matrix(1 0 0 1 470.579 557)" xml:lang="en" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
 </g>
 <path d="M311 576A5 5 0 0 1 301 576A5 5 0 0 1 311 576" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 579L306 573" stroke="#000000" stroke-width="0.1"/>
@@ -374,8 +374,8 @@
 <path d="M355.573 504L355.573 499" stroke="#000000" stroke-width="0.1"/>
 <path d="M354.258 504L354.258 494" stroke="#000000" stroke-width="0.1"/>
 <text transform="matrix(1 0 0 1 354.258 494)" font-size="6" text-anchor="middle" fill="#000000">50</text>
-<text transform="matrix(1 0 0 1 396.423 485)" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
-<text transform="matrix(1 0 0 1 470.579 485)" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
+<text transform="matrix(1 0 0 1 396.423 485)" xml:lang="en" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
+<text transform="matrix(1 0 0 1 470.579 485)" xml:lang="en" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
 </g>
 <path d="M311 504A5 5 0 0 1 301 504A5 5 0 0 1 311 504" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 507L306 501" stroke="#000000" stroke-width="0.1"/>
@@ -465,8 +465,8 @@
 <path d="M355.573 432L355.573 427" stroke="#000000" stroke-width="0.1"/>
 <path d="M354.258 432L354.258 422" stroke="#000000" stroke-width="0.1"/>
 <text transform="matrix(1 0 0 1 354.258 422)" font-size="6" text-anchor="middle" fill="#000000">50</text>
-<text transform="matrix(1 0 0 1 396.423 413)" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
-<text transform="matrix(1 0 0 1 470.579 413)" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
+<text transform="matrix(1 0 0 1 396.423 413)" xml:lang="en" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
+<text transform="matrix(1 0 0 1 470.579 413)" xml:lang="en" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
 </g>
 <path d="M311 432A5 5 0 0 1 301 432A5 5 0 0 1 311 432" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 435L306 429" stroke="#000000" stroke-width="0.1"/>
@@ -556,8 +556,8 @@
 <path d="M355.573 360L355.573 355" stroke="#000000" stroke-width="0.1"/>
 <path d="M354.258 360L354.258 350" stroke="#000000" stroke-width="0.1"/>
 <text transform="matrix(1 0 0 1 354.258 350)" font-size="6" text-anchor="middle" fill="#000000">50</text>
-<text transform="matrix(1 0 0 1 396.423 341)" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
-<text transform="matrix(1 0 0 1 470.579 341)" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
+<text transform="matrix(1 0 0 1 396.423 341)" xml:lang="en" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
+<text transform="matrix(1 0 0 1 470.579 341)" xml:lang="en" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
 </g>
 <path d="M311 360A5 5 0 0 1 301 360A5 5 0 0 1 311 360" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 363L306 357" stroke="#000000" stroke-width="0.1"/>
@@ -647,8 +647,8 @@
 <path d="M355.573 288L355.573 283" stroke="#000000" stroke-width="0.1"/>
 <path d="M354.258 288L354.258 278" stroke="#000000" stroke-width="0.1"/>
 <text transform="matrix(1 0 0 1 354.258 278)" font-size="6" text-anchor="middle" fill="#000000">50</text>
-<text transform="matrix(1 0 0 1 396.423 269)" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
-<text transform="matrix(1 0 0 1 470.579 269)" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
+<text transform="matrix(1 0 0 1 396.423 269)" xml:lang="en" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
+<text transform="matrix(1 0 0 1 470.579 269)" xml:lang="en" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
 </g>
 <path d="M311 288A5 5 0 0 1 301 288A5 5 0 0 1 311 288" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 291L306 285" stroke="#000000" stroke-width="0.1"/>
@@ -738,8 +738,8 @@
 <path d="M355.573 216L355.573 211" stroke="#000000" stroke-width="0.1"/>
 <path d="M354.258 216L354.258 206" stroke="#000000" stroke-width="0.1"/>
 <text transform="matrix(1 0 0 1 354.258 206)" font-size="6" text-anchor="middle" fill="#000000">50</text>
-<text transform="matrix(1 0 0 1 396.423 197)" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
-<text transform="matrix(1 0 0 1 470.579 197)" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
+<text transform="matrix(1 0 0 1 396.423 197)" xml:lang="en" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
+<text transform="matrix(1 0 0 1 470.579 197)" xml:lang="en" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
 </g>
 <path d="M311 216A5 5 0 0 1 301 216A5 5 0 0 1 311 216" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 219L306 213" stroke="#000000" stroke-width="0.1"/>
@@ -829,8 +829,8 @@
 <path d="M355.573 144L355.573 139" stroke="#000000" stroke-width="0.1"/>
 <path d="M354.258 144L354.258 134" stroke="#000000" stroke-width="0.1"/>
 <text transform="matrix(1 0 0 1 354.258 134)" font-size="6" text-anchor="middle" fill="#000000">50</text>
-<text transform="matrix(1 0 0 1 396.423 125)" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
-<text transform="matrix(1 0 0 1 470.579 125)" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
+<text transform="matrix(1 0 0 1 396.423 125)" xml:lang="en" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
+<text transform="matrix(1 0 0 1 470.579 125)" xml:lang="en" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
 </g>
 <path d="M311 144A5 5 0 0 1 301 144A5 5 0 0 1 311 144" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 147L306 141" stroke="#000000" stroke-width="0.1"/>
@@ -920,8 +920,8 @@
 <path d="M355.573 72L355.573 67" stroke="#000000" stroke-width="0.1"/>
 <path d="M354.258 72L354.258 62" stroke="#000000" stroke-width="0.1"/>
 <text transform="matrix(1 0 0 1 354.258 62)" font-size="6" text-anchor="middle" fill="#000000">50</text>
-<text transform="matrix(1 0 0 1 396.423 53)" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
-<text transform="matrix(1 0 0 1 470.579 53)" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
+<text transform="matrix(1 0 0 1 396.423 53)" xml:lang="en" font-size="6" text-anchor="middle" fill="#000000">Northern declination</text>
+<text transform="matrix(1 0 0 1 470.579 53)" xml:lang="en" font-size="6" text-anchor="middle" fill="#000000">Southern declination</text>
 </g>
 <path d="M311 72A5 5 0 0 1 301 72A5 5 0 0 1 311 72" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 75L306 69" stroke="#000000" stroke-width="0.1"/>
