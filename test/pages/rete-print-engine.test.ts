@@ -31,7 +31,7 @@ function arabicRete(
   const a = new Astrolabe();
   a.reteType = reteType;
   a.eclipticDivision = 3;
-  a.inscriptionLanguage = 'arabic';
+  a.inscriptionLanguage = 'ar';
   a.scaleNumerals = 'abjad';
   if (location) a.location.setLocation(location);
   const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
@@ -272,7 +272,7 @@ describe('RetePrintEngine', () => {
         ...[...svg.matchAll(/>([^<>]+)<\/text>/g)].map(([, text]) => text),
       ];
       const shown = Star.getStarsList(a.location.latHemisphere).filter((star) => !isOnRing(a, starPlace(a, star)));
-      expect(written.sort()).to.deep.equal(shown.map((star) => starName('arabic', star)).sort());
+      expect(written.sort()).to.deep.equal(shown.map((star) => starName('ar', star)).sort());
     }
   });
 
@@ -280,13 +280,13 @@ describe('RetePrintEngine', () => {
     for (const location of [undefined, '333900S 1511200E']) {
       const { a, svg } = arabicRete(location, 'modern');
       const written = [...svg.matchAll(/>([^<>]+)<\/text>/g)].map(([, text]) => text);
-      const names = Star.getStarsList(a.location.latHemisphere).map((star) => starName('arabic', star));
+      const names = Star.getStarsList(a.location.latHemisphere).map((star) => starName('ar', star));
       expect(written.sort()).to.deep.equal(names.sort());
     }
   });
 
   it('moves a modern rete label left to avoid a star on the right', () => {
-    for (const language of ['english', 'arabic'] as const) {
+    for (const language of ['en', 'ar'] as const) {
       for (const location of [undefined, '333900S 1511200E']) {
         const a = classicReteAstrolabe(location);
         a.reteType = 'modern';
@@ -309,12 +309,12 @@ describe('RetePrintEngine', () => {
   });
 
   it('keeps modern rete labels clear of the ecliptic ring', () => {
-    for (const language of ['english', 'arabic'] as const) {
+    for (const language of ['en', 'ar'] as const) {
       for (const location of [undefined, '333900S 1511200E']) {
         const a = classicReteAstrolabe(location);
         a.reteType = 'modern';
         a.inscriptionLanguage = language;
-        const face = fonts.get(language === 'arabic' ? 'arabic' : 'serif')!;
+        const face = fonts.get(language === 'ar' ? 'arabic' : 'serif')!;
         const zodiacRadius = (a.capricornRadius + a.cancerRadius) / 2;
         // The ring's centre, from the centre of the page with y down.
         const centre = { x: 0, y: zodiacRadius - a.capricornRadius };
@@ -335,9 +335,9 @@ describe('RetePrintEngine', () => {
   describe('with curved star names', () => {
     it('labels modern rete stars in Arabic', () => {
       for (const location of [undefined, '333900S 1511200E']) {
-        const a = curvedNamesAstrolabe('arabic', location);
+        const a = curvedNamesAstrolabe('ar', location);
         const written = curvedStarNames(a).map(({ name }) => name);
-        const names = Star.getStarsList(a.location.latHemisphere).map((star) => starName('arabic', star));
+        const names = Star.getStarsList(a.location.latHemisphere).map((star) => starName('ar', star));
         expect(written.sort()).to.deep.equal(names.sort());
       }
     });
@@ -345,10 +345,10 @@ describe('RetePrintEngine', () => {
     it('stretches Arabic star names on the modern rete to 1.5 times the widest name', () => {
       const face = fonts.get('arabic')!;
       for (const location of [undefined, '333900S 1511200E']) {
-        const a = curvedNamesAstrolabe('arabic', location);
+        const a = curvedNamesAstrolabe('ar', location);
         const widest = Math.max(
           ...Star.getStarsList(a.location.latHemisphere).map((star) => {
-            const { left, right } = face.inkBox(insertKashida(starName('arabic', star)), SVGToolKit.FONT_SIZES.small);
+            const { left, right } = face.inkBox(insertKashida(starName('ar', star)), SVGToolKit.FONT_SIZES.small);
             return right - left;
           }),
         );
@@ -359,7 +359,7 @@ describe('RetePrintEngine', () => {
     });
 
     it('moves a modern rete label left to avoid a star on the right', () => {
-      for (const language of ['english', 'arabic'] as const) {
+      for (const language of ['en', 'ar'] as const) {
         for (const location of [undefined, '333900S 1511200E']) {
           const a = curvedNamesAstrolabe(language, location);
           const names = curvedStarNames(a);
@@ -383,7 +383,7 @@ describe('RetePrintEngine', () => {
     });
 
     it('keeps modern rete labels clear of the ecliptic ring', () => {
-      for (const language of ['english', 'arabic'] as const) {
+      for (const language of ['en', 'ar'] as const) {
         for (const location of [undefined, '333900S 1511200E']) {
           const a = curvedNamesAstrolabe(language, location);
           const zodiacRadius = (a.capricornRadius + a.cancerRadius) / 2;

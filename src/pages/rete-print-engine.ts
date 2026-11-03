@@ -655,7 +655,7 @@ function placeStarPointers(
 ): { outlines: Point[][]; draw: () => void } {
   const frame = indicatorLineFrame(astrolabe);
   const ring = frame.find(({ kind }) => kind === 'ring')!;
-  const isArabic = astrolabe.inscriptionLanguage === 'arabic';
+  const isArabic = astrolabe.inscriptionLanguage === 'ar';
   const family = isArabic ? 'arabic' : 'serif';
   const face = fonts.get(family)!;
   const size = STAR_NAME_SIZE;
@@ -1031,7 +1031,7 @@ function zodiac(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): voi
       ctx.restore();
     }
     ctx.restore();
-  } else if (astrolabe.inscriptionLanguage === 'arabic') {
+  } else if (astrolabe.inscriptionLanguage === 'ar') {
     labelArabicSigns(ctx, fonts, astrolabe, zodiacRadius);
   } else {
     // place sign names
@@ -1309,7 +1309,7 @@ const STAR_NAME_GAP = 1.5;
  * stretch to 1.5 times the widest name.
  */
 function modernReteStars(fonts: FontSet, astrolabe: Astrolabe): { at: Point; name: string; face: Font }[] {
-  const isArabic = astrolabe.inscriptionLanguage === 'arabic';
+  const isArabic = astrolabe.inscriptionLanguage === 'ar';
   const isElongated = isArabic && astrolabe.hasCurvedStarNames;
   const face = fonts.get(isArabic ? 'arabic' : 'serif')!;
   const t = AstroMath.getT(astrolabe.epochYear);
@@ -1338,7 +1338,7 @@ function modernReteStars(fonts: FontSet, astrolabe: Astrolabe): { at: Point; nam
 
 /** Start to the right of the star. Try the left if another star or label blocks the way. */
 function drawStars(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
-  const isArabic = astrolabe.inscriptionLanguage === 'arabic';
+  const isArabic = astrolabe.inscriptionLanguage === 'ar';
   const family = isArabic ? 'arabic' : 'serif';
   const size = FONT_SIZES.small;
   const gap = STAR_NAME_GAP;
@@ -1409,7 +1409,7 @@ function drawStars(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): 
  * label is in the way.
  */
 function drawStarsWithCurvedNames(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
-  const isArabic = astrolabe.inscriptionLanguage === 'arabic';
+  const isArabic = astrolabe.inscriptionLanguage === 'ar';
   const family = isArabic ? 'arabic' : 'serif';
   const size = FONT_SIZES.small;
   const gap = STAR_NAME_GAP;

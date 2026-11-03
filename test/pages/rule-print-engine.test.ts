@@ -64,7 +64,7 @@ describe('RulePrintEngine', () => {
   });
 
   it('labels both halves of the declination scale in Arabic', () => {
-    const a = astrolabeWith({ inscriptionLanguage: 'arabic' });
+    const a = astrolabeWith({ inscriptionLanguage: 'ar' });
     const written = texts(RulePrintEngine.buildRulesSheet(fonts, a));
     expect(written).to.include.members(['الميل الشمالي', 'الميل الجنوبي']);
   });
@@ -81,8 +81,8 @@ describe('RulePrintEngine', () => {
 
   it('uses the inscription language for part labels with the sheet’s own typography', () => {
     for (const [language, names] of [
-      ['english', ['Double Rule', 'Alidade']],
-      ['arabic', ['مسطرة مزدوجة', 'عضادة']],
+      ['en', ['Double Rule', 'Alidade']],
+      ['ar', ['مسطرة مزدوجة', 'عضادة']],
     ] as const) {
       const a = astrolabeWith({ inscriptionLanguage: language });
       a.inscriptionFeatures[language] = ['hist'];

@@ -132,7 +132,7 @@ function buildCalendarRing(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
     }
   }
   const angleOfDay = (day: number) => -day * increment;
-  if (astrolabe.inscriptionLanguage === 'arabic') {
+  if (astrolabe.inscriptionLanguage === 'ar') {
     labelArabicMonths(ctx, fonts, astrolabe, calendarRadius - depth, numberInner, angleOfDay);
   } else {
     ctx.font = `${FONT_SIZES.large}px serif`; // label months
@@ -270,7 +270,7 @@ function buildConcentricCalendarRing(ctx: GraphicsContext, fonts: FontSet, astro
     totalDays = totalDays + Astrolabe.MONTHSDAYS[count];
   }
   const angleOfDay = (day: number) => -AstroMath.geolong(t + day * jDay);
-  if (astrolabe.inscriptionLanguage === 'arabic') {
+  if (astrolabe.inscriptionLanguage === 'ar') {
     labelArabicMonths(ctx, fonts, astrolabe, calendarRadius - depth, numberInner, angleOfDay);
   } else {
     ctx.font = `${FONT_SIZES.large}px serif`; // label months
@@ -510,7 +510,7 @@ function namesOfShadows(astrolabe: Astrolabe): string[] {
  * computes and draws the shadow squares
  */
 function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
-  const isArabic = astrolabe.inscriptionLanguage === 'arabic';
+  const isArabic = astrolabe.inscriptionLanguage === 'ar';
   const detailed = astrolabe.shadowSquareNumbers === 'detailed';
   const shadowNames = namesOfShadows(astrolabe);
   const shadowSide = shadowSquareSide(astrolabe);
@@ -929,7 +929,7 @@ function buildLunarMansions(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
   // rotate back
   ctx.rotate(toRadians(173.61));
 
-  if (astrolabe.inscriptionLanguage === 'arabic') {
+  if (astrolabe.inscriptionLanguage === 'ar') {
     labelArabicMansions(ctx, fonts, astrolabe, mansionRadius);
     return;
   }
@@ -1044,7 +1044,7 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolab
         ctx.rotate(toRadians(-30));
       }
       ctx.restore();
-    } else if (astrolabe.inscriptionLanguage === 'arabic') {
+    } else if (astrolabe.inscriptionLanguage === 'ar') {
       labelArabicSigns(ctx, fonts, astrolabe, rimInner, degreeInner);
     } else {
       //Mark Zodiac Labels
@@ -1580,7 +1580,7 @@ function labelBack(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): 
   /** Space the signature baselines 1.25 em apart. */
   const lineRadius = (i: number) => radius - 1.25 * size * (lines.length - 1 - i);
 
-  if (astrolabe.inscriptionLanguage === 'arabic') {
+  if (astrolabe.inscriptionLanguage === 'ar') {
     const words = signatureFace(fonts, astrolabe);
     const numbers = words.forNumbers();
     // The lines end on the same radii, where the tops of the first line's letters stay below the shadow squares.

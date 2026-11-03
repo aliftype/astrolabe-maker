@@ -1,7 +1,7 @@
 {
   "components": ["AstrolabeBack"],
   "settings": {
-    "inscriptionLanguage": "arabic",
+    "inscriptionLanguage": "ar",
     "showLunarMansions": true,
     "unequalHourNumbers": "quadrants",
     "shadowSquareNumbers": "detailed",

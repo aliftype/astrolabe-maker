@@ -32,11 +32,11 @@ describe('Astrolabe', () => {
     const a = new Astrolabe();
     const dates = (
       [
-        ['english', 'syriac', 'gregory'],
-        ['english', 'syriac', 'islamic-umalqura'],
-        ['arabic', 'european', 'gregory'],
-        ['arabic', 'syriac', 'gregory'],
-        ['arabic', 'syriac', 'islamic-umalqura'],
+        ['en', 'syriac', 'gregory'],
+        ['en', 'syriac', 'islamic-umalqura'],
+        ['ar', 'european', 'gregory'],
+        ['ar', 'syriac', 'gregory'],
+        ['ar', 'syriac', 'islamic-umalqura'],
       ] as const
     ).map(([inscriptionLanguage, arabicMonths, calendar]) => {
       Object.assign(a, { inscriptionLanguage, arabicMonths, calendar });
@@ -86,7 +86,7 @@ describe('Astrolabe', () => {
       const format = new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' });
       const names = Array.from({ length: 12 }, (_, month) => format.format(Date.UTC(2026, month, 15)));
       const a = new Astrolabe();
-      a.inscriptionLanguage = 'arabic';
+      a.inscriptionLanguage = 'ar';
       a.arabicMonths = arabicMonths;
       expect(a.monthNames, locale).to.deep.equal(names);
     }

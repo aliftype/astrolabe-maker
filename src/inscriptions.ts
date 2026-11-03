@@ -7,22 +7,19 @@ import arabic from '../assets/inscriptions/ar.ftl?raw';
 import english from '../assets/inscriptions/en.ftl?raw';
 
 /** Generic family for the inscriptions in each language. */
-export const INSCRIPTION_GENERICS: Record<InscriptionLanguage, string> = { english: 'serif', arabic: 'arabic' };
-
-/** Language tag of each inscription language. */
-export const INSCRIPTION_LANGUAGE_TAGS: Record<InscriptionLanguage, string> = { english: 'en', arabic: 'ar' };
+export const INSCRIPTION_GENERICS: Record<InscriptionLanguage, string> = { en: 'serif', ar: 'arabic' };
 
 /** Set label direction explicitly and keep the editable signature templates free of isolation marks. */
 function createCatalogue(language: InscriptionLanguage, source: string): FluentBundle {
-  const bundle = new FluentBundle(INSCRIPTION_LANGUAGE_TAGS[language], { useIsolating: false });
+  const bundle = new FluentBundle(language, { useIsolating: false });
   bundle.addResource(new FluentResource(source));
   return bundle;
 }
 
 /** Inscription catalogues by language. */
 const INSCRIPTION_CATALOGUES: Record<InscriptionLanguage, FluentBundle> = {
-  english: createCatalogue('english', english),
-  arabic: createCatalogue('arabic', arabic),
+  en: createCatalogue('en', english),
+  ar: createCatalogue('ar', arabic),
 };
 
 /** Write decimal digits in the selected style, keeping signs, spaces and leading zeros. */

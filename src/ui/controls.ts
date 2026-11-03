@@ -86,7 +86,7 @@ export const SIGNATURE_CONTROLS: InputControl[] = [
     kind: 'checkbox',
     label: 'signature-stretch',
     title: 'signature-stretch-tooltip',
-    enabled: (a) => a.inscriptionLanguage === 'arabic',
+    enabled: (a) => a.inscriptionLanguage === 'ar',
     get: (a) => a.hasStretchedSignature,
     set: (a, v) => (a.hasStretchedSignature = v),
   },
@@ -522,7 +522,7 @@ export const BACK_CONTROLS: Control[] = [
     options: Astrolabe.ARABICMONTHSOPTIONS,
     get: (a) => a.arabicMonths,
     set: (a, value: ArabicMonths) => (a.arabicMonths = value),
-    enabled: (a) => a.showZodiacAndCalendar && a.inscriptionLanguage === 'arabic',
+    enabled: (a) => a.showZodiacAndCalendar && a.inscriptionLanguage === 'ar',
   },
   {
     kind: 'checkbox',

@@ -93,7 +93,7 @@ describe('BackPrintEngine', () => {
 
   it('numbers the cotangent scale every 5 units, each number in the cell ending at its value', () => {
     const a = new Astrolabe();
-    a.inscriptionLanguage = 'arabic';
+    a.inscriptionLanguage = 'ar';
     a.scaleNumerals = 'abjad';
     a.cotangentScaleLayout = 'cells';
     a.showZodiacAndCalendar = false;
@@ -130,7 +130,7 @@ describe('BackPrintEngine', () => {
 
   it('centres hours 1–6 in each quadrant near the outer curve', () => {
     const a = new Astrolabe();
-    a.inscriptionLanguage = 'arabic';
+    a.inscriptionLanguage = 'ar';
     a.scaleNumerals = 'abjad';
     a.unequalHourNumbers = 'quadrants';
     a.showZodiacAndCalendar = false;
@@ -167,10 +167,10 @@ describe('BackPrintEngine', () => {
 
   it('labels horizontal shadows in gnomon lengths or sixths and puts Arabic numbers in cells', () => {
     for (const [inscriptionLanguage, horizontalShadowUnit] of [
-      ['english', 'gnomon'],
-      ['english', 'sixth'],
-      ['arabic', 'gnomon'],
-      ['arabic', 'sixth'],
+      ['en', 'gnomon'],
+      ['en', 'sixth'],
+      ['ar', 'gnomon'],
+      ['ar', 'sixth'],
     ] as const) {
       const a = new Astrolabe();
       a.inscriptionLanguage = inscriptionLanguage;
@@ -185,7 +185,7 @@ describe('BackPrintEngine', () => {
         .map(([, x, y, text]) => ({ x: Number(x) - 306, y: Number(y) - 396, text }))
         .filter(({ x, y }) => Math.abs(x) < 182 && y > 0 && y < 23);
       // Centre Arabic numbers in the preceding cells. Put English numbers 4 units past the ticks.
-      const isArabic = inscriptionLanguage === 'arabic';
+      const isArabic = inscriptionLanguage === 'ar';
       const expected = [-1, 1].flatMap((sign) =>
         [1, 2, 3, 4, 5, 6].map((division) => ({
           x: sign * (isArabic ? 28 * (division - 0.5) : 28 * division + 4),
@@ -201,7 +201,7 @@ describe('BackPrintEngine', () => {
 
   it('centres Arabic zodiac names in their signs and numbers the degrees in abjad', () => {
     const a = new Astrolabe();
-    a.inscriptionLanguage = 'arabic';
+    a.inscriptionLanguage = 'ar';
     a.scaleNumerals = 'abjad';
     a.backScaleLayout = 'cells';
     a.altitudeNumbering = 5;
@@ -236,7 +236,7 @@ describe('BackPrintEngine', () => {
 
   it('labels the calendar ring with Arabic months and abjad days', () => {
     const a = new Astrolabe();
-    a.inscriptionLanguage = 'arabic';
+    a.inscriptionLanguage = 'ar';
     a.scaleNumerals = 'abjad';
     a.backScaleLayout = 'cells';
     a.altitudeNumbering = 5;
@@ -262,13 +262,13 @@ describe('BackPrintEngine', () => {
     const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
     for (const hasDots of [false, true]) {
       const a = new Astrolabe();
-      a.inscriptionLanguage = 'arabic';
+      a.inscriptionLanguage = 'ar';
       a.scaleNumerals = 'abjad';
       a.backScaleLayout = 'cells';
       a.altitudeNumbering = 5;
       if (hasDots) {
-        a.inscriptionFeatures.arabic = a.inscriptionFeatures.arabic.filter((tag) => tag !== 'ss01');
-        a.inscriptionNumberFeatures.arabic = a.inscriptionNumberFeatures.arabic.filter((tag) => tag !== 'ss01');
+        a.inscriptionFeatures.ar = a.inscriptionFeatures.ar.filter((tag) => tag !== 'ss01');
+        a.inscriptionNumberFeatures.ar = a.inscriptionNumberFeatures.ar.filter((tag) => tag !== 'ss01');
       }
       const faces = new FontSet(fonts);
       setInscriptionFonts(faces, a);
@@ -281,7 +281,7 @@ describe('BackPrintEngine', () => {
 
   it('writes the selected Arabic month names on the calendar ring', () => {
     const a = new Astrolabe();
-    a.inscriptionLanguage = 'arabic';
+    a.inscriptionLanguage = 'ar';
     a.scaleNumerals = 'abjad';
     a.backScaleLayout = 'cells';
     a.altitudeNumbering = 5;
@@ -299,7 +299,7 @@ describe('BackPrintEngine', () => {
 
   it('names and numbers both shadows in Arabic', () => {
     const a = new Astrolabe();
-    a.inscriptionLanguage = 'arabic';
+    a.inscriptionLanguage = 'ar';
     a.scaleNumerals = 'abjad';
     a.shadowSquareNumbers = 'detailed';
     a.bottomLeft = '7-shadow-square';
@@ -318,7 +318,7 @@ describe('BackPrintEngine', () => {
 
   it('labels the lunar mansions in Arabic around the semicircle', () => {
     const a = new Astrolabe();
-    a.inscriptionLanguage = 'arabic';
+    a.inscriptionLanguage = 'ar';
     a.showLunarMansions = true;
     const svg = BackPrintEngine.createBack(fonts, a);
     // The mansion names run along the radii and include kashidas.
@@ -377,7 +377,7 @@ describe('BackPrintEngine', () => {
       );
     for (const topRight of ['arcs-of-the-signs-equal', 'arcs-of-the-signs-projected'] as const) {
       const a = new Astrolabe();
-      a.inscriptionLanguage = 'arabic';
+      a.inscriptionLanguage = 'ar';
       a.topRight = topRight;
       const svg = BackPrintEngine.createBack(fonts, a);
       const inks = [...svg.matchAll(/<text transform="matrix\(([^)]+)\)"[^>]*direction="rtl"[^>]*>([^<]*)</g)]
@@ -435,7 +435,7 @@ describe('BackPrintEngine', () => {
 
   it('keeps the shadow numbers and the lunar mansions in place with or without dots', () => {
     const a = new Astrolabe();
-    a.inscriptionLanguage = 'arabic';
+    a.inscriptionLanguage = 'ar';
     a.scaleNumerals = 'abjad';
     a.shadowSquareNumbers = 'detailed';
     a.cotangentScaleLayout = 'cells';
@@ -446,8 +446,8 @@ describe('BackPrintEngine', () => {
     a.showLunarMansions = true;
     /** Collect straight text and transforms with the same features for words and numbers. */
     const placements = (features: string[]) => {
-      a.inscriptionFeatures.arabic = features;
-      a.inscriptionNumberFeatures.arabic = features;
+      a.inscriptionFeatures.ar = features;
+      a.inscriptionNumberFeatures.ar = features;
       const faces = new FontSet(fonts);
       setInscriptionFonts(faces, a);
       const svg = BackPrintEngine.createBack(faces, a);
@@ -464,7 +464,7 @@ describe('BackPrintEngine', () => {
   it('curves «صنعه», the name, «سنة» and the Hijri year below the shadow squares', () => {
     const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
     const a = new Astrolabe();
-    a.inscriptionLanguage = 'arabic';
+    a.inscriptionLanguage = 'ar';
     a.textNumerals = 'abjad';
     a.userName = 'عبد الكريم المصري';
     a.calendar = 'islamic-umalqura';
@@ -492,7 +492,7 @@ describe('BackPrintEngine', () => {
   it('uses text or signature features for words and number features for the year', () => {
     const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
     const a = new Astrolabe();
-    a.inscriptionLanguage = 'arabic';
+    a.inscriptionLanguage = 'ar';
     a.textNumerals = 'abjad';
     a.userName = 'عبد الكريم المصري';
     const faces = new FontSet(fonts);
@@ -503,7 +503,7 @@ describe('BackPrintEngine', () => {
       [null, text.featureSettings],
       [['ss03'], "'ss03'"],
     ] as const) {
-      a.signatureFeatures.arabic = features && [...features];
+      a.signatureFeatures.ar = features && [...features];
       fillBentText.mockClear();
       BackPrintEngine.createBack(faces, a);
       const [[, words], [, year]] = fillBentText.mock.calls.filter(
@@ -518,12 +518,12 @@ describe('BackPrintEngine', () => {
   it('draws each line of the signature on its own circle', () => {
     const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
     const a = new Astrolabe();
-    a.inscriptionLanguage = 'arabic';
+    a.inscriptionLanguage = 'ar';
     a.textNumerals = 'abjad';
     a.abjadVariant = 'maghribi';
     a.userName = 'إبراهيم بن سعيد السهلي';
     a.calendar = 'islamic-umalqura';
-    a.signatureTemplates.arabic = 'صنعه {الاسم} بمدينة طليطلة\nفي {الشهر} سنة {السنة} الهجري';
+    a.signatureTemplates.ar = 'صنعه {الاسم} بمدينة طليطلة\nفي {الشهر} سنة {السنة} الهجري';
     // 12 Shawwāl 460.
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('1068-08-20T12:00:00Z') });
     BackPrintEngine.createBack(fonts, a);
@@ -544,9 +544,9 @@ describe('BackPrintEngine', () => {
   it('accepts English placeholders in Arabic templates', () => {
     const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
     const a = new Astrolabe();
-    a.inscriptionLanguage = 'arabic';
+    a.inscriptionLanguage = 'ar';
     a.userName = 'عبد الكريم المصري';
-    a.signatureTemplates.arabic = 'صنعه {name} سنة {year}';
+    a.signatureTemplates.ar = 'صنعه {name} سنة {year}';
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-26T12:00:00Z') });
     BackPrintEngine.createBack(fonts, a);
     vi.useRealTimers();
@@ -558,7 +558,7 @@ describe('BackPrintEngine', () => {
   it('stretches each Arabic signature line with kashidas to fill the arc', () => {
     const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
     const a = new Astrolabe();
-    a.inscriptionLanguage = 'arabic';
+    a.inscriptionLanguage = 'ar';
     a.userName = 'عبد الكريم المصري';
     a.hasStretchedSignature = true;
     BackPrintEngine.createBack(fonts, a);
@@ -598,7 +598,7 @@ describe('BackPrintEngine', () => {
     const drawInsideCircularText = vi.spyOn(SVGToolKit, 'drawInsideCircularText');
     const a = new Astrolabe();
     a.userName = 'Test Owner';
-    a.signatureTemplates.english = 'Made by {name} on {day} {month} {year}';
+    a.signatureTemplates.en = 'Made by {name} on {day} {month} {year}';
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-26T12:00:00Z') });
     BackPrintEngine.createBack(fonts, a);
     vi.useRealTimers();

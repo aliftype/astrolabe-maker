@@ -98,7 +98,7 @@ function labelQiblaLine(
   const name = cities[index].locationName;
   ctx.save();
   ctx.rotate(toRadians(-angle));
-  if (astrolabe.inscriptionLanguage === 'arabic') {
+  if (astrolabe.inscriptionLanguage === 'ar') {
     ctx.font = `${FONT_SIZES.xSmall}px arabic`;
     ctx.direction = 'rtl';
     ctx.lang = 'ar';

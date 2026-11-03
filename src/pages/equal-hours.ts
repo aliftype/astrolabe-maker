@@ -459,7 +459,7 @@ function labelBackGrid(ctx: GraphicsContext, astrolabe: Astrolabe, isColor: bool
     const x = 489.6 - i * 14.4 - 3;
     // The quadrant has English inscriptions only.
     ctx.fillText(
-      inscriptionText('english', 'months', Astrolabe.MONTHS[11 - i])
+      inscriptionText('en', 'months', Astrolabe.MONTHS[11 - i])
         .substring(0, 3)
         .toUpperCase(),
       -30,
@@ -617,7 +617,7 @@ function drawMedallion(ctx: GraphicsContext, astrolabe: Astrolabe): void {
     ctx,
     // The quadrant has English inscriptions only.
     AstroMath.getTimeCorrection(
-      'english',
+      'en',
       astrolabe.location.lonDegrees,
       astrolabe.location.lonMinutes,
       astrolabe.location.lonSeconds,

@@ -27,7 +27,7 @@ describe('SVGToolKit', () => {
     const fit = (featureSettings: string) =>
       SVGToolKit.fitLabelsInBand(
         new Font(arabic.family, arabic.data, { featureSettings }),
-        Astrolabe.SIGNS.map((sign) => inscriptionText('arabic', 'signs', sign)),
+        Astrolabe.SIGNS.map((sign) => inscriptionText('ar', 'signs', sign)),
         100,
         114,
         Math.PI / 6,

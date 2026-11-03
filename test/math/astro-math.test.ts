@@ -130,12 +130,8 @@ describe('AstroMath', () => {
 
   it('getTimeCorrection keeps the sign of a correction under a minute', () => {
     // Alexandria at 29°54′57″E has a time correction of −20 seconds.
-    expect(AstroMath.getTimeCorrection('english', 29, 54, 57, 'E')).to.equal(
-      'Time correction: \u22120 Minutes 20 Seconds',
-    );
-    expect(AstroMath.getTimeCorrection('english', 74, 50, 10, 'W')).to.equal(
-      'Time correction: \u22120 Minutes 39 Seconds',
-    );
+    expect(AstroMath.getTimeCorrection('en', 29, 54, 57, 'E')).to.equal('Time correction: \u22120 Minutes 20 Seconds');
+    expect(AstroMath.getTimeCorrection('en', 74, 50, 10, 'W')).to.equal('Time correction: \u22120 Minutes 39 Seconds');
   });
 
   it('qiblaAngle and getTimeCorrection', () => {
@@ -143,7 +139,7 @@ describe('AstroMath', () => {
       const loc = parseLocation(row.text);
       close(AstroMath.qiblaAngle(loc), row.qibla, `qiblaAngle(${row.text})`);
       expect(
-        AstroMath.getTimeCorrection('english', loc.lonDegrees, loc.lonMinutes, loc.lonSeconds, loc.lonHemisphere),
+        AstroMath.getTimeCorrection('en', loc.lonDegrees, loc.lonMinutes, loc.lonSeconds, loc.lonHemisphere),
       ).to.equal(row.timeCorrection.replace('-', '\u2212'));
     }
   });

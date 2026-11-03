@@ -58,7 +58,7 @@ export type ArabicMonths = (typeof Astrolabe.ARABICMONTHSOPTIONS)[number][0];
 export type ReteType = (typeof Astrolabe.RETEOPTIONS)[number][0];
 export type EclipticDivision = (typeof Astrolabe.ECLIPTICDIVISIONOPTIONS)[number][0];
 export type Calendar = (typeof Astrolabe.CALENDAROPTIONS)[number][0];
-export type InscriptionLanguage = 'english' | 'arabic';
+export type InscriptionLanguage = 'en' | 'ar';
 
 /** Abjad form for each scale numbering style. */
 const ABJAD_FORMS: Partial<Record<ScaleNumerals, AbjadForm>> = {
@@ -341,31 +341,32 @@ export class Astrolabe {
    */
   get signatureDate(): CalendarDate {
     const adjustment = this.calendar === 'gregory' ? 0 : this.hijriAdjustment;
-    const locale = this.inscriptionLanguage === 'english' ? 'en' : this.arabicMonths === 'syriac' ? 'ar-SY' : 'ar';
+    const locale =
+      this.inscriptionLanguage === 'ar' && this.arabicMonths === 'syriac' ? 'ar-SY' : this.inscriptionLanguage;
     return dateIn(this.calendar, new Date(Date.now() + adjustment * 24 * 60 * 60 * 1000), locale);
   }
   /** Each signature template accepts name and date placeholders in either inscription language. */
   signatureTemplates: Record<InscriptionLanguage, string> = {
-    english: defaultSignatureTemplate('english'),
-    arabic: defaultSignatureTemplate('arabic'),
+    en: defaultSignatureTemplate('en'),
+    ar: defaultSignatureTemplate('ar'),
   };
   /** Stretch each line of Arabic text to the available width. */
   hasStretchedSignature = false;
-  inscriptionLanguage: InscriptionLanguage = 'english';
+  inscriptionLanguage: InscriptionLanguage = 'en';
   /** Font family for inscriptions in each language. */
-  inscriptionFonts: Record<InscriptionLanguage, string> = { english: 'Nimbus Roman', arabic: 'Astrolabe' };
+  inscriptionFonts: Record<InscriptionLanguage, string> = { en: 'Nimbus Roman', ar: 'Astrolabe' };
   /** OpenType features enabled for text other than numbers in each inscription language, such as 'ss01'. */
   inscriptionFeatures: Record<InscriptionLanguage, string[]> = {
-    english: [],
-    arabic: [...INSCRIPTION_FEATURES.Astrolabe],
+    en: [],
+    ar: [...INSCRIPTION_FEATURES.Astrolabe],
   };
   /** OpenType features enabled for numbers in each inscription language, such as 'ss02'. */
   inscriptionNumberFeatures: Record<InscriptionLanguage, string[]> = {
-    english: [],
-    arabic: [...INSCRIPTION_NUMBER_FEATURES.Astrolabe],
+    en: [],
+    ar: [...INSCRIPTION_NUMBER_FEATURES.Astrolabe],
   };
   /** OpenType features enabled for the signature's text in each inscription language, or null for the text's. */
-  signatureFeatures: Record<InscriptionLanguage, string[] | null> = { english: null, arabic: null };
+  signatureFeatures: Record<InscriptionLanguage, string[] | null> = { en: null, ar: null };
   /** Scale labels can use digits, full abjad or single letters. */
   scaleNumerals: ScaleNumerals = 'european';
   /** Numeral style used in the plate inscription and the signature. */

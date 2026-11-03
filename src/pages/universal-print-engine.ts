@@ -251,7 +251,7 @@ function buildSaphea(ctx: GraphicsContext, astrolabe: Astrolabe, isRete: boolean
     //label signs
     ctx.font = `${FONT_SIZES.large}px serif`;
     // The universal astrolabe has English inscriptions only.
-    const signNames = Astrolabe.SIGNS.map((sign) => inscriptionText('english', 'signs', sign));
+    const signNames = Astrolabe.SIGNS.map((sign) => inscriptionText('en', 'signs', sign));
     for (let i = 0; i < 3; i++) {
       const loc = [15, 45, 75];
       x = astrolabe.universalLimbRadius * Math.tan(toRadians(loc[i] / 2.0));

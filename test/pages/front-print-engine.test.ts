@@ -38,7 +38,7 @@ function circle(r: number): string {
 /** Use Arabic inscriptions with single-letter abjad scale labels. */
 function arabicAstrolabe(): Astrolabe {
   const a = new Astrolabe();
-  a.inscriptionLanguage = 'arabic';
+  a.inscriptionLanguage = 'ar';
   a.scaleNumerals = 'abjad-single-letters';
   a.plateLabels = 'detailed';
   a.horizonPlateStyle = 'half';
@@ -287,7 +287,7 @@ describe('FrontPrintEngine', () => {
     a.showLongitude = false;
     a.showTimeCorrection = false;
     expect(texts().join()).to.not.include('Longitude').and.to.not.include('Time correction');
-    a.inscriptionLanguage = 'arabic';
+    a.inscriptionLanguage = 'ar';
     a.plateLabels = 'detailed';
     a.location.locationName = 'القاهرة، مصر';
     // Justifying the inscription may elongate the name with kashidas.
@@ -525,7 +525,7 @@ describe('FrontPrintEngine', () => {
     const latin = ['SEPTENTRIO', 'MERIDIES', 'OCCIDENS', 'ORIENS'];
     const latinTexts = placedTexts(FrontPrintEngine.createMater(fonts, a)).filter(({ text }) => latin.includes(text));
     expect(latinTexts.map(({ text }) => text)).to.deep.equal(latin);
-    a.inscriptionLanguage = 'arabic';
+    a.inscriptionLanguage = 'ar';
     const face = fonts.get('arabic')!;
     const side = 2 * (a.capricornRadius / Math.SQRT2);
     const texts = placedTexts(FrontPrintEngine.createMater(fonts, a));
@@ -956,8 +956,8 @@ describe('FrontPrintEngine', () => {
     a.location.locationName = 'دمشق، سوريا';
     /** Group straight baselines by text and size. Record each direction and distance from the page origin. */
     const baselines = (features: string[]) => {
-      a.inscriptionFeatures.arabic = features;
-      a.inscriptionNumberFeatures.arabic = features;
+      a.inscriptionFeatures.ar = features;
+      a.inscriptionNumberFeatures.ar = features;
       const faces = new FontSet(fonts);
       setInscriptionFonts(faces, a);
       const svg = FrontPrintEngine.createPlate(faces, a);
@@ -995,8 +995,8 @@ describe('FrontPrintEngine', () => {
     };
     expect(featureSettings('عرض'), 'dotless by default').to.equal("'ss01'");
     expect(featureSettings(latitudeText), 'abjad numbers').to.equal("'ss01', 'ss02', 'ss05', 'ss06', 'ss07'");
-    a.inscriptionFeatures.arabic = ['ss02', 'ss06', 'ss07'];
-    a.inscriptionNumberFeatures.arabic = ['ss07'];
+    a.inscriptionFeatures.ar = ['ss02', 'ss06', 'ss07'];
+    a.inscriptionNumberFeatures.ar = ['ss07'];
     expect(featureSettings('عرض')).to.equal("'ss02', 'ss06', 'ss07'");
     expect(featureSettings(latitudeText)).to.equal("'ss07'");
   });
@@ -1014,11 +1014,11 @@ describe('FrontPrintEngine', () => {
       );
     };
     // Apply the Arabic font to the limb's Roman numerals and degree labels too.
-    a.inscriptionLanguage = 'arabic';
+    a.inscriptionLanguage = 'ar';
     a.plateLabels = 'detailed';
     expect(renderFront()).to.match(/<text [^>]*font-family="Astrolabe"[^>]*>X<\/text>/);
     expect(renderFront()).to.match(/<text [^>]*font-family="Astrolabe"[^>]*>3<\/text>/);
-    a.inscriptionLanguage = 'english';
+    a.inscriptionLanguage = 'en';
     expect(renderFront()).to.not.include('font-family="Astrolabe"');
   });
 

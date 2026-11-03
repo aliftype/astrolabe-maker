@@ -102,8 +102,8 @@ export function applySavedSettings(astrolabe: Astrolabe, saved: unknown): Preset
   applyPreset(astrolabe, preset);
   if (typeof values.userName === 'string') astrolabe.userName = values.userName;
   if (Number.isInteger(values.hijriAdjustment)) astrolabe.hijriAdjustment = values.hijriAdjustment as number;
-  if (values.inscriptionLanguage === 'english' || values.inscriptionLanguage === 'arabic') {
-    astrolabe.inscriptionLanguage = values.inscriptionLanguage;
+  if (INSCRIPTION_LANGUAGES.includes(values.inscriptionLanguage as InscriptionLanguage)) {
+    astrolabe.inscriptionLanguage = values.inscriptionLanguage as InscriptionLanguage;
   }
   for (const language of INSCRIPTION_LANGUAGES) {
     for (const [ending, key] of LANGUAGE_TEXTS) {

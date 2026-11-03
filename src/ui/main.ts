@@ -2,12 +2,7 @@ import { strToU8, zipSync } from 'fflate';
 import initKashida from 'raqim-kashida';
 
 import type { InscriptionLanguage } from '../astrolabe.ts';
-import {
-  INSCRIPTION_FEATURES,
-  INSCRIPTION_LANGUAGE_TAGS,
-  INSCRIPTION_NUMBER_FEATURES,
-  setInscriptionFonts,
-} from '../inscriptions.ts';
+import { INSCRIPTION_FEATURES, INSCRIPTION_NUMBER_FEATURES, setInscriptionFonts } from '../inscriptions.ts';
 import { Location } from '../location.ts';
 import { DEFAULT_FEATURES, Font, FontSet, familyName } from '../graphics/font.ts';
 import { PAPER_SIZES } from '../graphics/graphics-context.ts';
@@ -827,7 +822,7 @@ function loadCities(language = interfaceLanguage()): Promise<CitySearch | undefi
 }
 
 function loadInscriptionCities(): Promise<CitySearch | undefined> {
-  return loadCities(INSCRIPTION_LANGUAGE_TAGS[astrolabe.inscriptionLanguage]);
+  return loadCities(astrolabe.inscriptionLanguage);
 }
 
 let suggestions: Suggestion[] = [];
@@ -919,10 +914,7 @@ async function translateCityNames(previousLanguage: InscriptionLanguage): Promis
   const { location } = astrolabe;
   const name = location.locationName;
   const coordinates = location.getDisplayString();
-  const [fromSearch, toSearch] = await Promise.all([
-    loadCities(INSCRIPTION_LANGUAGE_TAGS[previousLanguage]),
-    loadInscriptionCities(),
-  ]);
+  const [fromSearch, toSearch] = await Promise.all([loadCities(previousLanguage), loadInscriptionCities()]);
   let renamedAnyPlace = false;
   const rename = (place: Location): void => {
     const newName = nameAfterLanguageChange(
@@ -948,7 +940,7 @@ async function translateCityNames(previousLanguage: InscriptionLanguage): Promis
 async function showCityName(input: HTMLInputElement, city: Location): Promise<void> {
   const name = city.locationName;
   const coordinates = city.getDisplayString();
-  if (interfaceLanguage() === INSCRIPTION_LANGUAGE_TAGS[astrolabe.inscriptionLanguage]) {
+  if (interfaceLanguage() === astrolabe.inscriptionLanguage) {
     input.value = name;
     return;
   }

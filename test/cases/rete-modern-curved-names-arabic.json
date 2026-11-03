@@ -3,7 +3,7 @@
   "settings": {
     "reteType": "modern",
     "hasCurvedStarNames": true,
-    "inscriptionLanguage": "arabic",
+    "inscriptionLanguage": "ar",
     "scaleNumerals": "abjad",
     "eclipticDivision": 3
   }

@@ -43,7 +43,7 @@ function labelPart(
   ctx.save();
   ctx.beginPath();
   ctx.font = `${FONT_SIZES.xLarge}px Nimbus Roman`;
-  if (astrolabe.inscriptionLanguage === 'arabic') {
+  if (astrolabe.inscriptionLanguage === 'ar') {
     ctx.direction = 'rtl';
     ctx.lang = 'ar';
   }
@@ -195,7 +195,7 @@ function markRule(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): v
 
   // Centre each name below its numbers. The inner half corresponds to the instrument's hemisphere.
   const radius = (declination: number) => astrolabe.equatorRadius * Math.tan(toRadians((90 - declination) / 2));
-  const isArabic = astrolabe.inscriptionLanguage === 'arabic';
+  const isArabic = astrolabe.inscriptionLanguage === 'ar';
   const names = (['north', 'south'] as const).map((half) =>
     inscriptionText(astrolabe.inscriptionLanguage, 'declinations', half),
   );

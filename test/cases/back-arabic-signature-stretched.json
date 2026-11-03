@@ -1,7 +1,7 @@
 {
   "components": ["AstrolabeBack"],
   "settings": {
-    "inscriptionLanguage": "arabic",
+    "inscriptionLanguage": "ar",
     "unequalHourNumbers": "quadrants",
     "shadowSquareNumbers": "detailed",
     "cotangentScaleLayout": "cells",
@@ -12,8 +12,8 @@
     "userName": "عبد الكريم المصري",
     "calendar": "islamic-umalqura",
     "signatureTemplates": {
-      "english": "Made by {name} in {year}",
-      "arabic": "صنعه {الاسم}\nبمدينة القاهرة سنة {السنة}"
+      "en": "Made by {name} in {year}",
+      "ar": "صنعه {الاسم}\nبمدينة القاهرة سنة {السنة}"
     },
     "hasStretchedSignature": true
   }
