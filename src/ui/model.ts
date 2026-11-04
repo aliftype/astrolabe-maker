@@ -87,6 +87,13 @@ interface Face {
   detail?: { mesh: Mesh; box: Box2; scale: number };
 }
 
+/** A built model part and its rendered faces. */
+interface BuiltPart {
+  part: ModelPart;
+  placed: Group;
+  faces: Face[];
+}
+
 interface Viewer {
   renderer: WebGLRenderer;
   scene: Scene;
@@ -95,7 +102,7 @@ interface Viewer {
   resize: ResizeObserver;
   render: () => void;
   model?: Group;
-  faces: Face[];
+  parts: BuiltPart[];
   /** CSS pixels per point at the target. This sets the camera distance. */
   scale: number;
 }
@@ -158,7 +165,7 @@ function createViewer(): Viewer {
     render();
     scheduleDetails();
   });
-  return { renderer, scene, camera, controls, resize, render, faces: [], scale: 1 };
+  return { renderer, scene, camera, controls, resize, render, parts: [], scale: 1 };
 }
 
 /**
@@ -355,7 +362,7 @@ function disposeMaterial(material: MeshStandardMaterial): void {
 }
 
 /** Extrude the outline to the part thickness and apply the page textures to its faces. */
-async function buildPart(part: ModelPart, renderer: WebGLRenderer): Promise<{ placed: Group; faces: Face[] }> {
+async function buildPart(part: ModelPart, renderer: WebGLRenderer): Promise<BuiltPart> {
   const shapes = filledShapes(part.shape);
   const isFilm = Boolean(part.isFilm);
   const face = await buildFace(shapes, part.face, isFilm, renderer);
@@ -377,7 +384,12 @@ async function buildPart(part: ModelPart, renderer: WebGLRenderer): Promise<{ pl
   }
   placed.position.z = part.base;
   if (part.facesBack) placed.rotation.y = Math.PI;
-  return { placed, faces };
+  return { part, placed, faces };
+}
+
+/** Compare the page artwork and position before reusing a part. */
+function isSamePart(a: ModelPart, b: ModelPart): boolean {
+  return (Object.keys({ ...a, ...b }) as (keyof ModelPart)[]).every((key) => a[key] === b[key]);
 }
 
 /** Treat white and grey fills as solid material. */
@@ -465,7 +477,8 @@ function setDetail(face: Face, detail?: { page: CanvasTexture; box: Box2; scale:
 /** Redraw visible regions where the full texture lacks detail. Restore the full texture alone when it suffices. */
 async function showDetails(): Promise<void> {
   if (!viewer) return;
-  const { renderer, camera, faces, render } = viewer;
+  const { renderer, camera, parts, render } = viewer;
+  const faces = parts.flatMap((part) => part.faces);
   const request = ++detailRequests;
   const largest = Math.min(TEXTURE_SIZE, renderer.capabilities.maxTextureSize);
   await Promise.all(
@@ -500,17 +513,20 @@ function dispose(model: Group): void {
 }
 
 export function clearModel(): void {
+  // Discard pending model builds.
+  requests++;
   if (!viewer?.model) return;
   viewer.scene.remove(viewer.model);
   dispose(viewer.model);
   viewer.model = undefined;
-  viewer.faces = [];
+  viewer.parts = [];
   // Ignore unfinished texture renders.
   detailRequests++;
 }
 
 /**
- * Retain the pointer controls and zoom when replacing the model. Tilt the first exploded view to reveal the layers.
+ * Reuse unchanged parts and preserve the view when rebuilding the model. Tilt the first exploded view to show the
+ * layers.
  */
 export async function showModel(
   container: HTMLElement,
@@ -525,14 +541,18 @@ export async function showModel(
   container.append(renderer.domElement);
   resize.disconnect();
   resize.observe(container);
-  const built = await Promise.all(parts.map((part) => buildPart(part, renderer)));
-  const model = new Group().add(...built.map(({ placed }) => placed));
+  const shown = viewer.parts;
+  const built = await Promise.all(
+    parts.map((part) => shown.find((old) => isSamePart(old.part, part)) ?? buildPart(part, renderer)),
+  );
   if (request !== requests) {
-    dispose(model);
+    for (const part of built) if (!shown.includes(part)) dispose(part.placed);
     return;
   }
+  // Move reused parts to the new model before disposing of the old one.
+  const model = new Group().add(...built.map(({ placed }) => placed));
   clearModel();
-  Object.assign(viewer, { model, faces: built.flatMap(({ faces }) => faces) });
+  Object.assign(viewer, { model, parts: built });
   scene.add(model);
   if (isExploded && !hasShownLayers) {
     hasShownLayers = true;
