@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { type ArabicMonths, Astrolabe } from '../../src/astrolabe.ts';
-import { FontSet } from '../../src/graphics/font.ts';
+import { FontFaceSet } from '../../src/graphics/font.ts';
 import * as SVGToolKit from '../../src/graphics/svg-tool-kit.ts';
 import { setInscriptionFonts } from '../../src/inscriptions.ts';
 import * as BackPrintEngine from '../../src/pages/back-print-engine.ts';
@@ -270,7 +270,7 @@ describe('BackPrintEngine', () => {
         a.inscriptionFeatures.ar = a.inscriptionFeatures.ar.filter((tag) => tag !== 'ss01');
         a.inscriptionNumberFeatures.ar = a.inscriptionNumberFeatures.ar.filter((tag) => tag !== 'ss01');
       }
-      const faces = new FontSet(fonts);
+      const faces = new FontFaceSet(fonts);
       setInscriptionFonts(faces, a);
       BackPrintEngine.createBack(faces, a);
     }
@@ -443,7 +443,7 @@ describe('BackPrintEngine', () => {
     const placements = (features: string[]) => {
       a.inscriptionFeatures.ar = features;
       a.inscriptionNumberFeatures.ar = features;
-      const faces = new FontSet(fonts);
+      const faces = new FontFaceSet(fonts);
       setInscriptionFonts(faces, a);
       return writtenTexts(BackPrintEngine.createBack(faces, a));
     };
@@ -459,7 +459,7 @@ describe('BackPrintEngine', () => {
     a.textNumerals = 'abjad';
     a.userName = 'عبد الكريم المصري';
     a.calendar = 'islamic-umalqura';
-    const faces = new FontSet(fonts);
+    const faces = new FontFaceSet(fonts);
     setInscriptionFonts(faces, a);
     // A day of 625 AH.
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('1228-06-01T12:00:00Z') });
@@ -486,7 +486,7 @@ describe('BackPrintEngine', () => {
     a.inscriptionLanguage = 'ar';
     a.textNumerals = 'abjad';
     a.userName = 'عبد الكريم المصري';
-    const faces = new FontSet(fonts);
+    const faces = new FontFaceSet(fonts);
     setInscriptionFonts(faces, a);
     const text = faces.get('arabic')!;
     const radius = a.backInnerRadius - 24;

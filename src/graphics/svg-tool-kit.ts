@@ -20,7 +20,7 @@
 
 import type { Astrolabe } from '../astrolabe.ts';
 import { toRadians } from '../math/astro-math.ts';
-import type { Font, FontSet } from './font.ts';
+import type { FontFace, FontFaceSet } from './font.ts';
 import { type GraphicsContext, PAGE_HEIGHT, PAGE_WIDTH } from './graphics-context.ts';
 
 /**
@@ -210,7 +210,7 @@ export function labelSizeAtMost(size: number): number {
 }
 
 /** Centre labels using their combined ink above and below the baseline, excluding marks such as dots. */
-export function inkMiddleWithoutMarks(face: Font, labels: string[], size: number): number {
+export function inkMiddleWithoutMarks(face: FontFace, labels: string[], size: number): number {
   const boxes = labels.map((label) => face.inkBoxWithoutMarks(label, size));
   return (Math.max(...boxes.map(({ top }) => top)) + Math.min(...boxes.map(({ bottom }) => bottom))) / 2;
 }
@@ -221,7 +221,7 @@ export function inkMiddleWithoutMarks(face: Font, labels: string[], size: number
  * inwards.
  */
 export function fitLabelsInBand(
-  face: Font,
+  face: FontFace,
   labels: string[],
   innerRadius: number,
   outerRadius: number,
@@ -258,7 +258,7 @@ export function fitLabelsInBand(
  */
 export function fillBentText(
   ctx: GraphicsContext,
-  face: Font,
+  face: FontFace,
   size: number,
   text: string,
   angle: number,
@@ -394,7 +394,7 @@ export function drawInsideCircularText(
  */
 export function drawScaleNumber(
   ctx: GraphicsContext,
-  fonts: FontSet,
+  fonts: FontFaceSet,
   astrolabe: Astrolabe,
   size: number,
   n: number,
@@ -424,7 +424,7 @@ export function drawScaleNumber(
  */
 export function drawCircularScaleNumber(
   ctx: GraphicsContext,
-  fonts: FontSet,
+  fonts: FontFaceSet,
   astrolabe: Astrolabe,
   size: number,
   n: number,
@@ -443,7 +443,7 @@ export function drawCircularScaleNumber(
 }
 
 /** Returns the face the scale numbers are drawn in: the Arabic font's number face in abjad, or else the serif font. */
-export function scaleNumberFace(fonts: FontSet, astrolabe: Astrolabe): Font {
+export function scaleNumberFace(fonts: FontFaceSet, astrolabe: Astrolabe): FontFace {
   return astrolabe.hasAbjadScales ? fonts.get('arabic')!.forNumbers() : fonts.get('serif')!;
 }
 

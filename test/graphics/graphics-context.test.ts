@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { Font, FontSet } from '../../src/graphics/font.ts';
+import { FontFace, FontFaceSet } from '../../src/graphics/font.ts';
 import { GraphicsContext } from '../../src/graphics/graphics-context.ts';
 import { drawnTexts, loadFonts } from '../helpers.ts';
 
@@ -230,13 +230,13 @@ describe('GraphicsContext', () => {
   });
 
   it("measures and draws text using the selected font face's settings", () => {
-    const faces = new FontSet(fonts);
+    const faces = new FontFaceSet(fonts);
     const ctx = new GraphicsContext(faces);
     ctx.font = '10px Astrolabe';
     const width = ctx.measureText('بـا').width;
     ctx.fillText('بـا', 0, 0);
     const settings = { featureSettings: "'ss01', 'ss02'", variationSettings: "'MSHQ' 200" };
-    ctx.setFont(new Font('Astrolabe', fonts.get('Astrolabe')!.data, settings));
+    ctx.setFont(new FontFace('Astrolabe', fonts.get('Astrolabe')!.data, settings));
     expect(ctx.measureText('بـا').width).to.be.greaterThan(width);
     ctx.fillText('بـا', 0, 0);
     const [before, after] = outlines(ctx);
@@ -246,7 +246,7 @@ describe('GraphicsContext', () => {
   it('draws digits using number features', () => {
     const data = fonts.get('Astrolabe')!.data;
     const draw = (numberFeatureSettings: string) => {
-      const ctx = new GraphicsContext(new FontSet([new Font('Astrolabe', data, { numberFeatureSettings })]));
+      const ctx = new GraphicsContext(new FontFaceSet([new FontFace('Astrolabe', data, { numberFeatureSettings })]));
       ctx.font = '10px Astrolabe';
       ctx.fillText('ب ١٢', 0, 0);
       return outlines(ctx);

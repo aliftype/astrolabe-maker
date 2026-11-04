@@ -5,7 +5,7 @@ import initKashida from 'raqim-kashida';
 import type { InscriptionLanguage } from '../astrolabe.ts';
 import { INSCRIPTION_FEATURES, INSCRIPTION_NUMBER_FEATURES, setInscriptionFonts } from '../inscriptions.ts';
 import { Location } from '../location.ts';
-import { DEFAULT_FEATURES, Font, FontSet, familyName } from '../graphics/font.ts';
+import { DEFAULT_FEATURES, FontFace, FontFaceSet, familyName } from '../graphics/font.ts';
 import { PAPER_SIZES } from '../graphics/graphics-context.ts';
 import {
   type City,
@@ -67,10 +67,10 @@ import dropDownIcon from '@tabler/icons/outline/chevron-down.svg?raw';
 import stepUpIcon from '@tabler/icons/outline/chevron-up.svg?raw';
 import stepDownIcon from '@tabler/icons/outline/chevron-down.svg?raw';
 
-const fonts = new FontSet([
-  new Font('Nimbus Roman', await (await fetch(fontUrl)).arrayBuffer()),
-  new Font('Noto Sans Symbols', await (await fetch(symbolsFontUrl)).arrayBuffer()),
-  new Font('Astrolabe', await (await fetch(arabicFontUrl)).arrayBuffer()),
+const fonts = new FontFaceSet([
+  new FontFace('Nimbus Roman', await (await fetch(fontUrl)).arrayBuffer()),
+  new FontFace('Noto Sans Symbols', await (await fetch(symbolsFontUrl)).arrayBuffer()),
+  new FontFace('Astrolabe', await (await fetch(arabicFontUrl)).arrayBuffer()),
 ])
   .setGeneric('serif', 'Nimbus Roman')
   .setGeneric('arabic', 'Astrolabe');
@@ -95,7 +95,7 @@ if (fontDatabase) {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => resolve([]);
   });
-  for (const { family, data } of storedFonts) fonts.replace(new Font(family, data));
+  for (const { family, data } of storedFonts) fonts.replace(new FontFace(family, data));
 }
 const STORAGE_KEY = 'astrolabe-maker';
 const LANGUAGE_KEY = 'astrolabe-maker-language';
@@ -792,7 +792,7 @@ fontFile.addEventListener('change', async () => {
   if (!file) return;
   const data = await file.arrayBuffer();
   const family = familyName(data) || file.name;
-  fonts.replace(new Font(family, data));
+  fonts.replace(new FontFace(family, data));
   fontDatabase?.transaction('fonts', 'readwrite').objectStore('fonts').put({ family, data });
   fontFile.value = '';
   astrolabe.inscriptionFonts[astrolabe.inscriptionLanguage] = family;

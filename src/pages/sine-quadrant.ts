@@ -31,7 +31,7 @@
 import type { Astrolabe } from '../astrolabe.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toRadians } from '../math/astro-math.ts';
-import type { FontSet } from '../graphics/font.ts';
+import type { FontFaceSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
@@ -318,7 +318,7 @@ function drawVernier(ctx: GraphicsContext): void {
  * drawn within its own save and restore.
  */
 function buildQuadrant(
-  fonts: FontSet,
+  fonts: FontFaceSet,
   astrolabe: Astrolabe,
   outline: (ctx: GraphicsContext) => void,
   scales: ((ctx: GraphicsContext) => void)[],
@@ -348,7 +348,7 @@ function buildQuadrant(
  * @param color boolean
  * @returns svg code to print out sine quadrant
  */
-export function printQuadrant(fonts: FontSet, astrolabe: Astrolabe, color: boolean): string {
+export function printQuadrant(fonts: FontFaceSet, astrolabe: Astrolabe, color: boolean): string {
   return buildQuadrant(
     fonts,
     astrolabe,
@@ -377,7 +377,7 @@ export function printQuadrant(fonts: FontSet, astrolabe: Astrolabe, color: boole
  *
  * @returns SVG code for printing quadrant
  */
-export function printVernierQuadrant(fonts: FontSet, astrolabe: Astrolabe): string {
+export function printVernierQuadrant(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   return buildQuadrant(fonts, astrolabe, drawOutline, [
     (ctx) =>
       drawDegreeScale(ctx, astrolabe, {

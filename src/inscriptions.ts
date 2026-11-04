@@ -1,7 +1,7 @@
 import { FluentBundle, FluentResource, type FluentVariable } from '@fluent/bundle';
 
 import type { Astrolabe, InscriptionLanguage, ScaleNumerals, TextNumerals } from './astrolabe.ts';
-import { Font, type FontSet } from './graphics/font.ts';
+import { FontFace, type FontFaceSet } from './graphics/font.ts';
 import type { InscriptionMessages } from './inscription-messages.ts';
 import arabic from '../assets/inscriptions/ar.ftl?raw';
 import english from '../assets/inscriptions/en.ftl?raw';
@@ -91,7 +91,7 @@ const INSCRIPTION_FALLBACK_FAMILIES: Record<InscriptionLanguage, string[]> = {
  * Replaces the font's face in the set and maps all inscription font aliases to its family.
  * Leaves the font set unchanged if the selected font is missing, and skips fallback fonts that are.
  */
-export function setInscriptionFonts(fonts: FontSet, astrolabe: Astrolabe): void {
+export function setInscriptionFonts(fonts: FontFaceSet, astrolabe: Astrolabe): void {
   const language = astrolabe.inscriptionLanguage;
   const family = astrolabe.inscriptionFonts[language];
   const face = fonts.get(family);
@@ -99,13 +99,13 @@ export function setInscriptionFonts(fonts: FontSet, astrolabe: Astrolabe): void 
   const fallbackFonts = INSCRIPTION_FALLBACK_FAMILIES[language].flatMap((fallbackFamily) => {
     const fallbackFace = fonts.get(fallbackFamily);
     if (!fallbackFace || fallbackFamily === family) return [];
-    return new Font(fallbackFamily, fallbackFace.data, {
+    return new FontFace(fallbackFamily, fallbackFace.data, {
       featureSettings: formatFeatureSettings(INSCRIPTION_FEATURES[fallbackFamily] ?? []),
       numberFeatureSettings: formatFeatureSettings(INSCRIPTION_NUMBER_FEATURES[fallbackFamily] ?? []),
     });
   });
   fonts.replace(
-    new Font(family, face.data, {
+    new FontFace(family, face.data, {
       featureSettings: formatFeatureSettings(astrolabe.inscriptionFeatures[language]),
       numberFeatureSettings: formatFeatureSettings(astrolabe.inscriptionNumberFeatures[language]),
       fallbackFonts,
@@ -120,7 +120,7 @@ function formatFeatureSettings(tags: string[]): string {
 }
 
 /** Returns the face of the signature: the inscriptions' face, with the signature's own features unless it takes the text's. */
-export function signatureFace(fonts: FontSet, astrolabe: Astrolabe): Font {
+export function signatureFace(fonts: FontFaceSet, astrolabe: Astrolabe): FontFace {
   const language = astrolabe.inscriptionLanguage;
   const face = fonts.get(INSCRIPTION_GENERICS[language])!;
   const features = astrolabe.signatureFeatures[language];

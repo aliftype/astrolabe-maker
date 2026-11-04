@@ -5,7 +5,7 @@ import { initSync } from 'raqim-kashida';
 import { expect, vi } from 'vitest';
 import mathFixtures from './fixtures/math.json' with { type: 'json' };
 import { Location } from '../src/location.ts';
-import { type Direction, Font, FontSet } from '../src/graphics/font.ts';
+import { type Direction, FontFace, FontFaceSet } from '../src/graphics/font.ts';
 import { GraphicsContext } from '../src/graphics/graphics-context.ts';
 
 /** Use tuples for fixture rows containing different types. */
@@ -30,15 +30,18 @@ export function close(actual: number, expected: number | string, message: string
 export const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
 /** Returns the bundled fonts, with fallback fonts for the inscriptions and BiDi initialized for their layout. */
-export function loadFonts(): FontSet {
+export function loadFonts(): FontFaceSet {
   initBidi({ module: readFileSync(`${ROOT}/vendor/bidi/bidi_bg.wasm`) });
   const nimbus = readFileSync(`${ROOT}/assets/fonts/urw-base35/NimbusRoman-Regular.otf`);
   const astrolabe = readFileSync(`${ROOT}/assets/fonts/astrolabe/Astrolabe.ttf`);
-  const symbols = new Font('Noto Sans Symbols', readFileSync(`${ROOT}/assets/fonts/noto/NotoSansSymbols-Regular.ttf`));
-  return new FontSet([
-    new Font('Nimbus Roman', nimbus, { fallbackFonts: [new Font('Astrolabe', astrolabe), symbols] }),
+  const symbols = new FontFace(
+    'Noto Sans Symbols',
+    readFileSync(`${ROOT}/assets/fonts/noto/NotoSansSymbols-Regular.ttf`),
+  );
+  return new FontFaceSet([
+    new FontFace('Nimbus Roman', nimbus, { fallbackFonts: [new FontFace('Astrolabe', astrolabe), symbols] }),
     symbols,
-    new Font('Astrolabe', astrolabe, { fallbackFonts: [new Font('Nimbus Roman', nimbus), symbols] }),
+    new FontFace('Astrolabe', astrolabe, { fallbackFonts: [new FontFace('Nimbus Roman', nimbus), symbols] }),
   ])
     .setGeneric('serif', 'Nimbus Roman')
     .setGeneric('arabic', 'Astrolabe');
@@ -64,7 +67,7 @@ export interface DrawnText {
   text: string;
   matrix: number[];
   size: number;
-  face: Font;
+  face: FontFace;
   textAlign: string;
   direction: Direction;
   lang: string;

@@ -2,17 +2,17 @@ import { readFileSync } from 'node:fs';
 import { bidiRuns } from 'bidi';
 import { describe, expect, it } from 'vitest';
 
-import { type Direction, Font, FontSet, familyName } from '../../src/graphics/font.ts';
+import { type Direction, FontFace, FontFaceSet, familyName } from '../../src/graphics/font.ts';
 import { ROOT, close, loadFonts } from '../helpers.ts';
 
 const fonts = loadFonts();
 const font = fonts.get('serif')!;
 const arabic = fonts.get('Astrolabe')!;
 const symbols = fonts.get('Noto Sans Symbols')!;
-const mada = new Font('Mada', readFileSync(`${ROOT}/assets/fonts/mada/Mada.ttf`));
+const mada = new FontFace('Mada', readFileSync(`${ROOT}/assets/fonts/mada/Mada.ttf`));
 
 /** Cluster text in visual order. */
-function visualText(face: Font, text: string, direction: Direction = 'inherit'): string {
+function visualText(face: FontFace, text: string, direction: Direction = 'inherit'): string {
   const clusters = face.shape(text, 10, { direction, lang: 'inherit' });
   return clusters.map((cluster) => cluster.text).join('');
 }
@@ -64,8 +64,9 @@ describe('bidiRuns', () => {
 });
 
 describe('font fallback', () => {
-  const withFallback = (face: Font, ...fallbackFonts: Font[]) => new Font(face.family, face.data, { fallbackFonts });
-  const outlines = (face: Font, text: string, cluster: number) =>
+  const withFallback = (face: FontFace, ...fallbackFonts: FontFace[]) =>
+    new FontFace(face.family, face.data, { fallbackFonts });
+  const outlines = (face: FontFace, text: string, cluster: number) =>
     face
       .glyphs(text, 10)
       .filter((glyph) => glyph.cluster === cluster)
@@ -114,7 +115,7 @@ describe('font fallback', () => {
   });
 
   it('keeps the primary font’s .notdef when no fallback covers the cluster', () => {
-    const plain = new Font(font.family, font.data);
+    const plain = new FontFace(font.family, font.data);
     expect(withFallback(font, symbols).glyphs('ب', 10)).to.deep.equal(plain.glyphs('ب', 10));
   });
 
@@ -125,7 +126,7 @@ describe('font fallback', () => {
   });
 });
 
-describe('Font', () => {
+describe('FontFace', () => {
   it('stringWidth uses the Times-compatible advances', () => {
     expect(font.stringWidth('XII', 10)).to.equal(13.88);
     expect(font.stringWidth('40° 58’', 12)).to.equal((500 + 500 + 400 + 250 + 500 + 500 + 333) * 0.012);
@@ -149,19 +150,19 @@ describe('Font', () => {
   });
 
   it('shapes text with its feature and variation settings', () => {
-    const dotless = new Font('Astrolabe', arabic.data, { featureSettings: "'ss01'" });
+    const dotless = new FontFace('Astrolabe', arabic.data, { featureSettings: "'ss01'" });
     expect(dotless.inkBox('ب', 750), 'without the dot').to.deep.equal({ left: 0, right: 507, bottom: 0, top: 205 });
-    const elongated = new Font('Astrolabe', arabic.data, { variationSettings: "'MSHQ' 200" });
+    const elongated = new FontFace('Astrolabe', arabic.data, { variationSettings: "'MSHQ' 200" });
     expect(elongated.stringWidth('بـا', 10)).to.be.greaterThan(arabic.stringWidth('بـا', 10));
   });
 
   it('applies number features to digits and text features to the rest', () => {
-    const tabularFont = new Font('Astrolabe', arabic.data, { featureSettings: "'tnum'" });
-    const fontWithTextFeatures = new Font('Astrolabe', arabic.data, {
+    const tabularFont = new FontFace('Astrolabe', arabic.data, { featureSettings: "'tnum'" });
+    const fontWithTextFeatures = new FontFace('Astrolabe', arabic.data, {
       featureSettings: "'ss01', 'tnum'",
       numberFeatureSettings: 'normal',
     });
-    const fontWithNumberFeatures = new Font('Astrolabe', arabic.data, { numberFeatureSettings: "'tnum'" });
+    const fontWithNumberFeatures = new FontFace('Astrolabe', arabic.data, { numberFeatureSettings: "'tnum'" });
     expect(fontWithTextFeatures.inkBox('ب', 750).bottom, 'dotless').to.equal(0);
     expect(fontWithTextFeatures.glyphs('١٢', 10), 'digits without tnum').to.deep.equal(arabic.glyphs('١٢', 10));
     expect(fontWithNumberFeatures.glyphs('١٢', 10), 'digits with tnum').to.deep.equal(tabularFont.glyphs('١٢', 10));
@@ -169,7 +170,7 @@ describe('Font', () => {
   });
 
   it('forNumbers applies number features to all text', () => {
-    const font = new Font('Astrolabe', arabic.data, { numberFeatureSettings: "'ss01'" });
+    const font = new FontFace('Astrolabe', arabic.data, { numberFeatureSettings: "'ss01'" });
     expect(font.forNumbers().inkBox('ب', 750).bottom, 'dotless').to.equal(0);
     expect(font.forNumbers().featureSettings).to.equal("'ss01'");
   });
@@ -198,10 +199,10 @@ describe('Font', () => {
   });
 });
 
-describe('FontSet', () => {
+describe('FontFaceSet', () => {
   it('keeps distinct faces in a family and supports generic aliases', () => {
-    const elongated = new Font('Astrolabe', arabic.data, { variationSettings: "'MSHQ' 200" });
-    const set = new FontSet(fonts).add(elongated).add(elongated);
+    const elongated = new FontFace('Astrolabe', arabic.data, { variationSettings: "'MSHQ' 200" });
+    const set = new FontFaceSet(fonts).add(elongated).add(elongated);
     expect(set.get('arabic')).to.equal(arabic);
     expect(fonts.get('arabic')).to.equal(arabic);
     expect(set.get('serif')!.family).to.equal('Nimbus Roman');

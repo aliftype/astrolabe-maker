@@ -33,7 +33,7 @@ import * as AstroMath from '../math/astro-math.ts';
 import { toDegrees, toRadians } from '../math/astro-math.ts';
 import { InterSect } from '../math/inter-sect.ts';
 import { ThreePointCenter } from '../math/three-point-center.ts';
-import type { FontSet } from '../graphics/font.ts';
+import type { FontFaceSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
@@ -723,7 +723,12 @@ function getHeader(ctx: GraphicsContext, astrolabe: Astrolabe): void {
  * @param forCAD Each layer a separate color for using with CAD/cutting software
  * @returns returns the svg code for drawing the quadrant
  */
-export function createQuadrantFront(fonts: FontSet, astrolabe: Astrolabe, isColor: boolean, forCAD: boolean): string {
+export function createQuadrantFront(
+  fonts: FontFaceSet,
+  astrolabe: Astrolabe,
+  isColor: boolean,
+  forCAD: boolean,
+): string {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   //set up header
@@ -759,7 +764,12 @@ export function createQuadrantFront(fonts: FontSet, astrolabe: Astrolabe, isColo
  * @param forCAD Each layer a separate color for using with CAD/cutting software
  * @returns returns the svg code for drawing the quadrant
  */
-export function createQuadrantBack(fonts: FontSet, astrolabe: Astrolabe, isColor: boolean, forCAD: boolean): string {
+export function createQuadrantBack(
+  fonts: FontFaceSet,
+  astrolabe: Astrolabe,
+  isColor: boolean,
+  forCAD: boolean,
+): string {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   //set up header

@@ -32,7 +32,7 @@ import { toRadians } from '../math/astro-math.ts';
 import { InterSect } from '../math/inter-sect.ts';
 import * as ArcsOfTheSigns from './arcs-of-the-signs.ts';
 import * as SineGrid from './sine-grid.ts';
-import type { Font, FontSet } from '../graphics/font.ts';
+import type { FontFace, FontFaceSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
@@ -41,7 +41,7 @@ import * as ZodiacSigns from '../graphics/zodiac-signs.ts';
 /**
  * Builds the default offset calendar ring
  */
-function buildCalendarRing(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+function buildCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   let calendarRadius = astrolabe.backRimInnerRadius - 2; //inside the zodiac ring
   let count: number;
   let count2: number; // counters
@@ -180,7 +180,7 @@ function buildCalendarRing(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
 /**
  * Builds the concentric calendar ring
  */
-function buildConcentricCalendarRing(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+function buildConcentricCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   const calendarRadius = astrolabe.backRimInnerRadius - 7; //inside the zodiac ring
   let count: number;
   let count2: number; // counters
@@ -316,7 +316,7 @@ function buildConcentricCalendarRing(ctx: GraphicsContext, fonts: FontSet, astro
 /**
  * computes and draws the Unequal Hours scales
  */
-function buildUnequalHoursBack(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+function buildUnequalHoursBack(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   //compute size of arc that contains the scale and draw it
   // note eventually this will be done by looking at what rings are drawn and figuring
   // the remaining radius
@@ -427,7 +427,7 @@ interface CotangentSide {
  *
  * @param astrolabe the astrolabe object
  */
-function buildCotangentScale(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+function buildCotangentScale(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   // compute the radius of the scale. Should intersect corners of shadow squares, if any
   const cotangentRadius = astrolabe.backInnerRadius - 13;
   const useCells = astrolabe.cotangentScaleLayout === 'cells';
@@ -509,7 +509,7 @@ function namesOfShadows(astrolabe: Astrolabe): string[] {
 /**
  * computes and draws the shadow squares
  */
-function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+function buildShadowSquare(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   const isArabic = astrolabe.hasArabicScript;
   const detailed = astrolabe.shadowSquareNumbers === 'detailed';
   const shadowNames = namesOfShadows(astrolabe);
@@ -860,7 +860,7 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astr
 /**
  * computes and draws the Lunar Mansions
  */
-function buildLunarMansions(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+function buildLunarMansions(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   //compute size of shadow square box
   //Needed even if no shadow Squares are to be printed
   let count: number;
@@ -958,7 +958,7 @@ function buildLunarMansions(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
 /**
  * Computes the markings for the back bezel
  */
-function buildBackLimb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+function buildBackLimb(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   const outerRadius = astrolabe.materRadius;
   let count: number;
   let count1: number;
@@ -1133,7 +1133,7 @@ const RING_LABEL_SIZE = FONT_SIZES.medium;
  * Count from the east–west line to 90° at the throne or the bottom. Centre each number in the 5° cell ending at its
  * value, facing outwards.
  */
-function labelAltitudeCells(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, innerRadius: number): void {
+function labelAltitudeCells(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, innerRadius: number): void {
   const face = SVGToolKit.scaleNumberFace(fonts, astrolabe);
   const interval = astrolabe.altitudeNumbering;
   const altitudes = Array.from({ length: 90 / interval }, (_, i) => interval * (i + 1));
@@ -1165,7 +1165,7 @@ function labelAltitudeCells(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
  */
 function labelZodiacCells(
   ctx: GraphicsContext,
-  fonts: FontSet,
+  fonts: FontFaceSet,
   astrolabe: Astrolabe,
   innerRadius: number,
   outerRadius: number,
@@ -1197,7 +1197,7 @@ function labelZodiacCells(
  */
 function labelCotangentCells(
   ctx: GraphicsContext,
-  fonts: FontSet,
+  fonts: FontFaceSet,
   astrolabe: Astrolabe,
   sides: CotangentSide[],
   innerRadius: number,
@@ -1232,7 +1232,7 @@ function labelCotangentCells(
  * units, facing inwards on the left and outwards on the right (34314). At radius r, each hour ends at 90° − acos(r /
  * radius · sin(15° · hour)) above the east–west line.
  */
-function labelHourSpaces(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, radius: number): void {
+function labelHourSpaces(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, radius: number): void {
   const face = SVGToolKit.scaleNumberFace(fonts, astrolabe);
   const hours = [1, 2, 3, 4, 5, 6];
   const labels = hours.map((hour) => astrolabe.scaleNumber(hour));
@@ -1271,7 +1271,7 @@ function labelHourSpaces(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrol
  */
 function labelArabicSigns(
   ctx: GraphicsContext,
-  fonts: FontSet,
+  fonts: FontFaceSet,
   astrolabe: Astrolabe,
   innerRadius: number,
   outerRadius: number,
@@ -1303,7 +1303,7 @@ function labelArabicSigns(
  * Set the mansions radially 20 to 55 units from the rim in 6.43° cells, reading inwards as on Oxford 38862. Stretch
  * the names with kashidas to a common length of two thirds of the cell or the longest name, whichever is greater.
  */
-function labelArabicMansions(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, radius: number): void {
+function labelArabicMansions(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, radius: number): void {
   const face = fonts.get('arabic')!;
   const signNames = astrolabe.signNames;
   const signs = signNames.map((name) => insertKashida(name));
@@ -1375,7 +1375,7 @@ const SHADOW_NUMBERING: Record<number, number> = { 7: 1, 10: 2, 12: 3 };
  */
 function centerScaleNumbers(
   ctx: GraphicsContext,
-  fonts: FontSet,
+  fonts: FontFaceSet,
   astrolabe: Astrolabe,
   size: number,
   numbers: [value: number, x: number, y: number][],
@@ -1400,7 +1400,7 @@ function centerScaleNumbers(
  */
 function numberShadowSquare(
   ctx: GraphicsContext,
-  fonts: FontSet,
+  fonts: FontFaceSet,
   astrolabe: Astrolabe,
   side: number,
   units: number,
@@ -1421,7 +1421,7 @@ function numberShadowSquare(
 /** Write Ibn al-Ṣaffār's «الظل المبسوط» along the bottom and «الظل المنكوس» up the outer side. */
 function labelArabicShadowSquare(
   ctx: GraphicsContext,
-  fonts: FontSet,
+  fonts: FontFaceSet,
   astrolabe: Astrolabe,
   side: number,
   sign: 1 | -1,
@@ -1462,7 +1462,7 @@ function daySpan(angleOfDay: (day: number) => number, from: number, to: number):
  */
 function labelArabicMonths(
   ctx: GraphicsContext,
-  fonts: FontSet,
+  fonts: FontFaceSet,
   astrolabe: Astrolabe,
   innerRadius: number,
   outerRadius: number,
@@ -1498,7 +1498,7 @@ function labelArabicMonths(
  */
 function labelDayCells(
   ctx: GraphicsContext,
-  fonts: FontSet,
+  fonts: FontFaceSet,
   astrolabe: Astrolabe,
   innerRadius: number,
   outerRadius: number,
@@ -1543,7 +1543,7 @@ function labelDayCells(
  *
  * @param astrolabe the astrolabe object
  */
-function labelBack(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+function labelBack(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   // get labels
   const owner = astrolabe.userName;
   if (owner.length === 0 || owner === 'Your Name') return;
@@ -1588,11 +1588,11 @@ function labelBack(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): 
     lines.forEach((parts, line) => {
       const baselineRadius = lineRadius(line);
       /** Returns the runs of the line: its words, as given, in the given face, and its numbers in the number face. */
-      const runsIn = (texts: string[], face: Font) =>
+      const runsIn = (texts: string[], face: FontFace) =>
         parts
           .map((part, i) => (i % 2 ? { text: part, face: numbers } : { text: texts[i / 2], face }))
           .filter(({ text }) => text);
-      const lineWidth = (texts: string[], face: Font) =>
+      const lineWidth = (texts: string[], face: FontFace) =>
         runsIn(texts, face).reduce((sum, run) => sum + run.face.stringWidth(run.text, size), 0);
       // Leave 3 units at each end of the arc.
       const space = 2 * baselineRadius * halfAngle - 6;
@@ -1638,7 +1638,7 @@ function drawEOT(ctx: GraphicsContext, astrolabe: Astrolabe): void {
  * @param astrolabe the astrolabe object
  * @returns returns the svg code for drawing the back of the astrolabe
  */
-export function createBack(fonts: FontSet, astrolabe: Astrolabe): string {
+export function createBack(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   // setup

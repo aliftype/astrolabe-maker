@@ -8,7 +8,7 @@ import * as BasicHoraryQuadrant from '../pages/basic-horary-quadrant.ts';
 import * as EqualHours from '../pages/equal-hours.ts';
 import * as SineQuadrant from '../pages/sine-quadrant.ts';
 import * as UniversalPrintEngine from '../pages/universal-print-engine.ts';
-import type { FontSet } from '../graphics/font.ts';
+import type { FontFaceSet } from '../graphics/font.ts';
 import {
   ASTROLABE_CONTROLS,
   BACK_CONTROLS,
@@ -52,7 +52,7 @@ export interface Tab {
  * Returns the pages of the plates: the plate for the location, or a page for each side of the plates of a range, named
  * by the plate's number and the side, a or b.
  */
-function platePages(fonts: FontSet, astrolabe: Astrolabe): Page[] {
+function platePages(fonts: FontFaceSet, astrolabe: Astrolabe): Page[] {
   return FrontPrintEngine.plateSides(astrolabe).map((side, i) => ({
     file:
       astrolabe.plateMode === 'one' ? 'AstrolabePlate.svg' : `AstrolabePlate${Math.floor(i / 2) + 1}${'ab'[i % 2]}.svg`,
@@ -83,7 +83,7 @@ const LAYER_GAP = 20 * MM;
  * Centre the layers on the pivot. Fit the tab of the plain ring into the plate notch and put the limb above it. Keep
  * the mater layers together in the exploded view.
  */
-function modelParts(fonts: FontSet, astrolabe: Astrolabe): ModelPart[] {
+function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
   const part = withSettings(astrolabe, { showRegistrationMarks: false, paperSize: 'letter' });
   const mater = FrontPrintEngine.createMater(fonts, part);
   const back = BackPrintEngine.createBack(fonts, part);
@@ -113,7 +113,7 @@ function modelParts(fonts: FontSet, astrolabe: Astrolabe): ModelPart[] {
   ];
 }
 
-export function createTabs(fonts: FontSet, astrolabe: Astrolabe): Tab[] {
+export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
   return [
     {
       name: 'tab-astrolabe',

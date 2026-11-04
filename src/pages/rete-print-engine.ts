@@ -24,7 +24,7 @@ import { insertKashida, stretch } from '../kashida.ts';
 import { Star } from '../star.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toDegrees, toRadians } from '../math/astro-math.ts';
-import type { Box, Font, FontSet } from '../graphics/font.ts';
+import type { Box, FontFace, FontFaceSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
@@ -484,7 +484,7 @@ function spreadLabels(
 /** Centre the ink at the given point and keep the label upright. */
 function fillInkCentredText(
   ctx: GraphicsContext,
-  face: Font,
+  face: FontFace,
   size: number,
   text: string,
   at: Point,
@@ -550,7 +550,7 @@ function lineAlong(edge: Edge): {
  */
 function writeBentName(
   ctx: GraphicsContext,
-  face: Font,
+  face: FontFace,
   size: number,
   name: string,
   centre: Point,
@@ -567,7 +567,7 @@ function writeBentName(
 /** Centre the name at the given bearing in degrees on a circular baseline. Side 1 faces outwards and −1 inwards. */
 function writeBentNameAtRadius(
   ctx: GraphicsContext,
-  face: Font,
+  face: FontFace,
   size: number,
   name: string,
   centre: Point,
@@ -650,7 +650,7 @@ function cornerDrop(half: number): number {
  */
 function placeStarPointers(
   ctx: GraphicsContext,
-  fonts: FontSet,
+  fonts: FontFaceSet,
   astrolabe: Astrolabe,
 ): { outlines: Point[][]; draw: () => void } {
   const frame = indicatorLineFrame(astrolabe);
@@ -875,7 +875,7 @@ function placeStarPointers(
  *  the array "label" to define the position of the labels. The ecliptic divisions
  *  are the same for north and south latitudes.
  */
-function zodiac(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+function zodiac(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   let lin: number;
   let gl: number;
   let xro: number;
@@ -1090,7 +1090,7 @@ function divisionArc(
 /** Centre the ink at the given angle around the origin. */
 function fillInkCentredBentText(
   ctx: GraphicsContext,
-  face: Font,
+  face: FontFace,
   size: number,
   text: string,
   angle: number,
@@ -1129,7 +1129,12 @@ function divideEclipticRing(ctx: GraphicsContext, astrolabe: Astrolabe, zodiacRa
  * Centre the numbers in their 6° cells facing outwards. Count from 6 to 30 in each sign, reversing the order in the
  * southern hemisphere.
  */
-function numberEclipticCells(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, zodiacRadius: number): void {
+function numberEclipticCells(
+  ctx: GraphicsContext,
+  fonts: FontFaceSet,
+  astrolabe: Astrolabe,
+  zodiacRadius: number,
+): void {
   const face = SVGToolKit.scaleNumberFace(fonts, astrolabe);
   const [inner, outer] = [zodiacRadius - ECLIPTIC_RING.numbers, zodiacRadius - ECLIPTIC_RING.divisions];
   const cells = Array.from({ length: 60 }, (_, cell) => 6 * cell);
@@ -1157,7 +1162,7 @@ function numberEclipticCells(ctx: GraphicsContext, fonts: FontSet, astrolabe: As
 }
 
 /** Centre the Arabic sign names facing outwards. Use kashidas to fill each arc with 3 units clear at either end. */
-function labelArabicSigns(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, zodiacRadius: number): void {
+function labelArabicSigns(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, zodiacRadius: number): void {
   const face = fonts.get('arabic')!;
   const signNames = astrolabe.signNames;
   const names = signNames.map((name) => insertKashida(name));
@@ -1306,7 +1311,7 @@ const STAR_NAME_GAP = 1.5;
  * Project stars and select their names and fonts. For curved Arabic names, insert one kashida per joined run and
  * stretch to 1.5 times the widest name.
  */
-function modernReteStars(fonts: FontSet, astrolabe: Astrolabe): { at: Point; name: string; face: Font }[] {
+function modernReteStars(fonts: FontFaceSet, astrolabe: Astrolabe): { at: Point; name: string; face: FontFace }[] {
   const isArabic = astrolabe.hasArabicScript;
   const isElongated = isArabic && astrolabe.hasCurvedStarNames;
   const face = fonts.get(isArabic ? 'arabic' : 'serif')!;
@@ -1335,7 +1340,7 @@ function modernReteStars(fonts: FontSet, astrolabe: Astrolabe): { at: Point; nam
 }
 
 /** Start to the right of the star. Try the left if another star or label blocks the way. */
-function drawStars(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+function drawStars(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   const isArabic = astrolabe.hasArabicScript;
   const family = isArabic ? 'arabic' : 'serif';
   const size = FONT_SIZES.small;
@@ -1404,7 +1409,7 @@ function drawStars(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): 
  * shift the centre towards the pole as the radius increases. Prefer the right side of the star unless another star or
  * label is in the way.
  */
-function drawStarsWithCurvedNames(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+function drawStarsWithCurvedNames(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   const isArabic = astrolabe.hasArabicScript;
   const family = isArabic ? 'arabic' : 'serif';
   const size = FONT_SIZES.small;
@@ -1537,7 +1542,7 @@ function drawStarsWithCurvedNames(ctx: GraphicsContext, fonts: FontSet, astrolab
  * @param astrolabe Astrolabe containing settings
  * @returns returns String containing SVG code for Rete printing
  */
-export function createRete(fonts: FontSet, astrolabe: Astrolabe): string {
+export function createRete(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   // setup
@@ -1576,7 +1581,7 @@ export function createRete(fonts: FontSet, astrolabe: Astrolabe): string {
 }
 
 /** Use a disc with a pin hole for the film in the 3D view. */
-export function createFilmShape(fonts: FontSet, astrolabe: Astrolabe): string {
+export function createFilmShape(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts, astrolabe);
   ctx.translate(306, 396);
   ctx.beginPath();

@@ -33,7 +33,7 @@ import {
   toDegrees,
   toRadians,
 } from '../math/astro-math.ts';
-import { type Font, FontSet } from '../graphics/font.ts';
+import { type FontFace, FontFaceSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
@@ -234,7 +234,7 @@ function numberAlmucantar(
   }
 }
 
-function computeAlmucantars(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, gaps: MeridianGap[]): void {
+function computeAlmucantars(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, gaps: MeridianGap[]): void {
   const interval = astrolabe.almucanterInterval;
   let altitude = 0;
   let label = '';
@@ -355,7 +355,7 @@ function drawTwilightLine(ctx: GraphicsContext, astrolabe: Astrolabe, altitude: 
  *
  * @param astrolabe the astrolabe object
  */
-function drawFullHorizons(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, gaps: MeridianGap[]): void {
+function drawFullHorizons(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, gaps: MeridianGap[]): void {
   let latitude = 10;
   const interval = 5;
   // ================ Draw Horizons =================
@@ -430,7 +430,7 @@ function separatedPositions(anchors: number[], distances: number[], limit: numbe
  * equator or at low latitudes. Mark declination in degrees and number the 3° cells from the equator to the tropics.
  * On the upper radius, south is on the left and north on the right.
  */
-function drawHalfHorizons(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+function drawHalfHorizons(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   const { cancerRadius: cancer, equatorRadius: equator, capricornRadius: rim } = astrolabe;
   const face = fonts.get('arabic')!;
   const numberFace = face.forNumbers();
@@ -508,7 +508,7 @@ function drawHalfHorizons(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astro
     size,
   );
   /** Measure each glyph along and across the baseline. */
-  const glyphInks = (font: Font, text: string, glyphSize: number) =>
+  const glyphInks = (font: FontFace, text: string, glyphSize: number) =>
     font.glyphs(text, glyphSize).flatMap(({ outline, x, dx, dy }) => {
       const values = outline.flatMap((segment) => segment.values);
       const xs = values.filter((_, i) => i % 2 === 0).map((value) => x + dx + value);
@@ -923,7 +923,7 @@ function inkWidth(ctx: GraphicsContext, text: string): number {
  * Fit خط الزوال west of the meridian between the equator and the tropic of Capricorn (Oxford 52473 and 55331). Leave
  * 3 units at either end. Choose text numerals for the inscription and scale numerals for the other labels.
  */
-function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, gaps: MeridianGap[]): void {
+function labelDetailedPlate(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, gaps: MeridianGap[]): void {
   const latitude = toRadians(Math.abs(astrolabe.location.latitude));
   const { cancerRadius, equatorRadius, capricornRadius } = astrolabe;
   const rtl = astrolabe.hasArabicScript;
@@ -972,7 +972,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
   const justify = (words: Word[], width: number) => {
     const arabicWords = words.filter(({ face }) => face === textFont);
     /** Returns the words in the elongated face, with the given texts for the Arabic ones. */
-    const measureWords = (arabicTexts: string[], elongated: Font) => {
+    const measureWords = (arabicTexts: string[], elongated: FontFace) => {
       const elongatedNumbers = numberFont.withVariations(elongated.variationSettings);
       return words.map((word) => {
         if (word.face === textFont) {
@@ -1204,7 +1204,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Ast
 /**
  * Draws the plate and its lines: the lines for the astrolabe's location, or the horizons of a plate of horizons
  */
-function buildPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, isHorizonPlate: boolean): void {
+function buildPlate(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, isHorizonPlate: boolean): void {
   const gaps: MeridianGap[] = [];
   // ==================== Build Plate ====================
   // Set Clipping
@@ -1391,7 +1391,7 @@ function drawLimbScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
 /**
  * Labels the limb of the Astrolabe
  */
-function labelLimbScale(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+function labelLimbScale(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   let count: number;
   let radiusOffset: number;
   let fontSizeText: number;
@@ -1555,7 +1555,7 @@ function labelLimbScale(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrola
  * 2018, p. 34). Centre each abjad number in the cell ending at its value, facing inwards. Put the cells outside the
  * degree ticks unless the hour ring occupies that space.
  */
-function labelLimbCells(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+function labelLimbCells(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   const { innerLimbRadius, materRadius } = astrolabe;
   const hasHourRing = astrolabe.hourMarkings !== 'none';
   const [innerRadius, outerRadius] = hasHourRing
@@ -1589,7 +1589,7 @@ function labelLimbCells(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrola
 }
 
 /** Centre abjad hours between the ticks and the rim, facing outwards like the other hour labels. */
-function labelAbjadHours(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, maxSize: number): void {
+function labelAbjadHours(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, maxSize: number): void {
   const hours = astrolabe.location.latHemisphere === 'S' ? Astrolabe.S_DIGITHOURS : Astrolabe.DIGITHOURS;
   const face = fonts.get('arabic')!.forNumbers();
   const labels = hours.map((hour) => astrolabe.scaleNumber(Number(hour)));
@@ -1618,7 +1618,7 @@ function labelAbjadHours(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrol
  *
  * since   0.1
  */
-function buildMaterLimb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+function buildMaterLimb(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   // ==================== Create Mater Limb ====================
   SVGToolKit.drawLimbOutline(ctx, astrolabe);
 
@@ -1631,7 +1631,7 @@ function buildMaterLimb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrola
 /**
  * Draws the Quadratum Nauticum of an astrolabe
  */
-function buildNauticum(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+function buildNauticum(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   //compute size of box
   const boxRadius = astrolabe.capricornRadius;
   const boxHalfSide = Math.sqrt((boxRadius * boxRadius) / 2.0); //from pythagorus
@@ -1853,7 +1853,7 @@ function buildNauticum(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolab
  *
  * @param astrolabe the astrolabe object
  */
-function computeHousesofHeaven(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+function computeHousesofHeaven(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   if (Math.abs(astrolabe.location.latitude) > 60.0) {
     //todo remove multiple calls to astrolabe.getLocation()
     // Houses do not draw properly above about 60 degrees
@@ -1999,7 +1999,7 @@ function drawThrone(ctx: GraphicsContext, astrolabe: Astrolabe): void {
  * Returns the SVG of the front of the mater's back plate: its outline with the throne, the nauticum or a horizons plate
  * in the womb, and the pivot. The ring and the limb, made separately, are joined on top of it.
  */
-export function createMater(fonts: FontSet, astrolabe: Astrolabe): string {
+export function createMater(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
@@ -2023,7 +2023,7 @@ export function createMater(fonts: FontSet, astrolabe: Astrolabe): string {
 }
 
 /** Draw the selected womb engraving, if any. */
-function drawWomb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+function drawWomb(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   if (astrolabe.womb === 'nauticum') {
     ctx.save();
     buildNauticum(ctx, fonts, astrolabe);
@@ -2039,7 +2039,7 @@ function drawWomb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): v
  * Returns the SVG of the limb, made separately and joined on top of the ring on the mater's back plate: the ring with
  * the scales round the rete, and the throne, which all three pieces carry.
  */
-export function createLimb(fonts: FontSet, astrolabe: Astrolabe): string {
+export function createLimb(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
@@ -2054,7 +2054,7 @@ export function createLimb(fonts: FontSet, astrolabe: Astrolabe): string {
 }
 
 /** Draws the limb with the throne, hollow inside the circle of the plates. */
-function drawLimb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+function drawLimb(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   ctx.save();
   // Keep the limb and throne outside the plate circle.
   SVGToolKit.clipOutside(ctx, () => traceLimbEdge(ctx, astrolabe));
@@ -2071,7 +2071,7 @@ function drawLimb(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): v
  * The retaining ring fits between the mater and the limb. Its tab fits the plate notch, and all three layers share
  * the throne outline.
  */
-export function createRing(fonts: FontSet, astrolabe: Astrolabe): string {
+export function createRing(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
@@ -2104,7 +2104,7 @@ function drawRing(ctx: GraphicsContext, astrolabe: Astrolabe): void {
 }
 
 /** Assemble the retaining ring and limb on the mater base. */
-export function createAssembledMater(fonts: FontSet, astrolabe: Astrolabe): string {
+export function createAssembledMater(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
@@ -2135,7 +2135,7 @@ export function createAssembledMater(fonts: FontSet, astrolabe: Astrolabe): stri
 }
 
 /** The 3D limb includes the throne and the rim around the rete. */
-export function createLimbShape(fonts: FontSet, astrolabe: Astrolabe): string {
+export function createLimbShape(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts, astrolabe);
   ctx.translate(306, 396);
   ctx.lineWidth = 0.1;
@@ -2150,7 +2150,7 @@ export function createLimbShape(fonts: FontSet, astrolabe: Astrolabe): string {
 }
 
 /** Include the notch for the retaining ring on both local and horizons plates. */
-export function createPlate(fonts: FontSet, astrolabe: Astrolabe, isHorizonPlate = false): string {
+export function createPlate(fonts: FontFaceSet, astrolabe: Astrolabe, isHorizonPlate = false): string {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   SVGToolKit.registrationMarks(ctx, astrolabe);

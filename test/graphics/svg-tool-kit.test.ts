@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { Astrolabe } from '../../src/astrolabe.ts';
-import { Font } from '../../src/graphics/font.ts';
+import { FontFace } from '../../src/graphics/font.ts';
 import { GraphicsContext } from '../../src/graphics/graphics-context.ts';
 import * as SVGToolKit from '../../src/graphics/svg-tool-kit.ts';
 import { inscriptionText } from '../../src/inscriptions.ts';
@@ -26,7 +26,7 @@ describe('SVGToolKit', () => {
     /** Measure the size and baseline radius of sign names in a 14-unit band. */
     const fit = (featureSettings: string) =>
       SVGToolKit.fitLabelsInBand(
-        new Font(arabic.family, arabic.data, { featureSettings }),
+        new FontFace(arabic.family, arabic.data, { featureSettings }),
         Astrolabe.SIGNS.map((sign) => inscriptionText('ar', 'signs', sign)),
         100,
         114,
@@ -60,7 +60,7 @@ describe('SVGToolKit', () => {
 
   it('fillBentText bends marks with their base in left-to-right text', () => {
     // In left-to-right text, a mark follows its base, like the grave accent on Ọ̀ in the Yoruba word Ọ̀yọ́.
-    const mada = new Font('Mada', readFileSync(`${ROOT}/assets/fonts/mada/Mada.ttf`));
+    const mada = new FontFace('Mada', readFileSync(`${ROOT}/assets/fonts/mada/Mada.ttf`));
     const grave = String.fromCodePoint(0x300);
     const letter = `Ọ${grave}`;
     const bend = (text: string) => {

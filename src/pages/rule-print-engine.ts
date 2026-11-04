@@ -22,7 +22,7 @@ import { Astrolabe } from '../astrolabe.ts';
 import type { InscriptionMessages } from '../inscription-messages.ts';
 import { inscriptionText } from '../inscriptions.ts';
 import { toRadians } from '../math/astro-math.ts';
-import type { FontSet } from '../graphics/font.ts';
+import type { FontFaceSet } from '../graphics/font.ts';
 import { GraphicsContext, PAGE_HEIGHT } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
@@ -83,7 +83,7 @@ function buildPivot(ctx: GraphicsContext): void {
 /**
  * Draws a single Rule
  */
-function buildSingleRule(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, showLabel: boolean): void {
+function buildSingleRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, showLabel: boolean): void {
   const ruleLength = astrolabe.innerLimbRadius + 8;
 
   // ==================== Create Single Rule ====================
@@ -110,7 +110,7 @@ function buildSingleRule(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrol
 /**
  * Draws a double Rule
  */
-function buildDoubleRule(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, showLabel: boolean): void {
+function buildDoubleRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, showLabel: boolean): void {
   const ruleLength = astrolabe.innerLimbRadius + 8;
 
   // ==================== Create Double Rule ====================
@@ -143,7 +143,7 @@ function buildDoubleRule(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrol
  * under its numbers, unless the declinations are signed, which they can be only in digits, with the southern ones
  * negative.
  */
-function markRule(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+function markRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   // mark rule
   let r: number;
   let h: number;
@@ -204,7 +204,7 @@ function markRule(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): v
  */
 function buildAlidade(
   ctx: GraphicsContext,
-  fonts: FontSet,
+  fonts: FontFaceSet,
   astrolabe: Astrolabe,
   counterChange: boolean,
   showLabel: boolean,
@@ -325,7 +325,7 @@ function buildAlidade(
 
 /** Centre each row horizontally at its assigned height. */
 function buildSheet(
-  fonts: FontSet,
+  fonts: FontFaceSet,
   astrolabe: Astrolabe,
   rows: [y: number, draw: (ctx: GraphicsContext) => void][],
 ): string {
@@ -353,7 +353,7 @@ function tenRows(draw: (ctx: GraphicsContext) => void): [y: number, draw: (ctx: 
   return Array.from({ length: 10 }, (_, i) => [PAGE_HEIGHT - (i + 1) * 72, draw]);
 }
 
-function buildRule(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, showLabel: boolean): void {
+function buildRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, showLabel: boolean): void {
   if (astrolabe.hasSingleRule) buildSingleRule(ctx, fonts, astrolabe, showLabel);
   else buildDoubleRule(ctx, fonts, astrolabe, showLabel);
 }
@@ -365,7 +365,7 @@ function buildRule(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, s
  * @param showLabel is the sheet labeled
  * @returns SVG for the rule and alidade
  */
-export function createCombinedSheet(fonts: FontSet, astrolabe: Astrolabe, showLabel: boolean): string {
+export function createCombinedSheet(fonts: FontFaceSet, astrolabe: Astrolabe, showLabel: boolean): string {
   return buildSheet(fonts, astrolabe, [
     [296, (ctx) => buildAlidade(ctx, fonts, astrolabe, astrolabe.counterChanged, showLabel)],
     [496, (ctx) => buildRule(ctx, fonts, astrolabe, showLabel)],
@@ -373,12 +373,12 @@ export function createCombinedSheet(fonts: FontSet, astrolabe: Astrolabe, showLa
 }
 
 /** Front view of the rule aligned with the pivot. */
-export function createRule(fonts: FontSet, astrolabe: Astrolabe): string {
+export function createRule(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   return buildSheet(fonts, astrolabe, [[396, (ctx) => buildRule(ctx, fonts, astrolabe, false)]]);
 }
 
 /** Back view of the alidade aligned with the pivot. */
-export function createAlidade(fonts: FontSet, astrolabe: Astrolabe): string {
+export function createAlidade(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   return buildSheet(fonts, astrolabe, [
     [396, (ctx) => buildAlidade(ctx, fonts, astrolabe, astrolabe.counterChanged, false)],
   ]);
@@ -391,7 +391,7 @@ export function createAlidade(fonts: FontSet, astrolabe: Astrolabe): string {
  * @param counterChange flag indicating whether or not to counterchange
  * @returns returns the svg code for drawing the rules and pointers
  */
-export function buildAlidadeSheet(fonts: FontSet, astrolabe: Astrolabe, counterChange: boolean): string {
+export function buildAlidadeSheet(fonts: FontFaceSet, astrolabe: Astrolabe, counterChange: boolean): string {
   return buildSheet(
     fonts,
     astrolabe,
@@ -405,7 +405,7 @@ export function buildAlidadeSheet(fonts: FontSet, astrolabe: Astrolabe, counterC
  * @param astrolabe the astrolabe object
  * @returns returns the svg code for drawing the rules and pointers
  */
-export function buildRulesSheet(fonts: FontSet, astrolabe: Astrolabe): string {
+export function buildRulesSheet(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   return buildSheet(
     fonts,
     astrolabe,

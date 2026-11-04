@@ -23,7 +23,7 @@ import { inscriptionText } from '../inscriptions.ts';
 import { Location } from '../location.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toDegrees, toRadians } from '../math/astro-math.ts';
-import type { FontSet } from '../graphics/font.ts';
+import type { FontFaceSet } from '../graphics/font.ts';
 import type { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
@@ -141,7 +141,7 @@ function strokeCurve(ctx: GraphicsContext, polarAt: (zodiacAngle: number) => [ra
  * computes and draws the Arcs of the Signs equally spaced
  * and then computes and adds the Noon Sun lines and the Qibla Lines
  */
-export function buildArcsOfSignsEqual(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+export function buildArcsOfSignsEqual(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   let count: number;
   let count1: number;
 
@@ -290,7 +290,7 @@ export function buildArcsOfSignsEqual(ctx: GraphicsContext, fonts: FontSet, astr
  * computes and draws the Arcs of the Signs projected
  * and then computes and adds the Noon Sun lines and the Qibla Lines
  */
-export function buildArcsOfSignsProjected(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe): void {
+export function buildArcsOfSignsProjected(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   let count: number;
   let count1: number;
 

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Astrolabe } from '../src/astrolabe.ts';
-import type { FontSet } from '../src/graphics/font.ts';
+import type { FontFaceSet } from '../src/graphics/font.ts';
 import * as BackPrintEngine from '../src/pages/back-print-engine.ts';
 import * as FrontPrintEngine from '../src/pages/front-print-engine.ts';
 import * as RetePrintEngine from '../src/pages/rete-print-engine.ts';
@@ -21,7 +21,7 @@ const YEAR = 2026;
 // Fix today's date too because it determines the Hijri year in the signature.
 vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-26T12:00:00Z') });
 
-const RENDERERS: Record<string, (fonts: FontSet, astrolabe: Astrolabe) => string> = {
+const RENDERERS: Record<string, (fonts: FontFaceSet, astrolabe: Astrolabe) => string> = {
   AstrolabeMater: (fonts, astrolabe) => FrontPrintEngine.createMater(fonts, astrolabe),
   AstrolabeRing: (fonts, astrolabe) => FrontPrintEngine.createRing(fonts, astrolabe),
   AstrolabeLimb: (fonts, astrolabe) => FrontPrintEngine.createLimb(fonts, astrolabe),

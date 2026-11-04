@@ -29,7 +29,7 @@
 
 import type { Astrolabe } from '../astrolabe.ts';
 import { toRadians } from '../math/astro-math.ts';
-import type { FontSet } from '../graphics/font.ts';
+import type { FontFaceSet } from '../graphics/font.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
@@ -129,7 +129,7 @@ function buildShadowSquare(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // =============== End Right Shadow Square =================
 }
 
-export function printQuadrant(fonts: FontSet, astrolabe: Astrolabe): string {
+export function printQuadrant(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   let count: number;

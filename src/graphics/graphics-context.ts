@@ -1,5 +1,5 @@
 import type { PaperSize } from '../astrolabe.ts';
-import type { Cluster, Direction, Font, FontSet } from './font.ts';
+import type { Cluster, Direction, FontFace, FontFaceSet } from './font.ts';
 
 export type Matrix = [a: number, b: number, c: number, d: number, e: number, f: number];
 
@@ -66,7 +66,7 @@ interface GraphicsState {
   font: string;
   fontSize: number;
   family: string;
-  face?: Font;
+  face?: FontFace;
   direction: Direction;
   lang: string;
   textAlign: TextAlign;
@@ -134,7 +134,7 @@ export class GraphicsContext {
   private subpathStart: Point | null = null;
 
   /** Font families available to ctx.font. */
-  private fonts: FontSet;
+  private fonts: FontFaceSet;
 
   /** Paper size for this page. */
   private paperSize: PaperSize;
@@ -142,7 +142,7 @@ export class GraphicsContext {
   fillsShapes: boolean;
 
   /** Creates a page context with the given paper size and optional grey fills for the parts. */
-  constructor(fonts: FontSet, page: { paperSize: PaperSize; fillsShapes?: boolean } = { paperSize: 'letter' }) {
+  constructor(fonts: FontFaceSet, page: { paperSize: PaperSize; fillsShapes?: boolean } = { paperSize: 'letter' }) {
     this.fonts = fonts;
     this.paperSize = page.paperSize;
     this.fillsShapes = page.fillsShapes ?? false;
@@ -358,7 +358,7 @@ export class GraphicsContext {
   }
 
   /** Select a variation for this context only. */
-  setFont(face: Font): void {
+  setFont(face: FontFace): void {
     this.state.face = face;
   }
 
@@ -408,7 +408,7 @@ export class GraphicsContext {
     this.state.className = value;
   }
 
-  private currentFont(): Font {
+  private currentFont(): FontFace {
     const face = this.fonts.get(this.state.family)!;
     return this.state.face?.family === face.family ? this.state.face : face;
   }

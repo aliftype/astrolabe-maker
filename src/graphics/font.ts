@@ -40,7 +40,7 @@ export interface Glyph {
 }
 
 /** CSS font face descriptors. */
-export interface FontDescriptors {
+export interface FontFaceDescriptors {
   /** CSS font-feature-settings, either 'normal' or a list such as "'ss01', 'ss02'". */
   featureSettings?: string;
   /** CSS font-variation-settings, either 'normal' or a list such as "'MSHQ' 120". */
@@ -51,7 +51,7 @@ export interface FontDescriptors {
    */
   numberFeatureSettings?: string;
   /** Fallback order for clusters missing from the primary face. */
-  fallbackFonts?: Font[];
+  fallbackFonts?: FontFace[];
 }
 
 /** Features that HarfBuzz applies by default in the scripts that use them, plus its own Harf and Buzz tags. */
@@ -63,7 +63,7 @@ export const DEFAULT_FEATURES = new Set(
   ).split(' '),
 );
 
-/** Caches one HarfBuzz face per font data object, shared by Font instances. */
+/** Caches one HarfBuzz face per font data object, shared by FontFace instances. */
 const HB_FACES = new WeakMap<Uint8Array | ArrayBuffer, hb.Face>();
 
 function hbFace(data: Uint8Array | ArrayBuffer): hb.Face {
@@ -95,7 +95,7 @@ function splitSettings(settings: string): string[] {
 }
 
 /** Shaped glyph in its own font's units. */
-type ShapedGlyph = hb.GlyphInfo & hb.GlyphPosition & { face: Font };
+type ShapedGlyph = hb.GlyphInfo & hb.GlyphPosition & { face: FontFace };
 
 /** A part of a text in one direction, in UTF-16 code units; the rest of the text is its context. */
 interface TextRun {
@@ -123,14 +123,14 @@ function glyphClusters(
   return [...clusters].map(([start, glyphs]) => ({ start, end: ends.get(start)!, glyphs }));
 }
 
-/** A font face, like the CSS Font Loading API's FontFace: a family, the font's data, and descriptors. */
-export class Font {
+/** Family, font data and descriptors, following the CSS Font Loading API. */
+export class FontFace {
   readonly family: string;
   readonly data: Uint8Array | ArrayBuffer;
   readonly featureSettings: string;
   readonly variationSettings: string;
   readonly numberFeatureSettings: string;
-  readonly fallbackFonts: Font[];
+  readonly fallbackFonts: FontFace[];
   /** Variation axes by tag, with their minimum, default and maximum values. */
   readonly axes: Record<string, hb.AxisInfo>;
   private face: hb.Face;
@@ -143,7 +143,7 @@ export class Font {
   /** Reuse one buffer because harfbuzzjs releases buffers only during garbage collection. */
   private buffer = new hb.Buffer();
 
-  constructor(family: string, data: Uint8Array | ArrayBuffer, descriptors: FontDescriptors = {}) {
+  constructor(family: string, data: Uint8Array | ArrayBuffer, descriptors: FontFaceDescriptors = {}) {
     const face = hbFace(data);
     this.face = face;
     this.family = family;
@@ -161,8 +161,8 @@ export class Font {
   }
 
   /** Copy the face with the specified descriptor overrides. */
-  private withDescriptors(descriptors: FontDescriptors): Font {
-    return new Font(this.family, this.data, {
+  private withDescriptors(descriptors: FontFaceDescriptors): FontFace {
+    return new FontFace(this.family, this.data, {
       featureSettings: this.featureSettings,
       variationSettings: this.variationSettings,
       numberFeatureSettings: this.numberFeatureSettings,
@@ -175,7 +175,7 @@ export class Font {
    * Returns a face that applies number features to all text, as do its fallback fonts.
    * Use it for numbers written as letters, such as abjad numerals.
    */
-  forNumbers(): Font {
+  forNumbers(): FontFace {
     return this.withDescriptors({
       featureSettings: this.numberFeatureSettings,
       fallbackFonts: this.fallbackFonts.map((font) => font.forNumbers()),
@@ -183,12 +183,12 @@ export class Font {
   }
 
   /** Returns a face like this one with the given values for variation axes, in the format of variationSettings. */
-  withVariations(variationSettings: string): Font {
+  withVariations(variationSettings: string): FontFace {
     return this.withDescriptors({ variationSettings });
   }
 
   /** Returns a face like this one with the given features for text other than numbers, in the format of featureSettings. */
-  withFeatures(featureSettings: string): Font {
+  withFeatures(featureSettings: string): FontFace {
     return this.withDescriptors({ featureSettings });
   }
 
@@ -335,13 +335,13 @@ export class Font {
 }
 
 /** A set of faces with aliases for generic family names. */
-export class FontSet extends Set<Font> {
+export class FontFaceSet extends Set<FontFace> {
   private generics = new Map<string, string>();
 
-  /** Creates a font set, preserving generic mappings when copying another FontSet. */
-  constructor(faces: Iterable<Font> = []) {
+  /** Creates a font set, preserving generic mappings when copying another FontFaceSet. */
+  constructor(faces: Iterable<FontFace> = []) {
     super(faces);
-    if (faces instanceof FontSet) this.generics = new Map(faces.generics);
+    if (faces instanceof FontFaceSet) this.generics = new Map(faces.generics);
   }
 
   /** Maps a generic family name, such as 'serif', to a specific family. */
@@ -351,7 +351,7 @@ export class FontSet extends Set<Font> {
   }
 
   /** Replace the previous choice when loading a font or changing inscription settings. */
-  replace(face: Font): this {
+  replace(face: FontFace): this {
     for (const existing of this) {
       if (existing.family === face.family) this.delete(existing);
     }
@@ -359,7 +359,7 @@ export class FontSet extends Set<Font> {
   }
 
   /** Returns the first face matching a family or generic alias. */
-  get(family: string): Font | undefined {
+  get(family: string): FontFace | undefined {
     const name = this.generics.get(family) ?? family;
     for (const face of this) {
       if (face.family === name) return face;

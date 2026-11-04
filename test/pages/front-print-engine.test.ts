@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { Astrolabe, type DegreeScaleType, type TextNumerals } from '../../src/astrolabe.ts';
-import { FontSet } from '../../src/graphics/font.ts';
+import { FontFaceSet } from '../../src/graphics/font.ts';
 import { setInscriptionFonts } from '../../src/inscriptions.ts';
 import { insertKashida } from '../../src/kashida.ts';
 import { Location } from '../../src/location.ts';
@@ -52,11 +52,11 @@ function arabicAstrolabe(): Astrolabe {
 function arabicHorizonPlate(): {
   a: Astrolabe;
   svg: string;
-  faces: FontSet;
+  faces: FontFaceSet;
   texts: ReturnType<typeof placedTexts>;
 } {
   const a = arabicAstrolabe();
-  const faces = new FontSet(fonts);
+  const faces = new FontFaceSet(fonts);
   setInscriptionFonts(faces, a);
   let svg = '';
   const texts = placedTexts(() => (svg = FrontPrintEngine.createPlate(faces, a, true)));
@@ -927,7 +927,7 @@ describe('FrontPrintEngine', () => {
       a.location.setLocation(location);
       a.location.locationName = name;
       a.showLongitude = showLongitude;
-      const faces = new FontSet(fonts);
+      const faces = new FontFaceSet(fonts);
       setInscriptionFonts(faces, a);
       const cells = FrontPrintEngine.detailedPlateInscription(a).flat();
       const numbers = new Set(cells.flatMap((runs) => runs.filter((_, i) => i % 2)));
@@ -992,7 +992,7 @@ describe('FrontPrintEngine', () => {
     const baselines = (features: string[]) => {
       a.inscriptionFeatures.ar = features;
       a.inscriptionNumberFeatures.ar = features;
-      const faces = new FontSet(fonts);
+      const faces = new FontFaceSet(fonts);
       setInscriptionFonts(faces, a);
       const lines = new Map<string, string[]>();
       const texts = drawnTexts(() => FrontPrintEngine.createPlate(faces, a));
@@ -1018,7 +1018,7 @@ describe('FrontPrintEngine', () => {
 
   it('uses the selected text and number features for Arabic inscriptions', () => {
     const a = arabicAstrolabe();
-    const faces = new FontSet(fonts);
+    const faces = new FontFaceSet(fonts);
     const [, latitudeText] = FrontPrintEngine.detailedPlateInscription(a)
       .flat()
       .find(([word]) => word === 'عرض')!;
@@ -1039,7 +1039,7 @@ describe('FrontPrintEngine', () => {
   it('uses the selected inscription font for all text', () => {
     const a = new Astrolabe();
     a.degreeScaleType = '0-360';
-    const faces = new FontSet(fonts);
+    const faces = new FontFaceSet(fonts);
     const renderFront = () => {
       setInscriptionFonts(faces, a);
       return drawnTexts(() => {
@@ -1063,7 +1063,7 @@ describe('FrontPrintEngine', () => {
     const a = arabicAstrolabe();
     a.scaleNumerals = 'arabic';
     a.degreeScaleType = '0-360';
-    const faces = new FontSet(fonts);
+    const faces = new FontFaceSet(fonts);
     setInscriptionFonts(faces, a);
     const svg =
       FrontPrintEngine.createMater(faces, a) +
@@ -1076,7 +1076,7 @@ describe('FrontPrintEngine', () => {
   it('keeps plate numerals independent of scale numerals', () => {
     const a = arabicAstrolabe();
     a.scaleNumerals = 'arabic';
-    const faces = new FontSet(fonts);
+    const faces = new FontFaceSet(fonts);
     const texts = (textNumerals: TextNumerals) => {
       a.textNumerals = textNumerals;
       setInscriptionFonts(faces, a);
