@@ -41,7 +41,7 @@ import {
   setLanguage,
 } from './l10n.ts';
 import type { MessageId } from './messages.ts';
-import type { CameraView } from './model.ts';
+import type { CameraView, ModelPart } from './model.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages } from './pages.ts';
 import { PRESETS, applyPreset } from './presets.ts';
 import { applySavedSettings, createDefaultAstrolabe, collectSavedSettings } from './settings.ts';
@@ -201,6 +201,9 @@ let modelView: typeof import('./model.ts') | undefined;
 /** Keep the page zoom and scroll position while the model is visible. */
 let pagesView: { zoom: number; left: number; top: number } | undefined;
 let modelZoom: number | undefined;
+/** Delay in milliseconds before rebuilding the model after an edit. */
+const MODEL_PAUSE = 150;
+let modelTimer: ReturnType<typeof setTimeout> | undefined;
 
 /** Show the page error in its figure. */
 function showPageError(figure: HTMLElement, error: unknown): void {
@@ -210,14 +213,40 @@ function showPageError(figure: HTMLElement, error: unknown): void {
   figure.append(message);
 }
 
-/** Scroll to the first new page. Restore the zoom for each view and the scroll position for the pages. */
+/** Wait for edits to pause before rebuilding the model. */
+function showModelPage(figure: HTMLElement, createModel: () => ModelPart[]): void {
+  modelTimer = setTimeout(async () => {
+    figure.querySelector('.error')?.remove();
+    try {
+      const parts = createModel();
+      if (!modelView) {
+        modelView = await import('./model.ts');
+        modelView.watchCamera(savedCamera, saveView);
+      }
+      await modelView.showModel(figure, parts, CSS_PIXELS_PER_POINT * zoom * zoomCorrection, astrolabe.showExploded);
+    } catch (error) {
+      showPageError(figure, error);
+    }
+  }, MODEL_PAUSE);
+}
+
+/**
+ * Scroll to the first new page and restore the zoom for each view. Keep the current model visible until its
+ * replacement is ready.
+ */
 function render(): void {
   const pages = includedPages([activeTab]);
   const added =
     activeTab === shownTab ? pages.find((page) => !shownPages.some(({ file }) => file === page.file)) : undefined;
   const hadModel = shownPages.some((page) => 'createModel' in page);
-  const hasModel = pages.some((page) => 'createModel' in page);
+  const modelPage = pages.find((page) => 'createModel' in page);
+  const hasModel = modelPage !== undefined;
   [shownTab, shownPages] = [activeTab, pages];
+  clearTimeout(modelTimer);
+  if (hadModel && modelPage) {
+    showModelPage(preview.querySelector<HTMLElement>('figure.model')!, modelPage.createModel);
+    return;
+  }
   if (hasModel !== hadModel) {
     if (hasModel) pagesView = { zoom, left: preview.scrollLeft, top: preview.scrollTop };
     else modelZoom = zoom;
@@ -234,16 +263,8 @@ function render(): void {
     const figure = document.createElement('figure');
     try {
       if ('createModel' in page) {
-        const parts = page.createModel();
         figure.className = 'model';
-        import('./model.ts')
-          .then((module) => {
-            if (!modelView) module.watchCamera(savedCamera, saveView);
-            modelView = module;
-            const scale = CSS_PIXELS_PER_POINT * zoom * zoomCorrection;
-            return module.showModel(figure, parts, scale, astrolabe.showExploded);
-          })
-          .catch((error: unknown) => showPageError(figure, error));
+        showModelPage(figure, page.createModel);
       } else {
         figure.innerHTML = page.createPage();
         uniqueIds(figure);
