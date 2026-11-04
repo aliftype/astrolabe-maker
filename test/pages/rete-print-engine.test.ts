@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { Astrolabe, type InscriptionLanguage, type ReteType } from '../../src/astrolabe.ts';
 import type { Box } from '../../src/graphics/font.ts';
+import type { GraphicsContext } from '../../src/graphics/graphics-context.ts';
 import * as SVGToolKit from '../../src/graphics/svg-tool-kit.ts';
 import { inscriptionText } from '../../src/inscriptions.ts';
 import { insertKashida } from '../../src/kashida.ts';
@@ -106,10 +107,15 @@ function curvedNameCentre(a: Astrolabe, radius: number): Point {
 function curvedStarNames(a: Astrolabe): { name: string; bearing: number; radius: number; side: number; ink: Box }[] {
   const names = Star.getStarsList(a.location.latHemisphere).map((star) => starName(a.inscriptionLanguage, star));
   const bent = vi.spyOn(SVGToolKit, 'fillBentText');
-  const outside = vi.spyOn(SVGToolKit, 'drawOutsideCircularText');
-  const inside = vi.spyOn(SVGToolKit, 'drawInsideCircularText');
-  RetePrintEngine.createRete(fonts, a);
   const serif = fonts.get('serif')!;
+  const circular: { name: string; bearing: number; radius: number; side: number; ink: Box }[] = [];
+  /** Record circular labels and the current font size on the selected side. */
+  const recordOn = (side: 1 | -1) => (ctx: GraphicsContext, name: string, angle: number, radius: number) => {
+    circular.push({ name, bearing: angle + 90, radius, side, ink: serif.inkBox(name, ctx.fontSize) });
+  };
+  const outside = vi.spyOn(SVGToolKit, 'drawOutsideCircularText').mockImplementation(recordOn(1));
+  const inside = vi.spyOn(SVGToolKit, 'drawInsideCircularText').mockImplementation(recordOn(-1));
+  RetePrintEngine.createRete(fonts, a);
   const drawn = [
     ...bent.mock.calls.map(([, face, size, text, angle, radius, side]) => ({
       name: text.replaceAll('ـ', ''),
@@ -118,16 +124,7 @@ function curvedStarNames(a: Astrolabe): { name: string; bearing: number; radius:
       side,
       ink: face.inkBox(text, size),
     })),
-    ...[
-      ...outside.mock.calls.map((call) => [call, 1] as const),
-      ...inside.mock.calls.map((call) => [call, -1] as const),
-    ].map(([[, text, size, angle, radius], side]) => ({
-      name: text,
-      bearing: angle + 90,
-      radius,
-      side,
-      ink: serif.inkBox(text, size),
-    })),
+    ...circular,
   ];
   for (const spy of [bent, outside, inside]) spy.mockRestore();
   return drawn.filter(({ name }) => names.includes(name));

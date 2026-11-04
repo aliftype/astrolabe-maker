@@ -143,7 +143,6 @@ function buildCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: 
       SVGToolKit.drawOutsideCircularText(
         ctx,
         monthNames[count],
-        FONT_SIZES.large,
         -(totalDays + Math.trunc(Astrolabe.MONTHSDAYS[count] / 2)) * increment,
         calendarRadius - (depth - 2),
       );
@@ -161,7 +160,6 @@ function buildCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: 
           SVGToolKit.drawOutsideCircularText(
             ctx,
             astrolabe.scaleNumber(count2),
-            FONT_SIZES.xSmall,
             -(totalDays * increment + count2 * increment - 1),
             calendarRadius - 9,
           );
@@ -279,13 +277,7 @@ function buildConcentricCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, a
 
     for (count = 0; count <= 11; count++) {
       const rotation = AstroMath.geolong(t + (totalDays + Math.trunc(Astrolabe.MONTHSDAYS[count] / 2)) * jDay);
-      SVGToolKit.drawOutsideCircularText(
-        ctx,
-        monthNames[count],
-        FONT_SIZES.large,
-        -rotation,
-        calendarRadius - (depth - 2),
-      );
+      SVGToolKit.drawOutsideCircularText(ctx, monthNames[count], -rotation, calendarRadius - (depth - 2));
       totalDays += Astrolabe.MONTHSDAYS[count];
     }
   }
@@ -298,13 +290,7 @@ function buildConcentricCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, a
       for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
         const rotation = AstroMath.geolong(t + (totalDays + count2) * jDay);
         if (count2 === 10 || count2 === 20 || count2 === 30) {
-          SVGToolKit.drawOutsideCircularText(
-            ctx,
-            astrolabe.scaleNumber(count2),
-            FONT_SIZES.xSmall,
-            -rotation,
-            calendarRadius - 9,
-          );
+          SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleNumber(count2), -rotation, calendarRadius - 9);
         }
       }
       totalDays += Astrolabe.MONTHSDAYS[count];
@@ -1053,7 +1039,7 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astr
       const signNames = astrolabe.signNames;
       for (count = 0; count <= 11; count++) {
         const radius = nameCentre - size / 4;
-        SVGToolKit.drawOutsideCircularText(ctx, signNames[count], size, -(count * 30 + 15), radius);
+        SVGToolKit.drawOutsideCircularText(ctx, signNames[count], -(count * 30 + 15), radius);
       }
     }
 
@@ -1067,7 +1053,6 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astr
           SVGToolKit.drawOutsideCircularText(
             ctx,
             astrolabe.scaleNumber(count1 * 10),
-            FONT_SIZES.xSmall,
             -(count * 30 + count1 * 10 - 1),
             outerRadius - 14,
           );
@@ -1083,41 +1068,17 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astr
     ctx.font = `${FONT_SIZES.xSmall}px serif`;
     const interval = astrolabe.altitudeNumbering;
     for (count = interval; count <= 90; count += interval) {
-      SVGToolKit.drawOutsideCircularText(
-        ctx,
-        astrolabe.scaleNumber(count),
-        FONT_SIZES.xSmall,
-        -(count - 1),
-        outerRadius - 4,
-      );
+      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleNumber(count), -(count - 1), outerRadius - 4);
     }
     for (count = interval; count <= 90; count += interval) {
-      SVGToolKit.drawOutsideCircularText(
-        ctx,
-        astrolabe.scaleNumber(count),
-        FONT_SIZES.xSmall,
-        -(180 - count + 1),
-        outerRadius - 4,
-      );
+      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleNumber(count), -(180 - count + 1), outerRadius - 4);
     }
     if (astrolabe.altitudeQuadrants === 'all') {
       for (count = interval; count <= 90; count += interval) {
-        SVGToolKit.drawOutsideCircularText(
-          ctx,
-          astrolabe.scaleNumber(count),
-          FONT_SIZES.xSmall,
-          count - 1,
-          outerRadius - 4,
-        );
+        SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleNumber(count), count - 1, outerRadius - 4);
       }
       for (count = interval; count <= 90; count += interval) {
-        SVGToolKit.drawOutsideCircularText(
-          ctx,
-          astrolabe.scaleNumber(count),
-          FONT_SIZES.xSmall,
-          180 - count + 1,
-          outerRadius - 4,
-        );
+        SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleNumber(count), 180 - count + 1, outerRadius - 4);
       }
     }
   }
@@ -1614,7 +1575,7 @@ function labelBack(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolab
     const face = fonts.get('serif')!;
     ctx.setFont(signatureFace(fonts, astrolabe));
     ctx.font = `${size}px serif`;
-    lines.forEach((parts, line) => SVGToolKit.drawInsideCircularText(ctx, parts.join(''), size, 90, lineRadius(line)));
+    lines.forEach((parts, line) => SVGToolKit.drawInsideCircularText(ctx, parts.join(''), 90, lineRadius(line)));
     ctx.setFont(face);
   }
 }

@@ -62,7 +62,10 @@ export function uprightTexts(svg: string): { text: string; x: number; y: number 
     .map(({ text, matrix }) => ({ text, x: matrix[4], y: matrix[5] }));
 }
 
-/** Capture each fillText call and its drawing state. */
+/**
+ * Capture each string and its drawing state. Round straight text transforms to SVG precision. Curved text has no
+ * matrix.
+ */
 export interface DrawnText {
   text: string;
   matrix: number[];
@@ -77,7 +80,8 @@ export interface DrawnText {
 export function drawnTexts(draw: () => unknown): DrawnText[] {
   const texts: DrawnText[] = [];
   const { fillText } = GraphicsContext.prototype;
-  const spy = vi.spyOn(GraphicsContext.prototype, 'fillText').mockImplementation(function (
+  const { glyphs } = FontFace.prototype;
+  const fillTextSpy = vi.spyOn(GraphicsContext.prototype, 'fillText').mockImplementation(function (
     this: GraphicsContext,
     text,
     x,
@@ -85,13 +89,27 @@ export function drawnTexts(draw: () => unknown): DrawnText[] {
   ) {
     const { ctm, fontSize: size, textAlign, direction, lang } = this['state'];
     const point = this['transform'](x, y);
-    const face = this['currentFont']();
+    const face = this.currentFont();
     const matrix = [...ctm.slice(0, 4), point.x, point.y].map((value) => Number(value.toFixed(3)));
     texts.push({ text, matrix, size, face, textAlign, direction, lang });
     fillText.call(this, text, x, y);
   });
+  // Curved text uses the current graphics context for layout.
+  const glyphsSpy = vi.spyOn(FontFace.prototype, 'glyphs').mockImplementation(function (
+    this: FontFace,
+    text,
+    size,
+    context,
+  ) {
+    if (context instanceof GraphicsContext) {
+      const { textAlign, direction, lang } = context;
+      texts.push({ text, matrix: [], size, face: this, textAlign, direction, lang });
+    }
+    return glyphs.call(this, text, size, context);
+  });
   draw();
-  spy.mockRestore();
+  fillTextSpy.mockRestore();
+  glyphsSpy.mockRestore();
   return texts;
 }
 
@@ -102,7 +120,7 @@ export function loadKashida(): void {
 
 /** Measure curved outlines relative to the page centre, with angles clockwise from the top. */
 export function bentOutlines(svg: string): { x: number; y: number; radius: number; angle: number }[][] {
-  return [...svg.matchAll(/<path d="(M[^"]*Q[^"]*)" fill="#000000"\/>/g)].map(([, d]) =>
+  return [...svg.matchAll(/<path aria-label="[^"]*" d="(M[^"]*Q[^"]*)" fill="#000000"\/>/g)].map(([, d]) =>
     [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(([, svgX, svgY]) => {
       const [x, y] = [Number(svgX) - 306, Number(svgY) - 396];
       return { x, y, radius: Math.hypot(x, y), angle: ((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360 };

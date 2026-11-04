@@ -202,21 +202,9 @@ function drawScales(ctx: GraphicsContext, astrolabe: Astrolabe, isColor: boolean
   for (count = 1; count <= 9; count++) {
     if (count === 9) {
       // 90 is offset
-      SVGToolKit.drawInsideCircularText(
-        ctx,
-        '+' + astrolabe.scaleDigits(count * 10),
-        FONT_SIZES.large,
-        -(-90 + count * 10 - 1.2),
-        482,
-      );
+      SVGToolKit.drawInsideCircularText(ctx, '+' + astrolabe.scaleDigits(count * 10), -(-90 + count * 10 - 1.2), 482);
     } else {
-      SVGToolKit.drawInsideCircularText(
-        ctx,
-        '+' + astrolabe.scaleDigits(count * 10) + '+',
-        FONT_SIZES.large,
-        -(-90 + count * 10),
-        482,
-      );
+      SVGToolKit.drawInsideCircularText(ctx, '+' + astrolabe.scaleDigits(count * 10) + '+', -(-90 + count * 10), 482);
     }
   }
 }
@@ -343,35 +331,11 @@ function drawHourLines(ctx: GraphicsContext, astrolabe: Astrolabe, isColor: bool
 
       // label
       if (labelAngle1 > 270) {
-        SVGToolKit.drawInsideCircularText(
-          ctx,
-          astrolabe.scaleDigits(12 - i),
-          FONT_SIZES.large,
-          -labelAngle1,
-          workingRadius + 13,
-        );
-        SVGToolKit.drawInsideCircularText(
-          ctx,
-          astrolabe.scaleDigits(i),
-          FONT_SIZES.large,
-          -labelAngle1,
-          workingRadius + 28,
-        );
+        SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(12 - i), -labelAngle1, workingRadius + 13);
+        SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(i), -labelAngle1, workingRadius + 28);
       } else {
-        SVGToolKit.drawInsideCircularText(
-          ctx,
-          astrolabe.scaleDigits(12 - i),
-          FONT_SIZES.large,
-          -labelAngle2,
-          workingRadius + 13,
-        );
-        SVGToolKit.drawInsideCircularText(
-          ctx,
-          astrolabe.scaleDigits(i),
-          FONT_SIZES.large,
-          -labelAngle2,
-          workingRadius + 28,
-        );
+        SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(12 - i), -labelAngle2, workingRadius + 13);
+        SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(i), -labelAngle2, workingRadius + 28);
       }
 
       //set clipping
@@ -389,7 +353,7 @@ function drawHourLines(ctx: GraphicsContext, astrolabe: Astrolabe, isColor: bool
       ctx.restore();
     }
   }
-  SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(12), FONT_SIZES.large, -359, workingRadius + 13);
+  SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(12), -359, workingRadius + 13);
 }
 
 function drawBackGrid(ctx: GraphicsContext, isColor: boolean, forCAD: boolean): void {
@@ -474,7 +438,6 @@ function labelBackGrid(ctx: GraphicsContext, astrolabe: Astrolabe, isColor: bool
     SVGToolKit.drawInsideCircularText(
       ctx,
       astrolabe.scaleDigits(count),
-      FONT_SIZES.large,
       -(-180 + count * interval - interval / 2.0),
       500,
     );
@@ -505,19 +468,12 @@ function labelBackGrid(ctx: GraphicsContext, astrolabe: Astrolabe, isColor: bool
         SVGToolKit.drawInsideCircularText(
           ctx,
           altitudeList[index],
-          FONT_SIZES.large,
           -(-180 + j * interval + interval / 2.0),
           316.8 + i * 14.4 + 10,
         );
         index++;
       } else {
-        SVGToolKit.drawInsideCircularText(
-          ctx,
-          'o',
-          FONT_SIZES.large,
-          -(-180 + j * interval + interval / 2.0),
-          316.8 + i * 14.4 + 10,
-        );
+        SVGToolKit.drawInsideCircularText(ctx, 'o', -(-180 + j * interval + interval / 2.0), 316.8 + i * 14.4 + 10);
       }
     }
   }

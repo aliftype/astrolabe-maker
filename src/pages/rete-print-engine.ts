@@ -579,8 +579,8 @@ function writeBentNameAtRadius(
   ctx.save();
   ctx.translate(centre.x, -centre.y);
   if (isArabic) fillInkCentredBentText(ctx, face, size, name, toRadians(bearing - 90), radius, side);
-  else if (side > 0) SVGToolKit.drawOutsideCircularText(ctx, name, size, bearing - 90, radius);
-  else SVGToolKit.drawInsideCircularText(ctx, name, size, bearing - 90, radius);
+  else if (side > 0) SVGToolKit.drawOutsideCircularText(ctx, name, bearing - 90, radius);
+  else SVGToolKit.drawInsideCircularText(ctx, name, bearing - 90, radius);
   ctx.restore();
 }
 
@@ -1008,13 +1008,7 @@ function zodiac(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe):
     //mark ten degree lines
     marking = isSouthern ? 20 : 10;
     for (i = 0; i < 24; i++) {
-      SVGToolKit.drawOutsideCircularText(
-        ctx,
-        astrolabe.scaleNumber(marking),
-        FONT_SIZES.xSmall,
-        -label[i].angle,
-        zodiacRadius - 12,
-      );
+      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleNumber(marking), -label[i].angle, zodiacRadius - 12);
       marking = marking === 10 ? 20 : 10;
     }
   }
@@ -1036,13 +1030,7 @@ function zodiac(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe):
     ctx.font = `${FONT_SIZES.medium}px serif`;
     const signNames = astrolabe.signNames;
     for (i = 0; i < 12; i++) {
-      SVGToolKit.drawOutsideCircularText(
-        ctx,
-        signNames[isSouthern ? 11 - i : i],
-        FONT_SIZES.medium,
-        -name[i].angle,
-        zodiacRadius - 20,
-      );
+      SVGToolKit.drawOutsideCircularText(ctx, signNames[isSouthern ? 11 - i : i], -name[i].angle, zodiacRadius - 20);
     }
   }
 

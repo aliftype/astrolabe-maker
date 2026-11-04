@@ -165,19 +165,18 @@ function buildSaphea(ctx: GraphicsContext, astrolabe: Astrolabe, isRete: boolean
     // First define the parallel that we will use for the arc of hours (30.5)
     y = astrolabe.universalLimbRadius / Math.sin(toRadians(30.5));
     r = astrolabe.universalLimbRadius / Math.tan(toRadians(30.5));
-    const fontSize = FONT_SIZES.medium;
     ctx.beginPath();
     ctx.font = `${FONT_SIZES.medium}px serif`;
     // define angles kludge
     const angles = [3.7, 8.0, 12.4, 17.2, 23.0];
     const anglesLeft = [4.4, 8.7, 13.2, 18.2, 23.9];
     ctx.translate(0, -y);
-    SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(6), fontSize, -269.5, r);
+    SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(6), -269.5, r);
     for (let i = 0; i < 5; i++) {
-      SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(i + 7), fontSize, -(270.0 + angles[i]), r);
+      SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(i + 7), -(270.0 + angles[i]), r);
     }
     for (let i = 0; i < 5; i++) {
-      SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(5 - i), fontSize, -(270.0 - anglesLeft[i]), r);
+      SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(5 - i), -(270.0 - anglesLeft[i]), r);
     }
     ctx.translate(0, y);
 
@@ -186,12 +185,12 @@ function buildSaphea(ctx: GraphicsContext, astrolabe: Astrolabe, isRete: boolean
     ctx.font = `${FONT_SIZES.medium}px serif`;
     // define angles kludge
     ctx.translate(0, -y);
-    SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(6), fontSize, -270.5, r);
+    SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(6), -270.5, r);
     for (let i = 0; i < 5; i++) {
-      SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(i + 7), fontSize, -(270.0 + angles[i]), r);
+      SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(i + 7), -(270.0 + angles[i]), r);
     }
     for (let i = 0; i < 5; i++) {
-      SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(5 - i), fontSize, -(270.0 - anglesLeft[i]), r);
+      SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(5 - i), -(270.0 - anglesLeft[i]), r);
     }
     ctx.translate(0, y);
     ctx.rotate(toRadians(180));
@@ -316,13 +315,12 @@ function labelLimbScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
 
   // Label the degree scale
   const labelRadius = astrolabe.universalLimbRadius + 10;
-  const fontSize = FONT_SIZES.medium;
   ctx.font = `${FONT_SIZES.medium}px serif`;
 
   //Mark degrees
   for (let i = 0; i < 4; i++) {
     for (count = 1; count <= 9; count++) {
-      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleDigits(count * 10), fontSize, -count * 10, labelRadius);
+      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleDigits(count * 10), -count * 10, labelRadius);
     }
     ctx.rotate(toRadians(-90));
   }

@@ -144,7 +144,7 @@ function drawDegreeScale(ctx: GraphicsContext, astrolabe: Astrolabe, scale: Degr
     if (count === 5) {
       text = '  ' + text;
     }
-    SVGToolKit.drawInsideCircularText(ctx, text, FONT_SIZES.xLarge, -(-90 + count), scale.labelRadius);
+    SVGToolKit.drawInsideCircularText(ctx, text, -(-90 + count), scale.labelRadius);
   }
   // ================ End Draw Degree Scale =================
 }

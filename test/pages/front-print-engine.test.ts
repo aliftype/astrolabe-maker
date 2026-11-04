@@ -79,20 +79,19 @@ function familyTurns(latitude: number): number {
   return (((35 - latitude) % 4) + 4) % 4;
 }
 
-/**
- * Returns the texts that a function draws, with the direction of their baselines, their points from the centre, their
- * sizes and the values of their variation axes.
- */
+/** Collect straight labels with their baseline direction, position relative to the centre, size and variation axes. */
 function placedTexts(
   draw: () => unknown,
 ): { text: string; direction: number[]; point: number[]; size: number; variations: string }[] {
-  return drawnTexts(draw).map(({ text, matrix: [cos, sin, , , x, y], size, face }) => ({
-    text,
-    direction: [cos, sin],
-    point: [x - 306, y - 396],
-    size,
-    variations: face.variationSettings,
-  }));
+  return drawnTexts(draw)
+    .filter(({ matrix }) => matrix.length)
+    .map(({ text, matrix: [cos, sin, , , x, y], size, face }) => ({
+      text,
+      direction: [cos, sin],
+      point: [x - 306, y - 396],
+      size,
+      variations: face.variationSettings,
+    }));
 }
 
 describe('FrontPrintEngine', () => {
@@ -359,11 +358,11 @@ describe('FrontPrintEngine', () => {
     expect(396 - meridianTop, 'to the rim').to.be.closeTo(a.capricornRadius, 0.01);
 
     // The horizon names are filled outlines below the horizon and inside the plate.
-    expect(svg).to.not.include('المشـرق');
+    expect(writtenTexts(svg).map(({ text }) => text)).to.not.include('المشـرق');
     const horizonCenter = 396 - a.equatorRadius / Math.tan(latitude);
     const horizonRadius = a.equatorRadius / Math.sin(latitude);
-    const nameOutlines = [...svg.matchAll(/<path d="(M[^"]*Q[^"]*)" fill="#000000"\/>/g)].map(([, d]) =>
-      [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]) => ({ x: Number(x), y: Number(y) })),
+    const nameOutlines = [...svg.matchAll(/<path aria-label="[^"]*" d="(M[^"]*Q[^"]*)" fill="#000000"\/>/g)].map(
+      ([, d]) => [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]) => ({ x: Number(x), y: Number(y) })),
     );
     const outlineStarts = nameOutlines.map(([start]) => start);
     expect(sides(outlineStarts), 'east and west').to.deep.equal([-1, 1]);
@@ -439,7 +438,7 @@ describe('FrontPrintEngine', () => {
       const svg = FrontPrintEngine.createPlate(fonts, a);
       expect(svg, latitude).to.not.match(/NaN|Infinity/);
       // The names are horizontal text at the equator and bent outlines elsewhere.
-      const outlines = svg.match(/<path d="M[^"]*Q[^"]*" fill="#000000"\/>/g) ?? [];
+      const outlines = svg.match(/<path aria-label="[^"]*" d="M[^"]*Q[^"]*" fill="#000000"\/>/g) ?? [];
       if (latitude === '000000N') expect(svg).to.include('aria-label="المشـرق"');
       else expect(outlines, latitude).to.have.length(2);
     }
@@ -462,6 +461,15 @@ describe('FrontPrintEngine', () => {
       }
     },
   );
+
+  it('numbers the limb in digits every 5° and in abjad every 10° without zero', () => {
+    const a = Object.assign(new Astrolabe(), { degreeScaleType: '0-360', hourMarkings: 'none', limbNumbering: 5 });
+    const numbers = () => drawnTexts(() => FrontPrintEngine.createLimb(fonts, a)).map(({ text }) => text);
+    expect(numbers()).to.deep.equal(Array.from({ length: 72 }, (_, i) => String((i + 1) * 5)));
+    a.limbNumbering = 10;
+    a.scaleNumerals = 'abjad';
+    expect(numbers()).to.deep.equal(Array.from({ length: 35 }, (_, i) => a.scaleNumber((i + 1) * 10)));
+  });
 
   it('numbers the limb every 5° in abjad, clockwise from the throne', () => {
     const innermost = (points: { radius: number }[]) => Math.min(...points.map(({ radius }) => radius));
@@ -667,9 +675,23 @@ describe('FrontPrintEngine', () => {
         expect(Math.abs(offset), `hour ${i} centred on its hour`).to.be.lessThan(7.5);
       }
     });
-    a.scaleNumerals = 'european';
-    expect(bentOutlines(FrontPrintEngine.createLimb(fonts, a)), 'digits').to.have.length(0);
   });
+
+  it.each(['ar', 'en'] as const)(
+    'uses the same horizons in the mater and on the separate plate with %s inscriptions',
+    (inscriptionLanguage) => {
+      const a = Object.assign(new Astrolabe(), { inscriptionLanguage, womb: 'horizon-plate' });
+      for (const draw of [
+        () => FrontPrintEngine.createMater(fonts, a),
+        () => FrontPrintEngine.createPlate(fonts, a, true),
+      ]) {
+        a.horizonPlateStyle = 'half';
+        expect(draw()).to.include('aria-label="89"').and.include('aria-label="32"');
+        a.horizonPlateStyle = 'full';
+        expect(draw()).to.include('aria-label="2 0"').and.not.include('aria-label="89"');
+      }
+    },
+  );
 
   it('distributes half-horizons from 32° to 89° across quadrants in 4° steps as on Oxford 37148', () => {
     const { a, svg } = arabicHorizonPlate();
@@ -1052,8 +1074,8 @@ describe('FrontPrintEngine', () => {
     a.inscriptionLanguage = 'ar';
     a.plateLabels = 'detailed';
     const arabicFront = renderFront();
-    for (const label of ['X', '3']) {
-      expect(arabicFront.find(({ text }) => text === label)!.face.family, label).to.equal('Astrolabe');
+    for (const label of [/^[IVX]+$/, /^\d+$/]) {
+      expect(arabicFront.find(({ text }) => label.test(text))!.face.family, String(label)).to.equal('Astrolabe');
     }
     a.inscriptionLanguage = 'en';
     expect(renderFront().map(({ face }) => face.family)).to.not.include('Astrolabe');

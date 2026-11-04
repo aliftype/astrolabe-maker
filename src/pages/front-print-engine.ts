@@ -1423,7 +1423,6 @@ function labelLimbScale(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Ast
       SVGToolKit.drawOutsideCircularText(
         ctx,
         hourArray[count],
-        10,
         -(-90 + count * 15),
         astrolabe.materRadius - radiusOffset,
       );
@@ -1432,7 +1431,6 @@ function labelLimbScale(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Ast
       SVGToolKit.drawOutsideCircularText(
         ctx,
         hourArray[count],
-        10,
         -(-270 + count * 15),
         astrolabe.materRadius - radiusOffset,
       );
@@ -1449,7 +1447,6 @@ function labelLimbScale(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Ast
       SVGToolKit.drawOutsideCircularText(
         ctx,
         hourArray[count],
-        10,
         -(-90 + count * 15),
         astrolabe.materRadius - radiusOffset,
       );
@@ -1458,7 +1455,6 @@ function labelLimbScale(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Ast
       SVGToolKit.drawOutsideCircularText(
         ctx,
         hourArray[count],
-        10,
         -(-270 + count * 15),
         astrolabe.materRadius - radiusOffset,
       );
@@ -1472,7 +1468,6 @@ function labelLimbScale(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Ast
       SVGToolKit.drawOutsideCircularText(
         ctx,
         Astrolabe.SYMBOLLETTERS[count],
-        10,
         -90 + (count + 1) * 15,
         astrolabe.materRadius - 18,
       );
@@ -1509,43 +1504,25 @@ function labelLimbScale(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Ast
     //0-90
     //Mark degrees
     for (count = 1; count <= 9; count++) {
-      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleNumber(count * 10), fontSize, -count * 10, labelRadius);
+      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleNumber(count * 10), -count * 10, labelRadius);
     }
     for (count = 1; count < 9; count++) {
-      SVGToolKit.drawOutsideCircularText(
-        ctx,
-        astrolabe.scaleNumber(count * 10),
-        fontSize,
-        -(180 - count * 10),
-        labelRadius,
-      );
+      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleNumber(count * 10), -(180 - count * 10), labelRadius);
     }
     for (count = 1; count <= 9; count++) {
-      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleNumber(count * 10), fontSize, count * 10, labelRadius);
+      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleNumber(count * 10), count * 10, labelRadius);
     }
     for (count = 1; count < 9; count++) {
-      SVGToolKit.drawOutsideCircularText(
-        ctx,
-        astrolabe.scaleNumber(count * 10),
-        fontSize,
-        180 - count * 10,
-        labelRadius,
-      );
+      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleNumber(count * 10), 180 - count * 10, labelRadius);
     }
     if (!astrolabe.hasAbjadScales) {
-      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleDigits('00'), fontSize, 0, labelRadius);
-      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleDigits('00'), fontSize, -180, labelRadius);
+      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleDigits('00'), 0, labelRadius);
+      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleDigits('00'), -180, labelRadius);
     }
   } else if (astrolabe.degreeScaleType === '0-360') {
     // Abjad has no zero.
     for (count = astrolabe.hasAbjadScales ? 1 : 0; count < 36; count++) {
-      SVGToolKit.drawOutsideCircularText(
-        ctx,
-        astrolabe.scaleNumber(count * 10),
-        fontSize,
-        -90 + count * 10,
-        labelRadius,
-      );
+      SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleNumber(count * 10), -90 + count * 10, labelRadius);
     }
   }
 }
@@ -1925,7 +1902,7 @@ function computeHousesofHeaven(ctx: GraphicsContext, fonts: FontFaceSet, astrola
     const angle = -(-165 + i * 30);
     const radius = astrolabe.equatorRadius - 5;
     if (astrolabe.scaleNumerals === 'european') {
-      SVGToolKit.drawOutsideCircularText(ctx, hourArray[i], FONT_SIZES.large, angle, radius);
+      SVGToolKit.drawOutsideCircularText(ctx, hourArray[i], angle, radius);
     } else {
       const house = Astrolabe.ROMAN.indexOf(hourArray[i]) + 1;
       SVGToolKit.drawCircularScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.large, house, angle, radius, 1);

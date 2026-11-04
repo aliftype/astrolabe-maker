@@ -91,6 +91,39 @@ describe('BackPrintEngine', () => {
     }
   });
 
+  it.each(['ar', 'en'] as const)('keeps the chosen back scales with %s inscriptions', (inscriptionLanguage) => {
+    const a = Object.assign(new Astrolabe(), {
+      inscriptionLanguage,
+      showZodiacAndCalendar: false,
+      altitudeNumbering: 10,
+      topLeft: 'blank',
+      topRight: 'blank',
+      bottomLeft: 'blank',
+      bottomRight: 'blank',
+    });
+    const numbers = (settings: Partial<Astrolabe>) =>
+      drawnTexts(() => BackPrintEngine.createBack(fonts, Object.assign(a, settings))).map(({ text }) => text);
+
+    expect(numbers({ cotangentScaleLayout: 'cells' }))
+      .to.include('45')
+      .and.not.include('32');
+    expect(numbers({ cotangentScaleLayout: 'ticks' }))
+      .to.include('32')
+      .and.not.include('45');
+
+    a.showCotangentScale = false;
+    a.topLeft = a.topRight = 'unequal-hours';
+    expect(numbers({ unequalHourNumbers: 'quadrants' }).filter((n) => n === '6')).to.have.length(2);
+    expect(numbers({ unequalHourNumbers: 'lines' })).to.include('11');
+
+    a.topLeft = a.topRight = 'blank';
+    a.bottomLeft = '12-shadow-square';
+    expect(numbers({ shadowSquareNumbers: 'detailed' })).to.include.members(['3', '6', '9', '12']);
+    expect(numbers({ shadowSquareNumbers: 'simple' }))
+      .to.include('6')
+      .and.not.include('3');
+  });
+
   it('numbers the cotangent scale every 5 units, each number in the cell ending at its value', () => {
     const a = new Astrolabe();
     a.inscriptionLanguage = 'ar';
@@ -580,8 +613,8 @@ describe('BackPrintEngine', () => {
     drawInsideCircularText.mockRestore();
     // Cole’s astrolabe of 1574 is signed “Made by Humfrey Cole” and dated “1574” (Epact 88308). The default name
     // signs nothing.
-    expect(calls.map(([, text, size, angle, radius]) => [text, size, angle, radius])).to.deep.equal([
-      ['Made by Humfrey Cole in 1574', 8, 90, a.backInnerRadius - 11],
+    expect(calls.map(([, text, angle, radius]) => [text, angle, radius])).to.deep.equal([
+      ['Made by Humfrey Cole in 1574', 90, a.backInnerRadius - 11],
     ]);
   });
 

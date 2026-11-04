@@ -205,13 +205,7 @@ function drawDegreeScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   //Mark degrees
   ctx.font = `${FONT_SIZES.medium}px serif`;
   for (let count = 1; count <= 9; count++) {
-    SVGToolKit.drawInsideCircularText(
-      ctx,
-      astrolabe.scaleDigits(count * 10),
-      FONT_SIZES.medium,
-      -(-90 + count * 10 - 0.75),
-      502,
-    );
+    SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(count * 10), -(-90 + count * 10 - 0.75), 502);
   }
 }
 
@@ -252,7 +246,7 @@ function drawCotangentScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
       i === 48
     ) {
       ctx.font = `${FONT_SIZES.medium}px serif`;
-      SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(i), FONT_SIZES.medium, 0, cotangentRadius + 13);
+      SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(i), 0, cotangentRadius + 13);
     }
     ctx.rotate(toRadians(angle));
   }
@@ -279,9 +273,9 @@ function drawTick(ctx: GraphicsContext, alt: number, start: number, end: number,
     ctx.font = `${FONT_SIZES.medium}px serif`;
     const test = alt + 180;
     if (end === 438) {
-      SVGToolKit.drawInsideCircularText(ctx, text, FONT_SIZES.medium, -(-89.4 + test), 430);
+      SVGToolKit.drawInsideCircularText(ctx, text, -(-89.4 + test), 430);
     } else if (start === 440) {
-      SVGToolKit.drawInsideCircularText(ctx, text, FONT_SIZES.medium, -(-90.6 + test), 453);
+      SVGToolKit.drawInsideCircularText(ctx, text, -(-90.6 + test), 453);
     }
   }
 }
@@ -512,13 +506,7 @@ function drawUnequalHours(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   //Mark unequal hours
   ctx.font = `${FONT_SIZES.medium}px serif`;
   for (let count = 1; count <= 5; count++) {
-    SVGToolKit.drawInsideCircularText(
-      ctx,
-      astrolabe.scaleDigits(count),
-      FONT_SIZES.medium,
-      -(-90 + count * 15 + 0.5),
-      398,
-    );
+    SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(count), -(-90 + count * 15 + 0.5), 398);
   }
 }
 

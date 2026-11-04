@@ -1,5 +1,5 @@
 import type { PaperSize } from '../astrolabe.ts';
-import type { Cluster, Direction, FontFace, FontFaceSet } from './font.ts';
+import type { Direction, FontFace, FontFaceSet } from './font.ts';
 
 export type Matrix = [a: number, b: number, c: number, d: number, e: number, f: number];
 
@@ -37,7 +37,15 @@ type Item =
       clip: number | null;
       className: string | null;
     }
-  | { kind: 'fill'; path: Segment[]; color: string; evenOdd: boolean; clip: number | null; className: string | null }
+  | {
+      kind: 'fill';
+      path: Segment[];
+      color: string;
+      evenOdd: boolean;
+      ariaLabel?: string;
+      clip: number | null;
+      className: string | null;
+    }
   | {
       kind: 'text';
       text: string;
@@ -274,12 +282,14 @@ export class GraphicsContext {
   }
 
   /** With 'evenodd', a path of two nested circles fills the ring between them. */
-  fill(fillRule: 'nonzero' | 'evenodd' = 'nonzero'): void {
+  /** Fill the path and optionally label the text it represents. */
+  fill(fillRule: 'nonzero' | 'evenodd' = 'nonzero', ariaLabel?: string): void {
     this.items.push({
       kind: 'fill',
       path: [...this.path],
       color: this.fillsShapes && this.state.fillStyle === '#ffffff' ? '#b3b3b3' : this.state.fillStyle,
       evenOdd: fillRule === 'evenodd',
+      ariaLabel,
       clip: this.state.clip,
       className: this.state.className,
     });
@@ -408,7 +418,12 @@ export class GraphicsContext {
     this.state.className = value;
   }
 
-  private currentFont(): FontFace {
+  /** Current font size in pixels. */
+  get fontSize(): number {
+    return this.state.fontSize;
+  }
+
+  currentFont(): FontFace {
     const face = this.fonts.get(this.state.family)!;
     return this.state.face?.family === face.family ? this.state.face : face;
   }
@@ -418,10 +433,6 @@ export class GraphicsContext {
     const { textAlign, direction } = this.state;
     if (textAlign === 'center') return width / 2;
     return textAlign === 'left' || textAlign === (direction === 'rtl' ? 'end' : 'start') ? 0 : width;
-  }
-
-  shape(text: string): Cluster[] {
-    return this.currentFont().shape(text, this.state.fontSize, this.state);
   }
 
   measureText(text: string): TextMetrics {
@@ -512,7 +523,8 @@ export class GraphicsContext {
     }
     if (item.kind === 'fill') {
       const rule = item.evenOdd ? ' fill-rule="evenodd"' : '';
-      return `<path d="${this.pathData(item.path)}" fill="${item.color}"${rule}/>`;
+      const label = item.ariaLabel === undefined ? '' : `aria-label="${escapeXml(item.ariaLabel)}" `;
+      return `<path ${label}d="${this.pathData(item.path)}" fill="${item.color}"${rule}/>`;
     }
     const matrix = item.matrix.map(fmt).join(' ');
     if (item.kind === 'svg') return `<g transform="matrix(${matrix})">${item.element}</g>`;

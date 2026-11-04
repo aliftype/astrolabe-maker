@@ -266,14 +266,15 @@ describe('GraphicsContext', () => {
   it('lays text out in its direction', () => {
     const ctx = new GraphicsContext(fonts);
     ctx.font = '10px serif';
-    const visualText = () =>
-      ctx
-        .shape('ABC אבג DEF')
-        .map(({ text }) => text)
-        .join('');
-    expect(visualText(), 'from the first strong character').to.equal('ABC גבא DEF');
+    ctx.textAlign = 'left';
+    ctx.fillText('ABC אבג DEF', 0, 0);
+    ctx.direction = 'ltr';
+    ctx.fillText('ABC אבג DEF', 0, 0);
     ctx.direction = 'rtl';
-    expect(visualText()).to.equal('DEF גבא ABC');
+    ctx.fillText('ABC אבג DEF', 0, 0);
+    const [fromFirstStrong, leftToRight, rightToLeft] = outlines(ctx);
+    expect(fromFirstStrong).to.equal(leftToRight);
+    expect(rightToLeft).to.not.equal(leftToRight);
   });
 
   it('measureText measures ink relative to the alignment point', () => {

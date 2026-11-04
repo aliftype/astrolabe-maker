@@ -13,11 +13,28 @@ const arabic = fonts.get('Astrolabe')!;
 
 /** Returns the points of the first filled path, including control points. */
 function outlinePoints(ctx: GraphicsContext): [number, number][] {
-  const d = ctx.toSVG().match(/<path d="([^"]*)" fill=/)![1];
+  const d = ctx.toSVG().match(/<path (?:aria-label="[^"]*" )?d="([^"]*)" fill=/)![1];
   return [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]) => [Number(x), Number(y)]);
 }
 
 describe('SVGToolKit', () => {
+  it('bends circular text whole', () => {
+    const text = 'Made by خالد';
+    const draw = (paint: (ctx: GraphicsContext) => void) => {
+      const ctx = new GraphicsContext(fonts);
+      ctx.font = '10px serif';
+      paint(ctx);
+      return ctx.toSVG();
+    };
+    const face = fonts.get('serif')!;
+    expect(draw((ctx) => SVGToolKit.drawInsideCircularText(ctx, text, 90, 100))).to.equal(
+      draw((ctx) => SVGToolKit.fillBentText(ctx, face, 10, text, Math.PI / 2, 100, -1)),
+    );
+    expect(draw((ctx) => SVGToolKit.drawOutsideCircularText(ctx, text, -90, 100))).to.equal(
+      draw((ctx) => SVGToolKit.fillBentText(ctx, face, 10, text, -Math.PI / 2, 100, 1)),
+    );
+  });
+
   it('labelSizeAtMost returns the largest size that fits, or the smallest if none fits', () => {
     expect([30, 12, 11.9, 8, 7.14, 5.2, 3].map(SVGToolKit.labelSizeAtMost)).to.deep.equal([20, 12, 8, 8, 6, 5, 5]);
   });

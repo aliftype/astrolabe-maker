@@ -170,18 +170,6 @@ export function outputText(
   ctx.restore();
 }
 
-/**
- * Sets up a set of PS routines to print circular text
- *
- * Postscript routine gleefully stolen and modified from the "Blue Book":
- * PostScript Language Tutorial and Cookbook, Adobe Systems Inc.
- */
-const pi = 3.1415923;
-
-function findHalfAngle(width: number, xradius: number): number {
-  return (width / 2 / (2 * xradius * pi)) * 360;
-}
-
 type Point = [x: number, y: number];
 
 /** Splits a Bézier curve, given by its control points, at t with de Casteljau's algorithm. */
@@ -267,8 +255,9 @@ export function fillBentText(
 ): void {
   const glyphs = face.glyphs(text, size, ctx);
   const width = glyphs.reduce((sum, glyph) => sum + glyph.advance, 0);
-  // Outline segments are bent in pieces of at most 0.04 em, each drawn as one curve.
-  const pieceLength = 0.04 * size;
+  // Outline segments are bent in pieces drawn as one curve each, short enough that the circle stays within 0.01 units
+  // of a straight line along them.
+  const pieceLength = Math.sqrt(8 * radius * 0.01);
   ctx.beginPath();
   glyphs.forEach((glyph) => {
     // Bend each mark with the glyph in its cluster that has a nonzero advance.
@@ -314,77 +303,29 @@ export function fillBentText(
       if (type !== 'Z') current = points[points.length - 1];
     }
   });
-  ctx.fill();
+  ctx.fill('nonzero', text);
 }
 
 /**
- * Calls PS routine to print circular text: outsidecircletext
+ * Fills text in the current font outside a circle centred at the origin, the tops of its letters pointing away from it.
  *
  * @param textIn String to be printed
- * @param pointSize Pointsize the string was set to
  * @param angle Angle the text is to be centered on
  * @param radius Radius of the circle
  */
-export function drawOutsideCircularText(
-  ctx: GraphicsContext,
-  textIn: string,
-  pointSize: number,
-  angle: number,
-  radius: number,
-): void {
-  const xradius = radius + pointSize / 4;
-  const chars = ctx.shape(textIn);
-  const width = chars.reduce((sum, char) => sum + char.advance, 0);
-
-  ctx.save();
-  ctx.rotate(toRadians(angle - findHalfAngle(width, xradius)));
-
-  for (const char of chars) {
-    const halfangle = findHalfAngle(char.advance, xradius);
-    ctx.save();
-    ctx.rotate(toRadians(halfangle));
-    ctx.translate(radius, 0);
-    ctx.rotate(toRadians(90));
-    centerText(ctx, char.text, 0, 0);
-    ctx.restore();
-    ctx.rotate(toRadians(2 * halfangle));
-  }
-  ctx.restore();
+export function drawOutsideCircularText(ctx: GraphicsContext, textIn: string, angle: number, radius: number): void {
+  fillBentText(ctx, ctx.currentFont(), ctx.fontSize, textIn, toRadians(angle), radius, 1);
 }
 
 /**
- * Calls PS routine to print circular text: Center Above
+ * Fills text in the current font inside a circle centred at the origin, the tops of its letters pointing toward it.
  *
  * @param textIn String to be printed
- * @param pointSize Pointsize the string was set to
  * @param angle Angle the text is to be centered on
  * @param radius Radius of the circle
  */
-export function drawInsideCircularText(
-  ctx: GraphicsContext,
-  textIn: string,
-  pointSize: number,
-  angle: number,
-  radius: number,
-): void {
-  const xradius = radius - pointSize / 3;
-  const chars = ctx.shape(textIn);
-  const width = chars.reduce((sum, char) => sum + char.advance, 0);
-
-  ctx.save();
-  ctx.rotate(toRadians(angle + findHalfAngle(width, xradius)));
-
-  for (const char of chars) {
-    const halfangle = findHalfAngle(char.advance, xradius);
-    ctx.save();
-    ctx.rotate(toRadians(-halfangle));
-    ctx.translate(radius, 0);
-    ctx.rotate(toRadians(-90));
-    centerText(ctx, char.text, 0, 0);
-    ctx.restore();
-    ctx.rotate(toRadians(-2 * halfangle));
-  }
-  ctx.restore();
+export function drawInsideCircularText(ctx: GraphicsContext, textIn: string, angle: number, radius: number): void {
+  fillBentText(ctx, ctx.currentFont(), ctx.fontSize, textIn, toRadians(angle), radius, -1);
 }
 
 /**
@@ -437,8 +378,8 @@ export function drawCircularScaleNumber(
     fillBentText(ctx, face, size, astrolabe.scaleNumber(n), toRadians(angle), radius, side);
   } else {
     ctx.font = `${size}px serif`;
-    if (side === 1) drawOutsideCircularText(ctx, astrolabe.scaleNumber(n), size, angle, radius);
-    else drawInsideCircularText(ctx, astrolabe.scaleNumber(n), size, angle, radius);
+    if (side === 1) drawOutsideCircularText(ctx, astrolabe.scaleNumber(n), angle, radius);
+    else drawInsideCircularText(ctx, astrolabe.scaleNumber(n), angle, radius);
   }
 }
 

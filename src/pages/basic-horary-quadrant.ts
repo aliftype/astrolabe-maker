@@ -202,13 +202,7 @@ export function printQuadrant(fonts: FontFaceSet, astrolabe: Astrolabe): string 
   //Mark degrees
   ctx.font = `${FONT_SIZES.xSmall}px serif`;
   for (count = 1; count <= 9; count++) {
-    SVGToolKit.drawInsideCircularText(
-      ctx,
-      astrolabe.scaleDigits(count * 10),
-      FONT_SIZES.xSmall,
-      -(-90 + count * 10 - 0.5),
-      392,
-    );
+    SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(count * 10), -(-90 + count * 10 - 0.5), 392);
   }
 
   //Shadow Square
@@ -231,13 +225,7 @@ export function printQuadrant(fonts: FontFaceSet, astrolabe: Astrolabe): string 
   //Mark unequal hours
   ctx.font = `${FONT_SIZES.xSmall}px serif`;
   for (count = 1; count <= 5; count++) {
-    SVGToolKit.drawInsideCircularText(
-      ctx,
-      astrolabe.scaleDigits(count),
-      FONT_SIZES.xSmall,
-      -(-90 + count * 15 + 0.5),
-      380,
-    );
+    SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(count), -(-90 + count * 15 + 0.5), 380);
   }
   ctx.restore();
 
