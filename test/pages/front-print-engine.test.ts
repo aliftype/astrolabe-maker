@@ -226,7 +226,7 @@ describe('FrontPrintEngine', () => {
 
   it('names the minutes of an abjad angle under one degree', () => {
     const a = arabicAstrolabe();
-    a.location.locationName = '';
+    a.showCity = false;
     // London and Quito, as rounded by the city chooser.
     a.location.setLocation('513031N 0000733W');
     expect(FrontPrintEngine.detailedPlateInscription(a)[1]).to.deep.equal([['طول', 'ز', 'دقائق غربي']]);
@@ -253,7 +253,7 @@ describe('FrontPrintEngine', () => {
 
   it('omits zero longitude and time correction on abjad plates', () => {
     const a = arabicAstrolabe();
-    a.location.locationName = '';
+    a.showCity = false;
     a.location.setLocation('000000N 0000000E');
     expect(FrontPrintEngine.detailedPlateInscription(a)).to.deep.equal([[['ساعاته', 'يب']]]);
     a.location.setLocation('300000N 0300000E');
@@ -266,7 +266,7 @@ describe('FrontPrintEngine', () => {
   it('keeps the degree and minute signs with their abjad numbers on English plates', () => {
     const a = new Astrolabe();
     a.textNumerals = 'abjad';
-    a.location.locationName = '';
+    a.showCity = false;
     const labels = () => writtenTexts(FrontPrintEngine.createPlate(fonts, a)).map(({ text }) => text);
     a.location.setLocation('513031N 0000733W');
     expect(labels()).to.include.members(['نا° ل′', 'Longitude: ز′W']);
@@ -278,7 +278,7 @@ describe('FrontPrintEngine', () => {
 
   it('keeps zero degrees and zero time units in decimal inscriptions', () => {
     const a = arabicAstrolabe();
-    a.location.locationName = '';
+    a.showCity = false;
     a.location.setLocation('000000N 0000000E');
     a.textNumerals = 'european';
     expect(FrontPrintEngine.detailedPlateInscription(a)).to.deep.equal([
@@ -314,6 +314,15 @@ describe('FrontPrintEngine', () => {
     );
     expect(city, 'the city without its country').to.include({ direction: 'rtl', lang: 'ar' });
     expect(FrontPrintEngine.createPlate(fonts, a)).to.not.include('مصر');
+  });
+
+  it('omits the city from the plate when disabled, in either language', () => {
+    const a = new Astrolabe();
+    a.showCity = false;
+    expect(writtenTexts(FrontPrintEngine.createPlate(fonts, a)).map(({ text }) => text)).to.not.include('Cairo, Egypt');
+    a.inscriptionLanguage = 'ar';
+    a.location.locationName = 'القاهرة، مصر';
+    expect(FrontPrintEngine.detailedPlateInscription(a).flat(2).join()).to.not.include('القاهرة');
   });
 
   it.each(['ar', 'en'] as const)('uses the chosen plate labels with %s inscriptions', (inscriptionLanguage) => {

@@ -473,6 +473,7 @@ export class Astrolabe {
 
   /** Print time correction on the plate */
   showTimeCorrection: boolean;
+  showCity: boolean;
   showLongitude: boolean;
   /** Print cotangent scale on back */
   showCotangentScale: boolean;
@@ -612,6 +613,7 @@ export class Astrolabe {
     this.showIn3D = false;
     this.showExploded = false;
     this.showTimeCorrection = true;
+    this.showCity = true;
     this.showLongitude = true;
     this.showCotangentScale = true;
     this.concentricCalendar = false;

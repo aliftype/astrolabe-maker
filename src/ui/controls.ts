@@ -333,6 +333,13 @@ export const PLATES_CONTROLS: Control[] = [
   },
   {
     kind: 'checkbox',
+    label: 'plates-city',
+    get: (a) => a.showCity,
+    set: (a, v) => (a.showCity = v),
+    enabled: (a) => !hasPlateRange(a),
+  },
+  {
+    kind: 'checkbox',
     label: 'plates-longitude',
     get: (a) => a.showLongitude,
     set: (a, v) => (a.showLongitude = v),

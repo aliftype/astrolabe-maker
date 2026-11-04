@@ -415,6 +415,7 @@ plates-unequal-hours = اعرض الساعات الزمانية
 plates-twilight-line = اعرض خط الشفق
 plates-all-twilight-lines = اعرض خطوط الشفق الثلاثة
 plates-houses-of-heaven = اعرض البيوت
+plates-city = اعرض المدينة
 plates-longitude = اعرض خط الطول
 plates-time-correction = اعرض تصحيح الوقت
 plates-horizon-plate = أضف صفيحة آفاقية

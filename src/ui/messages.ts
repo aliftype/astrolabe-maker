@@ -302,6 +302,7 @@ export type MessageId =
   | 'plates-twilight-line'
   | 'plates-all-twilight-lines'
   | 'plates-houses-of-heaven'
+  | 'plates-city'
   | 'plates-longitude'
   | 'plates-time-correction'
   | 'plates-horizon-plate'

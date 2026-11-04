@@ -99,7 +99,7 @@ export function detailedPlateInscription(astrolabe: Astrolabe): string[][][] {
       : `${text(wholeHours)}:${text(minutes % 60).padStart(2, text(0))}`;
   const [latitudeWord, longestDayWord] = [plateWord(astrolabe, 'latitude'), plateWord(astrolabe, 'longest-day')];
   const rows: string[][][] = [];
-  if (city.length > 0) {
+  if (astrolabe.showCity && city.length > 0) {
     rows.push([[plateWord(astrolabe, 'city', { city: formatDigits(city, astrolabe.textNumerals) })]]);
   }
   const showLongitude = astrolabe.showLongitude && longitudeValue !== '';
@@ -177,7 +177,7 @@ function labelSimplePlate(ctx: GraphicsContext, astrolabe: Astrolabe, gaps: Meri
   if (label) write(label, y);
   // Put the place name above the latitude and the longitude and time correction below it.
   ctx.font = `${FONT_SIZES.medium}px serif`;
-  if (locationName.length > 0) {
+  if (astrolabe.showCity && locationName.length > 0) {
     write(plateWord(astrolabe, 'city', { city: formatDigits(locationName, astrolabe.textNumerals) }), y - 14);
   }
   let baseline = label ? y : y - 10;

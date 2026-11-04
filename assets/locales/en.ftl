@@ -434,6 +434,7 @@ plates-unequal-hours = Show unequal hours
 plates-twilight-line = Show twilight line
 plates-all-twilight-lines = Show all three twilight lines
 plates-houses-of-heaven = Show houses of heaven
+plates-city = Show city
 plates-longitude = Show longitude
 plates-time-correction = Show time correction
 plates-horizon-plate = Add a horizons plate
