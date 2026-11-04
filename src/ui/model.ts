@@ -382,10 +382,9 @@ async function buildPart(part: ModelPart, renderer: WebGLRenderer): Promise<{ pl
 
 /** Treat white and grey fills as solid material. */
 function filledShapes(page: string): Shape[] {
-  return loader
-    .parse(page)
-    .paths.filter(({ userData }) => ['#ffffff', '#b3b3b3'].includes((userData.style as { fill: string }).fill))
-    .flatMap((path) => path.toShapes());
+  // Remove lines and text before parsing; they make up most of the page.
+  const solid = page.replace(/<path [^>]*>/g, (path) => (/ fill="#(ffffff|b3b3b3)"/.test(path) ? path : ''));
+  return loader.parse(solid).paths.flatMap((path) => path.toShapes());
 }
 
 /** Returns a face of shapes with a page drawn whole on it, the shapes' points being the page's. */
