@@ -18,47 +18,35 @@ menu-help-resources = مراجع عن الأسطرلاب
 menu-help-assembly = تعليمات التركيب
 menu-theme-auto =
     .title = مظهر تلقائي
-    .aria-label = مظهر تلقائي
 menu-theme-light =
     .title = مظهر فاتح
-    .aria-label = مظهر فاتح
 menu-theme-dark =
     .title = مظهر داكن
-    .aria-label = مظهر داكن
 menu-language =
     .title = اللغة
-    .aria-label = اللغة
 menu-language-auto = لغة المتصفح
 
 ## Toolbar
 
 toolbar-save-button =
     .title = احفظ
-    .aria-label = احفظ
 toolbar-print-all-button =
     .title = اطبع الكل
-    .aria-label = اطبع الكل
 toolbar-print-current-button =
     .title = اطبع المنظور الحالي
-    .aria-label = اطبع المنظور الحالي
 toolbar-zoom-out-button =
     .title = صغّر
-    .aria-label = صغّر
 toolbar-zoom-select =
     .aria-label = مستوى التكبير
 toolbar-zoom-level = { $zoom }
 toolbar-zoom-in-button =
     .title = كبّر
-    .aria-label = كبّر
 toolbar-zoom-to-fit-button =
     .title = لائم الصفحة
-    .aria-label = لائم الصفحة
 toolbar-reset-rotation-button =
     .title = صفر التدوير
-    .aria-label = صفر التدوير
 toolbar-full-screen-button =
     .title = املأ الشاشة
-    .aria-label = املأ الشاشة
 
 ## Tabs
 
@@ -99,7 +87,6 @@ tab-quadrants-button =
 
 settings-tab =
     .title = الإعدادات العامة
-    .aria-label = الإعدادات العامة
 location-name = الموقع
 location-name-tooltip =
     .title = اسم الموقع (اختياري)
@@ -460,10 +447,8 @@ plates-latitude-step-tooltip =
     .title = عدد الدرجات بين كل عرض والذي يليه
 plates-places-add =
     .title = أضف مكانًا
-    .aria-label = أضف مكانًا
 plates-places-remove =
     .title = احذف المكان
-    .aria-label = احذف المكان
 plates-altitude-interval = تقسيم المقنطرات
 plates-altitude-interval-tooltip =
     .title = اختر تقسيم المقنطرات بالدرجات

@@ -1,6 +1,7 @@
 ### The interface of the Astrolabe Maker.
 ### Messages with only attributes are used on elements with other content, such as icon buttons and labels
-### containing inputs. .title provides the tooltip; .aria-label provides an accessible name.
+### containing inputs. .title provides the tooltip, which is also the accessible name of an element with no text of
+### its own; .aria-label provides an accessible name that differs from it.
 
 -app-name = Astrolabe Maker
 
@@ -21,16 +22,12 @@ menu-help-assembly = Assembly Instructions
 # The theme button shows the current theme; each click goes on to the next.
 menu-theme-auto =
     .title = Automatic theme
-    .aria-label = Automatic theme
 menu-theme-light =
     .title = Light theme
-    .aria-label = Light theme
 menu-theme-dark =
     .title = Dark theme
-    .aria-label = Dark theme
 menu-language =
     .title = Language
-    .aria-label = Language
 # The other languages are listed by their own names
 menu-language-auto = Browser language
 
@@ -38,16 +35,12 @@ menu-language-auto = Browser language
 
 toolbar-save-button =
     .title = Save
-    .aria-label = Save
 toolbar-print-all-button =
     .title = Print all
-    .aria-label = Print all
 toolbar-print-current-button =
     .title = Print current view
-    .aria-label = Print current view
 toolbar-zoom-out-button =
     .title = Zoom out
-    .aria-label = Zoom out
 toolbar-zoom-select =
     .aria-label = Zoom level
 # Variables:
@@ -55,16 +48,12 @@ toolbar-zoom-select =
 toolbar-zoom-level = { $zoom }
 toolbar-zoom-in-button =
     .title = Zoom in
-    .aria-label = Zoom in
 toolbar-zoom-to-fit-button =
     .title = Zoom to fit
-    .aria-label = Zoom to fit
 toolbar-reset-rotation-button =
     .title = Reset rotation
-    .aria-label = Reset rotation
 toolbar-full-screen-button =
     .title = Full screen
-    .aria-label = Full screen
 
 ## Tabs: each has a panel heading and an icon button
 
@@ -105,7 +94,6 @@ tab-quadrants-button =
 
 settings-tab =
     .title = General settings
-    .aria-label = General settings
 location-name = Location
 location-name-tooltip =
     .title = Name of location (optional)
@@ -478,10 +466,8 @@ plates-latitude-step-tooltip =
     .title = The number of degrees between one latitude and the next
 plates-places-add =
     .title = Add a place
-    .aria-label = Add a place
 plates-places-remove =
     .title = Remove the place
-    .aria-label = Remove the place
 plates-altitude-interval = Altitude degree interval
 plates-altitude-interval-tooltip =
     .title = Set the altitude angle interval
