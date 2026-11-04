@@ -437,8 +437,9 @@ dialog.info h2 {
   grid-row: 2;
 }
 
-.place > label input {
-  grid-column: 3;
+.place > label input,
+.place > label select {
+  grid-column: -2;
 }
 
 .place > p {
@@ -450,6 +451,59 @@ dialog.info h2 {
   width: 1.6rem;
   height: 1.6rem;
   border-radius: 0.4em;
+}
+
+/* Give the font selector and features button together the width of one dropdown. */
+.font-face {
+  grid-template-columns: 1fr auto auto auto auto;
+}
+
+.font-face > label {
+  grid-column: 1 / -2;
+}
+
+.font-face > label select {
+  width: calc(14em - 1.1rem - 0.5em);
+}
+
+/* The label of a select is positioned for its chevron, so what is over it has to be too, to stay above it. */
+.font-face button,
+.font-face > input {
+  position: relative;
+  grid-row: 1;
+}
+
+.font-face > input {
+  grid-column: 2;
+}
+
+.font-face button {
+  grid-column: 3;
+}
+
+.font-face button + button {
+  grid-column: 5;
+  width: 1.1rem;
+}
+
+/* Show the feature list below the button and match the panel styling. */
+.font-face [popover] {
+  inset: auto;
+  margin: 0.25em 0;
+  padding: 0.6em;
+  border: none;
+  border-radius: 0.65em;
+  background: var(--panel);
+  color: inherit;
+  box-shadow: 1px 1px 5px #0006;
+  position-area: block-end span-inline-start;
+  position-try-fallbacks: flip-block;
+}
+
+.font-face [popover]:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
 }
 
 .place svg {
@@ -464,37 +518,6 @@ dialog.info h2 {
 
 .panel h2 + .caption {
   margin-top: 0;
-}
-
-.panel summary {
-  display: flex;
-  align-items: center;
-  gap: 0.2em;
-  list-style: none;
-  cursor: pointer;
-}
-
-.panel summary::-webkit-details-marker {
-  display: none;
-}
-
-.panel summary svg {
-  width: 1.2em;
-  height: 1.2em;
-}
-
-/* Point the chevron down when expanded and along the caption when collapsed. */
-.panel details[open] > summary svg:not(.icon-tabler-chevron-down),
-.panel details:not([open]) > summary .icon-tabler-chevron-down,
-.panel summary .icon-tabler-chevron-left:dir(ltr),
-.panel summary .icon-tabler-chevron-right:dir(rtl) {
-  display: none;
-}
-
-/* Align the section content with its caption after the chevron. */
-.panel details > div {
-  margin-top: 0.6em;
-  padding-inline-start: 1.4em;
 }
 
 .panel hr {
@@ -515,7 +538,7 @@ dialog.info .version {
 .panel select,
 #settingsPanel input:not([type='checkbox']),
 #settingsPanel textarea,
-.place input {
+.place > label input {
   box-sizing: border-box;
   width: 14em;
 }

@@ -133,10 +133,11 @@ signature-calendar-hijri = هجري
 signature-hijri-adjustment = تعديل التاريخ الهجري
 signature-hijri-adjustment-tooltip =
     .title = أيام تضاف إلى تاريخ أم القرى في التوقيع لمراعاة اختلاف بداية الشهور محليًا
-signature-features = خصائص الخط
-signature-features-text = مثل النص
-signature-features-text-tooltip =
-    .title = استعمل خصائص النص للتوقيع
+signature-fonts-text =
+    .title = استعمل خط النصوص
+signature-font = الخط
+signature-font-tooltip =
+    .title = خط التوقيع
 
 ## Inscriptions
 
@@ -168,10 +169,19 @@ inscriptions-abjad-variant-maghribi = مغربي
     .title = أبجد هوز حطي كلمن صعفض قرست ثخذ ظغش
 inscriptions-font = الخط
 inscriptions-font-tooltip =
-    .title = خط الكتابة باللغة المحددة
+    .title = خط نصوص الكتابة
 inscriptions-font-file = أضف ملفًا…
-inscriptions-text-features = خصائص خط النصوص
-inscriptions-number-features = خصائص خط الأعداد
+inscriptions-number-font = خط الأعداد
+inscriptions-number-font-tooltip =
+    .title = خط أعداد الكتابة
+inscriptions-fallback-font =
+    .title = الخط البديل
+inscriptions-fallback-font-add =
+    .title = أضف خطًا بديلًا
+inscriptions-fallback-font-remove =
+    .title = احذف الخط البديل
+inscriptions-font-features =
+    .title = خصائص الخط
 
 ## Options for all pages
 

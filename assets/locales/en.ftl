@@ -146,10 +146,11 @@ signature-calendar-hijri = Hijri
 signature-hijri-adjustment = Hijri date adjustment
 signature-hijri-adjustment-tooltip =
     .title = Days to add to the signature's Umm al-Qura date when local months begin on different days
-signature-features = Font features
-signature-features-text = Same as text
-signature-features-text-tooltip =
-    .title = Use the text's features for the signature
+signature-fonts-text =
+    .title = Use the text font
+signature-font = Font
+signature-font-tooltip =
+    .title = Font for the signature
 
 ## Inscriptions
 
@@ -181,10 +182,19 @@ inscriptions-abjad-variant-maghribi = Maghribi
     .title = أبجد هوز حطي كلمن صعفض قرست ثخذ ظغش
 inscriptions-font = Font
 inscriptions-font-tooltip =
-    .title = Font for inscriptions in the selected language
+    .title = Font for inscription text
 inscriptions-font-file = Add a file…
-inscriptions-text-features = Text font features
-inscriptions-number-features = Number font features
+inscriptions-number-font = Number font
+inscriptions-number-font-tooltip =
+    .title = Font for inscription numbers
+inscriptions-fallback-font =
+    .title = Fallback font
+inscriptions-fallback-font-add =
+    .title = Add a fallback font
+inscriptions-fallback-font-remove =
+    .title = Remove the fallback font
+inscriptions-font-features =
+    .title = Font features
 
 ## Options for all pages
 

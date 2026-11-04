@@ -107,19 +107,18 @@
               <option value="en" data-l10n-id="inscriptions-en"></option>
               <option value="ar" data-l10n-id="inscriptions-ar"></option></select
           ></label>
-          <label data-l10n-id="inscriptions-font-tooltip"
-            ><span data-l10n-id="inscriptions-font"></span>
-            <select id="inscriptionFont"></select
-          ></label>
+          <template id="fontFace">
+            <div class="place font-face">
+              <label>
+                <span></span>
+                <select></select>
+              </label>
+              <div popover></div>
+            </div>
+          </template>
+          <fieldset id="inscriptionFonts"></fieldset>
           <input type="file" id="fontFile" accept=".ttf,.otf" hidden />
-          <details>
-            <summary class="caption"><span data-l10n-id="inscriptions-text-features"></span></summary>
-            <div id="inscriptionFeatures"></div>
-          </details>
-          <details>
-            <summary class="caption"><span data-l10n-id="inscriptions-number-features"></span></summary>
-            <div id="inscriptionNumberFeatures"></div>
-          </details>
+          <fieldset id="numberFonts"></fieldset>
           <h2 data-l10n-id="signature-heading"></h2>
           <label data-l10n-id="signature-name-tooltip"
             ><span data-l10n-id="signature-name"></span> <input id="userName" dir="auto"
@@ -131,13 +130,7 @@
           <label data-l10n-id="signature-hijri-adjustment-tooltip"
             ><span data-l10n-id="signature-hijri-adjustment"></span> <input id="hijriAdjustment" type="number" step="1"
           /></label>
-          <details>
-            <summary class="caption"><span data-l10n-id="signature-features"></span></summary>
-            <label data-l10n-id="signature-features-text-tooltip"
-              ><span data-l10n-id="signature-features-text"></span> <input id="signatureFeaturesText" type="checkbox"
-            /></label>
-            <div id="signatureFeatures"></div>
-          </details>
+          <fieldset id="signatureFonts"></fieldset>
           <h2 id="pagesHeading" data-l10n-id="pages-heading"></h2>
           <h2 data-l10n-id="screen-heading"></h2>
           <svg id="ruler" viewBox="0 0 50 4" aria-hidden="true"></svg>

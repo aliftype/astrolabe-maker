@@ -54,6 +54,7 @@ import kashidaUrl from 'raqim-kashida/kashida_bg.wasm?url';
 import assemblyUrl from '../../assets/reference/Astrolabe_assembly.pdf?url';
 import citiesUrl from '../../assets/data/cities.json?url';
 import settingsIcon from '@tabler/icons/outline/settings.svg?raw';
+import fontFeaturesIcon from '@tabler/icons/outline/menu-2.svg?raw';
 import saveIcon from '@tabler/icons/outline/device-floppy.svg?raw';
 import printIcon from '@tabler/icons/outline/printer.svg?raw';
 import zoomInIcon from '@tabler/icons/outline/plus.svg?raw';
@@ -68,9 +69,6 @@ import languageIcon from '@tabler/icons/outline/world.svg?raw';
 import automaticThemeIcon from '@tabler/icons/filled/contrast.svg?raw';
 import lightThemeIcon from '@tabler/icons/outline/sun.svg?raw';
 import darkThemeIcon from '@tabler/icons/outline/moon.svg?raw';
-import closedIcon from '@tabler/icons/outline/chevron-right.svg?raw';
-import closedRightToLeftIcon from '@tabler/icons/outline/chevron-left.svg?raw';
-import openIcon from '@tabler/icons/outline/chevron-down.svg?raw';
 import dropDownIcon from '@tabler/icons/outline/chevron-down.svg?raw';
 import stepUpIcon from '@tabler/icons/outline/chevron-up.svg?raw';
 import stepDownIcon from '@tabler/icons/outline/chevron-down.svg?raw';
@@ -158,12 +156,14 @@ const signatureTemplate = document.querySelector<HTMLTextAreaElement>('#signatur
 const hijriAdjustment = document.querySelector<HTMLInputElement>('#hijriAdjustment')!;
 const placeTemplate = document.querySelector<HTMLTemplateElement>('#place')!;
 const inscriptionLanguage = document.querySelector<HTMLSelectElement>('#inscriptionLanguage')!;
-const inscriptionFont = document.querySelector<HTMLSelectElement>('#inscriptionFont')!;
+const fontFaceTemplate = document.querySelector<HTMLTemplateElement>('#fontFace')!;
 const fontFile = document.querySelector<HTMLInputElement>('#fontFile')!;
-const inscriptionFeatures = document.querySelector<HTMLDivElement>('#inscriptionFeatures')!;
-const inscriptionNumberFeatures = document.querySelector<HTMLDivElement>('#inscriptionNumberFeatures')!;
-const signatureFeaturesText = document.querySelector<HTMLInputElement>('#signatureFeaturesText')!;
-const signatureFeatures = document.querySelector<HTMLDivElement>('#signatureFeatures')!;
+const signatureFonts = document.querySelector<HTMLFieldSetElement>('#signatureFonts')!;
+/** Let the signature use the text font. */
+const signatureFontsText = localize(
+  Object.assign(document.createElement('input'), { type: 'checkbox' }),
+  'signature-fonts-text',
+);
 const cityList = document.querySelector<HTMLDataListElement>('#cities')!;
 const presets = document.querySelector<HTMLSelectElement>('#presets')!;
 const status = document.querySelector<HTMLParagraphElement>('#status')!;
@@ -587,10 +587,10 @@ inscriptionLanguage.closest('label')!.after(...NUMERALS_CONTROLS.map(createContr
 document.querySelector('#pagesHeading')!.after(...PAGES_CONTROLS.map(createControl));
 
 settingsTab.innerHTML = settingsIcon;
-// The style sheet shows the chevron for the section's state and the writing direction.
-for (const summary of settingsPanel.querySelectorAll('summary'))
-  summary.insertAdjacentHTML('afterbegin', closedIcon + closedRightToLeftIcon + openIcon);
-for (const select of document.querySelectorAll('select:not(.menu select)'))
+for (const select of [
+  ...document.querySelectorAll('select:not(.menu select)'),
+  ...fontFaceTemplate.content.querySelectorAll('select'),
+])
   select.insertAdjacentHTML('afterend', dropDownIcon);
 document.querySelector('#languageMenu')!.insertAdjacentHTML('beforebegin', languageIcon);
 for (const field of document.querySelectorAll<HTMLInputElement>('input[type=number]'))
@@ -687,43 +687,116 @@ document.addEventListener('change', (event) => {
   }
 });
 
-/** Use the first face as the primary font for the selected family and language. */
-function mainFont(family: string): FontFaceInit | undefined {
-  return astrolabe.inscriptionFonts[astrolabe.inscriptionLanguage].find((face) => face.family === family);
+/** Fields, labels and default features for each font family. */
+const FONT_LISTS = [
+  {
+    family: 'serif',
+    fields: document.querySelector<HTMLFieldSetElement>('#inscriptionFonts')!,
+    label: 'inscriptions-font',
+    tooltip: 'inscriptions-font-tooltip',
+    features: INSCRIPTION_FEATURES,
+  },
+  {
+    family: 'numbers',
+    fields: document.querySelector<HTMLFieldSetElement>('#numberFonts')!,
+    label: 'inscriptions-number-font',
+    tooltip: 'inscriptions-number-font-tooltip',
+    features: INSCRIPTION_NUMBER_FEATURES,
+  },
+  {
+    family: 'signature',
+    fields: signatureFonts,
+    label: 'signature-font',
+    tooltip: 'signature-font-tooltip',
+    features: INSCRIPTION_FEATURES,
+  },
+] as const;
+type FontList = (typeof FONT_LISTS)[number];
+
+/** The face to replace once the file loads. */
+let fontFileTarget: { face: FontFaceInit; list: FontList } | undefined;
+
+/** When the signature shares the text font, show that font and disable the selector. */
+function showInscriptionFonts(): void {
+  const table = astrolabe.inscriptionFonts[astrolabe.inscriptionLanguage];
+  const facesOf = (family: string) => table.filter((face) => face.family === family);
+  for (const list of FONT_LISTS) {
+    const faces = facesOf(list.family);
+    const shown = faces.length ? faces : facesOf('serif').slice(0, 1);
+    list.fields.replaceChildren(...shown.map((face, i) => createFontFields(face, list, i === 0)));
+  }
+  const useTextFonts = facesOf('signature').length === 0;
+  signatureFontsText.checked = useTextFonts;
+  signatureFonts.querySelector('button')!.before(signatureFontsText);
+  if (useTextFonts) {
+    for (const control of signatureFonts.querySelectorAll<HTMLSelectElement | HTMLButtonElement>('select, button')) {
+      control.disabled = true;
+    }
+  }
 }
 
-/** Omit separate signature fonts so the signature uses the text fonts. */
-function fontsWithoutSignature(): FontFaceInit[] {
-  return astrolabe.inscriptionFonts[astrolabe.inscriptionLanguage].filter(({ family }) => family !== 'signature');
-}
-
-/** Shows the selected inscription font and separate feature checkboxes for text, numbers and the signature. */
-function showInscriptionFont(): void {
-  const families = [...fonts].map(({ family }) => family).filter((family) => family !== 'Noto Sans Symbols');
+/** Label only the main font. Its button adds a fallback. Each fallback has a remove button. */
+function createFontFields(face: FontFaceInit, list: FontList, isMain: boolean): HTMLDivElement {
+  const fields = fontFaceTemplate.content.firstElementChild!.cloneNode(true) as HTMLDivElement;
+  const label = fields.querySelector('label')!;
+  const select = label.querySelector('select')!;
+  if (isMain) {
+    localize(label, list.tooltip);
+    localize(label.querySelector('span')!, list.label);
+  } else {
+    localize(select, 'inscriptions-fallback-font');
+  }
   // An empty value opens the font chooser.
   const addFontOption = localize(new Option('', ''), 'inscriptions-font-file');
-  inscriptionFont.replaceChildren(addFontOption, ...families.map((family) => new Option(family, family)));
-  inscriptionFont.value = mainFont('serif')!.source;
-  const features = inscriptionFontFeatures();
-  inscriptionFeatures.replaceChildren(...featureCheckboxes(features, mainFont('serif')!.featureSettings));
-  inscriptionNumberFeatures.replaceChildren(...featureCheckboxes(features, mainFont('numbers')!.featureSettings));
-  showSignatureFeatures();
-}
-
-/** Shows signature feature checkboxes, disabled when the signature uses the text's features. */
-function showSignatureFeatures(): void {
-  const signature = mainFont('signature');
-  signatureFeaturesText.checked = !signature;
-  signatureFeatures.replaceChildren(
-    ...featureCheckboxes(inscriptionFontFeatures(), (signature ?? mainFont('serif')!).featureSettings),
+  select.replaceChildren(addFontOption, ...[...fonts].map(({ family }) => new Option(family, family)));
+  select.value = face.source;
+  select.addEventListener('change', () => {
+    if (select.value) {
+      setFontSource(face, list, select.value);
+      return;
+    }
+    // Keep showing the current font until the file loads.
+    select.value = face.source;
+    fontFileTarget = { face, list };
+    fontFile.click();
+  });
+  const features = fields.querySelector<HTMLDivElement>('[popover]')!;
+  const availableFeatures = fontFeatures(face.source);
+  features.replaceChildren(...featureCheckboxes(availableFeatures, face.featureSettings));
+  features.addEventListener('change', () => {
+    face.featureSettings = checkedFeatures(features);
+    changed();
+  });
+  const featuresButton = createIconButton(fontFeaturesIcon, 'inscriptions-font-features');
+  featuresButton.popoverTargetElement = features;
+  featuresButton.disabled = availableFeatures.length === 0;
+  label.after(
+    createChangeButton(
+      isMain ? addIcon : removeIcon,
+      isMain ? 'inscriptions-fallback-font-add' : 'inscriptions-fallback-font-remove',
+      () => {
+        const table = astrolabe.inscriptionFonts[astrolabe.inscriptionLanguage];
+        if (isMain) table.push({ ...face });
+        else table.splice(table.indexOf(face), 1);
+        showInscriptionFonts();
+      },
+    ),
+    featuresButton,
   );
-  for (const checkbox of signatureFeatures.querySelectorAll('input')) checkbox.disabled = !signature;
+  return fields;
 }
 
-/** Returns the features of the inscription font that HarfBuzz does not enable by default. */
-function inscriptionFontFeatures(): { tag: string; name?: string }[] {
-  const font = findFace(fonts, mainFont('serif')!.source);
-  return (font?.features(interfaceLanguage()) ?? []).filter(({ tag }) => !DEFAULT_FEATURES.has(tag));
+/** Reset the features to the new font's defaults. */
+function setFontSource(face: FontFaceInit, list: FontList, source: string): void {
+  face.source = source;
+  face.featureSettings = list.features[source] ?? 'normal';
+  showInscriptionFonts();
+  changed();
+}
+
+/** Returns the features of a font that HarfBuzz does not enable by default. */
+function fontFeatures(source: string): { tag: string; name?: string }[] {
+  return (findFace(fonts, source)?.features(interfaceLanguage()) ?? []).filter(({ tag }) => !DEFAULT_FEATURES.has(tag));
 }
 
 /** Encode checked features as a CSS font-feature-settings value. */
@@ -758,64 +831,35 @@ function setFeatureName(element: HTMLElement, tag: string, fontName: string | un
 }
 
 inscriptionLanguage.value = astrolabe.inscriptionLanguage;
-showInscriptionFont();
+showInscriptionFonts();
 inscriptionLanguage.addEventListener('change', () => {
   const previousLanguage = astrolabe.inscriptionLanguage;
   astrolabe.inscriptionLanguage = inscriptionLanguage.value as InscriptionLanguage;
-  showInscriptionFont();
+  showInscriptionFonts();
   changed();
   translateCityNames(previousLanguage);
 });
-/** Selects a main text and number font with its default features and uses the text font for the signature. */
-function selectInscriptionFont(source: string): void {
-  Object.assign(mainFont('serif')!, { source, featureSettings: INSCRIPTION_FEATURES[source] ?? 'normal' });
-  Object.assign(mainFont('numbers')!, { source, featureSettings: INSCRIPTION_NUMBER_FEATURES[source] ?? 'normal' });
-  astrolabe.inscriptionFonts[astrolabe.inscriptionLanguage] = fontsWithoutSignature();
-  showInscriptionFont();
-  changed();
-}
-inscriptionFont.addEventListener('change', () => {
-  if (!inscriptionFont.value) {
-    // Keep showing the current font until the file loads.
-    inscriptionFont.value = mainFont('serif')!.source;
-    fontFile.click();
-    return;
-  }
-  selectInscriptionFont(inscriptionFont.value);
-});
-inscriptionFeatures.addEventListener('change', () => {
-  mainFont('serif')!.featureSettings = checkedFeatures(inscriptionFeatures);
-  showSignatureFeatures();
-  changed();
-});
-inscriptionNumberFeatures.addEventListener('change', () => {
-  mainFont('numbers')!.featureSettings = checkedFeatures(inscriptionNumberFeatures);
-  changed();
-});
-signatureFeaturesText.addEventListener('change', () => {
-  const textFont = { ...mainFont('serif')!, family: 'signature' };
-  const faces = fontsWithoutSignature();
-  astrolabe.inscriptionFonts[astrolabe.inscriptionLanguage] = signatureFeaturesText.checked
-    ? faces
-    : [...faces, textFont];
-  showSignatureFeatures();
-  changed();
-});
-signatureFeatures.addEventListener('change', () => {
-  mainFont('signature')!.featureSettings = checkedFeatures(signatureFeatures);
+// Start a separate signature font list with the main text font.
+signatureFontsText.addEventListener('change', () => {
+  const language = astrolabe.inscriptionLanguage;
+  const table = astrolabe.inscriptionFonts[language].filter(({ family }) => family !== 'signature');
+  if (!signatureFontsText.checked)
+    table.push({ ...table.find(({ family }) => family === 'serif')!, family: 'signature' });
+  astrolabe.inscriptionFonts[language] = table;
+  showInscriptionFonts();
   changed();
 });
 fontFile.addEventListener('change', async () => {
   const file = fontFile.files?.[0];
-  if (!file) return;
+  if (!file || !fontFileTarget) return;
   const data = await file.arrayBuffer();
   const family = familyName(data) || file.name;
-  const face = new FontFace(family, data);
-  replaceFamily(fonts, face);
-  replaceFamily(pageFonts, face);
+  const loaded = new FontFace(family, data);
+  replaceFamily(fonts, loaded);
+  replaceFamily(pageFonts, loaded);
   fontDatabase?.transaction('fonts', 'readwrite').objectStore('fonts').put({ family, data });
   fontFile.value = '';
-  selectInscriptionFont(family);
+  setFontSource(fontFileTarget.face, fontFileTarget.list, family);
 });
 let cityDataPromise: Promise<City[]> | undefined;
 const citySearches = new Map<string, Promise<CitySearch | undefined>>();
@@ -866,16 +910,24 @@ async function pickCity(input: HTMLInputElement): Promise<Location | undefined> 
   return Location.at(picked.location, (await loadInscriptionCities())?.labelAt(picked.location) ?? picked.label);
 }
 
-function createPlaceFields(place: Location, icon: string, id: MessageId, change: () => void): HTMLDivElement {
-  const fields = placeTemplate.content.firstElementChild!.cloneNode(true) as HTMLDivElement;
-  const [name, coordinates] = fields.querySelectorAll('input');
-  const error = fields.querySelector('p')!;
-  const button = localize(Object.assign(document.createElement('button'), { type: 'button', innerHTML: icon }), id);
+function createIconButton(icon: string, id: MessageId): HTMLButtonElement {
+  return localize(Object.assign(document.createElement('button'), { type: 'button', innerHTML: icon }), id);
+}
+
+function createChangeButton(icon: string, id: MessageId, change: () => void): HTMLButtonElement {
+  const button = createIconButton(icon, id);
   button.addEventListener('click', () => {
     change();
     changed();
   });
-  fields.append(button);
+  return button;
+}
+
+function createPlaceFields(place: Location, icon: string, id: MessageId, change: () => void): HTMLDivElement {
+  const fields = placeTemplate.content.firstElementChild!.cloneNode(true) as HTMLDivElement;
+  const [name, coordinates] = fields.querySelectorAll('input');
+  const error = fields.querySelector('p')!;
+  fields.append(createChangeButton(icon, id, change));
   for (const input of [name, coordinates]) input.addEventListener('focus', preloadCities);
   name.addEventListener('input', async () => {
     // Selecting a city fills in its coordinates and stores its name in the inscription language.
@@ -1137,7 +1189,7 @@ languageMenu.value = savedLanguage ?? 'auto';
 if (languageMenu.selectedIndex < 0) languageMenu.value = 'auto';
 /** Refresh feature names, city names and coordinates after a language change. */
 function localizeFields(): void {
-  showInscriptionFont();
+  showInscriptionFonts();
   showPlace(locationFields, astrolabe.location);
   showPlatePlaces();
 }
