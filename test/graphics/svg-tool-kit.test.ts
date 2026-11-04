@@ -2,14 +2,19 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { Astrolabe } from '../../src/astrolabe.ts';
-import { FontFace } from '../../src/graphics/font.ts';
+import { FontFace, type FontFamily, fontFor } from '../../src/graphics/font.ts';
 import { GraphicsContext } from '../../src/graphics/graphics-context.ts';
 import * as SVGToolKit from '../../src/graphics/svg-tool-kit.ts';
+import { shapeText } from '../../src/graphics/text-layout.ts';
 import { inscriptionText } from '../../src/inscriptions.ts';
 import { ROOT, loadFonts } from '../helpers.ts';
 
 const fonts = loadFonts();
-const arabic = fonts.get('Astrolabe')!;
+const arabic = fontFor(fonts, 'Astrolabe')!;
+const dotless = {
+  primary: new FontFace('Astrolabe', arabic.primary.data, { featureSettings: "'ss01'" }),
+  fallbacks: [],
+};
 
 /** Returns the points of the first filled path, including control points. */
 function outlinePoints(ctx: GraphicsContext): [number, number][] {
@@ -26,7 +31,7 @@ describe('SVGToolKit', () => {
       paint(ctx);
       return ctx.toSVG();
     };
-    const face = fonts.get('serif')!;
+    const face = fontFor(fonts, 'serif', 'en')!;
     expect(draw((ctx) => SVGToolKit.drawInsideCircularText(ctx, text, 90, 100))).to.equal(
       draw((ctx) => SVGToolKit.fillBentText(ctx, face, 10, text, Math.PI / 2, 100, -1)),
     );
@@ -43,7 +48,7 @@ describe('SVGToolKit', () => {
     /** Measure the size and baseline radius of sign names in a 14-unit band. */
     const fit = (featureSettings: string) =>
       SVGToolKit.fitLabelsInBand(
-        new FontFace(arabic.family, arabic.data, { featureSettings }),
+        { primary: new FontFace(arabic.primary.family, arabic.primary.data, { featureSettings }), fallbacks: [] },
         Astrolabe.SIGNS.map((sign) => inscriptionText('ar', 'signs', sign)),
         100,
         114,
@@ -58,17 +63,17 @@ describe('SVGToolKit', () => {
   it('fillBentText preserves text length on a circle', () => {
     const ctx = new GraphicsContext(fonts);
     const text = 'ــــــــــ';
-    const { bottom, top } = arabic.inkBox(text, 10);
+    const { bottom, top } = shapeText(arabic, text, 10).inkBox();
     SVGToolKit.fillBentText(ctx, arabic, 10, text, Math.PI / 2, 30, 1);
     const points = outlinePoints(ctx);
     for (const [x, y] of points) expect(Math.hypot(x, y)).to.be.within(30 + bottom - 0.05, 30 + top + 0.05);
     const angles = points.map(([x, y]) => Math.atan2(y, x));
-    expect(30 * (Math.max(...angles) - Math.min(...angles))).to.be.closeTo(arabic.stringWidth(text, 10), 0.5);
+    expect(30 * (Math.max(...angles) - Math.min(...angles))).to.be.closeTo(shapeText(arabic, text, 10).width, 0.5);
   });
 
   it('fillBentText keeps stem widths', () => {
     const ctx = new GraphicsContext(fonts);
-    const { left, right } = arabic.inkBox('ا', 10);
+    const { left, right } = shapeText(arabic, 'ا', 10).inkBox();
     // At the top of the circle, the stem stands upright.
     SVGToolKit.fillBentText(ctx, arabic, 10, 'ا', -Math.PI / 2, 15, 1);
     const xs = outlinePoints(ctx).map(([x]) => x);
@@ -77,13 +82,13 @@ describe('SVGToolKit', () => {
 
   it('fillBentText bends marks with their base in left-to-right text', () => {
     // In left-to-right text, a mark follows its base, like the grave accent on Ọ̀ in the Yoruba word Ọ̀yọ́.
-    const mada = new FontFace('Mada', readFileSync(`${ROOT}/assets/fonts/mada/Mada.ttf`));
+    const mada = { primary: new FontFace('Mada', readFileSync(`${ROOT}/assets/fonts/mada/Mada.ttf`)), fallbacks: [] };
     const grave = String.fromCodePoint(0x300);
     const letter = `Ọ${grave}`;
     const bend = (text: string) => {
       const ctx = new GraphicsContext(fonts);
       // Align the first letter with its position in isolation.
-      const turn = (mada.stringWidth(text, 20) - mada.stringWidth(letter, 20)) / 2 / 30;
+      const turn = (shapeText(mada, text, 20).width - shapeText(mada, letter, 20).width) / 2 / 30;
       SVGToolKit.fillBentText(ctx, mada, 20, text, -Math.PI / 2 + turn, 30, 1);
       return outlinePoints(ctx);
     };

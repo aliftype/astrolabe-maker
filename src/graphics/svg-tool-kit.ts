@@ -20,7 +20,8 @@
 
 import type { Astrolabe } from '../astrolabe.ts';
 import { toRadians } from '../math/astro-math.ts';
-import type { FontFace, FontFaceSet } from './font.ts';
+import { type FontFaceSet, type FontFamily, fontFor } from './font.ts';
+import { shapeText } from './text-layout.ts';
 import { type GraphicsContext, PAGE_HEIGHT, PAGE_WIDTH } from './graphics-context.ts';
 
 /**
@@ -198,8 +199,8 @@ export function labelSizeAtMost(size: number): number {
 }
 
 /** Centre labels using their combined ink above and below the baseline, excluding marks such as dots. */
-export function inkMiddleWithoutMarks(face: FontFace, labels: string[], size: number): number {
-  const boxes = labels.map((label) => face.inkBoxWithoutMarks(label, size));
+export function inkMiddleWithoutMarks(face: FontFamily, labels: string[], size: number): number {
+  const boxes = labels.map((label) => shapeText(face, label, size).inkBoxWithoutMarks());
   return (Math.max(...boxes.map(({ top }) => top)) + Math.min(...boxes.map(({ bottom }) => bottom))) / 2;
 }
 
@@ -209,7 +210,7 @@ export function inkMiddleWithoutMarks(face: FontFace, labels: string[], size: nu
  * inwards.
  */
 export function fitLabelsInBand(
-  face: FontFace,
+  face: FontFamily,
   labels: string[],
   innerRadius: number,
   outerRadius: number,
@@ -218,10 +219,11 @@ export function fitLabelsInBand(
   maxSize: number,
   side: 1 | -1,
 ): { size: number; baselineRadius: number } {
-  const boxes = labels.map((label) => face.inkBox(label, 12));
+  const shaped = labels.map((label) => shapeText(face, label, 12));
+  const boxes = shaped.map((label) => label.inkBox());
   const top = Math.max(...boxes.map((box) => box.top));
   const bottom = Math.min(...boxes.map((box) => box.bottom));
-  const boxesWithoutMarks = labels.map((label) => face.inkBoxWithoutMarks(label, 12));
+  const boxesWithoutMarks = shaped.map((label) => label.inkBoxWithoutMarks());
   const topWithoutMarks = Math.max(...boxesWithoutMarks.map((box) => box.top));
   const bottomWithoutMarks = Math.min(...boxesWithoutMarks.map((box) => box.bottom));
   const middle = (topWithoutMarks + bottomWithoutMarks) / 2;
@@ -246,14 +248,14 @@ export function fitLabelsInBand(
  */
 export function fillBentText(
   ctx: GraphicsContext,
-  face: FontFace,
+  face: FontFamily,
   size: number,
   text: string,
   angle: number,
   radius: number,
   side: 1 | -1,
 ): void {
-  const glyphs = face.glyphs(text, size, ctx);
+  const glyphs = shapeText(face, text, size, ctx).glyphs();
   const width = glyphs.reduce((sum, glyph) => sum + glyph.advance, 0);
   // Outline segments are bent in pieces drawn as one curve each, short enough that the circle stays within 0.01 units
   // of a straight line along them.
@@ -330,8 +332,8 @@ export function drawInsideCircularText(ctx: GraphicsContext, textIn: string, ang
 
 /**
  * Writes a scale number at the given size with the given function, which draws its label. In abjad, the label runs
- * right to left in the Arabic font with its number features, aligned on the left like digits. Otherwise it is in digits
- * in the serif font.
+ * right to left in the Arabic numbers font, aligned on the left like digits. Otherwise it is in digits in the serif
+ * font.
  */
 export function drawScaleNumber(
   ctx: GraphicsContext,
@@ -346,22 +348,19 @@ export function drawScaleNumber(
     draw(astrolabe.scaleNumber(n));
     return;
   }
-  const face = fonts.get('arabic')!;
   ctx.save();
-  ctx.setFont(face.forNumbers());
-  ctx.font = `${size}px arabic`;
-  ctx.direction = 'rtl';
   ctx.lang = 'ar';
+  ctx.font = `${size}px numbers`;
+  ctx.direction = 'rtl';
   ctx.textAlign = 'left';
   draw(astrolabe.scaleNumber(n));
   ctx.restore();
-  ctx.setFont(face);
 }
 
 /**
  * Writes a scale number along a circle, centred at the given angle in degrees on the given radius, as outside text
- * (side 1) or inside text (side -1). In abjad, the label is bent in the Arabic font with its number features. Otherwise
- * it is in digits in the serif font.
+ * (side 1) or inside text (side -1). In abjad, the label is bent in the Arabic numbers font. Otherwise it is in digits
+ * in the serif font.
  */
 export function drawCircularScaleNumber(
   ctx: GraphicsContext,
@@ -373,19 +372,15 @@ export function drawCircularScaleNumber(
   radius: number,
   side: 1 | -1,
 ): void {
-  if (astrolabe.hasAbjadScales) {
-    const face = fonts.get('arabic')!.forNumbers();
-    fillBentText(ctx, face, size, astrolabe.scaleNumber(n), toRadians(angle), radius, side);
-  } else {
-    ctx.font = `${size}px serif`;
-    if (side === 1) drawOutsideCircularText(ctx, astrolabe.scaleNumber(n), angle, radius);
-    else drawInsideCircularText(ctx, astrolabe.scaleNumber(n), angle, radius);
-  }
+  const face = scaleNumberFace(fonts, astrolabe);
+  fillBentText(ctx, face, size, astrolabe.scaleNumber(n), toRadians(angle), radius, side);
 }
 
-/** Returns the face the scale numbers are drawn in: the Arabic font's number face in abjad, or else the serif font. */
-export function scaleNumberFace(fonts: FontFaceSet, astrolabe: Astrolabe): FontFace {
-  return astrolabe.hasAbjadScales ? fonts.get('arabic')!.forNumbers() : fonts.get('serif')!;
+/** Use the Arabic number font for abjad and the serif font otherwise. */
+export function scaleNumberFace(fonts: FontFaceSet, astrolabe: Astrolabe): FontFamily {
+  return astrolabe.hasAbjadScales
+    ? fontFor(fonts, 'numbers', 'ar')!
+    : fontFor(fonts, 'serif', astrolabe.inscriptionLanguage)!;
 }
 
 /** call as "x y drawSmallX" */

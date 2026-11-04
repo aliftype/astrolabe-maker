@@ -4,9 +4,13 @@ import { initSync as initBidi } from 'bidi';
 import { initSync } from 'raqim-kashida';
 import { expect, vi } from 'vitest';
 import mathFixtures from './fixtures/math.json' with { type: 'json' };
+import { Astrolabe } from '../src/astrolabe.ts';
 import { Location } from '../src/location.ts';
-import { type Direction, FontFace, FontFaceSet } from '../src/graphics/font.ts';
+import { FontFace, FontFaceSet, type FontFamily } from '../src/graphics/font.ts';
 import { GraphicsContext } from '../src/graphics/graphics-context.ts';
+import * as textLayout from '../src/graphics/text-layout.ts';
+import type { Direction } from '../src/graphics/text-layout.ts';
+import { setInscriptionFonts } from '../src/inscriptions.ts';
 
 /** Use tuples for fixture rows containing different types. */
 interface Fixtures extends Omit<typeof mathFixtures, 'isValidLocation' | 'isLegalDate' | 'dominicalLetter'> {
@@ -29,22 +33,21 @@ export function close(actual: number, expected: number | string, message: string
 
 export const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
-/** Returns the bundled fonts, with fallback fonts for the inscriptions and BiDi initialized for their layout. */
+/** Load the bundled fonts and initialise bidirectional layout with the default inscription settings. */
 export function loadFonts(): FontFaceSet {
   initBidi({ module: readFileSync(`${ROOT}/vendor/bidi/bidi_bg.wasm`) });
-  const nimbus = readFileSync(`${ROOT}/assets/fonts/urw-base35/NimbusRoman-Regular.otf`);
-  const astrolabe = readFileSync(`${ROOT}/assets/fonts/astrolabe/Astrolabe.ttf`);
-  const symbols = new FontFace(
-    'Noto Sans Symbols',
-    readFileSync(`${ROOT}/assets/fonts/noto/NotoSansSymbols-Regular.ttf`),
-  );
-  return new FontFaceSet([
-    new FontFace('Nimbus Roman', nimbus, { fallbackFonts: [new FontFace('Astrolabe', astrolabe), symbols] }),
-    symbols,
-    new FontFace('Astrolabe', astrolabe, { fallbackFonts: [new FontFace('Nimbus Roman', nimbus), symbols] }),
-  ])
-    .setGeneric('serif', 'Nimbus Roman')
-    .setGeneric('arabic', 'Astrolabe');
+  const fonts = new FontFaceSet([
+    new FontFace('Nimbus Roman', readFileSync(`${ROOT}/assets/fonts/urw-base35/NimbusRoman-Regular.otf`)),
+    new FontFace('Noto Sans Symbols', readFileSync(`${ROOT}/assets/fonts/noto/NotoSansSymbols-Regular.ttf`)),
+    new FontFace('Astrolabe', readFileSync(`${ROOT}/assets/fonts/astrolabe/Astrolabe.ttf`)),
+  ]);
+  setInscriptionFonts(fonts, new Astrolabe());
+  return fonts;
+}
+
+/** Set features on the primary Arabic inscription font in this family. */
+export function setArabicFeatures(astrolabe: Astrolabe, family: string, featureSettings: string): void {
+  astrolabe.inscriptionFonts.ar.find((face) => face.family === family)!.featureSettings = featureSettings;
 }
 
 /** Collect each text string and its SVG transform. */
@@ -70,7 +73,7 @@ export interface DrawnText {
   text: string;
   matrix: number[];
   size: number;
-  face: FontFace;
+  face: FontFamily;
   textAlign: string;
   direction: Direction;
   lang: string;
@@ -80,7 +83,7 @@ export interface DrawnText {
 export function drawnTexts(draw: () => unknown): DrawnText[] {
   const texts: DrawnText[] = [];
   const { fillText } = GraphicsContext.prototype;
-  const { glyphs } = FontFace.prototype;
+  const { shapeText } = textLayout;
   const fillTextSpy = vi.spyOn(GraphicsContext.prototype, 'fillText').mockImplementation(function (
     this: GraphicsContext,
     text,
@@ -95,21 +98,16 @@ export function drawnTexts(draw: () => unknown): DrawnText[] {
     fillText.call(this, text, x, y);
   });
   // Curved text uses the current graphics context for layout.
-  const glyphsSpy = vi.spyOn(FontFace.prototype, 'glyphs').mockImplementation(function (
-    this: FontFace,
-    text,
-    size,
-    context,
-  ) {
+  const shapeSpy = vi.spyOn(textLayout, 'shapeText').mockImplementation((face, text, size, context, align) => {
     if (context instanceof GraphicsContext) {
       const { textAlign, direction, lang } = context;
-      texts.push({ text, matrix: [], size, face: this, textAlign, direction, lang });
+      texts.push({ text, matrix: [], size, face, textAlign, direction, lang });
     }
-    return glyphs.call(this, text, size, context);
+    return shapeText(face, text, size, context, align);
   });
   draw();
   fillTextSpy.mockRestore();
-  glyphsSpy.mockRestore();
+  shapeSpy.mockRestore();
   return texts;
 }
 

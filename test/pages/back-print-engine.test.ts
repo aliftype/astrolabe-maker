@@ -1,11 +1,20 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { type ArabicMonths, Astrolabe } from '../../src/astrolabe.ts';
-import { FontFaceSet } from '../../src/graphics/font.ts';
+import { FontFaceSet, fontFor } from '../../src/graphics/font.ts';
 import * as SVGToolKit from '../../src/graphics/svg-tool-kit.ts';
+import { shapeText } from '../../src/graphics/text-layout.ts';
 import { setInscriptionFonts } from '../../src/inscriptions.ts';
 import * as BackPrintEngine from '../../src/pages/back-print-engine.ts';
-import { bentOutlines, drawnTexts, loadFonts, loadKashida, uprightTexts, writtenTexts } from '../helpers.ts';
+import {
+  bentOutlines,
+  drawnTexts,
+  loadFonts,
+  loadKashida,
+  setArabicFeatures,
+  uprightTexts,
+  writtenTexts,
+} from '../helpers.ts';
 
 const fonts = loadFonts();
 loadKashida();
@@ -300,8 +309,8 @@ describe('BackPrintEngine', () => {
       a.backScaleLayout = 'cells';
       a.altitudeNumbering = 5;
       if (hasDots) {
-        a.inscriptionFeatures.ar = a.inscriptionFeatures.ar.filter((tag) => tag !== 'ss01');
-        a.inscriptionNumberFeatures.ar = a.inscriptionNumberFeatures.ar.filter((tag) => tag !== 'ss01');
+        setArabicFeatures(a, 'serif', 'normal');
+        setArabicFeatures(a, 'numbers', "'ss02', 'ss05', 'ss06', 'ss07'");
       }
       const faces = new FontFaceSet(fonts);
       setInscriptionFonts(faces, a);
@@ -373,8 +382,8 @@ describe('BackPrintEngine', () => {
     const lengths = drawnTexts(() => BackPrintEngine.createBack(fonts, a))
       .filter(({ text }) => mansionNames.includes(text.replaceAll('ـ', '')))
       .map(({ text, size, face }) => {
-        expect(face.variationSettings, text).to.include('MSHQ');
-        const { left, right } = face.inkBox(text, size);
+        expect(face.primary.variationSettings, text).to.include('MSHQ');
+        const { left, right } = shapeText(face, text, size).inkBox();
         return right - left;
       });
     expect(lengths).to.have.length(28);
@@ -393,7 +402,7 @@ describe('BackPrintEngine', () => {
   });
 
   it('places Arabic qibla city names along their radii, 3 units inside the rim, without overlaps', () => {
-    const face = fonts.get('arabic')!;
+    const face = fontFor(fonts, 'serif', 'ar')!;
     const size = SVGToolKit.FONT_SIZES.xSmall;
     /** Returns whether an edge of either of two convex polygons separates them. */
     const isSeparated = (p: number[][], q: number[][]) =>
@@ -416,8 +425,8 @@ describe('BackPrintEngine', () => {
           const along = ((x - 306) * cos + (y - 396) * sin) / Math.hypot(cos, sin);
           expect(along, `${topRight} ${text}`).to.be.closeTo(a.backInnerRadius - 3, 0.01);
           // The corners of the name's ink, which runs right to left to the start of the text.
-          const width = face.stringWidth(text, size);
-          const { left, right, bottom, top } = face.inkBox(text, size);
+          const width = shapeText(face, text, size).width;
+          const { left, right, bottom, top } = shapeText(face, text, size).inkBox();
           return [
             [left, bottom],
             [right, bottom],
@@ -473,16 +482,16 @@ describe('BackPrintEngine', () => {
     a.bottomRight = '12-shadow-square';
     a.showLunarMansions = true;
     /** Collect straight text and transforms with the same features for words and numbers. */
-    const placements = (features: string[]) => {
-      a.inscriptionFeatures.ar = features;
-      a.inscriptionNumberFeatures.ar = features;
+    const placements = (featureSettings: string) => {
+      setArabicFeatures(a, 'serif', featureSettings);
+      setArabicFeatures(a, 'numbers', featureSettings);
       const faces = new FontFaceSet(fonts);
       setInscriptionFonts(faces, a);
       return writtenTexts(BackPrintEngine.createBack(faces, a));
     };
-    const dotless = placements(['ss01']);
+    const dotless = placements("'ss01'");
     expect(dotless).to.have.length.above(28);
-    expect(placements([])).to.deep.equal(dotless);
+    expect(placements('normal')).to.deep.equal(dotless);
   });
 
   it('curves «صنعه», the name, «سنة» and the Hijri year below the shadow squares', () => {
@@ -509,8 +518,24 @@ describe('BackPrintEngine', () => {
     const [[, words, , , wordsAngle], [, year, , , yearAngle]] = calls;
     expect(wordsAngle).to.be.below(Math.PI / 2);
     expect(yearAngle).to.be.above(Math.PI / 2);
-    expect(words.featureSettings).to.not.equal(year.featureSettings);
-    expect(year.featureSettings).to.equal(words.numberFeatureSettings);
+    expect(words.primary.featureSettings).to.not.equal(year.primary.featureSettings);
+    expect(year.primary.featureSettings).to.equal(words.numberFont!.primary.featureSettings);
+  });
+
+  it('keeps an abjad year in sequence in an English signature using the Arabic number font', () => {
+    const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
+    const a = new Astrolabe();
+    a.textNumerals = 'abjad';
+    a.userName = 'Maker';
+    BackPrintEngine.createBack(fonts, a);
+    const radius = a.backInnerRadius - 24;
+    const calls = fillBentText.mock.calls.filter(([, , , , , baselineRadius]) => baselineRadius === radius);
+    fillBentText.mockRestore();
+    const yearIndex = calls.findIndex(([, face]) => face.primary.family === 'ar numbers');
+    expect(yearIndex, 'the year is in the Arabic number font').to.be.above(0);
+    const angles = calls.map(([, , , , angle]) => angle);
+    // Angles decrease from left to right along the bottom.
+    expect(angles).to.deep.equal([...angles].sort((p, q) => q - p));
   });
 
   it('uses text or signature features for words and number features for the year', () => {
@@ -521,20 +546,20 @@ describe('BackPrintEngine', () => {
     a.userName = 'عبد الكريم المصري';
     const faces = new FontFaceSet(fonts);
     setInscriptionFonts(faces, a);
-    const text = faces.get('arabic')!;
+    const text = fontFor(faces, 'serif', 'ar')!;
     const radius = a.backInnerRadius - 24;
-    for (const [features, featureSettings] of [
-      [null, text.featureSettings],
-      [['ss03'], "'ss03'"],
-    ] as const) {
-      a.signatureFeatures.ar = features && [...features];
+    for (const featureSettings of [text.primary.featureSettings, "'ss03'"]) {
+      if (featureSettings !== text.primary.featureSettings) {
+        a.inscriptionFonts.ar.push({ family: 'signature', source: 'Astrolabe', featureSettings });
+        setInscriptionFonts(faces, a);
+      }
       fillBentText.mockClear();
       BackPrintEngine.createBack(faces, a);
       const [[, words], [, year]] = fillBentText.mock.calls.filter(
         ([, , , , , baselineRadius]) => baselineRadius === radius,
       );
-      expect(words.featureSettings, String(features)).to.equal(featureSettings);
-      expect(year.featureSettings, String(features)).to.equal(text.numberFeatureSettings);
+      expect(words.primary.featureSettings).to.equal(featureSettings);
+      expect(year.primary.featureSettings).to.equal(text.numberFont!.primary.featureSettings);
     }
     fillBentText.mockRestore();
   });
@@ -591,17 +616,17 @@ describe('BackPrintEngine', () => {
     fillBentText.mockRestore();
     const [[, words, size, text], [, year]] = calls;
     expect(text).to.include('ـ');
-    expect(words.variationSettings).to.not.equal('normal');
-    expect(year.variationSettings).to.equal('normal');
+    expect(words.primary.variationSettings).to.not.equal('normal');
+    expect(year.primary.variationSettings).to.equal('normal');
     // The arc where the tops of the letters stay below the shadow squares, but 3 units at each end.
     const side = (a.backInnerRadius - 13) / Math.SQRT2;
     const space = 2 * radius * Math.acos(side / (radius - size)) - 6;
-    const width = calls.reduce((sum, [, face, , run]) => sum + face.stringWidth(run, size), 0);
+    const width = calls.reduce((sum, [, face, , run]) => sum + shapeText(face, run, size).width, 0);
     expect(width).to.be.within(space - 1, space);
   });
 
   it('curves “Made by”, the name, “in” and the year below the shadow squares', () => {
-    const drawInsideCircularText = vi.spyOn(SVGToolKit, 'drawInsideCircularText');
+    const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
     const a = new Astrolabe();
     BackPrintEngine.createBack(fonts, a);
     a.userName = 'Humfrey Cole';
@@ -609,25 +634,34 @@ describe('BackPrintEngine', () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('1574-06-01T12:00:00Z') });
     BackPrintEngine.createBack(fonts, a);
     vi.useRealTimers();
-    const calls = drawInsideCircularText.mock.calls.filter(([, text]) => text.startsWith('Made by'));
-    drawInsideCircularText.mockRestore();
+    const radius = a.backInnerRadius - 11;
+    const calls = fillBentText.mock.calls.filter(([, , , text]) => /^Made by|^1574$/.test(text));
+    fillBentText.mockRestore();
     // Cole’s astrolabe of 1574 is signed “Made by Humfrey Cole” and dated “1574” (Epact 88308). The default name
     // signs nothing.
-    expect(calls.map(([, text, angle, radius]) => [text, angle, radius])).to.deep.equal([
-      ['Made by Humfrey Cole in 1574', 90, a.backInnerRadius - 11],
+    expect(calls.map(([, , , text, , baselineRadius]) => [text, baselineRadius])).to.deep.equal([
+      ['Made by Humfrey Cole in ', radius],
+      ['1574', radius],
     ]);
+    // The line is centred at the bottom.
+    const moment = calls.reduce(
+      (sum, [, face, size, text, angle]) => sum + shapeText(face, text, size).width * (angle - Math.PI / 2),
+      0,
+    );
+    expect(moment).to.be.closeTo(0, 1e-9);
   });
 
   it('fills the name and date in the signature template', () => {
-    const drawInsideCircularText = vi.spyOn(SVGToolKit, 'drawInsideCircularText');
+    const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
     const a = new Astrolabe();
     a.userName = 'Test Owner';
     a.signatureTemplates.en = 'Made by {name} on {day} {month} {year}';
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-26T12:00:00Z') });
     BackPrintEngine.createBack(fonts, a);
     vi.useRealTimers();
-    const texts = drawInsideCircularText.mock.calls.map(([, text]) => text).filter((text) => text.startsWith('Made'));
-    drawInsideCircularText.mockRestore();
-    expect(texts).to.deep.equal(['Made by Test Owner on 26 October 2026']);
+    const radius = a.backInnerRadius - 24;
+    const texts = fillBentText.mock.calls.filter(([, , , , , baselineRadius]) => baselineRadius === radius);
+    fillBentText.mockRestore();
+    expect(texts.map(([, , , text]) => text).join('')).to.equal('Made by Test Owner on 26 October 2026');
   });
 });

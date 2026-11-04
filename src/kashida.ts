@@ -1,6 +1,7 @@
 import { type CompiledPatternSet, builtinPatternSet, findKashidaPoints, segmentJoinedRuns } from 'raqim-kashida';
 
-import type { FontFace } from './graphics/font.ts';
+import { type FontFamily, withVariations } from './graphics/font.ts';
+import { shapeText } from './graphics/text-layout.ts';
 
 /** Insert after the grapheme cluster at `index`. Priorities range from 0 to 9. */
 interface KashidaPoint {
@@ -15,7 +16,7 @@ let simplePatterns: CompiledPatternSet | undefined;
  * Insert one kashida at the highest-priority position in each joined run. Skip runs that can stretch along the
  * supplied font axis. If no position qualifies, return the cleaned text. Initialise raqim-kashida before calling.
  */
-export function insertKashida(text: string, face?: FontFace): string {
+export function insertKashida(text: string, face?: FontFamily): string {
   const boundaries = segmentJoinedRuns(text);
   return Array.from(boundaries.subarray(1), (end, i) => {
     const run = text.slice(boundaries[i], end);
@@ -25,18 +26,18 @@ export function insertKashida(text: string, face?: FontFace): string {
 }
 
 /** Cached faces at both ends of the elongation axis. */
-const AXIS_ENDS = new WeakMap<FontFace, [FontFace, FontFace]>();
+const AXIS_ENDS = new WeakMap<FontFamily, [FontFamily, FontFamily]>();
 
 /** Can the letters stretch without an extra kashida? */
-function stretchesByItself(face: FontFace, text: string): boolean {
-  const axis = face.axes[ELONGATION_AXIS];
+function stretchesByItself(face: FontFamily, text: string): boolean {
+  const axis = face.primary.axes[ELONGATION_AXIS];
   if (!axis) return false;
   if (!AXIS_ENDS.has(face)) {
-    const ends = [axis.min, axis.max].map((value) => face.withVariations(`'${ELONGATION_AXIS}' ${value}`));
-    AXIS_ENDS.set(face, ends as [FontFace, FontFace]);
+    const ends = [axis.min, axis.max].map((value) => withVariations(face, `'${ELONGATION_AXIS}' ${value}`));
+    AXIS_ENDS.set(face, ends as [FontFamily, FontFamily]);
   }
   const [narrowest, widest] = AXIS_ENDS.get(face)!;
-  return widest.stringWidth(text, 1000) - narrowest.stringWidth(text, 1000) > 1;
+  return shapeText(widest, text, 1000).width - shapeText(narrowest, text, 1000).width > 1;
 }
 
 /** Insert a kashida at the best available position in the cleaned run. */
@@ -59,11 +60,11 @@ const ELONGATION_AXIS = 'MSHQ';
  * Stretch the ink to fit the available width. Use the narrowest face if none fits and leave fonts without an
  * elongation axis unchanged.
  */
-export function elongate(face: FontFace, text: string, size: number, maxWidth: number): FontFace {
+export function elongate(face: FontFamily, text: string, size: number, maxWidth: number): FontFamily {
   return elongateWithin(
     face,
     (elongated) => {
-      const { left, right } = elongated.inkBox(text, size);
+      const { left, right } = shapeText(elongated, text, size).inkBox();
       return right - left;
     },
     maxWidth,
@@ -72,13 +73,13 @@ export function elongate(face: FontFace, text: string, size: number, maxWidth: n
 
 /** Choose kashidas and an axis value that fit the text to the requested width. */
 export function stretch(
-  face: FontFace,
+  face: FontFamily,
   text: string,
   size: number,
   maxWidth: number,
-): { text: string; face: FontFace } {
-  const inkWidth = ([withKashidas]: string[], elongated: FontFace) => {
-    const { left, right } = elongated.inkBox(withKashidas, size);
+): { text: string; face: FontFamily } {
+  const inkWidth = ([withKashidas]: string[], elongated: FontFamily) => {
+    const { left, right } = shapeText(elongated, withKashidas, size).inkBox();
     return right - left;
   };
   const {
@@ -93,11 +94,11 @@ export function stretch(
  * try every run. Fit all runs at the same axis value.
  */
 export function stretchWithin(
-  face: FontFace,
+  face: FontFamily,
   texts: string[],
-  width: (texts: string[], elongated: FontFace) => number,
+  width: (texts: string[], elongated: FontFamily) => number,
   maxWidth: number,
-): { texts: string[]; face: FontFace } {
+): { texts: string[]; face: FontFamily } {
   const fill = (withKashidas: string[]) => ({
     texts: withKashidas,
     face: elongateWithin(face, (elongated) => width(withKashidas, elongated), maxWidth),
@@ -110,10 +111,14 @@ export function stretchWithin(
  * Use the largest axis value that fits maxWidth, or the minimum if none fits. Leave fonts without this axis
  * unchanged.
  */
-export function elongateWithin(face: FontFace, width: (elongated: FontFace) => number, maxWidth: number): FontFace {
-  if (!face.axes[ELONGATION_AXIS]) return face;
-  const elongated = (value: number) => face.withVariations(`'${ELONGATION_AXIS}' ${value}`);
-  let { min: low, max: high } = face.axes[ELONGATION_AXIS];
+export function elongateWithin(
+  face: FontFamily,
+  width: (elongated: FontFamily) => number,
+  maxWidth: number,
+): FontFamily {
+  if (!face.primary.axes[ELONGATION_AXIS]) return face;
+  const elongated = (value: number) => withVariations(face, `'${ELONGATION_AXIS}' ${value}`);
+  let { min: low, max: high } = face.primary.axes[ELONGATION_AXIS];
   while (high - low > 0.1) {
     const value = (low + high) / 2;
     if (width(elongated(value)) > maxWidth) high = value;

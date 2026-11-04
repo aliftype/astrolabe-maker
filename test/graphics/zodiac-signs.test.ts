@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { GraphicsContext } from '../../src/graphics/graphics-context.ts';
+import { fontFor } from '../../src/graphics/font.ts';
+import { shapeText } from '../../src/graphics/text-layout.ts';
 import { placeSignAt, placeSignNumAt } from '../../src/graphics/zodiac-signs.ts';
 import { drawnTexts, loadFonts } from '../helpers.ts';
 
@@ -13,10 +15,10 @@ describe('zodiac-signs', () => {
       const [item] = drawnTexts(() => placeSignNumAt(ctx, sign, 100, 200, 0.4, 0.4));
       const text = String.fromCodePoint(0x2647 + sign) + '︎';
       expect(item.text, `sign ${sign}`).to.equal(text);
-      expect(item.face.family).to.equal('Noto Sans Symbols');
+      expect(item.face.primary.family).to.equal('Noto Sans Symbols');
       expect(item.textAlign).to.equal('center');
       expect(item.matrix.slice(0, 5)).to.deep.equal([0.4, 0, 0, 0.4, 100]);
-      const { bottom, top } = fonts.get('Noto Sans Symbols')!.inkBox(text, item.size * 0.4);
+      const { bottom, top } = shapeText(fontFor(fonts, 'Noto Sans Symbols')!, text, item.size * 0.4).inkBox();
       expect(Math.abs(item.matrix[5] - (bottom + top) / 2 - 200), `sign ${sign} is centred`).to.be.lessThan(0.001);
     }
   });

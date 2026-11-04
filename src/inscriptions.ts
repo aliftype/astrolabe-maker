@@ -1,13 +1,10 @@
 import { FluentBundle, FluentResource, type FluentVariable } from '@fluent/bundle';
 
 import type { Astrolabe, InscriptionLanguage, ScaleNumerals, TextNumerals } from './astrolabe.ts';
-import { FontFace, type FontFaceSet } from './graphics/font.ts';
+import { FontFace, type FontFaceInit, type FontFaceSet, findFace, replaceFamily } from './graphics/font.ts';
 import type { InscriptionMessages } from './inscription-messages.ts';
 import arabic from '../assets/inscriptions/ar.ftl?raw';
 import english from '../assets/inscriptions/en.ftl?raw';
-
-/** Generic family for the inscriptions in each language. */
-export const INSCRIPTION_GENERICS: Record<InscriptionLanguage, string> = { en: 'serif', ar: 'arabic' };
 
 /** Set label direction explicitly and keep the editable signature templates free of isolation marks. */
 function createCatalogue(language: InscriptionLanguage, source: string): FluentBundle {
@@ -21,6 +18,8 @@ const INSCRIPTION_CATALOGUES: Record<InscriptionLanguage, FluentBundle> = {
   en: createCatalogue('en', english),
   ar: createCatalogue('ar', arabic),
 };
+
+export const INSCRIPTION_LANGUAGES = Object.keys(INSCRIPTION_CATALOGUES) as InscriptionLanguage[];
 
 /** Write decimal digits in the selected style, keeping signs, spaces and leading zeros. */
 export function formatDigits(value: number | string, numerals: ScaleNumerals | TextNumerals): string {
@@ -65,64 +64,62 @@ export function defaultSignatureTemplate(language: InscriptionLanguage): string 
   return inscriptionText(language, 'signature', 'template', Object.fromEntries(placeholders));
 }
 
-/**
- * Default text features for bundled inscription fonts, by family.
- * Astrolabe: dotless letters (ss01).
- */
-export const INSCRIPTION_FEATURES: Record<string, string[]> = { Astrolabe: ['ss01'] };
+/** Default text features by font family. Use dotless letters (ss01) in Astrolabe. */
+export const INSCRIPTION_FEATURES: Record<string, string> = { Astrolabe: "'ss01'" };
 
 /**
- * Default number features for bundled inscription fonts, by family.
+ * Default features for the numbers of bundled inscription fonts, by family, as in font-feature-settings.
  * Astrolabe: dotless letters (ss01); for abjad numerals, final ḥāʾ, jīm and khāʾ without tails (ss02), alternate
  * isolated and final lām (ss05), long final mīm (ss06) and final yāʾ with its tail turned back (ss07).
  */
-export const INSCRIPTION_NUMBER_FEATURES: Record<string, string[]> = {
-  Astrolabe: ['ss01', 'ss02', 'ss05', 'ss06', 'ss07'],
-};
-
-/** Font fallback order by inscription language. */
-const INSCRIPTION_FALLBACK_FAMILIES: Record<InscriptionLanguage, string[]> = {
-  en: ['Astrolabe', 'Noto Sans Symbols'],
-  ar: ['Nimbus Roman', 'Noto Sans Symbols'],
+export const INSCRIPTION_NUMBER_FEATURES: Record<string, string> = {
+  Astrolabe: "'ss01', 'ss02', 'ss05', 'ss06', 'ss07'",
 };
 
 /**
- * Applies the selected font to all text, with separate features for text and numbers.
- * Replaces the font's face in the set and maps all inscription font aliases to its family.
- * Leaves the font set unchanged if the selected font is missing, and skips fallback fonts that are.
+ * The default fonts of each inscription language. Drawing code asks for a family: `serif` for text, `numbers` for numbers
+ * written as letters and `signature`. The first face of a family is its main font, and the later ones its fallback
+ * fonts. With no `signature` face, the signature takes the `serif` faces.
+ */
+export const DEFAULT_INSCRIPTION_FONTS: Record<InscriptionLanguage, FontFaceInit[]> = {
+  en: [
+    { family: 'serif', source: 'Nimbus Roman', featureSettings: 'normal' },
+    { family: 'serif', source: 'Astrolabe', featureSettings: INSCRIPTION_FEATURES.Astrolabe },
+    { family: 'serif', source: 'Noto Sans Symbols', featureSettings: 'normal' },
+    { family: 'numbers', source: 'Nimbus Roman', featureSettings: 'normal' },
+  ],
+  ar: [
+    { family: 'serif', source: 'Astrolabe', featureSettings: INSCRIPTION_FEATURES.Astrolabe },
+    { family: 'serif', source: 'Nimbus Roman', featureSettings: 'normal' },
+    { family: 'serif', source: 'Noto Sans Symbols', featureSettings: 'normal' },
+    { family: 'numbers', source: 'Astrolabe', featureSettings: INSCRIPTION_NUMBER_FEATURES.Astrolabe },
+  ],
+};
+
+/**
+ * Register families such as "ar serif" from the astrolabe's font table. Missing glyphs fall back to the
+ * remaining faces in the family, then to the serif faces. Text and signatures use the numbers face for digits.
+ * If a saved font is unavailable, use the language's default font.
  */
 export function setInscriptionFonts(fonts: FontFaceSet, astrolabe: Astrolabe): void {
-  const language = astrolabe.inscriptionLanguage;
-  const family = astrolabe.inscriptionFonts[language];
-  const face = fonts.get(family);
-  if (!face) return;
-  const fallbackFonts = INSCRIPTION_FALLBACK_FAMILIES[language].flatMap((fallbackFamily) => {
-    const fallbackFace = fonts.get(fallbackFamily);
-    if (!fallbackFace || fallbackFamily === family) return [];
-    return new FontFace(fallbackFamily, fallbackFace.data, {
-      featureSettings: formatFeatureSettings(INSCRIPTION_FEATURES[fallbackFamily] ?? []),
-      numberFeatureSettings: formatFeatureSettings(INSCRIPTION_NUMBER_FEATURES[fallbackFamily] ?? []),
-    });
-  });
-  fonts.replace(
-    new FontFace(family, face.data, {
-      featureSettings: formatFeatureSettings(astrolabe.inscriptionFeatures[language]),
-      numberFeatureSettings: formatFeatureSettings(astrolabe.inscriptionNumberFeatures[language]),
-      fallbackFonts,
-    }),
-  );
-  for (const generic of Object.values(INSCRIPTION_GENERICS)) fonts.setGeneric(generic, family);
-}
-
-/** Returns OpenType feature tags as the value of font-feature-settings. */
-function formatFeatureSettings(tags: string[]): string {
-  return tags.map((tag) => `'${tag}'`).join(', ') || 'normal';
-}
-
-/** Returns the face of the signature: the inscriptions' face, with the signature's own features unless it takes the text's. */
-export function signatureFace(fonts: FontFaceSet, astrolabe: Astrolabe): FontFace {
-  const language = astrolabe.inscriptionLanguage;
-  const face = fonts.get(INSCRIPTION_GENERICS[language])!;
-  const features = astrolabe.signatureFeatures[language];
-  return features ? face.withFeatures(formatFeatureSettings(features)) : face;
+  const fontOf = (name: string) => findFace(fonts, name);
+  for (const language of INSCRIPTION_LANGUAGES) {
+    const entries = (family: string) => astrolabe.inscriptionFonts[language].filter((entry) => entry.family === family);
+    const [serif, ...serifFallbacks] = entries('serif');
+    const signature = entries('signature');
+    /** Create a face for this language and family. */
+    const faceOf = (family: string, entry: FontFaceInit) => {
+      const source = (fontOf(entry.source) ?? fontOf(DEFAULT_INSCRIPTION_FONTS[language][0].source))!;
+      return new FontFace(`${language} ${family}`, source.data, {
+        featureSettings: entry.featureSettings,
+      });
+    };
+    const addFamily = (family: string, [main, ...familyFallbacks]: FontFaceInit[]) => {
+      const fallbacks = [...familyFallbacks, ...serifFallbacks].map((entry) => faceOf(family, entry));
+      replaceFamily(fonts, faceOf(family, main), ...fallbacks);
+    };
+    addFamily('numbers', entries('numbers'));
+    addFamily('serif', [serif]);
+    addFamily('signature', signature.length ? signature : [serif]);
+  }
 }

@@ -189,8 +189,7 @@ function markRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe
   );
   const [inner, outer] = astrolabe.location.latHemisphere === 'S' ? [names[1], names[0]] : names;
   ctx.save();
-  ctx.font = `${FONT_SIZES.small}px ${isArabic ? 'arabic' : 'serif'}`;
-  ctx.lang = astrolabe.inscriptionLanguage;
+  ctx.font = `${FONT_SIZES.small}px serif`;
   if (isArabic) ctx.direction = 'rtl';
   SVGToolKit.centerText(ctx, inner, (radius(0) + radius(50)) / 2, -19);
   SVGToolKit.centerText(ctx, outer, (radius(0) + radius(-22)) / 2, -19);

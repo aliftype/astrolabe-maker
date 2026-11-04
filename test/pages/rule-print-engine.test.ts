@@ -84,7 +84,7 @@ describe('RulePrintEngine', () => {
       ['ar', ['مسطرة مزدوجة', 'عضادة']],
     ] as const) {
       const a = astrolabeWith({ inscriptionLanguage: language });
-      a.inscriptionFeatures[language] = ['hist'];
+      a.inscriptionFonts[language][0].featureSettings = "'hist'";
       const svg = RulePrintEngine.createCombinedSheet(fonts, a, true);
       for (const name of names) {
         const [element] = svg.match(new RegExp(`<text [^>]*>${name}</text>`))!;

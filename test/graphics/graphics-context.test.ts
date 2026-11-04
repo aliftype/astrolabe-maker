@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { FontFace, FontFaceSet } from '../../src/graphics/font.ts';
+import { FontFace, FontFaceSet, findFace, fontFor, withVariations } from '../../src/graphics/font.ts';
 import { GraphicsContext } from '../../src/graphics/graphics-context.ts';
+import { shapeText } from '../../src/graphics/text-layout.ts';
 import { drawnTexts, loadFonts } from '../helpers.ts';
 
 const fonts = loadFonts();
@@ -173,7 +174,7 @@ describe('GraphicsContext', () => {
     const ctx = new GraphicsContext(fonts);
     ctx.font = '10px serif';
     ctx.fillText('I', 0, 0);
-    const [{ outline, dx, dy }] = fonts.get('serif')!.glyphs('I', 10);
+    const [{ outline, dx, dy }] = shapeText(fontFor(fonts, 'serif', 'en')!, 'I', 10).glyphs();
     const written = (value: number) => String(Number(value.toFixed(3)) + 0);
     const expected = outline.map(
       ({ type, values }) => type + values.map((value, i) => written(i % 2 ? -dy - value : dx + value)).join(' '),
@@ -205,7 +206,7 @@ describe('GraphicsContext', () => {
       return Number(outlines(ctx)[0].match(/^M(-?[\d.]+)/)![1]);
     };
     const left = start('left', 'ltr');
-    const width = fonts.get('serif')!.stringWidth('XII', 10);
+    const width = shapeText(fontFor(fonts, 'serif', 'en')!, 'XII', 10).width;
     expect(start('center', 'ltr')).to.be.closeTo(left - width / 2, 0.001);
     expect(start('right', 'ltr')).to.be.closeTo(left - width, 0.001);
     expect(start('start', 'ltr')).to.equal(left);
@@ -221,7 +222,7 @@ describe('GraphicsContext', () => {
     expect(ctx.measureText('XII').width).to.equal(13.88);
     ctx.font = '30px Noto Sans Symbols';
     const [drawn] = drawnTexts(() => ctx.fillText('\u2648', 0, 0));
-    expect(drawn.face.family).to.equal('Noto Sans Symbols');
+    expect(drawn.face.primary.family).to.equal('Noto Sans Symbols');
     expect(drawn.size).to.equal(30);
     expect(() => {
       ctx.font = '10px Times';
@@ -230,28 +231,66 @@ describe('GraphicsContext', () => {
   });
 
   it("measures and draws text using the selected font face's settings", () => {
-    const faces = new FontFaceSet(fonts);
-    const ctx = new GraphicsContext(faces);
+    const ctx = new GraphicsContext(fonts);
     ctx.font = '10px Astrolabe';
     const width = ctx.measureText('بـا').width;
     ctx.fillText('بـا', 0, 0);
     const settings = { featureSettings: "'ss01', 'ss02'", variationSettings: "'MSHQ' 200" };
-    ctx.setFont(new FontFace('Astrolabe', fonts.get('Astrolabe')!.data, settings));
+    ctx.setFont({ primary: new FontFace('Astrolabe', ctx.currentFont().primary.data, settings), fallbacks: [] }, 10);
     expect(ctx.measureText('بـا').width).to.be.greaterThan(width);
     ctx.fillText('بـا', 0, 0);
     const [before, after] = outlines(ctx);
     expect(after).to.not.equal(before);
   });
 
-  it('draws digits using number features', () => {
-    const data = fonts.get('Astrolabe')!.data;
-    const draw = (numberFeatureSettings: string) => {
-      const ctx = new GraphicsContext(new FontFaceSet([new FontFace('Astrolabe', data, { numberFeatureSettings })]));
-      ctx.font = '10px Astrolabe';
+  it('keeps an elongated label local to the saved drawing state', () => {
+    const ctx = new GraphicsContext(fonts);
+    const other = new GraphicsContext(fonts);
+    for (const c of [ctx, other]) {
+      c.lang = 'ar';
+      c.font = '12px serif';
+    }
+    const original = ctx.currentFont();
+    const text = 'خط الـزوال';
+    const width = ctx.measureText(text).width;
+    const stretched = withVariations(original, "'MSHQ' 45.4");
+    ctx.save();
+    ctx.setFont(stretched, 12);
+    expect(ctx.measureText(text).width).to.be.greaterThan(width);
+    expect(other.measureText(text).width).to.equal(width);
+    expect(fonts.has(stretched.primary)).to.equal(false);
+    ctx.save();
+    ctx.font = '10px numbers';
+    ctx.restore();
+    expect(ctx.currentFont()).to.equal(stretched);
+    ctx.restore();
+    expect(ctx.currentFont()).to.equal(original);
+    expect(ctx.measureText(text).width).to.equal(width);
+  });
+
+  it('draws digits in the number font', () => {
+    const data = findFace(fonts, 'Astrolabe')!.data;
+    const draw = (featureSettings: string) => {
+      const numberFont = new FontFace('ar numbers', data, { featureSettings });
+      const ctx = new GraphicsContext(new FontFaceSet([new FontFace('ar serif', data), numberFont]));
+      ctx.lang = 'ar';
+      ctx.font = '10px serif';
       ctx.fillText('ب ١٢', 0, 0);
       return outlines(ctx);
     };
     expect(draw("'tnum'")).to.not.deep.equal(draw('normal'));
+  });
+
+  it('selects the font family by text language, defaulting to the inscription language', () => {
+    const faceIn = (inscriptionLanguage: string, lang?: string) => {
+      const ctx = new GraphicsContext(fonts, { paperSize: 'letter', inscriptionLanguage });
+      if (lang) ctx.lang = lang;
+      ctx.font = '10px serif';
+      return ctx.currentFont().primary;
+    };
+    expect(faceIn('en').family).to.equal('en serif');
+    expect(faceIn('ar').family).to.equal('ar serif');
+    expect(faceIn('en', 'ar').family, 'set').to.equal('ar serif');
   });
 
   it('measures right-to-left text from the right', () => {
@@ -260,7 +299,35 @@ describe('GraphicsContext', () => {
     ctx.direction = 'rtl';
     ctx.lang = 'ar';
     const { width, actualBoundingBoxRight } = ctx.measureText('عرض');
-    expect(actualBoundingBoxRight).to.equal(fonts.get('Astrolabe')!.inkBox('عرض', 10).right - width);
+    expect(actualBoundingBoxRight).to.equal(shapeText(fontFor(fonts, 'Astrolabe')!, 'عرض', 10).inkBox().right - width);
+  });
+
+  it('preserves Arabic joining and alignment when drawing clusters separately', () => {
+    const ctx = new GraphicsContext(fonts);
+    ctx.lang = 'ar';
+    ctx.direction = 'rtl';
+    ctx.font = '12px serif';
+    const text = 'خط الزوال';
+    const shaped = ctx.shapeText(text);
+    const clusters = shaped.glyphClusters();
+    expect(clusters[0].x).to.equal(-shaped.width);
+    expect(clusters[0].end).to.equal(text.length);
+    expect(clusters.at(-1)!.start).to.equal(0);
+    ctx.fillText(text, 10, 20);
+    ctx.font = '10px Noto Sans Symbols';
+    ctx.textAlign = 'left';
+    for (const cluster of clusters) ctx.fillGlyphRun(cluster, 10, 20);
+    const [whole, ...parts] = outlines(ctx);
+    expect(parts.join('')).to.equal(whole);
+  });
+
+  it('gives spaces an advance and an empty ink rectangle', () => {
+    const ctx = new GraphicsContext(fonts);
+    ctx.font = '12px serif';
+    const shaped = ctx.shapeText(' ');
+    expect(shaped.width).to.be.greaterThan(0);
+    expect(shaped.actualBoundingBox()).to.deep.equal({ left: 0, right: 0, top: 0, bottom: 0 });
+    expect(ctx.shapeText('').glyphRuns()).to.deep.equal([]);
   });
 
   it('lays text out in its direction', () => {
@@ -281,7 +348,7 @@ describe('GraphicsContext', () => {
     const ctx = new GraphicsContext(fonts);
     ctx.font = '1000px Noto Sans Symbols';
     ctx.textAlign = 'center';
-    const ink = fonts.get('Noto Sans Symbols')!.inkBox('\u2648', 1000);
+    const ink = shapeText(fontFor(fonts, 'Noto Sans Symbols')!, '\u2648', 1000).inkBox();
     const m = ctx.measureText('\u2648');
     expect(m.actualBoundingBoxLeft).to.equal(m.width / 2 - ink.left);
     expect(m.actualBoundingBoxRight).to.equal(ink.right - m.width / 2);

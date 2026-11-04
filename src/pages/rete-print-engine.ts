@@ -24,7 +24,8 @@ import { insertKashida, stretch } from '../kashida.ts';
 import { Star } from '../star.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toDegrees, toRadians } from '../math/astro-math.ts';
-import type { Box, FontFace, FontFaceSet } from '../graphics/font.ts';
+import { type FontFaceSet, type FontFamily, fontFor } from '../graphics/font.ts';
+import { type Box, shapeText } from '../graphics/text-layout.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
@@ -484,19 +485,20 @@ function spreadLabels(
 /** Centre the ink at the given point and keep the label upright. */
 function fillInkCentredText(
   ctx: GraphicsContext,
-  face: FontFace,
+  face: FontFamily,
   size: number,
   text: string,
   at: Point,
   along: Point,
 ): void {
-  const { left, right, top, bottom } = face.inkBox(text, size);
+  const shaped = shapeText(face, text, size);
+  const { left, right, top, bottom } = shaped.inkBox();
   // Upright: the tops of the letters point up, or left along a vertical line.
   const isFlipped = along.x < -1e-9 || (Math.abs(along.x) <= 1e-9 && along.y < 0);
   ctx.save();
   ctx.translate(at.x, -at.y);
   ctx.rotate(-Math.atan2(isFlipped ? -along.y : along.y, isFlipped ? -along.x : along.x));
-  SVGToolKit.centerText(ctx, text, face.stringWidth(text, size) / 2 - (left + right) / 2, (top + bottom) / 2);
+  SVGToolKit.centerText(ctx, text, shaped.width / 2 - (left + right) / 2, (top + bottom) / 2);
   ctx.restore();
 }
 
@@ -550,7 +552,7 @@ function lineAlong(edge: Edge): {
  */
 function writeBentName(
   ctx: GraphicsContext,
-  face: FontFace,
+  face: FontFamily,
   size: number,
   name: string,
   centre: Point,
@@ -567,7 +569,7 @@ function writeBentName(
 /** Centre the name at the given bearing in degrees on a circular baseline. Side 1 faces outwards and −1 inwards. */
 function writeBentNameAtRadius(
   ctx: GraphicsContext,
-  face: FontFace,
+  face: FontFamily,
   size: number,
   name: string,
   centre: Point,
@@ -656,12 +658,11 @@ function placeStarPointers(
   const frame = indicatorLineFrame(astrolabe);
   const ring = frame.find(({ kind }) => kind === 'ring')!;
   const isArabic = astrolabe.hasArabicScript;
-  const family = isArabic ? 'arabic' : 'serif';
-  const face = fonts.get(family)!;
+  const face = fontFor(fonts, 'serif', astrolabe.inscriptionLanguage)!;
   const size = STAR_NAME_SIZE;
   const stars = placedStars(astrolabe).map(({ star, at }) => {
     const name = inscriptionText(astrolabe.inscriptionLanguage, 'stars', star.key);
-    const ink = face.inkBox(name, size);
+    const ink = shapeText(face, name, size).inkBox();
     return { name, at, width: ink.right - ink.left + 2 * FLAG.margin, depth: ink.top - ink.bottom + 2 * FLAG.margin };
   });
   const outlines: Point[][] = [];
@@ -811,8 +812,7 @@ function placeStarPointers(
   }
   const draw = () => {
     ctx.save();
-    ctx.font = `${size}px ${family}`;
-    ctx.lang = astrolabe.inscriptionLanguage;
+    ctx.font = `${size}px serif`;
     if (isArabic) ctx.direction = 'rtl';
     ctx.fillStyle = '#ffffff';
     for (const outline of outlines) fillPolygons(ctx, [outline]);
@@ -820,7 +820,7 @@ function placeStarPointers(
     for (const writeName of flagNameWriters) writeName();
     for (const [part, names] of namesOnParts) {
       const inkWidth = (name: string, nameSize: number) => {
-        const { left, right } = face.inkBox(name, nameSize);
+        const { left, right } = shapeText(face, name, nameSize).inkBox();
         return right - left;
       };
       // Each name takes at most a third of the way round a band, or the length of a line, at a smaller size if need
@@ -834,7 +834,7 @@ function placeStarPointers(
           part.band.inner > 0 ? [part.band.inner, part.band.outer] : [part.band.outer - 2 * size, part.band.outer];
         const radius = (inner + outer) / 2;
         const nameSize = fit((2 * Math.PI * radius) / 3);
-        ctx.font = `${nameSize}px ${family}`;
+        ctx.font = `${nameSize}px serif`;
         const targetPositions = names.map(
           ({ at }) =>
             toRadians(bearingOnBand(bearingOf({ x: at.x - centre.x, y: at.y - centre.y }), part.band!)) * radius,
@@ -850,7 +850,7 @@ function placeStarPointers(
         const length = Math.hypot(to.x - from.x, to.y - from.y);
         const along = { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
         const nameSize = fit(length - 2);
-        ctx.font = `${nameSize}px ${family}`;
+        ctx.font = `${nameSize}px serif`;
         const targetPositions = names.map(({ at }) => (at.x - from.x) * along.x + (at.y - from.y) * along.y);
         const widths = names.map(({ name }) => inkWidth(name, nameSize));
         const places = spreadLabels(targetPositions, widths, 2, 0, length);
@@ -1004,7 +1004,7 @@ function zodiac(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe):
   if (useCells) {
     numberEclipticCells(ctx, fonts, astrolabe, zodiacRadius);
   } else {
-    ctx.font = `${FONT_SIZES.xSmall}px serif`;
+    ctx.setFont(SVGToolKit.scaleNumberFace(fonts, astrolabe), FONT_SIZES.xSmall);
     //mark ten degree lines
     marking = isSouthern ? 20 : 10;
     for (i = 0; i < 24; i++) {
@@ -1078,15 +1078,16 @@ function divisionArc(
 /** Centre the ink at the given angle around the origin. */
 function fillInkCentredBentText(
   ctx: GraphicsContext,
-  face: FontFace,
+  face: FontFamily,
   size: number,
   text: string,
   angle: number,
   radius: number,
   side: 1 | -1,
 ): void {
-  const { left, right } = face.inkBox(text, size);
-  const offset = (left + right) / 2 - face.stringWidth(text, size) / 2;
+  const shaped = shapeText(face, text, size);
+  const { left, right } = shaped.inkBox();
+  const offset = (left + right) / 2 - shaped.width / 2;
   SVGToolKit.fillBentText(ctx, face, size, text, angle - (side * offset) / radius, radius, side);
 }
 
@@ -1151,7 +1152,7 @@ function numberEclipticCells(
 
 /** Centre the Arabic sign names facing outwards. Use kashidas to fill each arc with 3 units clear at either end. */
 function labelArabicSigns(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, zodiacRadius: number): void {
-  const face = fonts.get('arabic')!;
+  const face = fontFor(fonts, 'serif', astrolabe.inscriptionLanguage)!;
   const signNames = astrolabe.signNames;
   const names = signNames.map((name) => insertKashida(name));
   const [inner, outer] = [zodiacRadius - ECLIPTIC_RING.width, zodiacRadius - ECLIPTIC_RING.names];
@@ -1299,10 +1300,10 @@ const STAR_NAME_GAP = 1.5;
  * Project stars and select their names and fonts. For curved Arabic names, insert one kashida per joined run and
  * stretch to 1.5 times the widest name.
  */
-function modernReteStars(fonts: FontFaceSet, astrolabe: Astrolabe): { at: Point; name: string; face: FontFace }[] {
+function modernReteStars(fonts: FontFaceSet, astrolabe: Astrolabe): { at: Point; name: string; face: FontFamily }[] {
   const isArabic = astrolabe.hasArabicScript;
   const isElongated = isArabic && astrolabe.hasCurvedStarNames;
-  const face = fonts.get(isArabic ? 'arabic' : 'serif')!;
+  const face = fontFor(fonts, 'serif', astrolabe.inscriptionLanguage)!;
   const t = AstroMath.getT(astrolabe.epochYear);
   const stars = Star.getStarsList(astrolabe.location.latHemisphere).map((star) => {
     const { precessedRA, precessedDec } = AstroMath.precess(star.ra, star.dec, t);
@@ -1317,7 +1318,7 @@ function modernReteStars(fonts: FontFaceSet, astrolabe: Astrolabe): { at: Point;
   const size = FONT_SIZES.small;
   const widest = Math.max(
     ...stars.map(({ name }) => {
-      const { left, right } = face.inkBox(name, size);
+      const { left, right } = shapeText(face, name, size).inkBox();
       return right - left;
     }),
   );
@@ -1330,12 +1331,14 @@ function modernReteStars(fonts: FontFaceSet, astrolabe: Astrolabe): { at: Point;
 /** Start to the right of the star. Try the left if another star or label blocks the way. */
 function drawStars(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   const isArabic = astrolabe.hasArabicScript;
-  const family = isArabic ? 'arabic' : 'serif';
   const size = FONT_SIZES.small;
   const gap = STAR_NAME_GAP;
   const zodiacRadius = (astrolabe.capricornRadius + astrolabe.cancerRadius) / 2;
   const ringCentre = { x: 0, y: astrolabe.capricornRadius - zodiacRadius };
-  const stars = modernReteStars(fonts, astrolabe).map((star) => ({ ...star, ink: star.face.inkBox(star.name, size) }));
+  const stars = modernReteStars(fonts, astrolabe).map((star) => ({
+    ...star,
+    ink: shapeText(star.face, star.name, size).inkBox(),
+  }));
   // Bounds of stars and labels already placed, with y up.
   const taken: Box[] = stars.map(({ at }) => ({ left: at.x - 1, right: at.x + 1, bottom: at.y - 1, top: at.y + 1 }));
   // Returns whether a box comes within a line across, or the gap up or down, of another star's dot or a name.
@@ -1356,8 +1359,7 @@ function drawStars(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolab
     return nearest < zodiacRadius + gap && farthest > zodiacRadius - ECLIPTIC_RING.width - gap;
   };
   ctx.save();
-  ctx.font = `${size}px ${family}`;
-  ctx.lang = astrolabe.inscriptionLanguage;
+  ctx.font = `${size}px serif`;
   if (isArabic) ctx.direction = 'rtl';
   ctx.textAlign = 'left';
   stars.forEach(({ at, name, ink }, i) => {
@@ -1399,7 +1401,6 @@ function drawStars(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolab
  */
 function drawStarsWithCurvedNames(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   const isArabic = astrolabe.hasArabicScript;
-  const family = isArabic ? 'arabic' : 'serif';
   const size = FONT_SIZES.small;
   const gap = STAR_NAME_GAP;
   const edge = astrolabe.innerLimbRadius;
@@ -1461,7 +1462,10 @@ function drawStarsWithCurvedNames(ctx: GraphicsContext, fonts: FontFaceSet, astr
     const distances = outlineOf(place).map((point) => polar(point, ringCentre).distance);
     return Math.min(...distances) < zodiacRadius + gap && Math.max(...distances) > ringInner - gap;
   };
-  const stars = modernReteStars(fonts, astrolabe).map((star) => ({ ...star, ink: star.face.inkBox(star.name, size) }));
+  const stars = modernReteStars(fonts, astrolabe).map((star) => ({
+    ...star,
+    ink: shapeText(star.face, star.name, size).inkBox(),
+  }));
   const placed: { place: LabelArc; outline: Point[] }[] = [];
   // Allow a line's width along the arc and the specified gap across it when checking for nearby stars and names.
   const isCrowded = (place: LabelArc, own: number) => {
@@ -1476,7 +1480,7 @@ function drawStarsWithCurvedNames(ctx: GraphicsContext, fonts: FontFaceSet, astr
     );
   };
   ctx.save();
-  ctx.font = `${size}px ${family}`;
+  ctx.font = `${size}px serif`;
   stars.forEach(({ at, name, face, ink }, i) => {
     const width = ink.right - ink.left;
     // Place the name on the right or, for −1, on the left. Keep it upright by reading clockwise above the circle

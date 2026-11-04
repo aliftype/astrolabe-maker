@@ -19,14 +19,9 @@
  */
 
 import { type AbjadForm, type AbjadVariant, abjad, abjadOnScale } from './abjad.ts';
+import type { FontFaceInit } from './graphics/font.ts';
 import type { InscriptionMessages } from './inscription-messages.ts';
-import {
-  INSCRIPTION_FEATURES,
-  INSCRIPTION_NUMBER_FEATURES,
-  defaultSignatureTemplate,
-  formatDigits,
-  inscriptionText,
-} from './inscriptions.ts';
+import { DEFAULT_INSCRIPTION_FONTS, defaultSignatureTemplate, formatDigits, inscriptionText } from './inscriptions.ts';
 import { Location } from './location.ts';
 import { toRadians } from './math/astro-math.ts';
 
@@ -357,20 +352,8 @@ export class Astrolabe {
   get hasArabicScript(): boolean {
     return new Intl.Locale(this.inscriptionLanguage).maximize().script === 'Arab';
   }
-  /** Font family for inscriptions in each language. */
-  inscriptionFonts: Record<InscriptionLanguage, string> = { en: 'Nimbus Roman', ar: 'Astrolabe' };
-  /** OpenType features enabled for text other than numbers in each inscription language, such as 'ss01'. */
-  inscriptionFeatures: Record<InscriptionLanguage, string[]> = {
-    en: [],
-    ar: [...INSCRIPTION_FEATURES.Astrolabe],
-  };
-  /** OpenType features enabled for numbers in each inscription language, such as 'ss02'. */
-  inscriptionNumberFeatures: Record<InscriptionLanguage, string[]> = {
-    en: [],
-    ar: [...INSCRIPTION_NUMBER_FEATURES.Astrolabe],
-  };
-  /** OpenType features enabled for the signature's text in each inscription language, or null for the text's. */
-  signatureFeatures: Record<InscriptionLanguage, string[] | null> = { en: null, ar: null };
+  /** Font lists by language, in the format of DEFAULT_INSCRIPTION_FONTS. */
+  inscriptionFonts: Record<InscriptionLanguage, FontFaceInit[]> = structuredClone(DEFAULT_INSCRIPTION_FONTS);
   /** Scale labels can use digits, full abjad or single letters. */
   scaleNumerals: ScaleNumerals = 'european';
   /** Numeral style used in the plate inscription and the signature. */

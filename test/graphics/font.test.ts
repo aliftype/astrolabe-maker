@@ -2,18 +2,19 @@ import { readFileSync } from 'node:fs';
 import { bidiRuns } from 'bidi';
 import { describe, expect, it } from 'vitest';
 
-import { type Direction, FontFace, FontFaceSet, familyName } from '../../src/graphics/font.ts';
+import { FontFace, FontFaceSet, type FontFamily, familyName, fontFor } from '../../src/graphics/font.ts';
+import { type Direction, shapeText } from '../../src/graphics/text-layout.ts';
 import { ROOT, close, loadFonts } from '../helpers.ts';
 
 const fonts = loadFonts();
-const font = fonts.get('serif')!;
-const arabic = fonts.get('Astrolabe')!;
-const symbols = fonts.get('Noto Sans Symbols')!;
-const mada = new FontFace('Mada', readFileSync(`${ROOT}/assets/fonts/mada/Mada.ttf`));
+const font = fontFor(fonts, 'Nimbus Roman')!;
+const arabic = fontFor(fonts, 'Astrolabe')!;
+const symbols = fontFor(fonts, 'Noto Sans Symbols')!;
+const mada = { primary: new FontFace('Mada', readFileSync(`${ROOT}/assets/fonts/mada/Mada.ttf`)), fallbacks: [] };
 
 /** Cluster text in visual order. */
-function visualText(face: FontFace, text: string, direction: Direction = 'inherit'): string {
-  const clusters = face.shape(text, 10, { direction, lang: 'inherit' });
+function visualText(face: FontFamily, text: string, direction: Direction = 'inherit'): string {
+  const clusters = shapeText(face, text, 10, { direction, lang: 'inherit' }).glyphClusters();
   return clusters.map((cluster) => cluster.text).join('');
 }
 
@@ -43,7 +44,7 @@ describe('text layout', () => {
   });
 
   it('gives the glyphs in visual order', () => {
-    const glyphs = font.glyphs('ABC אבג', 10, { direction: 'rtl', lang: 'inherit' });
+    const glyphs = shapeText(font, 'ABC אבג', 10, { direction: 'rtl', lang: 'inherit' }).glyphs();
     expect(glyphs.map(({ cluster }) => cluster)).to.deep.equal([6, 5, 4, 3, 0, 1, 2]);
   });
 });
@@ -64,39 +65,52 @@ describe('bidiRuns', () => {
 });
 
 describe('font fallback', () => {
-  const withFallback = (face: FontFace, ...fallbackFonts: FontFace[]) =>
-    new FontFace(face.family, face.data, { fallbackFonts });
-  const outlines = (face: FontFace, text: string, cluster: number) =>
-    face
-      .glyphs(text, 10)
+  const withFallback = (face: FontFamily, ...fallbacks: FontFamily[]) => ({
+    primary: face.primary,
+    fallbacks: fallbacks.map((font) => font.primary),
+  });
+  const outlines = (face: FontFamily, text: string, cluster: number) =>
+    shapeText(face, text, 10)
+      .glyphs()
       .filter((glyph) => glyph.cluster === cluster)
       .map(({ outline }) => outline);
 
   it('falls back for missing glyphs', () => {
-    expect(withFallback(font, arabic).glyphs('ب', 10)).to.deep.equal(arabic.glyphs('ب', 10));
+    expect(shapeText(withFallback(font, arabic), 'ب', 10).glyphs()).to.deep.equal(shapeText(arabic, 'ب', 10).glyphs());
   });
 
   it('tries fallback fonts in order', () => {
     const face = withFallback(font, symbols, arabic);
-    expect(face.glyphs('♈', 10), 'in the first').to.deep.equal(symbols.glyphs('♈', 10));
-    expect(face.glyphs('ب', 10), 'in the second').to.deep.equal(arabic.glyphs('ب', 10));
+    expect(shapeText(face, '♈', 10).glyphs(), 'in the first').to.deep.equal(shapeText(symbols, '♈', 10).glyphs());
+    expect(shapeText(face, 'ب', 10).glyphs(), 'in the second').to.deep.equal(shapeText(arabic, 'ب', 10).glyphs());
+  });
+
+  it('keeps the source ranges and positions of mixed-script runs', () => {
+    const text = 'Jerusalem القدس';
+    const shaped = shapeText(withFallback(font, arabic), text, 12);
+    const runs = shaped.glyphRuns();
+    expect(runs.map(({ start, end }) => text.slice(start, end))).to.deep.equal(['Jerusalem ', 'القدس']);
+    expect(runs[0].x).to.equal(0);
+    expect(runs[1].x).to.equal(runs[0].width);
+    expect(runs[1].x + runs[1].width).to.be.closeTo(shaped.width, 1e-9);
+    expect(runs[1].glyphs()[0].cluster).to.equal(text.length - 1);
   });
 
   it('moves whole clusters to the fallback font in either text direction', () => {
     // Nimbus Roman has a but not fatha, and Astrolabe has ب but not U+0657.
-    expect(withFallback(font, mada).glyphs('aَ', 10)).to.deep.equal(mada.glyphs('aَ', 10));
-    expect(withFallback(arabic, mada).glyphs('بٗ', 10)).to.deep.equal(mada.glyphs('بٗ', 10));
+    expect(shapeText(withFallback(font, mada), 'aَ', 10).glyphs()).to.deep.equal(shapeText(mada, 'aَ', 10).glyphs());
+    expect(shapeText(withFallback(arabic, mada), 'بٗ', 10).glyphs()).to.deep.equal(shapeText(mada, 'بٗ', 10).glyphs());
   });
 
   it('keeps adjacent clusters and the spaces between them together', () => {
     const face = withFallback(font, arabic);
-    expect(arabic.stringWidth(' ', 10), 'spaces of different widths').not.to.equal(font.stringWidth(' ', 10));
-    expect(face.stringWidth('بسم الله', 10)).to.equal(arabic.stringWidth('بسم الله', 10));
+    expect(shapeText(arabic, ' ', 10).width, 'spaces of different widths').not.to.equal(shapeText(font, ' ', 10).width);
+    expect(shapeText(face, 'بسم الله', 10).width).to.equal(shapeText(arabic, 'بسم الله', 10).width);
   });
 
   it('keeps trailing spaces in the original font face', () => {
-    const width = withFallback(font, arabic).stringWidth('بسم ', 10);
-    close(width, arabic.stringWidth('بسم', 10) + font.stringWidth(' ', 10), 'width');
+    const width = shapeText(withFallback(font, arabic), 'بسم ', 10).width;
+    close(width, shapeText(arabic, 'بسم', 10).width + shapeText(font, ' ', 10).width, 'width');
   });
 
   it('joins letters across fonts', () => {
@@ -109,85 +123,109 @@ describe('font fallback', () => {
   });
 
   it('keeps the parts of a right-to-left run in visual order', () => {
-    const glyphs = withFallback(arabic, mada).glyphs('بػم', 10);
+    const glyphs = shapeText(withFallback(arabic, mada), 'بػم', 10).glyphs();
     expect([...new Set(glyphs.map(({ cluster }) => cluster))]).to.deep.equal([2, 1, 0]);
     expect(glyphs.at(-1)!.x + glyphs.at(-1)!.advance).to.be.greaterThan(glyphs[0].x);
   });
 
   it('keeps the primary font’s .notdef when no fallback covers the cluster', () => {
-    const plain = new FontFace(font.family, font.data);
-    expect(withFallback(font, symbols).glyphs('ب', 10)).to.deep.equal(plain.glyphs('ب', 10));
+    const plain = { primary: new FontFace(font.primary.family, font.primary.data), fallbacks: [] };
+    expect(shapeText(withFallback(font, symbols), 'ب', 10).glyphs()).to.deep.equal(shapeText(plain, 'ب', 10).glyphs());
   });
 
   it('measures ink across fonts with different units per em', () => {
-    const box = withFallback(font, arabic).inkBox('ب', 750);
+    const box = shapeText(withFallback(font, arabic), 'ب', 750).inkBox();
     for (const side of ['left', 'right', 'bottom', 'top'] as const)
-      close(box[side], arabic.inkBox('ب', 750)[side], side);
+      close(box[side], shapeText(arabic, 'ب', 750).inkBox()[side], side);
   });
 });
 
-describe('FontFace', () => {
-  it('stringWidth uses the Times-compatible advances', () => {
-    expect(font.stringWidth('XII', 10)).to.equal(13.88);
-    expect(font.stringWidth('40° 58’', 12)).to.equal((500 + 500 + 400 + 250 + 500 + 500 + 333) * 0.012);
+describe('ShapedText', () => {
+  it('width uses the Times-compatible advances', () => {
+    expect(shapeText(font, 'XII', 10).width).to.equal(13.88);
+    expect(shapeText(font, '40° 58’', 12).width).to.equal((500 + 500 + 400 + 250 + 500 + 500 + 333) * 0.012);
   });
 
-  it('shape splits text into clusters', () => {
-    const clusters = font.shape('Sept', 10);
+  it('glyphClusters splits text into clusters', () => {
+    const clusters = shapeText(font, 'Sept', 10).glyphClusters();
     expect(clusters.map((c) => c.text)).to.deep.equal(['S', 'e', 'p', 't']);
     // Se and pt are kerning pairs.
-    expect(clusters.map((c) => c.advance)).to.deep.equal([5.46, 4.44, 4.95, 2.78]);
+    expect(clusters.map((c) => c.width)).to.deep.equal([5.46, 4.44, 4.95, 2.78]);
   });
 
   it('inkBox encloses the glyph outlines', () => {
-    const symbols = fonts.get('Noto Sans Symbols')!;
-    expect(symbols.inkBox('\u2648', 1000)).to.deep.equal({ left: 51, right: 879, bottom: 0, top: 725 });
+    const symbols = fontFor(fonts, 'Noto Sans Symbols')!;
+    expect(shapeText(symbols, '\u2648', 1000).inkBox()).to.deep.equal({ left: 51, right: 879, bottom: 0, top: 725 });
   });
 
   it('inkBox includes marks at their offsets', () => {
     // The dot of ب is a mark below the letter.
-    expect(arabic.inkBox('ب', 750)).to.deep.equal({ left: 0, right: 507, bottom: -125, top: 205 });
+    expect(shapeText(arabic, 'ب', 750).inkBox()).to.deep.equal({ left: 0, right: 507, bottom: -125, top: 205 });
   });
 
   it('shapes text with its feature and variation settings', () => {
-    const dotless = new FontFace('Astrolabe', arabic.data, { featureSettings: "'ss01'" });
-    expect(dotless.inkBox('ب', 750), 'without the dot').to.deep.equal({ left: 0, right: 507, bottom: 0, top: 205 });
-    const elongated = new FontFace('Astrolabe', arabic.data, { variationSettings: "'MSHQ' 200" });
-    expect(elongated.stringWidth('بـا', 10)).to.be.greaterThan(arabic.stringWidth('بـا', 10));
-  });
-
-  it('applies number features to digits and text features to the rest', () => {
-    const tabularFont = new FontFace('Astrolabe', arabic.data, { featureSettings: "'tnum'" });
-    const fontWithTextFeatures = new FontFace('Astrolabe', arabic.data, {
-      featureSettings: "'ss01', 'tnum'",
-      numberFeatureSettings: 'normal',
+    const dotless = {
+      primary: new FontFace('Astrolabe', arabic.primary.data, { featureSettings: "'ss01'" }),
+      fallbacks: [],
+    };
+    expect(shapeText(dotless, 'ب', 750).inkBox(), 'without the dot').to.deep.equal({
+      left: 0,
+      right: 507,
+      bottom: 0,
+      top: 205,
     });
-    const fontWithNumberFeatures = new FontFace('Astrolabe', arabic.data, { numberFeatureSettings: "'tnum'" });
-    expect(fontWithTextFeatures.inkBox('ب', 750).bottom, 'dotless').to.equal(0);
-    expect(fontWithTextFeatures.glyphs('١٢', 10), 'digits without tnum').to.deep.equal(arabic.glyphs('١٢', 10));
-    expect(fontWithNumberFeatures.glyphs('١٢', 10), 'digits with tnum').to.deep.equal(tabularFont.glyphs('١٢', 10));
-    expect(fontWithNumberFeatures.inkBox('ب', 750).bottom, 'dotted').to.be.lessThan(0);
+    const elongated = {
+      primary: new FontFace('Astrolabe', arabic.primary.data, { variationSettings: "'MSHQ' 200" }),
+      fallbacks: [],
+    };
+    expect(shapeText(elongated, 'بـا', 10).width).to.be.greaterThan(shapeText(arabic, 'بـا', 10).width);
   });
 
-  it('forNumbers applies number features to all text', () => {
-    const font = new FontFace('Astrolabe', arabic.data, { numberFeatureSettings: "'ss01'" });
-    expect(font.forNumbers().inkBox('ب', 750).bottom, 'dotless').to.equal(0);
-    expect(font.forNumbers().featureSettings).to.equal("'ss01'");
+  it('uses the number font for digit runs and the text font elsewhere', () => {
+    const numberFont = {
+      primary: new FontFace('Astrolabe', arabic.primary.data, { featureSettings: "'tnum'" }),
+      fallbacks: [],
+    };
+    const face = {
+      primary: new FontFace('Astrolabe', arabic.primary.data, { featureSettings: "'ss01'" }),
+      fallbacks: [],
+      numberFont,
+    };
+    expect(shapeText(face, 'ب', 750).inkBox().bottom, 'dotless').to.equal(0);
+    expect(shapeText(face, '١٢', 10).glyphs(), 'digits with tnum').to.deep.equal(
+      shapeText(numberFont, '١٢', 10).glyphs(),
+    );
+    expect(shapeText(numberFont, '١٢', 10).glyphs(), 'tnum changes them').not.to.deep.equal(
+      shapeText(arabic, '١٢', 10).glyphs(),
+    );
+  });
+
+  it('keeps the digits of a run in visual order', () => {
+    const face = { ...font, numberFont: font };
+    const clusters = (text: string) =>
+      shapeText(face, text, 10)
+        .glyphs()
+        .map(({ cluster }) => cluster);
+    expect(clusters('A12B'), 'left to right').to.deep.equal([0, 1, 2, 3]);
+    // N'Ko digits stay in the same right-to-left run as the surrounding letters.
+    expect(clusters('ߊ߁ߊ'), 'right to left').to.deep.equal([2, 1, 0]);
   });
 
   it("glyphs returns each glyph's outline and advance in px", () => {
-    const glyphs = font.glyphs('AV', 100);
+    const glyphs = shapeText(font, 'AV', 100).glyphs();
     expect(glyphs.map(({ x }) => x)).to.deep.equal([0, glyphs[0].advance]);
-    expect(glyphs[0].advance + glyphs[1].advance).to.be.closeTo(font.stringWidth('AV', 100), 1e-9);
+    expect(glyphs[0].advance + glyphs[1].advance).to.be.closeTo(shapeText(font, 'AV', 100).width, 1e-9);
     const xs = glyphs[0].outline.flatMap(({ values }) => values.filter((_, i) => i % 2 === 0));
-    const { left, right } = font.inkBox('A', 100);
+    const { left, right } = shapeText(font, 'A', 100).inkBox();
     expect([Math.min(...xs), Math.max(...xs)]).to.deep.equal([left, right]);
   });
+});
 
+describe('FontFace', () => {
   it('features returns names in the requested language or English', () => {
     const findFeature = (language: string, tag: string) =>
-      arabic.features(language).find((feature) => feature.tag === tag);
-    const tags = arabic.features('ar').map(({ tag }) => tag);
+      arabic.primary.features(language).find((feature) => feature.tag === tag);
+    const tags = arabic.primary.features('ar').map(({ tag }) => tag);
     expect(tags).to.include.members(['init', 'ss01', 'ss02', 'ss03', 'ss04', 'ss05', 'ss06', 'ss07']);
     expect(findFeature('ar', 'ss01')).to.deep.equal({ tag: 'ss01', name: 'حروف مهملة (بلا نقاط)' });
     expect(findFeature('fr', 'ss01'), 'English fallback').to.deep.equal({ tag: 'ss01', name: 'Dot-less Letter Forms' });
@@ -195,19 +233,27 @@ describe('FontFace', () => {
   });
 
   it('familyName reads the family name from font data', () => {
-    expect(familyName(arabic.data)).to.equal('Astrolabe');
+    expect(familyName(arabic.primary.data)).to.equal('Astrolabe');
   });
 });
 
 describe('FontFaceSet', () => {
-  it('keeps distinct faces in a family and supports generic aliases', () => {
-    const elongated = new FontFace('Astrolabe', arabic.data, { variationSettings: "'MSHQ' 200" });
-    const set = new FontFaceSet(fonts).add(elongated).add(elongated);
-    expect(set.get('arabic')).to.equal(arabic);
-    expect(fonts.get('arabic')).to.equal(arabic);
-    expect(set.get('serif')!.family).to.equal('Nimbus Roman');
-    expect([...set]).to.deep.equal([...fonts, elongated]);
+  it('keeps distinct faces in the same family and adds each face only once', () => {
+    const original = arabic.primary;
+    const elongated = new FontFace(original.family, original.data, { variationSettings: "'MSHQ' 200" });
+    const set = new FontFaceSet([original]).add(elongated).add(original);
+    expect(set.size).to.equal(2);
+    expect([...set]).to.deep.equal([original, elongated]);
+    expect(set.has(original)).to.equal(true);
     expect(set.delete(elongated)).to.equal(true);
-    expect(set.has(arabic)).to.equal(true);
+    expect(set.has(original)).to.equal(true);
+    expect(set.has(elongated)).to.equal(false);
+  });
+
+  it('falls back to the unqualified family when a language-specific face is missing', () => {
+    const set = new FontFaceSet([font.primary, new FontFace('ar serif', arabic.primary.data)]);
+    expect(fontFor(set, 'serif', 'ar')!.primary.family).to.equal('ar serif');
+    expect(fontFor(set, 'serif', 'en')).to.equal(undefined);
+    expect(fontFor(set, 'Nimbus Roman', 'ar')!.primary).to.equal(font.primary);
   });
 });

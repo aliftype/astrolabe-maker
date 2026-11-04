@@ -19,20 +19,15 @@
  */
 
 import { Astrolabe } from '../astrolabe.ts';
-import {
-  type SignaturePlaceholder,
-  formatDigits,
-  inscriptionText,
-  signatureFace,
-  signaturePlaceholders,
-} from '../inscriptions.ts';
+import { type SignaturePlaceholder, formatDigits, inscriptionText, signaturePlaceholders } from '../inscriptions.ts';
 import { elongate, insertKashida, stretch, stretchWithin } from '../kashida.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toRadians } from '../math/astro-math.ts';
 import { InterSect } from '../math/inter-sect.ts';
 import * as ArcsOfTheSigns from './arcs-of-the-signs.ts';
 import * as SineGrid from './sine-grid.ts';
-import type { FontFace, FontFaceSet } from '../graphics/font.ts';
+import { type FontFaceSet, type FontFamily, fontFor } from '../graphics/font.ts';
+import { shapeText } from '../graphics/text-layout.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
@@ -152,7 +147,7 @@ function buildCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: 
   if (useCells) {
     labelDayCells(ctx, fonts, astrolabe, numberInner, calendarRadius - 5, angleOfDay);
   } else {
-    ctx.font = `${FONT_SIZES.xSmall}px serif`; // label tens of days
+    ctx.setFont(SVGToolKit.scaleNumberFace(fonts, astrolabe), FONT_SIZES.xSmall); // label tens of days
     totalDays = 0;
     for (count = 0; count <= 11; count++) {
       for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
@@ -284,7 +279,7 @@ function buildConcentricCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, a
   if (useCells) {
     labelDayCells(ctx, fonts, astrolabe, numberInner, calendarRadius - 5, angleOfDay);
   } else {
-    ctx.font = `${FONT_SIZES.xSmall}px serif`; // label tens of days
+    ctx.setFont(SVGToolKit.scaleNumberFace(fonts, astrolabe), FONT_SIZES.xSmall); // label tens of days
     totalDays = 0;
     for (count = 0; count <= 11; count++) {
       for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
@@ -1047,7 +1042,7 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astr
     if (useCells) {
       labelZodiacCells(ctx, fonts, astrolabe, degreeInner, tickInner);
     } else {
-      ctx.font = `${FONT_SIZES.xSmall}px serif`;
+      ctx.setFont(SVGToolKit.scaleNumberFace(fonts, astrolabe), FONT_SIZES.xSmall);
       for (count = 0; count <= 11; count++) {
         for (count1 = 1; count1 <= 3; count1++) {
           SVGToolKit.drawOutsideCircularText(
@@ -1065,7 +1060,7 @@ function buildBackLimb(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astr
   if (useCells) {
     labelAltitudeCells(ctx, fonts, astrolabe, outerRadius - 5 - shift);
   } else {
-    ctx.font = `${FONT_SIZES.xSmall}px serif`;
+    ctx.setFont(SVGToolKit.scaleNumberFace(fonts, astrolabe), FONT_SIZES.xSmall);
     const interval = astrolabe.altitudeNumbering;
     for (count = interval; count <= 90; count += interval) {
       SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleNumber(count), -(count - 1), outerRadius - 4);
@@ -1237,7 +1232,7 @@ function labelArabicSigns(
   innerRadius: number,
   outerRadius: number,
 ): void {
-  const face = fonts.get('arabic')!;
+  const face = fontFor(fonts, 'serif', astrolabe.inscriptionLanguage)!;
   const signNames = astrolabe.signNames;
   const names = signNames.map((name) => insertKashida(name));
   const { size, baselineRadius } = SVGToolKit.fitLabelsInBand(
@@ -1265,7 +1260,7 @@ function labelArabicSigns(
  * the names with kashidas to a common length of two thirds of the cell or the longest name, whichever is greater.
  */
 function labelArabicMansions(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, radius: number): void {
-  const face = fonts.get('arabic')!;
+  const face = fontFor(fonts, 'serif', astrolabe.inscriptionLanguage)!;
   const signNames = astrolabe.signNames;
   const signs = signNames.map((name) => insertKashida(name));
   const { size, baselineRadius } = SVGToolKit.fitLabelsInBand(
@@ -1291,8 +1286,9 @@ function labelArabicMansions(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe
   const [inner, outer] = [radius - 55, radius - 20];
   const mansionNames = astrolabe.lunarMansionNames;
   const names = mansionNames.map((name) => insertKashida(name));
-  const boxes = names.map((name) => face.inkBox(name, 1));
-  const boxesWithoutMarks = names.map((name) => face.inkBoxWithoutMarks(name, 1));
+  const shaped = names.map((name) => shapeText(face, name, 1));
+  const boxes = shaped.map((name) => name.inkBox());
+  const boxesWithoutMarks = shaped.map((name) => name.inkBoxWithoutMarks());
   const topWithoutMarks = Math.max(...boxesWithoutMarks.map(({ top }) => top));
   const bottomWithoutMarks = Math.min(...boxesWithoutMarks.map(({ bottom }) => bottom));
   const inkMiddle = (topWithoutMarks + bottomWithoutMarks) / 2;
@@ -1306,24 +1302,21 @@ function labelArabicMansions(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe
       (outer - inner - 6) / inkWidth,
     ),
   );
-  const narrowest = names.map((name) => elongate(face, name, nameSize, 0).inkBox(name, nameSize));
+  const narrowest = names.map((name) => shapeText(elongate(face, name, nameSize, 0), name, nameSize).inkBox());
   const length = Math.max(((outer - inner) * 2) / 3 - 3, ...narrowest.map(({ left, right }) => right - left));
   const middle = outer - 3 - length / 2;
   ctx.save();
-  ctx.font = `${nameSize}px arabic`;
   ctx.direction = 'rtl';
-  ctx.lang = astrolabe.inscriptionLanguage;
   mansionNames.forEach((name, mansion) => {
     // Rotate the cell so the Arabic name starts at the wider, outer end.
     const angle = 180 - (mansion + 0.5) * 6.43;
     const stretched = stretch(face, name, nameSize, length);
-    ctx.setFont(stretched.face);
     ctx.save();
+    ctx.setFont(stretched.face, nameSize);
     ctx.rotate(toRadians(angle));
     SVGToolKit.centerText(ctx, stretched.text, middle, inkMiddle * nameSize);
     ctx.restore();
   });
-  ctx.setFont(face);
   ctx.restore();
 }
 
@@ -1331,8 +1324,7 @@ function labelArabicMansions(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe
 const SHADOW_NUMBERING: Record<number, number> = { 7: 1, 10: 2, 12: 3 };
 
 /**
- * Writes numbers of a straight scale right to left in the scale numerals, with the Arabic font's number features: each
- * centred on its x, on the baseline that centres the ink of all of them, without their marks, on its y.
+ * Centre each number on its x coordinate and use a common baseline that centres the ink without marks on y.
  */
 function centerScaleNumbers(
   ctx: GraphicsContext,
@@ -1341,17 +1333,13 @@ function centerScaleNumbers(
   size: number,
   numbers: [value: number, x: number, y: number][],
 ): void {
-  const face = fonts.get('arabic')!;
-  const numberFace = face.forNumbers();
   const labels = numbers.map(([value]) => astrolabe.scaleNumber(value));
-  const inkMiddle = SVGToolKit.inkMiddleWithoutMarks(numberFace, labels, size);
+  const face = SVGToolKit.scaleNumberFace(fonts, astrolabe);
+  const inkMiddle = SVGToolKit.inkMiddleWithoutMarks(face, labels, size);
   ctx.save();
-  ctx.direction = 'rtl';
-  ctx.lang = 'ar';
-  ctx.setFont(numberFace);
-  ctx.font = `${size}px arabic`;
+  if (astrolabe.hasArabicScript || astrolabe.hasAbjadScales) ctx.direction = 'rtl';
+  ctx.setFont(face, size);
   numbers.forEach(([, x, y], i) => SVGToolKit.centerText(ctx, labels[i], x, y + inkMiddle));
-  ctx.setFont(face);
   ctx.restore();
 }
 
@@ -1367,14 +1355,14 @@ function numberShadowSquare(
   units: number,
   sign: 1 | -1,
 ): void {
-  const face = fonts.get('arabic')!;
   const band = side - 9;
   const step = SHADOW_NUMBERING[units];
   const numbers: [value: number, x: number, y: number][] = [];
   for (let value = step; value < units; value += step) {
     numbers.push([value, (sign * band * value) / units, band], [value, sign * band, (band * value) / units]);
   }
-  const { left, right } = face.forNumbers().inkBoxWithoutMarks(astrolabe.scaleNumber(units), FONT_SIZES.small);
+  const numberFace = SVGToolKit.scaleNumberFace(fonts, astrolabe);
+  const { left, right } = shapeText(numberFace, astrolabe.scaleNumber(units), FONT_SIZES.small).inkBoxWithoutMarks();
   numbers.push([units, sign * (band - (right - left) / 2 - 1.5), band]);
   centerScaleNumbers(ctx, fonts, astrolabe, FONT_SIZES.small, numbers);
 }
@@ -1387,26 +1375,25 @@ function labelArabicShadowSquare(
   side: number,
   sign: 1 | -1,
 ): void {
-  const face = fonts.get('arabic')!;
+  const face = fontFor(fonts, 'serif', astrolabe.inscriptionLanguage)!;
   ctx.save();
   ctx.direction = 'rtl';
-  ctx.lang = astrolabe.inscriptionLanguage;
-  ctx.font = `${FONT_SIZES.medium}px arabic`;
   const labels = namesOfShadows(astrolabe);
-  const ascent = Math.max(...labels.map((label) => face.inkBox(insertKashida(label), FONT_SIZES.medium).top));
+  const ascent = Math.max(
+    ...labels.map((label) => shapeText(face, insertKashida(label), FONT_SIZES.medium).inkBox().top),
+  );
   // Start the labels beyond the lunar mansions arc, which crosses their baseline.
   const baseline = side - 15;
   const start = astrolabe.showLunarMansions ? Math.sqrt(baseline ** 2 - (baseline - ascent) ** 2) + 2 : 2;
   const length = side - 17 - ascent - start;
   labels.forEach((label, i) => {
     const stretched = stretch(face, label, FONT_SIZES.medium, length);
-    ctx.setFont(stretched.face);
     ctx.save();
+    ctx.setFont(stretched.face, FONT_SIZES.medium);
     if (i) ctx.rotate(toRadians(-90 * sign));
     SVGToolKit.centerText(ctx, stretched.text, (i ? -sign : sign) * (start + length / 2), baseline);
     ctx.restore();
   });
-  ctx.setFont(face);
   ctx.restore();
 }
 
@@ -1429,7 +1416,7 @@ function labelArabicMonths(
   outerRadius: number,
   angleOfDay: (day: number) => number,
 ): void {
-  const face = fonts.get('arabic')!;
+  const face = fontFor(fonts, 'serif', astrolabe.inscriptionLanguage)!;
   const monthNames = astrolabe.monthNames;
   const names = monthNames.map((name) => insertKashida(name));
   // Fit every name within February, the shortest month.
@@ -1541,43 +1528,38 @@ function labelBack(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolab
   /** Space the signature baselines 1.25 em apart. */
   const lineRadius = (i: number) => radius - 1.25 * size * (lines.length - 1 - i);
 
-  if (astrolabe.hasArabicScript) {
-    const words = signatureFace(fonts, astrolabe);
-    const numbers = words.forNumbers();
-    // The lines end on the same radii, where the tops of the first line's letters stay below the shadow squares.
-    const halfAngle = Math.acos(Math.min(1, shadowSquareSide(astrolabe) / (lineRadius(0) - size)));
-    lines.forEach((parts, line) => {
-      const baselineRadius = lineRadius(line);
-      /** Returns the runs of the line: its words, as given, in the given face, and its numbers in the number face. */
-      const runsIn = (texts: string[], face: FontFace) =>
-        parts
-          .map((part, i) => (i % 2 ? { text: part, face: numbers } : { text: texts[i / 2], face }))
-          .filter(({ text }) => text);
-      const lineWidth = (texts: string[], face: FontFace) =>
-        runsIn(texts, face).reduce((sum, run) => sum + run.face.stringWidth(run.text, size), 0);
-      // Leave 3 units at each end of the arc.
-      const space = 2 * baselineRadius * halfAngle - 6;
-      const texts = parts.filter((_, i) => i % 2 === 0);
-      const stretched = astrolabe.hasStretchedSignature
-        ? stretchWithin(words, texts, lineWidth, space)
-        : { texts, face: words };
-      const runs = runsIn(stretched.texts, stretched.face);
-      // Centre the right-to-left runs at the bottom.
-      const widths = runs.map(({ text, face }) => face.stringWidth(text, size));
-      let right = widths.reduce((sum, width) => sum + width, 0) / 2;
-      runs.forEach(({ text, face }, i) => {
-        const angle = toRadians(90) - (right - widths[i] / 2) / baselineRadius;
-        SVGToolKit.fillBentText(ctx, face, size, text, angle, baselineRadius, -1);
-        right -= widths[i];
-      });
+  const language = astrolabe.inscriptionLanguage;
+  const isRtl = astrolabe.hasArabicScript;
+  const words = fontFor(fonts, 'signature', language)!;
+  // Always use the Arabic number font for abjad.
+  const numbersLanguage = astrolabe.textNumerals === 'abjad' ? 'ar' : language;
+  const numbers = fontFor(fonts, 'numbers', numbersLanguage)!;
+  // The lines end on the same radii, where the tops of the first line's letters stay below the shadow squares.
+  const halfAngle = Math.acos(Math.min(1, shadowSquareSide(astrolabe) / (lineRadius(0) - size)));
+  lines.forEach((parts, line) => {
+    const baselineRadius = lineRadius(line);
+    /** Returns the runs of the line: its words, as given, in the given face, and its numbers in the number face. */
+    const runsIn = (texts: string[], face: FontFamily) =>
+      parts
+        .map((part, i) => (i % 2 ? { text: part, face: numbers } : { text: texts[i / 2], face }))
+        .filter(({ text }) => text);
+    const lineWidth = (texts: string[], face: FontFamily) =>
+      runsIn(texts, face).reduce((sum, run) => sum + shapeText(run.face, run.text, size).width, 0);
+    // Leave 3 units at each end of the arc.
+    const space = 2 * baselineRadius * halfAngle - 6;
+    const texts = parts.filter((_, i) => i % 2 === 0);
+    const stretched =
+      isRtl && astrolabe.hasStretchedSignature ? stretchWithin(words, texts, lineWidth, space) : { texts, face: words };
+    const runs = runsIn(stretched.texts, stretched.face);
+    // Lay the runs out from the start of the line, centred at the bottom.
+    const widths = runs.map(({ text, face }) => shapeText(face, text, size).width);
+    let start = widths.reduce((sum, width) => sum + width, 0) / 2;
+    runs.forEach(({ text, face }, i) => {
+      const middle = (isRtl ? 1 : -1) * (start - widths[i] / 2);
+      SVGToolKit.fillBentText(ctx, face, size, text, toRadians(90) - middle / baselineRadius, baselineRadius, -1);
+      start -= widths[i];
     });
-  } else {
-    const face = fonts.get('serif')!;
-    ctx.setFont(signatureFace(fonts, astrolabe));
-    ctx.font = `${size}px serif`;
-    lines.forEach((parts, line) => SVGToolKit.drawInsideCircularText(ctx, parts.join(''), 90, lineRadius(line)));
-    ctx.setFont(face);
-  }
+  });
 }
 
 function drawEOT(ctx: GraphicsContext, astrolabe: Astrolabe): void {

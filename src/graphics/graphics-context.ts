@@ -1,5 +1,6 @@
 import type { PaperSize } from '../astrolabe.ts';
-import type { Direction, FontFace, FontFaceSet } from './font.ts';
+import { type FontFaceSet, type FontFamily, fontFor } from './font.ts';
+import { type Direction, type Glyph, type GlyphRun, type ShapedText, shapeText } from './text-layout.ts';
 
 export type Matrix = [a: number, b: number, c: number, d: number, e: number, f: number];
 
@@ -15,8 +16,6 @@ type Segment =
   | { type: 'Q'; x1: number; y1: number; x: number; y: number }
   | { type: 'C'; x1: number; y1: number; x2: number; y2: number; x: number; y: number }
   | { type: 'Z' };
-
-type TextAlign = 'start' | 'end' | 'left' | 'right' | 'center';
 
 export interface TextMetrics {
   width: number;
@@ -74,10 +73,10 @@ interface GraphicsState {
   font: string;
   fontSize: number;
   family: string;
-  face?: FontFace;
+  faces?: FontFamily;
   direction: Direction;
   lang: string;
-  textAlign: TextAlign;
+  textAlign: CanvasTextAlign;
   clip: number | null;
   /** CSS class of the enclosing SVG group, or null. */
   className: string | null;
@@ -149,11 +148,18 @@ export class GraphicsContext {
   /** Use grey fills for solid parts. */
   fillsShapes: boolean;
 
-  /** Creates a page context with the given paper size and optional grey fills for the parts. */
-  constructor(fonts: FontFaceSet, page: { paperSize: PaperSize; fillsShapes?: boolean } = { paperSize: 'letter' }) {
+  /**
+   * Creates a page context with the given paper size and inscription language, plus optional grey fills for parts.
+   * Text uses the inscription language unless another language is specified.
+   */
+  constructor(
+    fonts: FontFaceSet,
+    page: { paperSize: PaperSize; fillsShapes?: boolean; inscriptionLanguage?: string } = { paperSize: 'letter' },
+  ) {
     this.fonts = fonts;
     this.paperSize = page.paperSize;
     this.fillsShapes = page.fillsShapes ?? false;
+    this.state.lang = page.inscriptionLanguage ?? 'en';
   }
 
   private transform(x: number, y: number): Point {
@@ -367,11 +373,6 @@ export class GraphicsContext {
     if (Number.isFinite(offset)) this.state.dashOffset = offset;
   }
 
-  /** Select a variation for this context only. */
-  setFont(face: FontFace): void {
-    this.state.face = face;
-  }
-
   get font(): string {
     return this.state.font;
   }
@@ -379,17 +380,27 @@ export class GraphicsContext {
   /** Font size in px, followed by the family of a face in the font set. */
   set font(value: string) {
     const match = /^(\d*\.?\d+(?:e[-+]?\d+)?)px (.+)$/.exec(value);
-    if (!match || !this.fonts.get(match[2])) throw new Error(`Unknown font ${value}`);
+    const faces = match && fontFor(this.fonts, match[2], this.state.lang);
+    if (!faces) throw new Error(`Unknown font ${value}`);
     this.state.font = value;
     this.state.fontSize = Number(match[1]);
     this.state.family = match[2];
+    this.state.faces = faces;
   }
 
-  get textAlign(): TextAlign {
+  /** Save and restore the font variation with the other drawing settings. */
+  setFont(faces: FontFamily, size: number): void {
+    this.state.font = `${size}px ${faces.primary.family}`;
+    this.state.fontSize = size;
+    this.state.family = faces.primary.family;
+    this.state.faces = faces;
+  }
+
+  get textAlign(): CanvasTextAlign {
     return this.state.textAlign;
   }
 
-  set textAlign(value: TextAlign) {
+  set textAlign(value: CanvasTextAlign) {
     this.state.textAlign = value;
   }
 
@@ -401,12 +412,13 @@ export class GraphicsContext {
     this.state.direction = value;
   }
 
-  /** The language of text, such as 'ar', or 'inherit'. */
+  /** Text language, such as 'ar', also determines the font. */
   get lang(): string {
     return this.state.lang;
   }
 
   set lang(value: string) {
+    if (value !== this.state.lang) this.state.faces = undefined;
     this.state.lang = value;
   }
 
@@ -423,42 +435,42 @@ export class GraphicsContext {
     return this.state.fontSize;
   }
 
-  currentFont(): FontFace {
-    const face = this.fonts.get(this.state.family)!;
-    return this.state.face?.family === face.family ? this.state.face : face;
+  /** Resolve the family again when the language changes. */
+  currentFont(): FontFamily {
+    return (this.state.faces ??= fontFor(this.fonts, this.state.family, this.state.lang)!);
   }
 
-  /** Measure the alignment offset from the left edge of the text. */
-  private alignmentPoint(width: number): number {
-    const { textAlign, direction } = this.state;
-    if (textAlign === 'center') return width / 2;
-    return textAlign === 'left' || textAlign === (direction === 'rtl' ? 'end' : 'start') ? 0 : width;
+  shapeText(text: string): ShapedText {
+    return shapeText(this.currentFont(), text, this.fontSize, this.state, this.textAlign);
   }
 
   measureText(text: string): TextMetrics {
-    const font = this.currentFont();
-    const width = font.stringWidth(text, this.state.fontSize, this.state);
-    const ink = font.inkBox(text, this.state.fontSize, this.state);
-    const origin = this.alignmentPoint(width);
+    const shaped = this.shapeText(text);
+    const box = shaped.actualBoundingBox();
     return {
-      width,
-      actualBoundingBoxLeft: origin - ink.left,
-      actualBoundingBoxRight: ink.right - origin,
-      actualBoundingBoxAscent: ink.top,
-      actualBoundingBoxDescent: -ink.bottom,
+      width: shaped.width,
+      actualBoundingBoxLeft: -box.left,
+      actualBoundingBoxRight: box.right,
+      actualBoundingBoxAscent: -box.top,
+      actualBoundingBoxDescent: box.bottom,
     };
   }
 
-  /** Draws the outlines of the text's glyphs; text with no ink, such as spaces, draws nothing. */
   fillText(text: string, x: number, y: number): void {
-    const font = this.currentFont();
-    const glyphs = font.glyphs(text, this.state.fontSize, this.state);
-    const origin = this.alignmentPoint(glyphs.reduce((width, { advance }) => width + advance, 0));
+    this.fillGlyphs(text, this.shapeText(text).glyphs(), x, y);
+  }
+
+  /** Draw a run or cluster at its position in the original text. */
+  fillGlyphRun(run: GlyphRun, x: number, y: number): void {
+    this.fillGlyphs(run.text, run.glyphs(), x, y);
+  }
+
+  private fillGlyphs(text: string, glyphs: Glyph[], x: number, y: number): void {
     // Glyphs use y up and SVG uses y down.
     const outlines = glyphs
       .flatMap((glyph) =>
         glyph.outline.map(({ type, values }) => {
-          const point = values.map((value, i) => fmt(i % 2 ? -glyph.dy - value : glyph.x + glyph.dx + value - origin));
+          const point = values.map((value, i) => fmt(i % 2 ? -glyph.dy - value : glyph.x + glyph.dx + value));
           return type + point.join(' ');
         }),
       )

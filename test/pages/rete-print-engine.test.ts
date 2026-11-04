@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { Astrolabe, type InscriptionLanguage, type ReteType } from '../../src/astrolabe.ts';
-import type { Box } from '../../src/graphics/font.ts';
 import type { GraphicsContext } from '../../src/graphics/graphics-context.ts';
 import * as SVGToolKit from '../../src/graphics/svg-tool-kit.ts';
+import { fontFor } from '../../src/graphics/font.ts';
+import { type Box, shapeText } from '../../src/graphics/text-layout.ts';
 import { inscriptionText } from '../../src/inscriptions.ts';
 import { insertKashida } from '../../src/kashida.ts';
 import * as AstroMath from '../../src/math/astro-math.ts';
@@ -107,11 +108,11 @@ function curvedNameCentre(a: Astrolabe, radius: number): Point {
 function curvedStarNames(a: Astrolabe): { name: string; bearing: number; radius: number; side: number; ink: Box }[] {
   const names = Star.getStarsList(a.location.latHemisphere).map((star) => starName(a.inscriptionLanguage, star));
   const bent = vi.spyOn(SVGToolKit, 'fillBentText');
-  const serif = fonts.get('serif')!;
+  const serif = fontFor(fonts, 'serif', a.inscriptionLanguage)!;
   const circular: { name: string; bearing: number; radius: number; side: number; ink: Box }[] = [];
   /** Record circular labels and the current font size on the selected side. */
   const recordOn = (side: 1 | -1) => (ctx: GraphicsContext, name: string, angle: number, radius: number) => {
-    circular.push({ name, bearing: angle + 90, radius, side, ink: serif.inkBox(name, ctx.fontSize) });
+    circular.push({ name, bearing: angle + 90, radius, side, ink: shapeText(serif, name, ctx.fontSize).inkBox() });
   };
   const outside = vi.spyOn(SVGToolKit, 'drawOutsideCircularText').mockImplementation(recordOn(1));
   const inside = vi.spyOn(SVGToolKit, 'drawInsideCircularText').mockImplementation(recordOn(-1));
@@ -122,7 +123,7 @@ function curvedStarNames(a: Astrolabe): { name: string; bearing: number; radius:
       bearing: (angle * 180) / Math.PI + 90,
       radius,
       side,
-      ink: face.inkBox(text, size),
+      ink: shapeText(face, text, size).inkBox(),
     })),
     ...circular,
   ];
@@ -311,14 +312,14 @@ describe('RetePrintEngine', () => {
         const a = classicReteAstrolabe(location);
         a.reteType = 'modern';
         a.inscriptionLanguage = language;
-        const face = fonts.get(language === 'ar' ? 'arabic' : 'serif')!;
+        const face = fontFor(fonts, 'serif', language)!;
         const zodiacRadius = (a.capricornRadius + a.cancerRadius) / 2;
         // The ring's centre, from the centre of the page with y down.
         const centre = { x: 0, y: zodiacRadius - a.capricornRadius };
         const svg = RetePrintEngine.createRete(fonts, a);
         for (const { text: name, x, y } of uprightTexts(svg)) {
           // The name's ink, from the ring's centre.
-          const ink = face.inkBox(name, SVGToolKit.FONT_SIZES.small);
+          const ink = shapeText(face, name, SVGToolKit.FONT_SIZES.small).inkBox();
           const [left, right] = [ink.left, ink.right].map((inkX) => x - 306 + inkX - centre.x);
           const [top, bottom] = [ink.top, ink.bottom].map((inkY) => y - 396 - inkY - centre.y);
           const nearest = Math.hypot(Math.max(left, 0, -right), Math.max(top, 0, -bottom));
@@ -340,12 +341,16 @@ describe('RetePrintEngine', () => {
     });
 
     it('stretches Arabic star names on the modern rete to 1.5 times the widest name', () => {
-      const face = fonts.get('arabic')!;
+      const face = fontFor(fonts, 'serif', 'ar')!;
       for (const location of [undefined, '333900S 1511200E']) {
         const a = curvedNamesAstrolabe('ar', location);
         const widest = Math.max(
           ...Star.getStarsList(a.location.latHemisphere).map((star) => {
-            const { left, right } = face.inkBox(insertKashida(starName('ar', star)), SVGToolKit.FONT_SIZES.small);
+            const { left, right } = shapeText(
+              face,
+              insertKashida(starName('ar', star)),
+              SVGToolKit.FONT_SIZES.small,
+            ).inkBox();
             return right - left;
           }),
         );

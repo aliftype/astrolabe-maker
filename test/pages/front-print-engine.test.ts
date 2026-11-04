@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { Astrolabe, type DegreeScaleType, type TextNumerals } from '../../src/astrolabe.ts';
-import { FontFaceSet } from '../../src/graphics/font.ts';
+import { FontFaceSet, findFace, fontFor, withVariations } from '../../src/graphics/font.ts';
+import { shapeText } from '../../src/graphics/text-layout.ts';
 import { setInscriptionFonts } from '../../src/inscriptions.ts';
 import { insertKashida } from '../../src/kashida.ts';
 import { Location } from '../../src/location.ts';
 import { toRadians } from '../../src/math/astro-math.ts';
 import * as FrontPrintEngine from '../../src/pages/front-print-engine.ts';
-import { bentOutlines, drawnTexts, loadFonts, loadKashida, writtenTexts } from '../helpers.ts';
+import { bentOutlines, drawnTexts, loadFonts, loadKashida, setArabicFeatures, writtenTexts } from '../helpers.ts';
 
 const fonts = loadFonts();
 loadKashida();
@@ -90,7 +91,7 @@ function placedTexts(
       direction: [cos, sin],
       point: [x - 306, y - 396],
       size,
-      variations: face.variationSettings,
+      variations: face.primary.variationSettings,
     }));
 }
 
@@ -553,7 +554,7 @@ describe('FrontPrintEngine', () => {
       .map(({ text: label, matrix: [, , , , x, y], size, face }) => ({
         x: x - 306,
         y: y - 396,
-        ink: face.inkBox(label, size),
+        ink: shapeText(face, label, size).inkBox(),
         label,
       }))
       .filter(({ y }) => y < -(boxHalfSide - 20) && y > -boxHalfSide);
@@ -575,14 +576,14 @@ describe('FrontPrintEngine', () => {
     );
     expect(latinTexts.map(({ text }) => text)).to.deep.equal(latin);
     a.inscriptionLanguage = 'ar';
-    const face = fonts.get('arabic')!;
+    const face = fontFor(fonts, 'serif', 'ar')!;
     const side = 2 * (a.capricornRadius / Math.SQRT2);
     const texts = placedTexts(() => FrontPrintEngine.createMater(fonts, a));
     for (const name of ['الشمال', 'الجنوب', 'المغرب', 'المشرق']) {
       const found = texts.filter(({ text }) => text.replaceAll('ـ', '') === name);
       expect(found, name).to.have.length(1);
       const { text, direction, point, size, variations } = found[0];
-      const ink = face.withVariations(variations).inkBox(text, size);
+      const ink = shapeText(withVariations(face, variations), text, size).inkBox();
       // Allow stretch() to fall short by up to half a unit.
       expect(ink.right - ink.left, `${name} a third of the side`).to.be.within(side / 3 - 0.5, side / 3 + 0.01);
       // The axis across the square bisects the ink along the name.
@@ -753,18 +754,18 @@ describe('FrontPrintEngine', () => {
   it('aligns latitude labels across the radii as close as possible to their north points', () => {
     const { a, faces, texts } = arabicHorizonPlate();
     const { cancerRadius: cancer, equatorRadius: equator } = a;
-    const numberFace = faces.get('arabic')!.forNumbers();
+    const numberFace = fontFor(faces, 'numbers', 'ar')!;
     const northPoint = (latitude: number) => equator * Math.tan(toRadians(latitude / 2));
     const latitudes = Array.from({ length: 58 }, (_, i) => 32 + i).filter((latitude) => northPoint(latitude) < cancer);
     // Start one unit from the radius. At minimum MSHQ, س is the widest label and sets the band width.
-    const narrowest = numberFace.withVariations(`'MSHQ' ${numberFace.axes.MSHQ.min}`);
+    const narrowest = withVariations(numberFace, `'MSHQ' ${numberFace.primary.axes.MSHQ.min}`);
     const band = Math.max(
       ...latitudes.map((latitude) => {
-        const { left, right } = narrowest.inkBox(insertKashida(a.scaleNumberInFull(latitude)), 6);
+        const { left, right } = shapeText(narrowest, insertKashida(a.scaleNumberInFull(latitude)), 6).inkBox();
         return right - left;
       }),
     );
-    const { left: letterLeft, right: letterRight } = numberFace.inkBox('س', 6);
+    const { left: letterLeft, right: letterRight } = shapeText(numberFace, 'س', 6).inkBox();
     expect(band, 'as wide as س').to.be.closeTo(letterRight - letterLeft, 0.001);
     for (let turns = 0; turns < 4; turns++) {
       // Read outwards below the left radius of the upper right set.
@@ -775,7 +776,7 @@ describe('FrontPrintEngine', () => {
           expect(found, `${latitude}°`).to.have.length(1);
           const { text, direction, point, size, variations } = found[0];
           const [x, y] = turnBack(point, turns);
-          const ink = numberFace.withVariations(variations).inkBox(text, size);
+          const ink = shapeText(withVariations(numberFace, variations), text, size).inkBox();
           return { latitude, text, size, direction: rounded(turnBack(direction, turns)), position: -x, y, ink };
         });
       numbers.forEach(({ latitude, text, size, direction, position, y, ink }, i) => {
@@ -797,15 +798,15 @@ describe('FrontPrintEngine', () => {
   it('justifies both columns of latitude labels beyond the scales with a one-unit gap', () => {
     const { a, svg, faces } = arabicHorizonPlate();
     const { cancerRadius: cancer, equatorRadius: equator, capricornRadius: rim } = a;
-    const numberFace = faces.get('arabic')!.forNumbers();
+    const numberFace = fontFor(faces, 'numbers', 'ar')!;
     const latitudes = Array.from({ length: 58 }, (_, i) => 32 + i).filter(
       (latitude) => equator * Math.tan(toRadians(latitude / 2)) >= cancer,
     );
     // Use the widest label at size 8 with MSHQ at its minimum.
-    const narrowest = numberFace.withVariations(`'MSHQ' ${numberFace.axes.MSHQ.min}`);
+    const narrowest = withVariations(numberFace, `'MSHQ' ${numberFace.primary.axes.MSHQ.min}`);
     const width = Math.max(
       ...latitudes.map((latitude) => {
-        const { left, right } = narrowest.inkBox(insertKashida(a.scaleNumberInFull(latitude)), 8);
+        const { left, right } = shapeText(narrowest, insertKashida(a.scaleNumberInFull(latitude)), 8).inkBox();
         return right - left;
       }),
     );
@@ -865,11 +866,12 @@ describe('FrontPrintEngine', () => {
 
   it('stretches the equatorial horizon label to two thirds of each available space', () => {
     const { a, faces, texts } = arabicHorizonPlate();
-    const face = faces.get('arabic')!;
+    const face = fontFor(faces, 'serif', 'ar')!;
     // The room runs from the circle marking the centre, of radius 5, to the first latitude across the right radius, 33°,
     // or to the lowest half-horizon of the upper right family, 35°, rising from its north point on the left radius.
     const first = texts.find(({ text }) => text.replaceAll('ـ', '') === a.scaleNumberInFull(33))!;
-    const firstTop = face.forNumbers().withVariations(first.variations).inkBox(first.text, first.size).top;
+    const numberFace = fontFor(faces, 'numbers', 'ar')!;
+    const firstTop = shapeText(withVariations(numberFace, first.variations), first.text, first.size).inkBox().top;
     for (const [word, near, far] of [
       ['افق', 5, first.point[0] - firstTop],
       ['الاستوا', -5, -a.equatorRadius * Math.tan(toRadians(35 / 2))],
@@ -877,7 +879,7 @@ describe('FrontPrintEngine', () => {
       const found = texts.filter(({ text }) => text.replaceAll('ـ', '') === word);
       expect(found, word).to.have.length(1);
       const { text, point, size, variations } = found[0];
-      const ink = face.withVariations(variations).inkBox(text, size);
+      const ink = shapeText(withVariations(face, variations), text, size).inkBox();
       expect(point[1], `${word} on the horizontal diameter`).to.equal(0);
       expect(ink.right - ink.left, `${word} 2/3 of the room`).to.be.closeTo((2 / 3) * Math.abs(far - near), 0.1);
       const middle = point[0] + (ink.left + ink.right) / 2;
@@ -962,8 +964,8 @@ describe('FrontPrintEngine', () => {
           x,
           y,
           text: text.replaceAll('ـ', ''),
-          width: face.stringWidth(text, size),
-          isElongated: face.variationSettings.includes('MSHQ'),
+          width: shapeText(face, text, size).width,
+          isElongated: face.primary.variationSettings.includes('MSHQ'),
         }))
         .filter(({ text, y }) => words.has(text) && y > 396);
       for (const { text, isElongated } of placed) {
@@ -998,7 +1000,7 @@ describe('FrontPrintEngine', () => {
     const a = arabicAstrolabe();
     const texts = drawnTexts(() => FrontPrintEngine.createPlate(fonts, a));
     const label = texts.find(({ text }) => text.replaceAll('ـ', '') === 'عرض')!;
-    expect(label.face.family).to.equal('Astrolabe');
+    expect(label.face.primary.data === findFace(fonts, 'Astrolabe')!.data).to.equal(true);
     expect(label).to.include({ direction: 'rtl', lang: 'ar' });
     expect(texts.map(({ text }) => text).join()).to.not.include('°');
   });
@@ -1011,9 +1013,9 @@ describe('FrontPrintEngine', () => {
     a.location.setLocation('333000N 0361800E');
     a.location.locationName = 'دمشق، سوريا';
     /** Group straight baselines by text and size. Record each direction and distance from the page origin. */
-    const baselines = (features: string[]) => {
-      a.inscriptionFeatures.ar = features;
-      a.inscriptionNumberFeatures.ar = features;
+    const baselines = (featureSettings: string) => {
+      setArabicFeatures(a, 'serif', featureSettings);
+      setArabicFeatures(a, 'numbers', featureSettings);
       const faces = new FontFaceSet(fonts);
       setInscriptionFonts(faces, a);
       const lines = new Map<string, string[]>();
@@ -1028,8 +1030,8 @@ describe('FrontPrintEngine', () => {
       }
       return lines;
     };
-    const dotless = baselines(['ss01']);
-    const dotted = baselines([]);
+    const dotless = baselines("'ss01'");
+    const dotted = baselines('normal');
     // Near the zenith, dots need more room, so some numbers get a smaller size or are left out. The others keep their
     // baselines, among them the hours, مب, which has a dot below its letters, and the inscription. Rows of the
     // inscription can grow wider, where the font makes room for dots with kashidas.
@@ -1048,12 +1050,12 @@ describe('FrontPrintEngine', () => {
     const featureSettings = (placedText: string) => {
       setInscriptionFonts(faces, a);
       const texts = drawnTexts(() => FrontPrintEngine.createPlate(faces, a));
-      return texts.find(({ text }) => text.replaceAll('ـ', '') === placedText)!.face.featureSettings;
+      return texts.find(({ text }) => text.replaceAll('ـ', '') === placedText)!.face.primary.featureSettings;
     };
     expect(featureSettings('عرض'), 'dotless by default').to.equal("'ss01'");
     expect(featureSettings(latitudeText), 'abjad numbers').to.equal("'ss01', 'ss02', 'ss05', 'ss06', 'ss07'");
-    a.inscriptionFeatures.ar = ['ss02', 'ss06', 'ss07'];
-    a.inscriptionNumberFeatures.ar = ['ss07'];
+    setArabicFeatures(a, 'serif', "'ss02', 'ss06', 'ss07'");
+    setArabicFeatures(a, 'numbers', "'ss07'");
     expect(featureSettings('عرض')).to.equal("'ss02', 'ss06', 'ss07'");
     expect(featureSettings(latitudeText)).to.equal("'ss07'");
   });
@@ -1070,15 +1072,18 @@ describe('FrontPrintEngine', () => {
         FrontPrintEngine.createPlate(faces, a);
       });
     };
+    const { data } = fontFor(fonts, 'Astrolabe')!.primary;
     // Apply the Arabic font to the limb's Roman numerals and degree labels too.
     a.inscriptionLanguage = 'ar';
     a.plateLabels = 'detailed';
     const arabicFront = renderFront();
     for (const label of [/^[IVX]+$/, /^\d+$/]) {
-      expect(arabicFront.find(({ text }) => label.test(text))!.face.family, String(label)).to.equal('Astrolabe');
+      expect(arabicFront.find(({ text }) => label.test(text))!.face.primary.data === data, String(label)).to.equal(
+        true,
+      );
     }
     a.inscriptionLanguage = 'en';
-    expect(renderFront().map(({ face }) => face.family)).to.not.include('Astrolabe');
+    expect(renderFront().some(({ face }) => face.primary.data === data)).to.equal(false);
   });
 
   it('labels the scales with Arabic-Indic digits', () => {

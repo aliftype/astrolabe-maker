@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { Astrolabe } from '../src/astrolabe.ts';
 import type { FontFaceSet } from '../src/graphics/font.ts';
+import { setInscriptionFonts } from '../src/inscriptions.ts';
 import * as BackPrintEngine from '../src/pages/back-print-engine.ts';
 import * as FrontPrintEngine from '../src/pages/front-print-engine.ts';
 import * as RetePrintEngine from '../src/pages/rete-print-engine.ts';
@@ -83,9 +84,9 @@ for (const file of caseFiles) {
       it(`${component} matches its expected SVG`, async () => {
         const render = RENDERERS[component];
         if (!render) throw new Error(`No renderer for ${component}`);
-        await expect(render(fonts, makeAstrolabe(settings))).toMatchFileSnapshot(
-          `expectations/${name}/${component}.svg`,
-        );
+        const astrolabe = makeAstrolabe(settings);
+        setInscriptionFonts(fonts, astrolabe);
+        await expect(render(fonts, astrolabe)).toMatchFileSnapshot(`expectations/${name}/${component}.svg`);
       });
     }
   });

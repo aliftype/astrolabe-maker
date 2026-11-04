@@ -33,7 +33,8 @@ import {
   toDegrees,
   toRadians,
 } from '../math/astro-math.ts';
-import { type FontFace, FontFaceSet } from '../graphics/font.ts';
+import { type FontFaceSet, type FontFamily, fontFor, withVariations } from '../graphics/font.ts';
+import { type ShapedText, shapeText } from '../graphics/text-layout.ts';
 import { GraphicsContext } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
@@ -64,11 +65,15 @@ function computeTropics(ctx: GraphicsContext, astrolabe: Astrolabe): void {
 }
 
 /**
- * Put the city first (Oxford 55331, Sarma C031). Put latitude and longest day on one line when showing longitude and
- * below their labels otherwise (Oxford 37148).
+ * Put the city first (Oxford 55331, Sarma C031). When longitude is present, put latitude and the longest day on one
+ * row. Otherwise put each value below its label, as on Oxford 37148 («عرض ل», «ساعاته يج نح»).
  *
- * Omit zero components in abjad. Spell out units for angles under 1° and time corrections. With digits use degree and
- * minute signs, a figure space between hours and minutes, and د and ث for corrections.
+ * Omit zeros in abjad. Spell out the units for angles under 1° and for the time correction, which goes below its
+ * label. With digits, use degree and minute signs and put the correction beside its label. Separate hours and minutes
+ * with a figure space in Arabic and a colon in English.
+ *
+ * A row contains one centred cell or two cells in reading order. Each cell alternates words and numbers and can start
+ * with an empty word.
  */
 export function detailedPlateInscription(astrolabe: Astrolabe): string[][][] {
   const { city, latDegrees, latMinutes, latHemisphere, latitude } = astrolabe.location;
@@ -87,7 +92,11 @@ export function detailedPlateInscription(astrolabe: Astrolabe): string[][][] {
   const [latitudeValue, ...latitudeWords] = angle(latDegrees, latMinutes);
   if (latHemisphere === 'S') latitudeWords.push(plateWord(astrolabe, 'south'));
   const [longitudeValue, ...longitudeWords] = angle(lonDegrees, lonMinutes);
-  const hours = withMinutes(Math.floor(minutes / 60), minutes % 60);
+  const wholeHours = Math.floor(minutes / 60);
+  const hours =
+    isAbjad || astrolabe.hasArabicScript
+      ? withMinutes(wholeHours, minutes % 60)
+      : `${text(wholeHours)}:${text(minutes % 60).padStart(2, text(0))}`;
   const [latitudeWord, longestDayWord] = [plateWord(astrolabe, 'latitude'), plateWord(astrolabe, 'longest-day')];
   const rows: string[][][] = [];
   if (city.length > 0) {
@@ -139,7 +148,15 @@ export function detailedPlateInscription(astrolabe: Astrolabe): string[][][] {
 }
 
 /** Label the plate with the location, latitude, longitude and time correction. */
-function labelSimplePlate(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+function labelSimplePlate(ctx: GraphicsContext, astrolabe: Astrolabe, gaps: MeridianGap[]): void {
+  const rtl = astrolabe.hasArabicScript;
+  ctx.save();
+  if (rtl) ctx.direction = 'rtl';
+  const write = (label: string, baseline: number) => {
+    // Leave the joins between Arabic letters clear of the meridian.
+    if (rtl) leaveMeridianGap(ctx, gaps, label, baseline);
+    SVGToolKit.centerText(ctx, label, 0, baseline);
+  };
   const text = (n: number) => astrolabe.textNumber(n);
   const angle = (degrees: number, minutes: number, padMinutes = false) => {
     const degreeText = text(degrees);
@@ -150,27 +167,20 @@ function labelSimplePlate(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   const { latDegrees, latMinutes, latHemisphere } = astrolabe.location;
   let label = angle(latDegrees, latMinutes, true);
   if (label && latHemisphere === 'S') {
-    label = ' ' + label + plateWord(astrolabe, 'south');
+    label = (rtl ? label + ' ' : ' ' + label) + plateWord(astrolabe, 'south');
   }
 
-  const y = -((astrolabe.capricornRadius + astrolabe.equatorRadius) / 2.0);
+  const y = (astrolabe.capricornRadius + astrolabe.equatorRadius) / 2;
   const { locationName, lonDegrees, lonMinutes, lonSeconds, lonHemisphere } = astrolabe.location;
 
-  // ================ Draw Front Labels =================
-  // Label latitude of plate
   ctx.font = `${FONT_SIZES.large}px serif`;
-  if (label) SVGToolKit.centerText(ctx, label, 0, -y);
+  if (label) write(label, y);
   // Put the place name above the latitude and the longitude and time correction below it.
   ctx.font = `${FONT_SIZES.medium}px serif`;
   if (locationName.length > 0) {
-    SVGToolKit.centerText(
-      ctx,
-      plateWord(astrolabe, 'city', { city: formatDigits(locationName, astrolabe.textNumerals) }),
-      0,
-      -y - 14,
-    );
+    write(plateWord(astrolabe, 'city', { city: formatDigits(locationName, astrolabe.textNumerals) }), y - 14);
   }
-  let baseline = label ? -y : -y - 10;
+  let baseline = label ? y : y - 10;
   const longitudeValue = angle(lonDegrees, lonMinutes);
   if (astrolabe.showLongitude && longitudeValue) {
     baseline += 10;
@@ -178,7 +188,7 @@ function labelSimplePlate(ctx: GraphicsContext, astrolabe: Astrolabe): void {
       plateWord(astrolabe, 'longitude'),
       plateWord(astrolabe, lonHemisphere === 'W' ? 'west' : 'east'),
     ];
-    SVGToolKit.centerText(ctx, `${longitude}: ${longitudeValue}${hemisphere}`, 0, baseline);
+    write(`${longitude}: ${longitudeValue}${rtl ? ' ' : ''}${hemisphere}`, baseline);
   }
   if (astrolabe.showTimeCorrection) {
     baseline += 10;
@@ -190,9 +200,9 @@ function labelSimplePlate(ctx: GraphicsContext, astrolabe: Astrolabe): void {
       lonHemisphere,
       text,
     );
-    if (correction) SVGToolKit.centerText(ctx, correction, 0, baseline);
+    if (correction) write(correction, baseline);
   }
-  // ================ End Front Labels =================
+  ctx.restore();
 }
 
 /** Almucantar radius and vertical offset from the plate centre. Altitude and latitude are in degrees. */
@@ -350,12 +360,8 @@ function drawTwilightLine(ctx: GraphicsContext, astrolabe: Astrolabe, altitude: 
   ctx.stroke();
 }
 
-/**
- * Computes the horizon plate
- *
- * @param astrolabe the astrolabe object
- */
-function drawFullHorizons(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, gaps: MeridianGap[]): void {
+/** Draw full horizons every 5° from 10° to 70°. */
+function drawFullHorizons(ctx: GraphicsContext, astrolabe: Astrolabe, gaps: MeridianGap[]): void {
   let latitude = 10;
   const interval = 5;
   // ================ Draw Horizons =================
@@ -369,12 +375,10 @@ function drawFullHorizons(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: A
     if (latitude === 20 || latitude === 40 || latitude === 60) {
       ctx.save();
       let label: string;
-      const arabicFont = fonts.get('arabic')!;
       if (astrolabe.hasAbjadScales) {
-        ctx.setFont(arabicFont.forNumbers());
-        ctx.font = `${FONT_SIZES.small}px arabic`;
-        ctx.direction = 'rtl';
         ctx.lang = 'ar';
+        ctx.font = `${FONT_SIZES.small}px numbers`;
+        ctx.direction = 'rtl';
         label = astrolabe.scaleNumber(latitude);
       } else {
         label = astrolabe.scaleDigits(`${latitude / 10} 0`);
@@ -383,7 +387,6 @@ function drawFullHorizons(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: A
       const baseline = -(center - radius - 2);
       if (astrolabe.hasAbjadScales) leaveMeridianGap(ctx, gaps, label, baseline);
       SVGToolKit.centerText(ctx, label, 0, baseline);
-      ctx.setFont(arabicFont);
       ctx.restore();
     }
     latitude = latitude + interval;
@@ -430,10 +433,10 @@ function separatedPositions(anchors: number[], distances: number[], limit: numbe
  * equator or at low latitudes. Mark declination in degrees and number the 3° cells from the equator to the tropics.
  * On the upper radius, south is on the left and north on the right.
  */
-function drawHalfHorizons(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
+function drawHalfHorizons(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, gaps: MeridianGap[]): void {
   const { cancerRadius: cancer, equatorRadius: equator, capricornRadius: rim } = astrolabe;
-  const face = fonts.get('arabic')!;
-  const numberFace = face.forNumbers();
+  const face = fontFor(fonts, 'serif', astrolabe.inscriptionLanguage)!;
+  const numberFace = SVGToolKit.scaleNumberFace(fonts, astrolabe);
   // Font sizes for latitudes and names.
   const size = FONT_SIZES.medium;
   // Widths of the degree and cell bands.
@@ -470,7 +473,7 @@ function drawHalfHorizons(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: A
     const labels = latitudes.map((latitude) => insertKashida(astrolabe.scaleNumberInFull(latitude)));
     const width = Math.max(
       ...labels.map((label) => {
-        const { left, right } = elongate(numberFace, label, justifiedSize, 0).inkBox(label, justifiedSize);
+        const { left, right } = shapeText(elongate(numberFace, label, justifiedSize, 0), label, justifiedSize).inkBox();
         return right - left;
       }),
     );
@@ -478,7 +481,7 @@ function drawHalfHorizons(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: A
       latitudes.map((latitude) => {
         const stretched = stretch(numberFace, astrolabe.scaleNumberInFull(latitude), justifiedSize, width);
         const { text: label, face: elongated } = stretched;
-        return [latitude, { label, elongated, ink: elongated.inkBox(label, justifiedSize) }];
+        return [latitude, { label, elongated, ink: shapeText(elongated, label, justifiedSize).inkBox() }];
       }),
     );
     return { width, numbers };
@@ -507,9 +510,9 @@ function drawHalfHorizons(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: A
     [0, 1, 2, 3].flatMap(familyLatitudes).filter((latitude) => halfHorizon(latitude).isPastScales),
     size,
   );
-  /** Measure each glyph along and across the baseline. */
-  const glyphInks = (font: FontFace, text: string, glyphSize: number) =>
-    font.glyphs(text, glyphSize).flatMap(({ outline, x, dx, dy }) => {
+  /** Measure each glyph's ink along the baseline and above and below it. */
+  const glyphInks = (shaped: ShapedText) =>
+    shaped.glyphs().flatMap(({ outline, x, dx, dy }) => {
       const values = outline.flatMap((segment) => segment.values);
       const xs = values.filter((_, i) => i % 2 === 0).map((value) => x + dx + value);
       const ys = values.filter((_, i) => i % 2 === 1).map((value) => dy + value);
@@ -534,13 +537,14 @@ function drawHalfHorizons(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: A
         const upward = column === 'end' ? -1 : 1;
         // Measure each glyph along the arc from the label centre and across it towards both neighbours.
         const inkMiddle = (ink.left + ink.right) / 2;
-        const glyphs = glyphInks(elongated, label, size).map(({ left, right, top, bottom }) => ({
+        const shaped = shapeText(elongated, label, size);
+        const glyphs = glyphInks(shaped).map(({ left, right, top, bottom }) => ({
           near: Math.min(side * (left - inkMiddle), side * (right - inkMiddle)),
           far: Math.max(side * (left - inkMiddle), side * (right - inkMiddle)),
           up: side === upward ? top : -bottom,
           down: side === upward ? -bottom : top,
         }));
-        const inkOffset = inkMiddle - elongated.stringWidth(label, size) / 2;
+        const inkOffset = inkMiddle - shaped.width / 2;
         return { centre, radius, side, middle, upward, glyphs, inkOffset };
       });
       type PastNumber = (typeof numbers)[number];
@@ -572,12 +576,12 @@ function drawHalfHorizons(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: A
   const boxLabels = Array.from({ length: 8 }, (_, i) => astrolabe.scaleNumberInFull(3 * (i + 1)));
   /** Narrow the number along MSHQ only if it exceeds the available width. */
   const boxFace = (boxLabel: string, size: number, room: number) => {
-    const { left, right } = numberFace.inkBox(boxLabel, size);
+    const { left, right } = shapeText(numberFace, boxLabel, size).inkBox();
     return right - left <= room ? numberFace : elongate(numberFace, boxLabel, size, room);
   };
   /** Can the number fit at this size after narrowing? */
   const fitsBox = (boxLabel: string, size: number, room: number) => {
-    const { left, right } = boxFace(boxLabel, size, room).inkBox(boxLabel, size);
+    const { left, right } = shapeText(boxFace(boxLabel, size, room), boxLabel, size).inkBox();
     return right - left <= room;
   };
   // Fit each number into its cell with 0.25 units to spare at either end. Try narrowing before reducing the size
@@ -601,21 +605,29 @@ function drawHalfHorizons(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: A
   );
   const nameHalves = halves.map((half, i) => {
     const sign = i ? 1 : -1;
-    const { top, bottom } = face.inkBox(insertKashida(half), size);
+    const { top, bottom } = shapeText(face, insertKashida(half), size).inkBox();
     const near = Math.sqrt(lowestRadius ** 2 - (lowestCentre + sign * (top - bottom + 2)) ** 2);
     const far = sign < 0 ? rim - 1 : cancer + 1;
-    const { text: name, face: elongated } = stretch(face, half, size, Math.abs(far - near));
-    const { left, right } = elongated.inkBox(name, size);
-    const length = Math.max(Math.abs(far - near), right - left);
-    return { name, sign, descent: -bottom, middle: far + (Math.sign(near - far) * length) / 2, elongated };
+    const room = Math.abs(far - near);
+    const { text: name, face: elongated } = stretch(face, half, size, room);
+    const { left, right } = shapeText(elongated, name, size).inkBox();
+    // The English names are longer than the band and have no elongation axis.
+    const scale = astrolabe.hasArabicScript ? 1 : Math.min(1, room / (right - left));
+    const length = Math.max(room, (right - left) * scale);
+    return {
+      name,
+      sign,
+      descent: -bottom * scale,
+      middle: far + (Math.sign(near - far) * length) / 2,
+      elongated,
+      scale,
+    };
   });
   ctx.save();
-  ctx.direction = 'rtl';
-  ctx.lang = astrolabe.inscriptionLanguage;
+  ctx.direction = astrolabe.hasArabicScript ? 'rtl' : 'ltr';
   for (let turn = 0; turn < 4; turn++) {
     ctx.save();
     ctx.rotate((turn * Math.PI) / 2);
-    ctx.setFont(numberFace);
     for (const latitude of familyLatitudes(turn)) {
       const { centre, radius, start, end, isPastScales } = halfHorizon(latitude);
       ctx.beginPath();
@@ -638,17 +650,15 @@ function drawHalfHorizons(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: A
       ctx.restore();
     }
     // Read upwards from below the left radius, leaving one unit clear.
-    ctx.font = `${radialLabelSize}px arabic`;
     for (const { label, elongated, ink, position } of across[turn]) {
-      ctx.setFont(elongated);
       ctx.save();
+      ctx.setFont(elongated, radialLabelSize);
       ctx.translate(-position, 0);
       ctx.rotate(Math.PI / 2);
       ctx.textAlign = 'left';
       ctx.fillText(label, 1 + (radialLabelWidth - ink.left - ink.right) / 2, 0);
       ctx.restore();
     }
-    ctx.setFont(numberFace);
     // South lies to the left of the scale and north to the right.
     ctx.beginPath();
     for (const sign of [-1, 1]) {
@@ -664,30 +674,26 @@ function drawHalfHorizons(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: A
     }
     ctx.stroke();
     for (const { sign, boxLabel, near, far, room, boxSize } of numberedBoxes) {
-      ctx.setFont(boxFace(boxLabel, boxSize, room));
-      ctx.font = `${boxSize}px arabic`;
       ctx.save();
+      ctx.setFont(boxFace(boxLabel, boxSize, room), boxSize);
       ctx.translate(sign * (tickBandWidth + boxes / 2), -(near + far) / 2);
       ctx.rotate((-sign * Math.PI) / 2);
       SVGToolKit.centerText(ctx, boxLabel, 0, SVGToolKit.inkMiddleWithoutMarks(numberFace, boxLabels, boxSize));
       ctx.restore();
     }
-    ctx.font = `${size}px arabic`;
-    for (const { name, sign, descent, middle, elongated } of nameHalves) {
-      ctx.setFont(elongated);
+    for (const { name, sign, descent, middle, elongated, scale } of nameHalves) {
       ctx.save();
+      ctx.setFont(elongated, size * scale);
       ctx.translate(-sign * (1 + descent), -middle);
       ctx.rotate((-sign * Math.PI) / 2);
       SVGToolKit.centerText(ctx, name, 0, 0);
       ctx.restore();
     }
-    ctx.setFont(numberFace);
     ctx.restore();
   }
   // Centre each word of the equatorial horizon label between the pin hole and the nearest label or arc. Stretch it
   // to two thirds of that space.
-  ctx.setFont(face);
-  ctx.font = `${size}px arabic`;
+  ctx.font = `${size}px serif`;
   ctx.textAlign = 'left';
   const { position: firstPosition, ink: firstInk } = across[2][0];
   const lowestNorthPoint = equator * Math.tan(toRadians(familyLatitudes(0)[0] / 2));
@@ -696,15 +702,16 @@ function drawHalfHorizons(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: A
     [inscriptionText(astrolabe.inscriptionLanguage, 'horizons-plate', 'equator'), -5, -lowestNorthPoint],
   ] as const) {
     const { text, face: elongated } = stretch(face, word, size, (2 / 3) * Math.abs(far - near));
-    const { left, right } = elongated.inkBox(text, size);
-    ctx.setFont(elongated);
-    ctx.fillText(text, (near + far) / 2 - (left + right) / 2, 0);
+    const { left, right } = shapeText(elongated, text, size).inkBox();
+    const room = Math.abs(far - near) - 2;
+    if (room <= 0) continue;
+    const scale = Math.min(1, room / (right - left));
+    ctx.setFont(elongated, size * scale);
+    ctx.fillText(text, (near + far) / 2 - (scale * (left + right)) / 2, 0);
   }
-  ctx.setFont(face);
   // Centre the two title lines 0.15 equatorial radii above and below the centre. Stretch each to within one unit of
   // the nearest half-horizons.
   const titleSize = FONT_SIZES.large;
-  ctx.font = `${titleSize}px arabic`;
   /** Horizontal position of the lowest half-horizon at a given height. */
   const crossing = (turn: number, y: number, side: number) => {
     const { centre, radius } = halfHorizon(familyLatitudes(turn)[0]);
@@ -722,17 +729,19 @@ function drawHalfHorizons(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: A
   titleRows.forEach((row, i) => {
     const sign = i ? 1 : -1;
     // Check the edge furthest from the horizontal diameter, where the half-horizons are closest.
-    const { top, bottom } = face.inkBox(insertKashida(row), titleSize);
+    const { top, bottom } = shapeText(face, insertKashida(row), titleSize).inkBox();
     const edge = sign * (0.15 * equator + (top - bottom) / 2);
     const [leftTurn, rightTurn] = sign < 0 ? [0, 1] : [3, 2];
     const [start, end] = [crossing(leftTurn, edge, -1) + 1, crossing(rightTurn, edge, 1) - 1];
     const { text, face: elongated } = stretch(face, row, titleSize, end - start);
-    const { left, right } = elongated.inkBox(text, titleSize);
-    ctx.setFont(elongated);
-    const middle = SVGToolKit.inkMiddleWithoutMarks(elongated, [text], titleSize);
-    ctx.fillText(text, (start + end) / 2 - (left + right) / 2, sign * 0.15 * equator + middle);
+    const { left, right } = shapeText(elongated, text, titleSize).inkBox();
+    const scale = Math.min(1, (end - start) / (right - left));
+    ctx.setFont(elongated, titleSize * scale);
+    const middle = SVGToolKit.inkMiddleWithoutMarks(elongated, [text], titleSize * scale);
+    const baseline = sign * 0.15 * equator + middle;
+    if (!astrolabe.hasArabicScript) leaveMeridianGap(ctx, gaps, text, baseline);
+    ctx.fillText(text, (start + end) / 2 - (scale * (left + right)) / 2, baseline);
   });
-  ctx.setFont(face);
   ctx.restore();
 }
 
@@ -921,36 +930,41 @@ function inkWidth(ctx: GraphicsContext, text: string): number {
  * (Sibṭ al-Māridīnī) and number seasonal hours west to east (al-Ṣūfī).
  *
  * Fit خط الزوال west of the meridian between the equator and the tropic of Capricorn (Oxford 52473 and 55331). Leave
- * 3 units at either end. Choose text numerals for the inscription and scale numerals for the other labels.
+ * 3 units at either end. Use the serif font for words and the number font for both text and scale numerals.
  */
 function labelDetailedPlate(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, gaps: MeridianGap[]): void {
   const latitude = toRadians(Math.abs(astrolabe.location.latitude));
   const { cancerRadius, equatorRadius, capricornRadius } = astrolabe;
+  const textFont = fontFor(fonts, 'serif', astrolabe.inscriptionLanguage)!;
+  const numberFont = SVGToolKit.scaleNumberFace(fonts, astrolabe);
   const rtl = astrolabe.hasArabicScript;
-  const textFont = fonts.get(rtl ? 'arabic' : 'serif')!;
-  const numberFont = textFont.forNumbers();
   ctx.save();
   ctx.direction = rtl ? 'rtl' : 'ltr';
-  ctx.lang = astrolabe.inscriptionLanguage;
   const distance = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
 
-  // Justify both columns to the widest half-row (Oxford 47632 and 37148). Centre text that cannot stretch to that
-  // width. Stretch only the unit letters in decimal numbers. Leave 3 units of clearance and 1.25 em between
-  // baselines.
+  // Split rows at the meridian (Oxford 47632 and 37148). Use the widest half-row for both columns. Stretch words and
+  // unit letters in decimal numbers, centring anything that cannot stretch far enough. Keep 3 units clear at the
+  // boundaries.
   const northPoint = equatorRadius * Math.tan(latitude / 2);
-  ctx.font = `${FONT_SIZES.large}px arabic`;
+  ctx.font = `${FONT_SIZES.large}px serif`;
   const space = ctx.measureText(' ').width;
   // Measure each word at size 12, keeping numbers intact. Ignore marks when measuring ascent.
   const rows = detailedPlateInscription(astrolabe).map((cells) =>
     cells.map((runs) =>
       runs.flatMap((run, i) => {
         const face = i % 2 ? numberFont : textFont;
-        ctx.setFont(face);
+        ctx.setFont(face, FONT_SIZES.large);
         return (i % 2 ? [run] : run.split(' '))
           .filter((text) => text.length > 0)
           .map((text) => {
             const { width, actualBoundingBoxDescent: descent } = ctx.measureText(text);
-            return { text, face, width, ascent: face.inkBoxWithoutMarks(text, FONT_SIZES.large).top, descent };
+            return {
+              text,
+              face,
+              width,
+              ascent: shapeText(face, text, FONT_SIZES.large).inkBoxWithoutMarks().top,
+              descent,
+            };
           });
       }),
     ),
@@ -972,15 +986,15 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe:
   const justify = (words: Word[], width: number) => {
     const arabicWords = words.filter(({ face }) => face === textFont);
     /** Returns the words in the elongated face, with the given texts for the Arabic ones. */
-    const measureWords = (arabicTexts: string[], elongated: FontFace) => {
-      const elongatedNumbers = numberFont.withVariations(elongated.variationSettings);
+    const measureWords = (arabicTexts: string[], elongated: FontFamily) => {
+      const elongatedNumbers = withVariations(numberFont, elongated.primary.variationSettings);
       return words.map((word) => {
         if (word.face === textFont) {
           const text = arabicTexts[arabicWords.indexOf(word)];
-          return { ...word, text, face: elongated, width: elongated.stringWidth(text, FONT_SIZES.large) };
+          return { ...word, text, face: elongated, width: shapeText(elongated, text, FONT_SIZES.large).width };
         }
         return isStretchable(word.text)
-          ? { ...word, face: elongatedNumbers, width: elongatedNumbers.stringWidth(word.text, FONT_SIZES.large) }
+          ? { ...word, face: elongatedNumbers, width: shapeText(elongatedNumbers, word.text, FONT_SIZES.large).width }
           : word;
       });
     };
@@ -1021,7 +1035,6 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe:
     SVGToolKit.LABEL_SIZES.find((labelSize) => labelSize <= FONT_SIZES.large && fits(labelSize)) ??
     SVGToolKit.LABEL_SIZES.at(-1)!;
   const scale = size / FONT_SIZES.large;
-  ctx.font = `${size}px arabic`;
   const direction = rtl ? -1 : 1;
   const columnCentre = 3 + (scale * columnWidth) / 2;
   baselines(size).forEach((baseline, row) => {
@@ -1030,16 +1043,14 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe:
       const centre = side ? columnCentre : -columnCentre;
       let x = direction * (centre - (scale * wordsWidth(words)) / 2);
       for (const { text, face, width } of words) {
-        ctx.setFont(face);
+        ctx.setFont(face, size);
         ctx.fillText(text, x, baseline);
         x += direction * scale * (width + space);
       }
     }
   });
-  ctx.setFont(textFont);
 
-  ctx.setFont(numberFont);
-  ctx.font = `${FONT_SIZES.medium}px arabic`;
+  ctx.setFont(numberFont, FONT_SIZES.medium);
   const zenithY = -(equatorRadius * Math.cos(latitude)) / (Math.sin(latitude) + 1);
   centerTextOnPoint(ctx, astrolabe.scaleNumber(90), 0, zenithY);
   // Label cells up to 80° (RMG AST0545 and Oxford 51459). At 1° intervals skip alternate labels because the letters
@@ -1061,9 +1072,10 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe:
     const cellTop = meridianCrossing(altitude - step) + 0.5;
     const top = Math.max(cellTop, 0.5 - capricornRadius);
     const label = astrolabe.scaleNumber(altitude);
-    const inkWithoutMarks = numberFont.inkBoxWithoutMarks(label, 1);
+    const shaped = shapeText(numberFont, label, 1);
+    const inkWithoutMarks = shaped.inkBoxWithoutMarks();
     const inkMiddle = (inkWithoutMarks.top + inkWithoutMarks.bottom) / 2;
-    const ink = numberFont.inkBox(label, 1);
+    const ink = shaped.inkBox();
     const fittedSize = Math.min(
       (bottom - top) / (inkWithoutMarks.top - inkWithoutMarks.bottom),
       (bottom - top + 1) / (2 * Math.max(ink.top - inkMiddle, inkMiddle - ink.bottom)),
@@ -1072,7 +1084,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe:
     const size = SVGToolKit.labelSizeAtMost(Math.min(maxLabelSize, fittedSize));
     // Keep labels from growing toward the zenith. Ignore cells cut by the rim when setting the size limit.
     if (cellTop > -capricornRadius) maxLabelSize = size;
-    ctx.font = `${size}px arabic`;
+    ctx.setFont(numberFont, size);
     const width = (inkWithoutMarks.right - inkWithoutMarks.left) * size;
     const baseline = (bottom + top) / 2 + inkMiddle * size;
     numberAlmucantar(ctx, astrolabe, gaps, label, baseline, width);
@@ -1088,8 +1100,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe:
   };
   // Curve the names below the horizon from the east and west points to the rim, with the tops of the letters towards
   // the horizon. At the equator the horizon is straight.
-  ctx.setFont(textFont);
-  ctx.font = `${FONT_SIZES.large}px arabic`;
+  ctx.font = `${FONT_SIZES.large}px serif`;
   const { center: horizonCenter, radius: horizonRadius } = almucantar(astrolabe, 0);
   [plateWord(astrolabe, 'horizon-east'), plateWord(astrolabe, 'horizon-west')].forEach((name, i) => {
     const side = i ? 1 : -1;
@@ -1097,9 +1108,10 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe:
     const { actualBoundingBoxAscent: ascent, actualBoundingBoxDescent: descent } = measured;
     if (latitude === 0) {
       const { text, face } = stretch(textFont, name, FONT_SIZES.large, capricornRadius - equatorRadius - 9);
-      ctx.setFont(face);
+      ctx.save();
+      ctx.setFont(face, FONT_SIZES.large);
       SVGToolKit.centerText(ctx, text, (side * (capricornRadius + equatorRadius + 3)) / 2, 2 + ascent);
-      ctx.setFont(textFont);
+      ctx.restore();
     } else {
       const radius = horizonRadius + 2 + ascent;
       // Allow for descenders when finding the end of the baseline near the rim. If the horizon never comes that
@@ -1123,14 +1135,13 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe:
     }
   });
 
-  ctx.setFont(numberFont);
   // At the poles, the azimuth circles are the plate's radii, and the horizon has no east and west points.
   if (astrolabe.showAzimuthLines && latitude < Math.PI / 2) {
     const interval = astrolabe.azimuthInterval;
     // Distance from the plate's centre to the horizon point at an azimuth, counted from the east point toward north.
     const radiusAt = (azimuth: number) =>
       equatorRadius * Math.tan((Math.PI / 2 - Math.asin(Math.sin(toRadians(azimuth)) * Math.cos(latitude))) / 2);
-    ctx.font = `${FONT_SIZES.medium}px arabic`;
+    ctx.setFont(numberFont, FONT_SIZES.medium);
     for (let value = interval; value <= 90; value += interval) {
       // Label the cells north of the east and west points, and south of them up to the rim.
       for (const direction of [1, -1]) {
@@ -1160,7 +1171,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe:
       x: radius * Math.sin(angle),
       y: -radius * Math.cos(angle),
     });
-    ctx.font = `${FONT_SIZES.large}px arabic`;
+    ctx.setFont(numberFont, FONT_SIZES.large);
     const hours = Array.from({ length: 12 }, (_, i) => astrolabe.scaleNumber(i + 1));
     const inkMiddle = SVGToolKit.inkMiddleWithoutMarks(numberFont, hours, FONT_SIZES.large);
     for (let hour = 1; hour <= 12; hour++) {
@@ -1178,25 +1189,22 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe:
       ctx.restore();
     }
   }
-  ctx.setFont(textFont);
 
   const meridianTop = equatorRadius + 3;
   const meridianBottom = capricornRadius - 3;
   const meridian = stretch(textFont, plateWord(astrolabe, 'meridian'), FONT_SIZES.large, meridianBottom - meridianTop);
   const { text: meridianName, face: meridianFace } = meridian;
-  const { left, right } = meridianFace.inkBox(meridianName, FONT_SIZES.large);
+  const { left, right } = shapeText(meridianFace, meridianName, FONT_SIZES.large).inkBox();
   const meridianSize = SVGToolKit.labelSizeAtMost(
     FONT_SIZES.large * Math.min(1, (meridianBottom - meridianTop) / (right - left)),
   );
   if (((right - left) * meridianSize) / FONT_SIZES.large <= meridianBottom - meridianTop) {
-    ctx.setFont(meridianFace);
-    ctx.font = `${FONT_SIZES.large}px arabic`;
     ctx.save();
+    ctx.setFont(meridianFace, meridianSize);
     ctx.translate(1 + ctx.measureText(meridianName).actualBoundingBoxDescent, (meridianTop + meridianBottom) / 2);
     ctx.rotate(Math.PI / 2);
     SVGToolKit.centerText(ctx, meridianName, 0, 0);
     ctx.restore();
-    ctx.setFont(textFont);
   }
   ctx.restore();
 }
@@ -1223,13 +1231,13 @@ function buildPlate(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrola
   if (isHorizonPlate) {
     // if we want the horizon plate
     ctx.beginPath();
-    if (astrolabe.horizonPlateStyle === 'half') drawHalfHorizons(ctx, fonts, astrolabe);
-    else drawFullHorizons(ctx, fonts, astrolabe, gaps);
+    if (astrolabe.horizonPlateStyle === 'half') drawHalfHorizons(ctx, fonts, astrolabe, gaps);
+    else drawFullHorizons(ctx, astrolabe, gaps);
   } else {
     // otherwise...
     // Label the Plate
     ctx.beginPath();
-    if (astrolabe.plateLabels === 'simple') labelSimplePlate(ctx, astrolabe);
+    if (astrolabe.plateLabels === 'simple') labelSimplePlate(ctx, astrolabe, gaps);
 
     // draw The Almucantars
     ctx.beginPath();
@@ -1493,13 +1501,12 @@ function labelLimbScale(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Ast
     //if there is a visible Hour Scale
     labelRadius = astrolabe.innerLimbRadius + 5;
     fontSize = FONT_SIZES.medium;
-    ctx.font = `${fontSize}px serif`;
   } else {
     labelRadius = astrolabe.materRadius - 18;
     fontSize = FONT_SIZES.large;
-    ctx.font = `${fontSize}px serif`;
   }
 
+  ctx.setFont(SVGToolKit.scaleNumberFace(fonts, astrolabe), fontSize);
   if (astrolabe.degreeScaleType === '0-90') {
     //0-90
     //Mark degrees
@@ -1568,7 +1575,7 @@ function labelLimbCells(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Ast
 /** Centre abjad hours between the ticks and the rim, facing outwards like the other hour labels. */
 function labelAbjadHours(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, maxSize: number): void {
   const hours = astrolabe.location.latHemisphere === 'S' ? Astrolabe.S_DIGITHOURS : Astrolabe.DIGITHOURS;
-  const face = fonts.get('arabic')!.forNumbers();
+  const face = fontFor(fonts, 'numbers', 'ar')!;
   const labels = hours.map((hour) => astrolabe.scaleNumber(Number(hour)));
   // The hour ticks reach 25 units out from the inner edge of the limb on a degree scale, and 15 on the minute scale.
   const innerRadius = astrolabe.innerLimbRadius + (astrolabe.degreeScaleType === 'none' ? 15 : 25);
@@ -1700,7 +1707,7 @@ function buildNauticum(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astr
   let tensY = -(currentBoxHalfSide + 8);
   if (astrolabe.hasAbjadScales) {
     const tens = Array.from({ length: 9 }, (_, i) => astrolabe.scaleNumber(10 * (i + 1)));
-    const face = fonts.get('arabic')!.forNumbers();
+    const face = fontFor(fonts, 'numbers', 'ar')!;
     tensY = -(currentBoxHalfSide + 12) + SVGToolKit.inkMiddleWithoutMarks(face, tens, FONT_SIZES.xSmall);
   }
 
@@ -1796,7 +1803,7 @@ function buildNauticum(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astr
     inscriptionText(astrolabe.inscriptionLanguage, 'directions', direction),
   );
   const size = FONT_SIZES.xLarge;
-  const face = fonts.get('arabic')!;
+  const face = fontFor(fonts, 'serif', astrolabe.inscriptionLanguage)!;
   /** Centre the name on the vertical axis. */
   const label = (name: string, y: number): void => {
     if (!isArabic) {
@@ -1804,24 +1811,22 @@ function buildNauticum(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astr
       return;
     }
     const { text, face: elongated } = stretch(face, name, size, (2 * boxHalfSide) / 3);
-    const { left, right } = elongated.inkBox(text, size);
-    ctx.setFont(elongated);
+    const { left, right } = shapeText(elongated, text, size).inkBox();
+    ctx.setFont(elongated, size);
     ctx.fillText(text, -(left + right) / 2, y);
   };
   ctx.save();
-  ctx.lang = astrolabe.inscriptionLanguage;
   if (isArabic) {
     ctx.direction = 'rtl';
     ctx.textAlign = 'left';
   }
-  ctx.font = `${size}px ${isArabic ? 'arabic' : 'serif'}`;
+  ctx.font = `${size}px serif`;
   label(north, -(boxHalfSide + 10));
   label(south, boxHalfSide + 20);
   ctx.rotate(toRadians(-90));
   label(west, -(boxHalfSide + 10));
   ctx.rotate(toRadians(-180));
   label(east, -(boxHalfSide + 10));
-  if (isArabic) ctx.setFont(face);
   ctx.restore();
 }
 
