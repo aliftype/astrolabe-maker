@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { Astrolabe } from '../../src/astrolabe.ts';
 import * as RulePrintEngine from '../../src/pages/rule-print-engine.ts';
-import { loadFonts, loadKashida } from '../helpers.ts';
+import { loadFonts, loadKashida, writtenTexts } from '../helpers.ts';
 
 const fonts = loadFonts();
 loadKashida();
@@ -15,13 +15,12 @@ function astrolabeWith(settings: Partial<Astrolabe>, location?: string): Astrola
 
 /** Strip spaces from the sheet labels. */
 function texts(svg: string): string[] {
-  return [...svg.matchAll(/>([^<>]+)<\/text>/g)].map(([, text]) => text.trim());
+  return writtenTexts(svg).map(({ text }) => text.trim());
 }
 
 /** Returns where along the rule a text of a sheet of rules starts, from the pivot. */
-function placeOf(svg: string, text: string): number {
-  const [, x] = svg.match(new RegExp(`matrix\\(1 0 0 1 (-?[\\d.]+) [^>]*>${text}</text>`))!;
-  return Number(x) - 306;
+function placeOf(svg: string, placedText: string): number {
+  return writtenTexts(svg).find(({ text }) => text === placedText)!.matrix[4] - 306;
 }
 
 describe('RulePrintEngine', () => {
@@ -72,14 +71,14 @@ describe('RulePrintEngine', () => {
   it('draws the selected single or double rule and one alidade on the combined sheet', () => {
     for (const hasSingleRule of [false, true]) {
       const svg = RulePrintEngine.createCombinedSheet(fonts, astrolabeWith({ hasSingleRule }), true);
-      const labels = texts(svg).filter((text) => /Rule|Alidade/.test(text));
+      const labels = [...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map(([, text]) => text);
       expect(labels.sort(), `single rule: ${hasSingleRule}`).to.deep.equal(
         [hasSingleRule ? 'Single Rule' : 'Double Rule', 'Alidade'].sort(),
       );
     }
   });
 
-  it('uses the inscription language for part labels with the sheet’s own typography', () => {
+  it('uses SVG text for part labels without applying inscription fonts or features', () => {
     for (const [language, names] of [
       ['en', ['Double Rule', 'Alidade']],
       ['ar', ['مسطرة مزدوجة', 'عضادة']],
@@ -89,7 +88,7 @@ describe('RulePrintEngine', () => {
       const svg = RulePrintEngine.createCombinedSheet(fonts, a, true);
       for (const name of names) {
         const [element] = svg.match(new RegExp(`<text [^>]*>${name}</text>`))!;
-        expect(element, name).not.to.match(/font-family|font-feature-settings/);
+        expect(element, name).to.include('font-family="serif"').and.not.include('font-feature-settings');
       }
     }
   });

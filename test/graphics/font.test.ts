@@ -114,7 +114,8 @@ describe('font fallback', () => {
   });
 
   it('keeps the primary font’s .notdef when no fallback covers the cluster', () => {
-    expect(withFallback(font, symbols).glyphs('ب', 10)).to.deep.equal(font.glyphs('ب', 10));
+    const plain = new Font(font.family, font.data);
+    expect(withFallback(font, symbols).glyphs('ب', 10)).to.deep.equal(plain.glyphs('ب', 10));
   });
 
   it('measures ink across fonts with different units per em', () => {

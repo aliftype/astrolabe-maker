@@ -22,32 +22,22 @@ import { Astrolabe } from '../astrolabe.ts';
 import type { InscriptionMessages } from '../inscription-messages.ts';
 import { inscriptionText } from '../inscriptions.ts';
 import { toRadians } from '../math/astro-math.ts';
-import { Font, type FontSet } from '../graphics/font.ts';
+import type { FontSet } from '../graphics/font.ts';
 import { GraphicsContext, PAGE_HEIGHT } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 
 /**
  * Writes the name of a part on the sheet below it, in the inscription language. It is not engraved on the instrument,
- * so it has none of the inscriptions' font, features or digits: it is in the page's own font, which Nimbus Roman, with
- * no features, leaves to the SVG renderer.
+ * so it has none of the inscriptions' font, features or digits: it is SVG text in the renderer's serif font.
  */
-function labelPart(
-  ctx: GraphicsContext,
-  fonts: FontSet,
-  astrolabe: Astrolabe,
-  part: InscriptionMessages['parts'],
-): void {
-  const face = fonts.get('Nimbus Roman')!;
-  fonts.add(new Font('Nimbus Roman', face.data));
-  ctx.save();
-  ctx.beginPath();
-  ctx.font = `${FONT_SIZES.xLarge}px Nimbus Roman`;
-  ctx.lang = astrolabe.inscriptionLanguage;
-  if (astrolabe.hasArabicScript) ctx.direction = 'rtl';
-  ctx.fillText(inscriptionText(astrolabe.inscriptionLanguage, 'parts', part), 0, 55);
-  ctx.restore();
-  fonts.add(face);
+function labelPart(ctx: GraphicsContext, astrolabe: Astrolabe, part: InscriptionMessages['parts']): void {
+  const language = astrolabe.inscriptionLanguage;
+  const direction = astrolabe.hasArabicScript ? ' direction="rtl"' : '';
+  ctx.addSvg(
+    `<text y="55" font-family="serif" font-size="${FONT_SIZES.xLarge}"${direction} xml:lang="${language}" fill="#000000">` +
+      `${inscriptionText(language, 'parts', part)}</text>`,
+  );
 }
 
 /**
@@ -111,7 +101,7 @@ function buildSingleRule(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrol
 
   if (showLabel) {
     // label rule
-    labelPart(ctx, fonts, astrolabe, 'single-rule');
+    labelPart(ctx, astrolabe, 'single-rule');
   }
 
   // ==================== End Create Single Rule ====================
@@ -141,7 +131,7 @@ function buildDoubleRule(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrol
 
   if (showLabel) {
     // label rule
-    labelPart(ctx, fonts, astrolabe, 'double-rule');
+    labelPart(ctx, astrolabe, 'double-rule');
   }
 
   // ==================== End Create Double Rule ====================
@@ -327,7 +317,7 @@ function buildAlidade(
 
   if (showLabel) {
     // label on the sheet
-    labelPart(ctx, fonts, astrolabe, 'alidade');
+    labelPart(ctx, astrolabe, 'alidade');
   }
 
   // ==================== End Create Alidade ====================

@@ -2,10 +2,11 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { initSync as initBidi } from 'bidi';
 import { initSync } from 'raqim-kashida';
-import { expect } from 'vitest';
+import { expect, vi } from 'vitest';
 import mathFixtures from './fixtures/math.json' with { type: 'json' };
 import { Location } from '../src/location.ts';
-import { Font, FontSet } from '../src/graphics/font.ts';
+import { type Direction, Font, FontSet } from '../src/graphics/font.ts';
+import { GraphicsContext } from '../src/graphics/graphics-context.ts';
 
 /** Use tuples for fixture rows containing different types. */
 interface Fixtures extends Omit<typeof mathFixtures, 'isValidLocation' | 'isLegalDate' | 'dominicalLetter'> {
@@ -28,16 +29,67 @@ export function close(actual: number, expected: number | string, message: string
 
 export const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
-/** Returns the bundled fonts, with BiDi initialized for their layout. */
+/** Returns the bundled fonts, with fallback fonts for the inscriptions and BiDi initialized for their layout. */
 export function loadFonts(): FontSet {
   initBidi({ module: readFileSync(`${ROOT}/vendor/bidi/bidi_bg.wasm`) });
+  const nimbus = readFileSync(`${ROOT}/assets/fonts/urw-base35/NimbusRoman-Regular.otf`);
+  const astrolabe = readFileSync(`${ROOT}/assets/fonts/astrolabe/Astrolabe.ttf`);
+  const symbols = new Font('Noto Sans Symbols', readFileSync(`${ROOT}/assets/fonts/noto/NotoSansSymbols-Regular.ttf`));
   return new FontSet([
-    new Font('Nimbus Roman', readFileSync(`${ROOT}/assets/fonts/urw-base35/NimbusRoman-Regular.otf`)),
-    new Font('Noto Sans Symbols', readFileSync(`${ROOT}/assets/fonts/noto/NotoSansSymbols-Regular.ttf`)),
-    new Font('Astrolabe', readFileSync(`${ROOT}/assets/fonts/astrolabe/Astrolabe.ttf`)),
+    new Font('Nimbus Roman', nimbus, { fallbackFonts: [new Font('Astrolabe', astrolabe), symbols] }),
+    symbols,
+    new Font('Astrolabe', astrolabe, { fallbackFonts: [new Font('Nimbus Roman', nimbus), symbols] }),
   ])
     .setGeneric('serif', 'Nimbus Roman')
     .setGeneric('arabic', 'Astrolabe');
+}
+
+/** Collect each text string and its SVG transform. */
+export function writtenTexts(svg: string): { text: string; matrix: number[] }[] {
+  return [...svg.matchAll(/<path aria-label="([^"]*)" transform="matrix\(([^)]*)\)"/g)].map(([, text, matrix]) => ({
+    text,
+    matrix: matrix.split(' ').map(Number),
+  }));
+}
+
+/** Collect unrotated strings and their positions. */
+export function uprightTexts(svg: string): { text: string; x: number; y: number }[] {
+  return writtenTexts(svg)
+    .filter(({ matrix }) => matrix.slice(0, 4).join() === '1,0,0,1')
+    .map(({ text, matrix }) => ({ text, x: matrix[4], y: matrix[5] }));
+}
+
+/** Capture each fillText call and its drawing state. */
+export interface DrawnText {
+  text: string;
+  matrix: number[];
+  size: number;
+  face: Font;
+  textAlign: string;
+  direction: Direction;
+  lang: string;
+}
+
+/** Record strings in drawing order, including those without visible ink. */
+export function drawnTexts(draw: () => unknown): DrawnText[] {
+  const texts: DrawnText[] = [];
+  const { fillText } = GraphicsContext.prototype;
+  const spy = vi.spyOn(GraphicsContext.prototype, 'fillText').mockImplementation(function (
+    this: GraphicsContext,
+    text,
+    x,
+    y,
+  ) {
+    const { ctm, fontSize: size, textAlign, direction, lang } = this['state'];
+    const point = this['transform'](x, y);
+    const face = this['currentFont']();
+    const matrix = [...ctm.slice(0, 4), point.x, point.y].map((value) => Number(value.toFixed(3)));
+    texts.push({ text, matrix, size, face, textAlign, direction, lang });
+    fillText.call(this, text, x, y);
+  });
+  draw();
+  spy.mockRestore();
+  return texts;
 }
 
 /** Initializes raqim-kashida for Arabic text elongation. */

@@ -2,12 +2,17 @@ import { describe, expect, it } from 'vitest';
 
 import { Font, FontSet } from '../../src/graphics/font.ts';
 import { GraphicsContext } from '../../src/graphics/graphics-context.ts';
-import { loadFonts } from '../helpers.ts';
+import { drawnTexts, loadFonts } from '../helpers.ts';
 
 const fonts = loadFonts();
 
 function paths(ctx: GraphicsContext): string[] {
   return [...ctx.toSVG().matchAll(/<path d="([^"]*)"/g)].map((m) => m[1]);
+}
+
+/** Path data for text drawn on this context. */
+function outlines(ctx: GraphicsContext): string[] {
+  return [...ctx.toSVG().matchAll(/<path aria-label="[^"]*" transform="[^"]*" d="([^"]*)"/g)].map((m) => m[1]);
 }
 
 describe('GraphicsContext', () => {
@@ -159,18 +164,55 @@ describe('GraphicsContext', () => {
     ctx.lineTo(5, 15);
     ctx.stroke();
     expect(paths(ctx)).to.deep.equal(['M5 5L5 15']);
-    expect(ctx.toSVG()).to.match(/<text transform="matrix\(1 0 0 1 0 0\)" font-size="10" fill="#000000">XII<\/text>/);
+    expect(ctx.toSVG()).to.match(
+      /<path aria-label="XII" transform="matrix\(1 0 0 1 0 0\)" d="M[^"]+" fill="#000000"\/>/,
+    );
   });
 
-  it('textAlign anchors the text', () => {
+  it('fillText draws the outlines of the glyphs, with y down', () => {
     const ctx = new GraphicsContext(fonts);
     ctx.font = '10px serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('XII', 100, 100);
-    ctx.textAlign = 'right';
-    ctx.fillText('XII', 100, 100);
-    const anchors = [...ctx.toSVG().matchAll(/text-anchor="([^"]*)"/g)].map((m) => m[1]);
-    expect(anchors).to.deep.equal(['middle', 'end']);
+    ctx.fillText('I', 0, 0);
+    const [{ outline, dx, dy }] = fonts.get('serif')!.glyphs('I', 10);
+    const written = (value: number) => String(Number(value.toFixed(3)) + 0);
+    const expected = outline.map(
+      ({ type, values }) => type + values.map((value, i) => written(i % 2 ? -dy - value : dx + value)).join(' '),
+    );
+    expect(outlines(ctx)).to.deep.equal([expected.join('')]);
+  });
+
+  it('addSvg adds an element in the current coordinates', () => {
+    const ctx = new GraphicsContext(fonts);
+    ctx.translate(10, 20);
+    ctx.addSvg('<circle r="1"/>');
+    expect(ctx.toSVG()).to.include('<g transform="matrix(1 0 0 1 10 20)"><circle r="1"/></g>');
+  });
+
+  it('fillText draws nothing for text with no ink', () => {
+    const ctx = new GraphicsContext(fonts);
+    ctx.font = '10px serif';
+    ctx.fillText(' ', 0, 0);
+    expect(outlines(ctx)).to.deep.equal([]);
+  });
+
+  it('textAlign respects the direction at the alignment point', () => {
+    const start = (textAlign: CanvasTextAlign, direction: 'ltr' | 'rtl') => {
+      const ctx = new GraphicsContext(fonts);
+      ctx.font = '10px serif';
+      ctx.textAlign = textAlign;
+      ctx.direction = direction;
+      ctx.fillText('XII', 100, 100);
+      return Number(outlines(ctx)[0].match(/^M(-?[\d.]+)/)![1]);
+    };
+    const left = start('left', 'ltr');
+    const width = fonts.get('serif')!.stringWidth('XII', 10);
+    expect(start('center', 'ltr')).to.be.closeTo(left - width / 2, 0.001);
+    expect(start('right', 'ltr')).to.be.closeTo(left - width, 0.001);
+    expect(start('start', 'ltr')).to.equal(left);
+    expect(start('end', 'ltr')).to.be.closeTo(left - width, 0.001);
+    expect(start('left', 'rtl')).to.equal(left);
+    expect(start('start', 'rtl')).to.be.closeTo(left - width, 0.001);
+    expect(start('end', 'rtl')).to.equal(left);
   });
 
   it('font picks the text font or the symbols font', () => {
@@ -178,15 +220,16 @@ describe('GraphicsContext', () => {
     ctx.font = '10px serif';
     expect(ctx.measureText('XII').width).to.equal(13.88);
     ctx.font = '30px Noto Sans Symbols';
-    ctx.fillText('\u2648', 0, 0);
-    expect(ctx.toSVG()).to.match(/font-family="'Noto Sans Symbols'[^"]*" font-size="30"/);
+    const [drawn] = drawnTexts(() => ctx.fillText('\u2648', 0, 0));
+    expect(drawn.face.family).to.equal('Noto Sans Symbols');
+    expect(drawn.size).to.equal(30);
     expect(() => {
       ctx.font = '10px Times';
     }).to.throw(/Unknown font 10px Times/);
     expect(ctx.font).to.equal('30px Noto Sans Symbols');
   });
 
-  it("measures and writes text using the selected font face's settings", () => {
+  it("measures and draws text using the selected font face's settings", () => {
     const faces = new FontSet(fonts);
     const ctx = new GraphicsContext(faces);
     ctx.font = '10px Astrolabe';
@@ -196,36 +239,26 @@ describe('GraphicsContext', () => {
     ctx.setFont(new Font('Astrolabe', fonts.get('Astrolabe')!.data, settings));
     expect(ctx.measureText('بـا').width).to.be.greaterThan(width);
     ctx.fillText('بـا', 0, 0);
-    const [before, after] = [...ctx.toSVG().matchAll(/<text [^>]*>/g)].map(([tag]) => tag);
-    expect(before).to.not.include('style=');
-    expect(after).to.include(`style="font-feature-settings: 'ss01', 'ss02'; font-variation-settings: 'MSHQ' 200"`);
+    const [before, after] = outlines(ctx);
+    expect(after).to.not.equal(before);
   });
 
-  it('writes digits using number features', () => {
-    const faces = new FontSet(fonts);
-    const settings = { featureSettings: "'ss01'", numberFeatureSettings: "'tnum'" };
-    faces.replace(new Font('Astrolabe', fonts.get('Astrolabe')!.data, settings));
-    const ctx = new GraphicsContext(faces);
-    ctx.font = '10px Astrolabe';
-    ctx.fillText('١٢', 0, 0);
-    ctx.fillText('ب ١٢', 0, 0);
-    const texts = [...ctx.toSVG().matchAll(/<text [^>]*>.*<\/text>/g)].map(([text]) => text);
-    expect(texts[0]).to.match(/style="font-feature-settings: 'tnum'"[^>]*>١٢</);
-    expect(texts[1]).to.match(
-      /style="font-feature-settings: 'ss01'"[^>]*>ب <tspan style="font-feature-settings: 'tnum'">١٢<\/tspan><\/text>/,
-    );
+  it('draws digits using number features', () => {
+    const data = fonts.get('Astrolabe')!.data;
+    const draw = (numberFeatureSettings: string) => {
+      const ctx = new GraphicsContext(new FontSet([new Font('Astrolabe', data, { numberFeatureSettings })]));
+      ctx.font = '10px Astrolabe';
+      ctx.fillText('ب ١٢', 0, 0);
+      return outlines(ctx);
+    };
+    expect(draw("'tnum'")).to.not.deep.equal(draw('normal'));
   });
 
-  it('writes direction and lang attributes and measures right-to-left text from the right', () => {
+  it('measures right-to-left text from the right', () => {
     const ctx = new GraphicsContext(fonts);
     ctx.font = '10px Astrolabe';
     ctx.direction = 'rtl';
     ctx.lang = 'ar';
-    ctx.textAlign = 'left';
-    ctx.fillText('عرض', 0, 0);
-    const svg = ctx.toSVG();
-    expect(svg).to.include('font-family="Astrolabe" direction="rtl" xml:lang="ar" font-size="10" text-anchor="end"');
-    ctx.textAlign = 'start';
     const { width, actualBoundingBoxRight } = ctx.measureText('عرض');
     expect(actualBoundingBoxRight).to.equal(fonts.get('Astrolabe')!.inkBox('عرض', 10).right - width);
   });
@@ -259,9 +292,9 @@ describe('GraphicsContext', () => {
     const ctx = new GraphicsContext(fonts);
     ctx.font = '10px serif';
     ctx.rotate(Math.PI / 2);
-    ctx.fillText('A&B', 10, 0);
+    ctx.fillText('A&B"', 10, 0);
     expect(ctx.toSVG()).to.match(
-      /<text transform="matrix\(0 1 -1 0 0 10\)" font-size="10" fill="#000000">A&amp;B<\/text>/,
+      /<path aria-label="A&amp;B&quot;" transform="matrix\(0 1 -1 0 0 10\)" d="M[^"]+" fill="#000000"\/>/,
     );
   });
 
@@ -296,7 +329,7 @@ describe('GraphicsContext', () => {
     const svg = ctx.toSVG();
     expect(svg).to.match(/<path d="M0 0L1 0" stroke="#b3b3b3"/);
     expect(svg).to.match(/<path d="M0 0L1 0" fill="#ff0000"\/>/);
-    expect(svg).to.match(/fill="#ff0000">a<\/text>/);
+    expect(svg).to.match(/<path aria-label="a" [^>]* fill="#ff0000"\/>/);
   });
 
   it('stroke and fill keep the path', () => {
@@ -329,7 +362,7 @@ describe('GraphicsContext', () => {
     const ctx = new GraphicsContext(fonts);
     ctx.font = '10px serif';
     ctx.fillText("-2 0' −2 0’", 0, 0);
-    const texts = [...ctx.toSVG().matchAll(/>([^<]*)<\/text>/g)].map((m) => m[1]);
+    const texts = [...ctx.toSVG().matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1]);
     expect(texts).to.deep.equal(["-2 0' −2 0’"]);
     expect(ctx.measureText('-').width).to.equal(3.33);
     expect(ctx.measureText('−').width).to.equal(5.64);

@@ -2,21 +2,6 @@
 @import '@fontsource/inria-sans/700.css';
 
 @font-face {
-  font-family: 'Nimbus Roman';
-  src: url('../../assets/fonts/urw-base35/NimbusRoman-Regular.otf') format('opentype');
-}
-
-@font-face {
-  font-family: 'Noto Sans Symbols';
-  src: url('../../assets/fonts/noto/NotoSansSymbols-Regular.ttf') format('truetype');
-}
-
-@font-face {
-  font-family: 'Astrolabe';
-  src: url('../../assets/fonts/astrolabe/Astrolabe.ttf') format('truetype');
-}
-
-@font-face {
   font-family: 'Mada';
   font-weight: 200 900;
   src: url('../../assets/fonts/mada/Mada.ttf') format('truetype');

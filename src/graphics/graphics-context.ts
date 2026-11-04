@@ -16,8 +16,6 @@ type Segment =
   | { type: 'C'; x1: number; y1: number; x2: number; y2: number; x: number; y: number }
   | { type: 'Z' };
 
-type Anchor = 'start' | 'middle' | 'end';
-
 type TextAlign = 'start' | 'end' | 'left' | 'right' | 'center';
 
 export interface TextMetrics {
@@ -43,19 +41,14 @@ type Item =
   | {
       kind: 'text';
       text: string;
-      size: number;
-      family: string;
-      features: string;
-      numberFeatures: string;
-      variations: string;
-      direction: Direction;
-      lang: string;
+      /** Text outlines in local coordinates. */
+      outlines: string;
       matrix: Matrix;
-      anchor: Anchor;
       color: string;
       clip: number | null;
       className: string | null;
-    };
+    }
+  | { kind: 'svg'; element: string; matrix: Matrix; clip: number | null; className: string | null };
 
 interface ClipPath {
   parent: number | null;
@@ -91,14 +84,6 @@ export const PAPER_SIZES: Record<PaperSize, { width: number; height: number; siz
   a4: { width: (210 / 25.4) * 72, height: (297 / 25.4) * 72, size: ['210mm', '297mm'], page: 'A4' },
   letter: { width: PAGE_WIDTH, height: PAGE_HEIGHT, size: ['8.5in', '11in'], page: 'letter' },
 };
-const FONT_FAMILY = "'Nimbus Roman', 'Nimbus Roman No9 L', 'TeX Gyre Termes', 'Times New Roman', Times, serif";
-const SYMBOLS_FAMILY = "'Noto Sans Symbols', 'Segoe UI Symbol', 'Apple Symbols', sans-serif";
-
-/** Returns the font-family attribute of a text element; Nimbus Roman, the page's default, needs none. */
-function familyAttribute(family: string): string {
-  if (family === 'Nimbus Roman') return '';
-  return ` font-family="${family === 'Noto Sans Symbols' ? SYMBOLS_FAMILY : family}"`;
-}
 
 function multiply(m: Matrix, n: Matrix): Matrix {
   return [
@@ -116,8 +101,9 @@ function fmt(value: number): string {
   return s === '-0' ? '0' : s;
 }
 
+/** Escape text for an SVG attribute. */
 function escapeXml(text: string): string {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 /**
@@ -427,12 +413,11 @@ export class GraphicsContext {
     return this.state.face?.family === face.family ? this.state.face : face;
   }
 
-  /** Returns the SVG text anchor for the current alignment and direction. */
-  private anchor(): Anchor {
+  /** Measure the alignment offset from the left edge of the text. */
+  private alignmentPoint(width: number): number {
     const { textAlign, direction } = this.state;
-    if (textAlign === 'center') return 'middle';
-    if (textAlign === 'start' || textAlign === 'end') return textAlign;
-    return (textAlign === 'left') === (direction !== 'rtl') ? 'start' : 'end';
+    if (textAlign === 'center') return width / 2;
+    return textAlign === 'left' || textAlign === (direction === 'rtl' ? 'end' : 'start') ? 0 : width;
   }
 
   shape(text: string): Cluster[] {
@@ -443,10 +428,7 @@ export class GraphicsContext {
     const font = this.currentFont();
     const width = font.stringWidth(text, this.state.fontSize, this.state);
     const ink = font.inkBox(text, this.state.fontSize, this.state);
-    // Text direction determines which edge to use for start and end alignment.
-    const anchor = this.anchor();
-    const isStartOnLeft = this.state.direction !== 'rtl';
-    const origin = anchor === 'middle' ? width / 2 : (anchor === 'start') === isStartOnLeft ? 0 : width;
+    const origin = this.alignmentPoint(width);
     return {
       width,
       actualBoundingBoxLeft: origin - ink.left,
@@ -456,26 +438,38 @@ export class GraphicsContext {
     };
   }
 
+  /** Draws the outlines of the text's glyphs; text with no ink, such as spaces, draws nothing. */
   fillText(text: string, x: number, y: number): void {
+    const font = this.currentFont();
+    const glyphs = font.glyphs(text, this.state.fontSize, this.state);
+    const origin = this.alignmentPoint(glyphs.reduce((width, { advance }) => width + advance, 0));
+    // Glyphs use y up and SVG uses y down.
+    const outlines = glyphs
+      .flatMap((glyph) =>
+        glyph.outline.map(({ type, values }) => {
+          const point = values.map((value, i) => fmt(i % 2 ? -glyph.dy - value : glyph.x + glyph.dx + value - origin));
+          return type + point.join(' ');
+        }),
+      )
+      .join('');
+    if (!outlines) return;
     const p = this.transform(x, y);
     const m = this.state.ctm;
-    const font = this.currentFont();
     this.items.push({
       kind: 'text',
       text,
-      size: this.state.fontSize,
-      family: font.family,
-      features: font.featureSettings,
-      numberFeatures: font.numberFeatureSettings,
-      variations: font.variationSettings,
-      direction: this.state.direction,
-      lang: this.state.lang,
+      outlines,
       matrix: [m[0], m[1], m[2], m[3], p.x, p.y],
-      anchor: this.anchor(),
       color: this.state.fillStyle,
       clip: this.state.clip,
       className: this.state.className,
     });
+  }
+
+  /** Adds an SVG element to the page, in the current coordinates and clip. */
+  addSvg(element: string): void {
+    const { ctm, clip, className } = this.state;
+    this.items.push({ kind: 'svg', element, matrix: ctm, clip, className });
   }
 
   private pathData(path: Segment[]): string {
@@ -521,31 +515,8 @@ export class GraphicsContext {
       return `<path d="${this.pathData(item.path)}" fill="${item.color}"${rule}/>`;
     }
     const matrix = item.matrix.map(fmt).join(' ');
-    const anchor = item.anchor === 'start' ? '' : ` text-anchor="${item.anchor}"`;
-    const direction = item.direction === 'inherit' ? '' : ` direction="${item.direction}"`;
-    const lang = item.lang === 'inherit' ? '' : ` xml:lang="${item.lang}"`;
-    // Apply number features to the whole <text> element when it contains only digits.
-    // In mixed text, wrap digit runs in <tspan> elements with their own feature settings.
-    const runs = item.text.match(/\p{Nd}+|\P{Nd}+/gu) ?? [];
-    const isDigitRun = (run: string) => /\p{Nd}/u.test(run);
-    const featureSettings = runs.length === 1 && isDigitRun(runs[0]) ? item.numberFeatures : item.features;
-    const content =
-      item.numberFeatures !== item.features && runs.length > 1
-        ? runs
-            .map((run) =>
-              isDigitRun(run)
-                ? `<tspan style="font-feature-settings: ${item.numberFeatures}">${escapeXml(run)}</tspan>`
-                : escapeXml(run),
-            )
-            .join('')
-        : escapeXml(item.text);
-    // Browsers support the face's descriptors on elements more widely than in @font-face rules.
-    const settings = [
-      ...(featureSettings === 'normal' ? [] : [`font-feature-settings: ${featureSettings}`]),
-      ...(item.variations === 'normal' ? [] : [`font-variation-settings: ${item.variations}`]),
-    ];
-    const style = settings.length ? ` style="${settings.join('; ')}"` : '';
-    return `<text transform="matrix(${matrix})"${familyAttribute(item.family)}${direction}${lang}${style} font-size="${fmt(item.size)}"${anchor} fill="${item.color}">${content}</text>`;
+    if (item.kind === 'svg') return `<g transform="matrix(${matrix})">${item.element}</g>`;
+    return `<path aria-label="${escapeXml(item.text)}" transform="matrix(${matrix})" d="${item.outlines}" fill="${item.color}"/>`;
   }
 
   toSVG(): string {
@@ -588,12 +559,7 @@ export class GraphicsContext {
       `<svg xmlns="http://www.w3.org/2000/svg" width="${size[0]}" height="${size[1]}" viewBox="0 0 ${fmt(width)} ${fmt(height)}">`,
     ];
     if (defs.length) lines.push(`<defs>${defs.join('')}</defs>`);
-    lines.push(
-      `<g fill="none" stroke-miterlimit="10" font-family="${FONT_FAMILY}" xml:space="preserve"${transform}>`,
-      ...body,
-      '</g>',
-      '</svg>',
-    );
+    lines.push(`<g fill="none" stroke-miterlimit="10"${transform}>`, ...body, '</g>', '</svg>');
     return lines.join('\n') + '\n';
   }
 }

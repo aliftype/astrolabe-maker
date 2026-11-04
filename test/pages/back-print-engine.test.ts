@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { type ArabicMonths, Astrolabe } from '../../src/astrolabe.ts';
-import { Font, FontSet } from '../../src/graphics/font.ts';
+import { FontSet } from '../../src/graphics/font.ts';
 import * as SVGToolKit from '../../src/graphics/svg-tool-kit.ts';
 import { setInscriptionFonts } from '../../src/inscriptions.ts';
 import * as BackPrintEngine from '../../src/pages/back-print-engine.ts';
-import { bentOutlines, loadFonts, loadKashida } from '../helpers.ts';
+import { bentOutlines, drawnTexts, loadFonts, loadKashida, uprightTexts, writtenTexts } from '../helpers.ts';
 
 const fonts = loadFonts();
 loadKashida();
@@ -41,7 +41,7 @@ describe('BackPrintEngine', () => {
     for (const settings of settingsList) {
       const a = Object.assign(new Astrolabe(), settings);
       a.scaleNumerals = 'abjad';
-      const textsWithDigits = BackPrintEngine.createBack(fonts, a).match(/<text[^>]*>[^<]*[0-9][^<]*<\/text>/g);
+      const textsWithDigits = BackPrintEngine.createBack(fonts, a).match(/aria-label="[^"]*[0-9][^"]*"/g);
       expect(textsWithDigits, JSON.stringify(settings)).to.equal(null);
     }
   });
@@ -181,8 +181,8 @@ describe('BackPrintEngine', () => {
       a.bottomRight = 'horizontal-shadow-scale';
       const svg = BackPrintEngine.createBack(fonts, a);
       // The numbers in the scales' boxes, which run 182 units out from the centre and 23 units down to the fine marks.
-      const numbers = [...svg.matchAll(/<text transform="matrix\(1 0 0 1 ([^ ]+) ([^)]+)\)"[^>]*>([^<]*)<\/text>/g)]
-        .map(([, x, y, text]) => ({ x: Number(x) - 306, y: Number(y) - 396, text }))
+      const numbers = uprightTexts(svg)
+        .map(({ text, x, y }) => ({ x: x - 306, y: y - 396, text }))
         .filter(({ x, y }) => Math.abs(x) < 182 && y > 0 && y < 23);
       // Centre Arabic numbers in the preceding cells. Put English numbers 4 units past the ticks.
       const isArabic = inscriptionLanguage === 'ar';
@@ -305,7 +305,7 @@ describe('BackPrintEngine', () => {
     a.bottomLeft = '7-shadow-square';
     a.bottomRight = '12-shadow-square';
     const svg = BackPrintEngine.createBack(fonts, a);
-    const texts = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(([, text]) => text.replaceAll('ـ', ''));
+    const texts = writtenTexts(svg).map(({ text }) => text.replaceAll('ـ', ''));
     const count = (label: string) => texts.filter((text) => text === label).length;
     expect([count('الظل المبسوط'), count('الظل المنكوس')]).to.deep.equal([2, 2]);
     expect(svg).to.not.include('Umbra');
@@ -322,30 +322,26 @@ describe('BackPrintEngine', () => {
     a.showLunarMansions = true;
     const svg = BackPrintEngine.createBack(fonts, a);
     // The mansion names run along the radii and include kashidas.
-    const texts = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(([, text]) => text.replaceAll('ـ', ''));
+    const texts = writtenTexts(svg).map(({ text }) => text.replaceAll('ـ', ''));
     const mansionNames = a.lunarMansionNames;
     for (const name of mansionNames) expect(texts, name).to.include(name);
     expect(svg).to.not.include(new Astrolabe().lunarMansionNames[0]);
     // Count 6.43° cells anticlockwise from the left. Read each name inwards along the centre of its cell.
     const turns = new Map(
-      [...svg.matchAll(/<text transform="matrix\(([^ ]+) ([^ ]+) [^>]*>([^<]*)<\/text>/g)].map(([, a, b, text]) => [
+      writtenTexts(svg).map(({ text, matrix: [cos, sin] }) => [
         text.replaceAll('ـ', ''),
-        (Math.atan2(Number(b), Number(a)) * 180) / Math.PI,
+        (Math.atan2(sin, cos) * 180) / Math.PI,
       ]),
     );
     mansionNames.forEach((name, mansion) => {
       expect(turns.get(name), name).to.be.closeTo(180 - (mansion + 0.5) * 6.43, 0.1);
     });
     // All names are elongated to the same length.
-    const face = fonts.get('arabic')!;
-    const lengths = [...svg.matchAll(/'MSHQ' ([\d.]+)" font-size="([\d.]+)"[^>]*>([^<]*)<\/text>/g)]
-      .filter(([, , , text]) => mansionNames.includes(text.replaceAll('ـ', '')))
-      .map(([, value, size, text]) => {
-        const elongated = new Font(face.family, face.data, {
-          featureSettings: face.featureSettings,
-          variationSettings: `'MSHQ' ${value}`,
-        });
-        const { left, right } = elongated.inkBox(text, Number(size));
+    const lengths = drawnTexts(() => BackPrintEngine.createBack(fonts, a))
+      .filter(({ text }) => mansionNames.includes(text.replaceAll('ـ', '')))
+      .map(({ text, size, face }) => {
+        expect(face.variationSettings, text).to.include('MSHQ');
+        const { left, right } = face.inkBox(text, size);
         return right - left;
       });
     expect(lengths).to.have.length(28);
@@ -380,10 +376,9 @@ describe('BackPrintEngine', () => {
       a.inscriptionLanguage = 'ar';
       a.topRight = topRight;
       const svg = BackPrintEngine.createBack(fonts, a);
-      const inks = [...svg.matchAll(/<text transform="matrix\(([^)]+)\)"[^>]*direction="rtl"[^>]*>([^<]*)</g)]
-        .filter(([, , text]) => ['القسطنطينية', 'أصفهان', 'القاهرة', 'بغداد'].includes(text))
-        .map(([, matrix, text]) => {
-          const [cos, sin, , , x, y] = matrix.split(' ').map(Number);
+      const inks = writtenTexts(svg)
+        .filter(({ text }) => ['القسطنطينية', 'أصفهان', 'القاهرة', 'بغداد'].includes(text))
+        .map(({ text, matrix: [cos, sin, , , x, y] }) => {
           // SVG rounds both rotation coefficients to three decimals.
           const along = ((x - 306) * cos + (y - 396) * sin) / Math.hypot(cos, sin);
           expect(along, `${topRight} ${text}`).to.be.closeTo(a.backInnerRadius - 3, 0.01);
@@ -399,7 +394,7 @@ describe('BackPrintEngine', () => {
         });
       expect(inks, topRight).to.have.length(4);
       inks.forEach((p, i) => inks.slice(i + 1).forEach((q) => expect(isSeparated(p, q), topRight).to.equal(true)));
-      expect(svg, topRight).to.not.match(/>(Const|Isfah|Cairo|Bagh)</);
+      expect(svg, topRight).to.not.match(/aria-label="(Const|Isfah|Cairo|Bagh)"/);
     }
   });
 
@@ -450,11 +445,7 @@ describe('BackPrintEngine', () => {
       a.inscriptionNumberFeatures.ar = features;
       const faces = new FontSet(fonts);
       setInscriptionFonts(faces, a);
-      const svg = BackPrintEngine.createBack(faces, a);
-      return [...svg.matchAll(/transform="(matrix[^"]*)"[^>]*>([^<]*)<\/text>/g)].map(([, transform, text]) => [
-        text,
-        transform,
-      ]);
+      return writtenTexts(BackPrintEngine.createBack(faces, a));
     };
     const dotless = placements(['ss01']);
     expect(dotless).to.have.length.above(28);

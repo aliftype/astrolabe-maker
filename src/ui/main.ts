@@ -89,19 +89,13 @@ const fontDatabase = await new Promise<IDBDatabase | undefined>((resolve) => {
   }
 });
 
-/** Adds a loaded font to the font set and the document for use in the preview. */
-function addLoadedFont(family: string, data: ArrayBuffer): void {
-  fonts.replace(new Font(family, data));
-  document.fonts.add(new FontFace(family, data));
-}
-
 if (fontDatabase) {
   const request = fontDatabase.transaction('fonts').objectStore('fonts').getAll();
   const storedFonts = await new Promise<{ family: string; data: ArrayBuffer }[]>((resolve) => {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => resolve([]);
   });
-  for (const { family, data } of storedFonts) addLoadedFont(family, data);
+  for (const { family, data } of storedFonts) fonts.replace(new Font(family, data));
 }
 const STORAGE_KEY = 'astrolabe-maker';
 const LANGUAGE_KEY = 'astrolabe-maker-language';
@@ -239,7 +233,7 @@ function render(): void {
             if (!modelView) module.watchCamera(savedCamera, saveView);
             modelView = module;
             const scale = CSS_PIXELS_PER_POINT * zoom * zoomCorrection;
-            return module.showModel(figure, parts, fonts, scale, astrolabe.showExploded);
+            return module.showModel(figure, parts, scale, astrolabe.showExploded);
           })
           .catch((error: unknown) => showPageError(figure, error));
       } else {
@@ -798,7 +792,7 @@ fontFile.addEventListener('change', async () => {
   if (!file) return;
   const data = await file.arrayBuffer();
   const family = familyName(data) || file.name;
-  addLoadedFont(family, data);
+  fonts.replace(new Font(family, data));
   fontDatabase?.transaction('fonts', 'readwrite').objectStore('fonts').put({ family, data });
   fontFile.value = '';
   astrolabe.inscriptionFonts[astrolabe.inscriptionLanguage] = family;

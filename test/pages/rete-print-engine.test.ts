@@ -8,7 +8,7 @@ import { insertKashida } from '../../src/kashida.ts';
 import * as AstroMath from '../../src/math/astro-math.ts';
 import * as RetePrintEngine from '../../src/pages/rete-print-engine.ts';
 import { Star } from '../../src/star.ts';
-import { bentOutlines, loadFonts, loadKashida } from '../helpers.ts';
+import { bentOutlines, loadFonts, loadKashida, uprightTexts, writtenTexts } from '../helpers.ts';
 
 const fonts = loadFonts();
 loadKashida();
@@ -208,7 +208,7 @@ describe('RetePrintEngine', () => {
     const zodiacRadius = (a.capricornRadius + a.cancerRadius) / 2;
     for (const circle of [4.5, 11, 12.5]) expect(svg).to.include(`A${Number((zodiacRadius - circle).toFixed(3))} `);
     // Omit the 1° ticks and the labels 10 and 20.
-    expect(svg).to.not.match(/>\d<\/text>/);
+    expect(svg).to.not.match(/aria-label="\d"/);
   });
 
   it('numbers each sign’s 6° cells from 6 to 30 in the north and from 30 to 6 in the south', () => {
@@ -269,7 +269,7 @@ describe('RetePrintEngine', () => {
       // Collect curved names before the ecliptic labels and include the straight names.
       const written = [
         ...labels.slice(0, -RING_LABELS).map(({ text }) => text),
-        ...[...svg.matchAll(/>([^<>]+)<\/text>/g)].map(([, text]) => text),
+        ...writtenTexts(svg).map(({ text }) => text),
       ];
       const shown = Star.getStarsList(a.location.latHemisphere).filter((star) => !isOnRing(a, starPlace(a, star)));
       expect(written.sort()).to.deep.equal(shown.map((star) => starName('ar', star)).sort());
@@ -279,7 +279,7 @@ describe('RetePrintEngine', () => {
   it('labels modern rete stars in Arabic', () => {
     for (const location of [undefined, '333900S 1511200E']) {
       const { a, svg } = arabicRete(location, 'modern');
-      const written = [...svg.matchAll(/>([^<>]+)<\/text>/g)].map(([, text]) => text);
+      const written = writtenTexts(svg).map(({ text }) => text);
       const names = Star.getStarsList(a.location.latHemisphere).map((star) => starName('ar', star));
       expect(written.sort()).to.deep.equal(names.sort());
     }
@@ -295,8 +295,8 @@ describe('RetePrintEngine', () => {
         // The name starts on the left (−1) or right (1) of its star.
         const sideOf = (star: Star) => {
           const name = starName(language, star);
-          const [, x] = svg.match(new RegExp(`matrix\\(1 0 0 1 (-?[\\d.]+) [^>]*>${name}</text>`))!;
-          return Math.sign(Number(x) - 306 - starPlace(a, star).x);
+          const { matrix } = writtenTexts(svg).find(({ text }) => text === name)!;
+          return Math.sign(matrix[4] - 306 - starPlace(a, star).x);
         };
         // Bellatrix lies 15.5 units left of Betelgeuse, leaving too little room on the right for its name.
         const [betelgeuse, bellatrix] = Star.getStarsList(a.location.latHemisphere).filter(({ key }) =>
@@ -319,11 +319,11 @@ describe('RetePrintEngine', () => {
         // The ring's centre, from the centre of the page with y down.
         const centre = { x: 0, y: zodiacRadius - a.capricornRadius };
         const svg = RetePrintEngine.createRete(fonts, a);
-        for (const [, x, y, name] of svg.matchAll(/matrix\(1 0 0 1 (-?[\d.]+) (-?[\d.]+)\)[^>]*>([^<]+)<\/text>/g)) {
+        for (const { text: name, x, y } of uprightTexts(svg)) {
           // The name's ink, from the ring's centre.
           const ink = face.inkBox(name, SVGToolKit.FONT_SIZES.small);
-          const [left, right] = [ink.left, ink.right].map((inkX) => Number(x) - 306 + inkX - centre.x);
-          const [top, bottom] = [ink.top, ink.bottom].map((inkY) => Number(y) - 396 - inkY - centre.y);
+          const [left, right] = [ink.left, ink.right].map((inkX) => x - 306 + inkX - centre.x);
+          const [top, bottom] = [ink.top, ink.bottom].map((inkY) => y - 396 - inkY - centre.y);
           const nearest = Math.hypot(Math.max(left, 0, -right), Math.max(top, 0, -bottom));
           const farthest = Math.hypot(Math.max(-left, right), Math.max(-top, bottom));
           expect(nearest >= zodiacRadius || farthest <= zodiacRadius - 25, `${language} ${name}`).to.equal(true);

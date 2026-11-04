@@ -28,7 +28,6 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import type { FontSet } from '../graphics/font.ts';
 
 /** A 3D part built from the printed pages. */
 export interface ModelPart {
@@ -97,8 +96,6 @@ interface Viewer {
   render: () => void;
   model?: Group;
   faces: Face[];
-  /** Embedded font rules for the face textures. */
-  fontFaces: string;
   /** CSS pixels per point at the target. This sets the camera distance. */
   scale: number;
 }
@@ -157,7 +154,7 @@ function createViewer(): Viewer {
     render();
     scheduleDetails();
   });
-  return { renderer, scene, camera, controls, resize, render, faces: [], fontFaces: '', scale: 1 };
+  return { renderer, scene, camera, controls, resize, render, faces: [], scale: 1 };
 }
 
 /**
@@ -280,21 +277,6 @@ export function centreModel(): void {
   controls.update();
 }
 
-/** Embed the page fonts using @font-face. */
-async function fontFaces(fonts: FontSet): Promise<string> {
-  const rules: string[] = [];
-  for (const { family, data } of fonts) {
-    const url = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = () => reject(reader.error);
-      reader.readAsDataURL(new Blob([data as BlobPart]));
-    });
-    rules.push(`@font-face { font-family: ${JSON.stringify(family)}; src: url(${url}); }`);
-  }
-  return rules.join('\n');
-}
-
 /**
  * Render the page region in pixels per point. Keep strokes at least one pixel wide and no thinner than the finest
  * engraving. Show the metal through the fill and leave unprinted film transparent.
@@ -303,7 +285,6 @@ async function pageTexture(
   svg: string,
   box: Box2,
   scale: number,
-  fontFaces: string,
   isFilm: boolean,
   renderer: WebGLRenderer,
 ): Promise<CanvasTexture> {
@@ -314,7 +295,7 @@ async function pageTexture(
     .replace(
       /^<svg [^>]*>/,
       `<svg xmlns="http://www.w3.org/2000/svg" width="${pixelWidth}" height="${pixelHeight}"` +
-        ` viewBox="${x} ${y} ${pixelWidth / scale} ${pixelHeight / scale}"><style><![CDATA[${fontFaces}]]></style>`,
+        ` viewBox="${x} ${y} ${pixelWidth / scale} ${pixelHeight / scale}">`,
     )
     .replace(
       /stroke-width="([^"]*)"/g,
@@ -370,14 +351,10 @@ function disposeMaterial(material: MeshStandardMaterial): void {
 }
 
 /** Extrude the outline to the part thickness and apply the page textures to its faces. */
-async function buildPart(
-  part: ModelPart,
-  fontFaces: string,
-  renderer: WebGLRenderer,
-): Promise<{ placed: Group; faces: Face[] }> {
+async function buildPart(part: ModelPart, renderer: WebGLRenderer): Promise<{ placed: Group; faces: Face[] }> {
   const shapes = filledShapes(part.shape);
   const isFilm = Boolean(part.isFilm);
-  const face = await buildFace(shapes, part.face, isFilm, fontFaces, renderer);
+  const face = await buildFace(shapes, part.face, isFilm, renderer);
   face.mesh.position.z = part.thickness;
   const geometry = new ExtrudeGeometry(shapes, {
     depth: part.thickness,
@@ -388,7 +365,7 @@ async function buildPart(
   const faces = [face];
   if (part.backFace) {
     // Turn the back page around to face outwards.
-    const back = await buildFace(filledShapes(part.backFace), part.backFace, isFilm, fontFaces, renderer);
+    const back = await buildFace(filledShapes(part.backFace), part.backFace, isFilm, renderer);
     const turned = new Group().add(onPage(back.mesh));
     turned.rotation.y = Math.PI;
     placed.add(turned);
@@ -408,13 +385,7 @@ function filledShapes(page: string): Shape[] {
 }
 
 /** Returns a face of shapes with a page drawn whole on it, the shapes' points being the page's. */
-async function buildFace(
-  shapes: Shape[],
-  page: string,
-  isFilm: boolean,
-  fontFaces: string,
-  renderer: WebGLRenderer,
-): Promise<Face> {
+async function buildFace(shapes: Shape[], page: string, isFilm: boolean, renderer: WebGLRenderer): Promise<Face> {
   const geometry = new ShapeGeometry(shapes, CURVE_SEGMENTS);
   geometry.computeBoundingBox();
   const { min, max } = geometry.boundingBox!;
@@ -422,7 +393,7 @@ async function buildFace(
   const size = box.getSize(new Vector2());
   const largest = Math.min(TEXTURE_SIZE, renderer.capabilities.maxTextureSize);
   const scale = Math.min(PIXELS_PER_POINT, largest / Math.max(size.x, size.y));
-  const texture = await pageTexture(page, box, scale, fontFaces, isFilm, renderer);
+  const texture = await pageTexture(page, box, scale, isFilm, renderer);
   return { mesh: new Mesh(geometry, faceMaterial(texture, isFilm)), page, isFilm, box, scale };
 }
 
@@ -491,7 +462,7 @@ function setDetail(face: Face, detail?: { page: CanvasTexture; box: Box2; scale:
 /** Redraw visible regions where the full texture lacks detail. Restore the full texture alone when it suffices. */
 async function showDetails(): Promise<void> {
   if (!viewer) return;
-  const { renderer, camera, faces, fontFaces, render } = viewer;
+  const { renderer, camera, faces, render } = viewer;
   const request = ++detailRequests;
   const largest = Math.min(TEXTURE_SIZE, renderer.capabilities.maxTextureSize);
   await Promise.all(
@@ -502,7 +473,7 @@ async function showDetails(): Promise<void> {
       if (!view || scale < face.scale * 1.25) return setDetail(face);
       const { detail } = face;
       if (detail && detail.box.containsBox(view.box) && detail.scale >= scale && detail.scale < scale * 1.5) return;
-      const page = await pageTexture(face.page, view.box, scale, fontFaces, face.isFilm, renderer);
+      const page = await pageTexture(face.page, view.box, scale, face.isFilm, renderer);
       if (request !== detailRequests) return page.dispose();
       setDetail(face, { page, box: view.box, scale });
     }),
@@ -541,7 +512,6 @@ export function clearModel(): void {
 export async function showModel(
   container: HTMLElement,
   parts: ModelPart[],
-  fonts: FontSet,
   scale: number,
   isExploded: boolean,
 ): Promise<void> {
@@ -552,15 +522,14 @@ export async function showModel(
   container.append(renderer.domElement);
   resize.disconnect();
   resize.observe(container);
-  const faceRules = await fontFaces(fonts);
-  const built = await Promise.all(parts.map((part) => buildPart(part, faceRules, renderer)));
+  const built = await Promise.all(parts.map((part) => buildPart(part, renderer)));
   const model = new Group().add(...built.map(({ placed }) => placed));
   if (request !== requests) {
     dispose(model);
     return;
   }
   clearModel();
-  Object.assign(viewer, { model, faces: built.flatMap(({ faces }) => faces), fontFaces: faceRules });
+  Object.assign(viewer, { model, faces: built.flatMap(({ faces }) => faces) });
   scene.add(model);
   if (isExploded && !hasShownLayers) {
     hasShownLayers = true;

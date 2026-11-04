@@ -80,20 +80,35 @@ export const INSCRIPTION_NUMBER_FEATURES: Record<string, string[]> = {
   Astrolabe: ['ss01', 'ss02', 'ss05', 'ss06', 'ss07'],
 };
 
+/** Font fallback order by inscription language. */
+const INSCRIPTION_FALLBACK_FAMILIES: Record<InscriptionLanguage, string[]> = {
+  en: ['Astrolabe', 'Noto Sans Symbols'],
+  ar: ['Nimbus Roman', 'Noto Sans Symbols'],
+};
+
 /**
  * Applies the selected font to all text, with separate features for text and numbers.
  * Replaces the font's face in the set and maps all inscription font aliases to its family.
- * Leaves the font set unchanged if the selected font is missing.
+ * Leaves the font set unchanged if the selected font is missing, and skips fallback fonts that are.
  */
 export function setInscriptionFonts(fonts: FontSet, astrolabe: Astrolabe): void {
   const language = astrolabe.inscriptionLanguage;
   const family = astrolabe.inscriptionFonts[language];
   const face = fonts.get(family);
   if (!face) return;
+  const fallbackFonts = INSCRIPTION_FALLBACK_FAMILIES[language].flatMap((fallbackFamily) => {
+    const fallbackFace = fonts.get(fallbackFamily);
+    if (!fallbackFace || fallbackFamily === family) return [];
+    return new Font(fallbackFamily, fallbackFace.data, {
+      featureSettings: formatFeatureSettings(INSCRIPTION_FEATURES[fallbackFamily] ?? []),
+      numberFeatureSettings: formatFeatureSettings(INSCRIPTION_NUMBER_FEATURES[fallbackFamily] ?? []),
+    });
+  });
   fonts.replace(
     new Font(family, face.data, {
       featureSettings: formatFeatureSettings(astrolabe.inscriptionFeatures[language]),
       numberFeatureSettings: formatFeatureSettings(astrolabe.inscriptionNumberFeatures[language]),
+      fallbackFonts,
     }),
   );
   for (const generic of Object.values(INSCRIPTION_GENERICS)) fonts.setGeneric(generic, family);
