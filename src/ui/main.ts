@@ -456,7 +456,15 @@ function refresh(): void {
       (input as HTMLInputElement).checked = control.get(astrolabe);
     }
     input.disabled = control.enabled ? !control.enabled(astrolabe) : false;
-    localize(input.closest('label')!, input.disabled && control.disabledTitle ? control.disabledTitle : control.title);
+    const label = input.closest('label')!;
+    const title = input.disabled && control.disabledTitle ? control.disabledTitle : control.title;
+    if (title) {
+      localize(label, title);
+    } else {
+      // Remove the disabled-state tooltip when the control has no tooltip of its own.
+      label.removeAttribute('data-l10n-id');
+      label.removeAttribute('title');
+    }
   }
   if (placesControl) platePlaces.disabled = addPlace.disabled = !placesControl.enabled(astrolabe);
   signatureTemplate.value = astrolabe.signatureTemplates[astrolabe.inscriptionLanguage];
@@ -496,7 +504,7 @@ function changed(): void {
 }
 
 function createControl(control: InputControl): HTMLLabelElement {
-  const label = localize(document.createElement('label'), control.title);
+  const label = document.createElement('label');
   const text = localize(document.createElement('span'), control.label);
   if (control.kind === 'select') {
     const select = document.createElement('select');
