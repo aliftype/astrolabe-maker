@@ -119,6 +119,10 @@ function createViewer(): Viewer {
   renderer.setPixelRatio(window.devicePixelRatio);
   renderer.toneMapping = NeutralToneMapping;
   renderer.localClippingEnabled = true;
+  // Release GPU memory on reload without waiting for garbage collection.
+  addEventListener('pagehide', (event) => {
+    if (!event.persisted) renderer.forceContextLoss();
+  });
   const scene = new Scene();
   scene.environment = new PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
   const camera = new PerspectiveCamera(30, 1, 10, 10000);
