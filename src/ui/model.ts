@@ -143,6 +143,9 @@ function createViewer(): Viewer {
   controls.enableZoom = false;
   // Adjacent parts block some of the room light.
   const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 }));
+  // Only the second target receives the scene. The first handles full-screen passes and needs neither depth nor
+  // multisampling.
+  Object.assign(composer.renderTarget1, { samples: 0, depthBuffer: false });
   composer.addPass(new RenderPass(scene, camera));
   const occlusion = new GTAOPass(scene, camera);
   occlusion.updateGtaoMaterial({ radius: 12, thickness: 10, scale: 3 });
