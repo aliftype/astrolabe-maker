@@ -230,6 +230,19 @@ describe('GraphicsContext', () => {
     expect(actualBoundingBoxRight).to.equal(fonts.get('Astrolabe')!.inkBox('عرض', 10).right - width);
   });
 
+  it('lays text out in its direction', () => {
+    const ctx = new GraphicsContext(fonts);
+    ctx.font = '10px serif';
+    const visualText = () =>
+      ctx
+        .shape('ABC אבג DEF')
+        .map(({ text }) => text)
+        .join('');
+    expect(visualText(), 'from the first strong character').to.equal('ABC גבא DEF');
+    ctx.direction = 'rtl';
+    expect(visualText()).to.equal('DEF גבא ABC');
+  });
+
   it('measureText measures ink relative to the alignment point', () => {
     const ctx = new GraphicsContext(fonts);
     ctx.font = '1000px Noto Sans Symbols';

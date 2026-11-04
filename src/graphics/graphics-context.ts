@@ -1,5 +1,5 @@
 import type { PaperSize } from '../astrolabe.ts';
-import type { Cluster, Font, FontSet } from './font.ts';
+import type { Cluster, Direction, Font, FontSet } from './font.ts';
 
 export type Matrix = [a: number, b: number, c: number, d: number, e: number, f: number];
 
@@ -19,8 +19,6 @@ type Segment =
 type Anchor = 'start' | 'middle' | 'end';
 
 type TextAlign = 'start' | 'end' | 'left' | 'right' | 'center';
-
-type Direction = 'ltr' | 'rtl' | 'inherit';
 
 export interface TextMetrics {
   width: number;
@@ -438,13 +436,13 @@ export class GraphicsContext {
   }
 
   shape(text: string): Cluster[] {
-    return this.currentFont().shape(text, this.state.fontSize);
+    return this.currentFont().shape(text, this.state.fontSize, this.state);
   }
 
   measureText(text: string): TextMetrics {
     const font = this.currentFont();
-    const width = font.stringWidth(text, this.state.fontSize);
-    const ink = font.inkBox(text, this.state.fontSize);
+    const width = font.stringWidth(text, this.state.fontSize, this.state);
+    const ink = font.inkBox(text, this.state.fontSize, this.state);
     // Text direction determines which edge to use for start and end alignment.
     const anchor = this.anchor();
     const isStartOnLeft = this.state.direction !== 'rtl';

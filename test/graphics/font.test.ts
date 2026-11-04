@@ -1,11 +1,64 @@
+import { bidiRuns } from 'bidi';
 import { describe, expect, it } from 'vitest';
 
-import { Font, FontSet, familyName } from '../../src/graphics/font.ts';
+import { type Direction, Font, FontSet, familyName } from '../../src/graphics/font.ts';
 import { loadFonts } from '../helpers.ts';
 
 const fonts = loadFonts();
 const font = fonts.get('serif')!;
 const arabic = fonts.get('Astrolabe')!;
+
+/** Cluster text in visual order. */
+function visualText(face: Font, text: string, direction: Direction = 'inherit'): string {
+  const clusters = face.shape(text, 10, { direction, lang: 'inherit' });
+  return clusters.map((cluster) => cluster.text).join('');
+}
+
+describe('text layout', () => {
+  it('orders mixed text by its base direction', () => {
+    expect(visualText(font, 'ABC אבג DEF', 'ltr')).to.equal('ABC גבא DEF');
+    expect(visualText(font, 'ABC אבג DEF', 'rtl')).to.equal('DEF גבא ABC');
+  });
+
+  it('takes the base direction from the first strong character', () => {
+    expect(visualText(font, 'ABC אבג')).to.equal('ABC גבא');
+    expect(visualText(font, 'אבג ABC')).to.equal('ABC גבא');
+  });
+
+  it('keeps numbers left to right in right-to-left text', () => {
+    expect(visualText(arabic, 'بسم 30')).to.equal('30 مسب');
+    expect(visualText(arabic, 'بسم ٣٠')).to.equal('٣٠ مسب');
+  });
+
+  it('places neutrals by the base direction', () => {
+    expect(visualText(arabic, '٣٠°')).to.equal('٣٠°');
+    expect(visualText(arabic, '٣٠°', 'rtl')).to.equal('°٣٠');
+  });
+
+  it('orders right-to-left characters beyond U+FFFF', () => {
+    expect(visualText(arabic, '\u{1EE00}\u{1EE01}')).to.equal('\u{1EE01}\u{1EE00}');
+  });
+
+  it('gives the glyphs in visual order', () => {
+    const glyphs = font.glyphs('ABC אבג', 10, { direction: 'rtl', lang: 'inherit' });
+    expect(glyphs.map(({ cluster }) => cluster)).to.deep.equal([6, 5, 4, 3, 0, 1, 2]);
+  });
+});
+
+describe('bidiRuns', () => {
+  it('returns the runs in visual order, in UTF-16 code units', () => {
+    expect([...bidiRuns('ABC אבג DEF', 0)]).to.deep.equal([0, 4, 0, 4, 7, 1, 7, 11, 0]);
+    expect([...bidiRuns('ABC אבג DEF', 1)]).to.deep.equal([8, 11, 2, 3, 8, 1, 0, 3, 2]);
+    expect([...bidiRuns('\u{1EE00}\u{1EE01}')], 'Arabic math letters').to.deep.equal([0, 4, 1]);
+    expect([...bidiRuns('\u{10E60}')], 'a Rumi digit').to.deep.equal([0, 2, 2]);
+  });
+
+  it('uses Unicode 18 data', () => {
+    // Unicode 18 assigns U+05C8 to a Hebrew nonspacing mark. Earlier versions treated it as an unassigned
+    // right-to-left character.
+    expect([...bidiRuns('a׈b')]).to.deep.equal([0, 3, 0]);
+  });
+});
 
 describe('Font', () => {
   it('stringWidth uses the Times-compatible advances', () => {

@@ -265,7 +265,7 @@ export function fillBentText(
   radius: number,
   side: 1 | -1,
 ): void {
-  const glyphs = face.glyphs(text, size);
+  const glyphs = face.glyphs(text, size, ctx);
   const width = glyphs.reduce((sum, glyph) => sum + glyph.advance, 0);
   // Outline segments are bent in pieces of at most 0.04 em, each drawn as one curve.
   const pieceLength = 0.04 * size;

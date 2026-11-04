@@ -1,0 +1,25 @@
+[package]
+name = "bidi"
+version = "1.0.0"
+edition = "2021"
+description = "The Unicode Bidirectional Algorithm of unicode-bidi, with the Unicode data of ICU4X, for WebAssembly"
+license = "GPL-3.0-or-later"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+icu_properties = { version = "2.4", features = ["compiled_data", "unicode_bidi"] }
+unicode-bidi = { version = "0.3", default-features = false, features = ["std"] }
+wasm-bindgen = "0.2"
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ["-Oz", "--all-features"]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

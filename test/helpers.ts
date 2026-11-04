@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { initSync as initBidi } from 'bidi';
 import { initSync } from 'raqim-kashida';
 import { expect } from 'vitest';
 import mathFixtures from './fixtures/math.json' with { type: 'json' };
@@ -27,7 +28,9 @@ export function close(actual: number, expected: number | string, message: string
 
 export const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
+/** Returns the bundled fonts, with BiDi initialized for their layout. */
 export function loadFonts(): FontSet {
+  initBidi({ module: readFileSync(`${ROOT}/vendor/bidi/bidi_bg.wasm`) });
   return new FontSet([
     new Font('Nimbus Roman', readFileSync(`${ROOT}/assets/fonts/urw-base35/NimbusRoman-Regular.otf`)),
     new Font('Noto Sans Symbols', readFileSync(`${ROOT}/assets/fonts/noto/NotoSansSymbols-Regular.ttf`)),

@@ -1,0 +1,19 @@
+{
+  "name": "bidi",
+  "type": "module",
+  "description": "The Unicode Bidirectional Algorithm of unicode-bidi, with the Unicode data of ICU4X, for WebAssembly",
+  "version": "1.0.0",
+  "license": "GPL-3.0-or-later",
+  "files": [
+    "bidi_bg.wasm",
+    "bidi.js",
+    "bidi.d.ts",
+    "LICENSE-APACHE",
+    "LICENSE-UNICODE"
+  ],
+  "main": "bidi.js",
+  "types": "bidi.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}

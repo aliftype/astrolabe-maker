@@ -1,4 +1,5 @@
 import { strToU8, zipSync } from 'fflate';
+import initBidi from 'bidi';
 import initKashida from 'raqim-kashida';
 
 import type { InscriptionLanguage } from '../astrolabe.ts';
@@ -40,6 +41,7 @@ import { version } from '../../package.json';
 import fontUrl from '../../assets/fonts/urw-base35/NimbusRoman-Regular.otf?url';
 import symbolsFontUrl from '../../assets/fonts/noto/NotoSansSymbols-Regular.ttf?url';
 import arabicFontUrl from '../../assets/fonts/astrolabe/Astrolabe.ttf?url';
+import bidiUrl from 'bidi/bidi_bg.wasm?url';
 import kashidaUrl from 'raqim-kashida/kashida_bg.wasm?url';
 import assemblyUrl from '../../assets/reference/Astrolabe_assembly.pdf?url';
 import citiesUrl from '../../assets/data/cities.json?url';
@@ -72,6 +74,7 @@ const fonts = new FontSet([
 ])
   .setGeneric('serif', 'Nimbus Roman')
   .setGeneric('arabic', 'Astrolabe');
+await initBidi({ module_or_path: bidiUrl });
 await initKashida({ module_or_path: kashidaUrl });
 
 /** Store fonts by family in IndexedDB when available. */

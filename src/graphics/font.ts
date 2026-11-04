@@ -1,4 +1,17 @@
+import { bidiRuns } from 'bidi';
 import * as hb from 'harfbuzzjs';
+
+/** With 'inherit', the first strong character sets the base direction. */
+export type Direction = 'ltr' | 'rtl' | 'inherit';
+
+export interface TextContext {
+  direction: Direction;
+  /** The language of the text, such as 'ar', or 'inherit'. */
+  lang: string;
+}
+
+/** Outside a graphics context, infer the direction from the text. */
+const AUTOMATIC_CONTEXT: TextContext = { direction: 'inherit', lang: 'inherit' };
 
 export interface Cluster {
   text: string;
@@ -154,41 +167,47 @@ export class Font {
     });
   }
 
-  /** Shapes the text into the buffer with the face's features and variations. */
-  private shapeBuffer(text: string): hb.Buffer {
+  /**
+   * Returns the text's glyphs in visual order, in font units. Each run of one BiDi level is shaped in its direction,
+   * with the rest of the text as context, so the glyphs' clusters are offsets into the whole text.
+   */
+  private layout(text: string, { direction, lang }: TextContext): (hb.GlyphInfo & hb.GlyphPosition)[] {
     const buffer = this.buffer;
-    buffer.reset();
-    buffer.addText(text);
-    buffer.guessSegmentProperties();
-    // HarfBuzz guesses right to left for Arabic-Indic digits, but numbers run left to right.
-    // Shape text without letters left to right.
-    if (!/\p{L}/u.test(text)) buffer.setDirection(hb.Direction.LTR);
-    hb.shape(this.font, buffer, this.featuresFor(text));
-    return buffer;
+    const features = this.featuresFor(text);
+    const baseLevel = direction === 'inherit' ? undefined : Number(direction === 'rtl');
+    const runs = bidiRuns(text, baseLevel);
+    const glyphs: (hb.GlyphInfo & hb.GlyphPosition)[] = [];
+    for (let i = 0; i < runs.length; i += 3) {
+      buffer.reset();
+      buffer.addText(text, runs[i], runs[i + 1] - runs[i]);
+      buffer.guessSegmentProperties();
+      buffer.setDirection(runs[i + 2] % 2 ? hb.Direction.RTL : hb.Direction.LTR);
+      if (lang !== 'inherit') buffer.setLanguage(lang);
+      hb.shape(this.font, buffer, features);
+      const positions = buffer.getGlyphPositions();
+      buffer.getGlyphInfos().forEach((info, g) => glyphs.push({ ...info, ...positions[g] }));
+    }
+    return glyphs;
   }
 
   /** Returns the shaped clusters and their advances. */
-  shape(text: string, size: number): Cluster[] {
-    const buffer = this.shapeBuffer(text);
-    const infos = buffer.getGlyphInfos();
-    const positions = buffer.getGlyphPositions();
+  shape(text: string, size: number, context = AUTOMATIC_CONTEXT): Cluster[] {
+    const glyphs = this.layout(text, context);
 
-    const starts = [...new Set(infos.map((info) => info.cluster))];
+    const starts = [...new Set(glyphs.map(({ cluster }) => cluster))];
     const ends = new Map(
       [...starts].sort((a, b) => a - b).map((start, i, sorted) => [start, sorted[i + 1] ?? text.length]),
     );
     const clusters = new Map<number, Cluster>(
       starts.map((start) => [start, { text: text.slice(start, ends.get(start)), advance: 0 }]),
     );
-    infos.forEach((info, i) => {
-      clusters.get(info.cluster)!.advance += (positions[i].xAdvance * size) / this.upem;
-    });
+    for (const { cluster, xAdvance } of glyphs) clusters.get(cluster)!.advance += (xAdvance * size) / this.upem;
     return [...clusters.values()];
   }
 
   /** The box around the ink of the text, with x from where the text starts and y from its baseline */
-  inkBox(text: string, size: number): Box {
-    return this.glyphsInkBox(text, size, true);
+  inkBox(text: string, size: number, context = AUTOMATIC_CONTEXT): Box {
+    return this.glyphsInkBox(text, size, true, context);
   }
 
   /** Like inkBox, but excludes marks such as dots. */
@@ -197,15 +216,12 @@ export class Font {
   }
 
   /** Ink bounds with or without glyphs in the font's mark class. */
-  private glyphsInkBox(text: string, size: number, includesMarks: boolean): Box {
-    const buffer = this.shapeBuffer(text);
-    const positions = buffer.getGlyphPositions();
+  private glyphsInkBox(text: string, size: number, includesMarks: boolean, context = AUTOMATIC_CONTEXT): Box {
     const box = { left: Infinity, right: -Infinity, bottom: Infinity, top: -Infinity };
     let x = 0;
-    buffer.getGlyphInfos().forEach((info, i) => {
-      const { xAdvance, xOffset, yOffset } = positions[i];
-      const extents = this.font.glyphExtents(info.codepoint);
-      const isIncluded = includesMarks || this.face.getGlyphClass(info.codepoint) !== hb.GlyphClass.MARK;
+    for (const { codepoint, xAdvance, xOffset, yOffset } of this.layout(text, context)) {
+      const extents = this.font.glyphExtents(codepoint);
+      const isIncluded = includesMarks || this.face.getGlyphClass(codepoint) !== hb.GlyphClass.MARK;
       if (extents && extents.width && extents.height && isIncluded) {
         box.left = Math.min(box.left, x + xOffset + extents.xBearing);
         box.right = Math.max(box.right, x + xOffset + extents.xBearing + extents.width);
@@ -213,13 +229,13 @@ export class Font {
         box.bottom = Math.min(box.bottom, yOffset + extents.yBearing + extents.height);
       }
       x += xAdvance;
-    });
+    }
     const scale = size / this.upem;
     return { left: box.left * scale, right: box.right * scale, bottom: box.bottom * scale, top: box.top * scale };
   }
 
-  stringWidth(text: string, size: number): number {
-    return this.shape(text, size).reduce((width, cluster) => width + cluster.advance, 0);
+  stringWidth(text: string, size: number, context = AUTOMATIC_CONTEXT): number {
+    return this.shape(text, size, context).reduce((width, cluster) => width + cluster.advance, 0);
   }
 
   /** List each feature once in tag order. Fall back to English if the font has no name in the requested language. */
@@ -241,24 +257,14 @@ export class Font {
   }
 
   /** Returns the text's glyphs in visual order, with their outlines. */
-  glyphs(text: string, size: number): Glyph[] {
-    const buffer = this.shapeBuffer(text);
-    const positions = buffer.getGlyphPositions();
+  glyphs(text: string, size: number, context = AUTOMATIC_CONTEXT): Glyph[] {
     const scale = size / this.upem;
     let x = 0;
-    return buffer.getGlyphInfos().map((info, i) => {
-      const { xAdvance, xOffset, yOffset } = positions[i];
+    return this.layout(text, context).map(({ codepoint, cluster, xAdvance, xOffset, yOffset }) => {
       const outline = this.font
-        .glyphToJson(info.codepoint)
+        .glyphToJson(codepoint)
         .map(({ type, values }) => ({ type, values: values.map((value) => value * scale) }));
-      const glyph = {
-        outline,
-        x,
-        advance: xAdvance * scale,
-        dx: xOffset * scale,
-        dy: yOffset * scale,
-        cluster: info.cluster,
-      };
+      const glyph = { outline, x, advance: xAdvance * scale, dx: xOffset * scale, dy: yOffset * scale, cluster };
       x += xAdvance * scale;
       return glyph;
     });
