@@ -69,8 +69,8 @@ export const INSCRIPTION_FEATURES: Record<string, string> = { Astrolabe: "'ss01'
 
 /**
  * Default features for the numbers of bundled inscription fonts, by family, as in font-feature-settings.
- * Astrolabe: dotless letters (ss01); for abjad numerals, final ḥāʾ, jīm and khāʾ without tails (ss02), alternate
- * isolated and final lām (ss05), long final mīm (ss06) and final yāʾ with its tail turned back (ss07).
+ * Astrolabe: dotless letters (ss01); for abjad numerals, these isolated and final forms: jīm without a tail (ss02),
+ * alternate lām (ss05), long mīm (ss06) and yāʾ with its tail turned back (ss07).
  */
 export const INSCRIPTION_NUMBER_FEATURES: Record<string, string> = {
   Astrolabe: "'ss01', 'ss02', 'ss05', 'ss06', 'ss07'",
