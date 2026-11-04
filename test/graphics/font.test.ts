@@ -1,12 +1,15 @@
+import { readFileSync } from 'node:fs';
 import { bidiRuns } from 'bidi';
 import { describe, expect, it } from 'vitest';
 
 import { type Direction, Font, FontSet, familyName } from '../../src/graphics/font.ts';
-import { loadFonts } from '../helpers.ts';
+import { ROOT, close, loadFonts } from '../helpers.ts';
 
 const fonts = loadFonts();
 const font = fonts.get('serif')!;
 const arabic = fonts.get('Astrolabe')!;
+const symbols = fonts.get('Noto Sans Symbols')!;
+const mada = new Font('Mada', readFileSync(`${ROOT}/assets/fonts/mada/Mada.ttf`));
 
 /** Cluster text in visual order. */
 function visualText(face: Font, text: string, direction: Direction = 'inherit'): string {
@@ -57,6 +60,67 @@ describe('bidiRuns', () => {
     // Unicode 18 assigns U+05C8 to a Hebrew nonspacing mark. Earlier versions treated it as an unassigned
     // right-to-left character.
     expect([...bidiRuns('a׈b')]).to.deep.equal([0, 3, 0]);
+  });
+});
+
+describe('font fallback', () => {
+  const withFallback = (face: Font, ...fallbackFonts: Font[]) => new Font(face.family, face.data, { fallbackFonts });
+  const outlines = (face: Font, text: string, cluster: number) =>
+    face
+      .glyphs(text, 10)
+      .filter((glyph) => glyph.cluster === cluster)
+      .map(({ outline }) => outline);
+
+  it('falls back for missing glyphs', () => {
+    expect(withFallback(font, arabic).glyphs('ب', 10)).to.deep.equal(arabic.glyphs('ب', 10));
+  });
+
+  it('tries fallback fonts in order', () => {
+    const face = withFallback(font, symbols, arabic);
+    expect(face.glyphs('♈', 10), 'in the first').to.deep.equal(symbols.glyphs('♈', 10));
+    expect(face.glyphs('ب', 10), 'in the second').to.deep.equal(arabic.glyphs('ب', 10));
+  });
+
+  it('moves whole clusters to the fallback font in either text direction', () => {
+    // Nimbus Roman has a but not fatha, and Astrolabe has ب but not U+0657.
+    expect(withFallback(font, mada).glyphs('aَ', 10)).to.deep.equal(mada.glyphs('aَ', 10));
+    expect(withFallback(arabic, mada).glyphs('بٗ', 10)).to.deep.equal(mada.glyphs('بٗ', 10));
+  });
+
+  it('keeps adjacent clusters and the spaces between them together', () => {
+    const face = withFallback(font, arabic);
+    expect(arabic.stringWidth(' ', 10), 'spaces of different widths').not.to.equal(font.stringWidth(' ', 10));
+    expect(face.stringWidth('بسم الله', 10)).to.equal(arabic.stringWidth('بسم الله', 10));
+  });
+
+  it('keeps trailing spaces in the original font face', () => {
+    const width = withFallback(font, arabic).stringWidth('بسم ', 10);
+    close(width, arabic.stringWidth('بسم', 10) + font.stringWidth(' ', 10), 'width');
+  });
+
+  it('joins letters across fonts', () => {
+    // Astrolabe lacks U+063B, a letter that joins on both sides.
+    const face = withFallback(arabic, mada);
+    expect(outlines(face, 'بػم', 1), 'in Mada, medial').to.deep.equal(outlines(mada, 'بػم', 1));
+    expect(outlines(face, 'بػم', 1), 'not isolated').not.to.deep.equal(outlines(mada, 'ػ', 0));
+    expect(outlines(face, 'بػم', 0), 'in Astrolabe, initial').to.deep.equal(outlines(arabic, 'بػم', 0));
+    expect(outlines(face, 'بػم', 2), 'in Astrolabe, final').to.deep.equal(outlines(arabic, 'بػم', 2));
+  });
+
+  it('keeps the parts of a right-to-left run in visual order', () => {
+    const glyphs = withFallback(arabic, mada).glyphs('بػم', 10);
+    expect([...new Set(glyphs.map(({ cluster }) => cluster))]).to.deep.equal([2, 1, 0]);
+    expect(glyphs.at(-1)!.x + glyphs.at(-1)!.advance).to.be.greaterThan(glyphs[0].x);
+  });
+
+  it('keeps the primary font’s .notdef when no fallback covers the cluster', () => {
+    expect(withFallback(font, symbols).glyphs('ب', 10)).to.deep.equal(font.glyphs('ب', 10));
+  });
+
+  it('measures ink across fonts with different units per em', () => {
+    const box = withFallback(font, arabic).inkBox('ب', 750);
+    for (const side of ['left', 'right', 'bottom', 'top'] as const)
+      close(box[side], arabic.inkBox('ب', 750)[side], side);
   });
 });
 

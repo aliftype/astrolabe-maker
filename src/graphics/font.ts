@@ -50,6 +50,8 @@ export interface FontDescriptors {
    * descriptor extends CSS.
    */
   numberFeatureSettings?: string;
+  /** Fallback order for clusters missing from the primary face. */
+  fallbackFonts?: Font[];
 }
 
 /** Features that HarfBuzz applies by default in the scripts that use them, plus its own Harf and Buzz tags. */
@@ -92,6 +94,35 @@ function splitSettings(settings: string): string[] {
   return settings.trim() === 'normal' ? [] : settings.split(',').map((setting) => setting.trim());
 }
 
+/** Shaped glyph in its own font's units. */
+type ShapedGlyph = hb.GlyphInfo & hb.GlyphPosition & { face: Font };
+
+/** A part of a text in one direction, in UTF-16 code units; the rest of the text is its context. */
+interface TextRun {
+  text: string;
+  start: number;
+  end: number;
+  isRtl: boolean;
+  lang: string;
+}
+
+/** HarfBuzz uses .notdef for missing glyphs. */
+function hasNotdef(glyphs: ShapedGlyph[]): boolean {
+  return glyphs.some(({ codepoint }) => codepoint === 0);
+}
+
+/** Group glyphs by cluster in visual order and retain each cluster's text range. */
+function glyphClusters(
+  glyphs: ShapedGlyph[],
+  textEnd: number,
+): { start: number; end: number; glyphs: ShapedGlyph[] }[] {
+  const clusters = new Map<number, ShapedGlyph[]>();
+  for (const glyph of glyphs) clusters.set(glyph.cluster, [...(clusters.get(glyph.cluster) ?? []), glyph]);
+  const starts = [...clusters.keys()].sort((a, b) => a - b);
+  const ends = new Map(starts.map((start, i) => [start, starts[i + 1] ?? textEnd]));
+  return [...clusters].map(([start, glyphs]) => ({ start, end: ends.get(start)!, glyphs }));
+}
+
 /** A font face, like the CSS Font Loading API's FontFace: a family, the font's data, and descriptors. */
 export class Font {
   readonly family: string;
@@ -99,6 +130,7 @@ export class Font {
   readonly featureSettings: string;
   readonly variationSettings: string;
   readonly numberFeatureSettings: string;
+  readonly fallbackFonts: Font[];
   /** Variation axes by tag, with their minimum, default and maximum values. */
   readonly axes: Record<string, hb.AxisInfo>;
   private face: hb.Face;
@@ -119,6 +151,7 @@ export class Font {
     this.featureSettings = descriptors.featureSettings ?? 'normal';
     this.variationSettings = descriptors.variationSettings ?? 'normal';
     this.numberFeatureSettings = descriptors.numberFeatureSettings ?? this.featureSettings;
+    this.fallbackFonts = descriptors.fallbackFonts ?? [];
     this.upem = face.upem;
     this.axes = face.getAxisInfos();
     this.font = new hb.Font(face);
@@ -127,34 +160,36 @@ export class Font {
     this.hbNumberFeatures = splitSettings(this.numberFeatureSettings).map((setting) => hb.Feature.fromString(setting)!);
   }
 
+  /** Copy the face with the specified descriptor overrides. */
+  private withDescriptors(descriptors: FontDescriptors): Font {
+    return new Font(this.family, this.data, {
+      featureSettings: this.featureSettings,
+      variationSettings: this.variationSettings,
+      numberFeatureSettings: this.numberFeatureSettings,
+      fallbackFonts: this.fallbackFonts,
+      ...descriptors,
+    });
+  }
+
   /**
-   * Returns a face that applies number features to all text.
+   * Returns a face that applies number features to all text, as do its fallback fonts.
    * Use it for numbers written as letters, such as abjad numerals.
    */
   forNumbers(): Font {
-    return new Font(this.family, this.data, {
+    return this.withDescriptors({
       featureSettings: this.numberFeatureSettings,
-      variationSettings: this.variationSettings,
-      numberFeatureSettings: this.numberFeatureSettings,
+      fallbackFonts: this.fallbackFonts.map((font) => font.forNumbers()),
     });
   }
 
   /** Returns a face like this one with the given values for variation axes, in the format of variationSettings. */
   withVariations(variationSettings: string): Font {
-    return new Font(this.family, this.data, {
-      featureSettings: this.featureSettings,
-      variationSettings,
-      numberFeatureSettings: this.numberFeatureSettings,
-    });
+    return this.withDescriptors({ variationSettings });
   }
 
   /** Returns a face like this one with the given features for text other than numbers, in the format of featureSettings. */
   withFeatures(featureSettings: string): Font {
-    return new Font(this.family, this.data, {
-      featureSettings,
-      variationSettings: this.variationSettings,
-      numberFeatureSettings: this.numberFeatureSettings,
-    });
+    return this.withDescriptors({ featureSettings });
   }
 
   /** Returns HarfBuzz features using numberFeatureSettings for digits and featureSettings for the rest of the text. */
@@ -168,41 +203,67 @@ export class Font {
   }
 
   /**
-   * Returns the text's glyphs in visual order, in font units. Each run of one BiDi level is shaped in its direction,
-   * with the rest of the text as context, so the glyphs' clusters are offsets into the whole text.
+   * Returns the text's glyphs in visual order. Each run of one BiDi level is shaped in its direction, with the rest of
+   * the text as context, so the glyphs' clusters are offsets into the whole text.
    */
-  private layout(text: string, { direction, lang }: TextContext): (hb.GlyphInfo & hb.GlyphPosition)[] {
-    const buffer = this.buffer;
-    const features = this.featuresFor(text);
+  private layout(text: string, { direction, lang }: TextContext): ShapedGlyph[] {
     const baseLevel = direction === 'inherit' ? undefined : Number(direction === 'rtl');
     const runs = bidiRuns(text, baseLevel);
-    const glyphs: (hb.GlyphInfo & hb.GlyphPosition)[] = [];
+    const glyphs: ShapedGlyph[] = [];
     for (let i = 0; i < runs.length; i += 3) {
-      buffer.reset();
-      buffer.addText(text, runs[i], runs[i + 1] - runs[i]);
-      buffer.guessSegmentProperties();
-      buffer.setDirection(runs[i + 2] % 2 ? hb.Direction.RTL : hb.Direction.LTR);
-      if (lang !== 'inherit') buffer.setLanguage(lang);
-      hb.shape(this.font, buffer, features);
-      const positions = buffer.getGlyphPositions();
-      buffer.getGlyphInfos().forEach((info, g) => glyphs.push({ ...info, ...positions[g] }));
+      const isRtl = runs[i + 2] % 2 === 1;
+      glyphs.push(...this.shapeRun({ text, start: runs[i], end: runs[i + 1], isRtl, lang }));
     }
     return glyphs;
+  }
+
+  /**
+   * Use one font per cluster to keep marks with their base. Pass missing clusters and intervening spaces to the next
+   * fallback font. Keep the primary font's .notdef if none can shape the cluster.
+   */
+  private shapeRun(run: TextRun, fallbackFonts = this.fallbackFonts): ShapedGlyph[] {
+    const glyphs = this.shapeInFace(run);
+    const [nextFont, ...laterFonts] = fallbackFonts;
+    if (!nextFont || !hasNotdef(glyphs)) return glyphs;
+    const clusters = glyphClusters(glyphs, run.end);
+    // Classify clusters as missing, space or other for the regular expression.
+    const kinds = clusters
+      .map(({ start, end, glyphs }) => (hasNotdef(glyphs) ? 'm' : /^\s+$/.test(run.text.slice(start, end)) ? 's' : 'o'))
+      .join('');
+    return [...kinds.matchAll(/m(?:s*m)*|[so]+/g)].flatMap((part) => {
+      const partClusters = clusters.slice(part.index, part.index + part[0].length);
+      const partGlyphs = partClusters.flatMap((cluster) => cluster.glyphs);
+      if (!part[0].startsWith('m')) return partGlyphs;
+      const start = Math.min(...partClusters.map((cluster) => cluster.start));
+      const end = Math.max(...partClusters.map((cluster) => cluster.end));
+      return glyphClusters(nextFont.shapeRun({ ...run, start, end }, laterFonts), end).flatMap((cluster) =>
+        hasNotdef(cluster.glyphs)
+          ? partGlyphs.filter((glyph) => glyph.cluster >= cluster.start && glyph.cluster < cluster.end)
+          : cluster.glyphs,
+      );
+    });
+  }
+
+  /** Shape the run without fallback and return glyphs in visual order. */
+  private shapeInFace({ text, start, end, isRtl, lang }: TextRun): ShapedGlyph[] {
+    const buffer = this.buffer;
+    buffer.reset();
+    buffer.addText(text, start, end - start);
+    buffer.guessSegmentProperties();
+    buffer.setDirection(isRtl ? hb.Direction.RTL : hb.Direction.LTR);
+    if (lang !== 'inherit') buffer.setLanguage(lang);
+    hb.shape(this.font, buffer, this.featuresFor(text));
+    const positions = buffer.getGlyphPositions();
+    return buffer.getGlyphInfos().map((info, i) => ({ ...info, ...positions[i], face: this }));
   }
 
   /** Returns the shaped clusters and their advances. */
   shape(text: string, size: number, context = AUTOMATIC_CONTEXT): Cluster[] {
     const glyphs = this.layout(text, context);
-
-    const starts = [...new Set(glyphs.map(({ cluster }) => cluster))];
-    const ends = new Map(
-      [...starts].sort((a, b) => a - b).map((start, i, sorted) => [start, sorted[i + 1] ?? text.length]),
-    );
-    const clusters = new Map<number, Cluster>(
-      starts.map((start) => [start, { text: text.slice(start, ends.get(start)), advance: 0 }]),
-    );
-    for (const { cluster, xAdvance } of glyphs) clusters.get(cluster)!.advance += (xAdvance * size) / this.upem;
-    return [...clusters.values()];
+    return glyphClusters(glyphs, text.length).map(({ start, end, glyphs }) => ({
+      text: text.slice(start, end),
+      advance: glyphs.reduce((advance, { face, xAdvance }) => advance + (xAdvance * size) / face.upem, 0),
+    }));
   }
 
   /** The box around the ink of the text, with x from where the text starts and y from its baseline */
@@ -219,16 +280,18 @@ export class Font {
   private glyphsInkBox(text: string, size: number, includesMarks: boolean, context = AUTOMATIC_CONTEXT): Box {
     const box = { left: Infinity, right: -Infinity, bottom: Infinity, top: -Infinity };
     let x = 0;
-    for (const { codepoint, xAdvance, xOffset, yOffset } of this.layout(text, context)) {
-      const extents = this.font.glyphExtents(codepoint);
-      const isIncluded = includesMarks || this.face.getGlyphClass(codepoint) !== hb.GlyphClass.MARK;
+    for (const { face, codepoint, xAdvance, xOffset, yOffset } of this.layout(text, context)) {
+      // Convert fallback measurements to the primary font's units.
+      const unit = this.upem / face.upem;
+      const extents = face.font.glyphExtents(codepoint);
+      const isIncluded = includesMarks || face.face.getGlyphClass(codepoint) !== hb.GlyphClass.MARK;
       if (extents && extents.width && extents.height && isIncluded) {
-        box.left = Math.min(box.left, x + xOffset + extents.xBearing);
-        box.right = Math.max(box.right, x + xOffset + extents.xBearing + extents.width);
-        box.top = Math.max(box.top, yOffset + extents.yBearing);
-        box.bottom = Math.min(box.bottom, yOffset + extents.yBearing + extents.height);
+        box.left = Math.min(box.left, x + (xOffset + extents.xBearing) * unit);
+        box.right = Math.max(box.right, x + (xOffset + extents.xBearing + extents.width) * unit);
+        box.top = Math.max(box.top, (yOffset + extents.yBearing) * unit);
+        box.bottom = Math.min(box.bottom, (yOffset + extents.yBearing + extents.height) * unit);
       }
-      x += xAdvance;
+      x += xAdvance * unit;
     }
     const scale = size / this.upem;
     return { left: box.left * scale, right: box.right * scale, bottom: box.bottom * scale, top: box.top * scale };
@@ -258,10 +321,10 @@ export class Font {
 
   /** Returns the text's glyphs in visual order, with their outlines. */
   glyphs(text: string, size: number, context = AUTOMATIC_CONTEXT): Glyph[] {
-    const scale = size / this.upem;
     let x = 0;
-    return this.layout(text, context).map(({ codepoint, cluster, xAdvance, xOffset, yOffset }) => {
-      const outline = this.font
+    return this.layout(text, context).map(({ face, codepoint, cluster, xAdvance, xOffset, yOffset }) => {
+      const scale = size / face.upem;
+      const outline = face.font
         .glyphToJson(codepoint)
         .map(({ type, values }) => ({ type, values: values.map((value) => value * scale) }));
       const glyph = { outline, x, advance: xAdvance * scale, dx: xOffset * scale, dy: yOffset * scale, cluster };
