@@ -353,6 +353,10 @@ export class Astrolabe {
   /** Stretch each line of Arabic text to the available width. */
   hasStretchedSignature = false;
   inscriptionLanguage: InscriptionLanguage = 'en';
+  /** Use the Arabic layout for any language written in Arabic script. */
+  get hasArabicScript(): boolean {
+    return new Intl.Locale(this.inscriptionLanguage).maximize().script === 'Arab';
+  }
   /** Font family for inscriptions in each language. */
   inscriptionFonts: Record<InscriptionLanguage, string> = { en: 'Nimbus Roman', ar: 'Astrolabe' };
   /** OpenType features enabled for text other than numbers in each inscription language, such as 'ss01'. */

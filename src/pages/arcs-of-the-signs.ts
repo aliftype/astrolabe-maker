@@ -99,7 +99,7 @@ function labelQiblaLine(
   ctx.save();
   ctx.rotate(toRadians(-angle));
   ctx.lang = astrolabe.inscriptionLanguage;
-  if (astrolabe.inscriptionLanguage === 'ar') {
+  if (astrolabe.hasArabicScript) {
     ctx.font = `${FONT_SIZES.xSmall}px arabic`;
     ctx.direction = 'rtl';
     ctx.textAlign = 'right';

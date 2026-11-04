@@ -370,7 +370,7 @@ function drawFullHorizons(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astro
       ctx.save();
       let label: string;
       const arabicFont = fonts.get('arabic')!;
-      if (astrolabe.inscriptionLanguage === 'ar' || astrolabe.hasAbjadScales) {
+      if (astrolabe.hasAbjadScales) {
         ctx.setFont(arabicFont.forNumbers());
         ctx.font = `${FONT_SIZES.small}px arabic`;
         ctx.direction = 'rtl';
@@ -926,7 +926,7 @@ function inkWidth(ctx: GraphicsContext, text: string): number {
 function labelDetailedPlate(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolabe, gaps: MeridianGap[]): void {
   const latitude = toRadians(Math.abs(astrolabe.location.latitude));
   const { cancerRadius, equatorRadius, capricornRadius } = astrolabe;
-  const rtl = astrolabe.inscriptionLanguage === 'ar';
+  const rtl = astrolabe.hasArabicScript;
   const textFont = fonts.get(rtl ? 'arabic' : 'serif')!;
   const numberFont = textFont.forNumbers();
   ctx.save();
@@ -1814,7 +1814,7 @@ function buildNauticum(ctx: GraphicsContext, fonts: FontSet, astrolabe: Astrolab
 
   // Centre the Arabic cardinal directions on the four sides. Stretch each name to a third of its side using
   // kashidas.
-  const isArabic = astrolabe.inscriptionLanguage === 'ar';
+  const isArabic = astrolabe.hasArabicScript;
   const [north, south, west, east] = (['north', 'south', 'west', 'east'] as const).map((direction) =>
     inscriptionText(astrolabe.inscriptionLanguage, 'directions', direction),
   );

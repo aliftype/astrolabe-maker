@@ -86,7 +86,7 @@ export const SIGNATURE_CONTROLS: InputControl[] = [
     kind: 'checkbox',
     label: 'signature-stretch',
     title: 'signature-stretch-tooltip',
-    enabled: (a) => a.inscriptionLanguage === 'ar',
+    enabled: (a) => a.hasArabicScript,
     get: (a) => a.hasStretchedSignature,
     set: (a, v) => (a.hasStretchedSignature = v),
   },

@@ -52,6 +52,18 @@ describe('Astrolabe', () => {
     ]);
   });
 
+  it('detects the script of an inscription language even without a catalogue', () => {
+    const a = new Astrolabe();
+    for (const [inscriptionLanguage, hasArabicScript] of [
+      ['en', false],
+      ['ar', true],
+      ['fa', true],
+    ] as const) {
+      Object.assign(a, { inscriptionLanguage });
+      expect(a.hasArabicScript, inscriptionLanguage).to.equal(hasArabicScript);
+    }
+  });
+
   it('a new astrolabe has the default radii', () => {
     const a = new Astrolabe();
     expect(a.capricornRadius).to.equal(202);
