@@ -25,10 +25,12 @@ import type { FontFaceSet } from '../graphics/font.ts';
 import { GraphicsContext, MM, PAGE_HEIGHT } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
+import { plateSides } from './front-print-engine.ts';
 
+/** Shared thickness of the rule and alidade. */
 export const ALIDADE_THICKNESS = 2 * MM;
-/** Match the sight thickness to the plates. */
-export const SIGHT_THICKNESS = 1.5 * MM;
+/** Shared thickness of the plates, sights, washer and wedge. */
+export const PLATE_THICKNESS = 1.5 * MM;
 /**
  * The sight hole has a diameter of 2 mm, the only measured size: a Spanish alidade in King, In Synchrony with the
  * Heavens 2, p. 858. The treatises call it narrow, «ضيقة», and small, «صغير», without giving a size.
@@ -36,6 +38,37 @@ export const SIGHT_THICKNESS = 1.5 * MM;
 const SIGHT_HOLE_RADIUS = MM;
 /** The tab width and slot length are 30% of the arm width (Oxford 50934). */
 const SIGHT_TAB_WIDTH = 7.5;
+/** Allow for the washer, wedge slot and 5 mm of pin beyond the slot. */
+const PIN_FRONT_LENGTH = 10 * MM;
+/** Size the slot between the heights of the wedge tip and heel so the wedge tightens as it slides in. */
+const PIN_SLOT_LENGTH = 3.5 * MM;
+/** Match the wedge slot to the cross-hole of a 6 mm ISO 2341 clevis pin. */
+const PIN_SLOT_WIDTH = 1.6 * MM;
+/** The wedge length is 32% of the radius, as on the Guadalajara astrolabe of 1081/2 (Oxford 52473). */
+const WEDGE_LENGTH = 28 * MM;
+/** Height at the thick end of the wedge. */
+const WEDGE_HEIGHT = 4 * MM;
+/**
+ * The outline of the wedge, from the corner of its back: a plain tapered strip, the blade of the wedge kept with the
+ * astrolabe of 1350/1, Oxford 41106, without its upright. Its flat edge runs to its tip, which is 3 mm high.
+ */
+const WEDGE_OUTLINE = [
+  [0, 0],
+  [WEDGE_LENGTH, 0],
+  [WEDGE_LENGTH, 3 * MM],
+  [0, WEDGE_HEIGHT],
+];
+
+/** Pin dimensions in points. */
+interface Pin {
+  diameter: number;
+  headWidth: number;
+  headHeight: number;
+  /** Length below the head. */
+  length: number;
+  /** Distance from the underside of the head to the start of the slot. */
+  slotStart: number;
+}
 
 /** Sight dimensions and positions in points. */
 interface Sight {
@@ -64,6 +97,23 @@ export function sightOf(astrolabe: Astrolabe, counterChange: boolean): Sight {
   return { size, distance, middle, tab };
 }
 
+/**
+ * Use ISO 2341 clevis pin proportions. The head is about 5/3 of the shaft diameter across and 1/3 high. Allow for the
+ * full stack and start the wedge slot just beyond the washer.
+ */
+function pinOf(astrolabe: Astrolabe): Pin {
+  const diameter = astrolabe.pinDiameter * MM;
+  const plates = Math.ceil(plateSides(astrolabe).length / 2) + Number(astrolabe.showHorizonPlate);
+  const stack = 2 * ALIDADE_THICKNESS + (plates + 2) * PLATE_THICKNESS;
+  return {
+    diameter,
+    headWidth: (diameter * 5) / 3,
+    headHeight: diameter / 3,
+    length: stack + PIN_FRONT_LENGTH,
+    slotStart: stack + PLATE_THICKNESS,
+  };
+}
+
 function traceRectangle(ctx: GraphicsContext, x0: number, y0: number, x1: number, y1: number): void {
   ctx.moveTo(x0, y0);
   ctx.lineTo(x1, y0);
@@ -72,8 +122,26 @@ function traceRectangle(ctx: GraphicsContext, x0: number, y0: number, x1: number
   ctx.closePath();
 }
 
+function tracePolygon(ctx: GraphicsContext, points: number[][]): void {
+  points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.closePath();
+}
+
+/** Mask the parts below the outline but leave the holes open for marking. */
+function fillAndOutline(ctx: GraphicsContext, traceOutline: () => void, traceHoles?: () => void): void {
+  ctx.beginPath();
+  traceOutline();
+  traceHoles?.();
+  ctx.fillStyle = '#ffffff';
+  ctx.fill(traceHoles ? 'evenodd' : 'nonzero');
+  ctx.fillStyle = '#000000';
+  ctx.beginPath();
+  traceOutline();
+  ctx.stroke();
+}
+
 function traceSightSlot(ctx: GraphicsContext, sight: Sight, direction: 1 | -1, side: 1 | -1): void {
-  const [near, far] = [sight.distance - SIGHT_THICKNESS / 2, sight.distance + SIGHT_THICKNESS / 2];
+  const [near, far] = [sight.distance - PLATE_THICKNESS / 2, sight.distance + PLATE_THICKNESS / 2];
   const centre = sight.middle + sight.tab;
   const [inner, outer] = [centre - SIGHT_TAB_WIDTH / 2, centre + SIGHT_TAB_WIDTH / 2];
   traceRectangle(ctx, near * direction, inner * side, far * direction, outer * side);
@@ -113,15 +181,11 @@ function buildArm(ctx: GraphicsContext, length: number, direction: 1 | -1, side:
 
 /** Draws the pivot of a rule or of the alidade, filled white, but for the hole for the pin, to cover what is under it. */
 function buildPivot(ctx: GraphicsContext): void {
-  ctx.beginPath();
-  ctx.arc(0, 0, 25, 0, 2 * Math.PI);
-  SVGToolKit.tracePinHole(ctx);
-  ctx.fillStyle = '#ffffff';
-  ctx.fill('evenodd');
-  ctx.fillStyle = '#000000';
-  ctx.beginPath();
-  ctx.arc(0, 0, 25, 0, 2 * Math.PI);
-  ctx.stroke();
+  fillAndOutline(
+    ctx,
+    () => ctx.arc(0, 0, 25, 0, 2 * Math.PI),
+    () => SVGToolKit.tracePinHole(ctx),
+  );
 }
 
 /**
@@ -131,26 +195,21 @@ function buildPivot(ctx: GraphicsContext): void {
 function drawSight(ctx: GraphicsContext, x: number, y: number, { size, tab }: Sight): void {
   const half = size / 2;
   const [tabLeft, tabRight] = [x + tab - SIGHT_TAB_WIDTH / 2, x + tab + SIGHT_TAB_WIDTH / 2];
-  const traceOutline = () => {
-    ctx.moveTo(x - half, y - half);
-    ctx.lineTo(x + half, y - half);
-    ctx.lineTo(x + half, y + half);
-    ctx.lineTo(tabRight, y + half);
-    ctx.lineTo(tabRight, y + half + ALIDADE_THICKNESS);
-    ctx.lineTo(tabLeft, y + half + ALIDADE_THICKNESS);
-    ctx.lineTo(tabLeft, y + half);
-    ctx.lineTo(x - half, y + half);
-    ctx.closePath();
-  };
-  ctx.beginPath();
-  traceOutline();
-  SVGToolKit.traceHole(ctx, x, y, SIGHT_HOLE_RADIUS);
-  ctx.fillStyle = '#ffffff';
-  ctx.fill('evenodd');
-  ctx.fillStyle = '#000000';
-  ctx.beginPath();
-  traceOutline();
-  ctx.stroke();
+  fillAndOutline(
+    ctx,
+    () =>
+      tracePolygon(ctx, [
+        [x - half, y - half],
+        [x + half, y - half],
+        [x + half, y + half],
+        [tabRight, y + half],
+        [tabRight, y + half + ALIDADE_THICKNESS],
+        [tabLeft, y + half + ALIDADE_THICKNESS],
+        [tabLeft, y + half],
+        [x - half, y + half],
+      ]),
+    () => SVGToolKit.traceHole(ctx, x, y, SIGHT_HOLE_RADIUS),
+  );
   SVGToolKit.markHole(ctx, x, y, SIGHT_HOLE_RADIUS);
 }
 
@@ -158,6 +217,63 @@ function drawSight(ctx: GraphicsContext, x: number, y: number, { size, tab }: Si
 function buildSights(ctx: GraphicsContext, astrolabe: Astrolabe, counterChange: boolean): void {
   const sight = sightOf(astrolabe, counterChange);
   for (const direction of [-1, 1]) drawSight(ctx, direction * (sight.size / 2 + 10), 0, sight);
+}
+
+/** Draw a full-size side view to mark the slot or cut a flat pin. */
+function drawPin(ctx: GraphicsContext, x: number, y: number, pin: Pin): void {
+  const { headWidth, headHeight, diameter, length, slotStart } = pin;
+  const [neck, end, slot] = [x + headHeight, x + headHeight + length, x + headHeight + slotStart];
+  const traceSlot = () =>
+    traceRectangle(ctx, slot, y - PIN_SLOT_WIDTH / 2, slot + PIN_SLOT_LENGTH, y + PIN_SLOT_WIDTH / 2);
+  fillAndOutline(
+    ctx,
+    () =>
+      tracePolygon(ctx, [
+        [x, y - headWidth / 2],
+        [neck, y - headWidth / 2],
+        [neck, y - diameter / 2],
+        [end, y - diameter / 2],
+        [end, y + diameter / 2],
+        [neck, y + diameter / 2],
+        [neck, y + headWidth / 2],
+        [x, y + headWidth / 2],
+      ]),
+    traceSlot,
+  );
+  ctx.beginPath();
+  traceSlot();
+  ctx.stroke();
+}
+
+/** Match the washer diameter to the pin head. */
+function drawWasher(ctx: GraphicsContext, x: number, y: number, { headWidth }: Pin): void {
+  fillAndOutline(
+    ctx,
+    () => SVGToolKit.traceHole(ctx, x, y, headWidth / 2),
+    () => SVGToolKit.tracePinHole(ctx, x, y),
+  );
+  SVGToolKit.markHole(ctx, x, y);
+}
+
+/** Draws the wedge as it is cut, with the lower corner of its back at a point and its tip to the right. */
+function drawWedge(ctx: GraphicsContext, x: number, y: number): void {
+  fillAndOutline(ctx, () =>
+    tracePolygon(
+      ctx,
+      WEDGE_OUTLINE.map(([along, up]) => [x + along, y - up]),
+    ),
+  );
+}
+
+/** Lay out the pin, washer and wedge side by side for cutting. */
+function buildPinParts(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+  const pin = pinOf(astrolabe);
+  const gap = 20;
+  const pinLength = pin.headHeight + pin.length;
+  const left = -(pinLength + pin.headWidth + WEDGE_LENGTH + 2 * gap) / 2;
+  drawPin(ctx, left, 0, pin);
+  drawWasher(ctx, left + pinLength + gap + pin.headWidth / 2, 0, pin);
+  drawWedge(ctx, left + pinLength + pin.headWidth + 2 * gap, WEDGE_HEIGHT / 2);
 }
 
 /**
@@ -427,6 +543,7 @@ export function createCombinedSheet(fonts: FontFaceSet, astrolabe: Astrolabe): s
     [296, (ctx) => buildAlidade(ctx, fonts, astrolabe, astrolabe.counterChanged)],
     [368, (ctx) => buildSights(ctx, astrolabe, astrolabe.counterChanged), false],
     [496, (ctx) => buildRule(ctx, fonts, astrolabe)],
+    [568, (ctx) => buildPinParts(ctx, astrolabe), false],
   ]);
 }
 
@@ -444,16 +561,9 @@ export function createAlidade(fonts: FontFaceSet, astrolabe: Astrolabe): string 
 function buildStandingSights(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   const { size, distance, middle } = sightOf(astrolabe, astrolabe.counterChanged);
   for (const x of [-distance, distance]) {
-    const traceStrip = () =>
-      traceRectangle(ctx, x - SIGHT_THICKNESS / 2, middle - size / 2, x + SIGHT_THICKNESS / 2, middle + size / 2);
-    ctx.beginPath();
-    traceStrip();
-    ctx.fillStyle = '#ffffff';
-    ctx.fill();
-    ctx.fillStyle = '#000000';
-    ctx.beginPath();
-    traceStrip();
-    ctx.stroke();
+    fillAndOutline(ctx, () =>
+      traceRectangle(ctx, x - PLATE_THICKNESS / 2, middle - size / 2, x + PLATE_THICKNESS / 2, middle + size / 2),
+    );
   }
 }
 
@@ -470,7 +580,7 @@ export function createAssembledSights(fonts: FontFaceSet, astrolabe: Astrolabe):
 export function createSightParts(fonts: FontFaceSet, astrolabe: Astrolabe): { page: string; standsAt: number }[] {
   const sight = sightOf(astrolabe, astrolabe.counterChanged);
   return [-1, 1].map((direction) => {
-    const line = direction * (sight.distance - SIGHT_THICKNESS / 2);
+    const line = direction * (sight.distance - PLATE_THICKNESS / 2);
     const page = buildSheet(fonts, astrolabe, [
       [
         396,
@@ -507,6 +617,15 @@ export function buildSightsSheet(fonts: FontFaceSet, astrolabe: Astrolabe, count
     fonts,
     astrolabe,
     tenRows((ctx) => buildSights(ctx, astrolabe, counterChange), false),
+  );
+}
+
+/** Arrange the pin hardware for ten instruments on one sheet. */
+export function buildPinsSheet(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+  return buildSheet(
+    fonts,
+    astrolabe,
+    tenRows((ctx) => buildPinParts(ctx, astrolabe), false),
   );
 }
 

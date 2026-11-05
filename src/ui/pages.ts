@@ -107,7 +107,7 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
       shape: page,
       face: page,
       base: sightBase,
-      thickness: RulePrintEngine.SIGHT_THICKNESS,
+      thickness: RulePrintEngine.PLATE_THICKNESS,
       facesBack: true,
       standsAt,
     })),
@@ -227,6 +227,11 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
         {
           file: 'AstrolabeSightsSheet.svg',
           createPage: () => RulePrintEngine.buildSightsSheet(fonts, astrolabe, astrolabe.counterChanged),
+          included: () => astrolabe.hasRulerSheetsOfTen,
+        },
+        {
+          file: 'AstrolabePinsSheet.svg',
+          createPage: () => RulePrintEngine.buildPinsSheet(fonts, astrolabe),
           included: () => astrolabe.hasRulerSheetsOfTen,
         },
       ],
