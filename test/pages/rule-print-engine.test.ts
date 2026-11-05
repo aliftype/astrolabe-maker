@@ -23,9 +23,22 @@ function placeOf(svg: string, placedText: string): number {
   return writtenTexts(svg).find(({ text }) => text === placedText)!.matrix[4] - 306;
 }
 
-/** Count filled shapes on the page. */
-function greyFills(svg: string): number | undefined {
-  return svg.match(/ fill="#b3b3b3"/g)?.length;
+/**
+ * Returns how far from the pivot the nearest edge of a sight's foot is, on the page of an alidade with its pivot at
+ * (306, 396): the slots are the only closed rectangles stroked on it.
+ */
+function nearestFoot(svg: string): number {
+  const slots = [...svg.matchAll(/<path d="M([\d.]+) ([\d.]+)L([\d.]+) \2L\3 ([\d.]+)L\1 \4Z" stroke=/g)];
+  expect(slots).to.have.length(2);
+  return Math.min(...slots.map(([, x]) => Math.abs(Number(x) - 306)));
+}
+
+/** Measure how far the ink extends along the left arm from the pivot. */
+function reachOf(svg: string, text: string): number {
+  const pattern = new RegExp(`aria-label="${text}" transform="matrix\\(1 0 0 1 ([\\d.]+) [\\d.]+\\)" d="([^"]*)"`);
+  const [, x, outlines] = svg.match(pattern)!;
+  const inkLeft = Math.min(...[...outlines.matchAll(/(-?[\d.]+) -?[\d.]+/g)].map(([, value]) => Number(value)));
+  return 306 - (Number(x) + inkLeft);
 }
 
 describe('RulePrintEngine', () => {
@@ -73,12 +86,17 @@ describe('RulePrintEngine', () => {
     expect(written).to.include.members(['الميل الشمالي', 'الميل الجنوبي']);
   });
 
-  it('draws the selected single or double rule and one alidade on the combined sheet', () => {
-    for (const hasSingleRule of [false, true]) {
-      const a = astrolabeWith({ hasSingleRule, showRegistrationMarks: false, fillsShapes: true });
-      const fills = greyFills(RulePrintEngine.createCombinedSheet(fonts, a));
-      // The rule's arms and pivot, and the alidade's two arms and pivot.
-      expect(fills, `single rule: ${hasSingleRule}`).to.equal(hasSingleRule ? 5 : 6);
+  it('keeps sights clear of the final scale label for both numeral styles and ring depths', () => {
+    const scales: [settings: Partial<Astrolabe>, lastNumber: string][] = [
+      [{}, ' 60'],
+      [{ scaleNumerals: 'abjad', showZodiacAndCalendar: false }, 'س'],
+      [{ scaleNumerals: 'abjad', backScaleLayout: 'cells' }, 'س'],
+    ];
+    for (const counterChanged of [true, false]) {
+      for (const [settings, lastNumber] of scales) {
+        const svg = RulePrintEngine.createAlidade(fonts, astrolabeWith({ counterChanged, ...settings }));
+        expect(reachOf(svg, lastNumber), JSON.stringify({ counterChanged, ...settings })).to.be.below(nearestFoot(svg));
+      }
     }
   });
 });

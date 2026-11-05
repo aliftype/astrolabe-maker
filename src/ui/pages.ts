@@ -9,6 +9,7 @@ import * as EqualHours from '../pages/equal-hours.ts';
 import * as SineQuadrant from '../pages/sine-quadrant.ts';
 import * as UniversalPrintEngine from '../pages/universal-print-engine.ts';
 import type { FontFaceSet } from '../graphics/font.ts';
+import { MM } from '../graphics/graphics-context.ts';
 import {
   ASTROLABE_CONTROLS,
   BACK_CONTROLS,
@@ -74,8 +75,6 @@ function assembly(astrolabe: Astrolabe, parts: ((part: Astrolabe) => string)[]):
   return `<div class="assembly">${parts.map((draw) => draw(unmarked)).join('')}</div>`;
 }
 
-/** Points per millimetre. */
-const MM = 72 / 25.4;
 /** Distance between layers along the pivot axis in the exploded view. */
 const LAYER_GAP = 20 * MM;
 
@@ -98,7 +97,7 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
   const layer = (index: number) => (part.showExploded ? index * LAYER_GAP : 0);
   return [
     { shape: mater, face: mater, backFace: back, base: 0, thickness: 1.5 * MM },
-    { shape: alidade, face: alidade, base: layer(-1), thickness: 2 * MM, facesBack: true },
+    { shape: alidade, face: alidade, base: layer(-1), thickness: RulePrintEngine.ALIDADE_THICKNESS, facesBack: true },
     { shape: ring, face: ring, base: 1.5 * MM, thickness: 1.5 * MM },
     { shape: FrontPrintEngine.createLimbShape(fonts, part), face: limb, base: 3 * MM, thickness: 1.5 * MM },
     { shape: plate, face: plate, base: 1.5 * MM + layer(1), thickness: 1.5 * MM },
@@ -208,6 +207,11 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
         {
           file: 'AstrolabeAlidadeSheet.svg',
           createPage: () => RulePrintEngine.buildAlidadeSheet(fonts, astrolabe, astrolabe.counterChanged),
+          included: () => astrolabe.hasRulerSheetsOfTen,
+        },
+        {
+          file: 'AstrolabeSightsSheet.svg',
+          createPage: () => RulePrintEngine.buildSightsSheet(fonts, astrolabe, astrolabe.counterChanged),
           included: () => astrolabe.hasRulerSheetsOfTen,
         },
       ],

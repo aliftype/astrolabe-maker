@@ -22,16 +22,64 @@ import { Astrolabe } from '../astrolabe.ts';
 import { inscriptionText } from '../inscriptions.ts';
 import { toRadians } from '../math/astro-math.ts';
 import type { FontFaceSet } from '../graphics/font.ts';
-import { GraphicsContext, PAGE_HEIGHT } from '../graphics/graphics-context.ts';
+import { GraphicsContext, MM, PAGE_HEIGHT } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 
+export const ALIDADE_THICKNESS = 2 * MM;
+/** Match the sight thickness to the plates. */
+const SIGHT_THICKNESS = 1.5 * MM;
 /**
- * Draws a rule or alidade arm extending length from the centre, filled white to cover what is beneath it. Its
- * edge runs along the x axis to the right when direction is 1 and to the left when it is -1. The arm lies below the
- * axis when side is 1 and above it when side is -1. The fill ends inside the pivot, clear of the hole for the pin.
+ * The sight hole has a diameter of 2 mm, the only measured size: a Spanish alidade in King, In Synchrony with the
+ * Heavens 2, p. 858. The treatises call it narrow, «ضيقة», and small, «صغير», without giving a size.
  */
-function buildArm(ctx: GraphicsContext, length: number, direction: 1 | -1, side: 1 | -1): void {
+const SIGHT_HOLE_RADIUS = MM;
+/** The tab width and slot length are 30% of the arm width (Oxford 50934). */
+const SIGHT_TAB_WIDTH = 7.5;
+
+/** Sight dimensions and positions in points. */
+interface Sight {
+  /** Side length of the square sight. */
+  size: number;
+  /** Distance from the pivot. */
+  distance: number;
+  /** Offset of the sight centre from the fiducial line. */
+  middle: number;
+  /** Tab offset from the sight centre. */
+  tab: number;
+}
+
+function alidadeLength(astrolabe: Astrolabe): number {
+  return astrolabe.materRadius - 5;
+}
+
+/**
+ * On a counter-changed alidade, centre sights twice the arm width at 87.5% of the fiducial line (Oxford 47632 and
+ * 55331). Place the tab over the arm (Oxford 50934). On straight alidades, use the arm width at 73% of the arm length
+ * and centre the tab as in al-Ashraf's drawing. Leave 8 points beyond the scale.
+ */
+function sightOf(astrolabe: Astrolabe, counterChange: boolean): Sight {
+  const [size, fraction, middle, tab] = counterChange ? [50, 0.875, 0, 9] : [25, 0.73, 12.5, 0];
+  const distance = Math.max(fraction * alidadeLength(astrolabe), astrolabe.backInnerRadius + 8);
+  return { size, distance, middle, tab };
+}
+
+function traceSightSlot(ctx: GraphicsContext, sight: Sight, direction: 1 | -1, side: 1 | -1): void {
+  const [near, far] = [sight.distance - SIGHT_THICKNESS / 2, sight.distance + SIGHT_THICKNESS / 2];
+  const centre = sight.middle + sight.tab;
+  const [inner, outer] = [centre - SIGHT_TAB_WIDTH / 2, centre + SIGHT_TAB_WIDTH / 2];
+  ctx.moveTo(near * direction, inner * side);
+  ctx.lineTo(far * direction, inner * side);
+  ctx.lineTo(far * direction, outer * side);
+  ctx.lineTo(near * direction, outer * side);
+  ctx.closePath();
+}
+
+/**
+ * Draw the arm to the right for direction 1 and left for −1. Side 1 puts it below the axis and −1 above. Keep the
+ * pivot hole clear and cut a sight slot on alidade arms.
+ */
+function buildArm(ctx: GraphicsContext, length: number, direction: 1 | -1, side: 1 | -1, sight?: Sight): void {
   ctx.beginPath();
   ctx.moveTo(0, 25 * side);
   ctx.lineTo((length - 30) * direction, 25 * side);
@@ -39,8 +87,9 @@ function buildArm(ctx: GraphicsContext, length: number, direction: 1 | -1, side:
   ctx.lineTo(length * direction, 0);
   ctx.lineTo(25 * direction, 0);
   ctx.closePath();
+  if (sight) traceSightSlot(ctx, sight, direction, side);
   ctx.fillStyle = '#ffffff';
-  ctx.fill();
+  ctx.fill(sight ? 'evenodd' : 'nonzero');
   ctx.fillStyle = '#000000';
   ctx.beginPath();
   ctx.moveTo(0, 25 * side);
@@ -51,6 +100,11 @@ function buildArm(ctx: GraphicsContext, length: number, direction: 1 | -1, side:
   ctx.lineTo(25 * direction, 5 * side);
   ctx.lineTo(length * direction, 5 * side);
   ctx.stroke();
+  if (sight) {
+    ctx.beginPath();
+    traceSightSlot(ctx, sight, direction, side);
+    ctx.stroke();
+  }
 }
 
 /** Draws the pivot of a rule or of the alidade, filled white, but for the hole for the pin, to cover what is under it. */
@@ -64,6 +118,42 @@ function buildPivot(ctx: GraphicsContext): void {
   ctx.beginPath();
   ctx.arc(0, 0, 25, 0, 2 * Math.PI);
   ctx.stroke();
+}
+
+/**
+ * Draws a sight as it is cut, a square around a point with a tab on its foot as long as the alidade is thick, filled
+ * white but for the hole at its centre.
+ */
+function drawSight(ctx: GraphicsContext, x: number, y: number, { size, tab }: Sight): void {
+  const half = size / 2;
+  const [tabLeft, tabRight] = [x + tab - SIGHT_TAB_WIDTH / 2, x + tab + SIGHT_TAB_WIDTH / 2];
+  const traceOutline = () => {
+    ctx.moveTo(x - half, y - half);
+    ctx.lineTo(x + half, y - half);
+    ctx.lineTo(x + half, y + half);
+    ctx.lineTo(tabRight, y + half);
+    ctx.lineTo(tabRight, y + half + ALIDADE_THICKNESS);
+    ctx.lineTo(tabLeft, y + half + ALIDADE_THICKNESS);
+    ctx.lineTo(tabLeft, y + half);
+    ctx.lineTo(x - half, y + half);
+    ctx.closePath();
+  };
+  ctx.beginPath();
+  traceOutline();
+  SVGToolKit.traceHole(ctx, x, y, SIGHT_HOLE_RADIUS);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill('evenodd');
+  ctx.fillStyle = '#000000';
+  ctx.beginPath();
+  traceOutline();
+  ctx.stroke();
+  SVGToolKit.markHole(ctx, x, y, SIGHT_HOLE_RADIUS);
+}
+
+/** Draws an alidade's two sights side by side, as they are cut. */
+function buildSights(ctx: GraphicsContext, astrolabe: Astrolabe, counterChange: boolean): void {
+  const sight = sightOf(astrolabe, counterChange);
+  for (const direction of [-1, 1]) drawSight(ctx, direction * (sight.size / 2 + 10), 0, sight);
 }
 
 /**
@@ -178,21 +268,22 @@ function markRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe
  * @param counterChange Is the alidade counter-changed?
  */
 function buildAlidade(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, counterChange: boolean): void {
-  const ruleLength = astrolabe.materRadius - 5;
+  const ruleLength = alidadeLength(astrolabe);
+  const sight = sightOf(astrolabe, counterChange);
 
   // ==================== Create Alidade ====================
 
   // draw left Alidade
-  buildArm(ctx, ruleLength, -1, 1);
+  buildArm(ctx, ruleLength, -1, 1, sight);
 
   if (counterChange) {
     // draw right Alidade arm counterchanged
     // Draw rule
-    buildArm(ctx, ruleLength, 1, -1);
+    buildArm(ctx, ruleLength, 1, -1, sight);
   } else {
     // do not counterchange the Alidade
     // Draw rule
-    buildArm(ctx, ruleLength, 1, 1);
+    buildArm(ctx, ruleLength, 1, 1, sight);
   }
 
   // draw Alidade pivot
@@ -287,25 +378,24 @@ function buildAlidade(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astro
   // ==================== End Create Alidade ====================
 }
 
-/** Centre each row horizontally at its assigned height. */
-function buildSheet(
-  fonts: FontFaceSet,
-  astrolabe: Astrolabe,
-  rows: [y: number, draw: (ctx: GraphicsContext) => void][],
-): string {
+/** A row of a sheet: its height, drawing function, and whether the drawing has a pivot at the row's origin. */
+type SheetRow = [y: number, draw: (ctx: GraphicsContext) => void, hasPivot?: boolean];
+
+/** Returns a sheet's SVG, drawing each row from the sheet's horizontal centre at that row's height. */
+function buildSheet(fonts: FontFaceSet, astrolabe: Astrolabe, rows: SheetRow[]): string {
   const ctx = new GraphicsContext(fonts, astrolabe);
   SVGToolKit.registrationMarks(ctx, astrolabe);
 
   // setup
   ctx.lineWidth = 0.1;
-  for (const [y, draw] of rows) {
+  for (const [y, draw, hasPivot = true] of rows) {
     ctx.save();
     ctx.translate(306, y);
     ctx.save();
-    SVGToolKit.clipPinHole(ctx);
+    if (hasPivot) SVGToolKit.clipPinHole(ctx);
     draw(ctx);
     ctx.restore();
-    SVGToolKit.markPivot(ctx);
+    if (hasPivot) SVGToolKit.markPivot(ctx);
     ctx.restore();
   }
 
@@ -313,8 +403,8 @@ function buildSheet(
 }
 
 /** Returns the rows of a sheet of ten, 72 points apart from the top, each drawn with the given function. */
-function tenRows(draw: (ctx: GraphicsContext) => void): [y: number, draw: (ctx: GraphicsContext) => void][] {
-  return Array.from({ length: 10 }, (_, i) => [PAGE_HEIGHT - (i + 1) * 72, draw]);
+function tenRows(draw: (ctx: GraphicsContext) => void, hasPivot = true): SheetRow[] {
+  return Array.from({ length: 10 }, (_, i) => [PAGE_HEIGHT - (i + 1) * 72, draw, hasPivot]);
 }
 
 function buildRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
@@ -331,6 +421,7 @@ function buildRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolab
 export function createCombinedSheet(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   return buildSheet(fonts, astrolabe, [
     [296, (ctx) => buildAlidade(ctx, fonts, astrolabe, astrolabe.counterChanged)],
+    [368, (ctx) => buildSights(ctx, astrolabe, astrolabe.counterChanged), false],
     [496, (ctx) => buildRule(ctx, fonts, astrolabe)],
   ]);
 }
@@ -357,6 +448,15 @@ export function buildAlidadeSheet(fonts: FontFaceSet, astrolabe: Astrolabe, coun
     fonts,
     astrolabe,
     tenRows((ctx) => buildAlidade(ctx, fonts, astrolabe, counterChange)),
+  );
+}
+
+/** Lay out the sights for ten alidades on one sheet. */
+export function buildSightsSheet(fonts: FontFaceSet, astrolabe: Astrolabe, counterChange: boolean): string {
+  return buildSheet(
+    fonts,
+    astrolabe,
+    tenRows((ctx) => buildSights(ctx, astrolabe, counterChange), false),
   );
 }
 

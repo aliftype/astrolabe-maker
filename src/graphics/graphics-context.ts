@@ -84,6 +84,8 @@ interface GraphicsState {
 /** Page dimensions in points. */
 export const PAGE_WIDTH = 612;
 export const PAGE_HEIGHT = 792;
+/** Points per millimetre. */
+export const MM = 72 / 25.4;
 
 /** Paper dimensions in points, SVG/CSS size strings and CSS @page names. */
 export const PAPER_SIZES: Record<PaperSize, { width: number; height: number; size: [string, string]; page: string }> = {

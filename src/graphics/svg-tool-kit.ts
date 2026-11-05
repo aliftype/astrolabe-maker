@@ -49,7 +49,7 @@ export function fillBackground(ctx: GraphicsContext): void {
 export const PIN_HOLE_RADIUS = 5;
 
 /** Add a circular hole for an even–odd fill. */
-function traceHole(ctx: GraphicsContext, x: number, y: number, radius: number): void {
+export function traceHole(ctx: GraphicsContext, x: number, y: number, radius: number): void {
   ctx.moveTo(x + radius, y);
   ctx.arc(x, y, radius, 0, 2 * Math.PI);
 }
@@ -76,10 +76,10 @@ export function clipPinHole(ctx: GraphicsContext, x = 0, y = 0): void {
   clipOutside(ctx, () => tracePinHole(ctx, x, y));
 }
 
-/** Marks a hole for a pin: a circle with a small cross at its centre. */
-export function markHole(ctx: GraphicsContext, x: number, y: number): void {
+/** Marks a hole, by default for a pin: a circle with a small cross at its centre. */
+export function markHole(ctx: GraphicsContext, x: number, y: number, radius = PIN_HOLE_RADIUS): void {
   ctx.beginPath();
-  ctx.arc(x, y, PIN_HOLE_RADIUS, 0, 2 * Math.PI);
+  ctx.arc(x, y, radius, 0, 2 * Math.PI);
   ctx.stroke();
   markCentre(ctx, x, y);
 }
