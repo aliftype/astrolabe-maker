@@ -197,7 +197,7 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
       pages: [
         {
           file: 'AstrolabeRules.svg',
-          createPage: () => RulePrintEngine.createCombinedSheet(fonts, astrolabe, true),
+          createPage: () => RulePrintEngine.createCombinedSheet(fonts, astrolabe),
           included: () => !astrolabe.hasRulerSheetsOfTen,
         },
         {

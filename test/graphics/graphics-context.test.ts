@@ -182,13 +182,6 @@ describe('GraphicsContext', () => {
     expect(outlines(ctx)).to.deep.equal([expected.join('')]);
   });
 
-  it('addSvg adds an element in the current coordinates', () => {
-    const ctx = new GraphicsContext(fonts);
-    ctx.translate(10, 20);
-    ctx.addSvg('<circle r="1"/>');
-    expect(ctx.toSVG()).to.include('<g transform="matrix(1 0 0 1 10 20)"><circle r="1"/></g>');
-  });
-
   it('fillText draws nothing for text with no ink', () => {
     const ctx = new GraphicsContext(fonts);
     ctx.font = '10px serif';

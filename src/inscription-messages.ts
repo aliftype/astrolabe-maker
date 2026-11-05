@@ -85,7 +85,6 @@ export interface InscriptionMessages {
   directions: 'north' | 'south' | 'west' | 'east';
   declinations: 'north' | 'south';
   shadows: 'recta' | 'versa';
-  parts: 'single-rule' | 'double-rule' | 'alidade';
   'qibla-cities': 'constantinople' | 'isfahan' | 'cairo' | 'baghdad';
   plate:
     | 'city'

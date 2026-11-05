@@ -30,7 +30,7 @@ const RENDERERS: Record<string, (fonts: FontFaceSet, astrolabe: Astrolabe) => st
   AstrolabeHorizonPlate: (fonts, astrolabe) => FrontPrintEngine.createPlate(fonts, astrolabe, true),
   AstrolabeBack: (fonts, astrolabe) => BackPrintEngine.createBack(fonts, astrolabe),
   AstrolabeRete: (fonts, astrolabe) => RetePrintEngine.createRete(fonts, astrolabe),
-  AstrolabeRules: (fonts, astrolabe) => RulePrintEngine.createCombinedSheet(fonts, astrolabe, true),
+  AstrolabeRules: (fonts, astrolabe) => RulePrintEngine.createCombinedSheet(fonts, astrolabe),
   AstrolabeRulesSheet: (fonts, astrolabe) => RulePrintEngine.buildRulesSheet(fonts, astrolabe),
   AstrolabeAlidadeSheet: (fonts, astrolabe) =>
     RulePrintEngine.buildAlidadeSheet(fonts, astrolabe, astrolabe.counterChanged),

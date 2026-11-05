@@ -19,26 +19,12 @@
  */
 
 import { Astrolabe } from '../astrolabe.ts';
-import type { InscriptionMessages } from '../inscription-messages.ts';
 import { inscriptionText } from '../inscriptions.ts';
 import { toRadians } from '../math/astro-math.ts';
 import type { FontFaceSet } from '../graphics/font.ts';
 import { GraphicsContext, PAGE_HEIGHT } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
-
-/**
- * Writes the name of a part on the sheet below it, in the inscription language. It is not engraved on the instrument,
- * so it has none of the inscriptions' font, features or digits: it is SVG text in the renderer's serif font.
- */
-function labelPart(ctx: GraphicsContext, astrolabe: Astrolabe, part: InscriptionMessages['parts']): void {
-  const language = astrolabe.inscriptionLanguage;
-  const direction = astrolabe.hasArabicScript ? ' direction="rtl"' : '';
-  ctx.addSvg(
-    `<text y="55" font-family="serif" font-size="${FONT_SIZES.xLarge}"${direction} xml:lang="${language}" fill="#000000">` +
-      `${inscriptionText(language, 'parts', part)}</text>`,
-  );
-}
 
 /**
  * Draws a rule or alidade arm extending length from the centre, filled white to cover what is beneath it. Its
@@ -83,7 +69,7 @@ function buildPivot(ctx: GraphicsContext): void {
 /**
  * Draws a single Rule
  */
-function buildSingleRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, showLabel: boolean): void {
+function buildSingleRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   const ruleLength = astrolabe.innerLimbRadius + 8;
 
   // ==================== Create Single Rule ====================
@@ -99,18 +85,13 @@ function buildSingleRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: As
   // Mark rule
   markRule(ctx, fonts, astrolabe);
 
-  if (showLabel) {
-    // label rule
-    labelPart(ctx, astrolabe, 'single-rule');
-  }
-
   // ==================== End Create Single Rule ====================
 }
 
 /**
  * Draws a double Rule
  */
-function buildDoubleRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, showLabel: boolean): void {
+function buildDoubleRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   const ruleLength = astrolabe.innerLimbRadius + 8;
 
   // ==================== Create Double Rule ====================
@@ -128,11 +109,6 @@ function buildDoubleRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: As
 
   // mark rule
   markRule(ctx, fonts, astrolabe);
-
-  if (showLabel) {
-    // label rule
-    labelPart(ctx, astrolabe, 'double-rule');
-  }
 
   // ==================== End Create Double Rule ====================
 }
@@ -201,13 +177,7 @@ function markRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe
  *
  * @param counterChange Is the alidade counter-changed?
  */
-function buildAlidade(
-  ctx: GraphicsContext,
-  fonts: FontFaceSet,
-  astrolabe: Astrolabe,
-  counterChange: boolean,
-  showLabel: boolean,
-): void {
+function buildAlidade(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, counterChange: boolean): void {
   const ruleLength = astrolabe.materRadius - 5;
 
   // ==================== Create Alidade ====================
@@ -314,11 +284,6 @@ function buildAlidade(
     }
   }
 
-  if (showLabel) {
-    // label on the sheet
-    labelPart(ctx, astrolabe, 'alidade');
-  }
-
   // ==================== End Create Alidade ====================
 }
 
@@ -352,35 +317,32 @@ function tenRows(draw: (ctx: GraphicsContext) => void): [y: number, draw: (ctx: 
   return Array.from({ length: 10 }, (_, i) => [PAGE_HEIGHT - (i + 1) * 72, draw]);
 }
 
-function buildRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, showLabel: boolean): void {
-  if (astrolabe.hasSingleRule) buildSingleRule(ctx, fonts, astrolabe, showLabel);
-  else buildDoubleRule(ctx, fonts, astrolabe, showLabel);
+function buildRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
+  if (astrolabe.hasSingleRule) buildSingleRule(ctx, fonts, astrolabe);
+  else buildDoubleRule(ctx, fonts, astrolabe);
 }
 
 /**
  * Draws the alidade and the rule
  *
  * @param astrolabe the astrolabe object
- * @param showLabel is the sheet labeled
  * @returns SVG for the rule and alidade
  */
-export function createCombinedSheet(fonts: FontFaceSet, astrolabe: Astrolabe, showLabel: boolean): string {
+export function createCombinedSheet(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   return buildSheet(fonts, astrolabe, [
-    [296, (ctx) => buildAlidade(ctx, fonts, astrolabe, astrolabe.counterChanged, showLabel)],
-    [496, (ctx) => buildRule(ctx, fonts, astrolabe, showLabel)],
+    [296, (ctx) => buildAlidade(ctx, fonts, astrolabe, astrolabe.counterChanged)],
+    [496, (ctx) => buildRule(ctx, fonts, astrolabe)],
   ]);
 }
 
 /** Front view of the rule aligned with the pivot. */
 export function createRule(fonts: FontFaceSet, astrolabe: Astrolabe): string {
-  return buildSheet(fonts, astrolabe, [[396, (ctx) => buildRule(ctx, fonts, astrolabe, false)]]);
+  return buildSheet(fonts, astrolabe, [[396, (ctx) => buildRule(ctx, fonts, astrolabe)]]);
 }
 
 /** Back view of the alidade aligned with the pivot. */
 export function createAlidade(fonts: FontFaceSet, astrolabe: Astrolabe): string {
-  return buildSheet(fonts, astrolabe, [
-    [396, (ctx) => buildAlidade(ctx, fonts, astrolabe, astrolabe.counterChanged, false)],
-  ]);
+  return buildSheet(fonts, astrolabe, [[396, (ctx) => buildAlidade(ctx, fonts, astrolabe, astrolabe.counterChanged)]]);
 }
 
 /**
@@ -394,7 +356,7 @@ export function buildAlidadeSheet(fonts: FontFaceSet, astrolabe: Astrolabe, coun
   return buildSheet(
     fonts,
     astrolabe,
-    tenRows((ctx) => buildAlidade(ctx, fonts, astrolabe, counterChange, false)),
+    tenRows((ctx) => buildAlidade(ctx, fonts, astrolabe, counterChange)),
   );
 }
 
@@ -408,6 +370,6 @@ export function buildRulesSheet(fonts: FontFaceSet, astrolabe: Astrolabe): strin
   return buildSheet(
     fonts,
     astrolabe,
-    tenRows((ctx) => buildRule(ctx, fonts, astrolabe, false)),
+    tenRows((ctx) => buildRule(ctx, fonts, astrolabe)),
   );
 }

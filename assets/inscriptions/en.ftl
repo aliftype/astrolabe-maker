@@ -103,11 +103,6 @@ declinations =
 shadows =
     .recta = Umbra Recta
     .versa = Umbra Versa
-# The names of the parts on their sheets.
-parts =
-    .single-rule = Single Rule
-    .double-rule = Double Rule
-    .alidade = Alidade
 # The cities of the qibla lines in the arcs of the signs, shortened to fit at the ends of the lines.
 qibla-cities =
     .constantinople = Const

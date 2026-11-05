@@ -54,8 +54,7 @@ type Item =
       color: string;
       clip: number | null;
       className: string | null;
-    }
-  | { kind: 'svg'; element: string; matrix: Matrix; clip: number | null; className: string | null };
+    };
 
 interface ClipPath {
   parent: number | null;
@@ -489,12 +488,6 @@ export class GraphicsContext {
     });
   }
 
-  /** Adds an SVG element to the page, in the current coordinates and clip. */
-  addSvg(element: string): void {
-    const { ctm, clip, className } = this.state;
-    this.items.push({ kind: 'svg', element, matrix: ctm, clip, className });
-  }
-
   private pathData(path: Segment[]): string {
     const d: string[] = [];
     for (const segment of path) {
@@ -539,7 +532,6 @@ export class GraphicsContext {
       return `<path ${label}d="${this.pathData(item.path)}" fill="${item.color}"${rule}/>`;
     }
     const matrix = item.matrix.map(fmt).join(' ');
-    if (item.kind === 'svg') return `<g transform="matrix(${matrix})">${item.element}</g>`;
     return `<path aria-label="${escapeXml(item.text)}" transform="matrix(${matrix})" d="${item.outlines}" fill="${item.color}"/>`;
   }
 

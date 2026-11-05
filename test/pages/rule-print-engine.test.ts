@@ -23,6 +23,11 @@ function placeOf(svg: string, placedText: string): number {
   return writtenTexts(svg).find(({ text }) => text === placedText)!.matrix[4] - 306;
 }
 
+/** Count filled shapes on the page. */
+function greyFills(svg: string): number | undefined {
+  return svg.match(/ fill="#b3b3b3"/g)?.length;
+}
+
 describe('RulePrintEngine', () => {
   it('names both halves of the declination scale and counts from the equator without signs or zero', () => {
     const written = new Set(texts(RulePrintEngine.buildRulesSheet(fonts, new Astrolabe())));
@@ -70,26 +75,10 @@ describe('RulePrintEngine', () => {
 
   it('draws the selected single or double rule and one alidade on the combined sheet', () => {
     for (const hasSingleRule of [false, true]) {
-      const svg = RulePrintEngine.createCombinedSheet(fonts, astrolabeWith({ hasSingleRule }), true);
-      const labels = [...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map(([, text]) => text);
-      expect(labels.sort(), `single rule: ${hasSingleRule}`).to.deep.equal(
-        [hasSingleRule ? 'Single Rule' : 'Double Rule', 'Alidade'].sort(),
-      );
-    }
-  });
-
-  it('uses SVG text for part labels without applying inscription fonts or features', () => {
-    for (const [language, names] of [
-      ['en', ['Double Rule', 'Alidade']],
-      ['ar', ['مسطرة مزدوجة', 'عضادة']],
-    ] as const) {
-      const a = astrolabeWith({ inscriptionLanguage: language });
-      a.inscriptionFonts[language][0].featureSettings = "'hist'";
-      const svg = RulePrintEngine.createCombinedSheet(fonts, a, true);
-      for (const name of names) {
-        const [element] = svg.match(new RegExp(`<text [^>]*>${name}</text>`))!;
-        expect(element, name).to.include('font-family="serif"').and.not.include('font-feature-settings');
-      }
+      const a = astrolabeWith({ hasSingleRule, showRegistrationMarks: false, fillsShapes: true });
+      const fills = greyFills(RulePrintEngine.createCombinedSheet(fonts, a));
+      // The rule's arms and pivot, and the alidade's two arms and pivot.
+      expect(fills, `single rule: ${hasSingleRule}`).to.equal(hasSingleRule ? 5 : 6);
     }
   });
 });
