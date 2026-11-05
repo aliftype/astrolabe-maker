@@ -38,6 +38,8 @@ const RENDERERS: Record<string, (fonts: FontFaceSet, astrolabe: Astrolabe) => st
     RulePrintEngine.buildSightsSheet(fonts, astrolabe, astrolabe.counterChanged),
   AstrolabePinsSheet: (fonts, astrolabe) => RulePrintEngine.buildPinsSheet(fonts, astrolabe),
   AstrolabeAssembledSights: (fonts, astrolabe) => RulePrintEngine.createAssembledSights(fonts, astrolabe),
+  AstrolabeAssembledPinFront: (fonts, astrolabe) => RulePrintEngine.createAssembledPinFront(fonts, astrolabe),
+  AstrolabeAssembledPinBack: (fonts, astrolabe) => RulePrintEngine.createAssembledPinBack(fonts, astrolabe),
   UniversalPlate: (fonts, astrolabe) => UniversalPrintEngine.createPlate(fonts, astrolabe),
   UniversalPlateRete: (fonts, astrolabe) => UniversalPrintEngine.createRete(fonts, astrolabe),
   UniversalPlateRegula: (fonts, astrolabe) => UniversalPrintEngine.createRegula(fonts, astrolabe),

@@ -5,7 +5,9 @@
     "AstrolabeAlidadeSheet",
     "AstrolabeSightsSheet",
     "AstrolabePinsSheet",
-    "AstrolabeAssembledSights"
+    "AstrolabeAssembledSights",
+    "AstrolabeAssembledPinFront",
+    "AstrolabeAssembledPinBack"
   ],
   "settings": {}
 }

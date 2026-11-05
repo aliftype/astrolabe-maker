@@ -573,6 +573,37 @@ export function createAssembledSights(fonts: FontFaceSet, astrolabe: Astrolabe):
 }
 
 /**
+ * Returns the svg code of the washer, the wedge and the end of the pin as assembled on the rule, seen from above. The
+ * wedge lies along the noon line, a strip as wide as it is thick, with its back up. It has gone through the pin until its
+ * middle, as high as the slot is long, reaches the pin.
+ */
+export function createAssembledPinFront(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+  const { headWidth, diameter } = pinOf(astrolabe);
+  const back = -(WEDGE_LENGTH + diameter) / 2;
+  return buildSheet(fonts, astrolabe, [
+    [
+      396,
+      (ctx) => {
+        fillAndOutline(ctx, () => SVGToolKit.traceHole(ctx, 0, 0, headWidth / 2));
+        fillAndOutline(ctx, () =>
+          traceRectangle(ctx, -PLATE_THICKNESS / 2, back, PLATE_THICKNESS / 2, back + WEDGE_LENGTH),
+        );
+        fillAndOutline(ctx, () => SVGToolKit.traceHole(ctx, 0, 0, diameter / 2));
+      },
+      false,
+    ],
+  ]);
+}
+
+/** Top view of the pin head on the alidade. */
+export function createAssembledPinBack(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+  const { headWidth } = pinOf(astrolabe);
+  return buildSheet(fonts, astrolabe, [
+    [396, (ctx) => fillAndOutline(ctx, () => SVGToolKit.traceHole(ctx, 0, 0, headWidth / 2)), false],
+  ]);
+}
+
+/**
  * Returns the alidade's left and right sights for the model. Each has an SVG page and the x coordinate of the line
  * across the arm on which it stands. The sight is drawn flat on the pivot's side of the line, with its tab extending
  * past the line over the arm's slot.
