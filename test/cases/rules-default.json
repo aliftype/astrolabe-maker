@@ -1,4 +1,10 @@
 {
-  "components": ["AstrolabeRules", "AstrolabeRulesSheet", "AstrolabeAlidadeSheet", "AstrolabeSightsSheet"],
+  "components": [
+    "AstrolabeRules",
+    "AstrolabeRulesSheet",
+    "AstrolabeAlidadeSheet",
+    "AstrolabeSightsSheet",
+    "AstrolabeAssembledSights"
+  ],
   "settings": {}
 }

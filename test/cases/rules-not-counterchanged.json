@@ -1,4 +1,4 @@
 {
-  "components": ["AstrolabeRulesSheet", "AstrolabeAlidadeSheet", "AstrolabeSightsSheet"],
+  "components": ["AstrolabeRulesSheet", "AstrolabeAlidadeSheet", "AstrolabeSightsSheet", "AstrolabeAssembledSights"],
   "settings": { "counterChanged": false, "showEquationOfTime": true }
 }

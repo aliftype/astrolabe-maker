@@ -137,6 +137,7 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
             assembly(astrolabe, [
               (part) => BackPrintEngine.createBack(fonts, part),
               (part) => RulePrintEngine.createAlidade(fonts, part),
+              (part) => RulePrintEngine.createAssembledSights(fonts, part),
             ]),
           included: () => !astrolabe.showIn3D,
         },

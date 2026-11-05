@@ -64,15 +64,19 @@ function sightOf(astrolabe: Astrolabe, counterChange: boolean): Sight {
   return { size, distance, middle, tab };
 }
 
+function traceRectangle(ctx: GraphicsContext, x0: number, y0: number, x1: number, y1: number): void {
+  ctx.moveTo(x0, y0);
+  ctx.lineTo(x1, y0);
+  ctx.lineTo(x1, y1);
+  ctx.lineTo(x0, y1);
+  ctx.closePath();
+}
+
 function traceSightSlot(ctx: GraphicsContext, sight: Sight, direction: 1 | -1, side: 1 | -1): void {
   const [near, far] = [sight.distance - SIGHT_THICKNESS / 2, sight.distance + SIGHT_THICKNESS / 2];
   const centre = sight.middle + sight.tab;
   const [inner, outer] = [centre - SIGHT_TAB_WIDTH / 2, centre + SIGHT_TAB_WIDTH / 2];
-  ctx.moveTo(near * direction, inner * side);
-  ctx.lineTo(far * direction, inner * side);
-  ctx.lineTo(far * direction, outer * side);
-  ctx.lineTo(near * direction, outer * side);
-  ctx.closePath();
+  traceRectangle(ctx, near * direction, inner * side, far * direction, outer * side);
 }
 
 /**
@@ -434,6 +438,28 @@ export function createRule(fonts: FontFaceSet, astrolabe: Astrolabe): string {
 /** Back view of the alidade aligned with the pivot. */
 export function createAlidade(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   return buildSheet(fonts, astrolabe, [[396, (ctx) => buildAlidade(ctx, fonts, astrolabe, astrolabe.counterChanged)]]);
+}
+
+/** Seen from above, each sight spans its arm and shows only its thickness. */
+function buildStandingSights(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+  const { size, distance, middle } = sightOf(astrolabe, astrolabe.counterChanged);
+  for (const x of [-distance, distance]) {
+    const traceStrip = () =>
+      traceRectangle(ctx, x - SIGHT_THICKNESS / 2, middle - size / 2, x + SIGHT_THICKNESS / 2, middle + size / 2);
+    ctx.beginPath();
+    traceStrip();
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.fillStyle = '#000000';
+    ctx.beginPath();
+    traceStrip();
+    ctx.stroke();
+  }
+}
+
+/** Top view of the mounted sights relative to the pivot. */
+export function createAssembledSights(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+  return buildSheet(fonts, astrolabe, [[396, (ctx) => buildStandingSights(ctx, astrolabe), false]]);
 }
 
 /**
