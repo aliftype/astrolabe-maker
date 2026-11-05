@@ -33,8 +33,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 export interface ModelPart {
   /** An SVG page filled white or grey where the part is solid. */
   shape: string;
-  /** The SVG page engraved on the part's face. */
-  face: string;
+  /** Front engraving, if visible. */
+  face?: string;
   /** Reverse face as seen from behind. Filled regions mark solid material. */
   backFace?: string;
   /** Distance along the axis from the back of the mater to the base, in points. */
@@ -369,20 +369,24 @@ function disposeMaterial(material: MeshStandardMaterial): void {
   material.dispose();
 }
 
-/** Extrude the outline to the part thickness and apply the page textures to its faces. */
+/** Extrude each part to its thickness and apply the visible front and back textures. */
 async function buildPart(part: ModelPart, renderer: WebGLRenderer): Promise<BuiltPart> {
   const shapes = filledShapes(part.shape);
   const isFilm = Boolean(part.isFilm);
-  const face = await buildFace(shapes, part.face, isFilm, renderer);
-  face.mesh.position.z = part.thickness;
   const geometry = new ExtrudeGeometry(shapes, {
     depth: part.thickness,
     bevelEnabled: false,
     curveSegments: CURVE_SEGMENTS,
   });
-  const flat = onPage(new Mesh(geometry, isFilm ? film : brass), face.mesh);
+  const flat = onPage(new Mesh(geometry, isFilm ? film : brass));
   const placed = new Group().add(part.standsAt === undefined ? flat : standing(flat, part.standsAt));
-  const faces = [face];
+  const faces: Face[] = [];
+  if (part.face) {
+    const face = await buildFace(shapes, part.face, isFilm, renderer);
+    face.mesh.position.z = part.thickness;
+    flat.add(face.mesh);
+    faces.push(face);
+  }
   if (part.backFace) {
     // Turn the back page around to face outwards.
     const back = await buildFace(filledShapes(part.backFace), part.backFace, isFilm, renderer);

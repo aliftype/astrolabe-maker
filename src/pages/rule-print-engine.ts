@@ -567,40 +567,71 @@ function buildStandingSights(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   }
 }
 
-/** Top view of the mounted sights relative to the pivot. */
-export function createAssembledSights(fonts: FontFaceSet, astrolabe: Astrolabe): string {
-  return buildSheet(fonts, astrolabe, [[396, (ctx) => buildStandingSights(ctx, astrolabe), false]]);
+/** Centre the drawing on the pivot. */
+function buildOnPivot(fonts: FontFaceSet, astrolabe: Astrolabe, draw: (ctx: GraphicsContext) => void): string {
+  return buildSheet(fonts, astrolabe, [[396, draw, false]]);
 }
 
-/**
- * Returns the svg code of the washer, the wedge and the end of the pin as assembled on the rule, seen from above. The
- * wedge lies along the noon line, a strip as wide as it is thick, with its back up. It has gone through the pin until its
- * middle, as high as the slot is long, reaches the pin.
- */
-export function createAssembledPinFront(fonts: FontFaceSet, astrolabe: Astrolabe): string {
-  const { headWidth, diameter } = pinOf(astrolabe);
+function drawDisc(ctx: GraphicsContext, radius: number): void {
+  fillAndOutline(ctx, () => SVGToolKit.traceHole(ctx, 0, 0, radius));
+}
+
+/** Seen from above, the wedge lies along the noon line with its thick end upwards. Its midpoint fits the slot. */
+function drawWedgeInPlace(ctx: GraphicsContext, { diameter }: Pin): void {
   const back = -(WEDGE_LENGTH + diameter) / 2;
-  return buildSheet(fonts, astrolabe, [
-    [
-      396,
-      (ctx) => {
-        fillAndOutline(ctx, () => SVGToolKit.traceHole(ctx, 0, 0, headWidth / 2));
-        fillAndOutline(ctx, () =>
-          traceRectangle(ctx, -PLATE_THICKNESS / 2, back, PLATE_THICKNESS / 2, back + WEDGE_LENGTH),
-        );
-        fillAndOutline(ctx, () => SVGToolKit.traceHole(ctx, 0, 0, diameter / 2));
-      },
-      false,
-    ],
-  ]);
+  fillAndOutline(ctx, () => traceRectangle(ctx, -PLATE_THICKNESS / 2, back, PLATE_THICKNESS / 2, back + WEDGE_LENGTH));
+}
+
+/** Top view of the mounted sights relative to the pivot. */
+export function createAssembledSights(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+  return buildOnPivot(fonts, astrolabe, (ctx) => buildStandingSights(ctx, astrolabe));
+}
+
+/** Top view of the washer, wedge and pin on the rule. */
+export function createAssembledPinFront(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+  const pin = pinOf(astrolabe);
+  return buildOnPivot(fonts, astrolabe, (ctx) => {
+    drawDisc(ctx, pin.headWidth / 2);
+    drawWedgeInPlace(ctx, pin);
+    drawDisc(ctx, pin.diameter / 2);
+  });
 }
 
 /** Top view of the pin head on the alidade. */
 export function createAssembledPinBack(fonts: FontFaceSet, astrolabe: Astrolabe): string {
-  const { headWidth } = pinOf(astrolabe);
-  return buildSheet(fonts, astrolabe, [
-    [396, (ctx) => fillAndOutline(ctx, () => SVGToolKit.traceHole(ctx, 0, 0, headWidth / 2)), false],
-  ]);
+  return buildOnPivot(fonts, astrolabe, (ctx) => drawDisc(ctx, pinOf(astrolabe).headWidth / 2));
+}
+
+/** Show the shaft on both sides of the slot along the noon line. */
+function drawSlottedShaft(ctx: GraphicsContext, { diameter }: Pin): void {
+  const radius = diameter / 2;
+  const side = Math.acos(PIN_SLOT_WIDTH / diameter);
+  fillAndOutline(ctx, () => {
+    for (const middle of [0, Math.PI]) {
+      ctx.moveTo(radius * Math.cos(middle - side), radius * Math.sin(middle - side));
+      ctx.arc(0, 0, radius, middle - side, middle + side);
+      ctx.closePath();
+    }
+  });
+}
+
+/**
+ * Returns the pin's sizes and the svg code of its parts for a model, seen from above: its head, its shaft, and its
+ * shaft across the slot, which is as long as the slot. It also returns how high the wedge stands in a model: as high
+ * as its middle, leaving out its slight taper.
+ */
+export function createPinParts(fonts: FontFaceSet, astrolabe: Astrolabe) {
+  const pin = pinOf(astrolabe);
+  return {
+    pin,
+    head: buildOnPivot(fonts, astrolabe, (ctx) => drawDisc(ctx, pin.headWidth / 2)),
+    shaft: buildOnPivot(fonts, astrolabe, (ctx) => drawDisc(ctx, pin.diameter / 2)),
+    slottedShaft: buildOnPivot(fonts, astrolabe, (ctx) => drawSlottedShaft(ctx, pin)),
+    slotLength: PIN_SLOT_LENGTH,
+    washer: buildOnPivot(fonts, astrolabe, (ctx) => drawWasher(ctx, 0, 0, pin)),
+    wedge: buildOnPivot(fonts, astrolabe, (ctx) => drawWedgeInPlace(ctx, pin)),
+    wedgeHeight: PIN_SLOT_LENGTH,
+  };
 }
 
 /**
@@ -612,17 +643,11 @@ export function createSightParts(fonts: FontFaceSet, astrolabe: Astrolabe): { pa
   const sight = sightOf(astrolabe, astrolabe.counterChanged);
   return [-1, 1].map((direction) => {
     const line = direction * (sight.distance - PLATE_THICKNESS / 2);
-    const page = buildSheet(fonts, astrolabe, [
-      [
-        396,
-        (ctx) => {
-          ctx.translate(line, sight.middle);
-          ctx.rotate((-direction * Math.PI) / 2);
-          drawSight(ctx, 0, -sight.size / 2, sight);
-        },
-        false,
-      ],
-    ]);
+    const page = buildOnPivot(fonts, astrolabe, (ctx) => {
+      ctx.translate(line, sight.middle);
+      ctx.rotate((-direction * Math.PI) / 2);
+      drawSight(ctx, 0, -sight.size / 2, sight);
+    });
     return { page, standsAt: 306 + line };
   });
 }

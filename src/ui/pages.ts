@@ -81,8 +81,8 @@ const LAYER_GAP = 20 * MM;
 const SIGHT_TOP = 0.01 * MM;
 
 /**
- * Centre the parts on the pivot without registration marks. Fit the sight tabs into the alidade slots and keep the
- * layers of the mater together in the exploded view.
+ * Centre the parts on the pivot. Fit the sights into the alidade, place the washer and wedge above the rule and keep
+ * the mater together in the exploded view.
  */
 function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
   const part = withSettings(astrolabe, { showRegistrationMarks: false, paperSize: 'letter' });
@@ -94,13 +94,23 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
   const plate = FrontPrintEngine.createPlate(fonts, FrontPrintEngine.plateSides(part)[0]);
   const rete = RetePrintEngine.createRete(fonts, part);
   const rule = RulePrintEngine.createRule(fonts, part);
+  const { pin, head, shaft, slottedShaft, slotLength, washer, wedge, wedgeHeight } = RulePrintEngine.createPinParts(
+    fonts,
+    withSettings(part, { plateMode: 'one', showHorizonPlate: false }),
+  );
   const sightTops = RulePrintEngine.createAssembledSights(fonts, part);
   const isFilm = part.reteType === 'modern';
   /** Returns how far the parts of a layer are moved along the axis, the mater's layer being 0. */
   const layer = (index: number) => (part.showExploded ? index * LAYER_GAP : 0);
+  const pinBase = layer(-2) - RulePrintEngine.ALIDADE_THICKNESS;
+  const slotEnd = pin.slotStart + slotLength;
   const sightBase = layer(-1) - RulePrintEngine.ALIDADE_THICKNESS;
   const sightHeight = RulePrintEngine.sightOf(part, part.counterChanged).size;
   return [
+    { shape: head, face: head, base: pinBase, thickness: pin.headHeight, facesBack: true },
+    { shape: shaft, base: pinBase, thickness: pin.slotStart },
+    { shape: slottedShaft, base: pinBase + pin.slotStart, thickness: slotLength },
+    { shape: shaft, face: shaft, base: pinBase + slotEnd, thickness: pin.length - slotEnd },
     { shape: mater, face: mater, backFace: back, base: 0, thickness: 1.5 * MM },
     { shape: alidade, face: alidade, base: layer(-1), thickness: RulePrintEngine.ALIDADE_THICKNESS, facesBack: true },
     ...RulePrintEngine.createSightParts(fonts, part).map(({ page, standsAt }) => ({
@@ -123,6 +133,8 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
       isFilm,
     },
     { shape: rule, face: rule, base: 4.5 * MM + layer(3), thickness: 2 * MM },
+    { shape: washer, face: washer, base: 6.5 * MM + layer(4), thickness: RulePrintEngine.PLATE_THICKNESS },
+    { shape: wedge, face: wedge, base: 8 * MM + layer(5), thickness: wedgeHeight },
   ];
 }
 
