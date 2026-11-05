@@ -77,10 +77,12 @@ function assembly(astrolabe: Astrolabe, parts: ((part: Astrolabe) => string)[]):
 
 /** Distance between layers along the pivot axis in the exploded view. */
 const LAYER_GAP = 20 * MM;
+/** A thin layer on top of each sight keeps its outline visible from directly behind. */
+const SIGHT_TOP = 0.01 * MM;
 
 /**
- * Centre the layers on the pivot. Fit the tab of the plain ring into the plate notch and put the limb above it. Keep
- * the mater layers together in the exploded view.
+ * Centre the parts on the pivot without registration marks. Fit the sight tabs into the alidade slots and keep the
+ * layers of the mater together in the exploded view.
  */
 function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
   const part = withSettings(astrolabe, { showRegistrationMarks: false, paperSize: 'letter' });
@@ -92,12 +94,24 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
   const plate = FrontPrintEngine.createPlate(fonts, FrontPrintEngine.plateSides(part)[0]);
   const rete = RetePrintEngine.createRete(fonts, part);
   const rule = RulePrintEngine.createRule(fonts, part);
+  const sightTops = RulePrintEngine.createAssembledSights(fonts, part);
   const isFilm = part.reteType === 'modern';
   /** Returns how far the parts of a layer are moved along the axis, the mater's layer being 0. */
   const layer = (index: number) => (part.showExploded ? index * LAYER_GAP : 0);
+  const sightBase = layer(-1) - RulePrintEngine.ALIDADE_THICKNESS;
+  const sightHeight = RulePrintEngine.sightOf(part, part.counterChanged).size;
   return [
     { shape: mater, face: mater, backFace: back, base: 0, thickness: 1.5 * MM },
     { shape: alidade, face: alidade, base: layer(-1), thickness: RulePrintEngine.ALIDADE_THICKNESS, facesBack: true },
+    ...RulePrintEngine.createSightParts(fonts, part).map(({ page, standsAt }) => ({
+      shape: page,
+      face: page,
+      base: sightBase,
+      thickness: RulePrintEngine.SIGHT_THICKNESS,
+      facesBack: true,
+      standsAt,
+    })),
+    { shape: sightTops, face: sightTops, base: sightBase - sightHeight, thickness: SIGHT_TOP, facesBack: true },
     { shape: ring, face: ring, base: 1.5 * MM, thickness: 1.5 * MM },
     { shape: FrontPrintEngine.createLimbShape(fonts, part), face: limb, base: 3 * MM, thickness: 1.5 * MM },
     { shape: plate, face: plate, base: 1.5 * MM + layer(1), thickness: 1.5 * MM },

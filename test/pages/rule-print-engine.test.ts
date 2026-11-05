@@ -24,13 +24,18 @@ function placeOf(svg: string, placedText: string): number {
 }
 
 /**
- * Returns how far from the pivot the nearest edge of a sight's foot is, on the page of an alidade with its pivot at
- * (306, 396): the slots are the only closed rectangles stroked on it.
+ * Returns the left and right slots on the page of an alidade with its pivot at (306, 396), the only closed rectangles
+ * stroked on it: the x of the edge nearer the pivot, and the ys of the ends.
  */
-function nearestFoot(svg: string): number {
+function slotsOf(svg: string): { nearX: number; ys: number[] }[] {
   const slots = [...svg.matchAll(/<path d="M([\d.]+) ([\d.]+)L([\d.]+) \2L\3 ([\d.]+)L\1 \4Z" stroke=/g)];
   expect(slots).to.have.length(2);
-  return Math.min(...slots.map(([, x]) => Math.abs(Number(x) - 306)));
+  return slots.map(([, x, y0, , y1]) => ({ nearX: Number(x), ys: [Number(y0), Number(y1)].sort((a, b) => a - b) }));
+}
+
+/** Distance from the pivot to the nearest edge of the sight foot. */
+function nearestFoot(svg: string): number {
+  return Math.min(...slotsOf(svg).map(({ nearX }) => Math.abs(nearX - 306)));
 }
 
 /** Measure how far the ink extends along the left arm from the pivot. */

@@ -45,6 +45,11 @@ export interface ModelPart {
   facesBack?: boolean;
   /** Use transparent film for the modern rete. */
   isFilm?: boolean;
+  /**
+   * Page x coordinate of the fold. Draw the part flat on the pivot side of this line, then rotate it 90° to stand it
+   * upright.
+   */
+  standsAt?: number;
 }
 
 /** Saved camera target in points and direction from the target, both in [x, y, z] order. */
@@ -375,7 +380,8 @@ async function buildPart(part: ModelPart, renderer: WebGLRenderer): Promise<Buil
     bevelEnabled: false,
     curveSegments: CURVE_SEGMENTS,
   });
-  const placed = new Group().add(onPage(new Mesh(geometry, isFilm ? film : brass), face.mesh));
+  const flat = onPage(new Mesh(geometry, isFilm ? film : brass), face.mesh);
+  const placed = new Group().add(part.standsAt === undefined ? flat : standing(flat, part.standsAt));
   const faces = [face];
   if (part.backFace) {
     // Turn the back page around to face outwards.
@@ -420,6 +426,16 @@ function onPage(...objects: Object3D[]): Group {
   const group = new Group().add(...objects);
   group.position.set(-306, 396, 0);
   group.scale.y = -1;
+  return group;
+}
+
+/** Stand the flat part upright by rotating it 90° around the line at the given x coordinate. */
+function standing(flat: Group, standsAt: number): Group {
+  const line = standsAt - 306;
+  flat.position.x -= line;
+  const group = new Group().add(flat);
+  group.position.x = line;
+  group.rotation.y = (Math.sign(line) * Math.PI) / 2;
   return group;
 }
 

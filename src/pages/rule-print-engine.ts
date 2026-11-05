@@ -28,7 +28,7 @@ import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 
 export const ALIDADE_THICKNESS = 2 * MM;
 /** Match the sight thickness to the plates. */
-const SIGHT_THICKNESS = 1.5 * MM;
+export const SIGHT_THICKNESS = 1.5 * MM;
 /**
  * The sight hole has a diameter of 2 mm, the only measured size: a Spanish alidade in King, In Synchrony with the
  * Heavens 2, p. 858. The treatises call it narrow, «ضيقة», and small, «صغير», without giving a size.
@@ -58,7 +58,7 @@ function alidadeLength(astrolabe: Astrolabe): number {
  * 55331). Place the tab over the arm (Oxford 50934). On straight alidades, use the arm width at 73% of the arm length
  * and centre the tab as in al-Ashraf's drawing. Leave 8 points beyond the scale.
  */
-function sightOf(astrolabe: Astrolabe, counterChange: boolean): Sight {
+export function sightOf(astrolabe: Astrolabe, counterChange: boolean): Sight {
   const [size, fraction, middle, tab] = counterChange ? [50, 0.875, 0, 9] : [25, 0.73, 12.5, 0];
   const distance = Math.max(fraction * alidadeLength(astrolabe), astrolabe.backInnerRadius + 8);
   return { size, distance, middle, tab };
@@ -460,6 +460,30 @@ function buildStandingSights(ctx: GraphicsContext, astrolabe: Astrolabe): void {
 /** Top view of the mounted sights relative to the pivot. */
 export function createAssembledSights(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   return buildSheet(fonts, astrolabe, [[396, (ctx) => buildStandingSights(ctx, astrolabe), false]]);
+}
+
+/**
+ * Returns the alidade's left and right sights for the model. Each has an SVG page and the x coordinate of the line
+ * across the arm on which it stands. The sight is drawn flat on the pivot's side of the line, with its tab extending
+ * past the line over the arm's slot.
+ */
+export function createSightParts(fonts: FontFaceSet, astrolabe: Astrolabe): { page: string; standsAt: number }[] {
+  const sight = sightOf(astrolabe, astrolabe.counterChanged);
+  return [-1, 1].map((direction) => {
+    const line = direction * (sight.distance - SIGHT_THICKNESS / 2);
+    const page = buildSheet(fonts, astrolabe, [
+      [
+        396,
+        (ctx) => {
+          ctx.translate(line, sight.middle);
+          ctx.rotate((-direction * Math.PI) / 2);
+          drawSight(ctx, 0, -sight.size / 2, sight);
+        },
+        false,
+      ],
+    ]);
+    return { page, standsAt: 306 + line };
+  });
 }
 
 /**
