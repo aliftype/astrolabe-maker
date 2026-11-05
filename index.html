@@ -90,16 +90,9 @@
           ></button>
         </div>
       </div>
-      <button
-        type="button"
-        class="tab"
-        id="settingsTab"
-        data-l10n-id="settings-tab"
-        aria-controls="settingsPanel"
-        aria-expanded="true"
-      ></button>
+      <nav id="settingsTabs" role="tablist" aria-orientation="vertical"></nav>
       <aside id="settingsPanel" class="panel">
-        <div>
+        <div id="inscriptionsPanel" role="tabpanel">
           <h2 data-l10n-id="inscriptions-heading"></h2>
           <label data-l10n-id="inscriptions-tooltip"
             ><span data-l10n-id="inscriptions"></span>
@@ -119,6 +112,8 @@
           <fieldset id="inscriptionFonts"></fieldset>
           <input type="file" id="fontFile" accept=".ttf,.otf" hidden />
           <fieldset id="numberFonts"></fieldset>
+        </div>
+        <div id="signaturePanel" role="tabpanel">
           <h2 data-l10n-id="signature-heading"></h2>
           <label data-l10n-id="signature-name-tooltip"
             ><span data-l10n-id="signature-name"></span> <input id="userName" dir="auto"
@@ -131,7 +126,11 @@
             ><span data-l10n-id="signature-hijri-adjustment"></span> <input id="hijriAdjustment" type="number" step="1"
           /></label>
           <fieldset id="signatureFonts"></fieldset>
+        </div>
+        <div id="pagesPanel" role="tabpanel">
           <h2 id="pagesHeading" data-l10n-id="pages-heading"></h2>
+        </div>
+        <div id="screenPanel" role="tabpanel">
           <h2 data-l10n-id="screen-heading"></h2>
           <svg id="ruler" viewBox="0 0 50 4" aria-hidden="true"></svg>
           <label data-l10n-id="screen-zoom-correction-tooltip"

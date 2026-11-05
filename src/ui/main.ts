@@ -53,7 +53,10 @@ import bidiUrl from 'bidi/bidi_bg.wasm?url';
 import kashidaUrl from 'raqim-kashida/kashida_bg.wasm?url';
 import assemblyUrl from '../../assets/reference/Astrolabe_assembly.pdf?url';
 import citiesUrl from '../../assets/data/cities.json?url';
-import settingsIcon from '@tabler/icons/outline/settings.svg?raw';
+import inscriptionsIcon from '@tabler/icons/outline/align-center.svg?raw';
+import signatureIcon from '@tabler/icons/outline/signature.svg?raw';
+import pagesIcon from '@tabler/icons/outline/file.svg?raw';
+import screenIcon from '@tabler/icons/outline/device-desktop.svg?raw';
 import fontFeaturesIcon from '@tabler/icons/outline/menu-2.svg?raw';
 import saveIcon from '@tabler/icons/outline/device-floppy.svg?raw';
 import printIcon from '@tabler/icons/outline/printer.svg?raw';
@@ -113,9 +116,13 @@ function loadSavedSettings(): unknown {
   }
 }
 
-/** Loads the tab, zoom level, part of the pages in view and camera of the model saved in the browser. */
+/**
+ * Loads the tabs of the side panels, zoom level, part of the pages in view and camera of the model saved in the
+ * browser.
+ */
 function loadSavedView(): {
   tab?: unknown;
+  settingsTab?: unknown;
   zoom?: unknown;
   zoomCorrection?: unknown;
   x?: unknown;
@@ -149,7 +156,7 @@ const zoomLevel = document.querySelector<HTMLSelectElement>('#zoomLevel')!;
 const ruler = document.querySelector<SVGSVGElement>('#ruler')!;
 const zoomCorrectionField = document.querySelector<HTMLInputElement>('#zoomCorrection')!;
 const options = document.querySelector<HTMLFormElement>('#options')!;
-const settingsTab = document.querySelector<HTMLButtonElement>('#settingsTab')!;
+const settingsTabs = document.querySelector<HTMLElement>('#settingsTabs')!;
 const settingsPanel = document.querySelector<HTMLElement>('#settingsPanel')!;
 const userName = document.querySelector<HTMLInputElement>('#userName')!;
 const signatureTemplate = document.querySelector<HTMLTextAreaElement>('#signatureTemplate')!;
@@ -170,7 +177,10 @@ const status = document.querySelector<HTMLParagraphElement>('#status')!;
 const printArea = document.querySelector<HTMLDivElement>('#print')!;
 const resetRotationButton = document.querySelector<HTMLButtonElement>('#resetRotation')!;
 
-let activeTab = TABS.find(({ name }) => name === savedView?.tab) ?? TABS[0];
+/** Restore the saved tab after setup. */
+let activeTab = TABS[0];
+/** Selected tab ID for each panel, keyed by its name in the saved view. */
+const selectedTabs: { tab?: string; settingsTab?: string } = {};
 
 function download(file: string, data: Blob): void {
   const link = document.createElement('a');
@@ -501,15 +511,15 @@ function saveSettings(): void {
 }
 
 /**
- * Saves the tab, zoom level, zoom correction and part of the pages in view for the next visit. The part in view is saved
- * as its centre, in fractions of the pages' width and height.
+ * Saves the tabs of the side panels, zoom level, zoom correction and part of the pages in view for the next visit. The
+ * part in view is saved as its centre, in fractions of the pages' width and height.
  */
 function saveView(): void {
   const x = (preview.scrollLeft + preview.clientWidth / 2) / preview.scrollWidth;
   const y = (preview.scrollTop + preview.clientHeight / 2) / preview.scrollHeight;
   try {
     const camera = modelView?.cameraView() ?? savedCamera;
-    localStorage.setItem(VIEW_KEY, JSON.stringify({ tab: activeTab.name, zoom, zoomCorrection, x, y, camera }));
+    localStorage.setItem(VIEW_KEY, JSON.stringify({ ...selectedTabs, zoom, zoomCorrection, x, y, camera }));
   } catch {
     // The view still works without persistent storage.
   }
@@ -562,29 +572,50 @@ function createControl(control: InputControl): HTMLLabelElement {
   return label;
 }
 
-const tabButtons = new Map<Tab, HTMLButtonElement>();
-const panels = new Map<Tab, HTMLDivElement>();
-
-function selectTab(tab: Tab): void {
-  activeTab = tab;
-  for (const [t, button] of tabButtons) button.setAttribute('aria-selected', String(t === tab));
-  for (const [t, panel] of panels) panel.hidden = t !== tab;
-  render();
-  saveView();
-}
-
-for (const tab of TABS) {
+function createTabButton(message: MessageId, icon: string): HTMLButtonElement {
   const button = Object.assign(document.createElement('button'), { type: 'button', className: 'tab' });
   button.setAttribute('role', 'tab');
-  localize(button, tab.button);
-  button.innerHTML = tab.icon;
-  button.addEventListener('click', () => {
-    options.hidden = tab === activeTab && !options.hidden;
-    if (tab !== activeTab) selectTab(tab);
-  });
-  tabs.append(button);
-  tabButtons.set(tab, button);
+  localize(button, message);
+  button.innerHTML = icon;
+  return button;
+}
 
+/**
+ * Clicking a tab saves its ID. Clicking the active tab toggles the panel. Restore the saved index, or the first tab,
+ * without writing back to storage.
+ */
+function createTabList(
+  list: HTMLElement,
+  side: HTMLElement,
+  key: keyof typeof selectedTabs,
+  panelTabs: { id: string; message: MessageId; icon: string; panel: HTMLElement }[],
+  onSelect?: (index: number) => void,
+): { select: (index: number) => void; saved: number } {
+  const buttons = panelTabs.map(({ id, message, icon }, index) => {
+    const button = createTabButton(message, icon);
+    button.addEventListener('click', () => {
+      const isSelected = id === selectedTabs[key];
+      side.hidden = isSelected && !side.hidden;
+      if (isSelected) return;
+      select(index);
+      saveView();
+    });
+    list.append(button);
+    return button;
+  });
+  const select = (index: number) => {
+    selectedTabs[key] = panelTabs[index].id;
+    panelTabs.forEach(({ panel }, i) => {
+      buttons[i].setAttribute('aria-selected', String(i === index));
+      panel.hidden = i !== index;
+    });
+    onSelect?.(index);
+  };
+  const saved = panelTabs.findIndex(({ id }) => id === savedView?.[key]);
+  return { select, saved: Math.max(saved, 0) };
+}
+
+const panels = TABS.map((tab) => {
   const panel = document.createElement('div');
   panel.setAttribute('role', 'tabpanel');
   panel.append(localize(document.createElement('h2'), tab.name));
@@ -608,14 +639,23 @@ for (const tab of TABS) {
     }
   }
   options.append(panel);
-  panels.set(tab, panel);
-}
+  return panel;
+});
+const pageTabs = createTabList(
+  tabs,
+  options,
+  'tab',
+  TABS.map((tab, i) => ({ id: tab.name, message: tab.button, icon: tab.icon, panel: panels[i] })),
+  (index) => {
+    activeTab = TABS[index];
+    render();
+  },
+);
 
 signatureTemplate.closest('label')!.after(...SIGNATURE_CONTROLS.map(createControl));
 inscriptionLanguage.closest('label')!.after(...NUMERALS_CONTROLS.map(createControl));
 document.querySelector('#pagesHeading')!.after(...PAGES_CONTROLS.map(createControl));
 
-settingsTab.innerHTML = settingsIcon;
 for (const select of [
   ...document.querySelectorAll('select:not(.menu select)'),
   ...fontFaceTemplate.content.querySelectorAll('select'),
@@ -643,10 +683,27 @@ function createStepper(field: HTMLInputElement): HTMLSpanElement {
   }
   return stepper;
 }
-settingsTab.addEventListener('click', () => {
-  settingsPanel.hidden = !settingsPanel.hidden;
-  settingsTab.setAttribute('aria-expanded', String(!settingsPanel.hidden));
-});
+
+/** Message, icon and panel ID for each settings tab. */
+const SETTINGS_TABS: [message: MessageId, icon: string, panel: string][] = [
+  ['inscriptions-button', inscriptionsIcon, '#inscriptionsPanel'],
+  ['signature-button', signatureIcon, '#signaturePanel'],
+  ['pages-button', pagesIcon, '#pagesPanel'],
+  ['screen-button', screenIcon, '#screenPanel'],
+];
+
+const settingsTabList = createTabList(
+  settingsTabs,
+  settingsPanel,
+  'settingsTab',
+  SETTINGS_TABS.map(([message, icon, panel]) => ({
+    id: message,
+    message,
+    icon,
+    panel: document.querySelector<HTMLElement>(panel)!,
+  })),
+);
+settingsTabList.select(settingsTabList.saved);
 
 const LOCATION_EXAMPLE = { coordinates: '453025N 1204013W' };
 
@@ -1203,7 +1260,8 @@ themeButton.addEventListener('click', () => {
 });
 
 refresh();
-selectTab(activeTab);
+pageTabs.select(pageTabs.saved);
+saveView();
 saveSettings();
 
 // Use the saved language or the browser default.

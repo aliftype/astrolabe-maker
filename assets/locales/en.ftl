@@ -92,8 +92,6 @@ tab-quadrants-button =
 
 ## Location
 
-settings-tab =
-    .title = General settings
 location-name = Location
 location-name-tooltip =
     .title = Name of location (optional)
@@ -117,6 +115,8 @@ location-west = { $degrees }W
 ## Signature
 
 signature-heading = Signature
+signature-button =
+    .title = { signature-heading }
 signature-name = Name
 signature-name-tooltip =
     .title = Name on astrolabe (optional)
@@ -143,6 +143,8 @@ signature-font-tooltip =
 ## Inscriptions
 
 inscriptions-heading = Inscriptions
+inscriptions-button =
+    .title = { inscriptions-heading }
 inscriptions = Language
 inscriptions-tooltip =
     .title = Language of the astrolabe's inscriptions
@@ -187,6 +189,8 @@ inscriptions-font-features =
 ## Options for all pages
 
 pages-heading = Pages
+pages-button =
+    .title = { pages-heading }
 pages-paper-size = Paper size
 pages-paper-size-a4 = A4
 pages-paper-size-letter = US Letter
@@ -199,6 +203,8 @@ pages-fill-shapes-tooltip =
 ## The screen
 
 screen-heading = Screen
+screen-button =
+    .title = { screen-heading }
 screen-zoom-correction = Zoom correction factor (%)
 screen-zoom-correction-tooltip =
     .title = Adjust the factor until the on-screen ruler matches a real ruler. This makes 100% zoom show pages at their actual size

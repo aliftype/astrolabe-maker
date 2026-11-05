@@ -85,8 +85,6 @@ tab-quadrants-button =
 
 ## Location
 
-settings-tab =
-    .title = الإعدادات العامة
 location-name = الموقع
 location-name-tooltip =
     .title = اسم الموقع (اختياري)
@@ -103,6 +101,8 @@ location-west = { $degrees } غ
 ## Signature
 
 signature-heading = التوقيع
+signature-button =
+    .title = { signature-heading }
 signature-name = الاسم
 signature-name-tooltip =
     .title = الاسم المكتوب على الأسطرلاب (اختياري)
@@ -129,6 +129,8 @@ signature-font-tooltip =
 ## Inscriptions
 
 inscriptions-heading = الكتابة
+inscriptions-button =
+    .title = { inscriptions-heading }
 inscriptions = اللغة
 inscriptions-tooltip =
     .title = لغة الكتابة على الأسطرلاب
@@ -173,6 +175,8 @@ inscriptions-font-features =
 ## Options for all pages
 
 pages-heading = الصفحات
+pages-button =
+    .title = { pages-heading }
 pages-paper-size = مقاس الورق
 pages-paper-size-a4 = A4
 pages-paper-size-letter = بريد أمريكي
@@ -185,6 +189,8 @@ pages-fill-shapes-tooltip =
 ## The screen
 
 screen-heading = الشاشة
+screen-button =
+    .title = { screen-heading }
 screen-zoom-correction = معامل تصحيح التكبير (٪)
 screen-zoom-correction-tooltip =
     .title = اضبط المعامل حتى يطابق طول المسطرة على شاشتك طولها الحقيقي. تُستخدم هذه المعلومة عند التكبير لعرض الصفحات بأحجامها الحقيقية
