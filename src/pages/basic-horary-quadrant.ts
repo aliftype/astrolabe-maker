@@ -71,7 +71,7 @@ function buildShadowSquare(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.beginPath();
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
   // Follow the pin hole at the pivot.
-  ctx.arc(0, 0, SVGToolKit.PIN_HOLE_RADIUS, Math.PI / 2, 0, true);
+  ctx.arc(0, 0, ctx.pinHoleRadius, Math.PI / 2, 0, true);
   ctx.lineTo(shadowSide - 6, 0);
   ctx.lineTo(shadowSide - 6, shadowSide - 6);
   ctx.lineTo(0, shadowSide - 6);
@@ -98,7 +98,7 @@ function buildShadowSquare(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.beginPath();
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
   // Follow the pin hole at the pivot.
-  ctx.arc(0, 0, SVGToolKit.PIN_HOLE_RADIUS, Math.PI / 2, 0, true);
+  ctx.arc(0, 0, ctx.pinHoleRadius, Math.PI / 2, 0, true);
   ctx.lineTo(shadowSide - 12, 0);
   ctx.lineTo(shadowSide - 12, shadowSide - 12);
   ctx.lineTo(0, shadowSide - 12);

@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 595.276 841.89">
-<defs><clipPath id="clip0"><path d="M311 396L311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396M-306 -396L918 -396L918 1188L-306 1188Z" clip-rule="evenodd"/></clipPath><clipPath id="clip1" clip-path="url(#clip0)"><path d="M558 396A252 252 0 0 1 54 396A252 252 0 0 1 558 396M-306 -396L918 -396L918 1188L-306 1188Z" clip-rule="evenodd"/></clipPath><clipPath id="clip2" clip-path="url(#clip0)"><path d="M540 396A234 234 0 0 1 72 396A234 234 0 0 1 540 396"/></clipPath></defs>
+<defs><clipPath id="clip0"><path d="M314.504 396L314.504 396A8.504 8.504 0 0 1 297.496 396A8.504 8.504 0 0 1 314.504 396M-306 -396L918 -396L918 1188L-306 1188Z" clip-rule="evenodd"/></clipPath><clipPath id="clip1" clip-path="url(#clip0)"><path d="M558 396A252 252 0 0 1 54 396A252 252 0 0 1 558 396M-306 -396L918 -396L918 1188L-306 1188Z" clip-rule="evenodd"/></clipPath><clipPath id="clip2" clip-path="url(#clip0)"><path d="M540 396A234 234 0 0 1 72 396A234 234 0 0 1 540 396"/></clipPath></defs>
 <g fill="none" stroke-miterlimit="10" transform="translate(-8.362 24.945)">
 <g clip-path="url(#clip0)">
-<path d="M558 500.382L558 291.618L410.382 144L201.618 144L54 291.618L54 500.382L201.618 648L410.382 648ZM311 396L311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M558 500.382L558 291.618L410.382 144L201.618 144L54 291.618L54 500.382L201.618 648L410.382 648ZM314.504 396L314.504 396A8.504 8.504 0 0 1 297.496 396A8.504 8.504 0 0 1 314.504 396" fill="#ffffff" fill-rule="evenodd"/>
 <path d="M558 500.382L558 291.618L410.382 144L201.618 144L54 291.618L54 500.382L201.618 648L410.382 648Z" stroke="#000000" stroke-width="0.4"/>
 </g>
 <g clip-path="url(#clip1)">
@@ -859,11 +859,11 @@
 </g>
 <g clip-path="url(#clip0)">
 <path d="M540 396A234 234 0 0 1 72 396A234 234 0 0 1 540 396" stroke="#000000" stroke-width="0.4"/>
-<path d="M311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" stroke="#000000" stroke-width="0.4"/>
+<path d="M314.504 396A8.504 8.504 0 0 1 297.496 396A8.504 8.504 0 0 1 314.504 396" stroke="#000000" stroke-width="0.4"/>
 <path d="M72 396L540 396" stroke="#000000" stroke-width="0.4"/>
 <path d="M306 630L306 162" stroke="#000000" stroke-width="0.4"/>
 </g>
-<path d="M311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" stroke="#000000" stroke-width="0.4"/>
+<path d="M314.504 396A8.504 8.504 0 0 1 297.496 396A8.504 8.504 0 0 1 314.504 396" stroke="#000000" stroke-width="0.4"/>
 <path d="M306 399L306 393" stroke="#000000" stroke-width="0.4"/>
 <path d="M303 396L309 396" stroke="#000000" stroke-width="0.4"/>
 </g>

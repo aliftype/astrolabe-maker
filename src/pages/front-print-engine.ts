@@ -301,14 +301,16 @@ function computeAlmucantars(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe:
         const sign = astrolabe.location.latitude < 0 && !astrolabe.hasAbjadScales ? '−' : '';
         SVGToolKit.drawScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.small, altitude, (number) => {
           const label = sign + number;
-          for (const y of [-(center + radius + 1), -(center - radius + 1)]) {
+          for (const crossing of [-(center + radius), -(center - radius)]) {
+            const y = almucantarLabelBaseline(ctx, label, crossing);
             numberAlmucantar(ctx, astrolabe, gaps, label, y);
           }
         });
       } else {
         ctx.font = `${FONT_SIZES.small}px serif`;
-        SVGToolKit.centerText(ctx, label, 0, -(center + radius + 1));
-        SVGToolKit.centerText(ctx, label, 0, -(center - radius + 1));
+        for (const crossing of [-(center + radius), -(center - radius)]) {
+          SVGToolKit.centerText(ctx, label, 0, almucantarLabelBaseline(ctx, label, crossing));
+        }
       }
     }
     altitude = altitude + interval;
@@ -691,15 +693,16 @@ function drawHalfHorizons(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: A
     }
     ctx.restore();
   }
-  // Centre each word of the equatorial horizon label between the pin hole and the nearest label or arc. Stretch it
-  // to two thirds of that space.
-  ctx.font = `${size}px serif`;
+  // Centre each word of the equatorial horizon label between the pin hole and the nearest obstruction. Stretch it to
+  // two thirds of that space. The first latitude label limits the right side and the lowest half-horizon limits the
+  // left.
   ctx.textAlign = 'left';
   const { position: firstPosition, ink: firstInk } = across[2][0];
   const lowestNorthPoint = equator * Math.tan(toRadians(familyLatitudes(0)[0] / 2));
+  const hole = ctx.pinHoleRadius;
   for (const [word, near, far] of [
-    [inscriptionText(astrolabe.inscriptionLanguage, 'horizons-plate', 'horizon'), 5, firstPosition - firstInk.top],
-    [inscriptionText(astrolabe.inscriptionLanguage, 'horizons-plate', 'equator'), -5, -lowestNorthPoint],
+    [inscriptionText(astrolabe.inscriptionLanguage, 'horizons-plate', 'horizon'), hole, firstPosition - firstInk.top],
+    [inscriptionText(astrolabe.inscriptionLanguage, 'horizons-plate', 'equator'), -hole, -lowestNorthPoint],
   ] as const) {
     const { text, face: elongated } = stretch(face, word, size, (2 / 3) * Math.abs(far - near));
     const { left, right } = shapeText(elongated, text, size).inkBox();
@@ -883,7 +886,7 @@ function clearZenith(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   //draw over zenith
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
   ctx.beginPath();
-  const holeRadius = SVGToolKit.PIN_HOLE_RADIUS;
+  const holeRadius = ctx.pinHoleRadius;
   if (Math.abs(zenith.radius - zenith.center) < holeRadius) {
     // At (±x, y), follow the edge of the pin hole inside the circle.
     const y = (zenith.radius ** 2 - holeRadius ** 2 - zenith.center ** 2) / (2 * zenith.center);
@@ -920,6 +923,15 @@ function centerTextOnPoint(ctx: GraphicsContext, text: string, x: number, y: num
 function inkWidth(ctx: GraphicsContext, text: string): number {
   const { actualBoundingBoxLeft: left, actualBoundingBoxRight: right } = ctx.measureText(text);
   return left + right;
+}
+
+/**
+ * Put the label one unit above the almucantar on the meridian. Move it one unit below if it would overlap the pin
+ * hole.
+ */
+function almucantarLabelBaseline(ctx: GraphicsContext, text: string, crossing: number): number {
+  const { actualBoundingBoxAscent: ascent } = ctx.measureText(text);
+  return crossing > 0 && crossing - 1 - ascent < ctx.pinHoleRadius ? crossing + 1 + ascent : crossing - 1;
 }
 
 /**
@@ -1221,7 +1233,7 @@ function buildPlate(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrola
   ctx.clip();
 
   // Find center of page and mark it
-  ctx.arc(0, 0, 5, 0, 2 * Math.PI);
+  ctx.arc(0, 0, ctx.pinHoleRadius, 0, 2 * Math.PI);
   ctx.stroke();
 
   // draw The Tropics

@@ -460,6 +460,12 @@ dialog.info h2 {
   border-radius: 0.4em;
 }
 
+/* Keep the checkbox above the positioned label and its chevron or steppers. */
+.place > input {
+  position: relative;
+  grid-area: 1 / 2;
+}
+
 /* Give the font selector and features button together the width of one dropdown. */
 .font-face {
   grid-template-columns: 1fr auto auto auto auto;

@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 595.276 841.89">
-<defs><clipPath id="clip0"><path d="M311 396L311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396M-306 -396L918 -396L918 1188L-306 1188Z" clip-rule="evenodd"/></clipPath></defs>
+<defs><clipPath id="clip0"><path d="M314.504 396L314.504 396A8.504 8.504 0 0 1 297.496 396A8.504 8.504 0 0 1 314.504 396M-306 -396L918 -396L918 1188L-306 1188Z" clip-rule="evenodd"/></clipPath></defs>
 <g fill="none" stroke-miterlimit="10" transform="translate(-8.362 24.945)">
 <g clip-path="url(#clip0)">
-<path d="M558 396A252 252 0 0 1 54 396A252 252 0 0 1 558 396M311 396L311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M558 396A252 252 0 0 1 54 396A252 252 0 0 1 558 396M314.504 396L314.504 396A8.504 8.504 0 0 1 297.496 396A8.504 8.504 0 0 1 314.504 396" fill="#ffffff" fill-rule="evenodd"/>
 <path d="M558 396A252 252 0 0 1 54 396A252 252 0 0 1 558 396" stroke="#000000" stroke-width="0.1"/>
 </g>
-<path d="M311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396" stroke="#000000" stroke-width="0.1"/>
+<path d="M314.504 396A8.504 8.504 0 0 1 297.496 396A8.504 8.504 0 0 1 314.504 396" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 399L306 393" stroke="#000000" stroke-width="0.1"/>
 <path d="M303 396L309 396" stroke="#000000" stroke-width="0.1"/>
 </g>

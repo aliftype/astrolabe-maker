@@ -172,6 +172,15 @@ inscriptions-fallback-font-remove =
 inscriptions-font-features =
     .title = خصائص الخط
 
+## Options for the parts of the instrument
+
+parts-heading = الأجزاء
+parts-button =
+    .title = { parts-heading }
+parts-use-default =
+    .title = استخدم القيمة المبدئية
+parts-pin-diameter = قطر المحور (مم)
+
 ## Options for all pages
 
 pages-heading = الصفحات

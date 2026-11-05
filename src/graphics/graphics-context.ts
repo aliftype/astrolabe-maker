@@ -148,18 +148,23 @@ export class GraphicsContext {
   private paperSize: PaperSize;
   /** Use grey fills for solid parts. */
   fillsShapes: boolean;
+  /** Pin hole radius. */
+  pinHoleRadius: number;
 
   /**
    * Creates a page context with the given paper size and inscription language, plus optional grey fills for parts.
-   * Text uses the inscription language unless another language is specified.
+   * Text uses the inscription language unless another language is specified. Pin holes use the given radius.
    */
   constructor(
     fonts: FontFaceSet,
-    page: { paperSize: PaperSize; fillsShapes?: boolean; inscriptionLanguage?: string } = { paperSize: 'letter' },
+    page: { paperSize: PaperSize; fillsShapes?: boolean; inscriptionLanguage?: string; pinHoleRadius?: number } = {
+      paperSize: 'letter',
+    },
   ) {
     this.fonts = fonts;
     this.paperSize = page.paperSize;
     this.fillsShapes = page.fillsShapes ?? false;
+    this.pinHoleRadius = page.pinHoleRadius ?? 3 * MM;
     this.state.lang = page.inscriptionLanguage ?? 'en';
   }
 

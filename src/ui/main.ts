@@ -27,6 +27,7 @@ import {
   type InputControl,
   NUMERALS_CONTROLS,
   PAGES_CONTROLS,
+  PARTS_CONTROLS,
   type PlacesControl,
   SIGNATURE_CONTROLS,
 } from './controls.ts';
@@ -53,6 +54,7 @@ import bidiUrl from 'bidi/bidi_bg.wasm?url';
 import kashidaUrl from 'raqim-kashida/kashida_bg.wasm?url';
 import assemblyUrl from '../../assets/reference/Astrolabe_assembly.pdf?url';
 import citiesUrl from '../../assets/data/cities.json?url';
+import partsIcon from '@tabler/icons/outline/settings.svg?raw';
 import inscriptionsIcon from '@tabler/icons/outline/align-center.svg?raw';
 import signatureIcon from '@tabler/icons/outline/signature.svg?raw';
 import pagesIcon from '@tabler/icons/outline/file.svg?raw';
@@ -449,6 +451,7 @@ preview.addEventListener('pointermove', (event) => {
 });
 
 const inputs = new Map<InputControl, HTMLSelectElement | HTMLInputElement>();
+const defaultCheckboxes = new Map<InputControl, HTMLInputElement>();
 
 /** The main location and the button to add another place. */
 const locationFields = createPlaceFields(astrolabe.location, addIcon, 'plates-places-add', () => {
@@ -476,17 +479,22 @@ function showPlatePlaces(): void {
 
 function refresh(): void {
   for (const [control, input] of inputs) {
+    const checkbox = defaultCheckboxes.get(control);
     if (control.kind === 'select') {
       (input as HTMLSelectElement).selectedIndex = control.options.findIndex(
         ([value]) => value === control.get(astrolabe),
       );
     } else if (control.kind === 'number') {
       const value = control.get(astrolabe);
-      if ((input as HTMLInputElement).valueAsNumber !== value) input.value = String(value);
+      if ((input as HTMLInputElement).valueAsNumber !== value) {
+        input.value = String(value);
+        // Reflect loaded sizes without locking the field as the user types the default value.
+        if (checkbox) checkbox.checked = value === control.defaultValue;
+      }
     } else {
       (input as HTMLInputElement).checked = control.get(astrolabe);
     }
-    input.disabled = control.enabled ? !control.enabled(astrolabe) : false;
+    input.disabled = checkbox?.checked || control.enabled?.(astrolabe) === false;
     const label = input.closest('label')!;
     const title = input.disabled && control.disabledTitle ? control.disabledTitle : control.title;
     if (title) {
@@ -534,7 +542,8 @@ function changed(): void {
   saveSettings();
 }
 
-function createControl(control: InputControl): HTMLLabelElement {
+/** Put the default checkbox between the label and the number field. */
+function createControl(control: InputControl): HTMLElement {
   const label = document.createElement('label');
   const text = localize(document.createElement('span'), control.label);
   if (control.kind === 'select') {
@@ -559,6 +568,18 @@ function createControl(control: InputControl): HTMLLabelElement {
     });
     label.append(text, field);
     inputs.set(control, field);
+    if (control.defaultValue !== undefined) {
+      const value = control.defaultValue;
+      const reset = localize(Object.assign(document.createElement('input'), { type: 'checkbox' }), 'parts-use-default');
+      reset.addEventListener('change', () => {
+        if (reset.checked) control.set(astrolabe, value);
+        changed();
+      });
+      defaultCheckboxes.set(control, reset);
+      const place = Object.assign(document.createElement('div'), { className: 'place' });
+      place.append(label, reset);
+      return place;
+    }
   } else {
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
@@ -654,6 +675,7 @@ const pageTabs = createTabList(
 
 signatureTemplate.closest('label')!.after(...SIGNATURE_CONTROLS.map(createControl));
 inscriptionLanguage.closest('label')!.after(...NUMERALS_CONTROLS.map(createControl));
+document.querySelector('#partsHeading')!.after(...PARTS_CONTROLS.map(createControl));
 document.querySelector('#pagesHeading')!.after(...PAGES_CONTROLS.map(createControl));
 
 for (const select of [
@@ -688,6 +710,7 @@ function createStepper(field: HTMLInputElement): HTMLSpanElement {
 const SETTINGS_TABS: [message: MessageId, icon: string, panel: string][] = [
   ['inscriptions-button', inscriptionsIcon, '#inscriptionsPanel'],
   ['signature-button', signatureIcon, '#signaturePanel'],
+  ['parts-button', partsIcon, '#partsPanel'],
   ['pages-button', pagesIcon, '#pagesPanel'],
   ['screen-button', screenIcon, '#screenPanel'],
 ];

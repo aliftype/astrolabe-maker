@@ -39,7 +39,7 @@ function buildPlate(ctx: GraphicsContext, astrolabe: Astrolabe): void {
 
   // Find center of page and mark it
   ctx.beginPath();
-  ctx.arc(0, 0, 5, 0, 2 * Math.PI);
+  ctx.arc(0, 0, ctx.pinHoleRadius, 0, 2 * Math.PI);
   ctx.stroke();
   // draw compass points
   ctx.lineWidth = 0.4;

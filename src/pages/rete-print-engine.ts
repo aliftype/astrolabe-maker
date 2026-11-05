@@ -334,7 +334,7 @@ function indicatorLineFrame(astrolabe: Astrolabe): Part[] {
   return [
     {
       kind: 'hub',
-      polygons: [band(centre, 0, hub, 180, 540), band(centre, 0, SVGToolKit.PIN_HOLE_RADIUS, 180, 540).reverse()],
+      polygons: [band(centre, 0, hub, 180, 540), band(centre, 0, astrolabe.pinHoleRadius, 180, 540).reverse()],
       band: { centre, inner: 0, outer: hub, from: 180, to: 540 },
     },
     {

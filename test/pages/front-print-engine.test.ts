@@ -616,7 +616,7 @@ describe('FrontPrintEngine', () => {
       const [materThrone, materOutline] = fills(FrontPrintEngine.createMater(fonts, a));
       const [plateOutline] = fills(FrontPrintEngine.createPlate(fonts, a));
       // Only the plate and mater outlines include the pin hole.
-      const pinHole = 'M311 396A5 5 0 0 1 301 396A5 5 0 0 1 311 396';
+      const pinHole = 'M314.504 396A8.504 8.504 0 0 1 297.496 396A8.504 8.504 0 0 1 314.504 396';
       const outline = materOutline.d.replace(pinHole, '');
       const ring = FrontPrintEngine.createRing(fonts, a);
       expect(fills(ring), shapeOption).to.deep.equal([
@@ -662,10 +662,24 @@ describe('FrontPrintEngine', () => {
     expect(lines.slice(1, ring.length + 1)).to.deep.equal(ring);
     expect(lines.slice(ring.length + 1, ring.length + limb.length + 1)).to.deep.equal(limb);
     // The womb follows the plate outline without the pin hole.
-    const [, outline] = plateOutline.match(/^<path d="([^"]*?)M311 396[^"]*" fill="#ffffff" fill-rule="evenodd"\/>$/)!;
+    const [, outline] = plateOutline.match(
+      /^<path d="([^"]*?)M314\.504 396[^"]*" fill="#ffffff" fill-rule="evenodd"\/>$/,
+    )!;
     const [, clip] = mater.match(new RegExp(`<clipPath id="(clip\\d+)"[^>]*><path d="${outline}"/></clipPath>`))!;
     const womb = mater.slice(mater.indexOf(`<g clip-path="url(#${clip})">`)).split('</g>')[0];
     expect(womb).to.include('aria-label="SEPTENTRIO"');
+  });
+
+  it('keeps almucantar labels clear of the pin hole when the lines clear it', () => {
+    // At Cairo the 20° almucantar crosses the meridian 12.7 units below the pivot, outside the hole for a pin of 6 mm.
+    const { a, svg } = front('300345N 0311459E', false);
+    for (const [, text, x, y, outlines] of svg.matchAll(
+      /<path aria-label="([^"]*)" transform="matrix\(1 0 0 1 ([\d.]+) ([\d.]+)\)" d="([^"]*)"/g,
+    )) {
+      const points = [...outlines.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)];
+      const distances = points.map(([, px, py]) => Math.hypot(+x + +px - 306, +y + +py - 396));
+      expect(Math.min(...distances), text).to.be.at.least(a.pinHoleRadius);
+    }
   });
 
   it('uses abjad on the hour scale', () => {
@@ -876,14 +890,13 @@ describe('FrontPrintEngine', () => {
   it('stretches the equatorial horizon label to two thirds of each available space', () => {
     const { a, faces, texts } = arabicHorizonPlate();
     const face = fontFor(faces, 'serif', 'ar')!;
-    // The room runs from the circle marking the centre, of radius 5, to the first latitude across the right radius, 33°,
-    // or to the lowest half-horizon of the upper right family, 35°, rising from its north point on the left radius.
+    // Measure from the pin hole to the 33° label on the right or the 35° half-horizon on the left.
     const first = texts.find(({ text }) => text.replaceAll('ـ', '') === a.scaleNumberInFull(33))!;
     const numberFace = fontFor(faces, 'numbers', 'ar')!;
     const firstTop = shapeText(withVariations(numberFace, first.variations), first.text, first.size).inkBox().top;
     for (const [word, near, far] of [
-      ['افق', 5, first.point[0] - firstTop],
-      ['الاستوا', -5, -a.equatorRadius * Math.tan(toRadians(35 / 2))],
+      ['افق', a.pinHoleRadius, first.point[0] - firstTop],
+      ['الاستوا', -a.pinHoleRadius, -a.equatorRadius * Math.tan(toRadians(35 / 2))],
     ] as const) {
       const found = texts.filter(({ text }) => text.replaceAll('ـ', '') === word);
       expect(found, word).to.have.length(1);

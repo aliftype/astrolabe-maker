@@ -562,7 +562,7 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: 
     ctx.beginPath();
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     // Follow the pin hole at the pivot.
-    ctx.arc(0, 0, SVGToolKit.PIN_HOLE_RADIUS, Math.PI / 2, 0, true);
+    ctx.arc(0, 0, ctx.pinHoleRadius, Math.PI / 2, 0, true);
     ctx.lineTo(shadowSide - 6, 0);
     ctx.lineTo(shadowSide - 6, shadowSide - 6);
     ctx.lineTo(0, shadowSide - 6);
@@ -591,7 +591,7 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: 
       ctx.beginPath();
       ctx.strokeStyle = ctx.fillStyle = '#ffffff';
       // Follow the pin hole at the pivot.
-      ctx.arc(0, 0, SVGToolKit.PIN_HOLE_RADIUS, Math.PI / 2, 0, true);
+      ctx.arc(0, 0, ctx.pinHoleRadius, Math.PI / 2, 0, true);
       ctx.lineTo(shadowSide - 12, 0);
       ctx.lineTo(shadowSide - 12, shadowSide - 12);
       ctx.lineTo(0, shadowSide - 12);
@@ -682,7 +682,7 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: 
     ctx.beginPath();
     ctx.strokeStyle = ctx.fillStyle = '#ffffff';
     // Follow the pin hole at the pivot.
-    ctx.arc(0, 0, SVGToolKit.PIN_HOLE_RADIUS, Math.PI / 2, Math.PI);
+    ctx.arc(0, 0, ctx.pinHoleRadius, Math.PI / 2, Math.PI);
     ctx.lineTo(-(shadowSide - 6), 0);
     ctx.lineTo(-(shadowSide - 6), shadowSide - 6);
     ctx.lineTo(0, shadowSide - 6);
@@ -710,7 +710,7 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: 
       ctx.beginPath();
       ctx.strokeStyle = ctx.fillStyle = '#ffffff';
       // Follow the pin hole at the pivot.
-      ctx.arc(0, 0, SVGToolKit.PIN_HOLE_RADIUS, Math.PI / 2, Math.PI);
+      ctx.arc(0, 0, ctx.pinHoleRadius, Math.PI / 2, Math.PI);
       ctx.lineTo(-(shadowSide - 12), 0);
       ctx.lineTo(-(shadowSide - 12), shadowSide - 12);
       ctx.lineTo(0, shadowSide - 12);
@@ -858,7 +858,7 @@ function buildLunarMansions(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe:
   ctx.strokeStyle = ctx.fillStyle = '#ffffff'; // set to white
   ctx.beginPath();
   // Route the diameter around the pin hole.
-  ctx.arc(0, 0, SVGToolKit.PIN_HOLE_RADIUS, 0, Math.PI);
+  ctx.arc(0, 0, ctx.pinHoleRadius, 0, Math.PI);
   ctx.lineTo(-mansionRadius, 0);
   ctx.arc(0, 0, mansionRadius, toRadians(-180), -2 * Math.PI, true);
   ctx.closePath();

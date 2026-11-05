@@ -45,9 +45,6 @@ export function fillBackground(ctx: GraphicsContext): void {
   ctx.fillsShapes = fillsShapes;
 }
 
-/** Pin hole radius. */
-export const PIN_HOLE_RADIUS = 5;
-
 /** Add a circular hole for an even–odd fill. */
 export function traceHole(ctx: GraphicsContext, x: number, y: number, radius: number): void {
   ctx.moveTo(x + radius, y);
@@ -56,7 +53,7 @@ export function traceHole(ctx: GraphicsContext, x: number, y: number, radius: nu
 
 /** Add a pin hole at the specified point or at the pivot. */
 export function tracePinHole(ctx: GraphicsContext, x = 0, y = 0): void {
-  traceHole(ctx, x, y, PIN_HOLE_RADIUS);
+  traceHole(ctx, x, y, ctx.pinHoleRadius);
 }
 
 /** Exclude the traced shapes from the clip until restore(). */
@@ -77,7 +74,7 @@ export function clipPinHole(ctx: GraphicsContext, x = 0, y = 0): void {
 }
 
 /** Marks a hole, by default for a pin: a circle with a small cross at its centre. */
-export function markHole(ctx: GraphicsContext, x: number, y: number, radius = PIN_HOLE_RADIUS): void {
+export function markHole(ctx: GraphicsContext, x: number, y: number, radius = ctx.pinHoleRadius): void {
   ctx.beginPath();
   ctx.arc(x, y, radius, 0, 2 * Math.PI);
   ctx.stroke();

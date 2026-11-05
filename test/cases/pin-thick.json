@@ -1,0 +1,1 @@
+{ "components": ["AstrolabeRules", "AstrolabePlate", "AstrolabeRete"], "settings": { "pinDiameter": 10 } }

@@ -186,6 +186,15 @@ inscriptions-fallback-font-remove =
 inscriptions-font-features =
     .title = Font features
 
+## Options for the parts of the instrument
+
+parts-heading = Parts
+parts-button =
+    .title = { parts-heading }
+parts-use-default =
+    .title = Use the default value
+parts-pin-diameter = Pin diameter (mm)
+
 ## Options for all pages
 
 pages-heading = Pages

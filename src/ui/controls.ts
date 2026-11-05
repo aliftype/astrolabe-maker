@@ -60,6 +60,8 @@ export interface NumberControl extends Common {
   kind: 'number';
   min: number;
   max: number;
+  /** Show a checkbox that restores this value and locks the field. */
+  defaultValue?: number;
   get: (a: Astrolabe) => number;
   set: (a: Astrolabe, value: number) => void;
 }
@@ -156,6 +158,21 @@ export const PAGES_CONTROLS: InputControl[] = [
     title: 'pages-fill-shapes-tooltip',
     get: (a) => a.fillsShapes,
     set: (a, v) => (a.fillsShapes = v),
+  },
+];
+
+const defaults = new Astrolabe();
+
+export const PARTS_CONTROLS: NumberControl[] = [
+  {
+    kind: 'number',
+    label: 'parts-pin-diameter',
+    // The smallest pivot, on the universal plate, has a radius of 15 points, which a pin of 10 mm just fits inside.
+    min: 3,
+    max: 10,
+    defaultValue: defaults.pinDiameter,
+    get: (a) => a.pinDiameter,
+    set: (a, v) => (a.pinDiameter = v),
   },
 ];
 
@@ -675,6 +692,7 @@ export const QUADRANT_CONTROLS: Control[] = [
 export const INPUT_CONTROLS: InputControl[] = [
   ...SIGNATURE_CONTROLS,
   ...NUMERALS_CONTROLS,
+  ...PARTS_CONTROLS,
   ...PAGES_CONTROLS,
   ...ASTROLABE_CONTROLS,
   ...FRONT_CONTROLS,

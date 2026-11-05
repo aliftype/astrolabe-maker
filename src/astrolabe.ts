@@ -20,6 +20,7 @@
 
 import { type AbjadForm, type AbjadVariant, abjad, abjadOnScale } from './abjad.ts';
 import type { FontFaceInit } from './graphics/font.ts';
+import { MM } from './graphics/graphics-context.ts';
 import type { InscriptionMessages } from './inscription-messages.ts';
 import { DEFAULT_INSCRIPTION_FONTS, defaultSignatureTemplate, formatDigits, inscriptionText } from './inscriptions.ts';
 import { Location } from './location.ts';
@@ -517,6 +518,12 @@ export class Astrolabe {
 
   /** print registation marks for assembly */
   showRegistrationMarks: boolean;
+  /** Pin diameter in millimetres, e.g. for an ISO 2341 clevis pin. */
+  pinDiameter: number;
+  /** Pin hole radius in points. */
+  get pinHoleRadius(): number {
+    return (this.pinDiameter / 2) * MM;
+  }
   /** Centre each drawing on the chosen paper size. */
   paperSize: PaperSize;
   /** Whether the pages fill the shapes of the parts grey, like the frame of the classic rete. */
@@ -608,6 +615,7 @@ export class Astrolabe {
     this.hourMarkings = 'roman';
 
     this.showRegistrationMarks = true;
+    this.pinDiameter = 6;
     this.paperSize = 'a4';
     this.fillsShapes = false;
     this.showIn3D = false;
