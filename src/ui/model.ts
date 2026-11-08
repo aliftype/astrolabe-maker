@@ -119,6 +119,8 @@ interface Viewer {
   controls: OrbitControls;
   resize: ResizeObserver;
   render: () => void;
+  /** Resize the renderer and camera in CSS pixels. Skip empty containers. */
+  fit: (width: number, height: number) => void;
   model?: Group;
   parts: BuiltPart[];
   /** CSS pixels per point at the target. This sets the camera distance. */
@@ -175,18 +177,21 @@ function createViewer(): Viewer {
     scheduleDetails();
   });
   controls.addEventListener('end', () => saveCamera?.());
-  const resize = new ResizeObserver(([{ contentRect }]) => {
-    if (!contentRect.width || !contentRect.height) return;
-    renderer.setSize(contentRect.width, contentRect.height, false);
+  const fit = (width: number, height: number) => {
+    if (!width || !height) return;
+    renderer.setSize(width, height, false);
     composer.setPixelRatio(window.devicePixelRatio);
-    composer.setSize(contentRect.width, contentRect.height);
-    camera.aspect = contentRect.width / contentRect.height;
+    composer.setSize(width, height);
+    camera.aspect = width / height;
     camera.updateProjectionMatrix();
+  };
+  const resize = new ResizeObserver(([{ contentRect }]) => {
+    fit(contentRect.width, contentRect.height);
     placeCamera();
     render();
     scheduleDetails();
   });
-  return { renderer, scene, camera, controls, resize, render, parts: [], scale: 1 };
+  return { renderer, scene, camera, controls, resize, render, fit, parts: [], scale: 1 };
 }
 
 /**
@@ -286,7 +291,6 @@ function showFace({ isBack, x, y, depth }: FaceView, isFirst: boolean): void {
   const direction = isFirst ? (isBack ? BEHIND : FRONT) : camera.position.clone().sub(controls.target).normalize();
   controls.target.set(isBack ? 306 - x : x - 306, 396 - y, depth);
   turnTo(direction);
-  placeCamera();
 }
 
 /** Project the model bounds relative to the camera target, in points at the target depth. */
@@ -583,8 +587,8 @@ export function clearModel(): void {
 }
 
 /**
- * Keep the view and reuse unchanged parts. Tilt the first exploded view to show the layers. When given a point on a
- * face, aim the camera at that point.
+ * Reuse unchanged parts and preserve the view. When switching from a page, start facing that page and rotate to the
+ * saved orientation. Keep the old preview visible until the new model is ready.
  */
 export async function showModel(
   container: HTMLElement,
@@ -592,6 +596,7 @@ export async function showModel(
   scale: number,
   isExploded: boolean,
   view?: FaceView,
+  place?: () => void,
 ): Promise<void> {
   const request = ++requests;
   const isFirst = !viewer;
@@ -614,11 +619,14 @@ export async function showModel(
   clearModel();
   Object.assign(viewer, { model, parts: built });
   scene.add(model);
+  place?.();
+  viewer.fit(container.clientWidth, container.clientHeight);
   if (isExploded && !hasShownLayers) {
     hasShownLayers = true;
     turnTo(LAYERS);
   }
   if (view) showFace(view, isFirst);
+  placeCamera();
   render();
   scheduleDetails();
 }

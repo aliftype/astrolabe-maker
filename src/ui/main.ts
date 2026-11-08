@@ -213,6 +213,8 @@ let modelView: typeof import('./model.ts') | undefined;
 /** Delay in milliseconds before rebuilding the model after an edit. */
 const MODEL_PAUSE = 150;
 let modelTimer: ReturnType<typeof setTimeout> | undefined;
+/** Keep the pages visible until the 3D model is ready. */
+let modelFigure: HTMLElement | undefined;
 
 /** Show the page error in its figure. */
 function showPageError(figure: HTMLElement, error: unknown): void {
@@ -222,22 +224,32 @@ function showPageError(figure: HTMLElement, error: unknown): void {
   figure.append(message);
 }
 
-/** Defer rebuilding the model until edits pause. */
+/**
+ * Aim the camera at the selected point on the page. Draw a new model immediately, but wait for typing to pause before
+ * updating an existing one.
+ */
 function showModelPage(figure: HTMLElement, createModel: () => ModelPart[], view?: FaceView): void {
-  modelTimer = setTimeout(async () => {
-    figure.querySelector('.error')?.remove();
-    try {
-      const parts = createModel();
-      if (!modelView) {
-        modelView = await import('./model.ts');
-        modelView.watchCamera(savedCamera, saveView);
+  const place = () => {
+    if (!figure.isConnected) preview.replaceChildren(figure);
+  };
+  modelTimer = setTimeout(
+    async () => {
+      figure.querySelector('.error')?.remove();
+      try {
+        const parts = createModel();
+        if (!modelView) {
+          modelView = await import('./model.ts');
+          modelView.watchCamera(savedCamera, saveView);
+        }
+        const scale = CSS_PIXELS_PER_POINT * zoom * zoomCorrection;
+        await modelView.showModel(figure, parts, scale, astrolabe.showExploded, view, place);
+      } catch (error) {
+        place();
+        showPageError(figure, error);
       }
-      const scale = CSS_PIXELS_PER_POINT * zoom * zoomCorrection;
-      await modelView.showModel(figure, parts, scale, astrolabe.showExploded, view);
-    } catch (error) {
-      showPageError(figure, error);
-    }
-  }, MODEL_PAUSE);
+    },
+    figure.isConnected ? MODEL_PAUSE : 0,
+  );
 }
 
 /** Use the first layer for an assembled view. */
@@ -272,8 +284,8 @@ function scrollToFace({ isBack, x, y }: FaceView): void {
 }
 
 /**
- * Keep the zoom and centre when switching views. Restore the model orientation and centre the facing page on return
- * to 2D. Keep the model visible until its replacement is ready.
+ * Preserve zoom, centre and camera orientation between views. On return to 2D, centre the page facing the camera.
+ * Keep the old view visible until the new one is ready.
  */
 function render(): void {
   const pages = includedPages([activeTab]);
@@ -283,23 +295,24 @@ function render(): void {
   const modelPage = pages.find((page) => 'createModel' in page);
   const hasModel = modelPage !== undefined;
   const viewChanged = activeTab === shownTab && hasModel !== hadModel;
-  const view = !viewChanged ? undefined : hasModel ? faceInMiddle() : modelView?.faceView();
+  let view: FaceView | undefined;
+  if (viewChanged && hasModel) view = faceInMiddle();
+  // Keep the current page view if the model has not been drawn yet.
+  else if (viewChanged && modelFigure?.isConnected) view = modelView?.faceView();
   [shownTab, shownPages] = [activeTab, pages];
   clearTimeout(modelTimer);
-  if (hadModel && modelPage) {
-    showModelPage(preview.querySelector<HTMLElement>('figure.model')!, modelPage.createModel);
+  resetRotationButton.disabled = !hasModel;
+  if (modelPage) {
+    if (!hadModel) modelFigure = Object.assign(document.createElement('figure'), { className: 'model' });
+    showModelPage(modelFigure!, modelPage.createModel, view);
     return;
   }
   preview.replaceChildren();
-  if (!hasModel) modelView?.clearModel();
-  resetRotationButton.disabled = !hasModel;
+  modelView?.clearModel();
   for (const page of pages) {
     const figure = document.createElement('figure');
     try {
-      if ('createModel' in page) {
-        figure.className = 'model';
-        showModelPage(figure, page.createModel, view);
-      } else {
+      if ('createPage' in page) {
         figure.innerHTML = page.createPage();
         uniqueIds(figure);
       }
@@ -315,8 +328,8 @@ function render(): void {
     preview.append(empty);
   }
   if (added) preview.children[pages.indexOf(added)].scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  if (view && !hasModel) scrollToFace(view);
-  if (hasModel !== hadModel) saveView();
+  if (view) scrollToFace(view);
+  if (hadModel) saveView();
 }
 
 /** Screen calibration factor from the 5 cm ruler. */
