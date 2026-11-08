@@ -606,11 +606,13 @@ dialog.info .version {
   background: none;
 }
 
+/* Overlay the model on the pages until the transition finishes. */
 #preview .model {
   position: relative;
   flex: auto;
   align-self: stretch;
   box-shadow: none;
+  background: var(--background);
 }
 
 #preview .model canvas {

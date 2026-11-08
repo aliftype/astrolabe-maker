@@ -4,6 +4,7 @@ import {
   ExtrudeGeometry,
   Group,
   HalfFloatType,
+  MathUtils,
   Mesh,
   MeshStandardMaterial,
   NeutralToneMapping,
@@ -16,6 +17,7 @@ import {
   Scene,
   type Shape,
   ShapeGeometry,
+  Spherical,
   Vector2,
   Vector3,
   WebGLRenderTarget,
@@ -28,6 +30,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { MM } from '../graphics/graphics-context.ts';
 
 /**
  * A face viewed head-on. The target uses page coordinates with the pivot at (306, 396). Measure depth in points from
@@ -50,6 +53,8 @@ export interface ModelPart {
   backFace?: string;
   /** Distance along the axis from the back of the mater to the base, in points. */
   base: number;
+  /** Layer in the exploded view. The mater is at zero, with negative layers behind and positive layers in front. */
+  layer?: number;
   /** The part's thickness, in points. */
   thickness: number;
   /** Face the part towards the back of the astrolabe. */
@@ -82,11 +87,12 @@ const CURVE_SEGMENTS = 64;
 const FRONT = new Vector3(0, 0, 1);
 /** Rear view. */
 const BEHIND = new Vector3(0, 0, -1);
-/**
- * The direction the model is seen from the first time its parts are shown apart, where its layers show: 27° above and
- * 46° to the right of straight in front.
- */
+/** Tilt a head-on view to reveal the separated layers, 27° up and 46° to the right. */
 const LAYERS = new Vector3().setFromSphericalCoords(1, ((90 - 27) * Math.PI) / 180, (46 * Math.PI) / 180);
+/** Gap between adjacent layers in the exploded view. */
+const LAYER_GAP = 20 * MM;
+/** Duration of a rotation or layer transition in milliseconds. */
+const MOTION_TIME = 500;
 
 const brass = new MeshStandardMaterial({ color: BRASS, metalness: 1, roughness: 0.35 });
 const film = new MeshStandardMaterial({ metalness: 0, roughness: 0.1, transparent: true, opacity: 0.2 });
@@ -132,9 +138,11 @@ let viewer: Viewer | undefined;
 let requests = 0;
 /** Discard detail renders superseded by a newer request. */
 let detailRequests = 0;
-/** Whether the exploded view has been shown; its first appearance turns the model to reveal its layers. */
-let hasShownLayers = false;
 let detailTimer: ReturnType<typeof setTimeout> | undefined;
+/** The active animation: its requested frame and completion callback. */
+let motion: { frame: number; onEnd?: () => void } | undefined;
+/** Restore this orientation when switching back from the pages. */
+let turnBeforePages: Vector3 | undefined;
 /** Initial camera from the saved view. */
 let savedCamera: CameraView | undefined;
 /** Save the camera when it stops moving. */
@@ -173,9 +181,13 @@ function createViewer(): Viewer {
   composer.addPass(new OutputPass());
   const render = () => composer.render();
   controls.addEventListener('change', () => {
+    // The animation already draws each frame.
+    if (motion) return;
     render();
     scheduleDetails();
   });
+  // Stop the animation when the user takes control.
+  controls.addEventListener('start', stopMotion);
   controls.addEventListener('end', () => saveCamera?.());
   const fit = (width: number, height: number) => {
     if (!width || !height) return;
@@ -231,13 +243,11 @@ export function scaleModel(scale: number, point?: { clientX: number; clientY: nu
   placeCamera(point);
 }
 
-/**
- * Turns the model back so that it is seen straight in front, keeping the camera's target and distance, and saves the
- * camera with the view.
- */
+/** Animate the return to the front view without changing the target or distance. Save the camera at the end. */
 export function resetRotation(): void {
-  turnTo(FRONT);
-  saveCamera?.();
+  if (!viewer) return;
+  const step = turnStep(FRONT);
+  if (step) animate([step]);
 }
 
 /** Change the viewing direction while keeping the target and distance fixed. */
@@ -258,39 +268,164 @@ export function faceView(): FaceView | undefined {
   return { isBack, x: isBack ? 306 - x : 306 + x, y: 396 - y, depth: z };
 }
 
-/**
- * Takes the camera saved with the view, which the model is first shown with, and the function that saves the camera,
- * called each time it stops moving. A saved camera has seen the parts apart already, so it isn't turned to the layers.
- */
+/** Restore the initial camera and register a callback to save it after each movement. */
 export function watchCamera(saved: CameraView | undefined, save: () => void): void {
   savedCamera = saved;
   saveCamera = save;
-  if (saved) hasShownLayers = true;
+}
+
+/** Choose an oblique view to reveal the layers only when looking straight at the front or back. */
+function layersOf(viewer: Viewer): Vector3 | undefined {
+  const direction = directionOf(viewer);
+  if (direction.distanceTo(FRONT) < 1e-6) return LAYERS;
+  if (direction.distanceTo(BEHIND) < 1e-6) return new Vector3(-LAYERS.x, LAYERS.y, -LAYERS.z);
+  return undefined;
 }
 
 /**
- * Returns the camera to save with the view: its target, and the way the model is turned; or the camera saved before,
- * if no model has been shown.
+ * Save the last 3D orientation even after aligning the model to a page. Keep the saved camera if no model has
+ * appeared.
  */
 export function cameraView(): CameraView | undefined {
   if (!viewer) return savedCamera;
-  const { camera, controls } = viewer;
-  return {
-    target: controls.target.toArray(),
-    direction: camera.position.clone().sub(controls.target).normalize().toArray(),
+  return { target: viewer.controls.target.toArray(), direction: (turnBeforePages ?? directionOf(viewer)).toArray() };
+}
+
+/** Convert a point on a face from page to model coordinates. */
+function pointOf({ isBack, x, y, depth }: FaceView): Vector3 {
+  return new Vector3(isBack ? 306 - x : x - 306, 396 - y, depth);
+}
+
+/** Look straight at the face and centre the camera on the given page point. Zoom is exact at that depth. */
+function showFace(view: FaceView): void {
+  if (!viewer) return;
+  viewer.controls.target.copy(pointOf(view));
+  turnTo(view.isBack ? BEHIND : FRONT);
+}
+
+/** Direction from the target to the camera. */
+function directionOf({ camera, controls }: Viewer): Vector3 {
+  return camera.position.clone().sub(controls.target).normalize();
+}
+
+/**
+ * Rotate towards the requested view by the shorter turn around the vertical axis. Skip the animation if already
+ * aligned.
+ */
+function turnStep(direction: Vector3): ((fraction: number) => void) | undefined {
+  const from = directionOf(viewer!);
+  if (from.distanceTo(direction) < 1e-6) return undefined;
+  const [start, end] = [from, direction].map((it) => new Spherical().setFromVector3(it));
+  // Shortest turn about the vertical axis, in radians.
+  const round = MathUtils.euclideanModulo(end.theta - start.theta + Math.PI, 2 * Math.PI) - Math.PI;
+  return (fraction) => {
+    const phi = MathUtils.lerp(start.phi, end.phi, fraction);
+    turnTo(new Vector3().setFromSphericalCoords(1, phi, start.theta + round * fraction));
+  };
+}
+
+/** Move the camera and target together to centre the given page point. Ignore shifts under half a pixel. */
+function moveStep(view: FaceView): ((fraction: number) => void) | undefined {
+  const { camera, controls, scale } = viewer!;
+  const from = controls.target.clone();
+  const to = pointOf(view);
+  if (from.distanceTo(to) * scale < 0.5) return undefined;
+  return (fraction) => {
+    const target = from.clone().lerp(to, fraction);
+    camera.position.add(target).sub(controls.target);
+    controls.target.copy(target);
   };
 }
 
 /**
- * Moves the camera's target to a point of a face's page, where the zoom is exact, keeping the way the model is turned,
- * or turning it to be seen straight on from that face if no model was shown before.
+ * Keep the mater fixed. Offset each layer to leave LAYER_GAP between adjacent surfaces, allowing for different
+ * thicknesses. Use the thickness of upright parts because the sight tops already account for their height.
  */
-function showFace({ isBack, x, y, depth }: FaceView, isFirst: boolean): void {
-  if (!viewer) return;
-  const { camera, controls } = viewer;
-  const direction = isFirst ? (isBack ? BEHIND : FRONT) : camera.position.clone().sub(controls.target).normalize();
-  controls.target.set(isBack ? 306 - x : x - 306, 396 - y, depth);
-  turnTo(direction);
+function layerOffsets(parts: ModelPart[]): Map<number, number> {
+  // Axial extent of each layer.
+  const spans = new Map<number, { back: number; front: number }>();
+  for (const { base, thickness, layer = 0, facesBack } of parts) {
+    const back = facesBack ? base - thickness : base;
+    const span = spans.get(layer) ?? { back: Infinity, front: -Infinity };
+    spans.set(layer, { back: Math.min(span.back, back), front: Math.max(span.front, back + thickness) });
+  }
+  const offsets = new Map([[0, 0]]);
+  const layers = [...spans.keys()].sort((a, b) => a - b);
+  let { back, front } = spans.get(0)!;
+  for (const layer of layers.filter((layer) => layer > 0)) {
+    const span = spans.get(layer)!;
+    offsets.set(layer, front + LAYER_GAP - span.back);
+    front = span.front + offsets.get(layer)!;
+  }
+  for (const layer of layers.filter((layer) => layer < 0).reverse()) {
+    const span = spans.get(layer)!;
+    offsets.set(layer, back - LAYER_GAP - span.front);
+    back = span.back + offsets.get(layer)!;
+  }
+  return offsets;
+}
+
+/** Axial position of the base after applying any layer offset. */
+function baseOf(part: ModelPart, offsets?: Map<number, number>): number {
+  return part.base + (offsets?.get(part.layer ?? 0) ?? 0);
+}
+
+/** Animate the parts into position. Skip parts already there. */
+function partsStep({ parts }: Viewer, isExploded: boolean): ((fraction: number) => void) | undefined {
+  const offsets = isExploded ? layerOffsets(parts.map(({ part }) => part)) : undefined;
+  const moves = parts.map(({ part, placed }) => ({ placed, from: placed.position.z, to: baseOf(part, offsets) }));
+  if (moves.every(({ from, to }) => from === to)) return undefined;
+  // Set the exact final position so the next animation detects no residual movement.
+  return (fraction) => {
+    for (const { placed, from, to } of moves) placed.position.z = MathUtils.lerp(from, to, fraction);
+  };
+}
+
+/**
+ * Redraw after each step over MOTION_TIME. Pass eased progress from 0 to 1, then call onEnd. Replacing an animation
+ * stops it without calling its callback.
+ */
+function animate(steps: ((fraction: number) => void)[], onEnd?: () => void): void {
+  if (motion) cancelAnimationFrame(motion.frame);
+  const start = performance.now();
+  const frame = (now: number) => {
+    const time = Math.min((now - start) / MOTION_TIME, 1);
+    const fraction = time < 0.5 ? 4 * time ** 3 : 1 - (2 - 2 * time) ** 3 / 2;
+    for (const step of steps) step(fraction);
+    viewer!.render();
+    if (time < 1) {
+      motion!.frame = requestAnimationFrame(frame);
+      return;
+    }
+    motion = undefined;
+    scheduleDetails();
+    saveCamera?.();
+    onEnd?.();
+  };
+  motion = { frame: requestAnimationFrame(frame), onEnd };
+}
+
+/** Let the pointer take over at the current position and run the completion callback. */
+function stopMotion(): void {
+  if (!motion) return;
+  const { frame, onEnd } = motion;
+  cancelAnimationFrame(frame);
+  motion = undefined;
+  onEnd?.();
+}
+
+/**
+ * Align the assembled model with the page and centre the camera on the requested point. Call onEnd after the
+ * animation. Return false without calling it if the model is absent or already aligned.
+ */
+export function straighten(view: FaceView, onEnd: () => void): boolean {
+  if (!viewer?.model) return false;
+  const face = view.isBack ? BEHIND : FRONT;
+  const steps = [partsStep(viewer, false), turnStep(face), moveStep(view)].filter((step) => step !== undefined);
+  if (!steps.length) return false;
+  turnBeforePages = directionOf(viewer);
+  animate(steps, onEnd);
+  return true;
 }
 
 /** Project the model bounds relative to the camera target, in points at the target depth. */
@@ -578,6 +713,9 @@ export function clearModel(): void {
   // Discard pending model builds.
   requests++;
   if (!viewer?.model) return;
+  // Cancel the animation without running its completion callback.
+  if (motion) cancelAnimationFrame(motion.frame);
+  motion = undefined;
   viewer.scene.remove(viewer.model);
   dispose(viewer.model);
   viewer.model = undefined;
@@ -587,8 +725,8 @@ export function clearModel(): void {
 }
 
 /**
- * Reuse unchanged parts and preserve the view. When switching from a page, start facing that page and rotate to the
- * saved orientation. Keep the old preview visible until the new model is ready.
+ * Rebuild only changed parts and keep the old view visible until the model is ready. When switching from a page,
+ * start facing it and rotate to the saved orientation. Tilt a head-on model as it opens to reveal the layers.
  */
 export async function showModel(
   container: HTMLElement,
@@ -599,7 +737,8 @@ export async function showModel(
   place?: () => void,
 ): Promise<void> {
   const request = ++requests;
-  const isFirst = !viewer;
+  // Use the saved orientation for the first model, if available.
+  const isFirst = !viewer && !savedCamera;
   viewer ??= createViewer();
   viewer.scale = scale;
   const { renderer, scene, resize, render } = viewer;
@@ -619,14 +758,26 @@ export async function showModel(
   clearModel();
   Object.assign(viewer, { model, parts: built });
   scene.add(model);
+  // Position replacement parts immediately. Animate the separation only for a new model.
+  if (shown.length) {
+    const offsets = isExploded ? layerOffsets(parts) : undefined;
+    for (const { part, placed } of built.filter((part) => !shown.includes(part))) {
+      placed.position.z = baseOf(part, offsets);
+    }
+  }
   place?.();
   viewer.fit(container.clientWidth, container.clientHeight);
-  if (isExploded && !hasShownLayers) {
-    hasShownLayers = true;
-    turnTo(LAYERS);
-  }
-  if (view) showFace(view, isFirst);
+  // Start aligned with the page and return to the last 3D orientation.
+  const lastDirection = turnBeforePages ?? directionOf(viewer);
+  turnBeforePages = undefined;
+  if (view) showFace(view);
   placeCamera();
   render();
-  scheduleDetails();
+  const moving = partsStep(viewer, isExploded);
+  let turn = view && !isFirst ? lastDirection : undefined;
+  // Tilt a head-on view to show the layers. Preserve any other orientation.
+  if (!view && shown.length && isExploded && moving) turn = layersOf(viewer);
+  const steps = [moving, turn && turnStep(turn)].filter((step) => step !== undefined);
+  if (steps.length) animate(steps);
+  else scheduleDetails();
 }

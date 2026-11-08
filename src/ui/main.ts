@@ -274,18 +274,23 @@ function faceInMiddle(): FaceView | undefined {
   return nearest?.view;
 }
 
-/** Centre the preview on a point on the face. */
-function scrollToFace({ isBack, x, y }: FaceView): void {
+/**
+ * Scrolls the preview to centre a point on an astrolabe face's page, or as near as the pages reach, and returns the
+ * face with the point of its page in the middle then.
+ */
+function scrollToFace({ isBack, x, y, depth }: FaceView): FaceView | undefined {
   const svg = pageAt(shownPages.findIndex((page) => page.depth !== undefined && Boolean(page.isBack) === isBack));
-  if (!svg) return;
+  if (!svg) return undefined;
   const point = new DOMPoint(x, y).matrixTransform(pageMatrix(svg));
   const { left, top, width, height } = preview.getBoundingClientRect();
   preview.scrollBy(point.x - left - width / 2, point.y - top - height / 2);
+  const middle = new DOMPoint(left + width / 2, top + height / 2).matrixTransform(pageMatrix(svg).inverse());
+  return { isBack, x: middle.x, y: middle.y, depth };
 }
 
 /**
- * Preserve zoom, centre and camera orientation between views. On return to 2D, centre the page facing the camera.
- * Keep the old view visible until the new one is ready.
+ * Preserve the zoom and centre when changing views. On return to 2D, show the face nearest the camera. Keep the old
+ * view until the replacement is ready.
  */
 function render(): void {
   const pages = includedPages([activeTab]);
@@ -295,20 +300,34 @@ function render(): void {
   const modelPage = pages.find((page) => 'createModel' in page);
   const hasModel = modelPage !== undefined;
   const viewChanged = activeTab === shownTab && hasModel !== hadModel;
+  clearTimeout(modelTimer);
+  // Keep the model visible until it lines up with the pages underneath.
+  const outgoingModel = viewChanged && !hasModel && modelFigure?.isConnected ? modelFigure : undefined;
   let view: FaceView | undefined;
   if (viewChanged && hasModel) view = faceInMiddle();
   // Keep the current page view if the model has not been drawn yet.
-  else if (viewChanged && modelFigure?.isConnected) view = modelView?.faceView();
+  else if (outgoingModel) view = modelView?.faceView();
   [shownTab, shownPages] = [activeTab, pages];
-  clearTimeout(modelTimer);
   resetRotationButton.disabled = !hasModel;
   if (modelPage) {
     if (!hadModel) modelFigure = Object.assign(document.createElement('figure'), { className: 'model' });
     showModelPage(modelFigure!, modelPage.createModel, view);
     return;
   }
-  preview.replaceChildren();
-  modelView?.clearModel();
+  if (outgoingModel) {
+    // Overlay the model without moving the pages underneath.
+    const { left, top, width, height } = preview.getBoundingClientRect();
+    Object.assign(outgoingModel.style, {
+      position: 'fixed',
+      left: `${left}px`,
+      top: `${top}px`,
+      width: `${width}px`,
+      height: `${height}px`,
+    });
+  } else {
+    preview.replaceChildren();
+    modelView?.clearModel();
+  }
   for (const page of pages) {
     const figure = document.createElement('figure');
     try {
@@ -319,16 +338,23 @@ function render(): void {
     } catch (error) {
       showPageError(figure, error);
     }
-    preview.append(figure);
+    preview.insertBefore(figure, outgoingModel ?? null);
   }
-  if (!preview.children.length) {
+  if (!pages.length) {
     const empty = document.createElement('p');
     empty.className = 'empty';
     localize(empty, 'no-pages');
     preview.append(empty);
   }
   if (added) preview.children[pages.indexOf(added)].scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  if (view) scrollToFace(view);
+  const shownView = view && scrollToFace(view);
+  if (outgoingModel) {
+    const leave = () => {
+      outgoingModel.remove();
+      modelView?.clearModel();
+    };
+    if (!shownView || !modelView?.straighten(shownView, leave)) leave();
+  }
   if (hadModel) saveView();
 }
 

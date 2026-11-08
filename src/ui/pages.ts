@@ -80,8 +80,6 @@ function assembly(astrolabe: Astrolabe, parts: ((part: Astrolabe) => string)[]):
   return `<div class="assembly">${parts.map((draw) => draw(unmarked)).join('')}</div>`;
 }
 
-/** Distance between layers along the pivot axis in the exploded view. */
-const LAYER_GAP = 20 * MM;
 /** A thin layer on top of each sight keeps its outline visible from directly behind. */
 const SIGHT_TOP = 0.01 * MM;
 
@@ -105,41 +103,55 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
   );
   const sightTops = RulePrintEngine.createAssembledSights(fonts, part);
   const isFilm = part.reteType === 'modern';
-  /** Returns how far the parts of a layer are moved along the axis, the mater's layer being 0. */
-  const layer = (index: number) => (part.showExploded ? index * LAYER_GAP : 0);
-  const pinBase = layer(-2) - RulePrintEngine.ALIDADE_THICKNESS;
+  /** The sights and pin head rest on the outer face of the alidade. */
+  const onAlidade = -RulePrintEngine.ALIDADE_THICKNESS;
   const slotEnd = pin.slotStart + slotLength;
-  const sightBase = layer(-1) - RulePrintEngine.ALIDADE_THICKNESS;
   const sightHeight = RulePrintEngine.sightOf(part, part.counterChanged).size;
   return [
-    { shape: head, face: head, base: pinBase, thickness: pin.headHeight, facesBack: true },
-    { shape: shaft, base: pinBase, thickness: pin.slotStart },
-    { shape: slottedShaft, base: pinBase + pin.slotStart, thickness: slotLength },
-    { shape: shaft, face: shaft, base: pinBase + slotEnd, thickness: pin.length - slotEnd },
+    { shape: head, face: head, base: onAlidade, layer: -2, thickness: pin.headHeight, facesBack: true },
+    { shape: shaft, base: onAlidade, layer: -2, thickness: pin.slotStart },
+    { shape: slottedShaft, base: onAlidade + pin.slotStart, layer: -2, thickness: slotLength },
+    { shape: shaft, face: shaft, base: onAlidade + slotEnd, layer: -2, thickness: pin.length - slotEnd },
     { shape: mater, face: mater, backFace: back, base: 0, thickness: 1.5 * MM },
-    { shape: alidade, face: alidade, base: layer(-1), thickness: RulePrintEngine.ALIDADE_THICKNESS, facesBack: true },
+    {
+      shape: alidade,
+      face: alidade,
+      base: 0,
+      layer: -1,
+      thickness: RulePrintEngine.ALIDADE_THICKNESS,
+      facesBack: true,
+    },
     ...RulePrintEngine.createSightParts(fonts, part).map(({ page, standsAt }) => ({
       shape: page,
       face: page,
-      base: sightBase,
+      base: onAlidade,
+      layer: -1,
       thickness: RulePrintEngine.PLATE_THICKNESS,
       facesBack: true,
       standsAt,
     })),
-    { shape: sightTops, face: sightTops, base: sightBase - sightHeight, thickness: SIGHT_TOP, facesBack: true },
+    {
+      shape: sightTops,
+      face: sightTops,
+      base: onAlidade - sightHeight,
+      layer: -1,
+      thickness: SIGHT_TOP,
+      facesBack: true,
+    },
     { shape: ring, face: ring, base: 1.5 * MM, thickness: 1.5 * MM },
     { shape: FrontPrintEngine.createLimbShape(fonts, part), face: limb, base: 3 * MM, thickness: 1.5 * MM },
-    { shape: plate, face: plate, base: 1.5 * MM + layer(1), thickness: 1.5 * MM },
+    { shape: plate, face: plate, base: 1.5 * MM, layer: 1, thickness: 1.5 * MM },
     {
       shape: isFilm ? RetePrintEngine.createFilmShape(fonts, part) : rete,
       face: rete,
-      base: 3 * MM + layer(2),
+      base: 3 * MM,
+      layer: 2,
       thickness: 1.5 * MM,
       isFilm,
     },
-    { shape: rule, face: rule, base: 4.5 * MM + layer(3), thickness: 2 * MM },
-    { shape: washer, face: washer, base: 6.5 * MM + layer(4), thickness: RulePrintEngine.PLATE_THICKNESS },
-    { shape: wedge, face: wedge, base: 8 * MM + layer(5), thickness: wedgeHeight },
+    { shape: rule, face: rule, base: 4.5 * MM, layer: 3, thickness: 2 * MM },
+    { shape: washer, face: washer, base: 6.5 * MM, layer: 4, thickness: RulePrintEngine.PLATE_THICKNESS },
+    { shape: wedge, face: wedge, base: 8 * MM, layer: 5, thickness: wedgeHeight },
   ];
 }
 
