@@ -29,6 +29,17 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 
+/**
+ * A face viewed head-on. The target uses page coordinates with the pivot at (306, 396). Measure depth in points from
+ * the back of the mater.
+ */
+export interface FaceView {
+  isBack: boolean;
+  x: number;
+  y: number;
+  depth: number;
+}
+
 /** A 3D part built from the printed pages. */
 export interface ModelPart {
   /** An SVG page filled white or grey where the part is solid. */
@@ -69,6 +80,8 @@ const TEXTURE_SIZE = 4096;
 const CURVE_SEGMENTS = 64;
 /** Front view. */
 const FRONT = new Vector3(0, 0, 1);
+/** Rear view. */
+const BEHIND = new Vector3(0, 0, -1);
 /**
  * The direction the model is seen from the first time its parts are shown apart, where its layers show: 27° above and
  * 46° to the right of straight in front.
@@ -231,6 +244,15 @@ function turnTo(direction: Vector3): void {
   controls.update();
 }
 
+/** Map the camera target to the page facing the camera. Return nothing until a model is visible. */
+export function faceView(): FaceView | undefined {
+  if (!viewer) return undefined;
+  const { camera, controls } = viewer;
+  const isBack = camera.position.z < controls.target.z;
+  const { x, y, z } = controls.target;
+  return { isBack, x: isBack ? 306 - x : 306 + x, y: 396 - y, depth: z };
+}
+
 /**
  * Takes the camera saved with the view, which the model is first shown with, and the function that saves the camera,
  * called each time it stops moving. A saved camera has seen the parts apart already, so it isn't turned to the layers.
@@ -252,6 +274,19 @@ export function cameraView(): CameraView | undefined {
     target: controls.target.toArray(),
     direction: camera.position.clone().sub(controls.target).normalize().toArray(),
   };
+}
+
+/**
+ * Moves the camera's target to a point of a face's page, where the zoom is exact, keeping the way the model is turned,
+ * or turning it to be seen straight on from that face if no model was shown before.
+ */
+function showFace({ isBack, x, y, depth }: FaceView, isFirst: boolean): void {
+  if (!viewer) return;
+  const { camera, controls } = viewer;
+  const direction = isFirst ? (isBack ? BEHIND : FRONT) : camera.position.clone().sub(controls.target).normalize();
+  controls.target.set(isBack ? 306 - x : x - 306, 396 - y, depth);
+  turnTo(direction);
+  placeCamera();
 }
 
 /** Project the model bounds relative to the camera target, in points at the target depth. */
@@ -548,16 +583,18 @@ export function clearModel(): void {
 }
 
 /**
- * Reuse unchanged parts and preserve the view when rebuilding the model. Tilt the first exploded view to show the
- * layers.
+ * Keep the view and reuse unchanged parts. Tilt the first exploded view to show the layers. When given a point on a
+ * face, aim the camera at that point.
  */
 export async function showModel(
   container: HTMLElement,
   parts: ModelPart[],
   scale: number,
   isExploded: boolean,
+  view?: FaceView,
 ): Promise<void> {
   const request = ++requests;
+  const isFirst = !viewer;
   viewer ??= createViewer();
   viewer.scale = scale;
   const { renderer, scene, resize, render } = viewer;
@@ -581,6 +618,7 @@ export async function showModel(
     hasShownLayers = true;
     turnTo(LAYERS);
   }
+  if (view) showFace(view, isFirst);
   render();
   scheduleDetails();
 }

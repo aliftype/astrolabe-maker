@@ -42,7 +42,7 @@ import {
   setLanguage,
 } from './l10n.ts';
 import type { MessageId } from './messages.ts';
-import type { CameraView, ModelPart } from './model.ts';
+import type { CameraView, FaceView, ModelPart } from './model.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages } from './pages.ts';
 import { PRESETS, applyPreset } from './presets.ts';
 import { applySavedSettings, createDefaultAstrolabe, collectSavedSettings } from './settings.ts';
@@ -210,9 +210,6 @@ let shownTab: Tab | undefined;
 let shownPages: Page[] = [];
 /** Load the model and three.js on the first switch to 3D. */
 let modelView: typeof import('./model.ts') | undefined;
-/** Keep the page zoom and scroll position while the model is visible. */
-let pagesView: { zoom: number; left: number; top: number } | undefined;
-let modelZoom: number | undefined;
 /** Delay in milliseconds before rebuilding the model after an edit. */
 const MODEL_PAUSE = 150;
 let modelTimer: ReturnType<typeof setTimeout> | undefined;
@@ -225,8 +222,8 @@ function showPageError(figure: HTMLElement, error: unknown): void {
   figure.append(message);
 }
 
-/** Wait for edits to pause before rebuilding the model. */
-function showModelPage(figure: HTMLElement, createModel: () => ModelPart[]): void {
+/** Defer rebuilding the model until edits pause. */
+function showModelPage(figure: HTMLElement, createModel: () => ModelPart[], view?: FaceView): void {
   modelTimer = setTimeout(async () => {
     figure.querySelector('.error')?.remove();
     try {
@@ -235,16 +232,48 @@ function showModelPage(figure: HTMLElement, createModel: () => ModelPart[]): voi
         modelView = await import('./model.ts');
         modelView.watchCamera(savedCamera, saveView);
       }
-      await modelView.showModel(figure, parts, CSS_PIXELS_PER_POINT * zoom * zoomCorrection, astrolabe.showExploded);
+      const scale = CSS_PIXELS_PER_POINT * zoom * zoomCorrection;
+      await modelView.showModel(figure, parts, scale, astrolabe.showExploded, view);
     } catch (error) {
       showPageError(figure, error);
     }
   }, MODEL_PAUSE);
 }
 
+/** Use the first layer for an assembled view. */
+function pageAt(index: number): SVGSVGElement | null | undefined {
+  return preview.children[index]?.querySelector('svg');
+}
+
+/** Find the face nearest the preview centre. */
+function faceInMiddle(): FaceView | undefined {
+  const { left, top, width, height } = preview.getBoundingClientRect();
+  const [x, y] = [left + width / 2, top + height / 2];
+  let nearest: { distance: number; view: FaceView } | undefined;
+  shownPages.forEach(({ isBack = false, depth }, i) => {
+    const svg = pageAt(i);
+    if (!svg || depth === undefined) return;
+    const rect = svg.getBoundingClientRect();
+    const distance = Math.hypot(Math.max(rect.left - x, 0, x - rect.right), Math.max(rect.top - y, 0, y - rect.bottom));
+    if (nearest && nearest.distance <= distance) return;
+    const point = new DOMPoint(x, y).matrixTransform(pageMatrix(svg).inverse());
+    nearest = { distance, view: { isBack, x: point.x, y: point.y, depth } };
+  });
+  return nearest?.view;
+}
+
+/** Centre the preview on a point on the face. */
+function scrollToFace({ isBack, x, y }: FaceView): void {
+  const svg = pageAt(shownPages.findIndex((page) => page.depth !== undefined && Boolean(page.isBack) === isBack));
+  if (!svg) return;
+  const point = new DOMPoint(x, y).matrixTransform(pageMatrix(svg));
+  const { left, top, width, height } = preview.getBoundingClientRect();
+  preview.scrollBy(point.x - left - width / 2, point.y - top - height / 2);
+}
+
 /**
- * Scroll to the first new page and restore the zoom for each view. Keep the current model visible until its
- * replacement is ready.
+ * Keep the zoom and centre when switching views. Restore the model orientation and centre the facing page on return
+ * to 2D. Keep the model visible until its replacement is ready.
  */
 function render(): void {
   const pages = includedPages([activeTab]);
@@ -253,20 +282,13 @@ function render(): void {
   const hadModel = shownPages.some((page) => 'createModel' in page);
   const modelPage = pages.find((page) => 'createModel' in page);
   const hasModel = modelPage !== undefined;
+  const viewChanged = activeTab === shownTab && hasModel !== hadModel;
+  const view = !viewChanged ? undefined : hasModel ? faceInMiddle() : modelView?.faceView();
   [shownTab, shownPages] = [activeTab, pages];
   clearTimeout(modelTimer);
   if (hadModel && modelPage) {
     showModelPage(preview.querySelector<HTMLElement>('figure.model')!, modelPage.createModel);
     return;
-  }
-  if (hasModel !== hadModel) {
-    if (hasModel) pagesView = { zoom, left: preview.scrollLeft, top: preview.scrollTop };
-    else modelZoom = zoom;
-    const lastZoom = hasModel ? modelZoom : pagesView?.zoom;
-    if (lastZoom !== undefined) {
-      zoom = lastZoom;
-      showZoom();
-    }
   }
   preview.replaceChildren();
   if (!hasModel) modelView?.clearModel();
@@ -276,7 +298,7 @@ function render(): void {
     try {
       if ('createModel' in page) {
         figure.className = 'model';
-        showModelPage(figure, page.createModel);
+        showModelPage(figure, page.createModel, view);
       } else {
         figure.innerHTML = page.createPage();
         uniqueIds(figure);
@@ -293,7 +315,7 @@ function render(): void {
     preview.append(empty);
   }
   if (added) preview.children[pages.indexOf(added)].scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  if (hadModel && !hasModel && pagesView) preview.scrollTo(pagesView.left, pagesView.top);
+  if (view && !hasModel) scrollToFace(view);
   if (hasModel !== hadModel) saveView();
 }
 

@@ -34,9 +34,14 @@ import variationsIcon from '../../assets/icons/universal.svg?raw';
 import quadrantsIcon from '../../assets/icons/quadrant.svg?raw';
 
 /** Only printable pages can be saved or printed. The 3D model is for preview. */
-export type Page = { file: string; included?: () => boolean } & (
-  { createPage: () => string } | { createModel: () => ModelPart[] }
-);
+export type Page = {
+  file: string;
+  included?: () => boolean;
+  /** Show the back face from behind in 3D. */
+  isBack?: boolean;
+  /** Position along the model's axis for an assembled face. */
+  depth?: number;
+} & ({ createPage: () => string } | { createModel: () => ModelPart[] });
 
 export interface Tab {
   /** Message ID for the tab name, also used as the panel heading. */
@@ -148,6 +153,7 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
       pages: [
         {
           file: 'AstrolabeAssembledFront.svg',
+          depth: 4.5 * MM,
           createPage: () =>
             assembly(astrolabe, [
               (part) => FrontPrintEngine.createAssembledMater(fonts, part),
@@ -160,6 +166,8 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
         },
         {
           file: 'AstrolabeAssembledBack.svg',
+          isBack: true,
+          depth: 0,
           createPage: () =>
             assembly(astrolabe, [
               (part) => BackPrintEngine.createBack(fonts, part),
