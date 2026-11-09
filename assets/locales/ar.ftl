@@ -455,15 +455,21 @@ rete-curved-star-names-tooltip =
 
 ## Rulers tab
 
+rulers-rule = المسطرة
 rulers-single-rule = مسطرة مفردة
 rulers-single-rule-tooltip =
     .title = ارسم مسطرة مفردة، من المركز إلى الحجرة، بدل مسطرة مزدوجة عبر الوجه
 rulers-signed-declinations = ميل موجب وسالب
 rulers-signed-declinations-tooltip =
     .title = اعرض الميل الجنوبي في المسطرة بأعداد سالبة
+rulers-alidade = العضادة
 rulers-counterchange = عضادات متعاكسة
 rulers-counterchange-tooltip =
     .title = اعكس إزاحة الذراعين
+rulers-left-sight-hole-diameter = قطر ثقب الهدفة اليسرى (مم)
+rulers-same-sight-holes =
+    .title = مثل اليمنى
+rulers-right-sight-hole-diameter = قطر ثقب الهدفة اليمنى (مم)
 rulers-sheets-of-ten = أوراق بعشر مساطر وعشر عضادات
 rulers-sheets-of-ten-tooltip =
     .title = ارسم عشر مساطر وعشر عضادات، لصنع أسطرلابات كثيرة، بدل واحدة من كلٍّ منها

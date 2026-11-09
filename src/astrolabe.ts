@@ -524,6 +524,18 @@ export class Astrolabe {
   get pinHoleRadius(): number {
     return (this.pinDiameter / 2) * MM;
   }
+  /** Right sight hole diameter in millimetres. */
+  rightSightHoleDiameter: number;
+  /** Link the left sight hole diameter to the right. */
+  hasSameSightHoles: boolean;
+  #leftSightHoleDiameter = 2;
+  /** Left sight hole diameter in millimetres. Use the right diameter while linked. */
+  get leftSightHoleDiameter(): number {
+    return this.hasSameSightHoles ? this.rightSightHoleDiameter : this.#leftSightHoleDiameter;
+  }
+  set leftSightHoleDiameter(diameter: number) {
+    this.#leftSightHoleDiameter = diameter;
+  }
   /** Centre each drawing on the chosen paper size. */
   paperSize: PaperSize;
   /** Whether the pages fill the shapes of the parts grey, like the frame of the classic rete. */
@@ -616,6 +628,10 @@ export class Astrolabe {
 
     this.showRegistrationMarks = true;
     this.pinDiameter = 6;
+    // King records a 2 mm hole on a Spanish alidade (In Synchrony with the Heavens, vol. 2, p. 858). The treatises
+    // describe the holes as narrow («ضيقة») or small («صغير») without giving a size.
+    this.rightSightHoleDiameter = 2;
+    this.hasSameSightHoles = true;
     this.paperSize = 'a4';
     this.fillsShapes = false;
     this.showIn3D = false;

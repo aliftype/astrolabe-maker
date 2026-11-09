@@ -1,0 +1,4 @@
+{
+  "components": ["AstrolabeRules", "AstrolabeSightsSheet"],
+  "settings": { "hasSameSightHoles": false, "leftSightHoleDiameter": 1, "rightSightHoleDiameter": 3 }
+}

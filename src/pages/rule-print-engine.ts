@@ -31,11 +31,6 @@ import { plateSides } from './front-print-engine.ts';
 export const ALIDADE_THICKNESS = 2 * MM;
 /** Shared thickness of the plates, sights, washer and wedge. */
 export const PLATE_THICKNESS = 1.5 * MM;
-/**
- * The sight hole has a diameter of 2 mm, the only measured size: a Spanish alidade in King, In Synchrony with the
- * Heavens 2, p. 858. The treatises call it narrow, «ضيقة», and small, «صغير», without giving a size.
- */
-const SIGHT_HOLE_RADIUS = MM;
 /** The tab width and slot length are 30% of the arm width (Oxford 50934). */
 const SIGHT_TAB_WIDTH = 7.5;
 /** Allow for the washer, wedge slot and 5 mm of pin beyond the slot. */
@@ -95,6 +90,11 @@ export function sightOf(astrolabe: Astrolabe, counterChange: boolean): Sight {
   const [size, fraction, middle, tab] = counterChange ? [50, 0.875, 0, 9] : [25, 0.73, 12.5, 0];
   const distance = Math.max(fraction * alidadeLength(astrolabe), astrolabe.backInnerRadius + 8);
   return { size, distance, middle, tab };
+}
+
+/** Sight hole radius in points. Direction −1 selects the left arm. */
+function sightHoleRadius(astrolabe: Astrolabe, direction: number): number {
+  return ((direction < 0 ? astrolabe.leftSightHoleDiameter : astrolabe.rightSightHoleDiameter) / 2) * MM;
 }
 
 /**
@@ -198,11 +198,8 @@ function buildPivot(ctx: GraphicsContext, arms: [direction: 1 | -1, side: 1 | -1
   }
 }
 
-/**
- * Draws a sight as it is cut, a square around a point with a tab on its foot as long as the alidade is thick, filled
- * white but for the hole at its centre.
- */
-function drawSight(ctx: GraphicsContext, x: number, y: number, { size, tab }: Sight): void {
+/** Draw the square sight flat for cutting, with a central hole and a tab as long as the alidade is thick. */
+function drawSight(ctx: GraphicsContext, x: number, y: number, { size, tab }: Sight, holeRadius: number): void {
   const half = size / 2;
   const [tabLeft, tabRight] = [x + tab - SIGHT_TAB_WIDTH / 2, x + tab + SIGHT_TAB_WIDTH / 2];
   fillAndOutline(
@@ -218,15 +215,17 @@ function drawSight(ctx: GraphicsContext, x: number, y: number, { size, tab }: Si
         [tabLeft, y + half],
         [x - half, y + half],
       ]),
-    () => SVGToolKit.traceHole(ctx, x, y, SIGHT_HOLE_RADIUS),
+    () => SVGToolKit.traceHole(ctx, x, y, holeRadius),
   );
-  SVGToolKit.markHole(ctx, x, y, SIGHT_HOLE_RADIUS);
+  SVGToolKit.markHole(ctx, x, y, holeRadius);
 }
 
-/** Draws an alidade's two sights side by side, as they are cut. */
+/** Keep the left sight on the left of the cutting sheet. */
 function buildSights(ctx: GraphicsContext, astrolabe: Astrolabe, counterChange: boolean): void {
   const sight = sightOf(astrolabe, counterChange);
-  for (const direction of [-1, 1]) drawSight(ctx, direction * (sight.size / 2 + 10), 0, sight);
+  for (const direction of [-1, 1]) {
+    drawSight(ctx, direction * (sight.size / 2 + 10), 0, sight, sightHoleRadius(astrolabe, direction));
+  }
 }
 
 /** Draw a full-size side view to mark the slot or cut a flat pin. */
@@ -662,7 +661,7 @@ export function createSightParts(fonts: FontFaceSet, astrolabe: Astrolabe): { pa
     const page = buildOnPivot(fonts, astrolabe, (ctx) => {
       ctx.translate(line, sight.middle);
       ctx.rotate((-direction * Math.PI) / 2);
-      drawSight(ctx, 0, -sight.size / 2, sight);
+      drawSight(ctx, 0, -sight.size / 2, sight, sightHoleRadius(astrolabe, direction));
     });
     return { page, standsAt: 306 + line };
   });

@@ -49,8 +49,10 @@ export interface SelectControl extends Common {
   set(a: Astrolabe, value: string | number): void;
 }
 
-export interface CheckboxControl extends Common {
+/** A sameAs checkbox has a tooltip in place of a visible label. */
+export interface CheckboxControl extends Omit<Common, 'label'> {
   kind: 'checkbox';
+  label?: MessageId;
   get: (a: Astrolabe) => boolean;
   set: (a: Astrolabe, checked: boolean) => void;
 }
@@ -64,6 +66,8 @@ export interface NumberControl extends Common {
   defaultValue?: number;
   get: (a: Astrolabe) => number;
   set: (a: Astrolabe, value: number) => void;
+  /** When checked, the field follows another setting. For example, the signature can use the text font. */
+  sameAs?: CheckboxControl;
 }
 
 export type InputControl = SelectControl | CheckboxControl | NumberControl;
@@ -594,6 +598,33 @@ export const RETE_CONTROLS: Control[] = [
 ];
 
 export const RULERS_CONTROLS: Control[] = [
+  { kind: 'caption', label: 'rulers-alidade' },
+  {
+    kind: 'checkbox',
+    label: 'rulers-counterchange',
+    title: 'rulers-counterchange-tooltip',
+    get: (a) => a.counterChanged,
+    set: (a, v) => (a.counterChanged = v),
+  },
+  {
+    ...sightHoleDiameterControl('rulers-right-sight-hole-diameter', 'rightSightHoleDiameter'),
+    defaultValue: defaults.rightSightHoleDiameter,
+  } satisfies NumberControl,
+  {
+    ...sightHoleDiameterControl('rulers-left-sight-hole-diameter', 'leftSightHoleDiameter'),
+    enabled: (a) => !a.hasSameSightHoles,
+    sameAs: {
+      kind: 'checkbox',
+      title: 'rulers-same-sight-holes',
+      get: (a) => a.hasSameSightHoles,
+      set: (a, v) => {
+        // Keep the right sight's diameter as the starting value for the left sight.
+        if (!v && a.hasSameSightHoles) a.leftSightHoleDiameter = a.rightSightHoleDiameter;
+        a.hasSameSightHoles = v;
+      },
+    },
+  } satisfies NumberControl,
+  { kind: 'caption', label: 'rulers-rule' },
   {
     kind: 'checkbox',
     label: 'rulers-single-rule',
@@ -609,13 +640,6 @@ export const RULERS_CONTROLS: Control[] = [
     set: (a, v) => (a.hasSignedDeclinations = v),
     enabled: (a) => !a.hasAbjadScales,
   },
-  {
-    kind: 'checkbox',
-    label: 'rulers-counterchange',
-    title: 'rulers-counterchange-tooltip',
-    get: (a) => a.counterChanged,
-    set: (a, v) => (a.counterChanged = v),
-  },
   { kind: 'separator' },
   {
     kind: 'checkbox',
@@ -625,6 +649,14 @@ export const RULERS_CONTROLS: Control[] = [
     set: (a, v) => (a.hasRulerSheetsOfTen = v),
   },
 ];
+
+/** Sight hole diameter control. */
+function sightHoleDiameterControl(
+  label: MessageId,
+  key: 'leftSightHoleDiameter' | 'rightSightHoleDiameter',
+): NumberControl {
+  return { kind: 'number', label, min: 1, max: 5, get: (a) => a[key], set: (a, v) => (a[key] = v) };
+}
 
 export const VARIATIONS_CONTROLS: Control[] = [
   { kind: 'caption', label: 'variations-caption' },
@@ -704,6 +736,8 @@ export const INPUT_CONTROLS: InputControl[] = [
   ...QUADRANT_CONTROLS,
 ]
   .flatMap((control) => (control.kind === 'row' ? control.controls : [control]))
+  // Apply sameAs first. Unchecking it can reset the field, so restore the saved value afterwards.
+  .flatMap((control) => (control.kind === 'number' && control.sameAs ? [control.sameAs, control] : [control]))
   .filter(
     (control): control is InputControl =>
       control.kind === 'select' || control.kind === 'checkbox' || control.kind === 'number',

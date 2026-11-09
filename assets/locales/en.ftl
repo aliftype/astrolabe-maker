@@ -474,15 +474,21 @@ rete-curved-star-names-tooltip =
 
 ## Rulers tab
 
+rulers-rule = Rule
 rulers-single-rule = Single rule
 rulers-single-rule-tooltip =
     .title = Draw a single rule, from the centre to the limb, instead of a double rule across the face
 rulers-signed-declinations = Signed declinations
 rulers-signed-declinations-tooltip =
     .title = Show southern declinations on the rule as negative numbers
+rulers-alidade = Alidade
 rulers-counterchange = Counterchange alidades
 rulers-counterchange-tooltip =
     .title = Counterchange the offset of the arms
+rulers-left-sight-hole-diameter = Left sight hole diameter (mm)
+rulers-same-sight-holes =
+    .title = Same as the right
+rulers-right-sight-hole-diameter = Right sight hole diameter (mm)
 rulers-sheets-of-ten = Sheets of { 10 } rules and { 10 } alidades
 rulers-sheets-of-ten-tooltip =
     .title = Draw ten rules and ten alidades, for making many astrolabes, instead of one of each

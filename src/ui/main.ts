@@ -24,6 +24,7 @@ import {
   nameAfterLanguageChange,
 } from './cities.ts';
 import {
+  type CheckboxControl,
   type InputControl,
   NUMERALS_CONTROLS,
   PAGES_CONTROLS,
@@ -556,14 +557,15 @@ function refresh(): void {
       (input as HTMLInputElement).checked = control.get(astrolabe);
     }
     input.disabled = checkbox?.checked || control.enabled?.(astrolabe) === false;
-    const label = input.closest('label')!;
+    // Use the tooltip as the accessible name when there is no visible label.
+    const tooltipTarget = control.label ? input.closest('label')! : input;
     const title = input.disabled && control.disabledTitle ? control.disabledTitle : control.title;
     if (title) {
-      localize(label, title);
+      localize(tooltipTarget, title);
     } else {
       // Remove the disabled-state tooltip when the control has no tooltip of its own.
-      label.removeAttribute('data-l10n-id');
-      label.removeAttribute('title');
+      tooltipTarget.removeAttribute('data-l10n-id');
+      tooltipTarget.removeAttribute('title');
     }
   }
   if (placesControl) platePlaces.disabled = addPlace.disabled = !placesControl.enabled(astrolabe);
@@ -603,10 +605,20 @@ function changed(): void {
   saveSettings();
 }
 
+function createCheckbox(control: CheckboxControl): HTMLInputElement {
+  const checkbox = Object.assign(document.createElement('input'), { type: 'checkbox' });
+  checkbox.addEventListener('change', () => {
+    control.set(astrolabe, checkbox.checked);
+    changed();
+  });
+  inputs.set(control, checkbox);
+  return checkbox;
+}
+
 /** Put the default checkbox between the label and the number field. */
 function createControl(control: InputControl): HTMLElement {
   const label = document.createElement('label');
-  const text = localize(document.createElement('span'), control.label);
+  const text = control.label ? localize(document.createElement('span'), control.label) : '';
   if (control.kind === 'select') {
     const select = document.createElement('select');
     for (const [, label] of control.options) select.append(localize(document.createElement('option'), label));
@@ -629,7 +641,10 @@ function createControl(control: InputControl): HTMLElement {
     });
     label.append(text, field);
     inputs.set(control, field);
-    if (control.defaultValue !== undefined) {
+    let checkbox: HTMLInputElement | undefined;
+    if (control.sameAs) {
+      checkbox = createCheckbox(control.sameAs);
+    } else if (control.defaultValue !== undefined) {
       const value = control.defaultValue;
       const reset = localize(Object.assign(document.createElement('input'), { type: 'checkbox' }), 'parts-use-default');
       reset.addEventListener('change', () => {
@@ -637,19 +652,15 @@ function createControl(control: InputControl): HTMLElement {
         changed();
       });
       defaultCheckboxes.set(control, reset);
+      checkbox = reset;
+    }
+    if (checkbox) {
       const place = Object.assign(document.createElement('div'), { className: 'place' });
-      place.append(label, reset);
+      place.append(label, checkbox);
       return place;
     }
   } else {
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.addEventListener('change', () => {
-      control.set(astrolabe, checkbox.checked);
-      changed();
-    });
-    label.append(text, checkbox);
-    inputs.set(control, checkbox);
+    label.append(text, createCheckbox(control));
   }
   return label;
 }
