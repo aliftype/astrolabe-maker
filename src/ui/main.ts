@@ -633,10 +633,12 @@ function createControl(control: InputControl): HTMLElement {
       type: 'number',
       min: String(control.min),
       max: String(control.max),
+      step: control.takesTenths ? '0.1' : '1',
     });
     field.addEventListener('input', () => {
       if (!Number.isFinite(field.valueAsNumber)) return;
-      control.set(astrolabe, Math.min(Math.max(Math.trunc(field.valueAsNumber), control.min), control.max));
+      const value = control.takesTenths ? Math.round(field.valueAsNumber * 10) / 10 : Math.trunc(field.valueAsNumber);
+      control.set(astrolabe, Math.min(Math.max(value, control.min), control.max));
       changed();
     });
     label.append(text, field);
@@ -756,26 +758,41 @@ for (const select of [
 ])
   select.insertAdjacentHTML('afterend', dropDownIcon);
 document.querySelector('#languageMenu')!.insertAdjacentHTML('beforebegin', languageIcon);
-for (const field of document.querySelectorAll<HTMLInputElement>('input[type=number]'))
+for (const field of document.querySelectorAll<HTMLInputElement>('input[type=number]')) {
   field.after(createStepper(field));
+  field.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    stepField(field, event.key === 'ArrowUp' ? 1 : -1, event);
+  });
+}
 
 /** Keep the step buttons out of the tab order. The field already handles the arrow keys. */
 function createStepper(field: HTMLInputElement): HTMLSpanElement {
   const stepper = Object.assign(document.createElement('span'), { className: 'stepper' });
-  for (const [icon, step] of [
-    [stepUpIcon, () => field.stepUp()],
-    [stepDownIcon, () => field.stepDown()],
+  for (const [icon, direction] of [
+    [stepUpIcon, 1],
+    [stepDownIcon, -1],
   ] as const) {
     const button = Object.assign(document.createElement('button'), { type: 'button', tabIndex: -1, innerHTML: icon });
     button.setAttribute('aria-hidden', 'true');
-    button.addEventListener('click', () => {
-      step();
-      field.dispatchEvent(new Event('input', { bubbles: true }));
-      field.dispatchEvent(new Event('change', { bubbles: true }));
-    });
+    button.addEventListener('click', (event) => stepField(field, direction, event));
     stepper.append(button);
   }
   return stepper;
+}
+
+/** Step by 1, by 10 with Shift or by the field's smallest increment with Alt. Stay within the field limits. */
+function stepField(field: HTMLInputElement, direction: 1 | -1, { altKey, shiftKey }: MouseEvent | KeyboardEvent): void {
+  if (field.disabled) return;
+  const amount = altKey ? Number(field.step) || 1 : shiftKey ? 10 : 1;
+  const min = field.min === '' ? -Infinity : Number(field.min);
+  const max = field.max === '' ? Infinity : Number(field.max);
+  const value = (Number.isFinite(field.valueAsNumber) ? field.valueAsNumber : Math.max(min, 0)) + direction * amount;
+  // Round to tenths to remove floating-point error from the addition.
+  field.value = String(Number(Math.min(Math.max(value, min), max).toFixed(1)));
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  field.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
 /** Message, icon and panel ID for each settings tab. */

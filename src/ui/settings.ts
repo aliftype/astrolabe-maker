@@ -116,7 +116,8 @@ export function applySavedSettings(astrolabe: Astrolabe, saved: unknown): Preset
     if (control.kind === 'checkbox') {
       if (typeof value === 'boolean') control.set(astrolabe, value);
     } else if (control.kind === 'number') {
-      if (typeof value === 'number' && Number.isInteger(value) && value >= control.min && value <= control.max) {
+      const isNumber = control.takesTenths ? Number.isFinite(value) : Number.isInteger(value);
+      if (typeof value === 'number' && isNumber && value >= control.min && value <= control.max) {
         control.set(astrolabe, value);
       }
     } else {

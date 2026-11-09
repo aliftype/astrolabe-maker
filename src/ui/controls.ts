@@ -57,11 +57,13 @@ export interface CheckboxControl extends Omit<Common, 'label'> {
   set: (a: Astrolabe, checked: boolean) => void;
 }
 
-/** Integer input with inclusive bounds. */
+/** A number field from min to max, accepting integers unless tenths are enabled. */
 export interface NumberControl extends Common {
   kind: 'number';
   min: number;
   max: number;
+  /** Allow tenths and step by 0.1 with Alt. */
+  takesTenths?: boolean;
   /** Show a checkbox that restores this value and locks the field. */
   defaultValue?: number;
   get: (a: Astrolabe) => number;
@@ -650,12 +652,12 @@ export const RULERS_CONTROLS: Control[] = [
   },
 ];
 
-/** Sight hole diameter control. */
+/** Diameter field for one sight hole. */
 function sightHoleDiameterControl(
   label: MessageId,
   key: 'leftSightHoleDiameter' | 'rightSightHoleDiameter',
 ): NumberControl {
-  return { kind: 'number', label, min: 1, max: 5, get: (a) => a[key], set: (a, v) => (a[key] = v) };
+  return { kind: 'number', label, min: 1, max: 5, takesTenths: true, get: (a) => a[key], set: (a, v) => (a[key] = v) };
 }
 
 export const VARIATIONS_CONTROLS: Control[] = [
