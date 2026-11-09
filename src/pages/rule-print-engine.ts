@@ -179,13 +179,23 @@ function buildArm(ctx: GraphicsContext, length: number, direction: 1 | -1, side:
   }
 }
 
-/** Draws the pivot of a rule or of the alidade, filled white, but for the hole for the pin, to cover what is under it. */
-function buildPivot(ctx: GraphicsContext): void {
-  fillAndOutline(
-    ctx,
-    () => ctx.arc(0, 0, 25, 0, 2 * Math.PI),
-    () => SVGToolKit.tracePinHole(ctx),
-  );
+/** Outline only the quadrants that the arms leave exposed. Fill the pivot first to avoid covering the arm outlines. */
+function buildPivot(ctx: GraphicsContext, arms: [direction: 1 | -1, side: 1 | -1][]): void {
+  ctx.beginPath();
+  ctx.arc(0, 0, 25, 0, 2 * Math.PI);
+  SVGToolKit.tracePinHole(ctx);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill('evenodd');
+  ctx.fillStyle = '#000000';
+  for (const direction of [1, -1] as const) {
+    for (const side of [1, -1] as const) {
+      if (arms.some((arm) => arm[0] === direction && arm[1] === side)) continue;
+      // Follow the exposed quadrant from the axis to the outer edge of the arm.
+      ctx.beginPath();
+      ctx.arc(0, 0, 25, direction === 1 ? 0 : Math.PI, (side * Math.PI) / 2, direction !== side);
+      ctx.stroke();
+    }
+  }
 }
 
 /**
@@ -284,13 +294,13 @@ function buildSingleRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: As
 
   // ==================== Create Single Rule ====================
 
+  // draw rule pivot
+  // Mark pivot
+  buildPivot(ctx, [[1, -1]]);
+
   // draw right rule
   // Draw rule
   buildArm(ctx, ruleLength, 1, -1);
-
-  // draw rule pivot
-  // Mark pivot
-  buildPivot(ctx);
 
   // Mark rule
   markRule(ctx, fonts, astrolabe);
@@ -306,16 +316,19 @@ function buildDoubleRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: As
 
   // ==================== Create Double Rule ====================
 
+  // draw rule pivot
+  // Mark pivot
+  buildPivot(ctx, [
+    [-1, 1],
+    [1, -1],
+  ]);
+
   // draw left rule
   buildArm(ctx, ruleLength, -1, 1);
 
   // draw right rule
   // Draw rule
   buildArm(ctx, ruleLength, 1, -1);
-
-  // draw rule pivot
-  // Mark pivot
-  buildPivot(ctx);
 
   // mark rule
   markRule(ctx, fonts, astrolabe);
@@ -393,6 +406,13 @@ function buildAlidade(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astro
 
   // ==================== Create Alidade ====================
 
+  // draw Alidade pivot
+  // Mark pivot
+  buildPivot(ctx, [
+    [-1, 1],
+    [1, counterChange ? -1 : 1],
+  ]);
+
   // draw left Alidade
   buildArm(ctx, ruleLength, -1, 1, sight);
 
@@ -405,10 +425,6 @@ function buildAlidade(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astro
     // Draw rule
     buildArm(ctx, ruleLength, 1, 1, sight);
   }
-
-  // draw Alidade pivot
-  // Mark pivot
-  buildPivot(ctx);
 
   // Equation of time scale
   if (astrolabe.showEquationOfTime) {
