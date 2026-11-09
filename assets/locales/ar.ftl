@@ -203,6 +203,9 @@ screen-button =
 screen-zoom-correction = معامل تصحيح التكبير (٪)
 screen-zoom-correction-tooltip =
     .title = اضبط المعامل حتى يطابق طول المسطرة على شاشتك طولها الحقيقي. تُستخدم هذه المعلومة عند التكبير لعرض الصفحات بأحجامها الحقيقية
+screen-3d = ثلاثي الأبعاد
+screen-3d-tooltip =
+    .title = اعرض مجسمًا بالأبعاد الثلاثة، لتديره وتحركه وتكبّره
 
 ## OpenType features
 
@@ -284,9 +287,6 @@ save-error = تعذّر رسم { $file }: { $message }
 
 ## Astrolabe tab
 
-astrolabe-3d = ثلاثي الأبعاد
-astrolabe-3d-tooltip =
-    .title = اعرض مجسمًا للأسطرلاب بالأبعاد الثلاثة، لتديره وتحركه وتكبّره
 astrolabe-exploded = فكك الأجزاء
 astrolabe-exploded-tooltip =
     .title = اعرض الأجزاء متباعدة في طبقات

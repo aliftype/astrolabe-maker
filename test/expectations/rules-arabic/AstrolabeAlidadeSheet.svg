@@ -21,11 +21,19 @@
 <path d="M331 720A25 25 0 0 1 306 745" stroke="#000000" stroke-width="0.1"/>
 <path d="M281 720A25 25 0 0 1 306 695" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 745L89 745L59 725L281 725L281 720ZM92.001 725.25L87.749 725.25L87.749 732.75L92.001 732.75Z" fill="#ffffff" fill-rule="evenodd"/>
+</g>
+<g class="bevel" clip-path="url(#clip0)">
 <path d="M281 720L59 720L59 725L281 725Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip0)">
 <path d="M306 745L89 745L59 725L59 720L281 720L281 725L59 725" stroke="#000000" stroke-width="0.1"/>
 <path d="M92.001 725.25L87.749 725.25L87.749 732.75L92.001 732.75Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 695L523 695L553 715L331 715L331 720ZM519.999 714.75L524.251 714.75L524.251 707.25L519.999 707.25Z" fill="#ffffff" fill-rule="evenodd"/>
+</g>
+<g class="bevel" clip-path="url(#clip0)">
 <path d="M331 720L553 720L553 715L331 715Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip0)">
 <path d="M306 695L523 695L553 715L553 720L331 720L331 715L553 715" stroke="#000000" stroke-width="0.1"/>
 <path d="M519.999 714.75L524.251 714.75L524.251 707.25L519.999 707.25Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M454 720L454 715" stroke="#000000" stroke-width="0.1"/>
@@ -151,11 +159,19 @@
 <path d="M331 648A25 25 0 0 1 306 673" stroke="#000000" stroke-width="0.1"/>
 <path d="M281 648A25 25 0 0 1 306 623" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 673L89 673L59 653L281 653L281 648ZM92.001 653.25L87.749 653.25L87.749 660.75L92.001 660.75Z" fill="#ffffff" fill-rule="evenodd"/>
+</g>
+<g class="bevel" clip-path="url(#clip1)">
 <path d="M281 648L59 648L59 653L281 653Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip1)">
 <path d="M306 673L89 673L59 653L59 648L281 648L281 653L59 653" stroke="#000000" stroke-width="0.1"/>
 <path d="M92.001 653.25L87.749 653.25L87.749 660.75L92.001 660.75Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 623L523 623L553 643L331 643L331 648ZM519.999 642.75L524.251 642.75L524.251 635.25L519.999 635.25Z" fill="#ffffff" fill-rule="evenodd"/>
+</g>
+<g class="bevel" clip-path="url(#clip1)">
 <path d="M331 648L553 648L553 643L331 643Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip1)">
 <path d="M306 623L523 623L553 643L553 648L331 648L331 643L553 643" stroke="#000000" stroke-width="0.1"/>
 <path d="M519.999 642.75L524.251 642.75L524.251 635.25L519.999 635.25Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M454 648L454 643" stroke="#000000" stroke-width="0.1"/>
@@ -281,11 +297,19 @@
 <path d="M331 576A25 25 0 0 1 306 601" stroke="#000000" stroke-width="0.1"/>
 <path d="M281 576A25 25 0 0 1 306 551" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 601L89 601L59 581L281 581L281 576ZM92.001 581.25L87.749 581.25L87.749 588.75L92.001 588.75Z" fill="#ffffff" fill-rule="evenodd"/>
+</g>
+<g class="bevel" clip-path="url(#clip2)">
 <path d="M281 576L59 576L59 581L281 581Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip2)">
 <path d="M306 601L89 601L59 581L59 576L281 576L281 581L59 581" stroke="#000000" stroke-width="0.1"/>
 <path d="M92.001 581.25L87.749 581.25L87.749 588.75L92.001 588.75Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 551L523 551L553 571L331 571L331 576ZM519.999 570.75L524.251 570.75L524.251 563.25L519.999 563.25Z" fill="#ffffff" fill-rule="evenodd"/>
+</g>
+<g class="bevel" clip-path="url(#clip2)">
 <path d="M331 576L553 576L553 571L331 571Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip2)">
 <path d="M306 551L523 551L553 571L553 576L331 576L331 571L553 571" stroke="#000000" stroke-width="0.1"/>
 <path d="M519.999 570.75L524.251 570.75L524.251 563.25L519.999 563.25Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M454 576L454 571" stroke="#000000" stroke-width="0.1"/>
@@ -411,11 +435,19 @@
 <path d="M331 504A25 25 0 0 1 306 529" stroke="#000000" stroke-width="0.1"/>
 <path d="M281 504A25 25 0 0 1 306 479" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 529L89 529L59 509L281 509L281 504ZM92.001 509.25L87.749 509.25L87.749 516.75L92.001 516.75Z" fill="#ffffff" fill-rule="evenodd"/>
+</g>
+<g class="bevel" clip-path="url(#clip3)">
 <path d="M281 504L59 504L59 509L281 509Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip3)">
 <path d="M306 529L89 529L59 509L59 504L281 504L281 509L59 509" stroke="#000000" stroke-width="0.1"/>
 <path d="M92.001 509.25L87.749 509.25L87.749 516.75L92.001 516.75Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 479L523 479L553 499L331 499L331 504ZM519.999 498.75L524.251 498.75L524.251 491.25L519.999 491.25Z" fill="#ffffff" fill-rule="evenodd"/>
+</g>
+<g class="bevel" clip-path="url(#clip3)">
 <path d="M331 504L553 504L553 499L331 499Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip3)">
 <path d="M306 479L523 479L553 499L553 504L331 504L331 499L553 499" stroke="#000000" stroke-width="0.1"/>
 <path d="M519.999 498.75L524.251 498.75L524.251 491.25L519.999 491.25Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M454 504L454 499" stroke="#000000" stroke-width="0.1"/>
@@ -541,11 +573,19 @@
 <path d="M331 432A25 25 0 0 1 306 457" stroke="#000000" stroke-width="0.1"/>
 <path d="M281 432A25 25 0 0 1 306 407" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 457L89 457L59 437L281 437L281 432ZM92.001 437.25L87.749 437.25L87.749 444.75L92.001 444.75Z" fill="#ffffff" fill-rule="evenodd"/>
+</g>
+<g class="bevel" clip-path="url(#clip4)">
 <path d="M281 432L59 432L59 437L281 437Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip4)">
 <path d="M306 457L89 457L59 437L59 432L281 432L281 437L59 437" stroke="#000000" stroke-width="0.1"/>
 <path d="M92.001 437.25L87.749 437.25L87.749 444.75L92.001 444.75Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 407L523 407L553 427L331 427L331 432ZM519.999 426.75L524.251 426.75L524.251 419.25L519.999 419.25Z" fill="#ffffff" fill-rule="evenodd"/>
+</g>
+<g class="bevel" clip-path="url(#clip4)">
 <path d="M331 432L553 432L553 427L331 427Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip4)">
 <path d="M306 407L523 407L553 427L553 432L331 432L331 427L553 427" stroke="#000000" stroke-width="0.1"/>
 <path d="M519.999 426.75L524.251 426.75L524.251 419.25L519.999 419.25Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M454 432L454 427" stroke="#000000" stroke-width="0.1"/>
@@ -671,11 +711,19 @@
 <path d="M331 360A25 25 0 0 1 306 385" stroke="#000000" stroke-width="0.1"/>
 <path d="M281 360A25 25 0 0 1 306 335" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 385L89 385L59 365L281 365L281 360ZM92.001 365.25L87.749 365.25L87.749 372.75L92.001 372.75Z" fill="#ffffff" fill-rule="evenodd"/>
+</g>
+<g class="bevel" clip-path="url(#clip5)">
 <path d="M281 360L59 360L59 365L281 365Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip5)">
 <path d="M306 385L89 385L59 365L59 360L281 360L281 365L59 365" stroke="#000000" stroke-width="0.1"/>
 <path d="M92.001 365.25L87.749 365.25L87.749 372.75L92.001 372.75Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 335L523 335L553 355L331 355L331 360ZM519.999 354.75L524.251 354.75L524.251 347.25L519.999 347.25Z" fill="#ffffff" fill-rule="evenodd"/>
+</g>
+<g class="bevel" clip-path="url(#clip5)">
 <path d="M331 360L553 360L553 355L331 355Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip5)">
 <path d="M306 335L523 335L553 355L553 360L331 360L331 355L553 355" stroke="#000000" stroke-width="0.1"/>
 <path d="M519.999 354.75L524.251 354.75L524.251 347.25L519.999 347.25Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M454 360L454 355" stroke="#000000" stroke-width="0.1"/>
@@ -801,11 +849,19 @@
 <path d="M331 288A25 25 0 0 1 306 313" stroke="#000000" stroke-width="0.1"/>
 <path d="M281 288A25 25 0 0 1 306 263" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 313L89 313L59 293L281 293L281 288ZM92.001 293.25L87.749 293.25L87.749 300.75L92.001 300.75Z" fill="#ffffff" fill-rule="evenodd"/>
+</g>
+<g class="bevel" clip-path="url(#clip6)">
 <path d="M281 288L59 288L59 293L281 293Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip6)">
 <path d="M306 313L89 313L59 293L59 288L281 288L281 293L59 293" stroke="#000000" stroke-width="0.1"/>
 <path d="M92.001 293.25L87.749 293.25L87.749 300.75L92.001 300.75Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 263L523 263L553 283L331 283L331 288ZM519.999 282.75L524.251 282.75L524.251 275.25L519.999 275.25Z" fill="#ffffff" fill-rule="evenodd"/>
+</g>
+<g class="bevel" clip-path="url(#clip6)">
 <path d="M331 288L553 288L553 283L331 283Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip6)">
 <path d="M306 263L523 263L553 283L553 288L331 288L331 283L553 283" stroke="#000000" stroke-width="0.1"/>
 <path d="M519.999 282.75L524.251 282.75L524.251 275.25L519.999 275.25Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M454 288L454 283" stroke="#000000" stroke-width="0.1"/>
@@ -931,11 +987,19 @@
 <path d="M331 216A25 25 0 0 1 306 241" stroke="#000000" stroke-width="0.1"/>
 <path d="M281 216A25 25 0 0 1 306 191" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 241L89 241L59 221L281 221L281 216ZM92.001 221.25L87.749 221.25L87.749 228.75L92.001 228.75Z" fill="#ffffff" fill-rule="evenodd"/>
+</g>
+<g class="bevel" clip-path="url(#clip7)">
 <path d="M281 216L59 216L59 221L281 221Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip7)">
 <path d="M306 241L89 241L59 221L59 216L281 216L281 221L59 221" stroke="#000000" stroke-width="0.1"/>
 <path d="M92.001 221.25L87.749 221.25L87.749 228.75L92.001 228.75Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 191L523 191L553 211L331 211L331 216ZM519.999 210.75L524.251 210.75L524.251 203.25L519.999 203.25Z" fill="#ffffff" fill-rule="evenodd"/>
+</g>
+<g class="bevel" clip-path="url(#clip7)">
 <path d="M331 216L553 216L553 211L331 211Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip7)">
 <path d="M306 191L523 191L553 211L553 216L331 216L331 211L553 211" stroke="#000000" stroke-width="0.1"/>
 <path d="M519.999 210.75L524.251 210.75L524.251 203.25L519.999 203.25Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M454 216L454 211" stroke="#000000" stroke-width="0.1"/>
@@ -1061,11 +1125,19 @@
 <path d="M331 144A25 25 0 0 1 306 169" stroke="#000000" stroke-width="0.1"/>
 <path d="M281 144A25 25 0 0 1 306 119" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 169L89 169L59 149L281 149L281 144ZM92.001 149.25L87.749 149.25L87.749 156.75L92.001 156.75Z" fill="#ffffff" fill-rule="evenodd"/>
+</g>
+<g class="bevel" clip-path="url(#clip8)">
 <path d="M281 144L59 144L59 149L281 149Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip8)">
 <path d="M306 169L89 169L59 149L59 144L281 144L281 149L59 149" stroke="#000000" stroke-width="0.1"/>
 <path d="M92.001 149.25L87.749 149.25L87.749 156.75L92.001 156.75Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 119L523 119L553 139L331 139L331 144ZM519.999 138.75L524.251 138.75L524.251 131.25L519.999 131.25Z" fill="#ffffff" fill-rule="evenodd"/>
+</g>
+<g class="bevel" clip-path="url(#clip8)">
 <path d="M331 144L553 144L553 139L331 139Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip8)">
 <path d="M306 119L523 119L553 139L553 144L331 144L331 139L553 139" stroke="#000000" stroke-width="0.1"/>
 <path d="M519.999 138.75L524.251 138.75L524.251 131.25L519.999 131.25Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M454 144L454 139" stroke="#000000" stroke-width="0.1"/>
@@ -1191,11 +1263,19 @@
 <path d="M331 72A25 25 0 0 1 306 97" stroke="#000000" stroke-width="0.1"/>
 <path d="M281 72A25 25 0 0 1 306 47" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 97L89 97L59 77L281 77L281 72ZM92.001 77.25L87.749 77.25L87.749 84.75L92.001 84.75Z" fill="#ffffff" fill-rule="evenodd"/>
+</g>
+<g class="bevel" clip-path="url(#clip9)">
 <path d="M281 72L59 72L59 77L281 77Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip9)">
 <path d="M306 97L89 97L59 77L59 72L281 72L281 77L59 77" stroke="#000000" stroke-width="0.1"/>
 <path d="M92.001 77.25L87.749 77.25L87.749 84.75L92.001 84.75Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 47L523 47L553 67L331 67L331 72ZM519.999 66.75L524.251 66.75L524.251 59.25L519.999 59.25Z" fill="#ffffff" fill-rule="evenodd"/>
+</g>
+<g class="bevel" clip-path="url(#clip9)">
 <path d="M331 72L553 72L553 67L331 67Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip9)">
 <path d="M306 47L523 47L553 67L553 72L331 72L331 67L553 67" stroke="#000000" stroke-width="0.1"/>
 <path d="M519.999 66.75L524.251 66.75L524.251 59.25L519.999 59.25Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M454 72L454 67" stroke="#000000" stroke-width="0.1"/>

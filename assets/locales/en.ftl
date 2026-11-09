@@ -217,6 +217,9 @@ screen-button =
 screen-zoom-correction = Zoom correction factor (%)
 screen-zoom-correction-tooltip =
     .title = Adjust the factor until the on-screen ruler matches a real ruler. This makes 100% zoom show pages at their actual size
+screen-3d = 3D
+screen-3d-tooltip =
+    .title = Show a 3D model that you can rotate, move and zoom
 
 ## OpenType features
 
@@ -303,9 +306,6 @@ save-error = { $file } could not be drawn: { $message }
 
 ## Astrolabe tab
 
-astrolabe-3d = 3D
-astrolabe-3d-tooltip =
-    .title = Show a 3D model of the astrolabe that you can rotate, move and zoom
 astrolabe-exploded = Exploded view
 astrolabe-exploded-tooltip =
     .title = Separate the parts into layers

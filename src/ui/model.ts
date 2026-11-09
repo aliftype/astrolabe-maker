@@ -68,11 +68,8 @@ export interface ModelPart {
    * upright.
    */
   standsAt?: number;
-  /**
-   * The width of the bevel along the line through the pivot, if the part's edges there are bevelled: the shapes of its
-   * page that lie within it slope down to the line, leaving BEVEL_EDGE of the part's thickness there.
-   */
-  bevelWidth?: number;
+  /** Horizontal offset from the first page, in points. */
+  offset?: number;
 }
 
 /** Saved camera target in points and direction from the target, both in [x, y, z] order. */
@@ -554,29 +551,26 @@ function disposeMaterial(material: MeshStandardMaterial): void {
 
 /**
  * Returns a part of the model, its shape as thick as the part, and its faces with their pages drawn whole: the front
- * one if it shows, and the back one if the part has one. The shapes of a bevel slope down to the line through the
- * pivot, and so does the face on them.
+ * one if it shows, and the back one if the part has one. The strips of its bevels slope down to their edges, and so
+ * does the face on them.
  */
 async function buildPart(part: ModelPart, renderer: WebGLRenderer): Promise<BuiltPart> {
-  const shapes = filledShapes(part.shape);
-  const { bevelWidth } = part;
-  const bevels = shapes.filter(
-    (shape) => bevelWidth !== undefined && shape.getPoints().every(({ y }) => Math.abs(y - 396) <= bevelWidth),
-  );
-  const solids = shapes.filter((shape) => !bevels.includes(shape));
+  const { solids, bevels } = filledShapes(part.shape);
+  const strips = bevels.map(({ shape }) => shape);
+  const edges = bevels.map(({ edge }) => edge);
   const depth = part.thickness - BEVEL_EDGE;
   const isFilm = Boolean(part.isFilm);
   const extrude = (of: Shape[]) =>
     new ExtrudeGeometry(of, { depth: part.thickness, bevelEnabled: false, curveSegments: CURVE_SEGMENTS });
   const geometries = [extrude(solids)];
-  if (bevels.length) geometries.push(lowerAlongPivot(extrude(bevels), part.thickness, depth));
+  if (strips.length) geometries.push(slopeBevel(extrude(strips), edges, part.thickness, depth));
   const flat = onPage(...geometries.map((geometry) => new Mesh(geometry, isFilm ? film : brass)));
   const placed = new Group().add(part.standsAt === undefined ? flat : standing(flat, part.standsAt));
   const faces: Face[] = [];
   if (part.face) {
     const onSolids = new ShapeGeometry(solids, CURVE_SEGMENTS);
-    const geometry = bevels.length
-      ? mergeGeometries([onSolids, lowerAlongPivot(new ShapeGeometry(bevels, CURVE_SEGMENTS), 0, depth)])!
+    const geometry = strips.length
+      ? mergeGeometries([onSolids, slopeBevel(new ShapeGeometry(strips, CURVE_SEGMENTS), edges, 0, depth)])!
       : onSolids;
     const face = await buildFace(geometry, part.face, isFilm, renderer);
     face.mesh.position.z = part.thickness;
@@ -584,15 +578,18 @@ async function buildPart(part: ModelPart, renderer: WebGLRenderer): Promise<Buil
     faces.push(face);
   }
   if (part.backFace) {
-    // Turn the back page around to face outwards.
-    const geometry = new ShapeGeometry(filledShapes(part.backFace), CURVE_SEGMENTS);
+    // Rotate the back around the page centre. Account for the difference from Letter width, where the centre is at x
+    // = 306.
+    const { solids, bevels } = filledShapes(part.backFace);
+    const geometry = new ShapeGeometry([...solids, ...bevels.map(({ shape }) => shape)], CURVE_SEGMENTS);
     const back = await buildFace(geometry, part.backFace, isFilm, renderer);
     const turned = new Group().add(onPage(back.mesh));
     turned.rotation.y = Math.PI;
+    turned.position.x = Number(/viewBox="0 0 ([\d.]+)/.exec(part.backFace)?.[1] ?? 612) - 612;
     placed.add(turned);
     faces.push(back);
   }
-  placed.position.z = part.base;
+  placed.position.set(part.offset ?? 0, 0, part.base);
   if (part.facesBack) placed.rotation.y = Math.PI;
   return { part, placed, faces };
 }
@@ -602,24 +599,48 @@ function isSamePart(a: ModelPart, b: ModelPart): boolean {
   return (Object.keys({ ...a, ...b }) as (keyof ModelPart)[]).every((key) => a[key] === b[key]);
 }
 
-/** Treat white and grey fills as solid material. */
-function filledShapes(page: string): Shape[] {
-  // Remove lines and text before parsing; they make up most of the page.
-  const solid = page.replace(/<path [^>]*>/g, (path) => (/ fill="#(ffffff|b3b3b3)"/.test(path) ? path : ''));
-  return loader.parse(solid).paths.flatMap((path) => path.toShapes());
+/** The first side of the strip marks the edge of the bevel. */
+interface Bevel {
+  shape: Shape;
+  edge: [Vector2, Vector2];
 }
 
 /**
- * Returns a geometry with the points at a height on the line through the pivot lowered by a depth, which slopes the
- * tops of its shapes there down to the line.
+ * Returns the shapes of a page where it is filled white or grey, but for the white paper under its registration marks:
+ * the solid ones, and the strips of bevels, which the page draws in groups of the class bevel.
  */
-function lowerAlongPivot<T extends BufferGeometry>(geometry: T, height: number, depth: number): T {
+function filledShapes(page: string): { solids: Shape[]; bevels: Bevel[] } {
+  // Skip lines, text and registration marks before parsing. They account for most of the SVG.
+  const solid = page
+    .replace(/<g class="registration-marks">[^]*?<\/g>/, '')
+    .replace(/<path [^>]*>/g, (path) => (/ fill="#(ffffff|b3b3b3)"/.test(path) ? path : ''));
+  const solids: Shape[] = [];
+  const bevels: Bevel[] = [];
+  for (const path of loader.parse(solid).paths) {
+    if ((path.userData?.node as Element | undefined)?.closest('.bevel')) {
+      const [from, to] = path.subPaths[0].getPoints();
+      bevels.push(...path.toShapes().map((shape): Bevel => ({ shape, edge: [from, to] })));
+    } else {
+      solids.push(...path.toShapes());
+    }
+  }
+  return { solids, bevels };
+}
+
+/** Lower the vertices along the selected edges to form a bevel. */
+function slopeBevel<T extends BufferGeometry>(geometry: T, edges: Bevel['edge'][], height: number, depth: number): T {
   const position = geometry.getAttribute('position');
+  const point = new Vector2();
   for (let i = 0; i < position.count; i++) {
     // Compare to 0.01 point because the mesh stores 32-bit floats.
-    if (Math.abs(position.getY(i) - 396) < 0.01 && Math.abs(position.getZ(i) - height) < 0.01) {
-      position.setZ(i, height - depth);
-    }
+    if (Math.abs(position.getZ(i) - height) >= 0.01) continue;
+    point.set(position.getX(i), position.getY(i));
+    const isOnEdge = edges.some(([from, to]) => {
+      const along = to.clone().sub(from);
+      const fraction = MathUtils.clamp(point.clone().sub(from).dot(along) / along.lengthSq(), 0, 1);
+      return point.distanceTo(from.clone().addScaledVector(along, fraction)) < 0.01;
+    });
+    if (isOnEdge) position.setZ(i, height - depth);
   }
   geometry.computeVertexNormals();
   return geometry;

@@ -21,11 +21,19 @@
 <path d="M331 296A25 25 0 0 1 306 321" stroke="#000000" stroke-width="0.1"/>
 <path d="M281 296A25 25 0 0 1 306 271" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 321L89 321L59 301L281 301L281 296ZM92.001 301.25L87.749 301.25L87.749 308.75L92.001 308.75Z" fill="#ffffff" fill-rule="evenodd"/>
+</g>
+<g class="bevel" clip-path="url(#clip0)">
 <path d="M281 296L59 296L59 301L281 301Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip0)">
 <path d="M306 321L89 321L59 301L59 296L281 296L281 301L59 301" stroke="#000000" stroke-width="0.1"/>
 <path d="M92.001 301.25L87.749 301.25L87.749 308.75L92.001 308.75Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 271L523 271L553 291L331 291L331 296ZM519.999 290.75L524.251 290.75L524.251 283.25L519.999 283.25Z" fill="#ffffff" fill-rule="evenodd"/>
+</g>
+<g class="bevel" clip-path="url(#clip0)">
 <path d="M331 296L553 296L553 291L331 291Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip0)">
 <path d="M306 271L523 271L553 291L553 296L331 296L331 291L553 291" stroke="#000000" stroke-width="0.1"/>
 <path d="M519.999 290.75L524.251 290.75L524.251 283.25L519.999 283.25Z" stroke="#000000" stroke-width="0.1"/>
 <path d="M478 296L478 291" stroke="#000000" stroke-width="0.1"/>
@@ -88,10 +96,18 @@
 <path d="M331 496A25 25 0 0 1 306 521" stroke="#000000" stroke-width="0.1"/>
 <path d="M281 496A25 25 0 0 1 306 471" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 521L112 521L82 501L281 501L281 496Z" fill="#ffffff"/>
+</g>
+<g class="bevel" clip-path="url(#clip1)">
 <path d="M281 496L82 496L82 501L281 501Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip1)">
 <path d="M306 521L112 521L82 501L82 496L281 496L281 501L82 501" stroke="#000000" stroke-width="0.1"/>
 <path d="M306 471L500 471L530 491L331 491L331 496Z" fill="#ffffff"/>
+</g>
+<g class="bevel" clip-path="url(#clip1)">
 <path d="M331 496L530 496L530 491L331 491Z" fill="#ffffff"/>
+</g>
+<g clip-path="url(#clip1)">
 <path d="M306 471L500 471L530 491L530 496L331 496L331 491L530 491" stroke="#000000" stroke-width="0.1"/>
 <path d="M502.57 496L502.57 491" stroke="#000000" stroke-width="0.1"/>
 <path d="M498.917 496L498.917 491" stroke="#000000" stroke-width="0.1"/>

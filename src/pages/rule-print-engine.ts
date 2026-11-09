@@ -32,7 +32,7 @@ export const ALIDADE_THICKNESS = 2 * MM;
 /** Shared thickness of the plates, sights, washer and wedge. */
 export const PLATE_THICKNESS = 1.5 * MM;
 /** The bevel spans one fifth of the arm width along the fiducial edge, as on Kufic alidades. */
-export const BEVEL_WIDTH = 5;
+const BEVEL_WIDTH = 5;
 /** The tab width and slot length are 30% of the arm width (Oxford 50934). */
 const SIGHT_TAB_WIDTH = 7.5;
 /** Allow for the washer, wedge slot and 5 mm of pin beyond the slot. */
@@ -150,8 +150,11 @@ function traceSightSlot(ctx: GraphicsContext, sight: Sight, direction: 1 | -1, s
 }
 
 /**
- * Direction 1 extends right and −1 left. Side 1 lies below the axis and −1 above. Trace the bevel separately,
- * starting at the fiducial edge. Keep the pivot hole and sight slot clear.
+ * Direction 1 extends the arm to the right and −1 to the left. Side 1 puts it below the axis and −1 above. Stop the
+ * fill inside the pivot before the pin hole.
+ *
+ * Draw the bevel separately, starting its outline along the fiducial edge. The 3D view slopes the bevel down to this
+ * edge.
  */
 function buildArm(ctx: GraphicsContext, length: number, direction: 1 | -1, side: 1 | -1, sight?: Sight): void {
   const bevel = BEVEL_WIDTH * side;
@@ -167,7 +170,9 @@ function buildArm(ctx: GraphicsContext, length: number, direction: 1 | -1, side:
   ctx.fill(sight ? 'evenodd' : 'nonzero');
   ctx.beginPath();
   traceRectangle(ctx, 25 * direction, 0, length * direction, bevel);
+  ctx.className = 'bevel';
   ctx.fill();
+  ctx.className = null;
   ctx.fillStyle = '#000000';
   ctx.beginPath();
   ctx.moveTo(0, 25 * side);

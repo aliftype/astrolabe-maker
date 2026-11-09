@@ -15,6 +15,7 @@ import {
   replaceFamily,
 } from '../graphics/font.ts';
 import { PAPER_SIZES } from '../graphics/graphics-context.ts';
+import { PLATE_THICKNESS } from '../pages/rule-print-engine.ts';
 import {
   type City,
   type CitySearch,
@@ -30,6 +31,7 @@ import {
   PAGES_CONTROLS,
   PARTS_CONTROLS,
   type PlacesControl,
+  SCREEN_CONTROLS,
   SIGNATURE_CONTROLS,
 } from './controls.ts';
 import {
@@ -44,7 +46,7 @@ import {
 } from './l10n.ts';
 import type { MessageId } from './messages.ts';
 import type { CameraView, FaceView, ModelPart } from './model.ts';
-import { type Page, type Tab, allPages, createTabs, includedPages } from './pages.ts';
+import { type Page, type Tab, allPages, createTabs, includedPages, pageParts } from './pages.ts';
 import { PRESETS, applyPreset } from './presets.ts';
 import { applySavedSettings, createDefaultAstrolabe, collectSavedSettings } from './settings.ts';
 import { version } from '../../package.json';
@@ -258,47 +260,96 @@ function pageAt(index: number): SVGSVGElement | null | undefined {
   return preview.children[index]?.querySelector('svg');
 }
 
-/** Find the face nearest the preview centre. */
+/**
+ * Horizontal page offsets in points, measured from the first page. Include the gap at the current zoom. Offsets are
+ * negative in a right-to-left layout.
+ */
+function pageOffsets(pages: Page[]): number[] {
+  const style = getComputedStyle(preview);
+  const gap = parseFloat(style.columnGap) / (CSS_PIXELS_PER_POINT * zoom * zoomCorrection);
+  const step = (style.direction === 'rtl' ? -1 : 1) * (PAPER_SIZES[astrolabe.paperSize].width + gap);
+  return pages.map((_, i) => i * step);
+}
+
+/**
+ * Map horizontal coordinates between the preview and the model. Offset each part from the first page. Mirror the
+ * reverse side about the midpoint of the preceding page, at x = 306 on Letter paper.
+ */
+function placeInModel(
+  pages: Page[],
+  offsets: number[],
+  index: number,
+): { isBack: boolean; depth: number; toView: (x: number) => number; fromView: (x: number) => number } {
+  const page = pages[index];
+  const [shift, isBack, depth] =
+    page.depth !== undefined
+      ? [0, Boolean(page.isBack), page.depth]
+      : page.isBackSide
+        ? [612 - PAPER_SIZES[astrolabe.paperSize].width - offsets[index - 1], true, 0]
+        : [offsets[index], false, PLATE_THICKNESS];
+  return { isBack, depth, toView: (x) => x + shift, fromView: (x) => x - shift };
+}
+
+/** Find the page nearest the centre of the preview and the point on its model face under that centre. */
 function faceInMiddle(): FaceView | undefined {
   const { left, top, width, height } = preview.getBoundingClientRect();
   const [x, y] = [left + width / 2, top + height / 2];
+  const offsets = pageOffsets(shownPages);
   let nearest: { distance: number; view: FaceView } | undefined;
-  shownPages.forEach(({ isBack = false, depth }, i) => {
+  shownPages.forEach((_, i) => {
     const svg = pageAt(i);
-    if (!svg || depth === undefined) return;
+    if (!svg) return;
     const rect = svg.getBoundingClientRect();
     const distance = Math.hypot(Math.max(rect.left - x, 0, x - rect.right), Math.max(rect.top - y, 0, y - rect.bottom));
     if (nearest && nearest.distance <= distance) return;
     const point = new DOMPoint(x, y).matrixTransform(pageMatrix(svg).inverse());
-    nearest = { distance, view: { isBack, x: point.x, y: point.y, depth } };
+    const { isBack, depth, toView } = placeInModel(shownPages, offsets, i);
+    nearest = { distance, view: { isBack, x: toView(point.x), y: point.y, depth } };
   });
   return nearest?.view;
 }
 
 /**
- * Scrolls the preview to centre a point on an astrolabe face's page, or as near as the pages reach, and returns the
- * face with the point of its page in the middle then.
+ * Scroll the requested point into the centre of the preview. If scrolling stops at an edge, return the point actually
+ * shown there.
  */
-function scrollToFace({ isBack, x, y, depth }: FaceView): FaceView | undefined {
-  const svg = pageAt(shownPages.findIndex((page) => page.depth !== undefined && Boolean(page.isBack) === isBack));
+function scrollToFace({ isBack, x, y }: FaceView): FaceView | undefined {
+  const width = PAPER_SIZES[astrolabe.paperSize].width;
+  const offsets = pageOffsets(shownPages);
+  const places = shownPages.map((_, i) => placeInModel(shownPages, offsets, i));
+  // Horizontal distance outside the page.
+  const distanceTo = (i: number) => Math.max(-places[i].fromView(x), 0, places[i].fromView(x) - width);
+  let index = -1;
+  places.forEach((place, i) => {
+    if (place.isBack !== isBack || !pageAt(i)) return;
+    if (index < 0 || distanceTo(i) < distanceTo(index)) index = i;
+  });
+  const svg = pageAt(index);
   if (!svg) return undefined;
-  const point = new DOMPoint(x, y).matrixTransform(pageMatrix(svg));
-  const { left, top, width, height } = preview.getBoundingClientRect();
-  preview.scrollBy(point.x - left - width / 2, point.y - top - height / 2);
-  const middle = new DOMPoint(left + width / 2, top + height / 2).matrixTransform(pageMatrix(svg).inverse());
-  return { isBack, x: middle.x, y: middle.y, depth };
+  const { depth, toView, fromView } = places[index];
+  const point = new DOMPoint(fromView(x), y).matrixTransform(pageMatrix(svg));
+  const { left, top, width: shownWidth, height } = preview.getBoundingClientRect();
+  preview.scrollBy(point.x - left - shownWidth / 2, point.y - top - height / 2);
+  const middle = new DOMPoint(left + shownWidth / 2, top + height / 2).matrixTransform(pageMatrix(svg).inverse());
+  return { isBack, x: toView(middle.x), y: middle.y, depth };
 }
 
 /**
- * Preserve the zoom and centre when changing views. On return to 2D, show the face nearest the camera. Keep the old
- * view until the replacement is ready.
+ * Keep the zoom and centre point when switching between pages and 3D. Remember the model's orientation. On return,
+ * show the face nearest the camera and align the model with the pages before removing it. Keep the old view visible
+ * until the new one is ready.
  */
 function render(): void {
   const pages = includedPages([activeTab]);
   const added =
     activeTab === shownTab ? pages.find((page) => !shownPages.some(({ file }) => file === page.file)) : undefined;
   const hadModel = shownPages.some((page) => 'createModel' in page);
-  const modelPage = pages.find((page) => 'createModel' in page);
+  // For tabs without a dedicated model, show the parts in their positions on the page.
+  const modelPage: Page | undefined =
+    pages.find((page) => 'createModel' in page) ??
+    (astrolabe.showIn3D && pages.length
+      ? { file: 'PageParts', createModel: () => pageParts(pages, pageOffsets(pages)) }
+      : undefined);
   const hasModel = modelPage !== undefined;
   const viewChanged = activeTab === shownTab && hasModel !== hadModel;
   clearTimeout(modelTimer);
@@ -308,9 +359,9 @@ function render(): void {
   if (viewChanged && hasModel) view = faceInMiddle();
   // Keep the current page view if the model has not been drawn yet.
   else if (outgoingModel) view = modelView?.faceView();
-  [shownTab, shownPages] = [activeTab, pages];
+  [shownTab, shownPages] = [activeTab, modelPage ? [modelPage] : pages];
   resetRotationButton.disabled = !hasModel;
-  if (modelPage) {
+  if (modelPage && 'createModel' in modelPage) {
     if (!hadModel) modelFigure = Object.assign(document.createElement('figure'), { className: 'model' });
     showModelPage(modelFigure!, modelPage.createModel, view);
     return;
@@ -751,6 +802,7 @@ signatureTemplate.closest('label')!.after(...SIGNATURE_CONTROLS.map(createContro
 inscriptionLanguage.closest('label')!.after(...NUMERALS_CONTROLS.map(createControl));
 document.querySelector('#partsHeading')!.after(...PARTS_CONTROLS.map(createControl));
 document.querySelector('#pagesHeading')!.after(...PAGES_CONTROLS.map(createControl));
+zoomCorrectionField.closest('label')!.after(...SCREEN_CONTROLS.map(createControl));
 
 for (const select of [
   ...document.querySelectorAll('select:not(.menu select)'),

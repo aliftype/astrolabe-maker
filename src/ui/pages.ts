@@ -41,6 +41,13 @@ export type Page = {
   isBack?: boolean;
   /** Position along the model's axis for an assembled face. */
   depth?: number;
+  /**
+   * Overrides for the page's 3D part. By default, the part is a 1.5 mm solid with the page on its face, positioned
+   * where the page lies.
+   */
+  part?: () => Partial<ModelPart>;
+  /** Back of the preceding part. */
+  isBackSide?: boolean;
 } & ({ createPage: () => string } | { createModel: () => ModelPart[] });
 
 export interface Tab {
@@ -54,15 +61,13 @@ export interface Tab {
   pages: Page[];
 }
 
-/**
- * Returns the pages of the plates: the plate for the location, or a page for each side of the plates of a range, named
- * by the plate's number and the side, a or b.
- */
+/** Draw one page per plate side. In a set, label the sides a and b under the same plate number. */
 function platePages(fonts: FontFaceSet, astrolabe: Astrolabe): Page[] {
   return FrontPrintEngine.plateSides(astrolabe).map((side, i) => ({
     file:
       astrolabe.plateMode === 'one' ? 'AstrolabePlate.svg' : `AstrolabePlate${Math.floor(i / 2) + 1}${'ab'[i % 2]}.svg`,
     createPage: () => FrontPrintEngine.createPlate(fonts, side),
+    isBackSide: i % 2 === 1,
   }));
 }
 
@@ -84,8 +89,8 @@ function assembly(astrolabe: Astrolabe, parts: ((part: Astrolabe) => string)[]):
 const SIGHT_TOP = 0.01 * MM;
 
 /**
- * Centre the parts on the pivot. Fit the sights into the alidade, place the washer and wedge above the rule and keep
- * the mater together in the exploded view.
+ * Centre the parts on the pivot and omit registration marks. Keep the base, retaining ring and limb together when
+ * exploding the model. Show the pin slot between the washer and the projecting end of the shaft.
  */
 function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
   const part = withSettings(astrolabe, { showRegistrationMarks: false, paperSize: 'letter' });
@@ -94,7 +99,8 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
   const alidade = RulePrintEngine.createAlidade(fonts, part);
   const ring = FrontPrintEngine.createRing(fonts, part);
   const limb = FrontPrintEngine.createLimb(fonts, part);
-  const plate = FrontPrintEngine.createPlate(fonts, FrontPrintEngine.plateSides(part)[0]);
+  const [sideA, sideB] = FrontPrintEngine.plateSides(part);
+  const plate = FrontPrintEngine.createPlate(fonts, sideA);
   const rete = RetePrintEngine.createRete(fonts, part);
   const rule = RulePrintEngine.createRule(fonts, part);
   const { pin, head, shaft, slottedShaft, slotLength, washer, wedge, wedgeHeight } = RulePrintEngine.createPinParts(
@@ -120,7 +126,6 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
       layer: -1,
       thickness: RulePrintEngine.ALIDADE_THICKNESS,
       facesBack: true,
-      bevelWidth: RulePrintEngine.BEVEL_WIDTH,
     },
     ...RulePrintEngine.createSightParts(fonts, part).map(({ page, standsAt }) => ({
       shape: page,
@@ -141,7 +146,14 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
     },
     { shape: ring, face: ring, base: 1.5 * MM, thickness: 1.5 * MM },
     { shape: FrontPrintEngine.createLimbShape(fonts, part), face: limb, base: 3 * MM, thickness: 1.5 * MM },
-    { shape: plate, face: plate, base: 1.5 * MM, layer: 1, thickness: 1.5 * MM },
+    {
+      shape: plate,
+      face: plate,
+      backFace: sideB && FrontPrintEngine.createPlate(fonts, sideB),
+      base: 1.5 * MM,
+      layer: 1,
+      thickness: 1.5 * MM,
+    },
     {
       shape: isFilm ? RetePrintEngine.createFilmShape(fonts, part) : rete,
       face: rete,
@@ -150,7 +162,7 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
       thickness: 1.5 * MM,
       isFilm,
     },
-    { shape: rule, face: rule, base: 4.5 * MM, layer: 3, thickness: 2 * MM, bevelWidth: RulePrintEngine.BEVEL_WIDTH },
+    { shape: rule, face: rule, base: 4.5 * MM, layer: 3, thickness: 2 * MM },
     { shape: washer, face: washer, base: 6.5 * MM, layer: 4, thickness: RulePrintEngine.PLATE_THICKNESS },
     { shape: wedge, face: wedge, base: 8 * MM, layer: 5, thickness: wedgeHeight },
   ];
@@ -203,9 +215,18 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
       icon: frontIcon,
       controls: FRONT_CONTROLS,
       pages: [
-        { file: 'AstrolabeMater.svg', createPage: () => FrontPrintEngine.createMater(fonts, astrolabe) },
+        {
+          file: 'AstrolabeMater.svg',
+          createPage: () => FrontPrintEngine.createMater(fonts, astrolabe),
+          // Engrave both faces of the base.
+          part: () => ({ backFace: BackPrintEngine.createBack(fonts, astrolabe) }),
+        },
         { file: 'AstrolabeRing.svg', createPage: () => FrontPrintEngine.createRing(fonts, astrolabe) },
-        { file: 'AstrolabeLimb.svg', createPage: () => FrontPrintEngine.createLimb(fonts, astrolabe) },
+        {
+          file: 'AstrolabeLimb.svg',
+          createPage: () => FrontPrintEngine.createLimb(fonts, astrolabe),
+          part: () => ({ shape: FrontPrintEngine.createLimbShape(fonts, astrolabe) }),
+        },
       ],
     },
     {
@@ -213,7 +234,14 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
       button: 'tab-back-button',
       icon: backIcon,
       controls: BACK_CONTROLS,
-      pages: [{ file: 'AstrolabeBack.svg', createPage: () => BackPrintEngine.createBack(fonts, astrolabe) }],
+      pages: [
+        {
+          file: 'AstrolabeBack.svg',
+          createPage: () => BackPrintEngine.createBack(fonts, astrolabe),
+          // Turn the back plate over to show the womb.
+          part: () => ({ backFace: FrontPrintEngine.createMater(fonts, astrolabe) }),
+        },
+      ],
     },
     {
       name: 'tab-plates',
@@ -236,7 +264,17 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
       button: 'tab-rete-button',
       icon: reteIcon,
       controls: RETE_CONTROLS,
-      pages: [{ file: 'AstrolabeRete.svg', createPage: () => RetePrintEngine.createRete(fonts, astrolabe) }],
+      pages: [
+        {
+          file: 'AstrolabeRete.svg',
+          createPage: () => RetePrintEngine.createRete(fonts, astrolabe),
+          // The modern rete prints on clear film.
+          part: () =>
+            astrolabe.reteType === 'modern'
+              ? { shape: RetePrintEngine.createFilmShape(fonts, astrolabe), isFilm: true }
+              : {},
+        },
+      ],
     },
     {
       name: 'tab-rulers',
@@ -248,16 +286,19 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
           file: 'AstrolabeRules.svg',
           createPage: () => RulePrintEngine.createCombinedSheet(fonts, astrolabe),
           included: () => !astrolabe.hasRulerSheetsOfTen,
+          part: () => ({ thickness: RulePrintEngine.ALIDADE_THICKNESS }),
         },
         {
           file: 'AstrolabeRulesSheet.svg',
           createPage: () => RulePrintEngine.buildRulesSheet(fonts, astrolabe),
           included: () => astrolabe.hasRulerSheetsOfTen,
+          part: () => ({ thickness: RulePrintEngine.ALIDADE_THICKNESS }),
         },
         {
           file: 'AstrolabeAlidadeSheet.svg',
           createPage: () => RulePrintEngine.buildAlidadeSheet(fonts, astrolabe, astrolabe.counterChanged),
           included: () => astrolabe.hasRulerSheetsOfTen,
+          part: () => ({ thickness: RulePrintEngine.ALIDADE_THICKNESS }),
         },
         {
           file: 'AstrolabeSightsSheet.svg',
@@ -357,4 +398,30 @@ export function includedPages(tabs: Tab[]): Page[] {
 
 export function allPages(tabs: Tab[]): Page[] {
   return includedPages(ALL.map((name) => tabs.find((tab) => tab.name === name)!));
+}
+
+/**
+ * Returns the parts that pages draw, each where its page lies on the screen: at an offset in points to the right of
+ * the first page, in the row of pages. A part is its page's solid, 1.5 mm thick, with the page on its face and the
+ * page of its other side, if the next is one, on its back, and what the page's part has besides.
+ */
+export function pageParts(pages: Page[], offsets: number[]): ModelPart[] {
+  return pages.flatMap((page, i) => {
+    if (!('createPage' in page) || page.isBackSide) return [];
+    const next = pages[i + 1];
+    const otherSide = next?.isBackSide && 'createPage' in next ? { backFace: next.createPage() } : {};
+    const part = page.part?.() ?? {};
+    const face = part.face ?? page.createPage();
+    return [
+      {
+        shape: face,
+        thickness: RulePrintEngine.PLATE_THICKNESS,
+        ...otherSide,
+        ...part,
+        face,
+        base: 0,
+        offset: offsets[i],
+      },
+    ];
+  });
 }
