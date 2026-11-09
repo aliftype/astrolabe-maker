@@ -31,6 +31,8 @@ import { plateSides } from './front-print-engine.ts';
 export const ALIDADE_THICKNESS = 2 * MM;
 /** Shared thickness of the plates, sights, washer and wedge. */
 export const PLATE_THICKNESS = 1.5 * MM;
+/** The bevel spans one fifth of the arm width along the fiducial edge, as on Kufic alidades. */
+export const BEVEL_WIDTH = 5;
 /** The tab width and slot length are 30% of the arm width (Oxford 50934). */
 const SIGHT_TAB_WIDTH = 7.5;
 /** Allow for the washer, wedge slot and 5 mm of pin beyond the slot. */
@@ -148,29 +150,33 @@ function traceSightSlot(ctx: GraphicsContext, sight: Sight, direction: 1 | -1, s
 }
 
 /**
- * Draw the arm to the right for direction 1 and left for −1. Side 1 puts it below the axis and −1 above. Keep the
- * pivot hole clear and cut a sight slot on alidade arms.
+ * Direction 1 extends right and −1 left. Side 1 lies below the axis and −1 above. Trace the bevel separately,
+ * starting at the fiducial edge. Keep the pivot hole and sight slot clear.
  */
 function buildArm(ctx: GraphicsContext, length: number, direction: 1 | -1, side: 1 | -1, sight?: Sight): void {
+  const bevel = BEVEL_WIDTH * side;
   ctx.beginPath();
   ctx.moveTo(0, 25 * side);
   ctx.lineTo((length - 30) * direction, 25 * side);
-  ctx.lineTo(length * direction, 5 * side);
-  ctx.lineTo(length * direction, 0);
+  ctx.lineTo(length * direction, bevel);
+  ctx.lineTo(25 * direction, bevel);
   ctx.lineTo(25 * direction, 0);
   ctx.closePath();
   if (sight) traceSightSlot(ctx, sight, direction, side);
   ctx.fillStyle = '#ffffff';
   ctx.fill(sight ? 'evenodd' : 'nonzero');
+  ctx.beginPath();
+  traceRectangle(ctx, 25 * direction, 0, length * direction, bevel);
+  ctx.fill();
   ctx.fillStyle = '#000000';
   ctx.beginPath();
   ctx.moveTo(0, 25 * side);
   ctx.lineTo((length - 30) * direction, 25 * side);
-  ctx.lineTo(length * direction, 5 * side);
+  ctx.lineTo(length * direction, bevel);
   ctx.lineTo(length * direction, 0);
   ctx.lineTo(25 * direction, 0);
-  ctx.lineTo(25 * direction, 5 * side);
-  ctx.lineTo(length * direction, 5 * side);
+  ctx.lineTo(25 * direction, bevel);
+  ctx.lineTo(length * direction, bevel);
   ctx.stroke();
   if (sight) {
     ctx.beginPath();

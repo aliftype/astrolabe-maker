@@ -120,6 +120,7 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
       layer: -1,
       thickness: RulePrintEngine.ALIDADE_THICKNESS,
       facesBack: true,
+      bevelWidth: RulePrintEngine.BEVEL_WIDTH,
     },
     ...RulePrintEngine.createSightParts(fonts, part).map(({ page, standsAt }) => ({
       shape: page,
@@ -149,7 +150,7 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
       thickness: 1.5 * MM,
       isFilm,
     },
-    { shape: rule, face: rule, base: 4.5 * MM, layer: 3, thickness: 2 * MM },
+    { shape: rule, face: rule, base: 4.5 * MM, layer: 3, thickness: 2 * MM, bevelWidth: RulePrintEngine.BEVEL_WIDTH },
     { shape: washer, face: washer, base: 6.5 * MM, layer: 4, thickness: RulePrintEngine.PLATE_THICKNESS },
     { shape: wedge, face: wedge, base: 8 * MM, layer: 5, thickness: wedgeHeight },
   ];

@@ -1,5 +1,6 @@
 import {
   Box2,
+  type BufferGeometry,
   CanvasTexture,
   ExtrudeGeometry,
   Group,
@@ -30,6 +31,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MM } from '../graphics/graphics-context.ts';
 
 /**
@@ -66,6 +68,11 @@ export interface ModelPart {
    * upright.
    */
   standsAt?: number;
+  /**
+   * The width of the bevel along the line through the pivot, if the part's edges there are bevelled: the shapes of its
+   * page that lie within it slope down to the line, leaving BEVEL_EDGE of the part's thickness there.
+   */
+  bevelWidth?: number;
 }
 
 /** Saved camera target in points and direction from the target, both in [x, y, z] order. */
@@ -83,6 +90,8 @@ const PIXELS_PER_POINT = 4;
 const TEXTURE_SIZE = 4096;
 /** Samples per curve on the outline. */
 const CURVE_SEGMENTS = 64;
+/** Thickness left at the bevelled edge. */
+const BEVEL_EDGE = 0.5 * MM;
 /** Front view. */
 const FRONT = new Vector3(0, 0, 1);
 /** Rear view. */
@@ -100,7 +109,7 @@ const loader = new SVGLoader();
 
 /** Full-face texture and an optional high-resolution patch for the visible area. */
 interface Face {
-  mesh: Mesh<ShapeGeometry, MeshStandardMaterial>;
+  mesh: Mesh<BufferGeometry, MeshStandardMaterial>;
   page: string;
   isFilm: boolean;
   /** Bounds in page coordinates. */
@@ -543,27 +552,41 @@ function disposeMaterial(material: MeshStandardMaterial): void {
   material.dispose();
 }
 
-/** Extrude each part to its thickness and apply the visible front and back textures. */
+/**
+ * Returns a part of the model, its shape as thick as the part, and its faces with their pages drawn whole: the front
+ * one if it shows, and the back one if the part has one. The shapes of a bevel slope down to the line through the
+ * pivot, and so does the face on them.
+ */
 async function buildPart(part: ModelPart, renderer: WebGLRenderer): Promise<BuiltPart> {
   const shapes = filledShapes(part.shape);
+  const { bevelWidth } = part;
+  const bevels = shapes.filter(
+    (shape) => bevelWidth !== undefined && shape.getPoints().every(({ y }) => Math.abs(y - 396) <= bevelWidth),
+  );
+  const solids = shapes.filter((shape) => !bevels.includes(shape));
+  const depth = part.thickness - BEVEL_EDGE;
   const isFilm = Boolean(part.isFilm);
-  const geometry = new ExtrudeGeometry(shapes, {
-    depth: part.thickness,
-    bevelEnabled: false,
-    curveSegments: CURVE_SEGMENTS,
-  });
-  const flat = onPage(new Mesh(geometry, isFilm ? film : brass));
+  const extrude = (of: Shape[]) =>
+    new ExtrudeGeometry(of, { depth: part.thickness, bevelEnabled: false, curveSegments: CURVE_SEGMENTS });
+  const geometries = [extrude(solids)];
+  if (bevels.length) geometries.push(lowerAlongPivot(extrude(bevels), part.thickness, depth));
+  const flat = onPage(...geometries.map((geometry) => new Mesh(geometry, isFilm ? film : brass)));
   const placed = new Group().add(part.standsAt === undefined ? flat : standing(flat, part.standsAt));
   const faces: Face[] = [];
   if (part.face) {
-    const face = await buildFace(shapes, part.face, isFilm, renderer);
+    const onSolids = new ShapeGeometry(solids, CURVE_SEGMENTS);
+    const geometry = bevels.length
+      ? mergeGeometries([onSolids, lowerAlongPivot(new ShapeGeometry(bevels, CURVE_SEGMENTS), 0, depth)])!
+      : onSolids;
+    const face = await buildFace(geometry, part.face, isFilm, renderer);
     face.mesh.position.z = part.thickness;
     flat.add(face.mesh);
     faces.push(face);
   }
   if (part.backFace) {
     // Turn the back page around to face outwards.
-    const back = await buildFace(filledShapes(part.backFace), part.backFace, isFilm, renderer);
+    const geometry = new ShapeGeometry(filledShapes(part.backFace), CURVE_SEGMENTS);
+    const back = await buildFace(geometry, part.backFace, isFilm, renderer);
     const turned = new Group().add(onPage(back.mesh));
     turned.rotation.y = Math.PI;
     placed.add(turned);
@@ -586,9 +609,29 @@ function filledShapes(page: string): Shape[] {
   return loader.parse(solid).paths.flatMap((path) => path.toShapes());
 }
 
-/** Returns a face of shapes with a page drawn whole on it, the shapes' points being the page's. */
-async function buildFace(shapes: Shape[], page: string, isFilm: boolean, renderer: WebGLRenderer): Promise<Face> {
-  const geometry = new ShapeGeometry(shapes, CURVE_SEGMENTS);
+/**
+ * Returns a geometry with the points at a height on the line through the pivot lowered by a depth, which slopes the
+ * tops of its shapes there down to the line.
+ */
+function lowerAlongPivot<T extends BufferGeometry>(geometry: T, height: number, depth: number): T {
+  const position = geometry.getAttribute('position');
+  for (let i = 0; i < position.count; i++) {
+    // Compare to 0.01 point because the mesh stores 32-bit floats.
+    if (Math.abs(position.getY(i) - 396) < 0.01 && Math.abs(position.getZ(i) - height) < 0.01) {
+      position.setZ(i, height - depth);
+    }
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/** Map the full page onto the face using page coordinates. */
+async function buildFace(
+  geometry: BufferGeometry,
+  page: string,
+  isFilm: boolean,
+  renderer: WebGLRenderer,
+): Promise<Face> {
   geometry.computeBoundingBox();
   const { min, max } = geometry.boundingBox!;
   const box = new Box2(new Vector2(min.x, min.y), new Vector2(max.x, max.y)).expandByScalar(2);
