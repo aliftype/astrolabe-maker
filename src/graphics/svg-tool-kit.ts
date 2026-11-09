@@ -73,12 +73,12 @@ export function clipPinHole(ctx: GraphicsContext, x = 0, y = 0): void {
   clipOutside(ctx, () => tracePinHole(ctx, x, y));
 }
 
-/** Marks a hole, by default for a pin: a circle with a small cross at its centre. */
+/** Limit the centre cross to half the hole diameter. */
 export function markHole(ctx: GraphicsContext, x: number, y: number, radius = ctx.pinHoleRadius): void {
   ctx.beginPath();
   ctx.arc(x, y, radius, 0, 2 * Math.PI);
   ctx.stroke();
-  markCentre(ctx, x, y);
+  markCentre(ctx, x, y, Math.min(6, radius));
 }
 
 /** Mark the pin hole at the origin. */
@@ -443,15 +443,16 @@ export function diamond(ctx: GraphicsContext, x: number, y: number): void {
 /** The radius of the hole in the throne for the shackle. */
 const SHACKLE_RADIUS = 7;
 
-/** Marks a centre with a small cross, six points across. */
-export function markCentre(ctx: GraphicsContext, x: number, y: number): void {
+/** Marks a centre with a small cross, six points across by default. */
+export function markCentre(ctx: GraphicsContext, x: number, y: number, width = 6): void {
+  const half = width / 2;
   ctx.beginPath();
-  ctx.moveTo(x, y + 3);
-  ctx.lineTo(x, y - 3);
+  ctx.moveTo(x, y + half);
+  ctx.lineTo(x, y - half);
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(x - 3, y);
-  ctx.lineTo(x + 3, y);
+  ctx.moveTo(x - half, y);
+  ctx.lineTo(x + half, y);
   ctx.stroke();
 }
 
