@@ -18,6 +18,9 @@
  * Ported from https://github.com/wymarc/astrolabe-generator/blob/c351afa/src/main/java/com/wymarc/astrolabe/generator/printengines/postscript/RetePrintEngine.java
  */
 
+import svgpath from 'svgpath';
+import longBulb from '../../assets/rete/hook-bulb-large.svg?raw';
+import shortBulb from '../../assets/rete/hook-bulb-small.svg?raw';
 import { Astrolabe } from '../astrolabe.ts';
 import { inscriptionText } from '../inscriptions.ts';
 import { insertKashida, stretch } from '../kashida.ts';
@@ -63,7 +66,7 @@ function indexMark(plateEdge: number): Point[] {
 }
 
 /**
- * Draws the Rete outlines, the classic rete's with the outlines of its star pointers, which are filled afterwards
+ * Draws the Rete outlines, the frame's with the outlines of its star pointers, which are filled afterwards
  */
 function buildRete(ctx: GraphicsContext, astrolabe: Astrolabe, pointers: Point[][] = []): void {
   const plateEdge = astrolabe.innerLimbRadius;
@@ -71,7 +74,7 @@ function buildRete(ctx: GraphicsContext, astrolabe: Astrolabe, pointers: Point[]
 
   // ==================== Create Rete ====================
 
-  if (reteType === 'classic') {
+  if (reteType !== 'modern') {
     const parts = indicatorLineFrame(astrolabe);
     // Double the stroke width because the fill covers the inner half. This leaves the same border as on the other
     // parts.
@@ -384,18 +387,27 @@ function indicatorLineFrame(astrolabe: Astrolabe): Part[] {
   ];
 }
 
+/** Wind outlines clockwise and holes anticlockwise with y up. */
+function oriented(polygon: Point[], isHole = false): Point[] {
+  const area = polygon.reduce((sum, { x, y }, i) => {
+    const next = polygon[(i + 1) % polygon.length];
+    return sum + x * next.y - next.x * y;
+  }, 0);
+  return area < 0 !== isHole ? polygon : polygon.toReversed();
+}
+
 /** Opposite winding cuts holes in the enclosing polygon. */
 function fillPolygons(ctx: GraphicsContext, polygons: Point[][]): void {
   tracePolygons(ctx, polygons);
   ctx.fill();
 }
 
-/** Trace polygons in coordinates relative to the rete centre with y up. */
-function tracePolygons(ctx: GraphicsContext, polygons: Point[][]): void {
+/** Trace polygons and open polylines relative to the rete centre, with y up. */
+function tracePolygons(ctx: GraphicsContext, polygons: Point[][], isClosed = true): void {
   ctx.beginPath();
   for (const polygon of polygons) {
     polygon.forEach(({ x, y }, i) => (i ? ctx.lineTo(x, -y) : ctx.moveTo(x, -y)));
-    ctx.closePath();
+    if (isClosed) ctx.closePath();
   }
 }
 
@@ -517,7 +529,7 @@ function spreadLabels(
   return places;
 }
 
-/** Centre the ink at the given point and keep the label upright. */
+/** Centre the ink on the point and orient the text along the line. Keep it upright unless a side is specified. */
 function fillInkCentredText(
   ctx: GraphicsContext,
   face: FontFamily,
@@ -525,11 +537,14 @@ function fillInkCentredText(
   text: string,
   at: Point,
   along: Point,
+  up?: Point,
 ): void {
   const shaped = shapeText(face, text, size);
   const { left, right, top, bottom } = shaped.inkBox();
-  // Upright: the tops of the letters point up, or left along a vertical line.
-  const isFlipped = along.x < -1e-9 || (Math.abs(along.x) <= 1e-9 && along.y < 0);
+  // For vertical text, upright means the tops of the letters face left.
+  const isFlipped = up
+    ? along.x * up.y - along.y * up.x < 0
+    : along.x < -1e-9 || (Math.abs(along.x) <= 1e-9 && along.y < 0);
   ctx.save();
   ctx.translate(at.x, -at.y);
   ctx.rotate(-Math.atan2(isFlipped ? -along.y : along.y, isFlipped ? -along.x : along.x));
@@ -581,9 +596,8 @@ function lineAlong(edge: Edge): {
 }
 
 /**
- * Writes a name bent around a centre at a bearing in degrees, centred between two radii, upright: the tops of the
- * letters point away from the centre in the upper half and toward it in the lower half. An Arabic name is bent as the
- * names on the ecliptic ring are.
+ * Centre the name between the two radii at the given bearing in degrees. Side 1 faces outwards and −1 inwards.
+ * Otherwise keep the text upright.
  */
 function writeBentName(
   ctx: GraphicsContext,
@@ -595,8 +609,8 @@ function writeBentName(
   outer: number,
   bearing: number,
   isArabic: boolean,
+  side: 1 | -1 = bearing < 90 || bearing > 270 ? 1 : -1,
 ): void {
-  const side = bearing < 90 || bearing > 270 ? 1 : -1;
   const { baselineRadius } = SVGToolKit.fitLabelsInBand(face, [name], inner, outer, 2 * Math.PI, 1, size, side);
   writeBentNameAtRadius(ctx, face, size, name, centre, baselineRadius, bearing, side, isArabic);
 }
@@ -622,10 +636,10 @@ function writeBentNameAtRadius(
 }
 
 /**
- * Returns an outline in a frame along an edge and away from it with its sides cut into pieces of at most 2, so that it
- * follows a circle when bent round it, but for the two sides that meet at the given point, which stay straight.
+ * Subdivide the outline into segments of at most 2 units so it follows a curved edge. Leave the sides that run to the
+ * tip straight.
  */
-function subdivideOutline(outline: [number, number][], straightAt: [number, number]): [number, number][] {
+function subdivideOutline(outline: [number, number][], straightAt?: [number, number]): [number, number][] {
   return outline.flatMap((from, i) => {
     const to = outline[(i + 1) % outline.length];
     const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
@@ -658,11 +672,18 @@ function spikeOutline(half: number, base: number, tip: [number, number]): [numbe
 }
 
 /**
- * Returns the outline of a flag in a frame along the edge it hangs from and away from it, as on 47632: its body of the
- * given half-width and depth, from the given base below the edge, with a point at each far corner, from which the edge
- * slants up to a blade a little over half as wide as the body that runs to the tip.
+ * Give the flag two pointed corners and taper it to a blade just over half the body width (Oxford 47632). Omit the
+ * blade when a hook attaches to the flag.
  */
-function flagOutline(half: number, depth: number, base: number, tip: [number, number]): [number, number][] {
+function flagOutline(half: number, depth: number, base: number, tip?: [number, number]): [number, number][] {
+  if (!tip) {
+    return [
+      [-half, base],
+      [half, base],
+      [half, depth],
+      [-half, depth],
+    ];
+  }
   const [blade, drop] = [0.55 * half, cornerDrop(half)];
   return [
     [-half, base],
@@ -680,10 +701,192 @@ function cornerDrop(half: number): number {
   return Math.max(FLAG.drop, 0.18 * half);
 }
 
+/** Evaluate the Bézier point and tangent with de Casteljau's algorithm. */
+function bezierAt(controls: [number, number][], t: number): { at: [number, number]; along: [number, number] } {
+  let points = controls;
+  while (points.length > 2) {
+    points = points.slice(1).map(([x, y], i): [number, number] => {
+      const [px, py] = points[i];
+      return [px + (x - px) * t, py + (y - py) * t];
+    });
+  }
+  const [[ax, ay], [bx, by]] = points;
+  const length = Math.hypot(bx - ax, by - ay) || 1;
+  return { at: [ax + (bx - ax) * t, ay + (by - ay) * t], along: [(bx - ax) / length, (by - ay) / length] };
+}
+
+/** Subpath vertices and closure flag. */
+interface Contour {
+  points: [number, number][];
+  isClosed: boolean;
+}
+
 /**
- * Attach spikes and flags to the nearest suitable frame edge (Oxford 47632 and 48470). Keep short names on the frame.
- * Slide flags apart and aim their blades at their stars. Stroke the outlines with the frame before drawing fills and
- * labels.
+ * Returns the subpaths of SVG path data with a transform, each curve cut into 12 pieces, with y turned to point up.
+ */
+function pathContours(data: string, transform: string): Contour[] {
+  const contours: Contour[] = [];
+  svgpath(data)
+    .transform(transform)
+    .abs()
+    .unarc()
+    .unshort()
+    .iterate((segment, _, x, y) => {
+      const points = contours.at(-1)?.points;
+      let controls: [number, number][] | undefined;
+      if (segment[0] === 'M') contours.push({ points: [[segment[1], segment[2]]], isClosed: false });
+      else if (segment[0] === 'Z') contours.at(-1)!.isClosed = true;
+      else if (segment[0] === 'L') points!.push([segment[1], segment[2]]);
+      else if (segment[0] === 'H') points!.push([segment[1], y]);
+      else if (segment[0] === 'V') points!.push([x, segment[1]]);
+      else if (segment[0] === 'C') {
+        controls = [
+          [x, y],
+          [segment[1], segment[2]],
+          [segment[3], segment[4]],
+          [segment[5], segment[6]],
+        ];
+      } else if (segment[0] === 'Q') {
+        controls = [
+          [x, y],
+          [segment[1], segment[2]],
+          [segment[3], segment[4]],
+        ];
+      }
+      if (controls) for (let i = 1; i <= 12; i++) points!.push(bezierAt(controls, i / 12).at);
+    });
+  return contours.map(({ points, isClosed }) => ({ points: points.map(([x, y]) => [x, -y]), isClosed }));
+}
+
+/**
+ * The bulb of a hook pointer, drawn in assets/rete in points, with y up from the frame's edge: the outlines of its
+ * shapes, the outlines of the openings pierced in it, the lines engraved on it, where its blade starts, and half the
+ * blade's width there.
+ */
+interface Bulb {
+  outlines: [number, number][][];
+  openings: [number, number][][];
+  lines: [number, number][][];
+  blade: [number, number];
+  half: number;
+}
+
+/**
+ * In assets/rete, closed paths define the bulb outline and its cutouts. Open paths are engravings. The blade circle
+ * marks the root and its diameter sets the blade width.
+ */
+function readBulb(svg: string): Bulb {
+  const attribute = (element: string, name: string) => element.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1] ?? '';
+  const contours = (svg.match(/<path\b[^>]*>/g) ?? []).flatMap((path) =>
+    pathContours(attribute(path, 'd'), attribute(path, 'transform')),
+  );
+  const closed = contours.filter(({ isClosed }) => isClosed).map(({ points }) => points);
+  const shapes = closed.map((contour) => contour.map(([x, y]) => ({ x, y })));
+  const isOpening = shapes.map((shape, i) =>
+    shapes.some((other, j) => j !== i && shape.every((point) => isInsidePolygons([other], point))),
+  );
+  const blade = svg.match(/<circle\b[^>]*\bid="blade"[^>]*>/)?.[0] ?? '';
+  const [x, y, r] = ['cx', 'cy', 'r'].map((name) => Number(attribute(blade, name)));
+  return {
+    outlines: closed.filter((_, i) => !isOpening[i]),
+    openings: closed.filter((_, i) => isOpening[i]),
+    lines: contours.filter(({ isClosed }) => !isClosed).map(({ points }) => points),
+    blade: [x, -y],
+    half: r,
+  };
+}
+
+/** Hook pointer bulbs as on Oxford 55331: small bulbs for short hooks and large bulbs for long hooks. */
+const BULBS = { short: readBulb(shortBulb), long: readBulb(longBulb) };
+
+/**
+ * A hook pointer as on Oxford 55331: the length below which it has the short one's bulb, how much wider than at its
+ * neck its blade grows, and the furthest its blade turns where its base can move toward its star.
+ */
+const HOOK = { shortBelow: 30, swell: 0.5, turn: Math.PI / 2 } as const;
+
+/** The height of the bulb of a short hook, from the lowest point of its outline to the highest. */
+const SHORT_BULB_HEIGHT = (() => {
+  const heights = BULBS.short.outlines.flat().map(([, y]) => y);
+  return Math.max(...heights) - Math.min(...heights);
+})();
+
+/**
+ * Follow the hook on Oxford 55331. The blade starts straight at the bulb and curves more sharply towards the tip.
+ * Keep the bulb cutouts and engravings separate. Use the short bulb below 30 units and scale the larger bulb between
+ * 30 and 45.
+ */
+function hookOutline(tip: [number, number]): {
+  bulb: [number, number][][];
+  blade: [number, number][];
+  openings: [number, number][][];
+  lines: [number, number][][];
+  turn: number;
+  bladeLength: number;
+} {
+  const length = Math.hypot(...tip);
+  const bulb = length < HOOK.shortBelow ? BULBS.short : BULBS.long;
+  const scale = bulb === BULBS.short ? 1 : Math.min(1, length / 45);
+  const scaled = (polygons: [number, number][][]) =>
+    polygons.map((polygon) => polygon.map(([u, v]): [number, number] => [u * scale, v * scale]));
+  const [start, neck] = [bulb.blade.map((value) => value * scale) as [number, number], 2 * bulb.half * scale];
+  // The blade follows an Euler spiral. Curvature increases linearly from zero, so at fraction t of the length the
+  // blade has turned through t² of the total angle.
+  const [dx, dy] = [tip[0] - start[0], tip[1] - start[1]];
+  const side = Math.sign(dx) || 1;
+  const steps = 64;
+  // A 240° spiral turn deflects the tip by only 60°. Use a circular arc for larger deflections.
+  const tipAngle = Math.atan2(Math.abs(dx), dy);
+  const growth = tipAngle < Math.PI / 3 ? 2 : 1;
+  // Returns points along a unit-length centreline for the given total turn.
+  const spiral = (turn: number) => {
+    const points: [number, number][] = [[0, 0]];
+    for (let i = 0; i < steps; i++) {
+      const [[x, y], angle] = [points[i], turn * ((i + 0.5) / steps) ** growth];
+      points.push([x + Math.sin(angle) / steps, y + Math.cos(angle) / steps]);
+    }
+    return points;
+  };
+  // Tip deflection increases with the total turn, so we can find the turn by binary search.
+  let [lowerTurn, upperTurn] = [0, growth === 2 ? (4 * Math.PI) / 3 : 2 * Math.PI];
+  for (let k = 0; k < 24; k++) {
+    const [x, y] = spiral((lowerTurn + upperTurn) / 2)[steps];
+    if (Math.atan2(x, y) < tipAngle) lowerTurn = (lowerTurn + upperTurn) / 2;
+    else upperTurn = (lowerTurn + upperTurn) / 2;
+  }
+  const turn = (lowerTurn + upperTurn) / 2;
+  const points = spiral(turn);
+  const size = Math.hypot(dx, dy) / Math.hypot(...points[steps]);
+  // Centreline, tangent and half-width.
+  const spine = points.map(([x, y], i) => {
+    const t = i / steps;
+    const at: [number, number] = [start[0] + side * size * x, start[1] + size * y];
+    const along: [number, number] = [side * Math.sin(turn * t ** growth), Math.cos(turn * t ** growth)];
+    // The blade grows from the neck and tapers to the point.
+    const crescent = (1 - t) ** 0.8 * (neck + 4 * HOOK.swell * neck * t * (1 - t));
+    return { at, along, half: crescent / 2 };
+  });
+  // Offset from the centreline to the left (1) or right (−1) edge.
+  const edge = ({ at: [x, y], along: [tx, ty], half }: (typeof spine)[number], s: number): [number, number] => [
+    x - s * ty * half,
+    y + s * tx * half,
+  ];
+  return {
+    bulb: scaled(bulb.outlines),
+    blade: [...spine.map((point) => edge(point, 1)), ...spine.map((point) => edge(point, -1)).reverse()],
+    openings: scaled(bulb.openings),
+    lines: scaled(bulb.lines),
+    turn,
+    bladeLength: size,
+  };
+}
+
+/**
+ * Fit spikes and flags to the frame as on Oxford 47632 and 48470. Put short labels on the frame and slide flags apart
+ * along their shared edge.
+ *
+ * For the ornate rete (Oxford 55331), distribute hooks in star order. Move their bases towards their stars to avoid
+ * collisions and limit turns. Keep the outside scale clear. Stroke outlines before adding fills and names.
  */
 function placeStarPointers(
   ctx: GraphicsContext,
@@ -695,13 +898,22 @@ function placeStarPointers(
   const isArabic = astrolabe.hasArabicScript;
   const face = fontFor(fonts, 'serif', astrolabe.inscriptionLanguage)!;
   const size = STAR_NAME_SIZE;
+  const hasHooks = astrolabe.reteType === 'islamic';
   const stars = placedStars(astrolabe).map(({ star, at }) => {
     const name = inscriptionText(astrolabe.inscriptionLanguage, 'stars', star.key);
+    const short = inscriptionText(astrolabe.inscriptionLanguage, 'short-stars', star.key);
     const ink = shapeText(face, name, size).inkBox();
-    return { name, at, width: ink.right - ink.left + 2 * FLAG.margin, depth: ink.top - ink.bottom + 2 * FLAG.margin };
+    return {
+      name,
+      short,
+      at,
+      width: ink.right - ink.left + 2 * FLAG.margin,
+      depth: ink.top - ink.bottom + 2 * FLAG.margin,
+    };
   });
   const outlines: Point[][] = [];
-  const namesOnParts = new Map<Part, { name: string; at: Point }[]>();
+  // Group names and short forms by frame part. Keep each pointer position and star so its label can face it.
+  const namesOnParts = new Map<Part, { name: string; short: string; at: Point; star?: Point }[]>();
   const flagNameWriters: (() => void)[] = [];
   const flagsOnLines = new Map<
     string,
@@ -712,6 +924,23 @@ function placeStarPointers(
     x: at.x + u * along.x + v * across.x,
     y: at.y + u * along.y + v * across.y,
   });
+  // Returns a hook from a point on an edge, rising across it, to a star: the outlines of its bulb and its blade, and
+  // what is engraved on the bulb.
+  const hookFrom = (at: Point, along: Point, across: Point, { at: tip }: (typeof stars)[number]) => {
+    const point = frameAt(at, along, across);
+    const [dx, dy] = [tip.x - at.x, tip.y - at.y];
+    const hook = hookOutline([dx * along.x + dy * along.y, dx * across.x + dy * across.y]);
+    const placed = (polygons: [number, number][][]) => polygons.map((polygon) => polygon.map(([u, v]) => point(u, v)));
+    return {
+      bulb: placed(hook.bulb),
+      blade: placed([hook.blade])[0],
+      openings: placed(hook.openings),
+      lines: placed(hook.lines),
+      turn: hook.turn,
+      bladeLength: hook.bladeLength,
+    };
+  };
+  const hooks: ReturnType<typeof hookFrom>[] = [];
   // Extend the base into the frame far enough for both corners to meet a curved edge.
   const baseOverlap = (part: Part, point: (u: number, v: number) => Point, from: number, to: number) =>
     -1 -
@@ -749,15 +978,21 @@ function placeStarPointers(
         (((turn + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) * radius,
         inward * (radius - Math.hypot(offset.x, offset.y)),
       ];
-      // The blade runs straight to the star.
-      const outline = subdivideOutline(flagOutline(half, depth, -1, tipInFrame), tipInFrame).map(([u, v]) =>
-        point(u, v),
-      );
+      // A straight blade points directly at the star. A hook starts at the centre of the far edge.
+      const blade = hasHooks ? undefined : tipInFrame;
+      const outline = subdivideOutline(flagOutline(half, depth, -1, blade), blade).map(([u, v]) => point(u, v));
+      const angle = place / radius;
+      const along = { x: Math.cos(angle), y: -Math.sin(angle) };
+      const across = { x: -inward * Math.sin(angle), y: -inward * Math.cos(angle) };
+      const hook = hasHooks ? hookFrom(point(0, depth), along, across, star) : undefined;
       const [inner, outer] = inward > 0 ? [radius - depth, radius] : [radius, radius + depth];
       const bearing = (toDegrees(place / radius) + 360) % 360;
       return {
         outline,
-        writeName: () => writeBentName(ctx, face, size, name, centre, inner, outer, bearing, isArabic),
+        hook,
+        // Read towards the base of the pointer.
+        writeName: () =>
+          writeBentName(ctx, face, size, name, centre, inner, outer, bearing, isArabic, inward > 0 ? -1 : 1),
       };
     }
     const { at, along } = line.pointAt(place);
@@ -770,10 +1005,98 @@ function placeStarPointers(
       (tip.x - at.x) * along.x + (tip.y - at.y) * along.y,
       (tip.x - at.x) * across.x + (tip.y - at.y) * across.y,
     ];
-    const outline = flagOutline(half, depth, baseOverlap(edge.part, point, -half, half), tipInFrame).map(([u, v]) =>
+    const blade = hasHooks ? undefined : tipInFrame;
+    const outline = flagOutline(half, depth, baseOverlap(edge.part, point, -half, half), blade).map(([u, v]) =>
       point(u, v),
     );
-    return { outline, writeName: () => fillInkCentredText(ctx, face, size, name, point(0, depth / 2), along) };
+    const hook = hasHooks ? hookFrom(point(0, depth), along, across, star) : undefined;
+    // Read towards the base of the pointer.
+    const writeName = () => fillInkCentredText(ctx, face, size, name, point(0, depth / 2), along, across);
+    return { outline, hook, writeName };
+  };
+  // Point, tangent and normal towards the star.
+  const frameOn = (line: ReturnType<typeof lineAlong>, place: number, star: (typeof stars)[number]) => {
+    const { at, along } = line.pointAt(place);
+    if (line.circle) {
+      const { centre, radius } = line.circle;
+      const inward = isInsideCircle(star, line.circle) ? 1 : -1;
+      return {
+        at,
+        along,
+        across: { x: (-inward * (at.x - centre.x)) / radius, y: (-inward * (at.y - centre.y)) / radius },
+      };
+    }
+    const side = Math.sign(along.x * (star.at.y - at.y) - along.y * (star.at.x - at.x)) || 1;
+    return { at, along, across: { x: -side * along.y, y: side * along.x } };
+  };
+  // Find free intervals two units from the edge on the star's side. Join intervals that wrap around a full circle.
+  const freeStretches = (part: Part, line: ReturnType<typeof lineAlong>, star: (typeof stars)[number]) => {
+    const others = frame.filter((other) => other !== part);
+    const stretches: [number, number][] = [];
+    for (let place = line.start; place <= line.end; place++) {
+      const { at, across } = frameOn(line, place, star);
+      const probePoint = { x: at.x + 2 * across.x, y: at.y + 2 * across.y };
+      if (others.some(({ polygons }) => isInsidePolygons(polygons, probePoint))) continue;
+      const last = stretches.at(-1);
+      if (last && place - last[1] < 1.5) last[1] = place;
+      else stretches.push([place, place]);
+    }
+    const length = line.end - line.start;
+    const isFullCircle = line.circle !== undefined && length > 2 * Math.PI * line.circle.radius - 1;
+    if (
+      isFullCircle &&
+      stretches.length > 1 &&
+      stretches[0][0] < line.start + 1 &&
+      stretches.at(-1)![1] > line.end - 1
+    ) {
+      stretches[0][0] = stretches.pop()![0] - length;
+    }
+    return stretches.length ? stretches : [[line.start, line.end]];
+  };
+  type HookPointer = { star: (typeof stars)[number]; edge: Edge; line: ReturnType<typeof lineAlong>; isFlag: boolean };
+  const hooksOnLines = new Map<string, HookPointer[]>();
+  // Attach a hook to a flag or directly to the frame. Put the name on the corresponding base.
+  const hookAt = (pointer: HookPointer, place: number) => {
+    if (pointer.isFlag) {
+      const { outline, hook, writeName } = flagFrom(pointer.star, pointer.edge, pointer.line, place);
+      return { hook: hook!, flag: outline, writeName, at: undefined };
+    }
+    const { at, along, across } = frameOn(pointer.line, place, pointer.star);
+    return { hook: hookFrom(at, along, across, pointer.star), flag: undefined, writeName: undefined, at };
+  };
+  // Leave at least enough room for the smallest bulb.
+  const hookRoom = SHORT_BULB_HEIGHT;
+  // Check frame bounds before testing individual edges.
+  const boxes = frame.map((part) => {
+    const [xs, ys] = [part.polygons.flat().map(({ x }) => x), part.polygons.flat().map(({ y }) => y)];
+    return { part, left: Math.min(...xs), right: Math.max(...xs), bottom: Math.min(...ys), top: Math.max(...ys) };
+  });
+  // Returns whether a point is in a part of the frame, but for the given one.
+  const isInFrame = (point: Point, except?: Part) =>
+    boxes.some(
+      ({ part, left, right, bottom, top }) =>
+        part !== except &&
+        point.x >= left &&
+        point.x <= right &&
+        point.y >= bottom &&
+        point.y <= top &&
+        isInsidePolygons(part.polygons, point),
+    );
+  const placedShapes: Point[][] = [];
+  // Returns whether a hook pointer overlaps neither the frame nor the pointers placed so far, and covers no other star.
+  // Its bulb and flag lie on its own part, and the point of a hook to a star at the frame's edge may reach the frame.
+  const isClear = ({ hook, flag }: ReturnType<typeof hookAt>, { star, edge }: HookPointer) => {
+    const base = [...(flag ? [flag] : []), ...hook.bulb];
+    const shapes = [...base, hook.blade];
+    const isAtEdge = nearestEdges(frame, star.at)[0].distance < hookRoom;
+    const blade = hook.blade.filter(({ x, y }) => !isAtEdge || Math.hypot(x - star.at.x, y - star.at.y) > hookRoom);
+    return (
+      !blade.some((point) => isInFrame(point)) &&
+      !base.flat().some((point) => isInFrame(point, edge.part)) &&
+      !stars.some((other) => other !== star && shapes.some((shape) => isInsidePolygons([shape], other.at))) &&
+      !shapes.some((shape) => shape.some((point) => placedShapes.some((other) => isInsidePolygons([other], point)))) &&
+      !placedShapes.some((other) => other.some((point) => shapes.some((shape) => isInsidePolygons([shape], point))))
+    );
   };
   const spikeHalf = (length: number) => Math.min(9, Math.max(3, 0.45 * length));
   // Attach the spike perpendicular to the edge.
@@ -787,11 +1110,15 @@ function placeStarPointers(
     // At a frame tip, the part itself points to the star and carries its name.
     const pointingPart = frame.find(({ tips }) => tips?.some(({ x, y }) => x === star.at.x && y === star.at.y));
     if (pointingPart) {
-      namesOnParts.set(pointingPart, [...(namesOnParts.get(pointingPart) ?? []), { name: star.name, at: star.at }]);
+      const names = namesOnParts.get(pointingPart) ?? [];
+      namesOnParts.set(pointingPart, [...names, { name: star.name, short: star.short, at: star.at }]);
       continue;
     }
     const hasFlagRoom = ({ distance }: Edge) => distance >= star.depth + cornerDrop(star.width / 2) + 4;
-    const isFlag = (edge: Edge) => hasFlagRoom(edge) && (edge.part === ring || edge.distance >= FLAG_LENGTH);
+    // On the Islamic rete, as on 55331, only a pointer from the ecliptic ring has a flag, and the others' names are on
+    // the frame.
+    const isFlag = (edge: Edge) =>
+      hasFlagRoom(edge) && (edge.part === ring || (!hasHooks && edge.distance >= FLAG_LENGTH));
     const outlineFrom = (edge: Edge) => {
       if (!isFlag(edge)) return spikeFrom(star, edge);
       const line = lineAlong(edge);
@@ -806,23 +1133,54 @@ function placeStarPointers(
       }
       return line !== undefined && width <= Math.hypot(line.to.x - line.from.x, line.to.y - line.from.y) - 2;
     };
-    // Try the next nearest part if the pointer covers another star or its flag or name cannot fit at full size.
+    // A pointer covers no other star, and its part holds its flag, or the name beside a spike, at full size, and on the
+    // Islamic rete has room for a hook past its flag, if it has one, and a place where it hangs clear: failing that, the
+    // pointer hangs from the next nearest part.
+    const hasHookRoom = (candidate: Edge) => candidate.distance - (isFlag(candidate) ? star.depth : 0) >= hookRoom;
+    // Find clear hooks within 20 units of the point nearest the star.
+    const clearHooks = (candidate: Edge) => {
+      const pointer = { star, edge: candidate, line: lineAlong(candidate), isFlag: isFlag(candidate) };
+      const { start, end, place } = pointer.line;
+      return Array.from({ length: 21 }, (_, i) => place + (-1) ** i * Math.ceil(i / 2) * 2)
+        .filter((at) => at >= start && at <= end)
+        .map((at) => hookAt(pointer, at))
+        .filter((tried) => isClear(tried, pointer))
+        .map(({ hook }) => hook);
+    };
+    // Check for a clear hook that turns less than 180°.
+    const hasClearHook = (candidate: Edge) => clearHooks(candidate).some(({ turn }) => turn < Math.PI);
+    // Choose the shortest clear hook on the four nearest parts.
+    const withShortestHook = () => {
+      const hooks = candidates
+        .slice(0, 4)
+        .flatMap((candidate) => clearHooks(candidate).map((hook) => ({ candidate, hook })));
+      return hooks.toSorted((a, b) => a.hook.bladeLength - b.hook.bladeLength)[0]?.candidate;
+    };
+    // On the Islamic rete, no pointer hangs from the scale round the outside of the ecliptic ring.
+    const { centre, inner } = ring.band!;
+    const isInsideRing = Math.hypot(star.at.x - centre.x, star.at.y - centre.y) < inner;
     const candidates = nearestEdges(frame, star.at).filter(
-      (candidate) => candidate.part !== ring || hasFlagRoom(candidate),
+      (candidate) => candidate.part !== ring || (hasFlagRoom(candidate) && (!hasHooks || isInsideRing)),
     );
     const edge =
       candidates.find(
         (candidate) =>
           fitsWidth(candidate.part, isFlag(candidate) ? star.width : star.width - 2 * FLAG.margin) &&
-          !covers(outlineFrom(candidate)),
-      ) ?? candidates[0];
+          !covers(outlineFrom(candidate)) &&
+          (!hasHooks || (hasHookRoom(candidate) && hasClearHook(candidate))),
+      ) ??
+      (hasHooks ? withShortestHook() : undefined) ??
+      candidates[0];
     const line = lineAlong(edge);
     const key = `${frame.indexOf(edge.part)} ${line.key}`;
-    if (isFlag(edge)) {
+    if (hasHooks) {
+      hooksOnLines.set(key, [...(hooksOnLines.get(key) ?? []), { star, edge, line, isFlag: isFlag(edge) }]);
+    } else if (isFlag(edge)) {
       flagsOnLines.set(key, [...(flagsOnLines.get(key) ?? []), { star, edge, line }]);
     } else {
       outlines.push(spikeFrom(star, edge));
-      namesOnParts.set(edge.part, [...(namesOnParts.get(edge.part) ?? []), { name: star.name, at: edge.at }]);
+      const names = namesOnParts.get(edge.part) ?? [];
+      namesOnParts.set(edge.part, [...names, { name: star.name, short: star.short, at: edge.at, star: star.at }]);
       const spike = { place: line.place, width: 2 * spikeHalf(edge.distance) };
       spikesOnLines.set(key, [...(spikesOnLines.get(key) ?? []), spike]);
     }
@@ -845,59 +1203,180 @@ function placeStarPointers(
       flagNameWriters.push(writeName);
     });
   }
+  for (const pointers of hooksOnLines.values()) {
+    const { star, edge, line } = pointers[0];
+    const stretches = freeStretches(edge.part, line, star);
+    // Assign each pointer to the nearest free interval, allowing for wraparound.
+    const length = line.end - line.start;
+    const isFullCircle = line.circle !== undefined && length > 2 * Math.PI * line.circle.radius - 1;
+    const placed = pointers.map((pointer) => {
+      let nearest = { stretch: stretches[0], place: pointer.line.place, distance: Infinity };
+      for (const stretch of stretches) {
+        for (const place of [pointer.line.place, ...(isFullCircle ? [pointer.line.place - length] : [])]) {
+          const distance = Math.max(stretch[0] - place, 0, place - stretch[1]);
+          if (distance < nearest.distance) nearest = { stretch, place, distance };
+        }
+      }
+      return { ...pointer, ...nearest };
+    });
+    // Limits of the space for flags.
+    const flagSpans: [number, number][] = [];
+    for (const stretch of stretches) {
+      const onStretch = placed.filter((pointer) => pointer.stretch === stretch).sort((a, b) => a.place - b.place);
+      onStretch.forEach((pointer, k) => {
+        // Move the base towards the star until the hook clears its neighbours and turns at most 90°. Otherwise use
+        // the smallest turn that fits.
+        const initialPosition = stretch[0] + ((k + 0.5) * (stretch[1] - stretch[0])) / onStretch.length;
+        const half = pointer.isFlag ? flagHalf(pointer.star, pointer.line) : 0;
+        const tryAt = (place: number) => ({ ...hookAt(pointer, place), place });
+        const clearsFlags = (place: number) =>
+          flagSpans.every(([from, to]) => place + half + FLAG.gap <= from || place - half - FLAG.gap >= to);
+        const fits = (tried: ReturnType<typeof tryAt>) => clearsFlags(tried.place) && isClear(tried, pointer);
+        const tries = Array.from({ length: 9 }, (_, i) =>
+          tryAt(initialPosition + ((pointer.place - initialPosition) * i) / 8),
+        );
+        const byTurn = tries.toSorted((a, b) => a.hook.turn - b.hook.turn);
+        const nearestClear = () => {
+          for (let searchDistance = 2; searchDistance <= stretch[1] - stretch[0]; searchDistance += 2) {
+            for (const place of [initialPosition - searchDistance, initialPosition + searchDistance]) {
+              if (place < stretch[0] || place > stretch[1]) continue;
+              const tried = tryAt(place);
+              if (tried.hook.turn < Math.PI && fits(tried)) return tried;
+            }
+          }
+        };
+        const { hook, flag, writeName, at, place } =
+          tries.find((tried) => tried.hook.turn <= HOOK.turn && fits(tried)) ??
+          byTurn.find(fits) ??
+          nearestClear() ??
+          byTurn[0];
+        if (flag) {
+          flagSpans.push([place - half, place + half]);
+          outlines.push(flag);
+        }
+        hooks.push(hook);
+        placedShapes.push(...(flag ? [flag] : []), ...hook.bulb, hook.blade);
+        if (writeName) flagNameWriters.push(writeName);
+        else {
+          const [{ name, short }, names] = [pointer.star, namesOnParts.get(pointer.edge.part) ?? []];
+          namesOnParts.set(pointer.edge.part, [...names, { name, short, at: at!, star: pointer.star.at }]);
+        }
+      });
+    }
+  }
   const draw = () => {
     ctx.save();
     ctx.font = `${size}px serif`;
     if (isArabic) ctx.direction = 'rtl';
     ctx.fillStyle = '#ffffff';
     for (const outline of outlines) fillPolygons(ctx, [outline]);
+    // The blades of hooks are in groups of the class half-needle, which are half needles in the 3D view: each starts at
+    // its root, runs up one side to the point and back down the other, the points of its sides facing each other.
+    ctx.className = 'half-needle';
+    for (const { blade } of hooks) fillPolygons(ctx, [blade]);
+    ctx.className = null;
+    for (const { bulb, openings } of hooks) {
+      fillPolygons(ctx, [...bulb.map((polygon) => oriented(polygon)), ...openings.map((hole) => oriented(hole, true))]);
+    }
     ctx.fillStyle = '#000000';
+    // Draw the bulb over the blade root.
+    for (const { bulb, blade } of hooks) {
+      ctx.save();
+      tracePolygons(ctx, [blade]);
+      ctx.clip();
+      SVGToolKit.clipOutside(ctx, () => tracePolygons(ctx, bulb));
+      ctx.lineWidth = 0.2;
+      tracePolygons(ctx, bulb);
+      ctx.stroke();
+      ctx.restore();
+    }
+    const lines = hooks.flatMap((hook) => hook.lines);
+    if (lines.length) {
+      tracePolygons(ctx, lines, false);
+      ctx.stroke();
+    }
     for (const writeName of flagNameWriters) writeName();
     for (const [part, names] of namesOnParts) {
       const inkWidth = (name: string, nameSize: number) => {
         const { left, right } = shapeText(face, name, nameSize).inkBox();
         return right - left;
       };
-      // Each name takes at most a third of the way round a band, or the length of a line, at a smaller size if need
-      // be.
-      const fit = (room: number) =>
-        SVGToolKit.labelSizeAtMost(Math.min(size, ...names.map(({ name }) => (size * room) / inkWidth(name, size))));
+      // Determine each name's available space and how much of the edge it occupies.
+      let room: number, targetPositions: number[], start: number, end: number;
+      let lengthening: (texts: string[], nameSize: number) => number;
+      let write: (texts: string[], places: number[], nameSize: number) => void;
       if (part.band) {
-        // Put labels around the disc edge.
         const { centre, from, to } = part.band;
         const [inner, outer] =
           part.band.inner > 0 ? [part.band.inner, part.band.outer] : [part.band.outer - 2 * size, part.band.outer];
         const radius = (inner + outer) / 2;
-        const nameSize = fit((2 * Math.PI * radius) / 3);
-        ctx.font = `${nameSize}px serif`;
-        const targetPositions = names.map(
+        [room, start, end] = [(2 * Math.PI * radius) / 3, toRadians(from) * radius, toRadians(to) * radius];
+        targetPositions = names.map(
           ({ at }) =>
             toRadians(bearingOnBand(bearingOf({ x: at.x - centre.x, y: at.y - centre.y }), part.band!)) * radius,
         );
-        const widths = names.map(({ name }) => inkWidth(name, nameSize));
-        const places = spreadLabels(targetPositions, widths, 2, toRadians(from) * radius, toRadians(to) * radius);
-        names.forEach(({ name }, i) => {
-          const bearing = toDegrees(places[i] / radius) % 360;
-          writeBentName(ctx, face, nameSize, name, centre, inner, outer, bearing, isArabic);
-        });
+        // An inward offset shortens the baseline radius, so the same text spans a larger angle.
+        const baseline = (texts: string[], nameSize: number, side: 1 | -1 = 1) =>
+          SVGToolKit.fitLabelsInBand(face, texts, inner, outer, 2 * Math.PI, 1, nameSize, side).baselineRadius;
+        lengthening = (texts, nameSize) => radius / baseline(texts, nameSize);
+        // Face each name towards its star. Names facing the same way share a baseline.
+        const sides = names.map(({ star }): 1 | -1 | undefined =>
+          star ? (Math.hypot(star.x - centre.x, star.y - centre.y) > radius ? 1 : -1) : undefined,
+        );
+        write = (texts, places, nameSize) => {
+          const baselines = new Map<1 | -1, number>();
+          for (const side of [1, -1] as const) {
+            const facing = texts.filter((_, i) => sides[i] === side);
+            if (facing.length) baselines.set(side, baseline(facing, nameSize, side));
+          }
+          texts.forEach((text, i) => {
+            const [bearing, side] = [toDegrees(places[i] / radius) % 360, sides[i]];
+            if (side) {
+              writeBentNameAtRadius(ctx, face, nameSize, text, centre, baselines.get(side)!, bearing, side, isArabic);
+            } else {
+              writeBentName(ctx, face, nameSize, text, centre, inner, outer, bearing, isArabic);
+            }
+          });
+        };
       } else if (part.line) {
         const { from, to } = part.line;
         const length = Math.hypot(to.x - from.x, to.y - from.y);
         const along = { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
-        const nameSize = fit(length - 2);
-        ctx.font = `${nameSize}px serif`;
-        const targetPositions = names.map(({ at }) => (at.x - from.x) * along.x + (at.y - from.y) * along.y);
-        const widths = names.map(({ name }) => inkWidth(name, nameSize));
-        const places = spreadLabels(targetPositions, widths, 2, 0, length);
-        names.forEach(({ name }, i) => {
-          const at = { x: from.x + places[i] * along.x, y: from.y + places[i] * along.y };
-          fillInkCentredText(ctx, face, nameSize, name, at, along);
-        });
-      }
+        [room, start, end] = [length - 2, 0, length];
+        targetPositions = names.map(({ at }) => (at.x - from.x) * along.x + (at.y - from.y) * along.y);
+        lengthening = () => 1;
+        // Face the star unless the pointer is at the end of the part, where the text stays upright.
+        write = (texts, places, nameSize) =>
+          texts.forEach((text, i) => {
+            const at = { x: from.x + places[i] * along.x, y: from.y + places[i] * along.y };
+            const star = names[i].star;
+            fillInkCentredText(ctx, face, nameSize, text, at, along, star && { x: star.x - at.x, y: star.y - at.y });
+          });
+      } else continue;
+      // Leave half an em between labels and shrink them to fit. Treat a label as crowded when its centre moves more
+      // than half its width from the pointer.
+      const spread = (texts: string[]) => {
+        const nameSize = SVGToolKit.labelSizeAtMost(
+          Math.min(size, ...texts.map((text) => (size * room) / inkWidth(text, size))),
+        );
+        const scale = lengthening(texts, nameSize);
+        const widths = texts.map((text) => scale * inkWidth(text, nameSize));
+        const places = spreadLabels(targetPositions, widths, (scale * nameSize) / 2, start, end);
+        const isCrowded = places.some((place, i) => Math.abs(place - targetPositions[i]) > widths[i] / 2);
+        return { texts, nameSize, places, isCrowded };
+      };
+      // Use short forms for crowded names.
+      const full = spread(names.map(({ name }) => name));
+      const { texts, nameSize, places } = full.isCrowded ? spread(names.map(({ short }) => short)) : full;
+      ctx.font = `${nameSize}px serif`;
+      write(texts, places, nameSize);
     }
     ctx.restore();
   };
-  return { outlines, draw };
+  return {
+    outlines: [...outlines, ...hooks.flatMap(({ bulb, blade, openings }) => [...bulb, blade, ...openings])],
+    draw,
+  };
 }
 
 /**
@@ -1583,8 +2062,8 @@ export function createRete(fonts: FontFaceSet, astrolabe: Astrolabe): string {
 
   ctx.save();
   SVGToolKit.clipPinHole(ctx);
-  const isClassic = astrolabe.reteType === 'classic';
-  const pointers = isClassic ? placeStarPointers(ctx, fonts, astrolabe) : undefined;
+  const hasFrame = astrolabe.reteType !== 'modern';
+  const pointers = hasFrame ? placeStarPointers(ctx, fonts, astrolabe) : undefined;
   buildRete(ctx, astrolabe, pointers?.outlines);
 
   if (pointers) {

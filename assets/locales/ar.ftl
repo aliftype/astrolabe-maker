@@ -444,6 +444,7 @@ rete-style = طراز العنكبوت
 rete-style-tooltip =
     .title = اختر نوع العنكبوت
 rete-style-classic = عنكبوت تقليدي
+rete-style-islamic = عنكبوت إسلامي
 rete-style-modern = عنكبوت حديث
 rete-ecliptic-scale = تدريج منطقة البروج
 rete-ecliptic-scale-3 = تقسيم كل { 3 }° وترقيم كل { 6 }°

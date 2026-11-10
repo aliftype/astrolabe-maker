@@ -463,6 +463,7 @@ rete-style = Rete style
 rete-style-tooltip =
     .title = Select the type of rete
 rete-style-classic = Classic rete
+rete-style-islamic = Islamic rete
 rete-style-modern = Modern rete
 rete-ecliptic-scale = Ecliptic scale
 rete-ecliptic-scale-3 = { 3 }° steps, labels every { 6 }°

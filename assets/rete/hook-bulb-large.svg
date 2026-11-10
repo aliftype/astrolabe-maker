@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="-9 -12 18 14"
+   width="180"
+   height="140"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="hook-bulb-large.svg"
+   inkscape:version="1.4.3 (0d15f75042, 2025-12-25)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1">
+    <rect
+       x="-104.5"
+       y="32.5"
+       width="68"
+       height="83"
+       id="rect2" />
+    <rect
+       x="-123.5"
+       y="25.5"
+       width="108"
+       height="97"
+       id="rect1" />
+  </defs>
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     showguides="true"
+     inkscape:zoom="2"
+     inkscape:cx="57"
+     inkscape:cy="88.75"
+     inkscape:window-width="1920"
+     inkscape:window-height="1011"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg1" />
+  <!--
+    The bulb of a long hook pointer on the Islamic rete, in points: a trefoil, as on Oxford 55331. Hooks 30 points long
+    or longer have it, at the size drawn from 45 points and smaller below, in proportion to their length. The rete's
+    frame lies below the line y = 0, which the bulb reaches just into. The blade leaves the bulb straight up from the
+    middle of the circle blade, as wide there as the circle, from behind the bulb. The closed contours of the paths make
+    the bulb's outline, but for those wholly inside another, which are openings pierced in it, and the open ones are
+    lines engraved on it; a path may have a transform of its own, but not the groups round it. The line is a guide for
+    the frame's edge and is not drawn.
+  -->
+  <line
+     x1="-9"
+     y1="0"
+     x2="9"
+     y2="0"
+     stroke="#999999"
+     stroke-width="0.1"
+     stroke-dasharray="0.5 0.5"
+     id="line1" />
+  <circle
+     id="blade"
+     cx="0"
+     cy="-16.425297"
+     r="1.7906282"
+     fill="none"
+     stroke="#cc0000"
+     stroke-width="0.179063" />
+  <text
+     xml:space="preserve"
+     transform="matrix(0.17906282,0,0,0.17906282,-11.635931,-20.91124)"
+     id="text1"
+     style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:'New Font';-inkscape-font-specification:'New Font';writing-mode:lr-tb;direction:ltr;white-space:pre;shape-inside:url(#rect1);display:inline;fill:none;stroke:#000000;stroke-linejoin:bevel" />
+  <path
+     id="text2"
+     style="font-family:'New Font';-inkscape-font-specification:'New Font';white-space:pre;fill:none;stroke:#000000;stroke-width:0.179063;stroke-linejoin:bevel;stroke-dasharray:none;stroke-opacity:1"
+     d="m 0,-15.062798 c 0.5873137,4.258023 4.1111959,4.671749 4.1111959,9.5170867 0,3.156811 -1.4581075,5.57948 -4.1111959,5.57948 -2.6530884,0 -4.1111959,-2.4226689 -4.1111959,-5.57948 0,-4.8453377 3.5238822,-5.2590637 4.1111959,-9.5170867 z M 0,1.1349819 c 7.0477644,-0.1468285 8.9565339,-2.7897401 8.9565339,-6.6806932 0,-5.2858237 -7.6350781,-6.9565337 -8.0021492,-10.1133447 0.2202427,0.660728 0.7341422,1.615112 2.055598,1.541698 0.7341422,0 2.0555979,-0.5139 2.0555979,-2.129012 0,-1.761941 -1.2480415,-2.569497 -2.5694974,-2.569497 -1.1012132,0 -2.2024263,0.88097 -2.4960832,2.202425 -0.2936568,-1.321455 -1.3948701,-2.202425 -2.4960831,-2.202425 -1.3214559,0 -2.5694975,0.807556 -2.5694975,2.569497 0,1.615112 1.3214558,2.129012 2.055598,2.129012 1.3214558,0.07341 1.8353552,-0.88097 2.05559782,-1.541698 -0.36707112,3.156811 -8.00214912,4.827521 -8.00214912,10.1133447 0,3.8909531 1.9087696,6.5338647 8.9565339,6.6806932 z"
+     sodipodi:nodetypes="csssccsccsscssccsc" />
+</svg>

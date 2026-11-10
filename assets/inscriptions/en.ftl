@@ -87,6 +87,32 @@ stars =
     .sirius = Sirius
     .spica = Spica
     .vega = Vega
+# The stars' short names, written where their names are crowded: Mitchell's Aldeb and Betelg.
+short-stars =
+    .achernar = Achernar
+    .aldeb = Aldeb
+    .aldebaran = Aldeb
+    .alioth = Alioth
+    .aliphard = Aliphard
+    .alpha-centaurus = Alpha Centaurus
+    .alpheca = Alpheca
+    .altair = Altair
+    .arcturus = Arcturus
+    .bellatrix = Bellatrix
+    .betelg = Betelg
+    .betelgeuse = Betelg
+    .canopus = Canopus
+    .capella = Capella
+    .deneb = Deneb
+    .hamal = Hamal
+    .markab = Markab
+    .procyon = Procyon
+    .regulus = Regulus
+    .rigel = Rigel
+    .rosalhague = Rosalhague
+    .sirius = Sirius
+    .spica = Spica
+    .vega = Vega
 
 ## Words
 

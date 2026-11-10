@@ -270,7 +270,10 @@ describe('RetePrintEngine', () => {
         ...writtenTexts(svg).map(({ text }) => text),
       ];
       const shown = Star.getStarsList(a.location.latHemisphere).filter((star) => !isOnRing(a, starPlace(a, star)));
-      expect(written.sort()).to.deep.equal(shown.map((star) => starName('ar', star)).sort());
+      // Use short names where space is tight.
+      const starOf = (text: string) =>
+        shown.find((star) => [starName('ar', star), inscriptionText('ar', 'short-stars', star.key)].includes(text));
+      expect(written.map((text) => starOf(text)?.key).sort()).to.deep.equal(shown.map(({ key }) => key).sort());
     }
   });
 

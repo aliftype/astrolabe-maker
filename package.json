@@ -38,6 +38,7 @@
     "fflate": "^0.8.3",
     "harfbuzzjs": "^1.6.4",
     "raqim-kashida": "file:vendor/raqim-kashida",
+    "svgpath": "^2.6.0",
     "three": "^0.187.0"
   },
   "devDependencies": {

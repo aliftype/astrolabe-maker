@@ -209,6 +209,7 @@ export class Astrolabe {
   ] as const;
   static readonly RETEOPTIONS = [
     ['classic', 'rete-style-classic'],
+    ['islamic', 'rete-style-islamic'],
     ['modern', 'rete-style-modern'],
   ] as const;
   static readonly ECLIPTICDIVISIONOPTIONS = [

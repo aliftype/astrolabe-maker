@@ -136,6 +136,33 @@ stars =
     .sirius = الشعرى اليمانية
     .spica = السماك الأعزل
     .vega = النسر الواقع
+# The stars' short names, written where their names are crowded, as engraved on retes: الطاير، الرامح، الواقع،
+# الفكه، الشاميه، اليمانيه and الدنب on 47632, الاعزل on 41122 and 51459, حوا on 47714 and 50180.
+short-stars =
+    .achernar = السلبار
+    .aldeb = الدبران
+    .aldebaran = الدبران
+    .alioth = الإلية
+    .aliphard = الفرد
+    .alpha-centaurus = رجل قنطورس
+    .alpheca = الفكة
+    .altair = الطائر
+    .arcturus = الرامح
+    .bellatrix = المرزم
+    .betelg = منكب الجوزاء
+    .betelgeuse = منكب الجوزاء
+    .canopus = سهيل
+    .capella = العيوق
+    .deneb = الذنب
+    .hamal = الناطح
+    .markab = منكب الفرس
+    .procyon = الشامية
+    .regulus = قلب الأسد
+    .rigel = رجل الجبار
+    .rosalhague = الحواء
+    .sirius = اليمانية
+    .spica = الأعزل
+    .vega = الواقع
 
 ## Words
 

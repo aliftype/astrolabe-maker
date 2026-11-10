@@ -1,8 +1,9 @@
 import {
   Box2,
-  type BufferGeometry,
+  BufferGeometry,
   CanvasTexture,
   ExtrudeGeometry,
+  Float32BufferAttribute,
   Group,
   HalfFloatType,
   MathUtils,
@@ -550,28 +551,31 @@ function disposeMaterial(material: MeshStandardMaterial): void {
 }
 
 /**
- * Returns a part of the model, its shape as thick as the part, and its faces with their pages drawn whole: the front
- * one if it shows, and the back one if the part has one. The strips of its bevels slope down to their edges, and so
- * does the face on them.
+ * Extrude the outline to the sheet thickness and apply the visible page textures. Slope the bevels towards their
+ * edges and round the hook blades and their engraved surfaces.
  */
 async function buildPart(part: ModelPart, renderer: WebGLRenderer): Promise<BuiltPart> {
-  const { solids, bevels } = filledShapes(part.shape);
+  const { solids, bevels, needles } = filledShapes(part.shape);
   const strips = bevels.map(({ shape }) => shape);
   const edges = bevels.map(({ edge }) => edge);
   const depth = part.thickness - BEVEL_EDGE;
   const isFilm = Boolean(part.isFilm);
   const extrude = (of: Shape[]) =>
     new ExtrudeGeometry(of, { depth: part.thickness, bevelEnabled: false, curveSegments: CURVE_SEGMENTS });
-  const geometries = [extrude(solids)];
+  const geometries: BufferGeometry[] = [extrude(solids)];
   if (strips.length) geometries.push(slopeBevel(extrude(strips), edges, part.thickness, depth));
+  geometries.push(...needles.map((needle) => halfNeedle(needle, 0, part.thickness, true)));
   const flat = onPage(...geometries.map((geometry) => new Mesh(geometry, isFilm ? film : brass)));
   const placed = new Group().add(part.standsAt === undefined ? flat : standing(flat, part.standsAt));
   const faces: Face[] = [];
   if (part.face) {
-    const onSolids = new ShapeGeometry(solids, CURVE_SEGMENTS);
-    const geometry = strips.length
-      ? mergeGeometries([onSolids, slopeBevel(new ShapeGeometry(strips, CURVE_SEGMENTS), edges, 0, depth)])!
-      : onSolids;
+    const faceGeometries = [
+      new ShapeGeometry(solids, CURVE_SEGMENTS),
+      ...(strips.length ? [slopeBevel(new ShapeGeometry(strips, CURVE_SEGMENTS), edges, 0, depth)] : []),
+      // Keep the rounded blades below the face of the part.
+      ...needles.map((needle) => halfNeedle(needle, -part.thickness, part.thickness, false)),
+    ];
+    const geometry = faceGeometries.length > 1 ? mergeGeometries(faceGeometries)! : faceGeometries[0];
     const face = await buildFace(geometry, part.face, isFilm, renderer);
     face.mesh.position.z = part.thickness;
     flat.add(face.mesh);
@@ -580,8 +584,9 @@ async function buildPart(part: ModelPart, renderer: WebGLRenderer): Promise<Buil
   if (part.backFace) {
     // Rotate the back around the page centre. Account for the difference from Letter width, where the centre is at x
     // = 306.
-    const { solids, bevels } = filledShapes(part.backFace);
-    const geometry = new ShapeGeometry([...solids, ...bevels.map(({ shape }) => shape)], CURVE_SEGMENTS);
+    const { solids, bevels, needles } = filledShapes(part.backFace);
+    const shapes = [...solids, ...[...bevels, ...needles].map(({ shape }) => shape)];
+    const geometry = new ShapeGeometry(shapes, CURVE_SEGMENTS);
     const back = await buildFace(geometry, part.backFace, isFilm, renderer);
     const turned = new Group().add(onPage(back.mesh));
     turned.rotation.y = Math.PI;
@@ -608,6 +613,68 @@ interface Bevel {
   edge: Vector2[];
 }
 
+/** A hook blade outline runs from the root to the tip and back. Points on opposite sides form pairs. */
+interface HalfNeedle {
+  shape: Shape;
+  outline: Vector2[];
+}
+
+/**
+ * Join each pair of points with a half ellipse. Scale its height with the blade width, from the sheet thickness at
+ * the root to zero at the tip. Keep the underside flat.
+ */
+function halfNeedle({ outline }: HalfNeedle, height: number, thickness: number, hasUnderside: boolean): BufferGeometry {
+  const [sections, steps] = [Math.floor(outline.length / 2), 8];
+  const widthAt = (i: number) => outline[i].distanceTo(outline[outline.length - 1 - i]);
+  const area = outline.reduce((sum, { x, y }, i) => {
+    const next = outline[(i + 1) % outline.length];
+    return sum + x * next.y - next.x * y;
+  }, 0);
+  const positions: number[] = [];
+  const indices: number[] = [];
+  // Add a triangle facing towards or away from the page.
+  const triangle = (a: number, b: number, c: number, isUp: boolean) =>
+    indices.push(...(area > 0 === isUp ? [a, b, c] : [a, c, b]));
+  // Store each cross-section in order, then the underside edges.
+  for (let i = 0; i < sections; i++) {
+    const [left, right] = [outline[i], outline[outline.length - 1 - i]];
+    // Keep the blade just below the face so it does not flicker through the bulb at the root.
+    const top = 0.98 * thickness * Math.min(1, widthAt(i) / widthAt(0));
+    for (let k = 0; k <= steps; k++) {
+      const angle = (Math.PI * k) / steps;
+      const across = (1 - Math.cos(angle)) / 2;
+      const [x, y] = [left.x + (right.x - left.x) * across, left.y + (right.y - left.y) * across];
+      positions.push(x, y, height + top * Math.sin(angle));
+    }
+  }
+  const round = (i: number, k: number) => i * (steps + 1) + k;
+  const flat = (i: number, isRight: number) => sections * (steps + 1) + 2 * i + isRight;
+  if (hasUnderside) {
+    for (let i = 0; i < sections; i++) {
+      const [left, right] = [outline[i], outline[outline.length - 1 - i]];
+      positions.push(left.x, left.y, height, right.x, right.y, height);
+    }
+  }
+  for (let i = 0; i + 1 < sections; i++) {
+    for (let k = 0; k < steps; k++) {
+      triangle(round(i, k), round(i + 1, k), round(i, k + 1), true);
+      triangle(round(i + 1, k), round(i + 1, k + 1), round(i, k + 1), true);
+    }
+    if (hasUnderside) {
+      triangle(flat(i, 0), flat(i + 1, 0), flat(i, 1), false);
+      triangle(flat(i + 1, 0), flat(i + 1, 1), flat(i, 1), false);
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
+  // Use page coordinates to map the texture onto the blade.
+  const uvs = positions.flatMap((value, i) => (i % 3 === 2 ? [] : [value]));
+  geometry.setAttribute('uv', new Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 /** Follow the outline to the first turn greater than 45°. */
 function firstEdge(points: Vector2[]): Vector2[] {
   const edge = points.slice(0, 2);
@@ -621,24 +688,32 @@ function firstEdge(points: Vector2[]): Vector2[] {
 
 /**
  * Returns the shapes of a page where it is filled white or grey, but for the white paper under its registration marks:
- * the solid ones, and the strips of bevels, which the page draws in groups of the class bevel.
+ * the solid ones, the strips of bevels, which the page draws in groups of the class bevel, and the blades of hooks,
+ * which it draws in groups of the class half-needle.
  */
-function filledShapes(page: string): { solids: Shape[]; bevels: Bevel[] } {
+function filledShapes(page: string): { solids: Shape[]; bevels: Bevel[]; needles: HalfNeedle[] } {
   // Skip lines, text and registration marks before parsing. They account for most of the SVG.
   const solid = page
     .replace(/<g class="registration-marks">[^]*?<\/g>/, '')
     .replace(/<path [^>]*>/g, (path) => (/ fill="#(ffffff|b3b3b3)"/.test(path) ? path : ''));
   const solids: Shape[] = [];
   const bevels: Bevel[] = [];
+  const needles: HalfNeedle[] = [];
   for (const path of loader.parse(solid).paths) {
-    if ((path.userData?.node as Element | undefined)?.closest('.bevel')) {
+    const node = path.userData?.node as Element | undefined;
+    if (node?.closest('.bevel')) {
       const edge = firstEdge(path.subPaths[0].getPoints());
       bevels.push(...path.toShapes().map((shape): Bevel => ({ shape, edge })));
+    } else if (node?.closest('.half-needle')) {
+      // Omit the repeated closing point.
+      const points = path.subPaths[0].getPoints();
+      const outline = points.length > 1 && points.at(-1)!.equals(points[0]) ? points.slice(0, -1) : points;
+      needles.push(...path.toShapes().map((shape): HalfNeedle => ({ shape, outline })));
     } else {
       solids.push(...path.toShapes());
     }
   }
-  return { solids, bevels };
+  return { solids, bevels, needles };
 }
 
 /** Lower the vertices along the selected edges to form a bevel. */

@@ -82,6 +82,31 @@ export interface InscriptionMessages {
     | 'sirius'
     | 'spica'
     | 'vega';
+  'short-stars':
+    | 'achernar'
+    | 'aldeb'
+    | 'aldebaran'
+    | 'alioth'
+    | 'aliphard'
+    | 'alpha-centaurus'
+    | 'alpheca'
+    | 'altair'
+    | 'arcturus'
+    | 'bellatrix'
+    | 'betelg'
+    | 'betelgeuse'
+    | 'canopus'
+    | 'capella'
+    | 'deneb'
+    | 'hamal'
+    | 'markab'
+    | 'procyon'
+    | 'regulus'
+    | 'rigel'
+    | 'rosalhague'
+    | 'sirius'
+    | 'spica'
+    | 'vega';
   directions: 'north' | 'south' | 'west' | 'east';
   declinations: 'north' | 'south';
   shadows: 'recta' | 'versa';

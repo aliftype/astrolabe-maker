@@ -319,6 +319,7 @@ export type MessageId =
   | 'rete-style'
   | 'rete-style-tooltip'
   | 'rete-style-classic'
+  | 'rete-style-islamic'
   | 'rete-style-modern'
   | 'rete-ecliptic-scale'
   | 'rete-ecliptic-scale-3'
