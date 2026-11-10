@@ -29,7 +29,7 @@ import * as AstroMath from '../math/astro-math.ts';
 import { toDegrees, toRadians } from '../math/astro-math.ts';
 import { type FontFaceSet, type FontFamily, fontFor } from '../graphics/font.ts';
 import { type Box, shapeText } from '../graphics/text-layout.ts';
-import { GraphicsContext } from '../graphics/graphics-context.ts';
+import { GraphicsContext, MM } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 import * as ZodiacSigns from '../graphics/zodiac-signs.ts';
@@ -1475,6 +1475,12 @@ function zodiac(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe):
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   ctx.arc(0, 0, zodiacRadius, 0, 2 * Math.PI);
   ctx.stroke();
+  // A framed rete has an extra circle under the sign names.
+  if (astrolabe.reteType !== 'modern') {
+    ctx.beginPath();
+    ctx.arc(0, 0, zodiacRadius - CIRCLE_UNDER_NAMES, 0, 2 * Math.PI);
+    ctx.stroke();
+  }
   // re-center
   ctx.translate(0, deltaY);
 
@@ -1554,11 +1560,18 @@ function zodiac(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe):
 }
 
 /**
- * How far in from the ecliptic circle the ring is divided on the 3° scale, as on Oxford 51459: a strip
- * divided every 3°, a strip of 6° cells for the numbers, and a double circle, inside which the names go, to the inner
- * edge of the ring.
+ * Follow Oxford 51459. Mark every 3° in the outer band and number the 6° cells inside it. A double circle separates
+ * the numbers from the signs.
  */
 const ECLIPTIC_RING = { divisions: 4.5, numbers: 11, names: 12.5, width: 25 } as const;
+
+/** On framed retes, place the circle below the sign names 0.5 mm from the inner edge. */
+const CIRCLE_UNDER_NAMES = ECLIPTIC_RING.width - 0.5 * MM;
+
+/** Extend the names and dividers to the circle below them or, without a frame, to the inner edge. */
+function ringFloor(astrolabe: Astrolabe): number {
+  return astrolabe.reteType === 'modern' ? ECLIPTIC_RING.width : CIRCLE_UNDER_NAMES;
+}
 
 /**
  * Intersect the radius through the given longitude with a circle centred on the ecliptic. Coordinates are relative to
@@ -1618,7 +1631,7 @@ function divideEclipticRing(ctx: GraphicsContext, astrolabe: Astrolabe, zodiacRa
   for (let longitude = 0; longitude < 360; longitude += 3) {
     let depth: number = ECLIPTIC_RING.divisions;
     if (longitude % 6 === 0) depth = ECLIPTIC_RING.numbers;
-    if (longitude % 30 === 0) depth = ECLIPTIC_RING.width;
+    if (longitude % 30 === 0) depth = ringFloor(astrolabe);
     const start = divisionPoint(astrolabe, longitude, zodiacRadius);
     const end = divisionPoint(astrolabe, longitude, zodiacRadius - depth);
     ctx.beginPath();
@@ -1669,7 +1682,7 @@ function labelArabicSigns(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: A
   const face = fontFor(fonts, 'serif', astrolabe.inscriptionLanguage)!;
   const signNames = astrolabe.signNames;
   const names = signNames.map((name) => insertKashida(name));
-  const [inner, outer] = [zodiacRadius - ECLIPTIC_RING.width, zodiacRadius - ECLIPTIC_RING.names];
+  const [inner, outer] = [zodiacRadius - ringFloor(astrolabe), zodiacRadius - ECLIPTIC_RING.names];
   const signAngle = Math.min(
     ...names.map((_, sign) => divisionArc(astrolabe, 30 * sign, 30 * sign + 30, (inner + outer) / 2).width),
   );

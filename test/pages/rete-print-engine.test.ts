@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { Astrolabe, type InscriptionLanguage, type ReteType } from '../../src/astrolabe.ts';
-import type { GraphicsContext } from '../../src/graphics/graphics-context.ts';
+import { type GraphicsContext, MM } from '../../src/graphics/graphics-context.ts';
 import * as SVGToolKit from '../../src/graphics/svg-tool-kit.ts';
 import { fontFor } from '../../src/graphics/font.ts';
 import { type Box, shapeText } from '../../src/graphics/text-layout.ts';
@@ -184,7 +184,7 @@ describe('RetePrintEngine', () => {
   it('draws 3° divisions, 6° cells and a double circle on the ecliptic ring', () => {
     const { a, svg } = arabicRete();
     // The lines from the ecliptic circle, from Aries 0: every 3° across the outer strip, every 6° across the strip of
-    // the numbers too, and between the signs across the whole ring.
+    // the numbers too, and between the signs to the circle under their names, half a millimetre from the inner edge.
     const divisions = [...svg.matchAll(/<path d="M(-?[\d.]+) (-?[\d.]+)L(-?[\d.]+) (-?[\d.]+)" stroke/g)]
       .map((match) => match.slice(1).map(Number))
       .map(([x1, y1, x2, y2]) => [
@@ -197,7 +197,7 @@ describe('RetePrintEngine', () => {
       const longitude = 3 * i;
       const angle = (Math.atan2(start.x, -start.y) * 180) / Math.PI;
       expect(((eclipticLongitude(angle) - longitude + 540) % 360) - 180, `${longitude}°`).to.be.closeTo(0, 0.01);
-      const expected = longitude % 30 === 0 ? 25 : longitude % 6 === 0 ? 11 : 4.5;
+      const expected = longitude % 30 === 0 ? 25 - 0.5 * MM : longitude % 6 === 0 ? 11 : 4.5;
       expect(depth(a, end), `the depth of ${longitude}°`).to.be.closeTo(expected, 0.01);
       const sine = (start.x * end.y - start.y * end.x) / (Math.hypot(start.x, start.y) * Math.hypot(end.x, end.y));
       expect(sine, `${longitude}° toward the rete's centre`).to.be.closeTo(0, 1e-4);
