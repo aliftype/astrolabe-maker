@@ -71,7 +71,7 @@ function buildRete(ctx: GraphicsContext, astrolabe: Astrolabe, pointers: Point[]
 
   // ==================== Create Rete ====================
 
-  if (reteType === 'classic' || reteType === 'classic-with-zodiac') {
+  if (reteType === 'classic') {
     const parts = indicatorLineFrame(astrolabe);
     // Double the stroke width because the fill covers the inner half. This leaves the same border as on the other
     // parts.
@@ -1047,7 +1047,7 @@ function zodiac(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe):
       marking = marking === 10 ? 20 : 10;
     }
   }
-  if (astrolabe.reteType === 'classic-with-zodiac') {
+  if (astrolabe.hasSignSymbols) {
     //Mark Zodiac Symbols
     ctx.save();
     ctx.rotate(toRadians(90));
@@ -1583,7 +1583,7 @@ export function createRete(fonts: FontFaceSet, astrolabe: Astrolabe): string {
 
   ctx.save();
   SVGToolKit.clipPinHole(ctx);
-  const isClassic = astrolabe.reteType === 'classic' || astrolabe.reteType === 'classic-with-zodiac';
+  const isClassic = astrolabe.reteType === 'classic';
   const pointers = isClassic ? placeStarPointers(ctx, fonts, astrolabe) : undefined;
   buildRete(ctx, astrolabe, pointers?.outlines);
 

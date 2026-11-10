@@ -209,7 +209,6 @@ export class Astrolabe {
   ] as const;
   static readonly RETEOPTIONS = [
     ['classic', 'rete-style-classic'],
-    ['classic-with-zodiac', 'rete-style-classic-with-zodiac'],
     ['modern', 'rete-style-modern'],
   ] as const;
   static readonly ECLIPTICDIVISIONOPTIONS = [
@@ -548,6 +547,8 @@ export class Astrolabe {
   reteType: ReteType;
   /** The smallest division of the rete's ecliptic scale, in degrees. */
   eclipticDivision: EclipticDivision = 1;
+  /** Use symbols for the zodiac signs on the rete. */
+  hasSignSymbols: boolean;
   /** Curve star names on the modern rete. Stretch Arabic names to 1.5 times the width of the widest name. */
   hasCurvedStarNames: boolean;
   /** A single rule reaches from the centre to the limb. A double rule spans the face. */
@@ -658,6 +659,7 @@ export class Astrolabe {
     this.plateLatitudeStep = 3;
 
     this.reteType = 'classic';
+    this.hasSignSymbols = false;
     this.hasCurvedStarNames = false;
     this.hasSingleRule = false;
     this.hasSignedDeclinations = false;

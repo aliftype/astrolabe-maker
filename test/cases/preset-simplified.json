@@ -34,7 +34,8 @@
     "topRight": "blank",
     "bottomLeft": "blank",
     "bottomRight": "blank",
-    "reteType": "classic-with-zodiac",
+    "reteType": "classic",
+    "hasSignSymbols": true,
     "showCotangentScale": false,
     "concentricCalendar": false,
     "showEquationOfTime": false

@@ -595,6 +595,13 @@ export const RETE_CONTROLS: Control[] = [
   },
   {
     kind: 'checkbox',
+    label: 'rete-sign-symbols',
+    title: 'rete-sign-symbols-tooltip',
+    get: (a) => a.hasSignSymbols,
+    set: (a, v) => (a.hasSignSymbols = v),
+  },
+  {
+    kind: 'checkbox',
     label: 'rete-curved-star-names',
     title: 'rete-curved-star-names-tooltip',
     get: (a) => a.hasCurvedStarNames,

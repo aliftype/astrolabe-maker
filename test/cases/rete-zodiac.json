@@ -1,1 +1,1 @@
-{ "components": ["AstrolabeRete"], "settings": { "reteType": "classic-with-zodiac" } }
+{ "components": ["AstrolabeRete"], "settings": { "hasSignSymbols": true } }
