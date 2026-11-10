@@ -72,16 +72,19 @@ function buildRete(ctx: GraphicsContext, astrolabe: Astrolabe, pointers: Point[]
   // ==================== Create Rete ====================
 
   if (reteType === 'classic' || reteType === 'classic-with-zodiac') {
-    const frame = indicatorLineFrame(astrolabe).map(({ polygons }) => polygons);
+    const parts = indicatorLineFrame(astrolabe);
     // Double the stroke width because the fill covers the inner half. This leaves the same border as on the other
     // parts.
     ctx.save();
     ctx.lineWidth = 0.2;
-    tracePolygons(ctx, [...frame.flat(), indexMark(plateEdge), ...pointers]);
+    tracePolygons(ctx, [...parts.flatMap(({ polygons }) => polygons), indexMark(plateEdge), ...pointers]);
     ctx.stroke();
     ctx.restore();
     ctx.fillStyle = '#ffffff';
-    for (const polygons of frame) fillPolygons(ctx, polygons);
+    for (const part of parts) {
+      if (part.kind === 'ring' && part.band) fillEclipticRing(ctx, astrolabe, part.band);
+      else fillPolygons(ctx, part.polygons);
+    }
 
     // mark index
     // Mark index
@@ -229,7 +232,7 @@ function indicatorLineFrame(astrolabe: Astrolabe): Part[] {
   let [arcInner, arcOuter] = [astrolabe.equatorRadius, astrolabe.equatorRadius + INDICATOR_LINE.arc * edge];
   let [arcFrom, arcTo] = [180 - INDICATOR_LINE.arcEnd, 180 + INDICATOR_LINE.arcEnd];
   let rimInner = INDICATOR_LINE.rim * edge;
-  let [rightStrut, leftStrut] = [INDICATOR_LINE.rimEnd, 360 - INDICATOR_LINE.rimEnd];
+  let [rightStrut, leftStrut]: number[] = [INDICATOR_LINE.rimEnd, 360 - INDICATOR_LINE.rimEnd];
   // Stars at the rim tips.
   let [rightTip, leftTip]: (Point | undefined)[] = [];
   const strutHalf = (INDICATOR_LINE.strut * edge) / 2;
@@ -276,6 +279,13 @@ function indicatorLineFrame(astrolabe: Astrolabe): Part[] {
       if (bearing < leftStrut + near && bearing > leftStrut - far) leftStrut = bearing - near;
     }
   }
+  // Align the outer edge of the strut with the first fine division of the ecliptic scale that clears the stars.
+  const step = astrolabe.eclipticDivision;
+  const marks = Array.from({ length: 360 / step }, (_, i) =>
+    bearingOf(divisionPoint(astrolabe, i * step, zodiacRadius)),
+  );
+  rightStrut = Math.min(...marks.filter((mark) => mark >= rightStrut));
+  leftStrut = Math.max(...marks.filter((mark) => mark <= leftStrut));
   const radial = (bearing: number, radius: number) => ({
     x: radius * Math.sin(toRadians(bearing)),
     y: radius * Math.cos(toRadians(bearing)),
@@ -292,11 +302,13 @@ function indicatorLineFrame(astrolabe: Astrolabe): Part[] {
       const { x, y } = radial(bearing, radius);
       return { x: x + shift.x, y: y + shift.y };
     };
-    // It starts inside the ring under both its sides, and its names go between the ring and the rim.
+    // Start both edges inside the ring beyond the bevel. Put labels between the ring and the rim.
     const rings = [ecliptic(bearing), ecliptic(bearing + sign * strutWidth(ecliptic(bearing)))];
     return {
       kind: 'strut',
-      polygons: [strip(alongEnd(Math.min(...rings) - 2), alongEnd(rimInner + 1), 2 * strutHalf)],
+      polygons: [
+        strip(alongEnd(Math.min(...rings) - bevelDepth(astrolabe) - 2), alongEnd(rimInner + 1), 2 * strutHalf),
+      ],
       line: { from: alongEnd(Math.max(...rings)), to: alongEnd(rimInner) },
     };
   };
@@ -385,6 +397,29 @@ function tracePolygons(ctx: GraphicsContext, polygons: Point[][]): void {
     polygon.forEach(({ x, y }, i) => (i ? ctx.lineTo(x, -y) : ctx.moveTo(x, -y)));
     ctx.closePath();
   }
+}
+
+/** The bevel extends to the ends of the shortest ticks or the inner edge of the 3° divisions. */
+function bevelDepth(astrolabe: Astrolabe): number {
+  return astrolabe.eclipticDivision === 3 ? ECLIPTIC_RING.divisions : astrolabe.SHORT;
+}
+
+/**
+ * Bevel the finest divisions down to the ecliptic. Al-Farghānī explains why in chapter 5 (Lorch 2005, p. 301). “Then
+ * we file the edge of the zodiac circle between the greatest and the middle [circles], so that the zodiac circle
+ * touches with its lower edge the plate in which the almucantars are drawn”.
+ */
+function fillEclipticRing(
+  ctx: GraphicsContext,
+  astrolabe: Astrolabe,
+  { centre, inner, outer }: NonNullable<Part['band']>,
+): void {
+  const bevel = outer - bevelDepth(astrolabe);
+  // Overlap the fills by 0.1 point to hide the seam.
+  fillPolygons(ctx, [band(centre, 0, bevel + 0.1, 180, 540), band(centre, 0, inner, 180, 540).reverse()]);
+  ctx.className = 'bevel';
+  fillPolygons(ctx, [band(centre, 0, outer, 180, 540), band(centre, 0, bevel, 180, 540).reverse()]);
+  ctx.className = null;
 }
 
 /** Nearest point on a frame edge, its direction, side and distance. */

@@ -599,10 +599,24 @@ function isSamePart(a: ModelPart, b: ModelPart): boolean {
   return (Object.keys({ ...a, ...b }) as (keyof ModelPart)[]).every((key) => a[key] === b[key]);
 }
 
-/** The first side of the strip marks the edge of the bevel. */
+/**
+ * The bevel slopes towards the outline between its start and first corner. This is the outer edge of a ring or the
+ * first side of a straight strip.
+ */
 interface Bevel {
   shape: Shape;
-  edge: [Vector2, Vector2];
+  edge: Vector2[];
+}
+
+/** Follow the outline to the first turn greater than 45°. */
+function firstEdge(points: Vector2[]): Vector2[] {
+  const edge = points.slice(0, 2);
+  for (const point of points.slice(2)) {
+    const [before, last] = edge.slice(-2);
+    if (last.clone().sub(before).angleTo(point.clone().sub(last)) > Math.PI / 4) break;
+    edge.push(point);
+  }
+  return edge;
 }
 
 /**
@@ -618,8 +632,8 @@ function filledShapes(page: string): { solids: Shape[]; bevels: Bevel[] } {
   const bevels: Bevel[] = [];
   for (const path of loader.parse(solid).paths) {
     if ((path.userData?.node as Element | undefined)?.closest('.bevel')) {
-      const [from, to] = path.subPaths[0].getPoints();
-      bevels.push(...path.toShapes().map((shape): Bevel => ({ shape, edge: [from, to] })));
+      const edge = firstEdge(path.subPaths[0].getPoints());
+      bevels.push(...path.toShapes().map((shape): Bevel => ({ shape, edge })));
     } else {
       solids.push(...path.toShapes());
     }
@@ -630,15 +644,16 @@ function filledShapes(page: string): { solids: Shape[]; bevels: Bevel[] } {
 /** Lower the vertices along the selected edges to form a bevel. */
 function slopeBevel<T extends BufferGeometry>(geometry: T, edges: Bevel['edge'][], height: number, depth: number): T {
   const position = geometry.getAttribute('position');
-  const point = new Vector2();
+  const sides = edges.flatMap((edge) =>
+    edge.slice(1).map((to, i) => ({ from: edge[i], dx: to.x - edge[i].x, dy: to.y - edge[i].y })),
+  );
   for (let i = 0; i < position.count; i++) {
     // Compare to 0.01 point because the mesh stores 32-bit floats.
     if (Math.abs(position.getZ(i) - height) >= 0.01) continue;
-    point.set(position.getX(i), position.getY(i));
-    const isOnEdge = edges.some(([from, to]) => {
-      const along = to.clone().sub(from);
-      const fraction = MathUtils.clamp(point.clone().sub(from).dot(along) / along.lengthSq(), 0, 1);
-      return point.distanceTo(from.clone().addScaledVector(along, fraction)) < 0.01;
+    const [x, y] = [position.getX(i), position.getY(i)];
+    const isOnEdge = sides.some(({ from, dx, dy }) => {
+      const fraction = MathUtils.clamp(((x - from.x) * dx + (y - from.y) * dy) / (dx * dx + dy * dy), 0, 1);
+      return Math.hypot(x - from.x - fraction * dx, y - from.y - fraction * dy) < 0.01;
     });
     if (isOnEdge) position.setZ(i, height - depth);
   }
