@@ -468,6 +468,18 @@ function fillThrone(ctx: GraphicsContext, traceOutline: () => void, shackleY: nu
 }
 
 /**
+ * Adds the outline of the classic throne to the path: its top, and its sides down to the line that touches the top of
+ * the womb, cut where they cross it.
+ */
+function traceClassicThrone(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+  const { innerLimbRadius, materRadius } = astrolabe;
+  const cut = Math.asin(Math.min(1, (materRadius - 10 - innerLimbRadius) / 38));
+  ctx.arc(0, -(materRadius + 28), 38, 0, toRadians(-180), true);
+  ctx.arc(-38, -(materRadius - 10), 38, toRadians(-90), -Math.PI - cut, true);
+  ctx.arc(38, -(materRadius - 10), 38, cut, toRadians(-90), true);
+}
+
+/**
  * Draws the astrolabe throne
  *
  * since   0.1
@@ -483,19 +495,8 @@ export function buildMaterThrone(ctx: GraphicsContext, astrolabe: Astrolabe): vo
     () => ctx.arc(38, -(outerRadius - 10), 38, toRadians(90), toRadians(-90), true),
   ];
 
-  // The fill ends on the line that touches the top of the womb, cutting the sides where they cross it.
-  const cut = Math.asin(Math.min(1, (outerRadius - 10 - innerRadius) / 38));
-
   // ================ Draw Throne =================
-  fillThrone(
-    ctx,
-    () => {
-      arcs[0]();
-      ctx.arc(-38, -(outerRadius - 10), 38, toRadians(-90), -Math.PI - cut, true);
-      ctx.arc(38, -(outerRadius - 10), 38, cut, toRadians(-90), true);
-    },
-    -(outerRadius + 28),
-  );
+  fillThrone(ctx, () => traceClassicThrone(ctx, astrolabe), -(outerRadius + 28));
   ctx.beginPath();
   ctx.arc(0, -(outerRadius + 28), SHACKLE_RADIUS, 0, 2 * Math.PI);
   ctx.stroke();
@@ -509,6 +510,15 @@ export function buildMaterThrone(ctx: GraphicsContext, astrolabe: Astrolabe): vo
   // ================ Draw Throne =================
 }
 
+/** Trace the octagonal mater's throne without its base. */
+function traceOctagonalThrone(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+  const { materRadius } = astrolabe;
+  ctx.moveTo(-60, -materRadius);
+  ctx.lineTo(-30, -(materRadius + 40));
+  ctx.lineTo(30, -(materRadius + 40));
+  ctx.lineTo(60, -materRadius);
+}
+
 /**
  * Draws alternatee astrolabe throne
  *
@@ -518,26 +528,32 @@ export function buildMaterThrone2(ctx: GraphicsContext, astrolabe: Astrolabe): v
   const innerRadius = (72 * astrolabe.plateDiameter) / 2;
   const limb = 72 * astrolabe.limbWidth;
   const outerRadius = innerRadius + limb;
-  // The sides and the top of the throne
-  const traceSides = () => {
-    ctx.moveTo(-60, -outerRadius);
-    ctx.lineTo(-30, -(outerRadius + 40));
-    ctx.lineTo(30, -(outerRadius + 40));
-    ctx.lineTo(60, -outerRadius);
-  };
 
   // ================ Draw Throne =================
-  fillThrone(ctx, traceSides, -(outerRadius + 20));
+  fillThrone(ctx, () => traceOctagonalThrone(ctx, astrolabe), -(outerRadius + 20));
   ctx.beginPath();
   ctx.arc(0, -(outerRadius + 20), SHACKLE_RADIUS, 0, 2 * Math.PI);
   ctx.stroke();
   ctx.beginPath();
-  traceSides();
+  traceOctagonalThrone(ctx, astrolabe);
   ctx.stroke();
 
   ctx.lineWidth = 0.1;
   markCentre(ctx, 0, -(outerRadius + 20));
   // ================ Draw Throne =================
+}
+
+/**
+ * Clips what is drawn next, until the state is restored, to outside the throne that goes with the shape of the mater,
+ * if the astrolabe has one.
+ */
+export function clipThrone(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+  if (!astrolabe.showThrone) return;
+  clipOutside(ctx, () => {
+    if (astrolabe.shapeOption === 'octagonal') traceOctagonalThrone(ctx, astrolabe);
+    else traceClassicThrone(ctx, astrolabe);
+    ctx.closePath();
+  });
 }
 
 /**
@@ -560,8 +576,8 @@ export function traceOctagonOutline(ctx: GraphicsContext, astrolabe: Astrolabe, 
   ctx.restore();
 }
 
-/** Draw the mater with its pin hole. */
-export function drawMaterOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+/** Draw the mater with its pin hole. On the base, omit the line where the throne attaches. */
+export function drawMaterOutline(ctx: GraphicsContext, astrolabe: Astrolabe, stopsAtThrone = false): void {
   const trace = () => {
     ctx.beginPath();
     if (astrolabe.shapeOption === 'octagonal') traceOctagonOutline(ctx, astrolabe);
@@ -573,6 +589,7 @@ export function drawMaterOutline(ctx: GraphicsContext, astrolabe: Astrolabe): vo
   ctx.fill('evenodd');
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   ctx.save();
+  if (stopsAtThrone) clipThrone(ctx, astrolabe);
   trace();
   ctx.stroke();
   ctx.restore();

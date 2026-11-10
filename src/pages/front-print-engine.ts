@@ -2005,7 +2005,7 @@ export function createMater(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   SVGToolKit.clipPinHole(ctx);
   drawThrone(ctx, astrolabe);
   ctx.save();
-  SVGToolKit.drawMaterOutline(ctx, astrolabe);
+  SVGToolKit.drawMaterOutline(ctx, astrolabe, true);
   ctx.restore();
 
   drawWomb(ctx, fonts, astrolabe);
@@ -2078,7 +2078,7 @@ export function createRing(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   return ctx.toSVG();
 }
 
-/** Draws the ring under the limb, filled white to cover what is drawn under it, with the throne. */
+/** Mask the parts below the ring. Omit the seam where the throne meets the ring. */
 function drawRing(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.save();
   // Clip the throne to the outside of the plate outline.
@@ -2092,9 +2092,12 @@ function drawRing(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.fillStyle = '#000000';
   tracePlateOutline(ctx, astrolabe);
   ctx.stroke();
+  ctx.save();
+  SVGToolKit.clipThrone(ctx, astrolabe);
   ctx.beginPath();
   traceMaterOutline(ctx, astrolabe);
   ctx.stroke();
+  ctx.restore();
 }
 
 /** Assemble the retaining ring and limb on the mater base. */
