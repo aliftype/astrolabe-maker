@@ -216,6 +216,9 @@ let modelView: typeof import('./model.ts') | undefined;
 /** Delay in milliseconds before rebuilding the model after an edit. */
 const MODEL_PAUSE = 150;
 let modelTimer: ReturnType<typeof setTimeout> | undefined;
+/** Delay in milliseconds before redrawing pages after typing. */
+const TYPING_PAUSE = 150;
+let typingTimer: ReturnType<typeof setTimeout> | undefined;
 /** Keep the pages visible until the 3D model is ready. */
 let modelFigure: HTMLElement | undefined;
 
@@ -656,6 +659,15 @@ function changed(): void {
   saveSettings();
 }
 
+/** Wait for a pause in typing before redrawing and saving. */
+function typed(): void {
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(() => {
+    render();
+    saveSettings();
+  }, TYPING_PAUSE);
+}
+
 function createCheckbox(control: CheckboxControl): HTMLInputElement {
   const checkbox = Object.assign(document.createElement('input'), { type: 'checkbox' });
   checkbox.addEventListener('change', () => {
@@ -893,14 +905,12 @@ hijriAdjustment.value = String(astrolabe.hijriAdjustment);
 
 userName.addEventListener('input', () => {
   astrolabe.userName = userName.value;
-  render();
-  saveSettings();
+  typed();
 });
 
 signatureTemplate.addEventListener('input', () => {
   astrolabe.signatureTemplates[astrolabe.inscriptionLanguage] = signatureTemplate.value;
-  render();
-  saveSettings();
+  typed();
 });
 
 hijriAdjustment.addEventListener('input', () => {
@@ -1190,8 +1200,7 @@ function createPlaceFields(place: Location, icon: string, id: MessageId, change:
       return;
     }
     place.locationName = name.value;
-    render();
-    saveSettings();
+    typed();
   });
   coordinates.addEventListener('input', () => {
     const value = readCoordinates(coordinates.value);
