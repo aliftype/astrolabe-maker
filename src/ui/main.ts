@@ -62,7 +62,7 @@ import inscriptionsIcon from '@tabler/icons/outline/align-center.svg?raw';
 import signatureIcon from '@tabler/icons/outline/signature.svg?raw';
 import pagesIcon from '@tabler/icons/outline/file.svg?raw';
 import screenIcon from '@tabler/icons/outline/device-desktop.svg?raw';
-import fontFeaturesIcon from '@tabler/icons/outline/menu-2.svg?raw';
+import fontFeaturesIcon from '@tabler/icons/outline/settings.svg?raw';
 import saveIcon from '@tabler/icons/outline/device-floppy.svg?raw';
 import printIcon from '@tabler/icons/outline/printer.svg?raw';
 import zoomInIcon from '@tabler/icons/outline/plus.svg?raw';
