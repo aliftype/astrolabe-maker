@@ -78,6 +78,7 @@ export function collectSavedSettings(astrolabe: Astrolabe, preset: Preset = PRES
     saved.location = astrolabe.location.getDisplayString();
   }
   if (astrolabe.platePlaces.length > 0) saved.platePlaces = astrolabe.platePlaces.map(savedPlace);
+  if (astrolabe.showIn3D !== defaults.showIn3D) saved.showIn3D = astrolabe.showIn3D;
   for (const control of INPUT_CONTROLS) {
     const value = control.get(astrolabe);
     if (value !== control.get(defaults)) saved[settingKey(control)] = value;
@@ -110,6 +111,7 @@ export function applySavedSettings(astrolabe: Astrolabe, saved: unknown): Preset
   if (Array.isArray(values.platePlaces)) {
     astrolabe.platePlaces = values.platePlaces.flatMap((place: unknown) => placeOf(place) ?? []);
   }
+  if (typeof values.showIn3D === 'boolean') astrolabe.showIn3D = values.showIn3D;
 
   for (const control of INPUT_CONTROLS) {
     const value = values[settingKey(control)];

@@ -19,6 +19,8 @@ menu-help-about = About
 menu-help-program-help = Program Help
 menu-help-resources = Astrolabe Resources
 menu-help-assembly = Assembly Instructions
+menu-model =
+    .title = Show a 3D model that you can rotate, move and zoom
 # The theme button shows the current theme; each click goes on to the next.
 menu-theme-auto =
     .title = Automatic theme
@@ -217,9 +219,6 @@ screen-button =
 screen-zoom-correction = Zoom correction factor (%)
 screen-zoom-correction-tooltip =
     .title = Adjust the factor until the on-screen ruler matches a real ruler. This makes 100% zoom show pages at their actual size
-screen-3d = 3D
-screen-3d-tooltip =
-    .title = Show a 3D model that you can rotate, move and zoom
 
 ## OpenType features
 

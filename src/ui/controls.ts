@@ -182,17 +182,6 @@ export const PARTS_CONTROLS: NumberControl[] = [
   },
 ];
 
-/** Controls in the general settings for the screen: a model in three dimensions of the parts the shown tab draws. */
-export const SCREEN_CONTROLS: InputControl[] = [
-  {
-    kind: 'checkbox',
-    label: 'screen-3d',
-    title: 'screen-3d-tooltip',
-    get: (a) => a.showIn3D,
-    set: (a, v) => (a.showIn3D = v),
-  },
-];
-
 export const ASTROLABE_CONTROLS: Control[] = [
   {
     kind: 'checkbox',
@@ -739,7 +728,6 @@ export const INPUT_CONTROLS: InputControl[] = [
   ...NUMERALS_CONTROLS,
   ...PARTS_CONTROLS,
   ...PAGES_CONTROLS,
-  ...SCREEN_CONTROLS,
   ...ASTROLABE_CONTROLS,
   ...FRONT_CONTROLS,
   ...BACK_CONTROLS,

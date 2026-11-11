@@ -152,8 +152,7 @@ header {
   align-items: center;
 }
 
-/* The theme button and the language menu are at the far end of the menu bar. */
-#themeButton {
+#modelButton {
   margin-inline-start: auto;
 }
 

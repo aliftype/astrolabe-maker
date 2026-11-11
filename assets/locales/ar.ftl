@@ -16,6 +16,8 @@ menu-help-about = عن البرنامج
 menu-help-program-help = مساعدة البرنامج
 menu-help-resources = مراجع عن الأسطرلاب
 menu-help-assembly = تعليمات التركيب
+menu-model =
+    .title = اعرض مجسمًا بالأبعاد الثلاثة، لتديره وتحركه وتكبّره
 menu-theme-auto =
     .title = مظهر تلقائي
 menu-theme-light =
@@ -203,9 +205,6 @@ screen-button =
 screen-zoom-correction = معامل تصحيح التكبير (٪)
 screen-zoom-correction-tooltip =
     .title = اضبط المعامل حتى يطابق طول المسطرة على شاشتك طولها الحقيقي. تُستخدم هذه المعلومة عند التكبير لعرض الصفحات بأحجامها الحقيقية
-screen-3d = ثلاثي الأبعاد
-screen-3d-tooltip =
-    .title = اعرض مجسمًا بالأبعاد الثلاثة، لتديره وتحركه وتكبّره
 
 ## OpenType features
 

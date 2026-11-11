@@ -31,7 +31,6 @@ import {
   PAGES_CONTROLS,
   PARTS_CONTROLS,
   type PlacesControl,
-  SCREEN_CONTROLS,
   SIGNATURE_CONTROLS,
 } from './controls.ts';
 import {
@@ -77,6 +76,8 @@ import languageIcon from '@tabler/icons/outline/world.svg?raw';
 import automaticThemeIcon from '@tabler/icons/filled/contrast.svg?raw';
 import lightThemeIcon from '@tabler/icons/outline/sun.svg?raw';
 import darkThemeIcon from '@tabler/icons/outline/moon.svg?raw';
+import modelIcon from '@tabler/icons/outline/cube.svg?raw';
+import noModelIcon from '@tabler/icons/outline/cube-off.svg?raw';
 import dropDownIcon from '@tabler/icons/outline/chevron-down.svg?raw';
 import stepUpIcon from '@tabler/icons/outline/chevron-up.svg?raw';
 import stepDownIcon from '@tabler/icons/outline/chevron-down.svg?raw';
@@ -166,6 +167,7 @@ const settingsPanel = document.querySelector<HTMLElement>('#settingsPanel')!;
 const userName = document.querySelector<HTMLInputElement>('#userName')!;
 const signatureTemplate = document.querySelector<HTMLTextAreaElement>('#signatureTemplate')!;
 const hijriAdjustment = document.querySelector<HTMLInputElement>('#hijriAdjustment')!;
+const modelButton = document.querySelector<HTMLButtonElement>('#modelButton')!;
 const placeTemplate = document.querySelector<HTMLTemplateElement>('#place')!;
 const inscriptionLanguage = document.querySelector<HTMLSelectElement>('#inscriptionLanguage')!;
 const fontFaceTemplate = document.querySelector<HTMLTemplateElement>('#fontFace')!;
@@ -625,6 +627,9 @@ function refresh(): void {
   if (placesControl) platePlaces.disabled = addPlace.disabled = !placesControl.enabled(astrolabe);
   signatureTemplate.value = astrolabe.signatureTemplates[astrolabe.inscriptionLanguage];
   hijriAdjustment.disabled = astrolabe.calendar === 'gregory';
+  // Show the cube while 3D is active.
+  modelButton.innerHTML = astrolabe.showIn3D ? modelIcon : noModelIcon;
+  modelButton.ariaPressed = String(astrolabe.showIn3D);
 }
 
 function saveSettings(): void {
@@ -814,7 +819,6 @@ signatureTemplate.closest('label')!.after(...SIGNATURE_CONTROLS.map(createContro
 inscriptionLanguage.closest('label')!.after(...NUMERALS_CONTROLS.map(createControl));
 document.querySelector('#partsHeading')!.after(...PARTS_CONTROLS.map(createControl));
 document.querySelector('#pagesHeading')!.after(...PAGES_CONTROLS.map(createControl));
-zoomCorrectionField.closest('label')!.after(...SCREEN_CONTROLS.map(createControl));
 
 for (const select of [
   ...document.querySelectorAll('select:not(.menu select)'),
@@ -1430,6 +1434,11 @@ showTheme();
 themeButton.addEventListener('click', () => {
   theme = (theme + 1) % THEMES.length;
   showTheme();
+});
+
+modelButton.addEventListener('click', () => {
+  astrolabe.showIn3D = !astrolabe.showIn3D;
+  changed();
 });
 
 refresh();
