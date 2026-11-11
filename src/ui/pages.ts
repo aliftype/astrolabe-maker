@@ -71,6 +71,23 @@ function platePages(fonts: FontFaceSet, astrolabe: Astrolabe): Page[] {
   }));
 }
 
+/**
+ * Draw one rete per hemisphere, starting with the main location's hemisphere. Use the first matching plate side and
+ * include the hemisphere in the filename when both are present.
+ */
+function retePages(fonts: FontFaceSet, astrolabe: Astrolabe): Page[] {
+  const isSouthern = ({ location }: Astrolabe): boolean => location.latHemisphere === 'S';
+  const sides = FrontPrintEngine.plateSides(astrolabe);
+  const retes = sides.filter((side, i) => sides.findIndex((other) => isSouthern(other) === isSouthern(side)) === i);
+  return retes.map((rete) => ({
+    file: retes.length > 1 ? `AstrolabeRete${isSouthern(rete) ? 'Southern' : 'Northern'}.svg` : 'AstrolabeRete.svg',
+    createPage: () => RetePrintEngine.createRete(fonts, rete),
+    // The modern rete prints on clear film.
+    part: () =>
+      rete.reteType === 'modern' ? { shape: RetePrintEngine.createFilmShape(fonts, rete), isFilm: true } : {},
+  }));
+}
+
 /** Returns a copy of an astrolabe with some of its settings changed. */
 function withSettings(astrolabe: Astrolabe, settings: Partial<Astrolabe>): Astrolabe {
   return Object.assign(Object.create(Astrolabe.prototype), astrolabe, settings);
@@ -264,17 +281,9 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
       button: 'tab-rete-button',
       icon: reteIcon,
       controls: RETE_CONTROLS,
-      pages: [
-        {
-          file: 'AstrolabeRete.svg',
-          createPage: () => RetePrintEngine.createRete(fonts, astrolabe),
-          // The modern rete prints on clear film.
-          part: () =>
-            astrolabe.reteType === 'modern'
-              ? { shape: RetePrintEngine.createFilmShape(fonts, astrolabe), isFilm: true }
-              : {},
-        },
-      ],
+      get pages() {
+        return retePages(fonts, astrolabe);
+      },
     },
     {
       name: 'tab-rulers',
