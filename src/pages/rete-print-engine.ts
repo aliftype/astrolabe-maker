@@ -20,6 +20,7 @@
 
 import svgpath from 'svgpath';
 import longBulb from '../../assets/rete/hook-bulb-large.svg?raw';
+import roundBulb from '../../assets/rete/hook-bulb-round.svg?raw';
 import shortBulb from '../../assets/rete/hook-bulb-small.svg?raw';
 import { Astrolabe } from '../astrolabe.ts';
 import { inscriptionText } from '../inscriptions.ts';
@@ -796,27 +797,28 @@ function readBulb(svg: string): Bulb {
   };
 }
 
-/** Hook pointer bulbs as on Oxford 55331: small bulbs for short hooks and large bulbs for long hooks. */
-const BULBS = { short: readBulb(shortBulb), long: readBulb(longBulb) };
+/** Use the three bulb sizes on Oxford 55331, with round bulbs on the shortest hooks. */
+const BULBS = { round: readBulb(roundBulb), short: readBulb(shortBulb), long: readBulb(longBulb) };
 
-/**
- * A hook pointer as on Oxford 55331: the length below which it has the short one's bulb, how much wider than at its
- * neck its blade grows, and the furthest its blade turns where its base can move toward its star.
- */
-const HOOK = { shortBelow: 30, swell: 0.5, turn: Math.PI / 2 } as const;
+/** Hook proportions from Oxford 55331. Length thresholds select the bulb size. */
+const HOOK = { roundBelow: 13, shortBelow: 30, swell: 0.5, turn: Math.PI / 2 } as const;
 
-/** The height of the bulb of a short hook, from the lowest point of its outline to the highest. */
-const SHORT_BULB_HEIGHT = (() => {
-  const heights = BULBS.short.outlines.flat().map(([, y]) => y);
+function heightOf(bulb: Bulb): number {
+  const heights = bulb.outlines.flat().map(([, y]) => y);
   return Math.max(...heights) - Math.min(...heights);
-})();
+}
+
+const [SHORT_BULB_HEIGHT, ROUND_BULB_HEIGHT] = [heightOf(BULBS.short), heightOf(BULBS.round)];
 
 /**
- * Follow the hook on Oxford 55331. The blade starts straight at the bulb and curves more sharply towards the tip.
- * Keep the bulb cutouts and engravings separate. Use the short bulb below 30 units and scale the larger bulb between
- * 30 and 45.
+ * Follow Oxford 55331. Curve the blade progressively from the bulb towards the tip. For a round bulb, limit its
+ * height to half the hook length and rotate it with a straight spike. Otherwise use the short bulb below 30 units and
+ * scale the larger one between 30 and 45.
  */
-function hookOutline(tip: [number, number]): {
+function hookOutline(
+  tip: [number, number],
+  hasRoundBulb = false,
+): {
   bulb: [number, number][][];
   blade: [number, number][];
   openings: [number, number][][];
@@ -825,14 +827,26 @@ function hookOutline(tip: [number, number]): {
   bladeLength: number;
 } {
   const length = Math.hypot(...tip);
-  const bulb = length < HOOK.shortBelow ? BULBS.short : BULBS.long;
-  const scale = bulb === BULBS.short ? 1 : Math.min(1, length / 45);
-  const scaled = (polygons: [number, number][][]) =>
-    polygons.map((polygon) => polygon.map(([u, v]): [number, number] => [u * scale, v * scale]));
+  const bulb = hasRoundBulb ? BULBS.round : length < HOOK.shortBelow ? BULBS.short : BULBS.long;
+  const scale =
+    bulb === BULBS.long
+      ? Math.min(1, length / 45)
+      : bulb === BULBS.round
+        ? Math.min(1, length / (2 * ROUND_BULB_HEIGHT))
+        : 1;
+  // Draw the round bulb and spike upright, then rotate both towards the tip.
+  const tilt = bulb === BULBS.round ? Math.atan2(...tip) : 0;
+  const upright: [number, number] = bulb === BULBS.round ? [0, length] : tip;
+  const turned = ([u, v]: [number, number]): [number, number] => [
+    u * Math.cos(tilt) + v * Math.sin(tilt),
+    v * Math.cos(tilt) - u * Math.sin(tilt),
+  ];
+  const inFrame = (polygons: [number, number][][]) =>
+    polygons.map((polygon) => polygon.map(([u, v]) => turned([u * scale, v * scale])));
   const [start, neck] = [bulb.blade.map((value) => value * scale) as [number, number], 2 * bulb.half * scale];
   // The blade follows an Euler spiral. Curvature increases linearly from zero, so at fraction t of the length the
   // blade has turned through t² of the total angle.
-  const [dx, dy] = [tip[0] - start[0], tip[1] - start[1]];
+  const [dx, dy] = [upright[0] - start[0], upright[1] - start[1]];
   const side = Math.sign(dx) || 1;
   const steps = 64;
   // A 240° spiral turn deflects the tip by only 60°. Use a circular arc for larger deflections.
@@ -857,13 +871,14 @@ function hookOutline(tip: [number, number]): {
   const turn = (lowerTurn + upperTurn) / 2;
   const points = spiral(turn);
   const size = Math.hypot(dx, dy) / Math.hypot(...points[steps]);
+  // The blade widens at the neck before tapering. A spike tapers throughout.
+  const swell = bulb === BULBS.round ? 0 : HOOK.swell;
   // Centreline, tangent and half-width.
   const spine = points.map(([x, y], i) => {
     const t = i / steps;
     const at: [number, number] = [start[0] + side * size * x, start[1] + size * y];
     const along: [number, number] = [side * Math.sin(turn * t ** growth), Math.cos(turn * t ** growth)];
-    // The blade grows from the neck and tapers to the point.
-    const crescent = (1 - t) ** 0.8 * (neck + 4 * HOOK.swell * neck * t * (1 - t));
+    const crescent = (1 - t) ** 0.8 * (neck + 4 * swell * neck * t * (1 - t));
     return { at, along, half: crescent / 2 };
   });
   // Offset from the centreline to the left (1) or right (−1) edge.
@@ -872,10 +887,10 @@ function hookOutline(tip: [number, number]): {
     y + s * tx * half,
   ];
   return {
-    bulb: scaled(bulb.outlines),
-    blade: [...spine.map((point) => edge(point, 1)), ...spine.map((point) => edge(point, -1)).reverse()],
-    openings: scaled(bulb.openings),
-    lines: scaled(bulb.lines),
+    bulb: inFrame(bulb.outlines),
+    blade: [...spine.map((point) => edge(point, 1)), ...spine.map((point) => edge(point, -1)).reverse()].map(turned),
+    openings: inFrame(bulb.openings),
+    lines: inFrame(bulb.lines),
     turn,
     bladeLength: size,
   };
@@ -924,21 +939,26 @@ function placeStarPointers(
     x: at.x + u * along.x + v * across.x,
     y: at.y + u * along.y + v * across.y,
   });
-  // Returns a hook from a point on an edge, rising across it, to a star: the outlines of its bulb and its blade, and
-  // what is engraved on the bulb.
+  // Returns a hook from a point on an edge, rising across it, to a star: the outlines of its bulb and its blade, what
+  // is engraved on the bulb, and its length; and the same hook with the round bulb, which the shortest take once they
+  // are placed.
   const hookFrom = (at: Point, along: Point, across: Point, { at: tip }: (typeof stars)[number]) => {
     const point = frameAt(at, along, across);
     const [dx, dy] = [tip.x - at.x, tip.y - at.y];
-    const hook = hookOutline([dx * along.x + dy * along.y, dx * across.x + dy * across.y]);
+    const tipInFrame: [number, number] = [dx * along.x + dy * along.y, dx * across.x + dy * across.y];
     const placed = (polygons: [number, number][][]) => polygons.map((polygon) => polygon.map(([u, v]) => point(u, v)));
-    return {
-      bulb: placed(hook.bulb),
-      blade: placed([hook.blade])[0],
-      openings: placed(hook.openings),
-      lines: placed(hook.lines),
-      turn: hook.turn,
-      bladeLength: hook.bladeLength,
+    const withBulb = (hasRoundBulb: boolean) => {
+      const hook = hookOutline(tipInFrame, hasRoundBulb);
+      return {
+        bulb: placed(hook.bulb),
+        blade: placed([hook.blade])[0],
+        openings: placed(hook.openings),
+        lines: placed(hook.lines),
+        turn: hook.turn,
+        bladeLength: hook.bladeLength,
+      };
     };
+    return { ...withBulb(false), length: Math.hypot(...tipInFrame), withRoundBulb: () => withBulb(true) };
   };
   const hooks: ReturnType<typeof hookFrom>[] = [];
   // Extend the base into the frame far enough for both corners to meet a curved edge.
@@ -1254,7 +1274,8 @@ function placeStarPointers(
           flagSpans.push([place - half, place + half]);
           outlines.push(flag);
         }
-        hooks.push(hook);
+        // Fit the round bulb after placement to avoid shifting the shortest hooks.
+        hooks.push(hook.length < HOOK.roundBelow ? { ...hook, ...hook.withRoundBulb() } : hook);
         placedShapes.push(...(flag ? [flag] : []), ...hook.bulb, hook.blade);
         if (writeName) flagNameWriters.push(writeName);
         else {
