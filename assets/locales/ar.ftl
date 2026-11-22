@@ -7,7 +7,7 @@ app-title = { -app-name }
 ## Menus
 
 menu-file = ملف
-menu-file-save = احفظ
+menu-file-export = صدر…
 menu-file-print-all = اطبع الكل
 menu-file-print-current = اطبع المنظور الحالي
 menu-presets = أسطرلابات جاهزة
@@ -30,8 +30,8 @@ menu-language-auto = لغة المتصفح
 
 ## Toolbar
 
-toolbar-save-button =
-    .title = احفظ
+toolbar-export-button =
+    .title = صدر
 toolbar-print-all-button =
     .title = اطبع الكل
 toolbar-print-current-button =
@@ -503,12 +503,18 @@ preset-basic-class = أسطرلاب لصفّ المبتدئين
 preset-advanced-class = أسطرلاب لصفّ المتقدّمين
 preset-modern = أسطرلاب حديث
 
-## Dialogs: About, Program Help and Astrolabe Resources
+## Dialogs: About, Program Help, Astrolabe Resources and Export
 
 dialog-title = { -app-name }
 dialog-version = الإصدار { $version }
 dialog-project-page = صفحة المشروع:
 dialog-ok = حسنًا
+dialog-cancel = ألغِ
+export-title = تصدير
+export-laser = للقص بالليزر
+export-laser-tooltip =
+    .title = صدر ملفات مناسبة لآلة القص بالليزر
+export-button = صدر
 about-dialog =
     .aria-label = عن البرنامج
 about-dedication = مُهدًى إلى ذكرى جيمس إ. موريسون، مؤلف كتاب The Astrolabe

@@ -10,7 +10,7 @@ app-title = { -app-name }
 ## Menus
 
 menu-file = File
-menu-file-save = Save
+menu-file-export = Export…
 menu-file-print-all = Print all
 menu-file-print-current = Print current view
 menu-presets = Predefined Astrolabes
@@ -35,8 +35,8 @@ menu-language-auto = Browser language
 
 ## Toolbar
 
-toolbar-save-button =
-    .title = Save
+toolbar-export-button =
+    .title = Export
 toolbar-print-all-button =
     .title = Print all
 toolbar-print-current-button =
@@ -523,7 +523,7 @@ preset-basic-class = Astrolabe for Basic Class
 preset-advanced-class = Astrolabe for Advanced Class
 preset-modern = Modern Astrolabe
 
-## Dialogs: About, Program Help and Astrolabe Resources
+## Dialogs: About, Program Help, Astrolabe Resources and Export
 
 dialog-title = The { -app-name }
 # Variables:
@@ -531,6 +531,12 @@ dialog-title = The { -app-name }
 dialog-version = Version { $version }
 dialog-project-page = Project page:
 dialog-ok = OK
+dialog-cancel = Cancel
+export-title = Export
+export-laser = For laser cutting
+export-laser-tooltip =
+    .title = Export files suitable for a laser cutter
+export-button = Export
 about-dialog =
     .aria-label = About
 # “The Astrolabe” is the title of Morrison's book.

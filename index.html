@@ -15,7 +15,7 @@
           <span data-l10n-id="menu-file"></span>
           <select id="fileMenu">
             <option hidden disabled selected></option>
-            <option value="save" data-l10n-id="menu-file-save"></option>
+            <option value="export" data-l10n-id="menu-file-export"></option>
             <option value="print-all" data-l10n-id="menu-file-print-all"></option>
             <option value="print-current" data-l10n-id="menu-file-print-current"></option>
           </select>
@@ -67,7 +67,7 @@
       <div id="preview"></div>
       <div id="toolbar">
         <div>
-          <button type="button" data-action="save" data-l10n-id="toolbar-save-button"></button>
+          <button type="button" data-action="export" data-l10n-id="toolbar-export-button"></button>
           <button type="button" data-action="print-all" data-l10n-id="toolbar-print-all-button"></button>
           <button type="button" data-action="print-current" data-l10n-id="toolbar-print-current-button"></button>
         </div>
@@ -235,6 +235,20 @@
             >
           </p>
           <button data-l10n-id="dialog-ok"></button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="export" class="info" aria-labelledby="exportTitle">
+      <form method="dialog">
+        <h2 id="exportTitle" data-l10n-id="export-title"></h2>
+        <p>
+          <label data-l10n-id="export-laser-tooltip"
+            ><input type="checkbox" id="exportForLaser" /><span data-l10n-id="export-laser"></span
+          ></label>
+        </p>
+        <div class="dialog-buttons">
+          <button value="cancel" data-l10n-id="dialog-cancel"></button>
+          <button value="export" data-l10n-id="export-button"></button>
         </div>
       </form>
     </dialog>

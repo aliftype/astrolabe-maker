@@ -672,6 +672,12 @@ dialog.info .version {
   gap: 1em;
 }
 
+.dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5em;
+}
+
 dialog.info button {
   padding: 0.35em 2em;
   border-radius: 1em;

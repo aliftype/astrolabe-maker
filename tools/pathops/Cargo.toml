@@ -1,0 +1,25 @@
+[package]
+name = "pathops"
+version = "1.0.0"
+edition = "2021"
+description = "Operations on paths for WebAssembly: boolean operations on closed paths with linesweeper, and line clipping with kurbo"
+license = "GPL-3.0-or-later"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+kurbo = "0.13"
+linesweeper = "0.5"
+wasm-bindgen = "0.2"
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ["-Oz", "--all-features"]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

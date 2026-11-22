@@ -1,0 +1,296 @@
+use std::collections::HashMap;
+
+use kurbo::{BezPath, CubicBez, Line, ParamCurve, ParamCurveNearest, PathEl, PathSeg, Point, QuadBez, Rect, Shape};
+use linesweeper::topology::{BinaryWindingNumber, Topology};
+use linesweeper::FillRule;
+use wasm_bindgen::prelude::*;
+
+/// Maximum distance for treating a point as lying on the edge.
+const ON_EDGE: f64 = 0.01;
+
+/// Maximum deviation between a curve and its chords.
+const FLATNESS: f64 = 0.001;
+
+/// Band height for indexing edges. Smaller bands reduce the number of segments to test per point.
+const BAND: f64 = 5.0;
+
+/// Limit segment length to reduce the number of candidate edges per segment.
+const PIECE: f64 = 20.0;
+
+/// Discard degenerate contours that linesweeper can return.
+const MIN_AREA: f64 = 1e-6;
+
+/// Discard line fragments shorter than this threshold.
+const MIN_LENGTH: f64 = 0.1;
+
+fn fill_rule(is_even_odd: bool) -> FillRule {
+    if is_even_odd {
+        FillRule::EvenOdd
+    } else {
+        FillRule::NonZero
+    }
+}
+
+/// Close each subpath as SVG does for fills.
+fn closed_paths(data: &str) -> Result<BezPath, JsError> {
+    let mut result = BezPath::new();
+    for el in BezPath::from_svg(data)? {
+        let is_open = !matches!(result.elements().last(), None | Some(PathEl::ClosePath));
+        if is_open && matches!(el, PathEl::MoveTo(_)) {
+            result.close_path();
+        }
+        result.push(el);
+    }
+    if !matches!(result.elements().last(), None | Some(PathEl::ClosePath)) {
+        result.close_path();
+    }
+    Ok(result)
+}
+
+/// Apply `is_kept` to each region's membership in the two fills. Close open subpaths before filling. Wind outer
+/// contours clockwise and holes anticlockwise so either fill rule gives the same result.
+fn operate(
+    a: &str,
+    a_is_even_odd: bool,
+    b: &str,
+    b_is_even_odd: bool,
+    is_kept: impl Fn(bool, bool) -> bool,
+) -> Result<String, JsError> {
+    let (a, b) = (closed_paths(a)?, closed_paths(b)?);
+    // Match the tolerance used by linesweeper's binary_op.
+    let bbox = a.bounding_box().union(b.bounding_box());
+    let size = [bbox.min_x(), bbox.min_y(), bbox.max_x(), bbox.max_y()]
+        .iter()
+        .fold(0.0_f64, |size, value| size.max(value.abs()));
+    let eps = (size * f64::EPSILON * 64.0).max(1e-6);
+    let topology = Topology::<BinaryWindingNumber>::from_paths_binary(&a, &b, eps)
+        .map_err(|_| JsError::new("a path is not closed"))?;
+    let (rule_a, rule_b) = (fill_rule(a_is_even_odd), fill_rule(b_is_even_odd));
+    let contours =
+        topology.contours(|winding| is_kept(rule_a.is_inside(winding.shape_a), rule_b.is_inside(winding.shape_b)));
+    let paths = contours.contours().filter(|contour| contour.path.area().abs() > MIN_AREA);
+    Ok(paths.map(|contour| contour.path.to_svg()).collect::<Vec<_>>().join(" "))
+}
+
+/// Union of two SVG paths with independent fill rules.
+#[wasm_bindgen]
+pub fn unite(a: &str, a_is_even_odd: bool, b: &str, b_is_even_odd: bool) -> Result<String, JsError> {
+    operate(a, a_is_even_odd, b, b_is_even_odd, |is_in_a, is_in_b| is_in_a || is_in_b)
+}
+
+/// Intersection of two SVG paths with independent fill rules.
+#[wasm_bindgen]
+pub fn intersect(a: &str, a_is_even_odd: bool, b: &str, b_is_even_odd: bool) -> Result<String, JsError> {
+    operate(a, a_is_even_odd, b, b_is_even_odd, |is_in_a, is_in_b| is_in_a && is_in_b)
+}
+
+/// Subtract the second SVG path from the first, respecting each fill rule.
+#[wasm_bindgen]
+pub fn subtract(a: &str, a_is_even_odd: bool, b: &str, b_is_even_odd: bool) -> Result<String, JsError> {
+    operate(a, a_is_even_odd, b, b_is_even_odd, |is_in_a, is_in_b| is_in_a && !is_in_b)
+}
+
+/// Band containing this y coordinate.
+fn band_of(y: f64) -> i64 {
+    (y / BAND).floor() as i64
+}
+
+/// Index the straight boundary segments by band, including segments within ON_EDGE of a band.
+struct Edge {
+    bands: HashMap<i64, Vec<Line>>,
+}
+
+impl Edge {
+    /// Build a boundary from closed paths.
+    fn new(region: &BezPath) -> Self {
+        let mut bands: HashMap<i64, Vec<Line>> = HashMap::new();
+        let (mut start, mut last) = (Point::ZERO, Point::ZERO);
+        kurbo::flatten(region.iter(), FLATNESS, |el| {
+            let end = match el {
+                PathEl::MoveTo(point) => {
+                    (start, last) = (point, point);
+                    return;
+                }
+                PathEl::LineTo(point) => point,
+                _ => start,
+            };
+            let piece = Line::new(last, end);
+            last = end;
+            if piece.p0 != piece.p1 {
+                let (top, bottom) = (piece.p0.y.min(piece.p1.y), piece.p0.y.max(piece.p1.y));
+                for band in band_of(top - ON_EDGE)..=band_of(bottom + ON_EDGE) {
+                    bands.entry(band).or_default().push(piece);
+                }
+            }
+        });
+        Self { bands }
+    }
+
+    /// A segment can appear once per band that intersects the query box.
+    fn near(&self, bbox: Rect) -> impl Iterator<Item = Line> + '_ {
+        let bands = (band_of(bbox.y0)..=band_of(bbox.y1)).filter_map(|band| self.bands.get(&band));
+        bands.flatten().copied().filter(move |piece| {
+            let own = Rect::from_points(piece.p0, piece.p1);
+            own.x0 <= bbox.x1 && own.x1 >= bbox.x0 && own.y0 <= bbox.y1 && own.y1 >= bbox.y0
+        })
+    }
+
+    fn has(&self, point: Point) -> bool {
+        let pieces = self.bands.get(&band_of(point.y));
+        pieces.is_some_and(|pieces| pieces.iter().any(|piece| piece.nearest(point, 0.0).distance_sq < ON_EDGE * ON_EDGE))
+    }
+
+    /// Test containment with the nonzero winding rule.
+    fn surrounds(&self, point: Point) -> bool {
+        let mut winding = 0;
+        for Line { p0, p1 } in self.bands.get(&band_of(point.y)).into_iter().flatten() {
+            // The piece crosses the horizontal ray from the point to the right.
+            let crosses = (p0.y <= point.y) != (p1.y <= point.y);
+            if crosses && p0.x + (point.y - p0.y) / (p1.y - p0.y) * (p1.x - p0.x) > point.x {
+                winding += if p1.y > p0.y { 1 } else { -1 };
+            }
+        }
+        winding != 0
+    }
+}
+
+/// Group segments by subpath and track which subpaths close.
+fn subpaths(path: &BezPath) -> Vec<(Vec<PathSeg>, bool)> {
+    let mut result: Vec<(Vec<PathSeg>, bool)> = Vec::new();
+    let (mut start, mut last) = (Point::ZERO, Point::ZERO);
+    for el in path.iter() {
+        let segment = match el {
+            PathEl::MoveTo(point) => {
+                (start, last) = (point, point);
+                result.push((Vec::new(), false));
+                continue;
+            }
+            PathEl::LineTo(p1) => PathSeg::Line(Line::new(last, p1)),
+            PathEl::QuadTo(p1, p2) => PathSeg::Quad(QuadBez::new(last, p1, p2)),
+            PathEl::CurveTo(p1, p2, p3) => PathSeg::Cubic(CubicBez::new(last, p1, p2, p3)),
+            PathEl::ClosePath => PathSeg::Line(Line::new(last, start)),
+        };
+        let Some((segments, is_closed)) = result.last_mut() else {
+            continue;
+        };
+        // Skip the closing segment if the endpoint already matches the start.
+        if el != PathEl::ClosePath || last != start {
+            segments.push(segment);
+        }
+        last = segment.end();
+        if el == PathEl::ClosePath {
+            *is_closed = true;
+            // Without a move, the next subpath starts at the closing point.
+            result.push((Vec::new(), false));
+        }
+    }
+    result
+}
+
+/// Subdivide evenly so each chord is at most PIECE long and deviates from the curve by at most FLATNESS.
+fn steps_of(segment: PathSeg) -> usize {
+    let CubicBez { p0, p1, p2, p3 } = segment.to_cubic();
+    // The second differences of the control points limit the distance between a chord and the curve.
+    let bend = ((p0 - p1) + (p2 - p1)).hypot().max(((p1 - p2) + (p3 - p2)).hypot());
+    let length = (p1 - p0).hypot() + (p2 - p1).hypot() + (p3 - p2).hypot();
+    (0.75 * bend / FLATNESS).sqrt().max(length / PIECE).ceil().max(1.0) as usize
+}
+
+/// Extend the last stretch if it is contiguous. Otherwise start a new one.
+fn keep(stretches: &mut Vec<BezPath>, continues: bool, piece: PathSeg) {
+    if !continues {
+        stretches.push(BezPath::from_vec(vec![PathEl::MoveTo(piece.start())]));
+    }
+    let stretch = stretches.last_mut().unwrap();
+    match piece {
+        PathSeg::Line(line) => stretch.line_to(line.p1),
+        PathSeg::Quad(quad) => stretch.quad_to(quad.p1, quad.p2),
+        PathSeg::Cubic(cubic) => stretch.curve_to(cubic.p1, cubic.p2, cubic.p3),
+    }
+}
+
+/// Clip the paths to the inside, outside or edge of the nonzero fill. Split where the line meets or leaves the
+/// boundary. Keep connected segments together and omit fragments shorter than MIN_LENGTH.
+#[wasm_bindgen(js_name = linesIn)]
+pub fn lines_in(lines: &str, region: &str, inside: bool, outside: bool, on_edge: bool) -> Result<String, JsError> {
+    let (lines, edge) = (BezPath::from_svg(lines)?, Edge::new(&BezPath::from_svg(region)?));
+    let mut result = BezPath::new();
+    for (segments, is_closed) in subpaths(&lines) {
+        let start = segments.first().map(|segment| PathEl::MoveTo(segment.start()));
+        // Extend the last stretch until a segment is discarded.
+        let mut stretches: Vec<BezPath> = Vec::new();
+        let (mut is_open, mut is_whole) = (false, true);
+        for segment in segments {
+            // Cut parameters from 0 at the start to 1 at the end.
+            let mut cuts = vec![0.0, 1.0];
+            let steps = steps_of(segment);
+            for step in 0..steps {
+                let (from, to) = (step as f64 / steps as f64, (step + 1) as f64 / steps as f64);
+                let chord = Line::new(segment.eval(from), segment.eval(to));
+                for piece in edge.near(Rect::from_points(chord.p0, chord.p1).inflate(ON_EDGE, ON_EDGE)) {
+                    let crossings = PathSeg::Line(chord).intersect_line(piece);
+                    cuts.extend(crossings.iter().map(|crossing| from + crossing.segment_t.clamp(0.0, 1.0) * (to - from)));
+                    // A segment can meet or leave the boundary at an endpoint without crossing it.
+                    for point in [piece.p0, piece.p1] {
+                        let nearest = chord.nearest(point, 0.0);
+                        if nearest.distance_sq < ON_EDGE * ON_EDGE {
+                            cuts.push(from + nearest.t * (to - from));
+                        }
+                    }
+                }
+            }
+            cuts.sort_by(f64::total_cmp);
+            // Keep the original segment when the cuts coincide with both endpoints.
+            let part = |from: f64, to: f64| {
+                if from < 1e-9 && to > 1.0 - 1e-9 {
+                    segment
+                } else {
+                    segment.subsegment(from..to)
+                }
+            };
+            // First cut in the pending stretch.
+            let mut kept_from = None;
+            for cut in cuts.windows(2) {
+                if cut[1] - cut[0] < 1e-9 {
+                    continue;
+                }
+                let middle = segment.eval((cut[0] + cut[1]) / 2.0);
+                let is_kept = if edge.has(middle) {
+                    on_edge
+                } else if edge.surrounds(middle) {
+                    inside
+                } else {
+                    outside
+                };
+                if is_kept {
+                    kept_from.get_or_insert(cut[0]);
+                } else {
+                    if let Some(from) = kept_from.take() {
+                        keep(&mut stretches, is_open, part(from, cut[0]));
+                    }
+                    (is_open, is_whole) = (false, false);
+                }
+            }
+            if let Some(from) = kept_from {
+                keep(&mut stretches, is_open, part(from, 1.0));
+                is_open = true;
+            }
+        }
+        if is_closed && is_whole && !stretches.is_empty() {
+            stretches[0].close_path();
+        } else if is_closed && is_open && stretches.len() > 1 && stretches[0].elements().first() == start.as_ref() {
+            // Join the final and initial stretches of a closed subpath.
+            let first = stretches.remove(0);
+            stretches.last_mut().unwrap().extend(first.iter().skip(1));
+        }
+        result.extend(stretches.into_iter().filter(|stretch| stretch.perimeter(FLATNESS) > MIN_LENGTH).flatten());
+    }
+    Ok(result.to_svg())
+}
+
+/// Apply the dash pattern and offset to the SVG paths.
+#[wasm_bindgen]
+pub fn dashes(lines: &str, pattern: &[f64], offset: f64) -> Result<String, JsError> {
+    let lines = BezPath::from_svg(lines)?;
+    Ok(BezPath::from_iter(kurbo::dash(lines.iter(), offset, pattern)).to_svg())
+}

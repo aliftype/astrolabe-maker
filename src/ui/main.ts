@@ -53,6 +53,7 @@ import fontUrl from '../../assets/fonts/urw-base35/NimbusRoman-Regular.otf?url';
 import symbolsFontUrl from '../../assets/fonts/noto/NotoSansSymbols-Regular.ttf?url';
 import arabicFontUrl from '../../assets/fonts/astrolabe/Astrolabe.ttf?url';
 import bidiUrl from 'bidi/bidi_bg.wasm?url';
+import pathopsUrl from 'pathops/pathops_bg.wasm?url';
 import kashidaUrl from 'raqim-kashida/kashida_bg.wasm?url';
 import assemblyUrl from '../../assets/reference/Astrolabe_assembly.pdf?url';
 import citiesUrl from '../../assets/data/cities.json?url';
@@ -1318,12 +1319,35 @@ function createPages(pages: Page[]): { file: string; svg: string }[] | null {
   return drawn;
 }
 
-function save(): void {
+/** Save all pages as a ZIP. In laser mode, skip pages without parts. */
+async function exportPages(isForLaser: boolean): Promise<void> {
   const pages = createPages(allPages(TABS));
   if (!pages) return;
-  const zip = zipSync(Object.fromEntries(pages.map(({ file, svg }) => [file, strToU8(svg)])));
-  download('astrolabe.zip', new Blob([zip as Uint8Array<ArrayBuffer>], { type: 'application/zip' }));
+  let convert = (svg: string): string | null => svg;
+  if (isForLaser) {
+    const [{ laserPage }, { default: initPathops }] = await Promise.all([
+      import('../graphics/laser.ts'),
+      import('pathops'),
+    ]);
+    await initPathops({ module_or_path: pathopsUrl });
+    convert = laserPage;
+  }
+  const files = pages.flatMap(({ file, svg }) => {
+    const page = convert(svg);
+    return page === null ? [] : [[file, strToU8(page)] as const];
+  });
+  const zip = zipSync(Object.fromEntries(files));
+  const name = isForLaser ? 'astrolabe-laser.zip' : 'astrolabe.zip';
+  download(name, new Blob([zip as Uint8Array<ArrayBuffer>], { type: 'application/zip' }));
 }
+
+/** Start the export only when the user confirms the dialog. */
+const exportDialog = document.querySelector<HTMLDialogElement>('#export')!;
+exportDialog.addEventListener('close', () => {
+  if (exportDialog.returnValue === 'export') {
+    void exportPages(document.querySelector<HTMLInputElement>('#exportForLaser')!.checked);
+  }
+});
 
 const pageStyle = document.head.appendChild(document.createElement('style'));
 
@@ -1338,7 +1362,11 @@ function print(pages: Page[]): void {
 window.addEventListener('afterprint', () => printArea.replaceChildren());
 
 const ACTIONS: Record<string, () => void> = {
-  save,
+  export: () => {
+    // Escape closes the dialog and keeps its last return value.
+    exportDialog.returnValue = '';
+    exportDialog.showModal();
+  },
   'print-all': () => print(allPages(TABS)),
   'print-current': () => print(includedPages([activeTab])),
   'zoom-out': () => zoomAtMiddle(zoom / ZOOM_STEP),
@@ -1402,7 +1430,7 @@ for (const element of document.querySelectorAll('[data-l10n-id=dialog-version]')
   localize(element, 'dialog-version', { version });
 }
 const TOOLBAR_ICONS: Record<string, string> = {
-  save: saveIcon,
+  export: saveIcon,
   'print-all': printIcon + printIcon,
   'print-current': printIcon,
   'zoom-out': zoomOutIcon,
