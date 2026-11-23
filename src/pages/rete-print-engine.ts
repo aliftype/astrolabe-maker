@@ -412,6 +412,22 @@ function tracePolygons(ctx: GraphicsContext, polygons: Point[][], isClosed = tru
   }
 }
 
+/**
+ * Each contour starts with one point, followed by two controls and an endpoint per cubic. Coordinates are relative to
+ * the rete centre, with y up.
+ */
+function traceCurves(ctx: GraphicsContext, contours: Point[][], isClosed = true): void {
+  ctx.beginPath();
+  for (const contour of contours) {
+    ctx.moveTo(contour[0].x, -contour[0].y);
+    for (let i = 1; i < contour.length; i += 3) {
+      const [first, second, end] = contour.slice(i, i + 3);
+      ctx.bezierCurveTo(first.x, -first.y, second.x, -second.y, end.x, -end.y);
+    }
+    if (isClosed) ctx.closePath();
+  }
+}
+
 /** The bevel extends to the ends of the shortest ticks or the inner edge of the 3° divisions. */
 function bevelDepth(astrolabe: Astrolabe): number {
   return astrolabe.eclipticDivision === 3 ? ECLIPTIC_RING.divisions : astrolabe.SHORT;
@@ -716,14 +732,16 @@ function bezierAt(controls: [number, number][], t: number): { at: [number, numbe
   return { at: [ax + (bx - ax) * t, ay + (by - ay) * t], along: [(bx - ax) / length, (by - ay) / length] };
 }
 
-/** Subpath vertices and closure flag. */
+/** Keep both the sampled points and the cubic curves for each SVG subpath. */
 interface Contour {
   points: [number, number][];
+  curves: [number, number][];
   isClosed: boolean;
 }
 
 /**
- * Returns the subpaths of SVG path data with a transform, each curve cut into 12 pieces, with y turned to point up.
+ * Apply the transform and flip y upwards. Sample each curve in 12 segments and represent straight lines as cubics
+ * too.
  */
 function pathContours(data: string, transform: string): Contour[] {
   const contours: Contour[] = [];
@@ -733,14 +751,28 @@ function pathContours(data: string, transform: string): Contour[] {
     .unarc()
     .unshort()
     .iterate((segment, _, x, y) => {
-      const points = contours.at(-1)?.points;
+      const contour = contours.at(-1);
+      // Count the start point when distinguishing lines, quadratics and cubics.
       let controls: [number, number][] | undefined;
-      if (segment[0] === 'M') contours.push({ points: [[segment[1], segment[2]]], isClosed: false });
-      else if (segment[0] === 'Z') contours.at(-1)!.isClosed = true;
-      else if (segment[0] === 'L') points!.push([segment[1], segment[2]]);
-      else if (segment[0] === 'H') points!.push([segment[1], y]);
-      else if (segment[0] === 'V') points!.push([x, segment[1]]);
-      else if (segment[0] === 'C') {
+      if (segment[0] === 'M') {
+        contours.push({ points: [[segment[1], segment[2]]], curves: [[segment[1], segment[2]]], isClosed: false });
+      } else if (segment[0] === 'Z') contour!.isClosed = true;
+      else if (segment[0] === 'L') {
+        controls = [
+          [x, y],
+          [segment[1], segment[2]],
+        ];
+      } else if (segment[0] === 'H') {
+        controls = [
+          [x, y],
+          [segment[1], y],
+        ];
+      } else if (segment[0] === 'V') {
+        controls = [
+          [x, y],
+          [x, segment[1]],
+        ];
+      } else if (segment[0] === 'C') {
         controls = [
           [x, y],
           [segment[1], segment[2]],
@@ -754,18 +786,33 @@ function pathContours(data: string, transform: string): Contour[] {
           [segment[3], segment[4]],
         ];
       }
-      if (controls) for (let i = 1; i <= 12; i++) points!.push(bezierAt(controls, i / 12).at);
+      if (!controls) return;
+      const [start, end] = [controls[0], controls.at(-1)!];
+      if (controls.length === 2) contour!.points.push(end);
+      else for (let i = 1; i <= 12; i++) contour!.points.push(bezierAt(controls, i / 12).at);
+      // Equivalent cubic control points.
+      const [first, second] =
+        controls.length === 4
+          ? [controls[1], controls[2]]
+          : controls.length === 3
+            ? [bezierAt([start, controls[1]], 2 / 3).at, bezierAt([end, controls[1]], 2 / 3).at]
+            : [bezierAt(controls, 1 / 3).at, bezierAt(controls, 2 / 3).at];
+      contour!.curves.push(first, second, end);
     });
-  return contours.map(({ points, isClosed }) => ({ points: points.map(([x, y]) => [x, -y]), isClosed }));
+  return contours.map(({ points, curves, isClosed }) => ({
+    points: points.map(([x, y]) => [x, -y]),
+    curves: curves.map(([x, y]) => [x, -y]),
+    isClosed,
+  }));
 }
 
 /**
- * The bulb of a hook pointer, drawn in assets/rete in points, with y up from the frame's edge: the outlines of its
- * shapes, the outlines of the openings pierced in it, the lines engraved on it, where its blade starts, and half the
- * blade's width there.
+ * Hook bulb in points from the frame edge, with y up. Use sampled outlines for placement and the original curves for
+ * drawing. Keep the cuts, engravings and blade attachment separate.
  */
 interface Bulb {
   outlines: [number, number][][];
+  curves: [number, number][][];
   openings: [number, number][][];
   lines: [number, number][][];
   blade: [number, number];
@@ -781,17 +828,18 @@ function readBulb(svg: string): Bulb {
   const contours = (svg.match(/<path\b[^>]*>/g) ?? []).flatMap((path) =>
     pathContours(attribute(path, 'd'), attribute(path, 'transform')),
   );
-  const closed = contours.filter(({ isClosed }) => isClosed).map(({ points }) => points);
-  const shapes = closed.map((contour) => contour.map(([x, y]) => ({ x, y })));
+  const closed = contours.filter(({ isClosed }) => isClosed);
+  const shapes = closed.map(({ points }) => points.map(([x, y]) => ({ x, y })));
   const isOpening = shapes.map((shape, i) =>
     shapes.some((other, j) => j !== i && shape.every((point) => isInsidePolygons([other], point))),
   );
   const blade = svg.match(/<circle\b[^>]*\bid="blade"[^>]*>/)?.[0] ?? '';
   const [x, y, r] = ['cx', 'cy', 'r'].map((name) => Number(attribute(blade, name)));
   return {
-    outlines: closed.filter((_, i) => !isOpening[i]),
-    openings: closed.filter((_, i) => isOpening[i]),
-    lines: contours.filter(({ isClosed }) => !isClosed).map(({ points }) => points),
+    outlines: closed.filter((_, i) => !isOpening[i]).map(({ points }) => points),
+    curves: closed.filter((_, i) => !isOpening[i]).map(({ curves }) => curves),
+    openings: closed.filter((_, i) => isOpening[i]).map(({ curves }) => curves),
+    lines: contours.filter(({ isClosed }) => !isClosed).map(({ curves }) => curves),
     blade: [x, -y],
     half: r,
   };
@@ -811,9 +859,9 @@ function heightOf(bulb: Bulb): number {
 const [SHORT_BULB_HEIGHT, ROUND_BULB_HEIGHT] = [heightOf(BULBS.short), heightOf(BULBS.round)];
 
 /**
- * Follow Oxford 55331. Curve the blade progressively from the bulb towards the tip. For a round bulb, limit its
- * height to half the hook length and rotate it with a straight spike. Otherwise use the short bulb below 30 units and
- * scale the larger one between 30 and 45.
+ * Build the hook from its bulb and curved blade (Oxford 55331). Preserve the original curves for the bulb outline,
+ * cutouts and engravings. A round bulb takes at most half the hook length and rotates with a straight spike. Use the
+ * short bulb below 30 units and scale larger bulbs between 30 and 45.
  */
 function hookOutline(
   tip: [number, number],
@@ -821,6 +869,7 @@ function hookOutline(
 ): {
   bulb: [number, number][][];
   blade: [number, number][];
+  curves: [number, number][][];
   openings: [number, number][][];
   lines: [number, number][][];
   turn: number;
@@ -889,6 +938,7 @@ function hookOutline(
   return {
     bulb: inFrame(bulb.outlines),
     blade: [...spine.map((point) => edge(point, 1)), ...spine.map((point) => edge(point, -1)).reverse()].map(turned),
+    curves: inFrame(bulb.curves),
     openings: inFrame(bulb.openings),
     lines: inFrame(bulb.lines),
     turn,
@@ -939,9 +989,9 @@ function placeStarPointers(
     x: at.x + u * along.x + v * across.x,
     y: at.y + u * along.y + v * across.y,
   });
-  // Returns a hook from a point on an edge, rising across it, to a star: the outlines of its bulb and its blade, what
-  // is engraved on the bulb, and its length; and the same hook with the round bulb, which the shortest take once they
-  // are placed.
+  // Returns a hook from a point on an edge, rising across it, to a star: the outlines of its bulb and its blade, the
+  // curves of the bulb's outlines, of its openings and of what is engraved on it, and its length; and the same hook
+  // with the round bulb, which the shortest take once they are placed.
   const hookFrom = (at: Point, along: Point, across: Point, { at: tip }: (typeof stars)[number]) => {
     const point = frameAt(at, along, across);
     const [dx, dy] = [tip.x - at.x, tip.y - at.y];
@@ -952,6 +1002,7 @@ function placeStarPointers(
       return {
         bulb: placed(hook.bulb),
         blade: placed([hook.blade])[0],
+        curves: placed(hook.curves),
         openings: placed(hook.openings),
         lines: placed(hook.lines),
         turn: hook.turn,
@@ -1298,25 +1349,30 @@ function placeStarPointers(
     ctx.className = 'half-needle';
     for (const { blade } of hooks) fillPolygons(ctx, [blade]);
     ctx.className = null;
-    for (const { bulb, openings } of hooks) {
-      fillPolygons(ctx, [...bulb.map((polygon) => oriented(polygon)), ...openings.map((hole) => oriented(hole, true))]);
+    // Use the original curves for the bulb and cut out its openings.
+    for (const { curves, openings } of hooks) {
+      traceCurves(ctx, [
+        ...curves.map((outline) => oriented(outline)),
+        ...openings.map((hole) => oriented(hole, true)),
+      ]);
+      ctx.fill();
     }
     ctx.fillStyle = '#000000';
-    // Draw the bulb over the blade root.
+    // Cover the blade root with the bulb outline.
     for (const base of new Set(hooks.map((hook) => hook.base))) {
       ctx.save();
       SVGToolKit.clipOutside(ctx, () => tracePolygons(ctx, base));
       ctx.lineJoin = 'bevel';
-      tracePolygons(
+      traceCurves(
         ctx,
-        hooks.filter((hook) => hook.base === base).flatMap(({ bulb }) => bulb),
+        hooks.filter((hook) => hook.base === base).flatMap(({ curves, openings }) => [...curves, ...openings]),
       );
       ctx.stroke();
       ctx.restore();
     }
     const lines = hooks.flatMap((hook) => hook.lines);
     if (lines.length) {
-      tracePolygons(ctx, lines, false);
+      traceCurves(ctx, lines, false);
       ctx.stroke();
     }
     for (const writeName of flagNameWriters) writeName();
@@ -1398,7 +1454,7 @@ function placeStarPointers(
     ctx.restore();
   };
   return {
-    outlines: [...outlines, ...hooks.flatMap(({ blade, openings }) => [blade, ...openings])],
+    outlines: [...outlines, ...hooks.map(({ blade }) => blade)],
     draw,
   };
 }
