@@ -31,6 +31,7 @@ type Item =
       color: string;
       lineWidth: number;
       lineJoin: CanvasLineJoin;
+      miterLimit: number;
       dash: number[];
       dashOffset: number;
       clip: number | null;
@@ -68,6 +69,7 @@ interface GraphicsState {
   fillStyle: string;
   lineWidth: number;
   lineJoin: CanvasLineJoin;
+  miterLimit: number;
   dash: number[];
   dashOffset: number;
   font: string;
@@ -90,6 +92,9 @@ export const MM = 72 / 25.4;
 
 /** Maximum arc angle per cubic Bézier. The error stays within five millionths of the radius. */
 const ARC_PIECE = Math.PI / 4;
+
+/** Default miter limit unless the line overrides it. */
+const MITER_LIMIT = 10;
 
 /** Paper dimensions in points, SVG/CSS size strings and CSS @page names. */
 export const PAPER_SIZES: Record<PaperSize, { width: number; height: number; size: [string, string]; page: string }> = {
@@ -129,6 +134,7 @@ export class GraphicsContext {
     fillStyle: '#000000',
     lineWidth: 1,
     lineJoin: 'miter',
+    miterLimit: MITER_LIMIT,
     dash: [],
     dashOffset: 0,
     font: '10px serif',
@@ -283,6 +289,7 @@ export class GraphicsContext {
       color: this.state.strokeStyle,
       lineWidth: this.state.lineWidth * s,
       lineJoin: this.state.lineJoin,
+      miterLimit: this.state.miterLimit,
       dash: this.state.dash.map((v) => v * s),
       dashOffset: this.state.dashOffset * s,
       clip: this.state.clip,
@@ -365,6 +372,14 @@ export class GraphicsContext {
 
   set lineJoin(join: CanvasLineJoin) {
     this.state.lineJoin = join;
+  }
+
+  get miterLimit(): number {
+    return this.state.miterLimit;
+  }
+
+  set miterLimit(limit: number) {
+    if (limit > 0 && Number.isFinite(limit)) this.state.miterLimit = limit;
   }
 
   setLineDash(segments: number[]): void {
@@ -522,7 +537,9 @@ export class GraphicsContext {
         ? ` stroke-dasharray="${item.dash.map(fmt).join(' ')}"` +
           (item.dashOffset ? ` stroke-dashoffset="${fmt(item.dashOffset)}"` : '')
         : '';
-      const join = item.lineJoin === 'miter' ? '' : ` stroke-linejoin="${item.lineJoin}"`;
+      const join =
+        (item.lineJoin === 'miter' ? '' : ` stroke-linejoin="${item.lineJoin}"`) +
+        (item.miterLimit === MITER_LIMIT ? '' : ` stroke-miterlimit="${fmt(item.miterLimit)}"`);
       return `<path d="${this.pathData(item.path)}" stroke="${item.color}" stroke-width="${fmt(item.lineWidth)}"${join}${dash}/>`;
     }
     if (item.kind === 'fill') {
@@ -574,7 +591,7 @@ export class GraphicsContext {
       `<svg xmlns="http://www.w3.org/2000/svg" width="${size[0]}" height="${size[1]}" viewBox="0 0 ${fmt(width)} ${fmt(height)}">`,
     ];
     if (defs.length) lines.push(`<defs>${defs.join('')}</defs>`);
-    lines.push(`<g fill="none" stroke-miterlimit="10"${transform}>`, ...body, '</g>', '</svg>');
+    lines.push(`<g fill="none" stroke-miterlimit="${MITER_LIMIT}"${transform}>`, ...body, '</g>', '</svg>');
     return lines.join('\n') + '\n';
   }
 }

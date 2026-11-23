@@ -949,11 +949,15 @@ function hookOutline(
 }
 
 /**
- * Fit spikes and flags to the traditional frame (Oxford 47632 and 48470). Label short spikes on the frame and spread
- * flags along their shared edge.
+ * Attach pointers to the nearest suitable frame edge (Oxford 47632 and 48470). Put short spikes' names on the frame.
+ * Long pointers and those on the ecliptic ring carry flags. Slide flags apart along the edge while keeping the tips
+ * on their stars.
  *
- * On the ornate rete (Oxford 55331), place hooks in star order. Keep the outside scale clear and shift bases towards
- * the stars to avoid collisions and sharp turns. Trace the outlines with the frame before adding fills and labels.
+ * On the ornate rete (Oxford 55331), only hooks from the ring carry flags. Space the hooks evenly along each free
+ * edge in star order. Shift each base towards its star just enough to avoid collisions and limit the turn to 90°
+ * where possible.
+ *
+ * Trace spikes and flags with the frame. Defer fills, hook details and labels until the outlines are complete.
  */
 function placeStarPointers(
   ctx: GraphicsContext,
@@ -1344,12 +1348,31 @@ function placeStarPointers(
     if (isArabic) ctx.direction = 'rtl';
     ctx.fillStyle = '#ffffff';
     for (const outline of outlines) fillPolygons(ctx, [outline]);
+    // Clip each hook's strokes to hide the overlap with its base.
+    const strokeHooks = (lineJoin: CanvasLineJoin, trace: (group: typeof hooks) => void) => {
+      for (const base of new Set(hooks.map((hook) => hook.base))) {
+        ctx.save();
+        SVGToolKit.clipOutside(ctx, () => tracePolygons(ctx, base));
+        ctx.lineJoin = lineJoin;
+        trace(hooks.filter((hook) => hook.base === base));
+        ctx.stroke();
+        ctx.restore();
+      }
+    };
     // The blades of hooks are in groups of the class half-needle, which are half needles in the 3D view: each starts at
     // its root, runs up one side to the point and back down the other, the points of its sides facing each other.
     ctx.className = 'half-needle';
     for (const { blade } of hooks) fillPolygons(ctx, [blade]);
     ctx.className = null;
-    // Use the original curves for the bulb and cut out its openings.
+    strokeHooks('miter', (group) => {
+      // The join limit clips only tips sharper than 1.2°.
+      ctx.miterLimit = 100;
+      tracePolygons(
+        ctx,
+        group.map(({ blade }) => blade),
+      );
+    });
+    // Draw the bulb over the blade root with bevelled joins. Keep its openings clear.
     for (const { curves, openings } of hooks) {
       traceCurves(ctx, [
         ...curves.map((outline) => oriented(outline)),
@@ -1358,18 +1381,12 @@ function placeStarPointers(
       ctx.fill();
     }
     ctx.fillStyle = '#000000';
-    // Cover the blade root with the bulb outline.
-    for (const base of new Set(hooks.map((hook) => hook.base))) {
-      ctx.save();
-      SVGToolKit.clipOutside(ctx, () => tracePolygons(ctx, base));
-      ctx.lineJoin = 'bevel';
+    strokeHooks('bevel', (group) =>
       traceCurves(
         ctx,
-        hooks.filter((hook) => hook.base === base).flatMap(({ curves, openings }) => [...curves, ...openings]),
-      );
-      ctx.stroke();
-      ctx.restore();
-    }
+        group.flatMap(({ curves, openings }) => [...curves, ...openings]),
+      ),
+    );
     const lines = hooks.flatMap((hook) => hook.lines);
     if (lines.length) {
       traceCurves(ctx, lines, false);
@@ -1454,7 +1471,7 @@ function placeStarPointers(
     ctx.restore();
   };
   return {
-    outlines: [...outlines, ...hooks.map(({ blade }) => blade)],
+    outlines,
     draw,
   };
 }
