@@ -30,6 +30,7 @@ type Item =
       path: Segment[];
       color: string;
       lineWidth: number;
+      lineJoin: CanvasLineJoin;
       dash: number[];
       dashOffset: number;
       clip: number | null;
@@ -66,6 +67,7 @@ interface GraphicsState {
   strokeStyle: string;
   fillStyle: string;
   lineWidth: number;
+  lineJoin: CanvasLineJoin;
   dash: number[];
   dashOffset: number;
   font: string;
@@ -126,6 +128,7 @@ export class GraphicsContext {
     strokeStyle: '#000000',
     fillStyle: '#000000',
     lineWidth: 1,
+    lineJoin: 'miter',
     dash: [],
     dashOffset: 0,
     font: '10px serif',
@@ -279,6 +282,7 @@ export class GraphicsContext {
       path: [...this.path],
       color: this.state.strokeStyle,
       lineWidth: this.state.lineWidth * s,
+      lineJoin: this.state.lineJoin,
       dash: this.state.dash.map((v) => v * s),
       dashOffset: this.state.dashOffset * s,
       clip: this.state.clip,
@@ -353,6 +357,14 @@ export class GraphicsContext {
 
   set lineWidth(width: number) {
     if (width > 0 && Number.isFinite(width)) this.state.lineWidth = width;
+  }
+
+  get lineJoin(): CanvasLineJoin {
+    return this.state.lineJoin;
+  }
+
+  set lineJoin(join: CanvasLineJoin) {
+    this.state.lineJoin = join;
   }
 
   setLineDash(segments: number[]): void {
@@ -510,7 +522,8 @@ export class GraphicsContext {
         ? ` stroke-dasharray="${item.dash.map(fmt).join(' ')}"` +
           (item.dashOffset ? ` stroke-dashoffset="${fmt(item.dashOffset)}"` : '')
         : '';
-      return `<path d="${this.pathData(item.path)}" stroke="${item.color}" stroke-width="${fmt(item.lineWidth)}"${dash}/>`;
+      const join = item.lineJoin === 'miter' ? '' : ` stroke-linejoin="${item.lineJoin}"`;
+      return `<path d="${this.pathData(item.path)}" stroke="${item.color}" stroke-width="${fmt(item.lineWidth)}"${join}${dash}/>`;
     }
     if (item.kind === 'fill') {
       const rule = item.evenOdd ? ' fill-rule="evenodd"' : '';

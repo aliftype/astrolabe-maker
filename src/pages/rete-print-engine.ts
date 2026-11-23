@@ -960,7 +960,8 @@ function placeStarPointers(
     };
     return { ...withBulb(false), length: Math.hypot(...tipInFrame), withRoundBulb: () => withBulb(true) };
   };
-  const hooks: ReturnType<typeof hookFrom>[] = [];
+  // Keep the base outlines with each hook to clip its strokes.
+  const hooks: (ReturnType<typeof hookFrom> & { base: Point[][] })[] = [];
   // Extend the base into the frame far enough for both corners to meet a curved edge.
   const baseOverlap = (part: Part, point: (u: number, v: number) => Point, from: number, to: number) =>
     -1 -
@@ -1275,7 +1276,8 @@ function placeStarPointers(
           outlines.push(flag);
         }
         // Fit the round bulb after placement to avoid shifting the shortest hooks.
-        hooks.push(hook.length < HOOK.roundBelow ? { ...hook, ...hook.withRoundBulb() } : hook);
+        const base = flag ? [flag] : pointer.edge.part.polygons;
+        hooks.push({ ...hook, ...(hook.length < HOOK.roundBelow ? hook.withRoundBulb() : {}), base });
         placedShapes.push(...(flag ? [flag] : []), ...hook.bulb, hook.blade);
         if (writeName) flagNameWriters.push(writeName);
         else {
@@ -1301,13 +1303,14 @@ function placeStarPointers(
     }
     ctx.fillStyle = '#000000';
     // Draw the bulb over the blade root.
-    for (const { bulb, blade } of hooks) {
+    for (const base of new Set(hooks.map((hook) => hook.base))) {
       ctx.save();
-      tracePolygons(ctx, [blade]);
-      ctx.clip();
-      SVGToolKit.clipOutside(ctx, () => tracePolygons(ctx, bulb));
-      ctx.lineWidth = 0.2;
-      tracePolygons(ctx, bulb);
+      SVGToolKit.clipOutside(ctx, () => tracePolygons(ctx, base));
+      ctx.lineJoin = 'bevel';
+      tracePolygons(
+        ctx,
+        hooks.filter((hook) => hook.base === base).flatMap(({ bulb }) => bulb),
+      );
       ctx.stroke();
       ctx.restore();
     }
@@ -1395,7 +1398,7 @@ function placeStarPointers(
     ctx.restore();
   };
   return {
-    outlines: [...outlines, ...hooks.flatMap(({ bulb, blade, openings }) => [...bulb, blade, ...openings])],
+    outlines: [...outlines, ...hooks.flatMap(({ blade, openings }) => [blade, ...openings])],
     draw,
   };
 }
