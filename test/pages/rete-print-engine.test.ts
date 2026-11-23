@@ -28,7 +28,7 @@ function starName(language: InscriptionLanguage, star: Star): string {
 /** Render the selected rete with Arabic inscriptions and abjad numerals. Keep the astrolabe, SVG and labels. */
 function arabicRete(
   location?: string,
-  reteType: ReteType = 'classic',
+  reteType: ReteType = 'traditional-simple',
 ): { a: Astrolabe; svg: string; labels: { text: string; side: number }[] } {
   const a = new Astrolabe();
   a.reteType = reteType;
@@ -69,10 +69,10 @@ function eclipticLongitude(angle: number): number {
 type Point = { x: number; y: number };
 
 /**
- * Returns an astrolabe with the classic rete, at the given location or the default one, its shapes filled grey, so
+ * Returns an astrolabe with the traditional rete, at the given location or the default one, its shapes filled grey, so
  * that its brass is grey.
  */
-function classicReteAstrolabe(location?: string): Astrolabe {
+function traditionalReteAstrolabe(location?: string): Astrolabe {
   const a = new Astrolabe();
   a.fillsShapes = true;
   if (location) a.location.setLocation(location);
@@ -84,7 +84,7 @@ function classicReteAstrolabe(location?: string): Astrolabe {
  * location or the default one.
  */
 function curvedNamesAstrolabe(language: InscriptionLanguage, location?: string): Astrolabe {
-  const a = classicReteAstrolabe(location);
+  const a = traditionalReteAstrolabe(location);
   a.reteType = 'modern';
   a.hasCurvedStarNames = true;
   a.inscriptionLanguage = language;
@@ -263,7 +263,7 @@ describe('RetePrintEngine', () => {
     expect(lam).to.be.lessThan(yaBa - 1);
   });
 
-  it('labels classic rete stars in Arabic', () => {
+  it('labels traditional rete stars in Arabic', () => {
     for (const location of [undefined, '333900S 1511200E']) {
       const { a, svg, labels } = arabicRete(location);
       // Collect curved names before the ecliptic labels and include the straight names.
@@ -291,7 +291,7 @@ describe('RetePrintEngine', () => {
   it('moves a modern rete label left to avoid a star on the right', () => {
     for (const language of ['en', 'ar'] as const) {
       for (const location of [undefined, '333900S 1511200E']) {
-        const a = classicReteAstrolabe(location);
+        const a = traditionalReteAstrolabe(location);
         a.reteType = 'modern';
         a.inscriptionLanguage = language;
         const svg = RetePrintEngine.createRete(fonts, a);
@@ -314,7 +314,7 @@ describe('RetePrintEngine', () => {
   it('keeps modern rete labels clear of the ecliptic ring', () => {
     for (const language of ['en', 'ar'] as const) {
       for (const location of [undefined, '333900S 1511200E']) {
-        const a = classicReteAstrolabe(location);
+        const a = traditionalReteAstrolabe(location);
         a.reteType = 'modern';
         a.inscriptionLanguage = language;
         const face = fontFor(fonts, 'serif', language)!;
@@ -417,9 +417,9 @@ describe('RetePrintEngine', () => {
     });
   });
 
-  it('points at every star on the classic rete from the open, with no holes in the brass', () => {
+  it('points to stars in open spaces without piercing the brass', () => {
     for (const location of [undefined, '333900S 1511200E']) {
-      const a = classicReteAstrolabe(location);
+      const a = traditionalReteAstrolabe(location);
       const svg = RetePrintEngine.createRete(fonts, a);
       const shapes = brass(svg);
       for (const star of Star.getStarsList(a.location.latHemisphere)) {
@@ -436,7 +436,7 @@ describe('RetePrintEngine', () => {
   });
 
   it('leaves out the stars on the ecliptic ring more than 1° from the ecliptic', () => {
-    const a = classicReteAstrolabe('333900S 1511200E');
+    const a = traditionalReteAstrolabe('333900S 1511200E');
     const shapes = brass(RetePrintEngine.createRete(fonts, a));
     const onRing = Star.getStarsList('S').filter((star) => isOnRing(a, starPlace(a, star)));
     expect(onRing.map(({ key }) => key)).to.deep.equal(['aldebaran', 'spica']);
@@ -453,7 +453,7 @@ describe('RetePrintEngine', () => {
     const starsList = vi
       .spyOn(Star, 'getStarsList')
       .mockImplementation((hemisphere) => [...getStarsList(hemisphere), regulus]);
-    const a = classicReteAstrolabe();
+    const a = traditionalReteAstrolabe();
     const shapes = brass(RetePrintEngine.createRete(fonts, a));
     starsList.mockRestore();
     const place = starPlace(a, regulus);

@@ -152,7 +152,7 @@ export class GraphicsContext {
 
   /** Paper size for this page. */
   private paperSize: PaperSize;
-  /** Use grey fills for solid parts. */
+  /** Use grey for solid part fills. */
   fillsShapes: boolean;
   /** Pin hole radius. */
   pinHoleRadius: number;

@@ -34,7 +34,7 @@
     "topRight": "arcs-of-the-signs-equal",
     "bottomLeft": "7-shadow-square",
     "bottomRight": "12-shadow-square",
-    "reteType": "classic",
+    "reteType": "traditional-simple",
     "showCotangentScale": true,
     "concentricCalendar": false,
     "showEquationOfTime": false

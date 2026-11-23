@@ -208,8 +208,8 @@ export class Astrolabe {
     ['european', 'back-arabic-months-european'],
   ] as const;
   static readonly RETEOPTIONS = [
-    ['classic', 'rete-style-classic'],
-    ['islamic', 'rete-style-islamic'],
+    ['traditional-simple', 'rete-style-traditional-simple'],
+    ['traditional-ornate', 'rete-style-traditional-ornate'],
     ['modern', 'rete-style-modern'],
   ] as const;
   static readonly ECLIPTICDIVISIONOPTIONS = [
@@ -538,7 +538,7 @@ export class Astrolabe {
   }
   /** Centre each drawing on the chosen paper size. */
   paperSize: PaperSize;
-  /** Whether the pages fill the shapes of the parts grey, like the frame of the classic rete. */
+  /** Whether the pages fill the shapes of the parts grey, like the frame of the traditional rete. */
   fillsShapes: boolean;
   showIn3D: boolean;
   /** Separate the layers along the pivot in 3D. */
@@ -659,7 +659,7 @@ export class Astrolabe {
     this.plateLatitudeTo = 36;
     this.plateLatitudeStep = 3;
 
-    this.reteType = 'classic';
+    this.reteType = 'traditional-simple';
     this.hasSignSymbols = false;
     this.hasCurvedStarNames = false;
     this.hasSingleRule = false;

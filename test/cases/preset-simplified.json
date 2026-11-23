@@ -34,7 +34,7 @@
     "topRight": "blank",
     "bottomLeft": "blank",
     "bottomRight": "blank",
-    "reteType": "classic",
+    "reteType": "traditional-simple",
     "hasSignSymbols": true,
     "showCotangentScale": false,
     "concentricCalendar": false,

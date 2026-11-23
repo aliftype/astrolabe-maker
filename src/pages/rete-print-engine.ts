@@ -54,7 +54,7 @@ class EclipticLine {
   }
 }
 
-/** Returns the index mark at the top of the classic rete's rim, from the rete's centre with y up. */
+/** Index mark at the top of the traditional rim, relative to the rete centre with y up. */
 function indexMark(plateEdge: number): Point[] {
   return [
     { x: -8, y: plateEdge - 30 },
@@ -116,8 +116,11 @@ function buildRete(ctx: GraphicsContext, astrolabe: Astrolabe, pointers: Point[]
 type Point = { x: number; y: number };
 
 /**
- * Base frame dimensions on Oxford 47632 and 48470, in fractions of the plate radius. Measure rimEnd clockwise from
- * the top and arcEnd either side of the bottom. Match the horizontal bar and stub to the rim width.
+ * Traditional frame proportions follow Oxford 47632 and 48470. Dimensions are fractions of the plate radius. The
+ * inner rim radius is the median for the Oxford retes.
+ *
+ * Measure rimEnd clockwise from the top and arcEnd either side of the bottom. Struts join the rim ends to the
+ * ecliptic ring. The inner arc turns towards the rim over connector degrees. The bar and stub match the rim width.
  */
 const INDICATOR_LINE = {
   hub: 0.195,
@@ -154,16 +157,12 @@ function strip(from: Point, to: Point, width: number): Point[] {
   ];
 }
 
-/** How far every star stays from the classic rete's frame, room for the tip of its pointer. */
+/** Clearance between each star and the frame for the pointer tip. */
 const STAR_CLEARANCE = 5;
 
-/** The size of the names of the stars on the classic rete. */
 const STAR_NAME_SIZE = FONT_SIZES.medium;
 
-/**
- * Frame contours and label bounds. Wind holes opposite the enclosing outline. Place names and flags along the
- * circular band, disc edge or straight segment. Either end can point to a star.
- */
+/** Frame outline and label geometry. Reverse the winding for holes. */
 interface Part {
   kind: 'hub' | 'ring' | 'rim' | 'arc' | 'bar' | 'stub' | 'strut' | 'connector';
   polygons: Point[][];
@@ -180,7 +179,7 @@ function bearingOnBand(bearing: number, { from, to }: { from: number; to: number
 }
 
 /**
- * Returns the stars of the classic rete with their places on it at the astrolabe's epoch. A star on the ecliptic
+ * Returns the stars of the traditional rete with their places on it at the astrolabe's epoch. A star on the ecliptic
  * ring less than 1° from the ecliptic is placed on the ring's outer edge, the ecliptic, as on the retes that point at
  * Regulus there, and one further in is left out.
  */
@@ -210,8 +209,11 @@ function bearingOf({ x, y }: Point): number {
 }
 
 /**
- * Adjust the frame to clear the stars, following Oxford 47632 and 48470. Mirror each star across the vertical
- * diameter to keep the frame symmetrical. Aim the rim tips only at actual stars.
+ * Fit the frame around the stars as on Oxford 47632 and 48470. Narrow the hub, arc and rim and shift the struts and
+ * connectors to maintain STAR_CLEARANCE. The bar and stub only need to clear the stars.
+ *
+ * Mirror the stars across the vertical diameter to keep the frame symmetric. Use only the actual stars when shaping
+ * the rim tips.
  */
 function indicatorLineFrame(astrolabe: Astrolabe): Part[] {
   const edge = astrolabe.innerLimbRadius;
@@ -668,7 +670,7 @@ function subdivideOutline(outline: [number, number][], straightAt?: [number, num
   });
 }
 
-/** The smallest detail of the outline of the classic rete, half a millimetre on the page. */
+/** Minimum detail on the traditional rete (0.5 mm). */
 const SMALLEST_DETAIL = 1.5;
 
 /**
@@ -947,11 +949,11 @@ function hookOutline(
 }
 
 /**
- * Fit spikes and flags to the frame as on Oxford 47632 and 48470. Put short labels on the frame and slide flags apart
- * along their shared edge.
+ * Fit spikes and flags to the traditional frame (Oxford 47632 and 48470). Label short spikes on the frame and spread
+ * flags along their shared edge.
  *
- * For the ornate rete (Oxford 55331), distribute hooks in star order. Move their bases towards their stars to avoid
- * collisions and limit turns. Keep the outside scale clear. Stroke outlines before adding fills and names.
+ * On the ornate rete (Oxford 55331), place hooks in star order. Keep the outside scale clear and shift bases towards
+ * the stars to avoid collisions and sharp turns. Trace the outlines with the frame before adding fills and labels.
  */
 function placeStarPointers(
   ctx: GraphicsContext,
@@ -963,7 +965,7 @@ function placeStarPointers(
   const isArabic = astrolabe.hasArabicScript;
   const face = fontFor(fonts, 'serif', astrolabe.inscriptionLanguage)!;
   const size = STAR_NAME_SIZE;
-  const hasHooks = astrolabe.reteType === 'islamic';
+  const hasHooks = astrolabe.reteType === 'traditional-ornate';
   const stars = placedStars(astrolabe).map(({ star, at }) => {
     const name = inscriptionText(astrolabe.inscriptionLanguage, 'stars', star.key);
     const short = inscriptionText(astrolabe.inscriptionLanguage, 'short-stars', star.key);
@@ -1187,8 +1189,7 @@ function placeStarPointers(
       continue;
     }
     const hasFlagRoom = ({ distance }: Edge) => distance >= star.depth + cornerDrop(star.width / 2) + 4;
-    // On the Islamic rete, as on 55331, only a pointer from the ecliptic ring has a flag, and the others' names are on
-    // the frame.
+    // On Oxford 55331 only pointers from the ecliptic ring carry flags. Other names go on the frame.
     const isFlag = (edge: Edge) =>
       hasFlagRoom(edge) && (edge.part === ring || (!hasHooks && edge.distance >= FLAG_LENGTH));
     const outlineFrom = (edge: Edge) => {
@@ -1205,9 +1206,8 @@ function placeStarPointers(
       }
       return line !== undefined && width <= Math.hypot(line.to.x - line.from.x, line.to.y - line.from.y) - 2;
     };
-    // A pointer covers no other star, and its part holds its flag, or the name beside a spike, at full size, and on the
-    // Islamic rete has room for a hook past its flag, if it has one, and a place where it hangs clear: failing that, the
-    // pointer hangs from the next nearest part.
+    // Require space for the full name or flag and keep other stars clear. On the ornate rete, allow room for the
+    // hook beyond its base.
     const hasHookRoom = (candidate: Edge) => candidate.distance - (isFlag(candidate) ? star.depth : 0) >= hookRoom;
     // Find clear hooks within 20 units of the point nearest the star.
     const clearHooks = (candidate: Edge) => {
@@ -1228,7 +1228,7 @@ function placeStarPointers(
         .flatMap((candidate) => clearHooks(candidate).map((hook) => ({ candidate, hook })));
       return hooks.toSorted((a, b) => a.hook.bladeLength - b.hook.bladeLength)[0]?.candidate;
     };
-    // On the Islamic rete, no pointer hangs from the scale round the outside of the ecliptic ring.
+    // Keep hooks off the outer scale of the ecliptic ring.
     const { centre, inner } = ring.band!;
     const isInsideRing = Math.hypot(star.at.x - centre.x, star.at.y - centre.y) < inner;
     const candidates = nearestEdges(frame, star.at).filter(
