@@ -271,8 +271,11 @@ function computeAlmucantars(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe:
     } else {
       ctx.lineWidth = 0.1;
     }
-    ctx.arc(0, -center, radius, 0, 2 * Math.PI);
-    ctx.stroke();
+    // clearZenith draws the almucantar of 80°, after it clears the lines inside it.
+    if (altitude !== 80) {
+      ctx.arc(0, -center, radius, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
     if (astrolabe.plateLabels === 'simple' && (altitude === 20 || altitude === 40 || altitude === 60)) {
       if (altitude === 20) {
         if (astrolabe.location.latitude < 0) {
@@ -900,6 +903,8 @@ function clearZenith(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   }
   ctx.fill('evenodd');
   ctx.strokeStyle = ctx.fillStyle = '#000000';
+  // The circle is the almucantar of 80° where the plate has one, which is a heavy line.
+  if (80 % astrolabe.almucanterInterval === 0) ctx.lineWidth = 0.4;
   ctx.beginPath();
   ctx.arc(0, -zenith.center, zenith.radius, 0, 2 * Math.PI);
   ctx.stroke();
