@@ -17,7 +17,7 @@ import {
   Raycaster,
   SRGBColorSpace,
   Scene,
-  type Shape,
+  Shape,
   ShapeGeometry,
   Spherical,
   Vector2,
@@ -705,10 +705,10 @@ function filledShapes(page: string): { solids: Shape[]; bevels: Bevel[]; needles
       const edge = firstEdge(path.subPaths[0].getPoints());
       bevels.push(...path.toShapes().map((shape): Bevel => ({ shape, edge })));
     } else if (node?.closest('.half-needle')) {
-      // Omit the repeated closing point.
-      const points = path.subPaths[0].getPoints();
+      // Curve endpoints without the duplicate closing point.
+      const points = path.subPaths[0].getPoints(1);
       const outline = points.length > 1 && points.at(-1)!.equals(points[0]) ? points.slice(0, -1) : points;
-      needles.push(...path.toShapes().map((shape): HalfNeedle => ({ shape, outline })));
+      needles.push({ shape: new Shape(outline), outline });
     } else {
       solids.push(...path.toShapes());
     }

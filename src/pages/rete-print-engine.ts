@@ -860,17 +860,14 @@ function heightOf(bulb: Bulb): number {
 
 const [SHORT_BULB_HEIGHT, ROUND_BULB_HEIGHT] = [heightOf(BULBS.short), heightOf(BULBS.round)];
 
-/**
- * Build the hook from its bulb and curved blade (Oxford 55331). Preserve the original curves for the bulb outline,
- * cutouts and engravings. A round bulb takes at most half the hook length and rotates with a straight spike. Use the
- * short bulb below 30 units and scale larger bulbs between 30 and 45.
- */
+/** Build the hook in local coordinates along and perpendicular to its base, as on Oxford 55331. */
 function hookOutline(
   tip: [number, number],
   hasRoundBulb = false,
 ): {
   bulb: [number, number][][];
   blade: [number, number][];
+  bladeCurves: [number, number][];
   curves: [number, number][][];
   openings: [number, number][][];
   lines: [number, number][][];
@@ -930,16 +927,40 @@ function hookOutline(
     const at: [number, number] = [start[0] + side * size * x, start[1] + size * y];
     const along: [number, number] = [side * Math.sin(turn * t ** growth), Math.cos(turn * t ** growth)];
     const crescent = (1 - t) ** 0.8 * (neck + 4 * swell * neck * t * (1 - t));
-    return { at, along, half: crescent / 2 };
+    return { t, at, along, half: crescent / 2 };
   });
   // Offset from the centreline to the left (1) or right (−1) edge.
   const edge = ({ at: [x, y], along: [tx, ty], half }: (typeof spine)[number], s: number): [number, number] => [
     x - s * ty * half,
     y + s * tx * half,
   ];
+  // The outer edge travels faster around a bend. Changes in half-width also move the edge across the centreline.
+  const edgeStep = ({ t, along: [tx, ty], half }: (typeof spine)[number], s: number): [number, number] => {
+    const turning = turn * growth * t ** (growth - 1);
+    const widening =
+      (((1 - t) ** 0.8 * 4 * swell * (1 - 2 * t) - 0.8 * (1 - t) ** -0.2 * (1 + 4 * swell * t * (1 - t))) * neck) / 2;
+    const forward = size + s * side * turning * half;
+    return [(forward * tx - s * widening * ty) / steps, (forward * ty + s * widening * tx) / steps];
+  };
+  // Fit cubic Béziers from root to tip using the tangent at each end.
+  const sideCurves = (s: number): [number, number][] => {
+    const curves = [edge(spine[0], s)];
+    for (let i = 0; i < steps; i++) {
+      const [from, to, startTangent] = [edge(spine[i], s), edge(spine[i + 1], s), edgeStep(spine[i], s)];
+      const endTangent = i < steps - 1 ? edgeStep(spine[i + 1], s) : [to[0] - from[0], to[1] - from[1]];
+      curves.push(
+        [from[0] + startTangent[0] / 3, from[1] + startTangent[1] / 3],
+        [to[0] - endTangent[0] / 3, to[1] - endTangent[1] / 3],
+        to,
+      );
+    }
+    return curves;
+  };
   return {
     bulb: inFrame(bulb.outlines),
     blade: [...spine.map((point) => edge(point, 1)), ...spine.map((point) => edge(point, -1)).reverse()].map(turned),
+    // Pair corresponding cubic segments as the path runs to the tip and back.
+    bladeCurves: [...sideCurves(1), ...sideCurves(-1).reverse().slice(1)].map(turned),
     curves: inFrame(bulb.curves),
     openings: inFrame(bulb.openings),
     lines: inFrame(bulb.lines),
@@ -996,8 +1017,8 @@ function placeStarPointers(
     y: at.y + u * along.y + v * across.y,
   });
   // Returns a hook from a point on an edge, rising across it, to a star: the outlines of its bulb and its blade, the
-  // curves of the bulb's outlines, of its openings and of what is engraved on it, and its length; and the same hook
-  // with the round bulb, which the shortest take once they are placed.
+  // curves of the blade's outline, of the bulb's outlines, of its openings and of what is engraved on it, and its
+  // length; and the same hook with the round bulb, which the shortest take once they are placed.
   const hookFrom = (at: Point, along: Point, across: Point, { at: tip }: (typeof stars)[number]) => {
     const point = frameAt(at, along, across);
     const [dx, dy] = [tip.x - at.x, tip.y - at.y];
@@ -1008,6 +1029,7 @@ function placeStarPointers(
       return {
         bulb: placed(hook.bulb),
         blade: placed([hook.blade])[0],
+        bladeCurves: placed([hook.bladeCurves])[0],
         curves: placed(hook.curves),
         openings: placed(hook.openings),
         lines: placed(hook.lines),
@@ -1359,17 +1381,20 @@ function placeStarPointers(
         ctx.restore();
       }
     };
-    // The blades of hooks are in groups of the class half-needle, which are half needles in the 3D view: each starts at
-    // its root, runs up one side to the point and back down the other, the points of its sides facing each other.
+    // The 3D view builds a half-needle from each blade. Trace one side from root to tip and the other in reverse,
+    // matching the segment endpoints across the blade.
     ctx.className = 'half-needle';
-    for (const { blade } of hooks) fillPolygons(ctx, [blade]);
+    for (const { bladeCurves } of hooks) {
+      traceCurves(ctx, [bladeCurves]);
+      ctx.fill();
+    }
     ctx.className = null;
     strokeHooks('miter', (group) => {
       // The join limit clips only tips sharper than 1.2°.
       ctx.miterLimit = 100;
-      tracePolygons(
+      traceCurves(
         ctx,
-        group.map(({ blade }) => blade),
+        group.map(({ bladeCurves }) => bladeCurves),
       );
     });
     // Draw the bulb over the blade root with bevelled joins. Keep its openings clear.
