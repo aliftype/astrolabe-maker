@@ -95,7 +95,8 @@ fn band_of(y: f64) -> i64 {
     (y / BAND).floor() as i64
 }
 
-/// Index the straight boundary segments by band, including segments within ON_EDGE of a band.
+/// Approximate the boundary or lines with straight segments indexed by band.
+#[derive(Default)]
 struct Edge {
     bands: HashMap<i64, Vec<Line>>,
 }
@@ -103,9 +104,16 @@ struct Edge {
 impl Edge {
     /// Build a boundary from closed paths.
     fn new(region: &BezPath) -> Self {
-        let mut bands: HashMap<i64, Vec<Line>> = HashMap::new();
+        let mut edge = Self::default();
+        edge.add(region);
+        edge
+    }
+
+    /// Adds paths to the edge.
+    fn add(&mut self, paths: &BezPath) {
+        let bands = &mut self.bands;
         let (mut start, mut last) = (Point::ZERO, Point::ZERO);
-        kurbo::flatten(region.iter(), FLATNESS, |el| {
+        kurbo::flatten(paths.iter(), FLATNESS, |el| {
             let end = match el {
                 PathEl::MoveTo(point) => {
                     (start, last) = (point, point);
@@ -123,7 +131,6 @@ impl Edge {
                 }
             }
         });
-        Self { bands }
     }
 
     /// A segment can appear once per band that intersects the query box.
@@ -209,81 +216,107 @@ fn keep(stretches: &mut Vec<BezPath>, continues: bool, piece: PathSeg) {
     }
 }
 
-/// Clip the paths to the inside, outside or edge of the nonzero fill. Split where the line meets or leaves the
-/// boundary. Keep connected segments together and omit fragments shorter than MIN_LENGTH.
+/// Split the subpath where it meets the edge. Retain connected runs inside, outside or on the edge as requested.
+fn stretches_in(
+    segments: Vec<PathSeg>,
+    is_closed: bool,
+    edge: &Edge,
+    inside: bool,
+    outside: bool,
+    on_edge: bool,
+) -> Vec<BezPath> {
+    let start = segments.first().map(|segment| PathEl::MoveTo(segment.start()));
+    // Extend the last stretch until a segment is discarded.
+    let mut stretches: Vec<BezPath> = Vec::new();
+    let (mut is_open, mut is_whole) = (false, true);
+    for segment in segments {
+        // Cut parameters from 0 at the start to 1 at the end.
+        let mut cuts = vec![0.0, 1.0];
+        let steps = steps_of(segment);
+        for step in 0..steps {
+            let (from, to) = (step as f64 / steps as f64, (step + 1) as f64 / steps as f64);
+            let chord = Line::new(segment.eval(from), segment.eval(to));
+            for piece in edge.near(Rect::from_points(chord.p0, chord.p1).inflate(ON_EDGE, ON_EDGE)) {
+                let crossings = PathSeg::Line(chord).intersect_line(piece);
+                cuts.extend(crossings.iter().map(|crossing| from + crossing.segment_t.clamp(0.0, 1.0) * (to - from)));
+                // A segment can meet or leave the boundary at an endpoint without crossing it.
+                for point in [piece.p0, piece.p1] {
+                    let nearest = chord.nearest(point, 0.0);
+                    if nearest.distance_sq < ON_EDGE * ON_EDGE {
+                        cuts.push(from + nearest.t * (to - from));
+                    }
+                }
+            }
+        }
+        cuts.sort_by(f64::total_cmp);
+        // Keep the original segment when the cuts coincide with both endpoints.
+        let part = |from: f64, to: f64| {
+            if from < 1e-9 && to > 1.0 - 1e-9 {
+                segment
+            } else {
+                segment.subsegment(from..to)
+            }
+        };
+        // First cut in the pending stretch.
+        let mut kept_from = None;
+        for cut in cuts.windows(2) {
+            if cut[1] - cut[0] < 1e-9 {
+                continue;
+            }
+            let middle = segment.eval((cut[0] + cut[1]) / 2.0);
+            let is_kept = if edge.has(middle) {
+                on_edge
+            } else if edge.surrounds(middle) {
+                inside
+            } else {
+                outside
+            };
+            if is_kept {
+                kept_from.get_or_insert(cut[0]);
+            } else {
+                if let Some(from) = kept_from.take() {
+                    keep(&mut stretches, is_open, part(from, cut[0]));
+                }
+                (is_open, is_whole) = (false, false);
+            }
+        }
+        if let Some(from) = kept_from {
+            keep(&mut stretches, is_open, part(from, 1.0));
+            is_open = true;
+        }
+    }
+    if is_closed && is_whole && !stretches.is_empty() {
+        stretches[0].close_path();
+    } else if is_closed && is_open && stretches.len() > 1 && stretches[0].elements().first() == start.as_ref() {
+        // Join the final and initial stretches of a closed subpath.
+        let first = stretches.remove(0);
+        stretches.last_mut().unwrap().extend(first.iter().skip(1));
+    }
+    stretches.retain(|stretch| stretch.perimeter(FLATNESS) > MIN_LENGTH);
+    stretches
+}
+
+/// Clip lines to the inside, outside or boundary of the nonzero fill.
 #[wasm_bindgen(js_name = linesIn)]
 pub fn lines_in(lines: &str, region: &str, inside: bool, outside: bool, on_edge: bool) -> Result<String, JsError> {
     let (lines, edge) = (BezPath::from_svg(lines)?, Edge::new(&BezPath::from_svg(region)?));
     let mut result = BezPath::new();
     for (segments, is_closed) in subpaths(&lines) {
-        let start = segments.first().map(|segment| PathEl::MoveTo(segment.start()));
-        // Extend the last stretch until a segment is discarded.
-        let mut stretches: Vec<BezPath> = Vec::new();
-        let (mut is_open, mut is_whole) = (false, true);
-        for segment in segments {
-            // Cut parameters from 0 at the start to 1 at the end.
-            let mut cuts = vec![0.0, 1.0];
-            let steps = steps_of(segment);
-            for step in 0..steps {
-                let (from, to) = (step as f64 / steps as f64, (step + 1) as f64 / steps as f64);
-                let chord = Line::new(segment.eval(from), segment.eval(to));
-                for piece in edge.near(Rect::from_points(chord.p0, chord.p1).inflate(ON_EDGE, ON_EDGE)) {
-                    let crossings = PathSeg::Line(chord).intersect_line(piece);
-                    cuts.extend(crossings.iter().map(|crossing| from + crossing.segment_t.clamp(0.0, 1.0) * (to - from)));
-                    // A segment can meet or leave the boundary at an endpoint without crossing it.
-                    for point in [piece.p0, piece.p1] {
-                        let nearest = chord.nearest(point, 0.0);
-                        if nearest.distance_sq < ON_EDGE * ON_EDGE {
-                            cuts.push(from + nearest.t * (to - from));
-                        }
-                    }
-                }
-            }
-            cuts.sort_by(f64::total_cmp);
-            // Keep the original segment when the cuts coincide with both endpoints.
-            let part = |from: f64, to: f64| {
-                if from < 1e-9 && to > 1.0 - 1e-9 {
-                    segment
-                } else {
-                    segment.subsegment(from..to)
-                }
-            };
-            // First cut in the pending stretch.
-            let mut kept_from = None;
-            for cut in cuts.windows(2) {
-                if cut[1] - cut[0] < 1e-9 {
-                    continue;
-                }
-                let middle = segment.eval((cut[0] + cut[1]) / 2.0);
-                let is_kept = if edge.has(middle) {
-                    on_edge
-                } else if edge.surrounds(middle) {
-                    inside
-                } else {
-                    outside
-                };
-                if is_kept {
-                    kept_from.get_or_insert(cut[0]);
-                } else {
-                    if let Some(from) = kept_from.take() {
-                        keep(&mut stretches, is_open, part(from, cut[0]));
-                    }
-                    (is_open, is_whole) = (false, false);
-                }
-            }
-            if let Some(from) = kept_from {
-                keep(&mut stretches, is_open, part(from, 1.0));
-                is_open = true;
-            }
+        result.extend(stretches_in(segments, is_closed, &edge, inside, outside, on_edge).into_iter().flatten());
+    }
+    Ok(result.to_svg())
+}
+
+/// Keep each stretch of line once. Skip segments that overlap earlier lines or the paths already drawn.
+#[wasm_bindgen(js_name = linesOnce)]
+pub fn lines_once(lines: &str, before: &str) -> Result<String, JsError> {
+    let lines = BezPath::from_svg(lines)?;
+    let (mut drawn, mut result) = (Edge::new(&BezPath::from_svg(before)?), BezPath::new());
+    for (segments, is_closed) in subpaths(&lines) {
+        for stretch in stretches_in(segments, is_closed, &drawn, true, true, false) {
+            drawn.add(&stretch);
+            result.extend(stretch);
         }
-        if is_closed && is_whole && !stretches.is_empty() {
-            stretches[0].close_path();
-        } else if is_closed && is_open && stretches.len() > 1 && stretches[0].elements().first() == start.as_ref() {
-            // Join the final and initial stretches of a closed subpath.
-            let first = stretches.remove(0);
-            stretches.last_mut().unwrap().extend(first.iter().skip(1));
-        }
-        result.extend(stretches.into_iter().filter(|stretch| stretch.perimeter(FLATNESS) > MIN_LENGTH).flatten());
     }
     Ok(result.to_svg())
 }

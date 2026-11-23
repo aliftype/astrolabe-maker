@@ -1,4 +1,4 @@
-import { dashes, intersect, linesIn, subtract, unite } from 'pathops';
+import { dashes, intersect, linesIn, linesOnce, subtract, unite } from 'pathops';
 import svgpath from 'svgpath';
 
 import { fmt } from './graphics-context.ts';
@@ -32,8 +32,9 @@ function rounded(data: string): string {
 }
 
 /**
- * Cut the outer contours and holes in red. Engrave visible lines and areas on the material in black, omitting
- * registration marks and cut edges. Preserve curves and expand dashed strokes. Return null for pages without parts.
+ * Cut the outlines and holes in red. Engrave visible marks on the material in black. Skip cut edges and registration
+ * marks. Engrave overlapping lines once at the greater width. Keep curves and split dashed lines into dashes. Return
+ * null for pages without parts.
  */
 export function laserPage(page: string): string | null {
   const clipPaths = new Map(
@@ -127,15 +128,18 @@ export function laserPage(page: string): string | null {
   if (!parts) return null;
 
   const elements: string[] = [];
-  for (const [width, data] of engraved) {
+  // Process wider lines first so thinner overlapping lines cannot break them up.
+  let drawn = '';
+  for (const [width, data] of [...engraved].sort(([a], [b]) => Number(b) - Number(a))) {
     const all = data.join(' ');
     if (width === null) {
       const areas = intersect(all, false, parts, false);
       if (areas) elements.push(`<path d="${rounded(areas)}" fill="${ENGRAVE_COLOR}"/>`);
     } else {
-      // Skip engraving on cut edges.
-      const pieces = linesIn(all, parts, true, false, false);
+      // Skip cut edges and engrave overlapping line segments only once.
+      const pieces = linesOnce(linesIn(all, parts, true, false, false), drawn);
       if (pieces) elements.push(`<path d="${rounded(pieces)}" stroke="${ENGRAVE_COLOR}" stroke-width="${width}"/>`);
+      drawn += ` ${pieces}`;
     }
   }
   elements.push(`<path d="${rounded(parts)}" stroke="${CUT_COLOR}" stroke-width="0.1"/>`);

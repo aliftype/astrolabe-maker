@@ -13,11 +13,15 @@ export function intersect(a: string, a_is_even_odd: boolean, b: string, b_is_eve
 
 /**
  * Returns the SVG path data of the pieces of lines that are in the wanted places: inside a region, outside it, or
- * along its edge. The region is a set of closed paths, filled by the nonzero rule. The lines are cut where they cross
- * the edge of the region, and where they come to it or leave it. Pieces that continue one another stay one path, and
- * a segment that is not cut stays as it is. A path shorter than MIN_LENGTH is left out.
+ * along its edge. The region is a set of closed paths, filled by the nonzero rule.
  */
 export function linesIn(lines: string, region: string, inside: boolean, outside: boolean, on_edge: boolean): string;
+
+/**
+ * Returns the SVG path data of lines with each stretch there once: a piece of a line that runs along a line before
+ * it, or along one of the lines drawn before them all, is left out.
+ */
+export function linesOnce(lines: string, before: string): string;
 
 /**
  * Returns the SVG path data of the first set of paths without the second set, each filled by its own rule.
@@ -36,6 +40,7 @@ export interface InitOutput {
     readonly dashes: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
     readonly intersect: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly linesIn: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
+    readonly linesOnce: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly subtract: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly unite: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly __wbindgen_externrefs: WebAssembly.Table;

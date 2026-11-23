@@ -132,6 +132,38 @@ describe('laserPage', () => {
     expect(subpaths(laserPage(ctx.toSVG())!, 'stroke="#000000"')).to.have.length(0);
   });
 
+  it('engraves overlapping line segments only once', () => {
+    const ctx = new GraphicsContext(fonts);
+    part(ctx, 0, 0, 100, 20);
+    line(ctx, 10, 10, 60, 10);
+    line(ctx, 40, 10, 90, 10);
+    const lines = subpaths(laserPage(ctx.toSVG())!, 'stroke="#000000"');
+    const length = lines.reduce((sum, points) => sum + Math.abs(points.at(-1)![0] - points[0][0]), 0);
+    expect(length).to.be.closeTo(80, 0.01);
+  });
+
+  it('preserves the wider stroke through an overlap', () => {
+    const ctx = new GraphicsContext(fonts);
+    part(ctx, 0, 0, 100, 20);
+    ctx.lineWidth = 0.1;
+    line(ctx, 10, 10, 60, 10);
+    ctx.lineWidth = 0.4;
+    line(ctx, 40, 10, 90, 10);
+    const page = laserPage(ctx.toSVG())!;
+    expect(subpaths(page, 'stroke="#000000" stroke-width="0.4"')).to.deep.equal([
+      [
+        [40, 10],
+        [90, 10],
+      ],
+    ]);
+    expect(subpaths(page, 'stroke="#000000" stroke-width="0.1"')).to.deep.equal([
+      [
+        [10, 10],
+        [40, 10],
+      ],
+    ]);
+  });
+
   it('engraves only the visible area on the material', () => {
     const ctx = new GraphicsContext(fonts);
     part(ctx, 0, 0, 100, 20);

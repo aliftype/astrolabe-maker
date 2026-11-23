@@ -92,9 +92,7 @@ export function intersect(a, a_is_even_odd, b, b_is_even_odd) {
 
 /**
  * Returns the SVG path data of the pieces of lines that are in the wanted places: inside a region, outside it, or
- * along its edge. The region is a set of closed paths, filled by the nonzero rule. The lines are cut where they cross
- * the edge of the region, and where they come to it or leave it. Pieces that continue one another stay one path, and
- * a segment that is not cut stays as it is. A path shorter than MIN_LENGTH is left out.
+ * along its edge. The region is a set of closed paths, filled by the nonzero rule.
  * @param {string} lines
  * @param {string} region
  * @param {boolean} inside
@@ -138,6 +136,49 @@ export function linesIn(lines, region, inside, outside, on_edge) {
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
         wasm.__wbindgen_export3(deferred7_0, deferred7_1, 1);
+    }
+}
+
+/**
+ * Returns the SVG path data of lines with each stretch there once: a piece of a line that runs along a line before
+ * it, or along one of the lines drawn before them all, is left out.
+ * @param {string} lines
+ * @param {string} before
+ * @returns {string}
+ */
+export function linesOnce(lines, before) {
+    let deferred4_0;
+    let deferred4_1;
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(lines, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(before, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.linesOnce(retptr, ptr0, len0, ptr1, len1);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+        var ptr3 = r0;
+        var len3 = r1;
+        if (r3) {
+            ptr3 = 0; len3 = 0;
+            throw takeFromExternrefTable0(r2);
+        }
+        deferred4_0 = ptr3;
+        deferred4_1 = len3;
+        return getStringFromWasm0(ptr3, len3);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+        wasm.__wbindgen_export3(deferred4_0, deferred4_1, 1);
     }
 }
 
