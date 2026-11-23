@@ -3,12 +3,22 @@ import { describe, expect, it } from 'vitest';
 import { Astrolabe, type DegreeScaleType, type TextNumerals } from '../../src/astrolabe.ts';
 import { FontFaceSet, findFace, fontFor, withVariations } from '../../src/graphics/font.ts';
 import { shapeText } from '../../src/graphics/text-layout.ts';
+import { GraphicsContext, MM } from '../../src/graphics/graphics-context.ts';
 import { setInscriptionFonts } from '../../src/inscriptions.ts';
 import { insertKashida } from '../../src/kashida.ts';
 import { Location } from '../../src/location.ts';
 import { toRadians } from '../../src/math/astro-math.ts';
 import * as FrontPrintEngine from '../../src/pages/front-print-engine.ts';
-import { bentOutlines, drawnTexts, loadFonts, loadKashida, setArabicFeatures, writtenTexts } from '../helpers.ts';
+import {
+  bentOutlines,
+  circlesIn,
+  drawnArcs,
+  drawnTexts,
+  loadFonts,
+  loadKashida,
+  setArabicFeatures,
+  writtenTexts,
+} from '../helpers.ts';
 
 const fonts = loadFonts();
 loadKashida();
@@ -32,8 +42,12 @@ function twilightLines(svg: string): string {
   return svg.slice(svg.indexOf('\n', start) + 1, svg.indexOf('</g>', start));
 }
 
+/** Start a new path with a full circle around the plate centre. */
 function circle(r: number): string {
-  return `M${fmt(306 + r)} 396L${fmt(306 + r)} 396A${fmt(r)} ${fmt(r)} 0 0 1 ${fmt(306 - r)} 396A${fmt(r)} ${fmt(r)} 0 0 1 ${fmt(306 + r)} 396`;
+  const ctx = new GraphicsContext(fonts);
+  ctx.arc(306, 396, r, 0, 2 * Math.PI);
+  ctx.stroke();
+  return ctx.toSVG().match(/<path d="([^"]*)"/)![1];
 }
 
 /** Use Arabic inscriptions with single-letter abjad scale labels. */
@@ -103,7 +117,8 @@ describe('FrontPrintEngine', () => {
       [true, 3],
     ] as const) {
       const { a, svg } = front('400000N 0800809W', all);
-      const ring = circle(a.capricornRadius).replace(/^M\S+ 396L/, 'M') + circle(a.cancerRadius);
+      // The second circle comes after a move to its start.
+      const ring = circle(a.capricornRadius) + circle(a.cancerRadius).replace(/^M([\d.]+ [\d.]+)/, 'M$1L$1');
       const id = svg.match(
         new RegExp(`<clipPath id="(clip\\d+)" clip-path="url\\(#clip\\d+\\)"><path d="${ring}" clip-rule="evenodd"/>`),
       )?.[1];
@@ -169,9 +184,7 @@ describe('FrontPrintEngine', () => {
 
   it('the Sun is on the southern twilight lines when twilight ends', () => {
     const { a, svg } = front('333900S 1511200E', true);
-    const lines = [...twilightLines(svg).matchAll(/d="M(\S+) (\S+)A(\S+) \S+ 0 0 1 (\S+) \S+A/g)].map(
-      ([, x0, y0, r, x1]) => ({ x: (Number(x0) + Number(x1)) / 2, y: Number(y0), r: Number(r) }),
-    );
+    const lines = circlesIn(twilightLines(svg));
     for (const [declination, hourAngle, depression] of SOUTHERN_TWILIGHT) {
       // where the southern rete puts the Sun
       const radius = a.equatorRadius * Math.tan((((90 + declination) / 2) * Math.PI) / 180);
@@ -192,9 +205,9 @@ describe('FrontPrintEngine', () => {
       const a = new Astrolabe();
       a.location.setLocation(`${latitude} 0800809W`);
       a.degreeInterval = 10;
-      const svg = FrontPrintEngine.createPlate(fonts, a);
+      let svg = '';
+      const radii = drawnArcs(() => (svg = FrontPrintEngine.createPlate(fonts, a))).map(({ radius }) => radius);
       expect(svg, latitude).to.not.match(/NaN/);
-      const radii = [...svg.matchAll(/A([\d.e+]+) /g)].map((m) => Number(m[1]));
       expect(Math.max(...radii), `${latitude}: largest arc radius ${Math.max(...radii)}`).to.be.lessThan(1e6);
     }
   });
@@ -616,7 +629,7 @@ describe('FrontPrintEngine', () => {
       const [materThrone, materOutline] = fills(FrontPrintEngine.createMater(fonts, a));
       const [plateOutline] = fills(FrontPrintEngine.createPlate(fonts, a));
       // Only the plate and mater outlines include the pin hole.
-      const pinHole = 'M314.504 396A8.504 8.504 0 0 1 297.496 396A8.504 8.504 0 0 1 314.504 396';
+      const pinHole = circle(3 * MM);
       const outline = materOutline.d.replace(pinHole, '');
       const ring = FrontPrintEngine.createRing(fonts, a);
       expect(fills(ring), shapeOption).to.deep.equal([
@@ -626,7 +639,7 @@ describe('FrontPrintEngine', () => {
       expect(ring, shapeOption).not.to.include('aria-label');
       expect(fills(FrontPrintEngine.createLimbShape(fonts, a)), shapeOption).to.deep.equal([
         materThrone,
-        { d: `M522 396A216 216 0 0 1 90 396A216 216 0 0 1 522 396${outline}`, isEvenOdd: true },
+        { d: `${circle(216)}${outline}`, isEvenOdd: true },
       ]);
     }
   });
@@ -635,7 +648,7 @@ describe('FrontPrintEngine', () => {
     const a = new Astrolabe();
     a.showRegistrationMarks = false;
     const limb = FrontPrintEngine.createLimb(fonts, a);
-    expect(limb).to.include('<clipPath id="clip0"><path d="M522 396A216 216 0 0 1 90 396A216 216 0 0 1 522 396M');
+    expect(limb).to.include(`<clipPath id="clip0"><path d="${circle(216)}M`);
     expect(limb).to.match(/<clipPath id="clip0"><path d="[^"]*" clip-rule="evenodd"\/>/);
     expect(limb).to.include('<g fill="none" stroke-miterlimit="10"');
     expect(limb.split('<g fill="none"')[1].split('\n')[1]).to.equal('<g clip-path="url(#clip0)">');
@@ -718,17 +731,12 @@ describe('FrontPrintEngine', () => {
   );
 
   it('distributes half-horizons from 32° to 89° across quadrants in 4° steps as on Oxford 37148', () => {
-    const { a, svg } = arabicHorizonPlate();
-    const { cancerRadius: cancer, equatorRadius: equator, capricornRadius: rim } = a;
-    const arcs = [...svg.matchAll(/M(-?[\d.]+) (-?[\d.]+)A([\d.]+) [\d.]+ 0 0 1 (-?[\d.]+) (-?[\d.]+)/g)].map(
-      ([, x0, y0, radius, x1, y1]) => ({
-        radius: Number(radius),
-        ends: [
-          [Number(x0) - 306, Number(y0) - 396],
-          [Number(x1) - 306, Number(y1) - 396],
-        ],
-      }),
-    );
+    let plate!: ReturnType<typeof arabicHorizonPlate>;
+    const arcs = drawnArcs(() => (plate = arabicHorizonPlate())).map(({ radius, from, to }) => ({
+      radius,
+      ends: [from, to].map(({ x, y }) => [x - 306, y - 396]),
+    }));
+    const { cancerRadius: cancer, equatorRadius: equator, capricornRadius: rim } = plate.a;
     for (let latitude = 32; latitude < 90; latitude++) {
       const found = arcs.filter(({ radius }) => Math.abs(radius - equator / Math.sin(toRadians(latitude))) < 0.002);
       expect(found, `${latitude}°`).to.have.length(1);

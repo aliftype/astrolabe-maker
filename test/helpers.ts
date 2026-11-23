@@ -111,6 +111,52 @@ export function drawnTexts(draw: () => unknown): DrawnText[] {
   return texts;
 }
 
+/** Arc centre, radius and endpoints. */
+export interface DrawnArc {
+  x: number;
+  y: number;
+  radius: number;
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+}
+
+/** Collect arcs in drawing order. */
+export function drawnArcs(draw: () => unknown): DrawnArc[] {
+  const arcs: DrawnArc[] = [];
+  const { arc } = GraphicsContext.prototype;
+  const arcSpy = vi.spyOn(GraphicsContext.prototype, 'arc').mockImplementation(function (
+    this: GraphicsContext,
+    x,
+    y,
+    r,
+    startAngle,
+    endAngle,
+    counterclockwise,
+  ) {
+    const point = (angle: number) => this['transform'](x + r * Math.cos(angle), y + r * Math.sin(angle));
+    const radius = Math.abs(r) * this['scaleFactor'];
+    arcs.push({ ...this['transform'](x, y), radius, from: point(startAngle), to: point(endAngle) });
+    arc.call(this, x, y, r, startAngle, endAngle, counterclockwise);
+  });
+  draw();
+  arcSpy.mockRestore();
+  return arcs;
+}
+
+/** Collect centres and radii of full circles that start an SVG path. */
+export function circlesIn(svg: string): { x: number; y: number; r: number }[] {
+  return [...svg.matchAll(/ d="M(-?[\d.]+) (-?[\d.]+)((?:C[^A-Z"]*)+)"/g)].flatMap(([, startX, startY, curves]) => {
+    const [x0, y0] = [Number(startX), Number(startY)];
+    const ends = curves
+      .split('C')
+      .slice(1)
+      .map((curve) => curve.split(' ').slice(-2).map(Number));
+    if (ends.at(-1)!.join() !== [x0, y0].join()) return [];
+    const [x1, y1] = ends.toSorted((a, b) => Math.hypot(b[0] - x0, b[1] - y0) - Math.hypot(a[0] - x0, a[1] - y0))[0];
+    return [{ x: (x0 + x1) / 2, y: (y0 + y1) / 2, r: Math.hypot(x1 - x0, y1 - y0) / 2 }];
+  });
+}
+
 /** Initializes raqim-kashida for Arabic text elongation. */
 export function loadKashida(): void {
   initSync({ module: readFileSync(`${ROOT}/vendor/raqim-kashida/kashida_bg.wasm`) });

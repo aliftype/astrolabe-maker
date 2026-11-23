@@ -10,7 +10,7 @@ import { insertKashida } from '../../src/kashida.ts';
 import * as AstroMath from '../../src/math/astro-math.ts';
 import * as RetePrintEngine from '../../src/pages/rete-print-engine.ts';
 import { Star } from '../../src/star.ts';
-import { bentOutlines, loadFonts, loadKashida, uprightTexts, writtenTexts } from '../helpers.ts';
+import { bentOutlines, drawnArcs, loadFonts, loadKashida, uprightTexts, writtenTexts } from '../helpers.ts';
 
 const fonts = loadFonts();
 loadKashida();
@@ -182,7 +182,9 @@ function eclipticLatitude({ ra, dec }: Star): number {
 
 describe('RetePrintEngine', () => {
   it('draws 3° divisions, 6° cells and a double circle on the ecliptic ring', () => {
-    const { a, svg } = arabicRete();
+    let rete!: ReturnType<typeof arabicRete>;
+    const radii = drawnArcs(() => (rete = arabicRete())).map(({ radius }) => Number(radius.toFixed(3)));
+    const { a, svg } = rete;
     // The lines from the ecliptic circle, from Aries 0: every 3° across the outer strip, every 6° across the strip of
     // the numbers too, and between the signs to the circle under their names, half a millimetre from the inner edge.
     const divisions = [...svg.matchAll(/<path d="M(-?[\d.]+) (-?[\d.]+)L(-?[\d.]+) (-?[\d.]+)" stroke/g)]
@@ -204,7 +206,7 @@ describe('RetePrintEngine', () => {
     });
     // The circles between the strips.
     const zodiacRadius = (a.capricornRadius + a.cancerRadius) / 2;
-    for (const circle of [4.5, 11, 12.5]) expect(svg).to.include(`A${Number((zodiacRadius - circle).toFixed(3))} `);
+    for (const circle of [4.5, 11, 12.5]) expect(radii).to.include(Number((zodiacRadius - circle).toFixed(3)));
     // Omit the 1° ticks and the labels 10 and 20.
     expect(svg).to.not.match(/aria-label="\d"/);
   });

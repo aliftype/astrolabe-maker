@@ -1,3 +1,4 @@
+import svgpath from 'svgpath';
 import { describe, expect, it } from 'vitest';
 
 import { FontFace, FontFaceSet, findFace, fontFor, withVariations } from '../../src/graphics/font.ts';
@@ -11,6 +12,28 @@ function paths(ctx: GraphicsContext): string[] {
   return [...ctx.toSVG().matchAll(/<path d="([^"]*)"/g)].map((m) => m[1]);
 }
 
+/** Collect the first path's segment endpoints and the midpoint of each cubic. */
+function points(ctx: GraphicsContext): number[][] {
+  const result: number[][] = [];
+  svgpath(paths(ctx)[0]).iterate(([command, ...values], _, x, y) => {
+    const [x1, y1, x2, y2, x3, y3] = values as number[];
+    if (command === 'C') result.push([(x + 3 * x1 + 3 * x2 + x3) / 8, (y + 3 * y1 + 3 * y2 + y3) / 8]);
+    result.push(values.slice(-2) as number[]);
+  });
+  return result;
+}
+
+function areOnCircle(points: number[][], radius: number, [cx, cy] = [0, 0]): boolean {
+  return points.every(([x, y]) => Math.abs(Math.hypot(x - cx, y - cy) - radius) < 0.001);
+}
+
+function circle(radius: number): string {
+  const ctx = new GraphicsContext(fonts);
+  ctx.arc(0, 0, radius, 0, 2 * Math.PI);
+  ctx.stroke();
+  return paths(ctx)[0];
+}
+
 /** Path data for text drawn on this context. */
 function outlines(ctx: GraphicsContext): string[] {
   return [...ctx.toSVG().matchAll(/<path aria-label="[^"]*" transform="[^"]*" d="([^"]*)"/g)].map((m) => m[1]);
@@ -22,21 +45,28 @@ describe('GraphicsContext', () => {
     ctx.moveTo(0, 0);
     ctx.arc(0, 0, 10, 0, Math.PI / 2);
     ctx.stroke();
-    expect(paths(ctx)).to.deep.equal(['M0 0L10 0A10 10 0 0 1 0 10']);
+    expect(paths(ctx)[0]).to.match(/^M0 0L10 0C.* 0 10$/);
+    expect(areOnCircle(points(ctx).slice(1), 10)).to.equal(true);
   });
 
   it('wraps the arc past 360° when the end angle precedes the start angle', () => {
     const ctx = new GraphicsContext(fonts);
     ctx.arc(0, 0, 10, 1.5 * Math.PI, Math.PI / 2);
     ctx.stroke();
-    expect(paths(ctx)).to.deep.equal(['M0 -10A10 10 0 0 1 0 10']);
+    // Clockwise along the right semicircle.
+    const arc = points(ctx);
+    expect([arc[0], arc.at(-1)].join(' ')).to.equal('0,-10 0,10');
+    expect(areOnCircle(arc, 10) && arc.every(([x]) => x >= 0)).to.equal(true);
   });
 
   it('counterclockwise arcs go towards decreasing angles', () => {
     const ctx = new GraphicsContext(fonts);
     ctx.arc(0, 0, 10, 0, Math.PI / 2, true);
     ctx.stroke();
-    expect(paths(ctx)).to.deep.equal(['M10 0A10 10 0 1 0 0 10']);
+    // From right to bottom via the top and left.
+    const arc = points(ctx);
+    expect([arc[0], arc.at(-1)].join(' ')).to.equal('10,0 0,10');
+    expect(areOnCircle(arc, 10) && arc.every(([x, y]) => x < 0.001 || y < 0.001)).to.equal(true);
   });
 
   it('curves follow the transformation', () => {
@@ -49,18 +79,24 @@ describe('GraphicsContext', () => {
     expect(paths(ctx)).to.deep.equal(['M10 0Q11 2 13 4C15 6 17 8 19 10']);
   });
 
-  it('full circles are written as two arcs', () => {
+  it('closes full circles at their starting point', () => {
     const ctx = new GraphicsContext(fonts);
     ctx.arc(100, 100, 10, 0, 2 * Math.PI);
     ctx.stroke();
-    expect(paths(ctx)).to.deep.equal(['M110 100A10 10 0 0 1 90 100A10 10 0 0 1 110 100']);
+    const arc = points(ctx);
+    expect([arc[0], arc.at(-1)].join(' ')).to.equal('110,100 110,100');
+    expect(areOnCircle(arc, 10, [100, 100])).to.equal(true);
+    expect(arc.map(String)).to.include.members(['100,110', '90,100', '100,90']);
   });
 
-  it('converts negative arc radii to positive radii', () => {
+  it('arcs with a negative radius are on the other side of the centre', () => {
     const ctx = new GraphicsContext(fonts);
     ctx.arc(0, 0, -10, 0, Math.PI / 2);
     ctx.stroke();
-    expect(paths(ctx)).to.deep.equal(['M-10 0A10 10 0 0 1 0 -10']);
+    // From the left to the top.
+    const arc = points(ctx);
+    expect([arc[0], arc.at(-1)].join(' ')).to.equal('-10,0 0,-10');
+    expect(areOnCircle(arc, 10) && arc.every(([x, y]) => x < 0.001 && y < 0.001)).to.equal(true);
   });
 
   it('clip keeps the current path', () => {
@@ -70,10 +106,8 @@ describe('GraphicsContext', () => {
     ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.stroke();
     const svg = ctx.toSVG();
-    expect(svg).to.match(/<clipPath id="clip0"><path d="M10 0A10 10 0 0 1 -10 0A10 10 0 0 1 10 0"\/><\/clipPath>/);
-    expect(svg).to.match(
-      /<g clip-path="url\(#clip0\)">\n<path d="M10 0A10 10 0 0 1 -10 0A10 10 0 0 1 10 0L5 0A5 5 0 0 1 -5 0A5 5 0 0 1 5 0"/,
-    );
+    expect(svg).to.include(`<clipPath id="clip0"><path d="${circle(10)}"/></clipPath>`);
+    expect(svg).to.include(`<g clip-path="url(#clip0)">\n<path d="${circle(10)}${circle(5).replace('M', 'L')}"`);
   });
 
   it('nested clips are intersected', () => {
@@ -101,9 +135,8 @@ describe('GraphicsContext', () => {
     ctx.lineTo(10, 0);
     ctx.stroke();
     const svg = ctx.toSVG();
-    expect(svg).to.match(
-      /<clipPath id="clip0"><path d="M10 0A10 10 0 0 1 -10 0A10 10 0 0 1 10 0M5 0L5 0A5 5 0 0 1 -5 0A5 5 0 0 1 5 0" clip-rule="evenodd"\/><\/clipPath>/,
-    );
+    const ring = `${circle(10)}M5 0${circle(5).replace('M', 'L')}`;
+    expect(svg).to.include(`<clipPath id="clip0"><path d="${ring}" clip-rule="evenodd"/></clipPath>`);
     expect(svg).to.match(/<g clip-path="url\(#clip0\)">\n<path d="M0 0L10 0"/);
   });
 
@@ -131,9 +164,9 @@ describe('GraphicsContext', () => {
     ctx.arc(0, 0, 5, 0, 2 * Math.PI);
     ctx.fill('evenodd');
     ctx.fill();
+    const ring = `${circle(10)}M5 0${circle(5).replace('M', 'L')}`;
     expect(ctx.toSVG()).to.include(
-      '<path d="M10 0A10 10 0 0 1 -10 0A10 10 0 0 1 10 0M5 0L5 0A5 5 0 0 1 -5 0A5 5 0 0 1 5 0" fill="#000000" fill-rule="evenodd"/>\n' +
-        '<path d="M10 0A10 10 0 0 1 -10 0A10 10 0 0 1 10 0M5 0L5 0A5 5 0 0 1 -5 0A5 5 0 0 1 5 0" fill="#000000"/>',
+      `<path d="${ring}" fill="#000000" fill-rule="evenodd"/>\n<path d="${ring}" fill="#000000"/>`,
     );
   });
 

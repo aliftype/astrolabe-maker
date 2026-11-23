@@ -12,7 +12,6 @@ interface Point {
 type Segment =
   | { type: 'M'; x: number; y: number }
   | { type: 'L'; x: number; y: number }
-  | { type: 'A'; cx: number; cy: number; r: number; start: number; sweep: number; x: number; y: number }
   | { type: 'Q'; x1: number; y1: number; x: number; y: number }
   | { type: 'C'; x1: number; y1: number; x2: number; y2: number; x: number; y: number }
   | { type: 'Z' };
@@ -86,6 +85,9 @@ export const PAGE_WIDTH = 612;
 export const PAGE_HEIGHT = 792;
 /** Points per millimetre. */
 export const MM = 72 / 25.4;
+
+/** Maximum arc angle per cubic Bézier. The error stays within five millionths of the radius. */
+const ARC_PIECE = Math.PI / 4;
 
 /** Paper dimensions in points, SVG/CSS size strings and CSS @page names. */
 export const PAPER_SIZES: Record<PaperSize, { width: number; height: number; size: [string, string]; page: string }> = {
@@ -239,38 +241,28 @@ export class GraphicsContext {
   }
 
   arc(x: number, y: number, r: number, startAngle: number, endAngle: number, counterclockwise = false): void {
-    const m = this.state.ctm;
-    const reflected = m[0] * m[3] - m[1] * m[2] < 0;
-    const similar = reflected
-      ? Math.abs(m[0] + m[3]) <= 1e-9 && Math.abs(m[1] - m[2]) <= 1e-9
-      : Math.abs(m[0] - m[3]) <= 1e-9 && Math.abs(m[1] + m[2]) <= 1e-9;
-    if (!similar) {
-      throw new Error('Arcs require a uniform scale without shear');
-    }
     const turn = 2 * Math.PI;
     const span = counterclockwise ? startAngle - endAngle : endAngle - startAngle;
     const sweep = (span >= turn ? turn : ((span % turn) + turn) % turn) * (counterclockwise ? -1 : 1);
-    const endAngleOnCircle = Math.abs(sweep) === turn ? startAngle : endAngle;
     const start = this.transform(x + r * Math.cos(startAngle), y + r * Math.sin(startAngle));
-    const end = this.transform(x + r * Math.cos(endAngleOnCircle), y + r * Math.sin(endAngleOnCircle));
     if (this.point) {
       this.lineToDevice(start);
     } else {
       this.moveToDevice(start);
     }
-    const center = this.transform(x, y);
-    const rotation = Math.atan2(m[1], m[0]);
-    this.path.push({
-      type: 'A',
-      cx: center.x,
-      cy: center.y,
-      r: r * this.scaleFactor,
-      start: reflected ? rotation - startAngle : startAngle + rotation,
-      sweep: reflected ? -sweep : sweep,
-      x: end.x,
-      y: end.y,
-    });
-    this.point = end;
+    const count = Math.ceil(Math.abs(sweep) / ARC_PIECE - 1e-9);
+    const step = sweep / count;
+    // Distance from each endpoint to its control point along the tangent.
+    const handle = (4 / 3) * Math.tan(step / 4) * r;
+    for (let i = 1; i <= count; i++) {
+      const from = startAngle + (i - 1) * step;
+      // A full turn returns to the exact starting point.
+      const to = i < count ? startAngle + i * step : Math.abs(sweep) === turn ? startAngle : endAngle;
+      const [x0, y0] = [x + r * Math.cos(from), y + r * Math.sin(from)];
+      const [x1, y1] = [x + r * Math.cos(to), y + r * Math.sin(to)];
+      const [cp1x, cp1y] = [x0 - handle * Math.sin(from), y0 + handle * Math.cos(from)];
+      this.bezierCurveTo(cp1x, cp1y, x1 + handle * Math.sin(to), y1 - handle * Math.cos(to), x1, y1);
+    }
   }
 
   closePath(): void {
@@ -505,22 +497,8 @@ export class GraphicsContext {
         d.push(`Q${[segment.x1, segment.y1, segment.x, segment.y].map(fmt).join(' ')}`);
       } else if (segment.type === 'C') {
         d.push(`C${[segment.x1, segment.y1, segment.x2, segment.y2, segment.x, segment.y].map(fmt).join(' ')}`);
-      } else if (segment.type === 'Z') {
-        d.push('Z');
       } else {
-        const sweep = Math.abs(segment.sweep);
-        // SVG sweep flag 1 follows increasing angles.
-        const direction = segment.sweep > 0 ? 1 : 0;
-        const r = fmt(Math.abs(segment.r));
-        if (sweep >= 2 * Math.PI - 1e-11) {
-          const mid = segment.start + Math.sign(segment.sweep) * Math.PI;
-          const mx = segment.cx + segment.r * Math.cos(mid);
-          const my = segment.cy + segment.r * Math.sin(mid);
-          d.push(`A${r} ${r} 0 0 ${direction} ${fmt(mx)} ${fmt(my)}`);
-          d.push(`A${r} ${r} 0 0 ${direction} ${fmt(segment.x)} ${fmt(segment.y)}`);
-        } else if (sweep > 0) {
-          d.push(`A${r} ${r} 0 ${sweep > Math.PI ? 1 : 0} ${direction} ${fmt(segment.x)} ${fmt(segment.y)}`);
-        }
+        d.push('Z');
       }
     }
     return d.join('');
