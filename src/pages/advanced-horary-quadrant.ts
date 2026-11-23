@@ -561,6 +561,7 @@ export function printQuadrant(fonts: FontFaceSet, astrolabe: Astrolabe): string 
   SVGToolKit.registrationMarks(ctx, astrolabe);
   ctx.translate(72, 162);
   ctx.lineWidth = 0.4;
+  SVGToolKit.fillQuadrant(ctx, 504, 36);
   ctx.save();
 
   drawShadowSquare(ctx, astrolabe);

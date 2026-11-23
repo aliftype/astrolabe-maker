@@ -73,6 +73,24 @@ export function clipPinHole(ctx: GraphicsContext, x = 0, y = 0): void {
   clipOutside(ctx, () => tracePinHole(ctx, x, y));
 }
 
+/**
+ * Draw the quadrant below and to the right of the origin. Leave margins along the straight edges and cut a hole at
+ * the apex for a positive hole radius.
+ */
+export function fillQuadrant(ctx: GraphicsContext, radius: number, margin: number, holeRadius = 0): void {
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(-margin, -margin);
+  ctx.lineTo(radius, -margin);
+  ctx.arc(0, 0, radius, 0, Math.PI / 2);
+  ctx.lineTo(-margin, radius);
+  ctx.closePath();
+  if (holeRadius > 0) traceHole(ctx, 0, 0, holeRadius);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill('evenodd');
+  ctx.restore();
+}
+
 /** Limit the centre cross to half the hole diameter. */
 export function markHole(ctx: GraphicsContext, x: number, y: number, radius = ctx.pinHoleRadius): void {
   ctx.beginPath();

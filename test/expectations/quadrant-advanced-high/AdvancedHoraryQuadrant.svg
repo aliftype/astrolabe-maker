@@ -16,6 +16,7 @@
 <path d="M30 36L50 36" stroke="#000000" stroke-width="0.1"/>
 <path d="M36 30L36 50" stroke="#000000" stroke-width="0.1"/>
 </g>
+<path d="M36 126L576 126L576 162C576 295.669 522.9 423.863 428.382 518.382C333.863 612.9 205.669 666 72 666L36 666Z" fill="#ffffff" fill-rule="evenodd"/>
 <path d="M72 162L356.964 162L356.964 446.964L72 446.964Z" stroke="#000000" stroke-width="0.4"/>
 <path d="M72 162L356.964 185.747" stroke="#000000" stroke-width="0.4"/>
 <path d="M72 162L95.747 446.964" stroke="#000000" stroke-width="0.4"/>

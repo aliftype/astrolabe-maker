@@ -120,6 +120,10 @@ function drawSight(ctx: GraphicsContext): void {
   ctx.lineTo(interval5 * 10, -36);
   ctx.lineTo(540, -36);
   ctx.lineTo(540, 0);
+  // Fold the sight up from the same sheet.
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.fillStyle = '#000000';
   ctx.stroke();
 }
 
@@ -331,6 +335,10 @@ function buildQuadrant(
   ctx.lineWidth = 0.4;
 
   ctx.save();
+  ctx.translate(36, 36);
+  SVGToolKit.fillQuadrant(ctx, 504, 36);
+  ctx.restore();
+  ctx.save();
   outline(ctx);
   ctx.restore();
   ctx.translate(36, 36);
@@ -352,9 +360,10 @@ export function printQuadrant(fonts: FontFaceSet, astrolabe: Astrolabe, color: b
   return buildQuadrant(
     fonts,
     astrolabe,
+    // Draw the sight first because it shares the top edge of the quadrant.
     (ctx) => {
-      drawOutline(ctx);
       drawSight(ctx);
+      drawOutline(ctx);
     },
     [
       (ctx) =>

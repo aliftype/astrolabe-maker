@@ -143,6 +143,10 @@ export function printQuadrant(fonts: FontFaceSet, astrolabe: Astrolabe): string 
   ctx.save();
   // The pin hole lies at the apex.
   SVGToolKit.clipPinHole(ctx, 36, 36);
+  ctx.save();
+  ctx.translate(36, 36);
+  SVGToolKit.fillQuadrant(ctx, 396, 36, ctx.pinHoleRadius);
+  ctx.restore();
 
   // draw limbs
   // draw Limb

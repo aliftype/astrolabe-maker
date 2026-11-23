@@ -53,6 +53,8 @@ function drawCutLines(ctx: GraphicsContext, isColor: boolean, forCAD: boolean, o
   }
 
   if (orientation === 'right') {
+    // The quadrant's shape, with the hole for the plumb line at its apex.
+    SVGToolKit.fillQuadrant(ctx, 508, 40, 3);
     // draw outlines
     ctx.beginPath();
     ctx.moveTo(508, 0);
@@ -70,6 +72,11 @@ function drawCutLines(ctx: GraphicsContext, isColor: boolean, forCAD: boolean, o
   } else if (orientation === 'left') {
     // draw outlines
     ctx.translate(468, 0);
+    // Mirror the front outline for the back.
+    ctx.save();
+    ctx.scale(-1, 1);
+    SVGToolKit.fillQuadrant(ctx, 508, 40, 3);
+    ctx.restore();
     ctx.beginPath();
     ctx.moveTo(-508, 0);
     ctx.lineTo(-508, -40);

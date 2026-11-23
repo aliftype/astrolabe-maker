@@ -392,6 +392,18 @@ export function createRegula(fonts: FontFaceSet, astrolabe: Astrolabe): string {
 
   // ==================== Create Regula ====================
 
+  // Round both ends of the regula and leave a semicircle above the pivot for the pin hole.
+  ctx.beginPath();
+  ctx.moveTo(regulaLength + 20, 0);
+  ctx.arc(0, 0, 15, 0, toRadians(-180), true);
+  ctx.arc(-regulaLength, 0, 20, toRadians(-180), toRadians(-270), true);
+  ctx.arc(regulaLength, 0, 20, toRadians(-270), -2 * Math.PI, true);
+  ctx.closePath();
+  SVGToolKit.tracePinHole(ctx);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill('evenodd');
+  ctx.fillStyle = '#000000';
+
   // draw rule
   ctx.beginPath();
   ctx.moveTo(0, 20);
