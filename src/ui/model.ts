@@ -702,7 +702,8 @@ function filledShapes(page: string): { solids: Shape[]; bevels: Bevel[]; needles
   for (const path of loader.parse(solid).paths) {
     const node = path.userData?.node as Element | undefined;
     if (node?.closest('.bevel')) {
-      const edge = firstEdge(path.subPaths[0].getPoints());
+      // Sample each curve as often as the mesh does so their edge vertices coincide.
+      const edge = firstEdge(path.subPaths[0].getPoints(CURVE_SEGMENTS));
       bevels.push(...path.toShapes().map((shape): Bevel => ({ shape, edge })));
     } else if (node?.closest('.half-needle')) {
       // Curve endpoints without the duplicate closing point.

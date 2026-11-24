@@ -1,6 +1,9 @@
 use std::collections::HashMap;
 
-use kurbo::{BezPath, CubicBez, Line, ParamCurve, ParamCurveNearest, PathEl, PathSeg, Point, QuadBez, Rect, Shape};
+use kurbo::{
+    BezPath, Cap, CubicBez, Join, Line, ParamCurve, ParamCurveNearest, PathEl, PathSeg, Point, QuadBez, Rect, Shape,
+    Stroke, StrokeOpts,
+};
 use linesweeper::topology::{BinaryWindingNumber, Topology};
 use linesweeper::FillRule;
 use wasm_bindgen::prelude::*;
@@ -319,6 +322,13 @@ pub fn lines_once(lines: &str, before: &str) -> Result<String, JsError> {
         }
     }
     Ok(result.to_svg())
+}
+
+/// Outline the stroke with butt caps and miter joins up to the given limit.
+#[wasm_bindgen(js_name = strokeOutline)]
+pub fn stroke_outline(lines: &str, width: f64, miter_limit: f64) -> Result<String, JsError> {
+    let style = Stroke::new(width).with_caps(Cap::Butt).with_join(Join::Miter).with_miter_limit(miter_limit);
+    Ok(kurbo::stroke(BezPath::from_svg(lines)?, &style, &StrokeOpts::default(), FLATNESS).to_svg())
 }
 
 /// Apply the dash pattern and offset to the SVG paths.

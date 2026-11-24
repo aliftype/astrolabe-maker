@@ -452,11 +452,17 @@ dialog.info h2 {
   grid-column: 1 / -1;
 }
 
+/* Position the button above the label's chevron. */
 .place > button {
+  position: relative;
   grid-area: 1 / 2 / 3;
   width: 1.6rem;
   height: 1.6rem;
   border-radius: 0.4em;
+}
+
+.place:not(:has(> label + label)) > button {
+  grid-row: 1;
 }
 
 /* Keep the checkbox above the positioned label and its chevron or steppers. */
@@ -476,12 +482,6 @@ dialog.info h2 {
 
 .font-face > label select {
   width: calc(14em - 1.1rem - 0.5em);
-}
-
-/* The label of a select is positioned for its chevron, so what is over it has to be too, to stay above it. */
-.font-face button {
-  position: relative;
-  grid-row: 1;
 }
 
 .font-face button {

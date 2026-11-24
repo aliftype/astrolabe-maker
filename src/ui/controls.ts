@@ -80,6 +80,14 @@ export interface PlacesControl {
   enabled: (a: Astrolabe) => boolean;
 }
 
+/**
+ * The custom rete drawing selector and template download button. Both are available when the control is enabled.
+ */
+export interface DrawingControl {
+  kind: 'drawing';
+  enabled: (a: Astrolabe) => boolean;
+}
+
 /** Controls that share a row. */
 export interface RowControl {
   kind: 'row';
@@ -87,7 +95,12 @@ export interface RowControl {
 }
 
 export type Control =
-  InputControl | PlacesControl | RowControl | { kind: 'caption'; label: MessageId } | { kind: 'separator' };
+  | InputControl
+  | PlacesControl
+  | DrawingControl
+  | RowControl
+  | { kind: 'caption'; label: MessageId }
+  | { kind: 'separator' };
 
 export const SIGNATURE_CONTROLS: InputControl[] = [
   {
@@ -575,6 +588,7 @@ export const RETE_CONTROLS: Control[] = [
     get: (a) => a.reteType,
     set: (a, value: ReteType) => (a.reteType = value),
   },
+  { kind: 'drawing', enabled: (a) => a.reteType === 'custom' },
   {
     kind: 'select',
     label: 'rete-ecliptic-scale',

@@ -5,6 +5,7 @@ Operations on paths in SVG path data, for WebAssembly:
 - The union, the intersection and the difference of two sets of closed paths, each set with its own fill rule. These are the operations of [linesweeper](https://github.com/jneem/linesweeper).
 - The pieces of lines that are inside a region, outside it, or along its edge. The lines are cut where they cross the edge of the region, with the curve functions of [kurbo](https://github.com/linebender/kurbo).
 - Lines with each stretch once: a piece of a line that runs along a line before it is left out, with the same cuts.
+- The outline of the stroke of lines, from kurbo.
 - The dashes that a dash pattern draws along lines, from kurbo.
 
 This folder is built from `tools/pathops` with `npm run update-pathops`, which needs Rust, its `wasm32-unknown-unknown` target, wasm-pack and wasm-opt.

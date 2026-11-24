@@ -464,6 +464,17 @@ rete-style-tooltip =
 rete-style-traditional-simple = Traditional (simple)
 rete-style-traditional-ornate = Traditional (ornate)
 rete-style-modern = Modern
+rete-style-custom = Custom
+rete-drawing = Drawing
+rete-drawing-tooltip =
+    .title = Select a custom drawing of the rete
+rete-drawing-template = Template
+rete-drawing-file = Add a file…
+rete-drawing-download =
+    .title = Download the rete template
+# Variables:
+#   $message (String) - why the drawing cannot be used
+rete-drawing-error = The drawing cannot be used: { $message }
 rete-ecliptic-scale = Ecliptic scale
 rete-ecliptic-scale-3 = { 3 }° steps, labels every { 6 }°
 rete-ecliptic-scale-1 = { 1 }° steps, labels every { 10 }°

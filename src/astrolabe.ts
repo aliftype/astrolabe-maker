@@ -56,6 +56,17 @@ export type EclipticDivision = (typeof Astrolabe.ECLIPTICDIVISIONOPTIONS)[number
 export type Calendar = (typeof Astrolabe.CALENDAROPTIONS)[number][0];
 export type InscriptionLanguage = 'en' | 'ar';
 
+/**
+ * The rete of a drawing, in points from the rete's centre with y down: the outline of the frame as SVG path data, the
+ * shapes that the outline joins, each as SVG path data, and the line that the name of each star follows, as SVG path
+ * data by the star's key or English name.
+ */
+export interface ReteDrawing {
+  outline: string;
+  shapes: string[];
+  nameLines: Map<string, string>;
+}
+
 /** Abjad form for each scale numbering style. */
 const ABJAD_FORMS: Partial<Record<ScaleNumerals, AbjadForm>> = {
   abjad: 'full',
@@ -211,6 +222,7 @@ export class Astrolabe {
     ['traditional-simple', 'rete-style-traditional-simple'],
     ['traditional-ornate', 'rete-style-traditional-ornate'],
     ['modern', 'rete-style-modern'],
+    ['custom', 'rete-style-custom'],
   ] as const;
   static readonly ECLIPTICDIVISIONOPTIONS = [
     [3, 'rete-ecliptic-scale-3'],
@@ -548,6 +560,8 @@ export class Astrolabe {
   reteType: ReteType;
   /** The smallest division of the rete's ecliptic scale, in degrees. */
   eclipticDivision: EclipticDivision = 1;
+  /** Parsed rete drawing. Save only the filename in settings. */
+  reteDrawing?: ReteDrawing;
   /** Use symbols for the zodiac signs on the rete. */
   hasSignSymbols: boolean;
   /** Curve star names on the modern rete. Stretch Arabic names to 1.5 times the width of the widest name. */

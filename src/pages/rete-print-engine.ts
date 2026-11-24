@@ -18,11 +18,12 @@
  * Ported from https://github.com/wymarc/astrolabe-generator/blob/c351afa/src/main/java/com/wymarc/astrolabe/generator/printengines/postscript/RetePrintEngine.java
  */
 
+import { intersect, linesIn, subtract, unite } from 'pathops';
 import svgpath from 'svgpath';
 import longBulb from '../../assets/rete/hook-bulb-large.svg?raw';
 import roundBulb from '../../assets/rete/hook-bulb-round.svg?raw';
 import shortBulb from '../../assets/rete/hook-bulb-small.svg?raw';
-import { Astrolabe } from '../astrolabe.ts';
+import { Astrolabe, type ReteDrawing } from '../astrolabe.ts';
 import { inscriptionText } from '../inscriptions.ts';
 import { insertKashida, stretch } from '../kashida.ts';
 import { Star } from '../star.ts';
@@ -30,7 +31,8 @@ import * as AstroMath from '../math/astro-math.ts';
 import { toDegrees, toRadians } from '../math/astro-math.ts';
 import { type FontFaceSet, type FontFamily, fontFor } from '../graphics/font.ts';
 import { type Box, shapeText } from '../graphics/text-layout.ts';
-import { GraphicsContext, MM } from '../graphics/graphics-context.ts';
+import { GraphicsContext, MM, PAPER_SIZES, fmt } from '../graphics/graphics-context.ts';
+import { NAMES_LAYER, PLATE_EDGE, RETE_LAYER } from './rete-drawing.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 import * as ZodiacSigns from '../graphics/zodiac-signs.ts';
@@ -67,6 +69,112 @@ function indexMark(plateEdge: number): Point[] {
 }
 
 /**
+ * Custom rete geometry in points from the centre, with y down. Subdivide outline curves into 8 segments and label
+ * curves into 64. Index label paths by English star name and keep the cumulative distance at each vertex.
+ */
+interface DrawnRete {
+  outline: string;
+  hasHub: boolean;
+  contours: Point[][];
+  nameLines: Map<string, { points: [number, number][]; places: number[] }>;
+}
+
+/** Cached geometry for custom rete drawings. */
+const DRAWN_RETES = new WeakMap<ReteDrawing, DrawnRete>();
+
+/** Cached bevels for custom rete drawings, keyed by the ring centre and strip radii. */
+const DRAWN_BEVELS = new WeakMap<ReteDrawing, Map<string, { strip: string; rest: string }>>();
+
+function drawnRete(astrolabe: Astrolabe): DrawnRete {
+  const drawing = astrolabe.reteDrawing!;
+  const known = DRAWN_RETES.get(drawing);
+  if (known) return known;
+  const contours: Point[][] = [];
+  svgpath(drawing.outline)
+    .abs()
+    .iterate((segment, _, x, y) => {
+      if (segment[0] === 'M') contours.push([{ x: segment[1], y: segment[2] }]);
+      else if (segment[0] === 'L') contours.at(-1)!.push({ x: segment[1], y: segment[2] });
+      else if (segment[0] === 'C') {
+        const controls: [number, number][] = [
+          [x, y],
+          [segment[1], segment[2]],
+          [segment[3], segment[4]],
+          [segment[5], segment[6]],
+        ];
+        for (let i = 1; i <= 8; i++) {
+          const [px, py] = bezierAt(controls, i / 8).at;
+          contours.at(-1)!.push({ x: px, y: py });
+        }
+      }
+    });
+  const nameLines = new Map(
+    [...drawing.nameLines].map(([star, data]) => {
+      const points: [number, number][] = [];
+      svgpath(data)
+        .abs()
+        .unshort()
+        .iterate((segment, _, x, y) => {
+          if (segment[0] === 'M' || segment[0] === 'L') points.push([segment[1], segment[2]]);
+          else if (segment[0] === 'H') points.push([segment[1], y]);
+          else if (segment[0] === 'V') points.push([x, segment[1]]);
+          else if (segment[0] === 'C') {
+            const controls: [number, number][] = [
+              [x, y],
+              [segment[1], segment[2]],
+              [segment[3], segment[4]],
+              [segment[5], segment[6]],
+            ];
+            for (let i = 1; i <= 64; i++) points.push(bezierAt(controls, i / 64).at);
+          }
+        });
+      let length = 0;
+      const places = points.map(
+        ([x, y], i) => (length += i ? Math.hypot(x - points[i - 1][0], y - points[i - 1][1]) : 0),
+      );
+      return [star, { points, places }];
+    }),
+  );
+  // A template can already have a circular pin hole. Remove that contour so the pin and clearance
+  // determine the hole size when the artwork is scaled. Leave other openings in the hub alone.
+  const hole = contours.findIndex((points) => {
+    const radius = Math.hypot(points[0].x, points[0].y);
+    return (
+      radius < INDICATOR_LINE.hub * astrolabe.innerLimbRadius &&
+      points.length >= 16 &&
+      points.every(({ x, y }) => Math.abs(Math.hypot(x, y) - radius) < 0.02) &&
+      signedArea(points) < 0
+    );
+  });
+  const outline =
+    hole < 0
+      ? drawing.outline
+      : drawing.outline
+          .split(/(?=M)/)
+          .filter((_, i) => i !== hole)
+          .join('');
+  const hasHub = hole >= 0 || isInsidePolygons(contours, { x: 0, y: 0 });
+  const drawn = { outline, hasHub, contours, nameLines };
+  DRAWN_RETES.set(drawing, drawn);
+  return drawn;
+}
+
+/** Trace straight and curved SVG segments. */
+function tracePathData(ctx: GraphicsContext, data: string): void {
+  ctx.beginPath();
+  svgpath(data)
+    .abs()
+    .iterate((segment) => {
+      if (segment[0] === 'M') ctx.moveTo(segment[1], segment[2]);
+      else if (segment[0] === 'L') ctx.lineTo(segment[1], segment[2]);
+      else if (segment[0] === 'Q') ctx.quadraticCurveTo(segment[1], segment[2], segment[3], segment[4]);
+      else if (segment[0] === 'C') {
+        ctx.bezierCurveTo(segment[1], segment[2], segment[3], segment[4], segment[5], segment[6]);
+      } else if (segment[0] === 'Z') ctx.closePath();
+    });
+}
+
+/**
  * Draws the Rete outlines, the frame's with the outlines of its star pointers, which are filled afterwards
  */
 function buildRete(ctx: GraphicsContext, astrolabe: Astrolabe, pointers: Point[][] = []): void {
@@ -75,7 +183,45 @@ function buildRete(ctx: GraphicsContext, astrolabe: Astrolabe, pointers: Point[]
 
   // ==================== Create Rete ====================
 
-  if (reteType !== 'modern') {
+  if (reteType === 'custom' && astrolabe.reteDrawing) {
+    // Fill the bevel of the custom ecliptic ring separately.
+    const { outline, hasHub } = drawnRete(astrolabe);
+    const { strip, rest } = drawnEclipticBevel(astrolabe, astrolabe.reteDrawing);
+    ctx.fillStyle = '#ffffff';
+    tracePathData(ctx, rest);
+    if (hasHub) SVGToolKit.tracePinHole(ctx);
+    ctx.fill('evenodd');
+    ctx.className = 'bevel';
+    tracePathData(ctx, strip);
+    ctx.fill();
+    ctx.className = null;
+    ctx.fillStyle = '#000000';
+    tracePathData(ctx, outline);
+    ctx.stroke();
+  } else if (reteType === 'custom') {
+    // With no drawing, the frame is the frame of the template. Its rim and its ring overlap, so their edges are stroked
+    // twice as wide as the other lines, and their fills leave the outer halves.
+    const bands = templateFrame(astrolabe);
+    const traceBand = ({ y, outer, inner }: FrameBand) => {
+      for (const radius of [outer, inner]) {
+        ctx.moveTo(radius, -y);
+        ctx.arc(0, -y, radius, 0, 2 * Math.PI);
+      }
+    };
+    ctx.save();
+    ctx.lineWidth = 0.2;
+    ctx.beginPath();
+    bands.forEach(traceBand);
+    ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = '#ffffff';
+    for (const band of bands) {
+      ctx.beginPath();
+      traceBand(band);
+      ctx.fill('evenodd');
+    }
+    ctx.fillStyle = '#000000';
+  } else if (reteType !== 'modern') {
     const parts = indicatorLineFrame(astrolabe);
     // Double the stroke width because the fill covers the inner half. This leaves the same border as on the other
     // parts.
@@ -201,6 +347,123 @@ function placedStars(astrolabe: Astrolabe): { star: Star; at: Point }[] {
     const scale = zodiacRadius / distance;
     return [{ star, at: { x: centre.x + (at.x - centre.x) * scale, y: centre.y + (at.y - centre.y) * scale } }];
   });
+}
+
+/** Band centred on the vertical diameter, with y increasing upwards. */
+interface FrameBand {
+  y: number;
+  outer: number;
+  inner: number;
+}
+
+/** The template uses the traditional rim width and the ecliptic ring. */
+function templateFrame(astrolabe: Astrolabe): [rim: FrameBand, ring: FrameBand] {
+  const edge = astrolabe.innerLimbRadius;
+  const zodiacRadius = (astrolabe.capricornRadius + astrolabe.cancerRadius) / 2;
+  return [
+    { y: 0, outer: edge, inner: INDICATOR_LINE.rim * edge },
+    { y: astrolabe.capricornRadius - zodiacRadius, outer: zodiacRadius, inner: zodiacRadius - ECLIPTIC_RING.width },
+  ];
+}
+
+/**
+ * The custom rete template uses Frame for the guides, Stars for labelled crosses, Rete for editable shapes and Names
+ * for star label paths.
+ */
+export function createReteTemplate(astrolabe: Astrolabe): string {
+  const { width, height, size } = PAPER_SIZES[astrolabe.paperSize];
+  const edge = astrolabe.innerLimbRadius;
+  const bands = templateFrame(astrolabe);
+  const [rim, ring] = bands;
+  const stars = placedStars(astrolabe).map(({ star, at }) => ({
+    key: star.key,
+    label: inscriptionText('en', 'stars', star.key),
+    name: inscriptionText(astrolabe.inscriptionLanguage, 'stars', star.key),
+    x: at.x,
+    y: -at.y,
+  }));
+  const layer = (label: string, attributes: string, description: string, content: string[]) => [
+    `<g id="${label.toLowerCase().replaceAll(' ', '-')}"${attributes}>`,
+    `<title>${label}</title>`,
+    ...(description ? [`<desc>${description}</desc>`] : []),
+    ...content,
+    '</g>',
+  ];
+  const circle = (id: string, label: string, y: number, radius: number) =>
+    `<circle id="${id}" cx="0" cy="${fmt(-y)}" r="${fmt(radius)}"><title>${label}</title></circle>`;
+  // Represent each circle with two semicircles.
+  const round = (y: number, radius: number) => {
+    const [r, cy] = [fmt(radius), fmt(-y)];
+    return `M${r} ${cy}A${r} ${r} 0 1 0 -${r} ${cy}A${r} ${r} 0 1 0 ${r} ${cy}Z`;
+  };
+  const hemisphere = astrolabe.location.latHemisphere === 'S' ? 'southern' : 'northern';
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg"` +
+      ` width="${size[0]}" height="${size[1]}"` +
+      ` viewBox="${fmt(-width / 2)} ${fmt(-height / 2)} ${fmt(width)} ${fmt(height)}">`,
+    ...layer(
+      'Frame',
+      ' style="fill:none;stroke:#808080;stroke-width:0.25"',
+      'The circles and the middle line of the frame of the rete, in points from the pole of the rete. The app takes ' +
+        'the pole of the rete and the scale of the drawing from the circle of the outer edge of the rim.',
+      [
+        circle(PLATE_EDGE, 'Rim, outer edge', rim.y, rim.outer),
+        circle('frame-rim-inner', 'Rim, inner edge', rim.y, rim.inner),
+        circle('frame-ring-outer', 'Ecliptic ring, outer edge', ring.y, ring.outer),
+        circle('frame-ring-inner', 'Ecliptic ring, inner edge', ring.y, ring.inner),
+        circle('frame-pin-hole', 'Hole for the pin', 0, astrolabe.pinHoleRadius),
+        `<path id="frame-middle-line" d="M${fmt(-edge)} 0H${fmt(edge)}"><title>Middle line</title></path>`,
+      ],
+    ),
+    ...layer(
+      'Stars',
+      '',
+      `The stars of the ${hemisphere} rete at the epoch ${astrolabe.epochYear}. The node in the middle of each cross ` +
+        'is the star.',
+      [
+        ...layer(
+          'Star points',
+          ' style="fill:none;stroke:#00a0ff;stroke-width:0.25"',
+          '',
+          stars.map(
+            ({ key, label, x, y }) =>
+              `<path id="star-${key}" transform="translate(${fmt(x)} ${fmt(y)})" d="M-4 0H0 4M0-4V0 4"><title>${label}</title></path>`,
+          ),
+        ),
+        ...layer(
+          'Star names',
+          ' style="font-size:6px;font-family:serif;fill:#00a0ff;stroke:none"',
+          '',
+          stars.map(({ name, x, y }) => `<text x="${fmt(x + 5)}" y="${fmt(y - 2)}">${name}</text>`),
+        ),
+      ],
+    ),
+    ...layer(
+      RETE_LAYER,
+      '',
+      'The shapes of the rete. The app joins the fills and the strokes of the paths and the rectangles of this ' +
+        'group into one outline. A stroke must have butt ends and miter joins.',
+      bands.map(
+        ({ y, outer, inner }) =>
+          `<path style="fill:#d3af37;fill-rule:evenodd;stroke:none" d="${round(y, outer)}${round(y, inner)}"/>`,
+      ),
+    ),
+    ...layer(
+      NAMES_LAYER,
+      ' style="fill:none;stroke:#ff00ff;stroke-width:0.25"',
+      "One path for each star: the line that the name of the star follows on the rete. Keep each path's " +
+        'ID: for example, name-line-altair matches star-altair in the Star points group. The name reads toward the point of the path nearest ' +
+        'to the star, at the nearest place where all of the name is on the rete. A name that does not fit at 6 ' +
+        'points takes its short form, if it has one, and only a short form that does not fit is smaller. A star with ' +
+        'no path has no name.',
+      stars.map(
+        ({ key, label, x, y }) =>
+          `<path id="name-line-${key}" d="M${fmt(x + 4)} ${fmt(y)}h30"><title>${label}</title></path>`,
+      ),
+    ),
+    '</svg>',
+    '',
+  ].join('\n');
 }
 
 /** Bearing in degrees clockwise from the top. */
@@ -390,13 +653,18 @@ function indicatorLineFrame(astrolabe: Astrolabe): Part[] {
   ];
 }
 
+function signedArea(polygon: Point[]): number {
+  return (
+    polygon.reduce((sum, { x, y }, i) => {
+      const next = polygon[(i + 1) % polygon.length];
+      return sum + x * next.y - next.x * y;
+    }, 0) / 2
+  );
+}
+
 /** Wind outlines clockwise and holes anticlockwise with y up. */
 function oriented(polygon: Point[], isHole = false): Point[] {
-  const area = polygon.reduce((sum, { x, y }, i) => {
-    const next = polygon[(i + 1) % polygon.length];
-    return sum + x * next.y - next.x * y;
-  }, 0);
-  return area < 0 !== isHole ? polygon : polygon.toReversed();
+  return signedArea(polygon) < 0 !== isHole ? polygon : polygon.toReversed();
 }
 
 /** Opposite winding cuts holes in the enclosing polygon. */
@@ -451,6 +719,105 @@ function fillEclipticRing(
   ctx.className = 'bevel';
   fillPolygons(ctx, [band(centre, 0, outer, 180, 540), band(centre, 0, bevel, 180, 540).reverse()]);
   ctx.className = null;
+}
+
+/**
+ * Split the bevel from the rest of a custom rete. Identify the ring by paths covering at least half the ecliptic or
+ * the bevel centreline. Stop the bevel where other parts extend beyond the ring.
+ *
+ * Return both paths in points from the rete centre with y down. Put the outer bevel contour first.
+ */
+function drawnEclipticBevel(astrolabe: Astrolabe, drawing: ReteDrawing): { strip: string; rest: string } {
+  const [, ring] = templateFrame(astrolabe);
+  const [cy, inner] = [-ring.y, ring.outer - bevelDepth(astrolabe)];
+  const known = DRAWN_BEVELS.get(drawing) ?? new Map<string, { strip: string; rest: string }>();
+  DRAWN_BEVELS.set(drawing, known);
+  const key = `${cy} ${inner} ${ring.outer}`;
+  const cached = known.get(key);
+  if (cached) return cached;
+  const { shapes } = drawing;
+  const { outline } = drawnRete(astrolabe);
+  // Allow one point beyond the ecliptic for the ring stroke.
+  const reach = ring.outer + 1;
+  // Polar coordinates about the ring centre, in degrees.
+  const at = (radius: number, degrees: number) =>
+    `${radius * Math.cos(toRadians(degrees))} ${cy + radius * Math.sin(toRadians(degrees))}`;
+  // Reverse the winding for a hole.
+  const circle = (radius: number, isReversed = false) =>
+    `M${Array.from({ length: 360 }, (_, k) => at(radius, isReversed ? -k : k)).join('L')}Z`;
+  // Angles are in degrees.
+  const sector = (from: number, to: number, near: number, far: number) => {
+    const steps = Math.max(1, Math.ceil(to - from));
+    const angles = Array.from({ length: steps + 1 }, (_, k) => from + ((to - from) * k) / steps);
+    const outward = angles.map((angle) => at(far, angle));
+    const inward = angles.toReversed().map((angle) => at(near, angle));
+    return `M${[...outward, ...inward].join('L')}Z`;
+  };
+  // Total length of the line segments inside the shape.
+  const lengthIn = (lines: string, shape: string) => {
+    let length = 0;
+    svgpath(linesIn(lines, shape, true, false, true)).iterate((segment, _, x, y) => {
+      if (segment[0] === 'L') length += Math.hypot((segment[1] as number) - x, (segment[2] as number) - y);
+    });
+    return length;
+  };
+  // A shape smaller than the strip in both dimensions cannot contain a semicircle.
+  const belongsToRing = (shape: string) => {
+    const [xs, ys]: number[][] = [[], []];
+    svgpath(shape).iterate((_, __, x, y) => {
+      xs.push(x);
+      ys.push(y);
+    });
+    const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+    const radii = [ring.outer, (inner + ring.outer) / 2];
+    return size >= inner && radii.some((radius) => lengthIn(circle(radius), shape) >= Math.PI * radius);
+  };
+  const [rings, others] = [shapes.filter(belongsToRing), shapes.filter((shape) => !belongsToRing(shape))].map((list) =>
+    unite(list.join(' '), false, '', false),
+  );
+  // Find where the drawing crosses a circle one point outside the ecliptic.
+  const crossings: number[][] = [];
+  svgpath(intersect(outline, false, circle(reach + 0.5) + circle(reach, true), false))
+    .abs()
+    .iterate((segment) => {
+      if (segment[0] === 'M') crossings.push([]);
+      const [x, y] = segment.slice(-2) as number[];
+      if (segment[0] !== 'Z') crossings.at(-1)!.push(toDegrees(Math.atan2(y - cy, x)));
+    });
+  const joints = crossings.map((angles) => {
+    const unwrapped = angles.map((angle) => angle + 360 * Math.round((angles[0] - angle) / 360));
+    return [Math.min(...unwrapped), Math.max(...unwrapped)];
+  });
+  // Where a bar crosses the bevel, clip along its edges. For a projection that starts at the rim, clip along radii
+  // through its endpoints.
+  const isCrossed = ([from, to]: number[]) =>
+    lengthIn(`M${at(inner, (from + to) / 2)}L${at(ring.outer, (from + to) / 2)}`, others) >= 0.9 * (ring.outer - inner);
+  const covers = joints.filter((joint) => !isCrossed(joint)).map(([from, to]) => sector(from, to, inner, reach));
+  // Extend the bevel 0.1 point inwards to hide the seam and past the outer edge to cover the stroke.
+  const stripBand = circle(reach) + circle(inner + 0.1, true);
+  const exposedStrip = subtract(subtract(stripBand, false, others, false), false, covers.join(''), false);
+  // Sort contours by maximum radius, outermost first. Drop segments shorter than 0.01 point to avoid spurious
+  // corners in the 3D view.
+  const outerFirst = (data: string) => {
+    const contours: { commands: string[]; reach: number }[] = [];
+    svgpath(data)
+      .abs()
+      .iterate((segment, _, x, y) => {
+        const isShort = segment.slice(1).every((value, i) => Math.abs((value as number) - (i % 2 ? y : x)) < 0.01);
+        if (segment[0] === 'M') contours.push({ commands: [], reach: 0 });
+        if (segment[0] === 'M' || segment[0] === 'Z' || !isShort) contours.at(-1)!.commands.push(segment.join(' '));
+        // A move starts a new contour.
+        if (segment[0] !== 'M') contours.at(-1)!.reach = Math.max(contours.at(-1)!.reach, Math.hypot(x, y - cy));
+      });
+    return contours
+      .toSorted((a, b) => b.reach - a.reach)
+      .map(({ commands }) => commands.join(''))
+      .join('');
+  };
+  const strip = intersect(rings, false, circle(reach) + circle(inner, true), false);
+  const bevel = { strip: outerFirst(strip), rest: subtract(outline, false, exposedStrip, false) };
+  known.set(key, bevel);
+  return bevel;
 }
 
 /** Nearest point on a frame edge, its direction, side and distance. */
@@ -2179,6 +2546,101 @@ function drawStarsWithCurvedNames(ctx: GraphicsContext, fonts: FontFaceSet, astr
 }
 
 /**
+ * Interpolate position and direction by distance along the polyline. Extrapolate along the first or last segment
+ * beyond the endpoints.
+ */
+function pointAlong(
+  points: [number, number][],
+  places: number[],
+  place: number,
+): { at: [number, number]; along: [number, number] } {
+  const found = places.findIndex((end) => end >= place);
+  const last = found < 0 ? points.length - 1 : Math.max(1, found);
+  const [[x0, y0], [x1, y1]] = [points[last - 1], points[last]];
+  const length = places[last] - places[last - 1];
+  const fraction = (place - places[last - 1]) / length;
+  return {
+    at: [x0 + (x1 - x0) * fraction, y0 + (y1 - y0) * fraction],
+    along: [(x1 - x0) / length, (y1 - y0) / length],
+  };
+}
+
+/**
+ * Start at the point nearest the star and lay the name along the longer remaining section, reading towards the star.
+ * Keep the ink on the metal. Try the short form before reducing the size.
+ */
+function writeDrawnStarNames(
+  ctx: GraphicsContext,
+  fonts: FontFaceSet,
+  astrolabe: Astrolabe,
+  { contours, nameLines }: DrawnRete,
+): void {
+  const face = fontFor(fonts, 'serif', astrolabe.inscriptionLanguage)!;
+  ctx.save();
+  if (astrolabe.hasArabicScript) ctx.direction = 'rtl';
+  for (const { star, at } of placedStars(astrolabe)) {
+    const line = nameLines.get(star.key) ?? nameLines.get(inscriptionText('en', 'stars', star.key));
+    if (!line) continue;
+    const full = inscriptionText(astrolabe.inscriptionLanguage, 'stars', star.key);
+    const short = inscriptionText(astrolabe.inscriptionLanguage, 'short-stars', star.key);
+    // Nearest point to the star and its distance along the path.
+    const distances = line.points.map(([x, y]) => Math.hypot(x - at.x, y + at.y));
+    const nearest = line.places[distances.indexOf(Math.min(...distances))];
+    const length = line.places.at(-1)!;
+    // Use the longer section of the path and read towards the star.
+    const searchDistance = length - nearest >= nearest ? 1 : -1;
+    // Returns the place of a text's last letter at a size: the place nearest to the star, half a point at a time from
+    // the nearest point, where the text is on the line and its ink, with a quarter of a point round it, is on the
+    // metal.
+    const placeAt = (text: string, size: number) => {
+      const ink = shapeText(face, text, size).inkBox();
+      const [width, reach] = [ink.right - ink.left, (ink.top - ink.bottom) / 2 + 0.25];
+      // Whether the ink is on the metal across the line at each half point along it from the nearest point.
+      const isOnMetal: boolean[] = [];
+      for (let k = 0; nearest + (searchDistance * k) / 2 >= 0 && nearest + (searchDistance * k) / 2 <= length; k++) {
+        const { at, along } = pointAlong(line.points, line.places, nearest + (searchDistance * k) / 2);
+        isOnMetal.push(
+          [1, -1].every((side) =>
+            isInsidePolygons(contours, {
+              x: at[0] + side * reach * along[1],
+              y: at[1] - side * reach * along[0],
+            }),
+          ),
+        );
+      }
+      const count = Math.ceil(2 * width);
+      const first = isOnMetal.findIndex(
+        (_, k) => k + count < isOnMetal.length && isOnMetal.slice(k, k + count + 1).every(Boolean),
+      );
+      return first < 0 ? undefined : { size, ink, last: nearest + (searchDistance * first) / 2 };
+    };
+    // Use the largest size that fits.
+    const largest = (text: string) => {
+      for (let size = 6; size >= 3; size -= 0.5) {
+        const place = placeAt(text, size);
+        if (place) return place;
+      }
+      return undefined;
+    };
+    const fullNamePlacement = largest(full);
+    const useFullName = short === full || fullNamePlacement?.size === 6;
+    const name = useFullName ? full : short;
+    const placed = useFullName ? fullNamePlacement : largest(short);
+    // If no size fits, use 3 points at the nearest point.
+    const { size, ink, last } = placed ?? { size: 3, ink: shapeText(face, name, 3).inkBox(), last: nearest };
+    // The last letter lies on the left for Arabic and the right for English.
+    const toRight = astrolabe.hasArabicScript ? searchDistance : -searchDistance;
+    const half = shapeText(face, name, size).width / 2;
+    const middle = last + toRight * (half - (astrolabe.hasArabicScript ? ink.left : ink.right));
+    SVGToolKit.fillTextAlong(ctx, face, size, name, -(ink.top + ink.bottom) / 2, (place) => {
+      const { at, along } = pointAlong(line.points, line.places, middle + toRight * place);
+      return { at, along: [toRight * along[0], toRight * along[1]] };
+    });
+  }
+  ctx.restore();
+}
+
+/**
  * Draws the rete and rules
  * @param astrolabe Astrolabe containing settings
  * @returns returns String containing SVG code for Rete printing
@@ -2197,13 +2659,18 @@ export function createRete(fonts: FontFaceSet, astrolabe: Astrolabe): string {
 
   ctx.save();
   SVGToolKit.clipPinHole(ctx);
-  const hasFrame = astrolabe.reteType !== 'modern';
-  const pointers = hasFrame ? placeStarPointers(ctx, fonts, astrolabe) : undefined;
+  const { reteType } = astrolabe;
+  // The simple and the ornate retes have a frame with star pointers. The rete of a drawing has its pointers in the
+  // drawing. The custom rete with no drawing shows the stars of the template, as the modern rete shows its stars.
+  const hasPointers = reteType === 'traditional-simple' || reteType === 'traditional-ornate';
+  const pointers = hasPointers ? placeStarPointers(ctx, fonts, astrolabe) : undefined;
   buildRete(ctx, astrolabe, pointers?.outlines);
 
   if (pointers) {
     pointers.draw();
-  } else if (astrolabe.hasCurvedStarNames) {
+  } else if (reteType === 'custom' && astrolabe.reteDrawing) {
+    writeDrawnStarNames(ctx, fonts, astrolabe, drawnRete(astrolabe));
+  } else if (reteType === 'modern' && astrolabe.hasCurvedStarNames) {
     drawStarsWithCurvedNames(ctx, fonts, astrolabe);
   } else {
     drawStars(ctx, fonts, astrolabe);

@@ -49,6 +49,7 @@
     "@types/node": "^24.19.2",
     "@types/three": "^0.187.0",
     "@typescript/native": "npm:typescript@^7.0.2",
+    "@xmldom/xmldom": "^0.9.12",
     "eslint": "^10.14.0",
     "eslint-config-prettier": "^10.1.8",
     "globals": "^17.13.0",

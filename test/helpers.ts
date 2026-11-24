@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { DOMParser } from '@xmldom/xmldom';
 import { initSync as initBidi } from 'bidi';
+import { initSync as initPathops } from 'pathops';
 import { initSync } from 'raqim-kashida';
 import { expect, vi } from 'vitest';
 import mathFixtures from './fixtures/math.json' with { type: 'json' };
@@ -43,6 +45,12 @@ export function loadFonts(): FontFaceSet {
   ]);
   setInscriptionFonts(fonts, new Astrolabe());
   return fonts;
+}
+
+/** Parse the SVG and initialise pathops for custom retes. */
+export function parseDrawing(svg: string): Document {
+  initPathops({ module: readFileSync(`${ROOT}/vendor/pathops/pathops_bg.wasm`) });
+  return new DOMParser().parseFromString(svg, 'image/svg+xml') as unknown as Document;
 }
 
 /** Set features on the primary Arabic inscription font in this family. */

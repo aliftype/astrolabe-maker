@@ -15,6 +15,8 @@ import {
   replaceFamily,
 } from '../graphics/font.ts';
 import { PAPER_SIZES } from '../graphics/graphics-context.ts';
+import { readReteDrawing } from '../pages/rete-drawing.ts';
+import { createReteTemplate } from '../pages/rete-print-engine.ts';
 import { PLATE_THICKNESS } from '../pages/rule-print-engine.ts';
 import {
   type City,
@@ -26,6 +28,7 @@ import {
 } from './cities.ts';
 import {
   type CheckboxControl,
+  type DrawingControl,
   type InputControl,
   NUMERALS_CONTROLS,
   PAGES_CONTROLS,
@@ -64,6 +67,7 @@ import pagesIcon from '@tabler/icons/outline/file.svg?raw';
 import screenIcon from '@tabler/icons/outline/device-desktop.svg?raw';
 import fontFeaturesIcon from '@tabler/icons/outline/settings.svg?raw';
 import saveIcon from '@tabler/icons/outline/device-floppy.svg?raw';
+import downloadIcon from '@tabler/icons/outline/download.svg?raw';
 import printIcon from '@tabler/icons/outline/printer.svg?raw';
 import zoomInIcon from '@tabler/icons/outline/plus.svg?raw';
 import zoomOutIcon from '@tabler/icons/outline/minus.svg?raw';
@@ -91,11 +95,15 @@ const fonts = new FontFaceSet([
 await initBidi({ module_or_path: bidiUrl });
 await initKashida({ module_or_path: kashidaUrl });
 
-/** Store fonts by family in IndexedDB when available. */
-const fontDatabase = await new Promise<IDBDatabase | undefined>((resolve) => {
+/** Store fonts by family and the custom rete in IndexedDB. */
+const database = await new Promise<IDBDatabase | undefined>((resolve) => {
   try {
-    const request = indexedDB.open('astrolabe-maker-fonts', 1);
-    request.onupgradeneeded = () => request.result.createObjectStore('fonts', { keyPath: 'family' });
+    const request = indexedDB.open('astrolabe-maker-fonts', 2);
+    request.onupgradeneeded = () => {
+      const stores = request.result.objectStoreNames;
+      if (!stores.contains('fonts')) request.result.createObjectStore('fonts', { keyPath: 'family' });
+      if (!stores.contains('drawings')) request.result.createObjectStore('drawings', { keyPath: 'part' });
+    };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => resolve(undefined);
   } catch {
@@ -103,8 +111,8 @@ const fontDatabase = await new Promise<IDBDatabase | undefined>((resolve) => {
   }
 });
 
-if (fontDatabase) {
-  const request = fontDatabase.transaction('fonts').objectStore('fonts').getAll();
+if (database) {
+  const request = database.transaction('fonts').objectStore('fonts').getAll();
   const storedFonts = await new Promise<{ family: string; data: ArrayBuffer }[]>((resolve) => {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => resolve([]);
@@ -189,6 +197,12 @@ const resetRotationButton = document.querySelector<HTMLButtonElement>('#resetRot
 let activeTab = TABS[0];
 /** Selected tab ID for each panel, keyed by its name in the saved view. */
 const selectedTabs: { tab?: string; settingsTab?: string } = {};
+
+/** Load pathops for laser export and custom retes. */
+async function loadPathops(): Promise<void> {
+  const { default: initPathops } = await import('pathops');
+  await initPathops({ module_or_path: pathopsUrl });
+}
 
 function download(file: string, data: Blob): void {
   const link = document.createElement('a');
@@ -592,6 +606,93 @@ function createPlatePlaceFields(place: Location): HTMLDivElement {
   return fields;
 }
 
+/** A stored custom rete drawing: its filename and SVG text. */
+interface StoredDrawing {
+  part: 'rete';
+  name: string;
+  svg: string;
+}
+
+/** The custom rete drawing selector and template download button. */
+const drawingFields = document.createElement('fieldset');
+const drawingSelect = document.createElement('select');
+const drawingFile = Object.assign(document.createElement('input'), { type: 'file', accept: '.svg', hidden: true });
+const templateButton = createIconButton(downloadIcon, 'rete-drawing-download');
+const drawingLabel = localize(document.createElement('label'), 'rete-drawing-tooltip');
+drawingLabel.append(localize(document.createElement('span'), 'rete-drawing'), drawingSelect);
+const drawingRow = Object.assign(document.createElement('div'), { className: 'place' });
+drawingRow.append(drawingLabel, templateButton);
+drawingFields.append(drawingRow, drawingFile);
+let drawingControl: DrawingControl | undefined;
+/** The drawing's filename, or undefined when using the template. */
+let drawingName: string | undefined;
+
+/** Show the active template or custom filename in the selector. */
+function showDrawing(): void {
+  drawingSelect.replaceChildren(
+    localize(new Option('', 'template'), 'rete-drawing-template'),
+    ...(drawingName === undefined ? [] : [new Option(drawingName, 'drawing')]),
+    localize(new Option('', ''), 'rete-drawing-file'),
+  );
+  drawingSelect.value = drawingName === undefined ? 'template' : 'drawing';
+}
+
+/**
+ * Makes the custom rete from the SVG text of a drawing, and returns whether the drawing can be used. A drawing that
+ * cannot be used leaves the rete as it is, and the status line states the problem.
+ */
+async function useDrawing(svg: string): Promise<boolean> {
+  try {
+    await loadPathops();
+    const drawing = new DOMParser().parseFromString(svg, 'image/svg+xml');
+    astrolabe.reteDrawing = readReteDrawing(drawing, astrolabe.innerLimbRadius);
+  } catch (error) {
+    showMessage(status, 'rete-drawing-error', { message: error instanceof Error ? error.message : String(error) });
+    return false;
+  }
+  showMessage(status, null);
+  return true;
+}
+
+if (database) {
+  const request = database.transaction('drawings').objectStore('drawings').get('rete');
+  const stored = await new Promise<StoredDrawing | undefined>((resolve) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => resolve(undefined);
+  });
+  if (stored && (await useDrawing(stored.svg))) drawingName = stored.name;
+}
+showDrawing();
+
+drawingSelect.addEventListener('change', () => {
+  if (drawingSelect.value === '') {
+    // Keep showing the current drawing until the file loads.
+    drawingSelect.value = drawingName === undefined ? 'template' : 'drawing';
+    drawingFile.click();
+  } else if (drawingSelect.value === 'template') {
+    astrolabe.reteDrawing = undefined;
+    drawingName = undefined;
+    database?.transaction('drawings', 'readwrite').objectStore('drawings').delete('rete');
+    showDrawing();
+    changed();
+  }
+});
+drawingFile.addEventListener('change', async () => {
+  const file = drawingFile.files?.[0];
+  if (!file) return;
+  const svg = await file.text();
+  drawingFile.value = '';
+  if (!(await useDrawing(svg))) return;
+  drawingName = file.name;
+  const stored: StoredDrawing = { part: 'rete', name: file.name, svg };
+  database?.transaction('drawings', 'readwrite').objectStore('drawings').put(stored);
+  showDrawing();
+  changed();
+});
+templateButton.addEventListener('click', () => {
+  download('rete-template.svg', new Blob([createReteTemplate(astrolabe)], { type: 'image/svg+xml' }));
+});
+
 function showPlatePlaces(): void {
   platePlaces.replaceChildren(...astrolabe.platePlaces.map(createPlatePlaceFields));
 }
@@ -626,6 +727,7 @@ function refresh(): void {
     }
   }
   if (placesControl) platePlaces.disabled = addPlace.disabled = !placesControl.enabled(astrolabe);
+  if (drawingControl) drawingFields.disabled = !drawingControl.enabled(astrolabe);
   signatureTemplate.value = astrolabe.signatureTemplates[astrolabe.inscriptionLanguage];
   hijriAdjustment.disabled = astrolabe.calendar === 'gregory';
   // Show the cube while 3D is active.
@@ -793,6 +895,9 @@ const panels = TABS.map((tab) => {
     } else if (control.kind === 'places') {
       panel.append(locationFields, platePlaces);
       placesControl = control;
+    } else if (control.kind === 'drawing') {
+      panel.append(drawingFields);
+      drawingControl = control;
     } else if (control.kind === 'row') {
       const row = document.createElement('div');
       row.className = 'row';
@@ -1122,7 +1227,7 @@ fontFile.addEventListener('change', async () => {
   const loaded = new FontFace(family, data);
   replaceFamily(fonts, loaded);
   replaceFamily(pageFonts, loaded);
-  fontDatabase?.transaction('fonts', 'readwrite').objectStore('fonts').put({ family, data });
+  database?.transaction('fonts', 'readwrite').objectStore('fonts').put({ family, data });
   fontFile.value = '';
   setFontSource(fontFileTarget.face, fontFileTarget.list, family);
 });
@@ -1325,11 +1430,7 @@ async function exportPages(isForLaser: boolean): Promise<void> {
   if (!pages) return;
   let convert = (svg: string): string | null => svg;
   if (isForLaser) {
-    const [{ laserPage }, { default: initPathops }] = await Promise.all([
-      import('../graphics/laser.ts'),
-      import('pathops'),
-    ]);
-    await initPathops({ module_or_path: pathopsUrl });
+    const [{ laserPage }] = await Promise.all([import('../graphics/laser.ts'), loadPathops()]);
     convert = laserPage;
   }
   const files = pages.flatMap(({ file, svg }) => {

@@ -24,6 +24,12 @@ export function linesIn(lines: string, region: string, inside: boolean, outside:
 export function linesOnce(lines: string, before: string): string;
 
 /**
+ * Returns the SVG path data of the outline of the stroke of lines: a stroke of a width with butt ends, and with
+ * pointed joins up to a miter limit.
+ */
+export function strokeOutline(lines: string, width: number, miter_limit: number): string;
+
+/**
  * Returns the SVG path data of the first set of paths without the second set, each filled by its own rule.
  */
 export function subtract(a: string, a_is_even_odd: boolean, b: string, b_is_even_odd: boolean): string;
@@ -41,6 +47,7 @@ export interface InitOutput {
     readonly intersect: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly linesIn: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
     readonly linesOnce: (a: number, b: number, c: number, d: number, e: number) => void;
+    readonly strokeOutline: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly subtract: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly unite: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly __wbindgen_externrefs: WebAssembly.Table;

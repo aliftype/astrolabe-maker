@@ -1,3 +1,4 @@
+import svgpath from 'svgpath';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Astrolabe, type InscriptionLanguage, type ReteType } from '../../src/astrolabe.ts';
@@ -8,9 +9,18 @@ import { type Box, shapeText } from '../../src/graphics/text-layout.ts';
 import { inscriptionText } from '../../src/inscriptions.ts';
 import { insertKashida } from '../../src/kashida.ts';
 import * as AstroMath from '../../src/math/astro-math.ts';
+import { readReteDrawing } from '../../src/pages/rete-drawing.ts';
 import * as RetePrintEngine from '../../src/pages/rete-print-engine.ts';
 import { Star } from '../../src/star.ts';
-import { bentOutlines, drawnArcs, loadFonts, loadKashida, uprightTexts, writtenTexts } from '../helpers.ts';
+import {
+  bentOutlines,
+  drawnArcs,
+  loadFonts,
+  loadKashida,
+  parseDrawing,
+  uprightTexts,
+  writtenTexts,
+} from '../helpers.ts';
 
 const fonts = loadFonts();
 loadKashida();
@@ -466,5 +476,20 @@ describe('RetePrintEngine', () => {
     const edge = { x: centre.x + (place.x - centre.x) * scale, y: centre.y + (place.y - centre.y) * scale };
     expect(shapes.filter((shape) => hasCornerAt(shape, edge))).to.have.length(1);
     expect(shapes.filter((shape) => hasCornerAt(shape, place))).to.have.length(0);
+  });
+
+  it('restores the path for each star name when importing a template', () => {
+    const a = new Astrolabe();
+    const drawing = readReteDrawing(parseDrawing(RetePrintEngine.createReteTemplate(a)), a.innerLimbRadius);
+    const stars = Star.getStarsList('N').filter((star) => !isOnRing(a, starPlace(a, star)));
+    expect(stars).to.have.length.above(0);
+    for (const star of stars) {
+      const starts: Point[] = [];
+      svgpath(drawing.nameLines.get(star.key)!).iterate((segment) => {
+        if (segment[0] === 'M') starts.push({ x: segment[1], y: segment[2] });
+      });
+      const place = starPlace(a, star);
+      expect(Math.hypot(starts[0].x - place.x, starts[0].y - place.y), star.key).to.be.below(5);
+    }
   });
 });
