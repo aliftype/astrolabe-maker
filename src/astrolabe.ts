@@ -586,6 +586,8 @@ export class Astrolabe {
   hasSignSymbols: boolean;
   /** Curve star names on the modern rete. Stretch Arabic names to 1.5 times the width of the widest name. */
   hasCurvedStarNames: boolean;
+  /** Include a rule above the rete. */
+  hasRule: boolean;
   /** A single rule reaches from the centre to the limb. A double rule spans the face. */
   hasSingleRule: boolean;
 
@@ -702,6 +704,7 @@ export class Astrolabe {
     this.reteType = 'traditional-simple';
     this.hasSignSymbols = false;
     this.hasCurvedStarNames = false;
+    this.hasRule = true;
     this.hasSingleRule = false;
 
     this.topLeft = 'unequal-hours'; // Unequal hours

@@ -123,8 +123,9 @@ function pinModelParts(
 }
 
 /**
- * Use the sheet thickness for all layers and centre them on the pivot. Show the first plate and its reverse. Split
- * the pin at the slot and omit internal faces. Explode the assembly without separating the three layers of the mater.
+ * Align the layers on the pivot and use the sheet thickness throughout. Show the first plate on both sides where
+ * available. Rest the washer on the rule or, without a rule, on the rete and limb. Keep the mater together when
+ * exploded.
  */
 function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
   const part = withSettings(astrolabe, { showRegistrationMarks: false, paperSize: 'letter' });
@@ -136,7 +137,7 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
   const [sideA, sideB] = FrontPrintEngine.plateSides(part);
   const plate = FrontPrintEngine.createPlate(fonts, sideA);
   const rete = RetePrintEngine.createRete(fonts, part);
-  const rule = RulePrintEngine.createRule(fonts, part);
+  const rule = part.hasRule && RulePrintEngine.createRule(fonts, part);
   const pinParts = RulePrintEngine.createPinParts(
     fonts,
     withSettings(part, { plateMode: 'one', showHorizonPlate: false }),
@@ -147,6 +148,8 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
   const thickness = part.partThickness;
   /** The sights and pin head rest on the outer face of the alidade. */
   const onAlidade = -thickness;
+  /** Rest the washer on the rule or, if omitted, on the rete and limb. */
+  const onFront = (3 + Number(part.hasRule)) * thickness;
   const sightHeight = RulePrintEngine.sightOf(part, part.counterChanged).size;
   return [
     ...pinModelParts(pinParts, onAlidade, -2),
@@ -187,9 +190,9 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
       thickness,
       isFilm,
     },
-    { shape: rule, face: rule, base: 3 * thickness, layer: 3, thickness },
-    { shape: washer, face: washer, base: 4 * thickness, layer: 4, thickness },
-    { shape: wedge, face: wedge, base: 5 * thickness, layer: 5, thickness: wedgeHeight },
+    ...(rule ? [{ shape: rule, face: rule, base: 3 * thickness, layer: 3, thickness }] : []),
+    { shape: washer, face: washer, base: onFront, layer: 4, thickness },
+    { shape: wedge, face: wedge, base: onFront + thickness, layer: 5, thickness: wedgeHeight },
   ];
 }
 
@@ -211,7 +214,7 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
               (part) => FrontPrintEngine.createAssembledMater(fonts, part),
               (part) => FrontPrintEngine.createPlate(fonts, FrontPrintEngine.plateSides(part)[0]),
               (part) => RetePrintEngine.createRete(fonts, part),
-              (part) => RulePrintEngine.createRule(fonts, part),
+              ...(astrolabe.hasRule ? [(part: Astrolabe) => RulePrintEngine.createRule(fonts, part)] : []),
               (part) => RulePrintEngine.createAssembledPinFront(fonts, part),
             ]),
           included: () => !astrolabe.showIn3D,

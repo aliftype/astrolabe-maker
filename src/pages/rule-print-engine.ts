@@ -108,14 +108,15 @@ function sightHoleRadius(astrolabe: Astrolabe, direction: number): number {
 }
 
 /**
- * Use ISO 2341 clevis pin proportions. The head is about 5/3 of the shaft diameter across and 1/3 high. Allow for the
- * full stack and start the wedge slot just beyond the washer.
+ * Returns the sizes of the pin, a clevis pin of ISO 2341, whose head is about 5/3 of it wide and 1/3 of it high. It goes
+ * through the alidade, the mater's back, the plates, the rete and the rule, if the astrolabe has one, and reaches past
+ * them to hold the washer and the wedge. Its slot starts past the washer.
  */
 function pinOf(astrolabe: Astrolabe): Pin {
   const diameter = astrolabe.pinDiameter * MM;
   const thickness = astrolabe.partThickness;
   const plates = Math.ceil(plateSides(astrolabe).length / 2) + Number(astrolabe.showHorizonPlate);
-  const slotStart = (plates + 5) * thickness;
+  const slotStart = (plates + 4 + Number(astrolabe.hasRule)) * thickness;
   return {
     diameter,
     headWidth: (diameter * 5) / 3,
@@ -306,8 +307,8 @@ function drawWedge(ctx: GraphicsContext, x: number, y: number): void {
   );
 }
 
-/** The vertical position of the pin, washer and wedge row on the combined sheet. */
-const PIN_ROW = 568;
+/** Place the hardware above the alidade to avoid a gap when the rule is omitted. */
+const PIN_ROW = 236;
 const PIN_ROW_GAP = 20;
 
 /** Horizontal offset of the pin head's outer face from the row centre. */
@@ -590,7 +591,7 @@ export function createCombinedSheet(fonts: FontFaceSet, astrolabe: Astrolabe): s
   return buildSheet(fonts, astrolabe, [
     [296, (ctx) => buildAlidade(ctx, fonts, astrolabe, astrolabe.counterChanged)],
     [368, (ctx) => buildSights(ctx, astrolabe, astrolabe.counterChanged), false],
-    [496, (ctx) => buildRule(ctx, fonts, astrolabe)],
+    ...(astrolabe.hasRule ? [[496, (ctx) => buildRule(ctx, fonts, astrolabe)] satisfies SheetRow] : []),
     [PIN_ROW, (ctx) => buildPinParts(ctx, astrolabe), false],
   ]);
 }

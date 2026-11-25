@@ -476,6 +476,7 @@ rete-curved-star-names-tooltip =
 ## Rulers tab
 
 rulers-rule = المسطرة
+rulers-add-rule = أضف مسطرة
 rulers-single-rule = مسطرة مفردة
 rulers-single-rule-tooltip =
     .title = ارسم مسطرة مفردة، من المركز إلى الحجرة، بدل مسطرة مزدوجة عبر الوجه

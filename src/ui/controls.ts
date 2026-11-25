@@ -666,8 +666,15 @@ export const RULERS_CONTROLS: Control[] = [
   { kind: 'caption', label: 'rulers-rule' },
   {
     kind: 'checkbox',
+    label: 'rulers-add-rule',
+    get: (a) => a.hasRule,
+    set: (a, v) => (a.hasRule = v),
+  },
+  {
+    kind: 'checkbox',
     label: 'rulers-single-rule',
     title: 'rulers-single-rule-tooltip',
+    enabled: (a) => a.hasRule,
     get: (a) => a.hasSingleRule,
     set: (a, v) => (a.hasSingleRule = v),
   },

@@ -343,6 +343,7 @@ export type MessageId =
   | 'rete-curved-star-names'
   | 'rete-curved-star-names-tooltip'
   | 'rulers-rule'
+  | 'rulers-add-rule'
   | 'rulers-single-rule'
   | 'rulers-single-rule-tooltip'
   | 'rulers-alidade'

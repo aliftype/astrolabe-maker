@@ -499,6 +499,7 @@ rete-curved-star-names-tooltip =
 ## Rulers tab
 
 rulers-rule = Rule
+rulers-add-rule = Add a rule
 rulers-single-rule = Single rule
 rulers-single-rule-tooltip =
     .title = Draw a single rule, from the centre to the limb, instead of a double rule across the face
