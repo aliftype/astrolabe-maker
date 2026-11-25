@@ -3,7 +3,7 @@ import type { FontFaceInit } from '../graphics/font.ts';
 import { INSCRIPTION_LANGUAGES } from '../inscriptions.ts';
 import { Location } from '../location.ts';
 import { INPUT_CONTROLS, type InputControl } from './controls.ts';
-import { PRESETS, type Preset, applyPreset } from './presets.ts';
+import { PRESETS, type Preset } from './presets.ts';
 
 /**
  * Returns the astrolabe property read by a control's getter.
@@ -15,21 +15,16 @@ export function settingKey(control: InputControl): keyof Astrolabe {
   return key as keyof Astrolabe;
 }
 
-/** Creates an astrolabe with the default location; uses the first preset unless specified */
-export function createDefaultAstrolabe(preset: Preset = PRESETS[0]): Astrolabe {
-  const astrolabe = new Astrolabe();
-  applyPreset(astrolabe, preset);
-  return astrolabe;
-}
-
 /** A plate location saved by name and coordinates, e.g. 300345N 0311459E. */
 interface SavedPlace {
   name: string;
   location: string;
 }
 
+type SavedValue = string | number | boolean | SavedPlace | SavedPlace[] | FontFaceInit[];
+
 /** Saved settings contain a preset ID and overrides for its defaults. */
-export type SavedSettings = Record<string, string | number | boolean | SavedPlace | SavedPlace[] | FontFaceInit[]>;
+export type SavedSettings = Record<string, SavedValue>;
 
 /** Require a main face for both text and numbers. */
 function isFontList(saved: unknown): saved is FontFaceInit[] {
@@ -54,34 +49,147 @@ function placeOf(saved: unknown): Location | undefined {
   return Location.at(location, name);
 }
 
+/** Use the same key in presets and settings files. Ignore invalid values on input. */
+interface Setting {
+  key: string;
+  read: (astrolabe: Astrolabe) => SavedValue;
+  write: (astrolabe: Astrolabe, value: unknown) => void;
+}
+
+/** Validate saved values against the control's constraints. */
+function controlSetting(control: InputControl): Setting {
+  return {
+    key: settingKey(control),
+    read: (astrolabe) => control.get(astrolabe),
+    write: (astrolabe, value) => {
+      if (control.kind === 'checkbox') {
+        if (typeof value === 'boolean') control.set(astrolabe, value);
+      } else if (control.kind === 'number') {
+        const isNumber = control.takesTenths ? Number.isFinite(value) : Number.isInteger(value);
+        if (typeof value === 'number' && isNumber && value >= control.min && value <= control.max) {
+          control.set(astrolabe, value);
+        }
+      } else {
+        const match = control.options.find(([option]) => option === value);
+        if (match) control.set(astrolabe, match[0]);
+      }
+    },
+  };
+}
+
+/** Apply the settings in this order. */
+const SETTINGS: Setting[] = [
+  {
+    key: 'userName',
+    read: (astrolabe) => astrolabe.userName,
+    write: (astrolabe, value) => {
+      if (typeof value === 'string') astrolabe.userName = value;
+    },
+  },
+  {
+    key: 'hijriAdjustment',
+    read: (astrolabe) => astrolabe.hijriAdjustment,
+    write: (astrolabe, value) => {
+      if (Number.isInteger(value)) astrolabe.hijriAdjustment = value as number;
+    },
+  },
+  {
+    key: 'inscriptionLanguage',
+    read: (astrolabe) => astrolabe.inscriptionLanguage,
+    write: (astrolabe, value) => {
+      if (INSCRIPTION_LANGUAGES.includes(value as InscriptionLanguage)) {
+        astrolabe.inscriptionLanguage = value as InscriptionLanguage;
+      }
+    },
+  },
+  ...INSCRIPTION_LANGUAGES.flatMap((language): Setting[] => [
+    {
+      key: `${language}Fonts`,
+      read: (astrolabe) => astrolabe.inscriptionFonts[language],
+      write: (astrolabe, value) => {
+        // Give each astrolabe an independent copy of its font settings.
+        if (isFontList(value)) astrolabe.inscriptionFonts[language] = structuredClone(value);
+      },
+    },
+    {
+      key: `${language}Signature`,
+      read: (astrolabe) => astrolabe.signatureTemplates[language],
+      write: (astrolabe, value) => {
+        if (typeof value === 'string') astrolabe.signatureTemplates[language] = value;
+      },
+    },
+  ]),
+  {
+    key: 'locationName',
+    read: (astrolabe) => astrolabe.location.locationName,
+    write: (astrolabe, value) => {
+      if (typeof value === 'string') astrolabe.location.locationName = value;
+    },
+  },
+  {
+    key: 'location',
+    read: (astrolabe) => astrolabe.location.getDisplayString(),
+    write: (astrolabe, value) => {
+      const location = typeof value === 'string' ? value.trim().toUpperCase() : '';
+      if (Location.isValidLocation(location)) astrolabe.location.setLocation(location);
+    },
+  },
+  {
+    key: 'platePlaces',
+    read: (astrolabe) => astrolabe.platePlaces.map(savedPlace),
+    write: (astrolabe, value) => {
+      if (Array.isArray(value)) astrolabe.platePlaces = value.flatMap((place: unknown) => placeOf(place) ?? []);
+    },
+  },
+  {
+    key: 'showIn3D',
+    read: (astrolabe) => astrolabe.showIn3D,
+    write: (astrolabe, value) => {
+      if (typeof value === 'boolean') astrolabe.showIn3D = value;
+    },
+  },
+  ...INPUT_CONTROLS.map(controlSetting),
+];
+
+/** Apply known settings with valid values. */
+function applySettings(astrolabe: Astrolabe, values: Record<string, unknown>): void {
+  for (const { key, write } of SETTINGS) {
+    if (key in values) write(astrolabe, values[key]);
+  }
+}
+
+export function applyPreset(astrolabe: Astrolabe, preset: Preset): void {
+  applySettings(astrolabe, preset.settings);
+}
+
+/** Creates an astrolabe with the default location; uses the first preset unless specified */
+export function createDefaultAstrolabe(preset: Preset = PRESETS[0]): Astrolabe {
+  const astrolabe = new Astrolabe();
+  applyPreset(astrolabe, preset);
+  return astrolabe;
+}
+
+// Check that preset setting keys and values are valid.
+for (const preset of PRESETS) {
+  const astrolabe = createDefaultAstrolabe(preset);
+  for (const [key, value] of Object.entries(preset.settings)) {
+    const setting = SETTINGS.find((it) => it.key === key);
+    if (!setting || JSON.stringify(setting.read(astrolabe)) !== JSON.stringify(value)) {
+      throw new Error(
+        `Invalid value for ${key} in preset ${preset.id} (${JSON.stringify(value)})`,
+      );
+    }
+  }
+}
+
 /** Save the preset ID and only the settings that differ from its defaults. */
 export function collectSavedSettings(astrolabe: Astrolabe, preset: Preset = PRESETS[0]): SavedSettings {
   const defaults = createDefaultAstrolabe(preset);
   const saved: SavedSettings = {};
   if (preset !== PRESETS[0]) saved.preset = preset.id;
-  if (astrolabe.userName !== defaults.userName) saved.userName = astrolabe.userName;
-  if (astrolabe.hijriAdjustment !== defaults.hijriAdjustment) saved.hijriAdjustment = astrolabe.hijriAdjustment;
-  if (astrolabe.inscriptionLanguage !== defaults.inscriptionLanguage) {
-    saved.inscriptionLanguage = astrolabe.inscriptionLanguage;
-  }
-  for (const language of INSCRIPTION_LANGUAGES) {
-    const fonts = astrolabe.inscriptionFonts[language];
-    if (JSON.stringify(fonts) !== JSON.stringify(defaults.inscriptionFonts[language]))
-      saved[`${language}Fonts`] = fonts;
-    const signature = astrolabe.signatureTemplates[language];
-    if (signature !== defaults.signatureTemplates[language]) saved[`${language}Signature`] = signature;
-  }
-  if (astrolabe.location.locationName !== defaults.location.locationName) {
-    saved.locationName = astrolabe.location.locationName;
-  }
-  if (astrolabe.location.getDisplayString() !== defaults.location.getDisplayString()) {
-    saved.location = astrolabe.location.getDisplayString();
-  }
-  if (astrolabe.platePlaces.length > 0) saved.platePlaces = astrolabe.platePlaces.map(savedPlace);
-  if (astrolabe.showIn3D !== defaults.showIn3D) saved.showIn3D = astrolabe.showIn3D;
-  for (const control of INPUT_CONTROLS) {
-    const value = control.get(astrolabe);
-    if (value !== control.get(defaults)) saved[settingKey(control)] = value;
+  for (const { key, read } of SETTINGS) {
+    const value = read(astrolabe);
+    if (JSON.stringify(value) !== JSON.stringify(read(defaults))) saved[key] = value;
   }
   return saved;
 }
@@ -94,38 +202,6 @@ export function applySavedSettings(astrolabe: Astrolabe, saved: unknown): Preset
   >;
   const preset = PRESETS.find(({ id }) => id === values.preset) ?? PRESETS[0];
   applyPreset(astrolabe, preset);
-  if (typeof values.userName === 'string') astrolabe.userName = values.userName;
-  if (Number.isInteger(values.hijriAdjustment)) astrolabe.hijriAdjustment = values.hijriAdjustment as number;
-  if (INSCRIPTION_LANGUAGES.includes(values.inscriptionLanguage as InscriptionLanguage)) {
-    astrolabe.inscriptionLanguage = values.inscriptionLanguage as InscriptionLanguage;
-  }
-  for (const language of INSCRIPTION_LANGUAGES) {
-    const fonts = values[`${language}Fonts`];
-    if (isFontList(fonts)) astrolabe.inscriptionFonts[language] = fonts;
-    const signature = values[`${language}Signature`];
-    if (typeof signature === 'string') astrolabe.signatureTemplates[language] = signature;
-  }
-  if (typeof values.locationName === 'string') astrolabe.location.locationName = values.locationName;
-  const location = typeof values.location === 'string' ? values.location.trim().toUpperCase() : '';
-  if (Location.isValidLocation(location)) astrolabe.location.setLocation(location);
-  if (Array.isArray(values.platePlaces)) {
-    astrolabe.platePlaces = values.platePlaces.flatMap((place: unknown) => placeOf(place) ?? []);
-  }
-  if (typeof values.showIn3D === 'boolean') astrolabe.showIn3D = values.showIn3D;
-
-  for (const control of INPUT_CONTROLS) {
-    const value = values[settingKey(control)];
-    if (control.kind === 'checkbox') {
-      if (typeof value === 'boolean') control.set(astrolabe, value);
-    } else if (control.kind === 'number') {
-      const isNumber = control.takesTenths ? Number.isFinite(value) : Number.isInteger(value);
-      if (typeof value === 'number' && isNumber && value >= control.min && value <= control.max) {
-        control.set(astrolabe, value);
-      }
-    } else {
-      const match = control.options.find(([option]) => option === value);
-      if (match) control.set(astrolabe, match[0]);
-    }
-  }
+  applySettings(astrolabe, values);
   return preset;
 }

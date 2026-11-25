@@ -49,8 +49,8 @@ import {
 import type { MessageId } from './messages.ts';
 import type { CameraView, FaceView, ModelPart } from './model.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages, pageParts } from './pages.ts';
-import { PRESETS, applyPreset } from './presets.ts';
-import { applySavedSettings, createDefaultAstrolabe, collectSavedSettings } from './settings.ts';
+import { PRESETS } from './presets.ts';
+import { applyPreset, applySavedSettings, createDefaultAstrolabe, collectSavedSettings } from './settings.ts';
 import { version } from '../../package.json';
 import fontUrl from '../../assets/fonts/urw-base35/NimbusRoman-Regular.otf?url';
 import symbolsFontUrl from '../../assets/fonts/noto/NotoSansSymbols-Regular.ttf?url';
@@ -1010,8 +1010,11 @@ function showCoordinates(fields: HTMLElement, place: Location): void {
   showMessage(fields.querySelector('p')!, null);
 }
 
-userName.value = astrolabe.userName;
-hijriAdjustment.value = String(astrolabe.hijriAdjustment);
+function showSignatureFields(): void {
+  userName.value = astrolabe.userName;
+  hijriAdjustment.value = String(astrolabe.hijriAdjustment);
+}
+showSignatureFields();
 
 userName.addEventListener('input', () => {
   astrolabe.userName = userName.value;
@@ -1544,6 +1547,9 @@ onMenuChoice(presets, (index) => {
   const previousLanguage = astrolabe.inscriptionLanguage;
   activePreset = PRESETS[Number(index)];
   applyPreset(astrolabe, activePreset);
+  // A preset can change any setting, so refresh every field.
+  showSignatureFields();
+  localizeFields();
   showInscriptionLanguage(previousLanguage);
 });
 onMenuChoice(document.querySelector('#helpMenu')!, (item) => {
