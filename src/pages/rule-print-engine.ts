@@ -347,10 +347,8 @@ function buildDoubleRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: As
 }
 
 /**
- * Marks the declination scale of a rule every degree from 22° south to 50° north, numbered every 10. As on the rules of
- * Oxford 40833 and of the Latin astrolabes, each half is numbered from the equator in the scale numerals and named
- * under its numbers, unless the declinations are signed, which they can be only in digits, with the southern ones
- * negative.
+ * Mark each degree from 22° south to 50° north and label every 10°. Use negative numbers for southern declinations
+ * with digits. Abjad has no sign or zero, so count from the equator and name each half, as on Oxford 40833.
  */
 function markRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   // mark rule
@@ -358,7 +356,7 @@ function markRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe
   let h: number;
   let label: boolean;
   let labelNum: number;
-  const isSigned = astrolabe.hasSignedDeclinations && !astrolabe.hasAbjadScales;
+  const isSigned = !astrolabe.hasAbjadScales;
 
   for (let i = -22; i <= 50; i++) {
     r = astrolabe.equatorRadius * Math.tan(toRadians((90 - i) / 2.0));

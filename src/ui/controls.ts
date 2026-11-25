@@ -648,14 +648,6 @@ export const RULERS_CONTROLS: Control[] = [
     get: (a) => a.hasSingleRule,
     set: (a, v) => (a.hasSingleRule = v),
   },
-  {
-    kind: 'checkbox',
-    label: 'rulers-signed-declinations',
-    title: 'rulers-signed-declinations-tooltip',
-    get: (a) => a.hasSignedDeclinations,
-    set: (a, v) => (a.hasSignedDeclinations = v),
-    enabled: (a) => !a.hasAbjadScales,
-  },
 ];
 
 /** Diameter field for one sight hole. */

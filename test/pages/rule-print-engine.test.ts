@@ -47,21 +47,13 @@ function reachOf(svg: string, text: string): number {
 }
 
 describe('RulePrintEngine', () => {
-  it('names both halves of the declination scale and counts from the equator without signs or zero', () => {
+  it('uses negative decimal numbers for southern declinations', () => {
     const written = new Set(texts(RulePrintEngine.createRule(fonts, new Astrolabe())));
-    expect([...written].sort()).to.deep.equal(
-      ['10', '20', '30', '40', '50', 'Northern declination', 'Southern declination'].sort(),
-    );
-  });
-
-  it('uses negative numbers for southern declinations on the signed scale', () => {
-    const a = astrolabeWith({ hasSignedDeclinations: true });
-    const written = new Set(texts(RulePrintEngine.createRule(fonts, a)));
     expect([...written].sort()).to.deep.equal(['−10', '−20', '0', '10', '20', '30', '40', '50'].sort());
   });
 
-  it('omits signs from abjad declinations even on the signed scale', () => {
-    const a = astrolabeWith({ scaleNumerals: 'abjad', hasSignedDeclinations: true });
+  it('names both halves of the abjad declination scale and counts from the equator without signs or zero', () => {
+    const a = astrolabeWith({ scaleNumerals: 'abjad' });
     const written = new Set(texts(RulePrintEngine.createRule(fonts, a)));
     expect([...written].sort()).to.deep.equal(
       ['ي', 'ك', 'ل', 'م', 'ن', 'Northern declination', 'Southern declination'].sort(),
@@ -74,7 +66,7 @@ describe('RulePrintEngine', () => {
       ['333900S 1511200E', 'Southern declination', 'Northern declination'],
     ];
     for (const [location, inner, outer] of cases) {
-      const svg = RulePrintEngine.createRule(fonts, astrolabeWith({}, location));
+      const svg = RulePrintEngine.createRule(fonts, astrolabeWith({ scaleNumerals: 'abjad' }, location));
       expect(placeOf(svg, inner), location).to.be.below(placeOf(svg, outer));
     }
   });
@@ -86,7 +78,7 @@ describe('RulePrintEngine', () => {
   });
 
   it('labels both halves of the declination scale in Arabic', () => {
-    const a = astrolabeWith({ inscriptionLanguage: 'ar' });
+    const a = astrolabeWith({ inscriptionLanguage: 'ar', scaleNumerals: 'abjad' });
     const written = texts(RulePrintEngine.createRule(fonts, a));
     expect(written).to.include.members(['الميل الشمالي', 'الميل الجنوبي']);
   });

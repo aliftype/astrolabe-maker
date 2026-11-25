@@ -576,8 +576,6 @@ export class Astrolabe {
   hasCurvedStarNames: boolean;
   /** A single rule reaches from the centre to the limb. A double rule spans the face. */
   hasSingleRule: boolean;
-  /** Use negative values for southern declinations on a signed scale. */
-  hasSignedDeclinations: boolean;
 
   /** radius of the tropic of capricorn in points */
   capricornRadius: number;
@@ -683,7 +681,6 @@ export class Astrolabe {
     this.hasSignSymbols = false;
     this.hasCurvedStarNames = false;
     this.hasSingleRule = false;
-    this.hasSignedDeclinations = false;
 
     this.topLeft = 'unequal-hours'; // Unequal hours
     this.topRight = 'unequal-hours'; // Unequal hours

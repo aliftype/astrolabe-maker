@@ -339,8 +339,6 @@ export type MessageId =
   | 'rulers-rule'
   | 'rulers-single-rule'
   | 'rulers-single-rule-tooltip'
-  | 'rulers-signed-declinations'
-  | 'rulers-signed-declinations-tooltip'
   | 'rulers-alidade'
   | 'rulers-counterchange'
   | 'rulers-counterchange-tooltip'
