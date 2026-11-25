@@ -184,8 +184,7 @@ export async function loadPreset(id: PresetId): Promise<Preset> {
 /** Save the preset ID and only the settings that differ from its defaults. */
 export function collectSavedSettings(astrolabe: Astrolabe, preset: Preset): SavedSettings {
   const defaults = createDefaultAstrolabe(preset);
-  const saved: SavedSettings = {};
-  if (preset.id !== PRESET_IDS[0]) saved.preset = preset.id;
+  const saved: SavedSettings = { preset: preset.id };
   for (const { key, read } of SETTINGS) {
     const value = read(astrolabe);
     if (JSON.stringify(value) !== JSON.stringify(read(defaults))) saved[key] = value;
@@ -194,12 +193,14 @@ export function collectSavedSettings(astrolabe: Astrolabe, preset: Preset): Save
 }
 
 /**
- * Returns the preset ID from saved settings, falling back to the first preset if it is missing or unknown. Maps IDs
- * from before presets had language variants to the English version.
+ * Returns the preset ID from saved settings, or the first preset if nothing is saved. Maps IDs from before presets
+ * had language variants to the English version. For saved settings with a missing or unknown preset, uses the English
+ * basic class preset, which matches the original program's defaults.
  */
 export function savedPresetId(saved: unknown): PresetId {
   const id = (saved as { preset?: unknown } | null)?.preset;
-  return PRESET_IDS.find((it) => it === id || it === `${String(id)}-english`) ?? PRESET_IDS[0];
+  const known = PRESET_IDS.find((it) => it === id || it === `${String(id)}-english`);
+  return known ?? (saved === null ? PRESET_IDS[0] : 'preset-basic-class-english');
 }
 
 /** Apply the preset first, then restore the saved overrides. */

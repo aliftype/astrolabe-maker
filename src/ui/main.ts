@@ -123,11 +123,12 @@ const STORAGE_KEY = 'astrolabe-maker';
 const LANGUAGE_KEY = 'astrolabe-maker-language';
 const VIEW_KEY = 'astrolabe-maker-view';
 
+/** Return null if the browser has no saved settings. */
 function loadSavedSettings(): unknown {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
   } catch {
-    return {};
+    return null;
   }
 }
 
