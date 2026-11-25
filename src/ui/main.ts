@@ -665,7 +665,7 @@ async function useDrawing(svg: string): Promise<boolean> {
   try {
     await loadPathops();
     const drawing = new DOMParser().parseFromString(svg, 'image/svg+xml');
-    astrolabe.reteDrawing = readReteDrawing(drawing, astrolabe.innerLimbRadius);
+    astrolabe.reteDrawing = readReteDrawing(drawing, astrolabe.plateRadius);
   } catch (error) {
     showMessage(status, 'rete-drawing-error', { message: error instanceof Error ? error.message : String(error) });
     return false;

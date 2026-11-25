@@ -625,6 +625,8 @@ describe('FrontPrintEngine', () => {
     for (const shapeOption of ['octagonal', 'classic'] as const) {
       const a = new Astrolabe();
       a.showRegistrationMarks = false;
+      // At zero clearance, the inner ring and limb edges coincide with the plate outline.
+      a.clearance = 0;
       a.shapeOption = shapeOption;
       const [materThrone, materOutline] = fills(FrontPrintEngine.createMater(fonts, a));
       const [plateOutline] = fills(FrontPrintEngine.createPlate(fonts, a));
@@ -647,6 +649,7 @@ describe('FrontPrintEngine', () => {
   it('leaves the plate circle open inside the limb and marks the centre', () => {
     const a = new Astrolabe();
     a.showRegistrationMarks = false;
+    a.clearance = 0;
     const limb = FrontPrintEngine.createLimb(fonts, a);
     expect(limb).to.include(`<clipPath id="clip0"><path d="${circle(216)}M`);
     expect(limb).to.match(/<clipPath id="clip0"><path d="[^"]*" clip-rule="evenodd"\/>/);
@@ -661,6 +664,7 @@ describe('FrontPrintEngine', () => {
   it('assembles the mater from the base, retaining ring, limb and womb engraving', () => {
     const a = new Astrolabe();
     a.showRegistrationMarks = false;
+    a.clearance = 0;
     a.womb = 'nauticum';
     /** Ignore grouping because clip IDs depend on the page. */
     const drawn = (svg: string) => svg.split('\n').filter((line) => /^<(path|text) /.test(line));

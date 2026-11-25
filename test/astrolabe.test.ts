@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { Astrolabe } from '../src/astrolabe.ts';
+import { MM } from '../src/graphics/graphics-context.ts';
 
 describe('Astrolabe', () => {
   it('uses the current year in the selected calendar after applying the Hijri adjustment', () => {
@@ -67,8 +68,10 @@ describe('Astrolabe', () => {
   it('a new astrolabe has the default radii', () => {
     const a = new Astrolabe();
     expect(a.capricornRadius).to.equal(202);
-    expect(a.materRadius).to.equal(252);
-    expect(a.innerLimbRadius).to.equal(216);
+    expect(a.plateRadius).to.equal(216);
+    // The womb is wider than the plates by the clearance of 0.5 mm, half on each side, and the limb is 36 points wide.
+    expect(a.innerLimbRadius).to.be.closeTo(216 + 0.25 * MM, 1e-9);
+    expect(a.materRadius).to.be.closeTo(252 + 0.25 * MM, 1e-9);
     expect(a.universalLimbRadius).to.equal(234);
     const t = Math.tan(((90 - 23.44) / 2) * 0.017453292519943295);
     expect(a.equatorRadius).to.equal(202 * t);

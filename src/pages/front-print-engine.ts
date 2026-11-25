@@ -1931,19 +1931,22 @@ function traceMaterOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   }
 }
 
-/**
- * Starts the path with the outline of the plates, which is also the inner edge of the ring under the limb: the circle
- * with the notch at the bottom that takes the ring's tab.
- */
-function tracePlateOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
-  const radius = astrolabe.innerLimbRadius;
-  const halfWidth = (radius * PLATE_TAB.width) / 2;
+/** Trace the plate and its bottom notch, allowing for clearance on each side. */
+function tracePlateOutline(ctx: GraphicsContext, astrolabe: Astrolabe, clearance = 0): void {
+  const radius = astrolabe.plateRadius + clearance;
+  const halfWidth = (astrolabe.plateRadius * PLATE_TAB.width) / 2 - clearance;
+  const bottom = astrolabe.plateRadius * (1 - PLATE_TAB.depth) + clearance;
   const halfAngle = Math.asin(halfWidth / radius);
   ctx.beginPath();
   ctx.arc(0, 0, radius, Math.PI / 2 - halfAngle, Math.PI / 2 + halfAngle, true);
-  ctx.lineTo(-halfWidth, radius * (1 - PLATE_TAB.depth));
-  ctx.lineTo(halfWidth, radius * (1 - PLATE_TAB.depth));
+  ctx.lineTo(-halfWidth, bottom);
+  ctx.lineTo(halfWidth, bottom);
   ctx.closePath();
+}
+
+/** Trace the ring's inner edge, including the tab. Allow half the clearance on each side of the plate. */
+function traceWombOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+  tracePlateOutline(ctx, astrolabe, astrolabe.clearancePoints / 2);
 }
 
 /** Mask the parts beneath the plate, leaving the pin hole open. */
@@ -2061,16 +2064,16 @@ export function createRing(fonts: FontFaceSet, astrolabe: Astrolabe): string {
 /** Mask the parts below the ring. Omit the seam where the throne meets the ring. */
 function drawRing(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.save();
-  // Clip the throne to the outside of the plate outline.
-  SVGToolKit.clipOutside(ctx, () => tracePlateOutline(ctx, astrolabe));
+  // Clip the throne to the outside of the ring.
+  SVGToolKit.clipOutside(ctx, () => traceWombOutline(ctx, astrolabe));
   drawThrone(ctx, astrolabe);
   ctx.restore();
-  tracePlateOutline(ctx, astrolabe);
+  traceWombOutline(ctx, astrolabe);
   traceMaterOutline(ctx, astrolabe);
   ctx.fillStyle = '#ffffff';
   ctx.fill('evenodd');
   ctx.fillStyle = '#000000';
-  tracePlateOutline(ctx, astrolabe);
+  traceWombOutline(ctx, astrolabe);
   ctx.stroke();
   ctx.save();
   SVGToolKit.clipThrone(ctx, astrolabe);
@@ -2092,7 +2095,7 @@ export function createAssembledMater(fonts: FontFaceSet, astrolabe: Astrolabe): 
   ctx.save();
   SVGToolKit.clipPinHole(ctx);
   // The back plate shows in the womb, filled white, but for the hole for the pin, to cover what is drawn under it.
-  tracePlateOutline(ctx, astrolabe);
+  traceWombOutline(ctx, astrolabe);
   SVGToolKit.tracePinHole(ctx);
   ctx.fillStyle = '#ffffff';
   ctx.fill('evenodd');
@@ -2100,7 +2103,7 @@ export function createAssembledMater(fonts: FontFaceSet, astrolabe: Astrolabe): 
   drawRing(ctx, astrolabe);
   drawLimb(ctx, fonts, astrolabe);
   ctx.save();
-  tracePlateOutline(ctx, astrolabe);
+  traceWombOutline(ctx, astrolabe);
   ctx.clip();
   drawWomb(ctx, fonts, astrolabe);
   ctx.restore();

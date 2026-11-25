@@ -186,6 +186,9 @@ parts-use-default =
     .title = استخدم القيمة المبدئية
 parts-pin-diameter = قطر المحور (مم)
 parts-material-thickness = سمك اللوح (مم)
+parts-clearance = الخلوص (مم)
+parts-clearance-tooltip =
+    .title = كم تزيد الفتحة على الجزء الذي يدخل فيها
 
 ## Options for all pages
 

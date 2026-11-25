@@ -186,9 +186,10 @@ export const PARTS_CONTROLS: NumberControl[] = [
   {
     kind: 'number',
     label: 'parts-pin-diameter',
-    // The smallest pivot, on the universal plate, has a radius of 15 points, which a pin of 10 mm just fits inside.
+    // The smallest pivot is on the universal plate. Its 15-point radius just accommodates a 10 mm hole with
+    // clearance.
     min: 3,
-    max: 10,
+    max: 9,
     defaultValue: defaults.pinDiameter,
     get: (a) => a.pinDiameter,
     set: (a, v) => (a.pinDiameter = v),
@@ -203,6 +204,17 @@ export const PARTS_CONTROLS: NumberControl[] = [
     defaultValue: defaults.materialThickness,
     get: (a) => a.materialThickness,
     set: (a, v) => (a.materialThickness = v),
+  },
+  {
+    kind: 'number',
+    label: 'parts-clearance',
+    title: 'parts-clearance-tooltip',
+    min: 0,
+    max: 1,
+    takesTenths: true,
+    defaultValue: defaults.clearance,
+    get: (a) => a.clearance,
+    set: (a, v) => (a.clearance = v),
   },
 ];
 

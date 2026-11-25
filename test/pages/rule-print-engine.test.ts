@@ -83,6 +83,19 @@ describe('RulePrintEngine', () => {
     expect(written).to.include.members(['الميل الشمالي', 'الميل الجنوبي']);
   });
 
+  it('keeps sight slots clear of the bevels at any clearance', () => {
+    for (const counterChanged of [true, false]) {
+      for (const clearance of [0, 0.5, 1]) {
+        const svg = RulePrintEngine.createAlidade(fonts, astrolabeWith({ counterChanged, clearance }));
+        for (const { ys } of slotsOf(svg)) {
+          // The fiducial line is at the height of the pivot, and the bevels are 5 points wide along it.
+          const nearest = Math.min(...ys.map((y) => Math.abs(y - 396)));
+          expect(nearest, JSON.stringify({ counterChanged, clearance })).to.be.above(5);
+        }
+      }
+    }
+  });
+
   it('keeps sights clear of the final scale label for both numeral styles and ring depths', () => {
     const scales: [settings: Partial<Astrolabe>, lastNumber: string][] = [
       [{}, ' 60'],

@@ -65,7 +65,7 @@ function makeAstrolabe(settings: TestCase['settings']): Astrolabe {
     } else if (key === 'reteDrawing') {
       // Read the custom rete from the test fixtures.
       const drawing = readFileSync(path.join(ROOT, 'test', 'fixtures', String(value)), 'utf8');
-      astrolabe.reteDrawing = readReteDrawing(parseDrawing(drawing), astrolabe.innerLimbRadius);
+      astrolabe.reteDrawing = readReteDrawing(parseDrawing(drawing), astrolabe.plateRadius);
     } else if (key in astrolabe) {
       (astrolabe as unknown as Record<string, unknown>)[key] = value;
     } else {

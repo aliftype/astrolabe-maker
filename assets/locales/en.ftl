@@ -202,6 +202,9 @@ parts-use-default =
     .title = Use the default value
 parts-pin-diameter = Pin diameter (mm)
 parts-material-thickness = Material thickness (mm)
+parts-clearance = Clearance (mm)
+parts-clearance-tooltip =
+    .title = How much wider an opening is than the part that fits into it
 
 ## Options for all pages
 

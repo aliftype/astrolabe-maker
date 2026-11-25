@@ -140,7 +140,7 @@ function drawnRete(astrolabe: Astrolabe): DrawnRete {
   const hole = contours.findIndex((points) => {
     const radius = Math.hypot(points[0].x, points[0].y);
     return (
-      radius < INDICATOR_LINE.hub * astrolabe.innerLimbRadius &&
+      radius < INDICATOR_LINE.hub * astrolabe.plateRadius &&
       points.length >= 16 &&
       points.every(({ x, y }) => Math.abs(Math.hypot(x, y) - radius) < 0.02) &&
       signedArea(points) < 0
@@ -178,7 +178,7 @@ function tracePathData(ctx: GraphicsContext, data: string): void {
  * Draws the Rete outlines, the frame's with the outlines of its star pointers, which are filled afterwards
  */
 function buildRete(ctx: GraphicsContext, astrolabe: Astrolabe, pointers: Point[][] = []): void {
-  const plateEdge = astrolabe.innerLimbRadius;
+  const plateEdge = astrolabe.plateRadius;
   const reteType = astrolabe.reteType;
 
   // ==================== Create Rete ====================
@@ -358,7 +358,7 @@ interface FrameBand {
 
 /** The template uses the traditional rim width and the ecliptic ring. */
 function templateFrame(astrolabe: Astrolabe): [rim: FrameBand, ring: FrameBand] {
-  const edge = astrolabe.innerLimbRadius;
+  const edge = astrolabe.plateRadius;
   const zodiacRadius = (astrolabe.capricornRadius + astrolabe.cancerRadius) / 2;
   return [
     { y: 0, outer: edge, inner: INDICATOR_LINE.rim * edge },
@@ -372,7 +372,7 @@ function templateFrame(astrolabe: Astrolabe): [rim: FrameBand, ring: FrameBand] 
  */
 export function createReteTemplate(astrolabe: Astrolabe): string {
   const { width, height, size } = PAPER_SIZES[astrolabe.paperSize];
-  const edge = astrolabe.innerLimbRadius;
+  const edge = astrolabe.plateRadius;
   const bands = templateFrame(astrolabe);
   const [rim, ring] = bands;
   const stars = placedStars(astrolabe).map(({ star, at }) => ({
@@ -479,7 +479,7 @@ function bearingOf({ x, y }: Point): number {
  * the rim tips.
  */
 function indicatorLineFrame(astrolabe: Astrolabe): Part[] {
-  const edge = astrolabe.innerLimbRadius;
+  const edge = astrolabe.plateRadius;
   const zodiacRadius = (astrolabe.capricornRadius + astrolabe.cancerRadius) / 2;
   const deltaY = astrolabe.capricornRadius - zodiacRadius;
   const ringInner = zodiacRadius - ECLIPTIC_RING.width;
@@ -1897,7 +1897,7 @@ function zodiac(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe):
   const eclipticTic: EclipticLine[] = [];
 
   // Sidereal time pointer
-  let ticStart = { x: -astrolabe.innerLimbRadius, y: 0.0 };
+  let ticStart = { x: -astrolabe.plateRadius, y: 0.0 };
   let ticEnd = { x: -astrolabe.equatorRadius + astrolabe.LONGL, y: 0.0 };
   let tic = new EclipticLine(ticStart, ticEnd);
   eclipticTic.push(tic);
@@ -2419,7 +2419,7 @@ function drawStarsWithCurvedNames(ctx: GraphicsContext, fonts: FontFaceSet, astr
   const isArabic = astrolabe.hasArabicScript;
   const size = FONT_SIZES.small;
   const gap = STAR_NAME_GAP;
-  const edge = astrolabe.innerLimbRadius;
+  const edge = astrolabe.plateRadius;
   const zodiacRadius = (astrolabe.capricornRadius + astrolabe.cancerRadius) / 2;
   const ringInner = zodiacRadius - ECLIPTIC_RING.width;
   const ringCentre = { x: 0, y: astrolabe.capricornRadius - zodiacRadius };
@@ -2693,7 +2693,7 @@ export function createFilmShape(fonts: FontFaceSet, astrolabe: Astrolabe): strin
   const ctx = new GraphicsContext(fonts, astrolabe);
   ctx.translate(306, 396);
   ctx.beginPath();
-  ctx.arc(0, 0, astrolabe.innerLimbRadius, 0, 2 * Math.PI);
+  ctx.arc(0, 0, astrolabe.plateRadius, 0, 2 * Math.PI);
   SVGToolKit.tracePinHole(ctx);
   ctx.fillStyle = '#ffffff';
   ctx.fill('evenodd');

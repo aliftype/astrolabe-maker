@@ -480,7 +480,7 @@ describe('RetePrintEngine', () => {
 
   it('restores the path for each star name when importing a template', () => {
     const a = new Astrolabe();
-    const drawing = readReteDrawing(parseDrawing(RetePrintEngine.createReteTemplate(a)), a.innerLimbRadius);
+    const drawing = readReteDrawing(parseDrawing(RetePrintEngine.createReteTemplate(a)), a.plateRadius);
     const stars = Star.getStarsList('N').filter((star) => !isOnRing(a, starPlace(a, star)));
     expect(stars).to.have.length.above(0);
     for (const star of stars) {

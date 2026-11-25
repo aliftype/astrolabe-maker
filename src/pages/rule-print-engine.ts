@@ -35,8 +35,6 @@ const SIGHT_TAB_WIDTH = 7.5;
 const PIN_END_LENGTH = 5 * MM;
 /** Size the slot between the heights of the wedge tip and heel so the wedge tightens as it slides in. */
 const PIN_SLOT_LENGTH = 3.5 * MM;
-/** Allow 0.1 mm of clearance for the wedge. */
-const PIN_SLOT_PLAY = 0.1 * MM;
 /** The wedge length is 32% of the radius, as on the Guadalajara astrolabe of 1081/2 (Oxford 52473). */
 const WEDGE_LENGTH = 28 * MM;
 /** Height at the thick end of the wedge. */
@@ -76,6 +74,8 @@ interface Sight {
   tab: number;
   /** Match the thickness of the alidade. */
   thickness: number;
+  /** Extra slot length and width beyond the tab dimensions. */
+  clearance: number;
 }
 
 function alidadeLength(astrolabe: Astrolabe): number {
@@ -83,16 +83,23 @@ function alidadeLength(astrolabe: Astrolabe): number {
 }
 
 /**
- * On counter-changed alidades, centre sights twice the arm width at 87.5% of the fiducial line (Oxford 47632 and
- * 55331) and put the tab over the arm (Oxford 50934). On straight alidades, use the arm width at 73% of the arm
- * length with a centred tab as in al-Ashraf's drawing. Reserve 5 points for the final number, half the sight
- * thickness and 1 point of clearance.
+ * On a counter-changed alidade, centre the sights on the fiducial line at 87.5% of the arm length and make them twice
+ * the arm width (Oxford 47632 and 55331). Put the tab under the half over the arm (Oxford 50934), with the slot 0.25
+ * points clear of the bevel.
+ *
+ * On a straight alidade, match the arm width and place the sights at 73% of the arm length, the median for straight
+ * Kufic alidades. Centre the tab as in al-Ashraf's drawing.
+ *
+ * Beyond the reference scale, allow 5 points for the last number, half the slot length and 1 point of clearance.
  */
 export function sightOf(astrolabe: Astrolabe, counterChange: boolean): Sight {
-  const [size, fraction, middle, tab] = counterChange ? [50, 0.875, 0, 9] : [25, 0.73, 12.5, 0];
-  const thickness = astrolabe.partThickness;
-  const distance = Math.max(fraction * alidadeLength(astrolabe), astrolabe.backInnerRadius + 6 + thickness / 2);
-  return { size, distance, middle, tab, thickness };
+  const [thickness, clearance] = [astrolabe.partThickness, astrolabe.clearancePoints];
+  const [size, fraction, middle, tab] = counterChange
+    ? [50, 0.875, 0, BEVEL_WIDTH + 0.25 + (SIGHT_TAB_WIDTH + clearance) / 2]
+    : [25, 0.73, 12.5, 0];
+  const slotHalf = (thickness + clearance) / 2;
+  const distance = Math.max(fraction * alidadeLength(astrolabe), astrolabe.backInnerRadius + 6 + slotHalf);
+  return { size, distance, middle, tab, thickness, clearance };
 }
 
 /** Sight hole radius in points. Direction −1 selects the left arm. */
@@ -115,7 +122,7 @@ function pinOf(astrolabe: Astrolabe): Pin {
     headHeight: diameter / 3,
     length: slotStart + PIN_SLOT_LENGTH + PIN_END_LENGTH,
     slotStart,
-    slotWidth: thickness + PIN_SLOT_PLAY,
+    slotWidth: thickness + astrolabe.clearancePoints,
   };
 }
 
@@ -146,9 +153,10 @@ function fillAndOutline(ctx: GraphicsContext, traceOutline: () => void, traceHol
 }
 
 function traceSightSlot(ctx: GraphicsContext, sight: Sight, direction: 1 | -1, side: 1 | -1): void {
-  const [near, far] = [sight.distance - sight.thickness / 2, sight.distance + sight.thickness / 2];
+  const [length, width] = [sight.thickness + sight.clearance, SIGHT_TAB_WIDTH + sight.clearance];
+  const [near, far] = [sight.distance - length / 2, sight.distance + length / 2];
   const centre = sight.middle + sight.tab;
-  const [inner, outer] = [centre - SIGHT_TAB_WIDTH / 2, centre + SIGHT_TAB_WIDTH / 2];
+  const [inner, outer] = [centre - width / 2, centre + width / 2];
   traceRectangle(ctx, near * direction, inner * side, far * direction, outer * side);
 }
 

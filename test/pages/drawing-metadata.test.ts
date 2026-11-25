@@ -38,7 +38,7 @@ describe('editor-independent drawing metadata', () => {
     expect(
       [...group.childNodes].some((child) => (child as Element).localName === 'title' && child.textContent === 'Rete'),
     ).to.equal(true);
-    const drawing = readReteDrawing(document, astrolabe.innerLimbRadius);
+    const drawing = readReteDrawing(document, astrolabe.plateRadius);
     expect(drawing.outline).not.to.equal('');
     expect(drawing.nameLines.has('altair')).to.equal(true);
   });
@@ -136,8 +136,8 @@ describe('editor-independent drawing metadata', () => {
     expect(annotated.getElementsByTagName('g')[0].getAttributeNS(INKSCAPE, 'label')).to.equal(
       'An unrelated editor label',
     );
-    const before = readReteDrawing(document, astrolabe.innerLimbRadius);
-    const after = readReteDrawing(annotated, astrolabe.innerLimbRadius);
+    const before = readReteDrawing(document, astrolabe.plateRadius);
+    const after = readReteDrawing(annotated, astrolabe.plateRadius);
     expect(after).to.deep.equal(before);
     expect(before.nameLines.size).to.equal(17);
     expect(before.nameLines.has('altair')).to.equal(true);

@@ -540,15 +540,21 @@ export class Astrolabe {
   showRegistrationMarks: boolean;
   /** Pin diameter in millimetres, e.g. for an ISO 2341 clevis pin. */
   pinDiameter: number;
-  /** Pin hole radius in points. */
+  /** Pin hole radius in points. Add clearance to the diameter before halving it. */
   get pinHoleRadius(): number {
-    return (this.pinDiameter / 2) * MM;
+    return ((this.pinDiameter + this.clearance) / 2) * MM;
   }
   /** Material thickness in millimetres. */
   materialThickness: number;
   /** Part thickness in points. */
   get partThickness(): number {
     return this.materialThickness * MM;
+  }
+  /** Extra width in millimetres for the womb, pin holes, tab slots and wedge slot. */
+  clearance: number;
+  /** The clearance, in points. */
+  get clearancePoints(): number {
+    return this.clearance * MM;
   }
   /** Right sight hole diameter in millimetres. */
   rightSightHoleDiameter: number;
@@ -589,10 +595,18 @@ export class Astrolabe {
   equatorRadius: number;
   /** radius of the tropic of cancer in points */
   cancerRadius: number;
-  /** radius of the tropic of cancer plus limb width in points */
-  materRadius: number;
-  /** radius of the inner limb edge in points */
-  innerLimbRadius: number;
+  /** Plate and rete radius in points. */
+  get plateRadius(): number {
+    return (72 * this.plateDiameter) / 2;
+  }
+  /** Inner radius of the limb and ring, including clearance for the plate and rete. */
+  get innerLimbRadius(): number {
+    return this.plateRadius + this.clearancePoints / 2;
+  }
+  /** Outer mater radius in points. */
+  get materRadius(): number {
+    return this.innerLimbRadius + this.limbWidth * 72;
+  }
   /** radius of the inner limb edge in points for the universal astrolabe */
   universalLimbRadius: number;
   /** width of the space on the edge of the plates in points */
@@ -655,6 +669,7 @@ export class Astrolabe {
     this.showRegistrationMarks = true;
     this.pinDiameter = 6;
     this.materialThickness = 1.5;
+    this.clearance = 0.5;
     // King records a 2 mm hole on a Spanish alidade (In Synchrony with the Heavens, vol. 2, p. 858). The treatises
     // describe the holes as narrow («ضيقة») or small («صغير») without giving a size.
     this.rightSightHoleDiameter = 2;
@@ -699,8 +714,6 @@ export class Astrolabe {
     this.capricornRadius = (72 * this.plateDiameter) / 2.0 - this.plateGap;
     this.equatorRadius = this.capricornRadius * Math.tan(toRadians((90 - 23.44) / 2.0));
     this.cancerRadius = this.equatorRadius * Math.tan(toRadians((90 - 23.44) / 2.0));
-    this.materRadius = (72 * this.plateDiameter) / 2.0 + this.limbWidth * 72;
-    this.innerLimbRadius = (72 * this.plateDiameter) / 2.0;
     this.universalLimbRadius = (72 * (this.plateDiameter + 0.5)) / 2.0;
   }
 }

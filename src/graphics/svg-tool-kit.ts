@@ -544,9 +544,7 @@ function traceClassicThrone(ctx: GraphicsContext, astrolabe: Astrolabe): void {
  * since   0.1
  */
 export function buildMaterThrone(ctx: GraphicsContext, astrolabe: Astrolabe): void {
-  const innerRadius = (72 * astrolabe.plateDiameter) / 2;
-  const limb = 72 * astrolabe.limbWidth;
-  const outerRadius = innerRadius + limb;
+  const outerRadius = astrolabe.materRadius;
   // The top of the throne and its two sides
   const arcs = [
     () => ctx.arc(0, -(outerRadius + 28), 38, 0, toRadians(-180), true),
@@ -584,9 +582,7 @@ function traceOctagonalThrone(ctx: GraphicsContext, astrolabe: Astrolabe): void 
  * since   2.0
  */
 export function buildMaterThrone2(ctx: GraphicsContext, astrolabe: Astrolabe): void {
-  const innerRadius = (72 * astrolabe.plateDiameter) / 2;
-  const limb = 72 * astrolabe.limbWidth;
-  const outerRadius = innerRadius + limb;
+  const outerRadius = astrolabe.materRadius;
 
   // ================ Draw Throne =================
   fillThrone(ctx, () => traceOctagonalThrone(ctx, astrolabe), -(outerRadius + 20));

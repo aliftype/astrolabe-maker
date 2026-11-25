@@ -109,6 +109,8 @@ export type MessageId =
   | 'parts-use-default'
   | 'parts-pin-diameter'
   | 'parts-material-thickness'
+  | 'parts-clearance'
+  | 'parts-clearance-tooltip'
   | 'pages-heading'
   | 'pages-button'
   | 'pages-paper-size'
