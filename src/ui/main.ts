@@ -1200,14 +1200,20 @@ function setFeatureName(element: HTMLElement, tag: string, fontName: string | un
   return element;
 }
 
+/** Refresh the fonts and pages. Use the previous language to recognise city names that need translating. */
+function showInscriptionLanguage(previousLanguage: InscriptionLanguage): void {
+  inscriptionLanguage.value = astrolabe.inscriptionLanguage;
+  showInscriptionFonts();
+  changed();
+  if (astrolabe.inscriptionLanguage !== previousLanguage) translateCityNames(previousLanguage);
+}
+
 inscriptionLanguage.value = astrolabe.inscriptionLanguage;
 showInscriptionFonts();
 inscriptionLanguage.addEventListener('change', () => {
   const previousLanguage = astrolabe.inscriptionLanguage;
   astrolabe.inscriptionLanguage = inscriptionLanguage.value as InscriptionLanguage;
-  showInscriptionFonts();
-  changed();
-  translateCityNames(previousLanguage);
+  showInscriptionLanguage(previousLanguage);
 });
 // Start a separate signature font list with the main text font.
 signatureFontsText.addEventListener('change', () => {
@@ -1535,9 +1541,10 @@ function onMenuChoice(menu: HTMLSelectElement, run: (item: string) => void): voi
 }
 onMenuChoice(document.querySelector('#fileMenu')!, (action) => ACTIONS[action]());
 onMenuChoice(presets, (index) => {
+  const previousLanguage = astrolabe.inscriptionLanguage;
   activePreset = PRESETS[Number(index)];
   applyPreset(astrolabe, activePreset);
-  changed();
+  showInscriptionLanguage(previousLanguage);
 });
 onMenuChoice(document.querySelector('#helpMenu')!, (item) => {
   if (item === 'assembly') Object.assign(document.createElement('a'), { href: assemblyUrl, download: '' }).click();

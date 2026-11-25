@@ -2,8 +2,12 @@ import type { Astrolabe } from '../astrolabe.ts';
 import type { MessageId } from './messages.ts';
 import presets from '../presets.json' with { type: 'json' };
 
-/** Settings defined by a preset. */
-export type PresetSettings = Pick<Astrolabe, keyof (typeof presets)['presets'][number]['settings']>;
+/**
+ * A preset's settings, including optional inscription settings. Omitted inscription settings keep their current
+ * values.
+ */
+export type PresetSettings = Pick<Astrolabe, keyof (typeof presets)['presets'][number]['settings']> &
+  Partial<Pick<Astrolabe, 'inscriptionLanguage' | 'scaleNumerals' | 'textNumerals' | 'abjadVariant' | 'calendar'>>;
 
 export interface Preset {
   /** Message ID for the preset name, also used to identify it in saved settings. */
