@@ -14,6 +14,11 @@ menu-file-export = Export…
 menu-file-print-all = Print all
 menu-file-print-current = Print current view
 menu-presets = Predefined Astrolabes
+menu-presets-load = Load settings file…
+menu-presets-save = Save settings to file
+# Variables:
+#   $message (String) - why the settings file cannot be used
+menu-presets-load-error = The settings file cannot be used: { $message }
 menu-help = Help
 menu-help-about = About
 menu-help-program-help = Program Help

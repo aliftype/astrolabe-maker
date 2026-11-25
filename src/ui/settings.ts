@@ -3,7 +3,7 @@ import type { FontFaceInit } from '../graphics/font.ts';
 import { INSCRIPTION_LANGUAGES } from '../inscriptions.ts';
 import { Location } from '../location.ts';
 import { INPUT_CONTROLS, type InputControl } from './controls.ts';
-import { PRESET_IDS, type Preset, type PresetId, importPreset } from './presets.ts';
+import { PRESET_IDS, type Preset, type PresetId, importPreset, presetFileName } from './presets.ts';
 
 /**
  * Returns the astrolabe property read by a control's getter.
@@ -151,14 +151,55 @@ const SETTINGS: Setting[] = [
   ...INPUT_CONTROLS.map(controlSetting),
 ];
 
+/**
+ * A font embedded in a settings file or preset, with the name used to reference it in settings and its data as a data
+ * URL.
+ */
+export interface SettingsFile {
+  name: string;
+  data: string;
+}
+
+/** Extract valid embedded files from a preset or settings file. */
+export function settingsFilesOf(files: unknown): SettingsFile[] {
+  return (Array.isArray(files) ? files : []).filter(
+    (file): file is SettingsFile => typeof file?.name === 'string' && typeof file.data === 'string',
+  );
+}
+
+/** Prefix embedded filenames once to avoid collisions with files of the same name. */
+export function prefixedName(prefix: string, name: string): string {
+  return name.startsWith(`${prefix}/`) ? name : `${prefix}/${name}`;
+}
+
+/**
+ * Returns settings in which the names of some files, the fonts in the lists of fonts, have a prefix, as a settings file
+ * or a predefined astrolabe gives its files when the app adds them.
+ */
+export function withPrefix(
+  settings: Record<string, unknown>,
+  files: SettingsFile[],
+  prefix: string,
+): Record<string, unknown> {
+  const prefixed = structuredClone(settings);
+  for (const { name } of files) {
+    for (const language of INSCRIPTION_LANGUAGES) {
+      const faces = prefixed[`${language}Fonts`];
+      if (!Array.isArray(faces)) continue;
+      for (const face of faces) if (face?.source === name) face.source = prefixedName(prefix, name);
+    }
+  }
+  return prefixed;
+}
+
 /** Apply known settings with valid values. */
-function applySettings(astrolabe: Astrolabe, values: Record<string, unknown>): void {
+export function applySettings(astrolabe: Astrolabe, values: Record<string, unknown>): void {
   for (const { key, write } of SETTINGS) {
     if (key in values) write(astrolabe, values[key]);
   }
 }
 
-export function applyPreset(astrolabe: Astrolabe, preset: Preset): void {
+function applyPreset(astrolabe: Astrolabe, preset: Preset): void {
   applySettings(astrolabe, preset.settings);
 }
 
@@ -168,9 +209,11 @@ function createDefaultAstrolabe(preset: Preset): Astrolabe {
   return astrolabe;
 }
 
-/** Load the preset and validate its keys and values. */
+/** Validate preset keys and values. Prefix embedded filenames with the preset name. */
 export async function loadPreset(id: PresetId): Promise<Preset> {
-  const preset = await importPreset(id);
+  const file = await importPreset(id);
+  const files = settingsFilesOf(file.files);
+  const preset: Preset = { id, settings: withPrefix(file.settings, files, presetFileName(id)), files };
   const astrolabe = createDefaultAstrolabe(preset);
   for (const [key, value] of Object.entries(preset.settings)) {
     const setting = SETTINGS.find((it) => it.key === key);
@@ -179,6 +222,11 @@ export async function loadPreset(id: PresetId): Promise<Preset> {
     }
   }
   return preset;
+}
+
+/** Include every setting in exported files. */
+export function collectSettings(astrolabe: Astrolabe): Pick<Preset, 'settings'> {
+  return { settings: Object.fromEntries(SETTINGS.map(({ key, read }) => [key, read(astrolabe)])) };
 }
 
 /** Save the preset ID and only the settings that differ from its defaults. */

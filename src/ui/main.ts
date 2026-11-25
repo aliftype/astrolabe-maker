@@ -49,8 +49,19 @@ import {
 import type { MessageId } from './messages.ts';
 import type { CameraView, FaceView, ModelPart } from './model.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages, pageParts } from './pages.ts';
-import { PRESET_IDS, type PresetId } from './presets.ts';
-import { applyPreset, applySavedSettings, collectSavedSettings, loadPreset, savedPresetId } from './settings.ts';
+import { PRESET_IDS, type Preset, type PresetId, presetFileName } from './presets.ts';
+import {
+  type SettingsFile,
+  applySavedSettings,
+  applySettings,
+  collectSavedSettings,
+  collectSettings,
+  loadPreset,
+  prefixedName,
+  savedPresetId,
+  settingsFilesOf,
+  withPrefix,
+} from './settings.ts';
 import { version } from '../../package.json';
 import fontUrl from '../../assets/fonts/urw-base35/NimbusRoman-Regular.otf?url';
 import symbolsFontUrl from '../../assets/fonts/noto/NotoSansSymbols-Regular.ttf?url';
@@ -111,13 +122,19 @@ const database = await new Promise<IDBDatabase | undefined>((resolve) => {
   }
 });
 
+/** Font data by family, for embedding in settings files. */
+const loadedFonts = new Map<string, ArrayBuffer>();
+
 if (database) {
   const request = database.transaction('fonts').objectStore('fonts').getAll();
   const storedFonts = await new Promise<{ family: string; data: ArrayBuffer }[]>((resolve) => {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => resolve([]);
   });
-  for (const { family, data } of storedFonts) replaceFamily(fonts, new FontFace(family, data));
+  for (const { family, data } of storedFonts) {
+    replaceFamily(fonts, new FontFace(family, data));
+    loadedFonts.set(family, data);
+  }
 }
 const STORAGE_KEY = 'astrolabe-maker';
 const LANGUAGE_KEY = 'astrolabe-maker-language';
@@ -192,6 +209,7 @@ const signatureFontsText = localize(
 );
 const cityList = document.querySelector<HTMLDataListElement>('#cities')!;
 const presets = document.querySelector<HTMLSelectElement>('#presets')!;
+const settingsFile = document.querySelector<HTMLInputElement>('#settingsFile')!;
 const status = document.querySelector<HTMLParagraphElement>('#status')!;
 const printArea = document.querySelector<HTMLDivElement>('#print')!;
 const resetRotationButton = document.querySelector<HTMLButtonElement>('#resetRotation')!;
@@ -1231,15 +1249,20 @@ signatureFontsText.addEventListener('change', () => {
   showInscriptionFonts();
   changed();
 });
+/** Register the font and store it for the next visit. */
+function addFont(family: string, data: ArrayBuffer): void {
+  const loaded = new FontFace(family, data);
+  replaceFamily(fonts, loaded);
+  replaceFamily(pageFonts, loaded);
+  loadedFonts.set(family, data);
+  database?.transaction('fonts', 'readwrite').objectStore('fonts').put({ family, data });
+}
 fontFile.addEventListener('change', async () => {
   const file = fontFile.files?.[0];
   if (!file || !fontFileTarget) return;
   const data = await file.arrayBuffer();
   const family = familyName(data) || file.name;
-  const loaded = new FontFace(family, data);
-  replaceFamily(fonts, loaded);
-  replaceFamily(pageFonts, loaded);
-  database?.transaction('fonts', 'readwrite').objectStore('fonts').put({ family, data });
+  addFont(family, data);
   fontFile.value = '';
   setFontSource(fontFileTarget.face, fontFileTarget.list, family);
 });
@@ -1536,7 +1559,7 @@ document.addEventListener('fullscreenchange', () => {
   fullScreenButton.setAttribute('aria-pressed', String(isFullScreen));
 });
 
-for (const id of PRESET_IDS) presets.append(localize(new Option('', id), id));
+presets.options[0].after(...PRESET_IDS.map((id) => localize(new Option('', id), id)));
 
 /** Reset the menu after each choice so the same item can be selected again. */
 function onMenuChoice(menu: HTMLSelectElement, run: (item: string) => void): void {
@@ -1546,14 +1569,78 @@ function onMenuChoice(menu: HTMLSelectElement, run: (item: string) => void): voi
   });
 }
 onMenuChoice(document.querySelector('#fileMenu')!, (action) => ACTIONS[action]());
-onMenuChoice(presets, async (id) => {
+
+function dataUrl(data: BlobPart, type: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(new Blob([data], { type }));
+  });
+}
+
+/** Returns the files that the settings of the astrolabe use, which a settings file holds: the fonts loaded from files. */
+async function usedFiles(): Promise<SettingsFile[]> {
+  const sources = new Set(
+    Object.values(astrolabe.inscriptionFonts).flatMap((faces) => faces.map(({ source }) => source)),
+  );
+  return Promise.all(
+    [...sources].flatMap((name) => {
+      const data = loadedFonts.get(name);
+      return data ? [dataUrl(data, 'application/octet-stream').then((url) => ({ name, data: url }))] : [];
+    }),
+  );
+}
+
+/**
+ * Import embedded files like individually selected files. Prefix each filename with the name of its preset or
+ * settings file.
+ */
+async function addFiles(files: SettingsFile[], prefix: string): Promise<void> {
+  for (const { name, data } of files) addFont(prefixedName(prefix, name), await (await fetch(data)).arrayBuffer());
+}
+
+/** Apply the imported settings and refresh the controls. */
+function useSettings(settings: Preset['settings']): void {
   const previousLanguage = astrolabe.inscriptionLanguage;
-  activePreset = await loadPreset(id as PresetId);
-  applyPreset(astrolabe, activePreset);
-  // A preset can change any setting, so refresh every field.
+  applySettings(astrolabe, settings);
+  // A preset or settings file can change any setting, so refresh every field.
   showSignatureFields();
   localizeFields();
   showInscriptionLanguage(previousLanguage);
+}
+onMenuChoice(presets, async (item) => {
+  if (item === 'load') {
+    settingsFile.click();
+  } else if (item === 'save') {
+    const files = await usedFiles();
+    const file = JSON.stringify({ ...collectSettings(astrolabe), ...(files.length ? { files } : {}) }, null, 2);
+    download('astrolabe-settings.json', new Blob([file], { type: 'application/json' }));
+  } else {
+    activePreset = await loadPreset(item as PresetId);
+    await addFiles(activePreset.files, presetFileName(activePreset.id));
+    useSettings(activePreset.settings);
+  }
+});
+// Opening a settings file keeps the active preset. Save differences relative to that preset.
+settingsFile.addEventListener('change', async () => {
+  const file = settingsFile.files?.[0];
+  settingsFile.value = '';
+  if (!file) return;
+  try {
+    const contents = JSON.parse(await file.text());
+    const settings = contents?.settings;
+    if (typeof settings !== 'object' || settings === null) throw new Error(`${file.name} has no settings`);
+    showMessage(status, null);
+    // Prefix embedded filenames with the settings filename.
+    const [files, prefix] = [settingsFilesOf(contents.files), file.name.replace(/\.json$/i, '')];
+    await addFiles(files, prefix);
+    useSettings(withPrefix(settings, files, prefix));
+  } catch (error) {
+    showMessage(status, 'menu-presets-load-error', {
+      message: error instanceof Error ? error.message : String(error),
+    });
+  }
 });
 onMenuChoice(document.querySelector('#helpMenu')!, (item) => {
   if (item === 'assembly') Object.assign(document.createElement('a'), { href: assemblyUrl, download: '' }).click();
@@ -1603,6 +1690,11 @@ modelButton.addEventListener('click', () => {
   changed();
 });
 
+// On the first visit, wait for the drawing and font controls before loading files from the preset.
+if (savedSettings === null && activePreset.files.length) {
+  await addFiles(activePreset.files, presetFileName(activePreset.id));
+  useSettings(activePreset.settings);
+}
 refresh();
 pageTabs.select(pageTabs.saved);
 saveView();

@@ -24,8 +24,11 @@
           <span data-l10n-id="menu-presets"></span>
           <select id="presets">
             <option hidden disabled selected></option>
+            <option value="load" data-l10n-id="menu-presets-load"></option>
+            <option value="save" data-l10n-id="menu-presets-save"></option>
           </select>
         </label>
+        <input type="file" id="settingsFile" accept=".json" hidden />
         <label class="menu">
           <span data-l10n-id="menu-help"></span>
           <select id="helpMenu">

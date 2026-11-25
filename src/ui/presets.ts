@@ -1,4 +1,5 @@
 import type { MessageId } from './messages.ts';
+import type { SettingsFile } from './settings.ts';
 
 /** Presets in menu order. The first is the default. Strip the preset- prefix to get the filename stem. */
 export const PRESET_IDS = [
@@ -20,13 +21,21 @@ export interface Preset {
   id: PresetId;
   /** Presets override only the settings they specify. */
   settings: Record<string, unknown>;
+  /** Embedded fonts and drawings, referenced by filename. */
+  files: SettingsFile[];
 }
 
-/** Load each file when its preset is selected. */
-const FILES = import.meta.glob<Pick<Preset, 'settings'>>('../../assets/presets/*.json', { import: 'default' });
+/** A preset file's contents: its settings and any embedded files. */
+type PresetFile = Pick<Preset, 'settings'> & { files?: unknown };
 
-/** Returns a preset from its file. */
-export async function importPreset(id: PresetId): Promise<Preset> {
-  const file = await FILES[`../../assets/presets/${id.slice('preset-'.length)}.json`]();
-  return { id, ...file };
+/** Load each file when its preset is selected. */
+const FILES = import.meta.glob<PresetFile>('../../assets/presets/*.json', { import: 'default' });
+
+/** Preset filename without the extension, also used as a prefix for embedded files. */
+export function presetFileName(id: PresetId): string {
+  return id.slice('preset-'.length);
+}
+
+export function importPreset(id: PresetId): Promise<PresetFile> {
+  return FILES[`../../assets/presets/${presetFileName(id)}.json`]();
 }
