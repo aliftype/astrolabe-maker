@@ -503,10 +503,10 @@ quadrants-vernier-sine = الربع المجيّب بمقياس بورنيه
 ## Predefined astrolabes
 
 preset-default = الأسطرلاب المبدئي
-preset-simplified = أسطرلاب مبسّط
-preset-basic-class = أسطرلاب لصفّ المبتدئين
-preset-advanced-class = أسطرلاب لصفّ المتقدّمين
-preset-modern = أسطرلاب حديث
+preset-simplified-english = أسطرلاب مبسّط (إنجليزي)
+preset-basic-class-english = أسطرلاب لصفّ المبتدئين (إنجليزي)
+preset-advanced-class-english = أسطرلاب لصفّ المتقدّمين (إنجليزي)
+preset-modern-english = أسطرلاب حديث (إنجليزي)
 
 ## Dialogs: About, Program Help, Astrolabe Resources and Export
 

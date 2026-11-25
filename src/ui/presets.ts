@@ -3,10 +3,10 @@ import type { MessageId } from './messages.ts';
 /** Presets in menu order. The first is the default. Strip the preset- prefix to get the filename stem. */
 export const PRESET_IDS = [
   'preset-default',
-  'preset-simplified',
-  'preset-basic-class',
-  'preset-advanced-class',
-  'preset-modern',
+  'preset-simplified-english',
+  'preset-basic-class-english',
+  'preset-advanced-class-english',
+  'preset-modern-english',
 ] as const satisfies MessageId[];
 
 export type PresetId = (typeof PRESET_IDS)[number];

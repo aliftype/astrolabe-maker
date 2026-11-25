@@ -525,10 +525,10 @@ quadrants-vernier-sine = Sine quadrant with vernier scale
 ## Predefined astrolabes
 
 preset-default = Default Astrolabe
-preset-simplified = Simplified Astrolabe
-preset-basic-class = Astrolabe for Basic Class
-preset-advanced-class = Astrolabe for Advanced Class
-preset-modern = Modern Astrolabe
+preset-simplified-english = Simplified Astrolabe (English)
+preset-basic-class-english = Astrolabe for Basic Class (English)
+preset-advanced-class-english = Astrolabe for Advanced Class (English)
+preset-modern-english = Modern Astrolabe (English)
 
 ## Dialogs: About, Program Help, Astrolabe Resources and Export
 

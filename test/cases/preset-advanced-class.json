@@ -9,7 +9,7 @@
   ],
   "settings": {
     "showThrone": true,
-    "shapeOption": "octagonal",
+    "shapeOption": "classic",
     "zodiacSymbols": false,
     "showRegistrationMarks": true,
     "womb": "blank",

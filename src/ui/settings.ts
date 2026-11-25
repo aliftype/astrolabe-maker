@@ -193,10 +193,13 @@ export function collectSavedSettings(astrolabe: Astrolabe, preset: Preset): Save
   return saved;
 }
 
-/** Returns the preset ID from saved settings, falling back to the first preset if it is missing or unknown. */
+/**
+ * Returns the preset ID from saved settings, falling back to the first preset if it is missing or unknown. Maps IDs
+ * from before presets had language variants to the English version.
+ */
 export function savedPresetId(saved: unknown): PresetId {
   const id = (saved as { preset?: unknown } | null)?.preset;
-  return PRESET_IDS.find((it) => it === id) ?? PRESET_IDS[0];
+  return PRESET_IDS.find((it) => it === id || it === `${String(id)}-english`) ?? PRESET_IDS[0];
 }
 
 /** Apply the preset first, then restore the saved overrides. */
