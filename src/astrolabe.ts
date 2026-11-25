@@ -134,7 +134,9 @@ export class Astrolabe {
   static readonly ALTITUDEINTERVALOPTIONS = [
     [1, 'plates-altitude-interval-1'],
     [2, 'plates-altitude-interval-2'],
+    [3, 'plates-altitude-interval-3'],
     [5, 'plates-altitude-interval-5'],
+    [6, 'plates-altitude-interval-6'],
     [10, 'plates-altitude-interval-10'],
   ] as const;
   static readonly PLATEMODEOPTIONS = [
@@ -440,13 +442,19 @@ export class Astrolabe {
   get backInnerRadius(): number {
     return this.backRimInnerRadius - 17 - this.calendarDepth;
   }
-  /** in degrees */
+  /** Use 10° for 6° or 10° almucantars and 5° for closer intervals. */
   get azimuthInterval(): number {
-    return this.degreeInterval === 10 ? 10 : 5;
+    return this.degreeInterval === 10 || this.degreeInterval === 6 ? 10 : 5;
   }
   /** in degrees */
   get almucanterInterval(): number {
     return this.degreeInterval;
+  }
+  /**
+   * Leave the area inside the 80° almucantar clear. At 3° or 6° intervals, use 84° because there is no line at 80°.
+   */
+  get zenithCircleAltitude(): number {
+    return this.degreeInterval % 3 === 0 ? 84 : 80;
   }
   /** show/hide Front degree scale */
   degreeScaleType: DegreeScaleType;

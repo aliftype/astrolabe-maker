@@ -1,0 +1,10 @@
+{
+  "components": ["AstrolabePlate"],
+  "settings": {
+    "degreeInterval": 3,
+    "inscriptionLanguage": "ar",
+    "plateLabels": "detailed",
+    "scaleNumerals": "abjad",
+    "almucantarNumbers": "both-sides"
+  }
+}

@@ -79,7 +79,9 @@ describe('Astrolabe', () => {
     const expected = [
       [1, [1, 5]],
       [2, [2, 5]],
+      [3, [3, 5]],
       [5, [5, 5]],
+      [6, [6, 10]],
       [10, [10, 10]],
     ] as const;
     const a = new Astrolabe();

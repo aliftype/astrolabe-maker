@@ -246,8 +246,10 @@ function numberAlmucantar(
 
 function computeAlmucantars(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, gaps: MeridianGap[]): void {
   const interval = astrolabe.almucanterInterval;
+  // Intervals in degrees for heavy lines and labels.
+  const heavyInterval = interval % 3 === 0 ? 30 : interval <= 2 ? 10 : 20;
+  const labelInterval = interval % 3 === 0 ? 30 : 20;
   let altitude = 0;
-  let label = '';
 
   if (astrolabe.location.latDegrees === 0) {
     altitude = interval; // fixes issue with equator
@@ -259,47 +261,16 @@ function computeAlmucantars(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe:
 
     const { center, radius } = almucantar(astrolabe, altitude);
 
-    if (
-      (interval === 1 || interval === 2) &&
-      (altitude === 10 || altitude === 30 || altitude === 50 || altitude === 70)
-    ) {
-      // if interval is every 1 or 2 degrees mark every tenth with heavier lines
-      ctx.lineWidth = 0.4;
-    } else if (altitude === 0 || altitude === 20 || altitude === 40 || altitude === 60 || altitude === 80) {
-      // if interval is every 5 or 10 mark every 20 deg with heavier lines
-      ctx.lineWidth = 0.4;
-    } else {
-      ctx.lineWidth = 0.1;
-    }
-    // clearZenith draws the almucantar of 80°, after it clears the lines inside it.
-    if (altitude !== 80) {
+    // if interval is every 1 or 2 degrees mark every tenth with heavier lines
+    // if interval is every 5 or 10 mark every 20 deg with heavier lines
+    // Use 30° for 3° and 6° intervals because neither includes 20° or 40°.
+    ctx.lineWidth = altitude % heavyInterval === 0 ? 0.4 : 0.1;
+    // clearZenith redraws the rim after clearing the circle.
+    if (altitude !== astrolabe.zenithCircleAltitude) {
       ctx.arc(0, -center, radius, 0, 2 * Math.PI);
       ctx.stroke();
     }
-    if (astrolabe.plateLabels === 'simple' && (altitude === 20 || altitude === 40 || altitude === 60)) {
-      if (altitude === 20) {
-        if (astrolabe.location.latitude < 0) {
-          label = astrolabe.scaleDigits('−2 0 ');
-        } else {
-          label = astrolabe.scaleDigits('2 0');
-        }
-      }
-      if (altitude === 40) {
-        if (astrolabe.location.latitude < 0) {
-          label = astrolabe.scaleDigits('−4 0 ');
-        } else {
-          label = astrolabe.scaleDigits('4 0');
-        }
-      }
-      if (altitude === 60) {
-        if (astrolabe.location.latitude < 0) {
-          label = astrolabe.scaleDigits('−6 0 ');
-        } else {
-          label = astrolabe.scaleDigits('6 0');
-        }
-      }
-      //mark altitude
-      // Label Almucantar
+    if (astrolabe.plateLabels === 'simple' && altitude > 0 && altitude <= 60 && altitude % labelInterval === 0) {
       if (astrolabe.almucantarNumbers === 'both-sides' || astrolabe.hasAbjadScales) {
         const sign = astrolabe.location.latitude < 0 && !astrolabe.hasAbjadScales ? '−' : '';
         SVGToolKit.drawScaleNumber(ctx, fonts, astrolabe, FONT_SIZES.small, altitude, (number) => {
@@ -310,6 +281,9 @@ function computeAlmucantars(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe:
           }
         });
       } else {
+        // The meridian passes through the space between the two digits.
+        const tens = astrolabe.scaleDigits(`${altitude / 10} 0`);
+        const label = astrolabe.location.latitude < 0 ? `−${tens} ` : tens;
         ctx.font = `${FONT_SIZES.small}px serif`;
         for (const crossing of [-(center + radius), -(center - radius)]) {
           SVGToolKit.centerText(ctx, label, 0, almucantarLabelBaseline(ctx, label, crossing));
@@ -884,7 +858,7 @@ function computeAzimuthLines(ctx: GraphicsContext, astrolabe: Astrolabe): void {
  * @param astrolabe the astrolabe object
  */
 function clearZenith(ctx: GraphicsContext, astrolabe: Astrolabe): void {
-  const zenith = almucantar(astrolabe, 80);
+  const zenith = almucantar(astrolabe, astrolabe.zenithCircleAltitude);
 
   //draw over zenith
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
@@ -903,8 +877,8 @@ function clearZenith(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   }
   ctx.fill('evenodd');
   ctx.strokeStyle = ctx.fillStyle = '#000000';
-  // The circle is the almucantar of 80° where the plate has one, which is a heavy line.
-  if (80 % astrolabe.almucanterInterval === 0) ctx.lineWidth = 0.4;
+  // Use the heavier stroke for the 80° almucantar.
+  ctx.lineWidth = astrolabe.zenithCircleAltitude === 80 ? 0.4 : 0.1;
   ctx.beginPath();
   ctx.arc(0, -zenith.center, zenith.radius, 0, 2 * Math.PI);
   ctx.stroke();
@@ -1070,10 +1044,11 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe:
   ctx.setFont(numberFont, FONT_SIZES.medium);
   const zenithY = -(equatorRadius * Math.cos(latitude)) / (Math.sin(latitude) + 1);
   centerTextOnPoint(ctx, astrolabe.scaleNumber(90), 0, zenithY);
-  // Label cells up to 80° (RMG AST0545 and Oxford 51459). At 1° intervals skip alternate labels because the letters
-  // on Oxford 37148 would be too small to print. Fit labels up to size 8 and omit those that cannot fit near the
-  // zenith (Oxford 37148 and 54193). Centre the ink without marks and keep marks within the cell. Leave 0.5 units of
-  // clearance for the unmarked ink.
+  // Label the cell above each almucantar up to the zenith circle (RMG AST0545 at 2°, Oxford 51459 at 3°). At 1°
+  // intervals, skip alternate labels. Oxford 37148 labels every degree, but the letters would be too small to print.
+  //
+  // Centre the unmarked glyphs with 0.5 units of clearance. Use the largest size up to 8 that also keeps the marks
+  // inside the cell. Omit labels that cannot fit near the zenith (Oxford 37148 and 54193).
   /**
    * Returns the y coordinate where an almucantar crosses the meridian above the zenith.
    * Altitude is in degrees.
@@ -1084,7 +1059,7 @@ function labelDetailedPlate(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe:
   };
   const step = Math.max(2, astrolabe.almucanterInterval);
   let maxLabelSize: number = FONT_SIZES.medium;
-  for (let altitude = step; altitude <= 80; altitude += step) {
+  for (let altitude = step; altitude <= astrolabe.zenithCircleAltitude; altitude += step) {
     const bottom = meridianCrossing(altitude) - 0.5;
     const cellTop = meridianCrossing(altitude - step) + 0.5;
     const top = Math.max(cellTop, 0.5 - capricornRadius);
