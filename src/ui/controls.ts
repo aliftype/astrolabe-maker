@@ -190,6 +190,7 @@ export const PARTS_CONTROLS: NumberControl[] = [
     // clearance.
     min: 3,
     max: 9,
+    takesTenths: true,
     defaultValue: defaults.pinDiameter,
     get: (a) => a.pinDiameter,
     set: (a, v) => (a.pinDiameter = v),
