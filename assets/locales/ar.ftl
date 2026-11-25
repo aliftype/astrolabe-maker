@@ -507,6 +507,10 @@ preset-simplified-english = أسطرلاب مبسّط (إنجليزي)
 preset-basic-class-english = أسطرلاب لصفّ المبتدئين (إنجليزي)
 preset-advanced-class-english = أسطرلاب لصفّ المتقدّمين (إنجليزي)
 preset-modern-english = أسطرلاب حديث (إنجليزي)
+preset-simplified-arabic = أسطرلاب مبسّط (عربي)
+preset-basic-class-arabic = أسطرلاب لصفّ المبتدئين (عربي)
+preset-advanced-class-arabic = أسطرلاب لصفّ المتقدّمين (عربي)
+preset-modern-arabic = أسطرلاب حديث (عربي)
 
 ## Dialogs: About, Program Help, Astrolabe Resources and Export
 
