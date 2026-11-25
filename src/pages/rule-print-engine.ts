@@ -248,11 +248,15 @@ function buildSights(ctx: GraphicsContext, astrolabe: Astrolabe, counterChange: 
   }
 }
 
-/** Draw a full-size side view to mark the slot or cut a flat pin. */
+/**
+ * Draw a full-size side view for marking the slot or cutting a flat pin. Align the outer face of the head with the
+ * reference point. The 3D view replaces the side-view group with a round pin.
+ */
 function drawPin(ctx: GraphicsContext, x: number, y: number, pin: Pin): void {
   const { headWidth, headHeight, diameter, length, slotStart, slotWidth } = pin;
   const [neck, end, slot] = [x + headHeight, x + headHeight + length, x + headHeight + slotStart];
   const traceSlot = () => traceRectangle(ctx, slot, y - slotWidth / 2, slot + PIN_SLOT_LENGTH, y + slotWidth / 2);
+  ctx.className = 'side-view';
   fillAndOutline(
     ctx,
     () =>
@@ -271,6 +275,7 @@ function drawPin(ctx: GraphicsContext, x: number, y: number, pin: Pin): void {
   ctx.beginPath();
   traceSlot();
   ctx.stroke();
+  ctx.className = null;
 }
 
 /** Match the washer diameter to the pin head. */
@@ -293,15 +298,23 @@ function drawWedge(ctx: GraphicsContext, x: number, y: number): void {
   );
 }
 
-/** Lay out the pin, washer and wedge side by side for cutting. */
+/** The vertical position of the pin, washer and wedge row on the combined sheet. */
+const PIN_ROW = 568;
+const PIN_ROW_GAP = 20;
+
+/** Horizontal offset of the pin head's outer face from the row centre. */
+export function pinRowStart(pin: Pin): number {
+  return -(pin.headHeight + pin.length + pin.headWidth + WEDGE_LENGTH + 2 * PIN_ROW_GAP) / 2;
+}
+
+/** Draws the pin, the washer and the wedge side by side, the washer and the wedge as they are cut. */
 function buildPinParts(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   const pin = pinOf(astrolabe);
-  const gap = 20;
   const pinLength = pin.headHeight + pin.length;
-  const left = -(pinLength + pin.headWidth + WEDGE_LENGTH + 2 * gap) / 2;
+  const left = pinRowStart(pin);
   drawPin(ctx, left, 0, pin);
-  drawWasher(ctx, left + pinLength + gap + pin.headWidth / 2, 0, pin);
-  drawWedge(ctx, left + pinLength + pin.headWidth + 2 * gap, WEDGE_HEIGHT / 2);
+  drawWasher(ctx, left + pinLength + PIN_ROW_GAP + pin.headWidth / 2, 0, pin);
+  drawWedge(ctx, left + pinLength + pin.headWidth + 2 * PIN_ROW_GAP, WEDGE_HEIGHT / 2);
 }
 
 /**
@@ -570,7 +583,7 @@ export function createCombinedSheet(fonts: FontFaceSet, astrolabe: Astrolabe): s
     [296, (ctx) => buildAlidade(ctx, fonts, astrolabe, astrolabe.counterChanged)],
     [368, (ctx) => buildSights(ctx, astrolabe, astrolabe.counterChanged), false],
     [496, (ctx) => buildRule(ctx, fonts, astrolabe)],
-    [568, (ctx) => buildPinParts(ctx, astrolabe), false],
+    [PIN_ROW, (ctx) => buildPinParts(ctx, astrolabe), false],
   ]);
 }
 
@@ -644,20 +657,25 @@ function drawSlottedShaft(ctx: GraphicsContext, { diameter, slotWidth }: Pin): v
 }
 
 /**
- * Returns the pin's sizes and the svg code of its parts for a model, seen from above: its head, its shaft, and its
- * shaft across the slot, which is as long as the slot. It also returns how high the wedge stands in a model: as high
- * as its middle, leaving out its slight taper.
+ * Model the head, shaft and slotted section separately. Approximate the wedge height at its midpoint. Centre the pin
+ * on the pivot or, for the cutting sheet, on its row. Rotate the slot a quarter turn to show it from above when the
+ * pin lies flat.
  */
-export function createPinParts(fonts: FontFaceSet, astrolabe: Astrolabe) {
+export function createPinParts(fonts: FontFaceSet, astrolabe: Astrolabe, isOnSheet = false) {
   const pin = pinOf(astrolabe);
+  const build = (draw: (ctx: GraphicsContext) => void) =>
+    isOnSheet ? buildSheet(fonts, astrolabe, [[PIN_ROW, draw, false]]) : buildOnPivot(fonts, astrolabe, draw);
   return {
     pin,
-    head: buildOnPivot(fonts, astrolabe, (ctx) => drawDisc(ctx, pin.headWidth / 2)),
-    shaft: buildOnPivot(fonts, astrolabe, (ctx) => drawDisc(ctx, pin.diameter / 2)),
-    slottedShaft: buildOnPivot(fonts, astrolabe, (ctx) => drawSlottedShaft(ctx, pin)),
+    head: build((ctx) => drawDisc(ctx, pin.headWidth / 2)),
+    shaft: build((ctx) => drawDisc(ctx, pin.diameter / 2)),
+    slottedShaft: build((ctx) => {
+      if (isOnSheet) ctx.rotate(Math.PI / 2);
+      drawSlottedShaft(ctx, pin);
+    }),
     slotLength: PIN_SLOT_LENGTH,
-    washer: buildOnPivot(fonts, astrolabe, (ctx) => drawWasher(ctx, 0, 0, pin)),
-    wedge: buildOnPivot(fonts, astrolabe, (ctx) => drawWedgeInPlace(ctx, pin, astrolabe.partThickness)),
+    washer: build((ctx) => drawWasher(ctx, 0, 0, pin)),
+    wedge: build((ctx) => drawWedgeInPlace(ctx, pin, astrolabe.partThickness)),
     wedgeHeight: PIN_SLOT_LENGTH,
   };
 }

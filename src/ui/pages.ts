@@ -43,6 +43,8 @@ export type Page = {
   depth?: number;
   /** Extra geometry for the 3D model of a part. */
   part?: () => Partial<ModelPart>;
+  /** The parts that 3D shows on the page besides the one it draws, such as the pin that the rules sheet draws. */
+  moreParts?: () => ModelPart[];
   /** Back of the preceding part. */
   isBackSide?: boolean;
 } & ({ createPage: () => string } | { createModel: () => ModelPart[] });
@@ -103,6 +105,24 @@ function assembly(astrolabe: Astrolabe, parts: ((part: Astrolabe) => string)[]):
 const SIGHT_TOP = 0.01 * MM;
 
 /**
+ * The pin head faces the back. Split the shaft into three sections, with the slot in the middle section. Omit the
+ * internal faces where the sections meet.
+ */
+function pinModelParts(
+  { pin, head, shaft, slottedShaft, slotLength }: ReturnType<typeof RulePrintEngine.createPinParts>,
+  neck: number,
+  layer?: number,
+): ModelPart[] {
+  const slotEnd = pin.slotStart + slotLength;
+  return [
+    { shape: head, face: head, base: neck, layer, thickness: pin.headHeight, facesBack: true },
+    { shape: shaft, base: neck, layer, thickness: pin.slotStart },
+    { shape: slottedShaft, base: neck + pin.slotStart, layer, thickness: slotLength },
+    { shape: shaft, face: shaft, base: neck + slotEnd, layer, thickness: pin.length - slotEnd },
+  ];
+}
+
+/**
  * Use the sheet thickness for all layers and centre them on the pivot. Show the first plate and its reverse. Split
  * the pin at the slot and omit internal faces. Explode the assembly without separating the three layers of the mater.
  */
@@ -117,22 +137,19 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
   const plate = FrontPrintEngine.createPlate(fonts, sideA);
   const rete = RetePrintEngine.createRete(fonts, part);
   const rule = RulePrintEngine.createRule(fonts, part);
-  const { pin, head, shaft, slottedShaft, slotLength, washer, wedge, wedgeHeight } = RulePrintEngine.createPinParts(
+  const pinParts = RulePrintEngine.createPinParts(
     fonts,
     withSettings(part, { plateMode: 'one', showHorizonPlate: false }),
   );
+  const { washer, wedge, wedgeHeight } = pinParts;
   const sightTops = RulePrintEngine.createAssembledSights(fonts, part);
   const isFilm = part.reteType === 'modern';
   const thickness = part.partThickness;
   /** The sights and pin head rest on the outer face of the alidade. */
   const onAlidade = -thickness;
-  const slotEnd = pin.slotStart + slotLength;
   const sightHeight = RulePrintEngine.sightOf(part, part.counterChanged).size;
   return [
-    { shape: head, face: head, base: onAlidade, layer: -2, thickness: pin.headHeight, facesBack: true },
-    { shape: shaft, base: onAlidade, layer: -2, thickness: pin.slotStart },
-    { shape: slottedShaft, base: onAlidade + pin.slotStart, layer: -2, thickness: slotLength },
-    { shape: shaft, face: shaft, base: onAlidade + slotEnd, layer: -2, thickness: pin.length - slotEnd },
+    ...pinModelParts(pinParts, onAlidade, -2),
     { shape: mater, face: mater, backFace: back, base: 0, thickness },
     { shape: alidade, face: alidade, base: 0, layer: -1, thickness, facesBack: true },
     ...RulePrintEngine.createSightParts(fonts, part).map(({ page, standsAt }) => ({
@@ -287,6 +304,17 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
         {
           file: 'AstrolabeRules.svg',
           createPage: () => RulePrintEngine.createCombinedSheet(fonts, astrolabe),
+          // Lay the pin on its side with the head aligned to the start of the drawing.
+          moreParts: () => {
+            const pinParts = RulePrintEngine.createPinParts(fonts, astrolabe, true);
+            const { pin } = pinParts;
+            return pinModelParts(pinParts, pin.headHeight).map((part) => ({
+              ...part,
+              liesAt: part.base,
+              base: pin.headWidth / 2,
+              offset: RulePrintEngine.pinRowStart(pin),
+            }));
+          },
         },
       ],
     },
@@ -379,9 +407,8 @@ export function allPages(tabs: Tab[]): Page[] {
 }
 
 /**
- * Returns the parts that pages draw, each where its page lies on the screen: at an offset in points to the right of
- * the first page, in the row of pages. A part is its page's solid, with a thickness, with the page on its face and the
- * page of its other side, if the next is one, on its back, and what the page's part has besides.
+ * Position parts at the horizontal offsets of their pages, in points from the first page. Apply both page textures to
+ * each two-sided part and keep additional pieces with their page.
  */
 export function pageParts(pages: Page[], offsets: number[], thickness: number): ModelPart[] {
   return pages.flatMap((page, i) => {
@@ -400,6 +427,7 @@ export function pageParts(pages: Page[], offsets: number[], thickness: number): 
         base: 0,
         offset: offsets[i],
       },
+      ...(page.moreParts?.() ?? []).map((more) => ({ ...more, offset: offsets[i] + (more.offset ?? 0) })),
     ];
   });
 }

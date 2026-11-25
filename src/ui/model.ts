@@ -69,6 +69,11 @@ export interface ModelPart {
    * upright.
    */
   standsAt?: number;
+  /**
+   * Base height for a part lying on its side. Rotate the pin 90° about the noon line so its axis points right along
+   * the sheet.
+   */
+  liesAt?: number;
   /** Horizontal offset from the first page, in points. */
   offset?: number;
 }
@@ -590,13 +595,30 @@ async function buildPart(part: ModelPart, renderer: WebGLRenderer): Promise<Buil
     const back = await buildFace(geometry, part.backFace, isFilm, renderer);
     const turned = new Group().add(onPage(back.mesh));
     turned.rotation.y = Math.PI;
-    turned.position.x = Number(/viewBox="0 0 ([\d.]+)/.exec(part.backFace)?.[1] ?? 612) - 612;
+    turned.position.x = 2 * pageShift(part.backFace);
     placed.add(turned);
     faces.push(back);
   }
-  placed.position.set(part.offset ?? 0, 0, part.base);
+  if (part.liesAt === undefined) {
+    if (part.facesBack) placed.rotation.y = Math.PI;
+    placed.position.set(part.offset ?? 0, 0, part.base);
+    return { part, placed, faces };
+  }
+  // Rotate about the line through the pivot at the page centre.
+  const axis = pageShift(part.shape);
+  flat.position.x -= axis;
   if (part.facesBack) placed.rotation.y = Math.PI;
-  return { part, placed, faces };
+  placed.position.z = part.liesAt;
+  const turned = new Group().add(placed);
+  turned.rotation.y = Math.PI / 2;
+  const positionedGroup = new Group().add(turned);
+  positionedGroup.position.set((part.offset ?? 0) + axis, 0, part.base);
+  return { part, placed: positionedGroup, faces };
+}
+
+/** Horizontal shift from the centre of a Letter page, half the difference in widths. */
+function pageShift(page: string): number {
+  return (Number(/viewBox="0 0 ([\d.]+)/.exec(page)?.[1] ?? 612) - 612) / 2;
 }
 
 /** Compare the page artwork and position before reusing a part. */
@@ -687,9 +709,8 @@ function firstEdge(points: Vector2[]): Vector2[] {
 }
 
 /**
- * Returns the shapes of a page where it is filled white or grey, but for the white paper under its registration marks:
- * the solid ones, the strips of bevels, which the page draws in groups of the class bevel, and the blades of hooks,
- * which it draws in groups of the class half-needle.
+ * Extract solid regions, bevels and hook blades from white and grey fills. Skip registration marks and side views.
+ * The model renders round parts separately.
  */
 function filledShapes(page: string): { solids: Shape[]; bevels: Bevel[]; needles: HalfNeedle[] } {
   // Skip lines, text and registration marks before parsing. They account for most of the SVG.
@@ -701,6 +722,7 @@ function filledShapes(page: string): { solids: Shape[]; bevels: Bevel[]; needles
   const needles: HalfNeedle[] = [];
   for (const path of loader.parse(solid).paths) {
     const node = path.userData?.node as Element | undefined;
+    if (node?.closest('.side-view')) continue;
     if (node?.closest('.bevel')) {
       // Sample each curve as often as the mesh does so their edge vertices coincide.
       const edge = firstEdge(path.subPaths[0].getPoints(CURVE_SEGMENTS));
