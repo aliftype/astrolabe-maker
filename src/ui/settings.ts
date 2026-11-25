@@ -3,7 +3,7 @@ import type { FontFaceInit } from '../graphics/font.ts';
 import { INSCRIPTION_LANGUAGES } from '../inscriptions.ts';
 import { Location } from '../location.ts';
 import { INPUT_CONTROLS, type InputControl } from './controls.ts';
-import { PRESETS, type Preset } from './presets.ts';
+import { PRESET_IDS, type Preset, type PresetId, importPreset } from './presets.ts';
 
 /**
  * Returns the astrolabe property read by a control's getter.
@@ -162,31 +162,30 @@ export function applyPreset(astrolabe: Astrolabe, preset: Preset): void {
   applySettings(astrolabe, preset.settings);
 }
 
-/** Creates an astrolabe with the default location; uses the first preset unless specified */
-export function createDefaultAstrolabe(preset: Preset = PRESETS[0]): Astrolabe {
+function createDefaultAstrolabe(preset: Preset): Astrolabe {
   const astrolabe = new Astrolabe();
   applyPreset(astrolabe, preset);
   return astrolabe;
 }
 
-// Check that preset setting keys and values are valid.
-for (const preset of PRESETS) {
+/** Load the preset and validate its keys and values. */
+export async function loadPreset(id: PresetId): Promise<Preset> {
+  const preset = await importPreset(id);
   const astrolabe = createDefaultAstrolabe(preset);
   for (const [key, value] of Object.entries(preset.settings)) {
     const setting = SETTINGS.find((it) => it.key === key);
     if (!setting || JSON.stringify(setting.read(astrolabe)) !== JSON.stringify(value)) {
-      throw new Error(
-        `Invalid value for ${key} in preset ${preset.id} (${JSON.stringify(value)})`,
-      );
+      throw new Error(`Invalid value for ${key} in preset ${id} (${JSON.stringify(value)})`);
     }
   }
+  return preset;
 }
 
 /** Save the preset ID and only the settings that differ from its defaults. */
-export function collectSavedSettings(astrolabe: Astrolabe, preset: Preset = PRESETS[0]): SavedSettings {
+export function collectSavedSettings(astrolabe: Astrolabe, preset: Preset): SavedSettings {
   const defaults = createDefaultAstrolabe(preset);
   const saved: SavedSettings = {};
-  if (preset !== PRESETS[0]) saved.preset = preset.id;
+  if (preset.id !== PRESET_IDS[0]) saved.preset = preset.id;
   for (const { key, read } of SETTINGS) {
     const value = read(astrolabe);
     if (JSON.stringify(value) !== JSON.stringify(read(defaults))) saved[key] = value;
@@ -194,14 +193,18 @@ export function collectSavedSettings(astrolabe: Astrolabe, preset: Preset = PRES
   return saved;
 }
 
-/** Applies the saved preset and overrides, ignoring unknown keys and invalid values */
-export function applySavedSettings(astrolabe: Astrolabe, saved: unknown): Preset {
+/** Returns the preset ID from saved settings, falling back to the first preset if it is missing or unknown. */
+export function savedPresetId(saved: unknown): PresetId {
+  const id = (saved as { preset?: unknown } | null)?.preset;
+  return PRESET_IDS.find((it) => it === id) ?? PRESET_IDS[0];
+}
+
+/** Apply the preset first, then restore the saved overrides. */
+export function applySavedSettings(astrolabe: Astrolabe, saved: unknown, preset: Preset): void {
   const values = (typeof saved === 'object' && saved !== null && !Array.isArray(saved) ? saved : {}) as Record<
     string,
     unknown
   >;
-  const preset = PRESETS.find(({ id }) => id === values.preset) ?? PRESETS[0];
   applyPreset(astrolabe, preset);
   applySettings(astrolabe, values);
-  return preset;
 }

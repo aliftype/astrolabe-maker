@@ -2,7 +2,7 @@ import { strToU8, zipSync } from 'fflate';
 import initBidi from 'bidi';
 import initKashida from 'raqim-kashida';
 
-import type { InscriptionLanguage } from '../astrolabe.ts';
+import { Astrolabe, type InscriptionLanguage } from '../astrolabe.ts';
 import { INSCRIPTION_FEATURES, INSCRIPTION_NUMBER_FEATURES, setInscriptionFonts } from '../inscriptions.ts';
 import { Location } from '../location.ts';
 import {
@@ -49,8 +49,8 @@ import {
 import type { MessageId } from './messages.ts';
 import type { CameraView, FaceView, ModelPart } from './model.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages, pageParts } from './pages.ts';
-import { PRESETS } from './presets.ts';
-import { applyPreset, applySavedSettings, createDefaultAstrolabe, collectSavedSettings } from './settings.ts';
+import { PRESET_IDS, type PresetId } from './presets.ts';
+import { applyPreset, applySavedSettings, collectSavedSettings, loadPreset, savedPresetId } from './settings.ts';
 import { version } from '../../package.json';
 import fontUrl from '../../assets/fonts/urw-base35/NimbusRoman-Regular.otf?url';
 import symbolsFontUrl from '../../assets/fonts/noto/NotoSansSymbols-Regular.ttf?url';
@@ -158,8 +158,10 @@ const savedCamera =
     ? (savedView!.camera as CameraView)
     : undefined;
 
-const astrolabe = createDefaultAstrolabe();
-let activePreset = applySavedSettings(astrolabe, loadSavedSettings());
+const astrolabe = new Astrolabe();
+const savedSettings = loadSavedSettings();
+let activePreset = await loadPreset(savedPresetId(savedSettings));
+applySavedSettings(astrolabe, savedSettings, activePreset);
 /** Include the extra faces used for drawing, but keep them out of the font selector. */
 const pageFonts = new FontFaceSet(fonts);
 setInscriptionFonts(pageFonts, astrolabe);
@@ -1533,7 +1535,7 @@ document.addEventListener('fullscreenchange', () => {
   fullScreenButton.setAttribute('aria-pressed', String(isFullScreen));
 });
 
-for (const [index, preset] of PRESETS.entries()) presets.append(localize(new Option('', String(index)), preset.id));
+for (const id of PRESET_IDS) presets.append(localize(new Option('', id), id));
 
 /** Reset the menu after each choice so the same item can be selected again. */
 function onMenuChoice(menu: HTMLSelectElement, run: (item: string) => void): void {
@@ -1543,9 +1545,9 @@ function onMenuChoice(menu: HTMLSelectElement, run: (item: string) => void): voi
   });
 }
 onMenuChoice(document.querySelector('#fileMenu')!, (action) => ACTIONS[action]());
-onMenuChoice(presets, (index) => {
+onMenuChoice(presets, async (id) => {
   const previousLanguage = astrolabe.inscriptionLanguage;
-  activePreset = PRESETS[Number(index)];
+  activePreset = await loadPreset(id as PresetId);
   applyPreset(astrolabe, activePreset);
   // A preset can change any setting, so refresh every field.
   showSignatureFields();
