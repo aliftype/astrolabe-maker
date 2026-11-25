@@ -544,6 +544,12 @@ export class Astrolabe {
   get pinHoleRadius(): number {
     return (this.pinDiameter / 2) * MM;
   }
+  /** Material thickness in millimetres. */
+  materialThickness: number;
+  /** Part thickness in points. */
+  get partThickness(): number {
+    return this.materialThickness * MM;
+  }
   /** Right sight hole diameter in millimetres. */
   rightSightHoleDiameter: number;
   /** Link the left sight hole diameter to the right. */
@@ -648,6 +654,7 @@ export class Astrolabe {
 
     this.showRegistrationMarks = true;
     this.pinDiameter = 6;
+    this.materialThickness = 1.5;
     // King records a 2 mm hole on a Spanish alidade (In Synchrony with the Heavens, vol. 2, p. 858). The treatises
     // describe the holes as narrow («ضيقة») or small («صغير») without giving a size.
     this.rightSightHoleDiameter = 2;

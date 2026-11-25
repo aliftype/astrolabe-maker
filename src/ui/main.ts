@@ -17,7 +17,6 @@ import {
 import { PAPER_SIZES } from '../graphics/graphics-context.ts';
 import { readReteDrawing } from '../pages/rete-drawing.ts';
 import { createReteTemplate } from '../pages/rete-print-engine.ts';
-import { PLATE_THICKNESS } from '../pages/rule-print-engine.ts';
 import {
   type City,
   type CitySearch,
@@ -313,8 +312,8 @@ function pageOffsets(pages: Page[]): number[] {
 }
 
 /**
- * Map horizontal coordinates between the preview and the model. Offset each part from the first page. Mirror the
- * reverse side about the midpoint of the preceding page, at x = 306 on Letter paper.
+ * Map a page to a model face and convert horizontal coordinates in both directions. Parts keep their position in the
+ * row. For a second side, reflect the preceding page about its centre, allowing for the paper size.
  */
 function placeInModel(
   pages: Page[],
@@ -327,7 +326,7 @@ function placeInModel(
       ? [0, Boolean(page.isBack), page.depth]
       : page.isBackSide
         ? [612 - PAPER_SIZES[astrolabe.paperSize].width - offsets[index - 1], true, 0]
-        : [offsets[index], false, PLATE_THICKNESS];
+        : [offsets[index], false, astrolabe.partThickness];
   return { isBack, depth, toView: (x) => x + shift, fromView: (x) => x - shift };
 }
 
@@ -389,7 +388,7 @@ function render(): void {
   const modelPage: Page | undefined =
     pages.find((page) => 'createModel' in page) ??
     (astrolabe.showIn3D && pages.length
-      ? { file: 'PageParts', createModel: () => pageParts(pages, pageOffsets(pages)) }
+      ? { file: 'PageParts', createModel: () => pageParts(pages, pageOffsets(pages), astrolabe.partThickness) }
       : undefined);
   const hasModel = modelPage !== undefined;
   const viewChanged = activeTab === shownTab && hasModel !== hadModel;

@@ -15,9 +15,9 @@
 <path d="M30 36L50 36" stroke="#000000" stroke-width="0.1"/>
 <path d="M36 30L36 50" stroke="#000000" stroke-width="0.1"/>
 </g>
-<path d="M110.874 396L115.126 396L115.126 421L110.874 421Z" fill="#ffffff"/>
-<path d="M110.874 396L115.126 396L115.126 421L110.874 421Z" stroke="#000000" stroke-width="0.1"/>
-<path d="M496.874 396L501.126 396L501.126 421L496.874 421Z" fill="#ffffff"/>
-<path d="M496.874 396L501.126 396L501.126 421L496.874 421Z" stroke="#000000" stroke-width="0.1"/>
+<path d="M110.748 396L115 396L115 421L110.748 421Z" fill="#ffffff"/>
+<path d="M110.748 396L115 396L115 421L110.748 421Z" stroke="#000000" stroke-width="0.1"/>
+<path d="M497 396L501.252 396L501.252 421L497 421Z" fill="#ffffff"/>
+<path d="M497 396L501.252 396L501.252 421L497 421Z" stroke="#000000" stroke-width="0.1"/>
 </g>
 </svg>

@@ -193,6 +193,17 @@ export const PARTS_CONTROLS: NumberControl[] = [
     get: (a) => a.pinDiameter,
     set: (a, v) => (a.pinDiameter = v),
   },
+  {
+    kind: 'number',
+    label: 'parts-material-thickness',
+    // Leave 0.5 mm of material at the bevelled edge.
+    min: 1,
+    max: 6,
+    takesTenths: true,
+    defaultValue: defaults.materialThickness,
+    get: (a) => a.materialThickness,
+    set: (a, v) => (a.materialThickness = v),
+  },
 ];
 
 export const ASTROLABE_CONTROLS: Control[] = [

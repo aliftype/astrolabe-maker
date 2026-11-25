@@ -201,6 +201,7 @@ parts-button =
 parts-use-default =
     .title = Use the default value
 parts-pin-diameter = Pin diameter (mm)
+parts-material-thickness = Material thickness (mm)
 
 ## Options for all pages
 

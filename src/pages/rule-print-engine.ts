@@ -27,20 +27,16 @@ import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 import { plateSides } from './front-print-engine.ts';
 
-/** Shared thickness of the rule and alidade. */
-export const ALIDADE_THICKNESS = 2 * MM;
-/** Shared thickness of the plates, sights, washer and wedge. */
-export const PLATE_THICKNESS = 1.5 * MM;
 /** The bevel spans one fifth of the arm width along the fiducial edge, as on Kufic alidades. */
 const BEVEL_WIDTH = 5;
 /** The tab width and slot length are 30% of the arm width (Oxford 50934). */
 const SIGHT_TAB_WIDTH = 7.5;
-/** Allow for the washer, wedge slot and 5 mm of pin beyond the slot. */
-const PIN_FRONT_LENGTH = 10 * MM;
+/** Pin length beyond the wedge slot. */
+const PIN_END_LENGTH = 5 * MM;
 /** Size the slot between the heights of the wedge tip and heel so the wedge tightens as it slides in. */
 const PIN_SLOT_LENGTH = 3.5 * MM;
-/** Match the wedge slot to the cross-hole of a 6 mm ISO 2341 clevis pin. */
-const PIN_SLOT_WIDTH = 1.6 * MM;
+/** Allow 0.1 mm of clearance for the wedge. */
+const PIN_SLOT_PLAY = 0.1 * MM;
 /** The wedge length is 32% of the radius, as on the Guadalajara astrolabe of 1081/2 (Oxford 52473). */
 const WEDGE_LENGTH = 28 * MM;
 /** Height at the thick end of the wedge. */
@@ -65,6 +61,7 @@ interface Pin {
   length: number;
   /** Distance from the underside of the head to the start of the slot. */
   slotStart: number;
+  slotWidth: number;
 }
 
 /** Sight dimensions and positions in points. */
@@ -77,6 +74,8 @@ interface Sight {
   middle: number;
   /** Tab offset from the sight centre. */
   tab: number;
+  /** Match the thickness of the alidade. */
+  thickness: number;
 }
 
 function alidadeLength(astrolabe: Astrolabe): number {
@@ -84,14 +83,16 @@ function alidadeLength(astrolabe: Astrolabe): number {
 }
 
 /**
- * On a counter-changed alidade, centre sights twice the arm width at 87.5% of the fiducial line (Oxford 47632 and
- * 55331). Place the tab over the arm (Oxford 50934). On straight alidades, use the arm width at 73% of the arm length
- * and centre the tab as in al-Ashraf's drawing. Leave 8 points beyond the scale.
+ * On counter-changed alidades, centre sights twice the arm width at 87.5% of the fiducial line (Oxford 47632 and
+ * 55331) and put the tab over the arm (Oxford 50934). On straight alidades, use the arm width at 73% of the arm
+ * length with a centred tab as in al-Ashraf's drawing. Reserve 5 points for the final number, half the sight
+ * thickness and 1 point of clearance.
  */
 export function sightOf(astrolabe: Astrolabe, counterChange: boolean): Sight {
   const [size, fraction, middle, tab] = counterChange ? [50, 0.875, 0, 9] : [25, 0.73, 12.5, 0];
-  const distance = Math.max(fraction * alidadeLength(astrolabe), astrolabe.backInnerRadius + 8);
-  return { size, distance, middle, tab };
+  const thickness = astrolabe.partThickness;
+  const distance = Math.max(fraction * alidadeLength(astrolabe), astrolabe.backInnerRadius + 6 + thickness / 2);
+  return { size, distance, middle, tab, thickness };
 }
 
 /** Sight hole radius in points. Direction −1 selects the left arm. */
@@ -105,14 +106,16 @@ function sightHoleRadius(astrolabe: Astrolabe, direction: number): number {
  */
 function pinOf(astrolabe: Astrolabe): Pin {
   const diameter = astrolabe.pinDiameter * MM;
+  const thickness = astrolabe.partThickness;
   const plates = Math.ceil(plateSides(astrolabe).length / 2) + Number(astrolabe.showHorizonPlate);
-  const stack = 2 * ALIDADE_THICKNESS + (plates + 2) * PLATE_THICKNESS;
+  const slotStart = (plates + 5) * thickness;
   return {
     diameter,
     headWidth: (diameter * 5) / 3,
     headHeight: diameter / 3,
-    length: stack + PIN_FRONT_LENGTH,
-    slotStart: stack + PLATE_THICKNESS,
+    length: slotStart + PIN_SLOT_LENGTH + PIN_END_LENGTH,
+    slotStart,
+    slotWidth: thickness + PIN_SLOT_PLAY,
   };
 }
 
@@ -143,7 +146,7 @@ function fillAndOutline(ctx: GraphicsContext, traceOutline: () => void, traceHol
 }
 
 function traceSightSlot(ctx: GraphicsContext, sight: Sight, direction: 1 | -1, side: 1 | -1): void {
-  const [near, far] = [sight.distance - PLATE_THICKNESS / 2, sight.distance + PLATE_THICKNESS / 2];
+  const [near, far] = [sight.distance - sight.thickness / 2, sight.distance + sight.thickness / 2];
   const centre = sight.middle + sight.tab;
   const [inner, outer] = [centre - SIGHT_TAB_WIDTH / 2, centre + SIGHT_TAB_WIDTH / 2];
   traceRectangle(ctx, near * direction, inner * side, far * direction, outer * side);
@@ -210,7 +213,13 @@ function buildPivot(ctx: GraphicsContext, arms: [direction: 1 | -1, side: 1 | -1
 }
 
 /** Draw the square sight flat for cutting, with a central hole and a tab as long as the alidade is thick. */
-function drawSight(ctx: GraphicsContext, x: number, y: number, { size, tab }: Sight, holeRadius: number): void {
+function drawSight(
+  ctx: GraphicsContext,
+  x: number,
+  y: number,
+  { size, tab, thickness }: Sight,
+  holeRadius: number,
+): void {
   const half = size / 2;
   const [tabLeft, tabRight] = [x + tab - SIGHT_TAB_WIDTH / 2, x + tab + SIGHT_TAB_WIDTH / 2];
   fillAndOutline(
@@ -221,8 +230,8 @@ function drawSight(ctx: GraphicsContext, x: number, y: number, { size, tab }: Si
         [x + half, y - half],
         [x + half, y + half],
         [tabRight, y + half],
-        [tabRight, y + half + ALIDADE_THICKNESS],
-        [tabLeft, y + half + ALIDADE_THICKNESS],
+        [tabRight, y + half + thickness],
+        [tabLeft, y + half + thickness],
         [tabLeft, y + half],
         [x - half, y + half],
       ]),
@@ -241,10 +250,9 @@ function buildSights(ctx: GraphicsContext, astrolabe: Astrolabe, counterChange: 
 
 /** Draw a full-size side view to mark the slot or cut a flat pin. */
 function drawPin(ctx: GraphicsContext, x: number, y: number, pin: Pin): void {
-  const { headWidth, headHeight, diameter, length, slotStart } = pin;
+  const { headWidth, headHeight, diameter, length, slotStart, slotWidth } = pin;
   const [neck, end, slot] = [x + headHeight, x + headHeight + length, x + headHeight + slotStart];
-  const traceSlot = () =>
-    traceRectangle(ctx, slot, y - PIN_SLOT_WIDTH / 2, slot + PIN_SLOT_LENGTH, y + PIN_SLOT_WIDTH / 2);
+  const traceSlot = () => traceRectangle(ctx, slot, y - slotWidth / 2, slot + PIN_SLOT_LENGTH, y + slotWidth / 2);
   fillAndOutline(
     ctx,
     () =>
@@ -578,10 +586,10 @@ export function createAlidade(fonts: FontFaceSet, astrolabe: Astrolabe): string 
 
 /** Seen from above, each sight spans its arm and shows only its thickness. */
 function buildStandingSights(ctx: GraphicsContext, astrolabe: Astrolabe): void {
-  const { size, distance, middle } = sightOf(astrolabe, astrolabe.counterChanged);
+  const { size, distance, middle, thickness } = sightOf(astrolabe, astrolabe.counterChanged);
   for (const x of [-distance, distance]) {
     fillAndOutline(ctx, () =>
-      traceRectangle(ctx, x - PLATE_THICKNESS / 2, middle - size / 2, x + PLATE_THICKNESS / 2, middle + size / 2),
+      traceRectangle(ctx, x - thickness / 2, middle - size / 2, x + thickness / 2, middle + size / 2),
     );
   }
 }
@@ -596,9 +604,9 @@ function drawDisc(ctx: GraphicsContext, radius: number): void {
 }
 
 /** Seen from above, the wedge lies along the noon line with its thick end upwards. Its midpoint fits the slot. */
-function drawWedgeInPlace(ctx: GraphicsContext, { diameter }: Pin): void {
+function drawWedgeInPlace(ctx: GraphicsContext, { diameter }: Pin, thickness: number): void {
   const back = -(WEDGE_LENGTH + diameter) / 2;
-  fillAndOutline(ctx, () => traceRectangle(ctx, -PLATE_THICKNESS / 2, back, PLATE_THICKNESS / 2, back + WEDGE_LENGTH));
+  fillAndOutline(ctx, () => traceRectangle(ctx, -thickness / 2, back, thickness / 2, back + WEDGE_LENGTH));
 }
 
 /** Top view of the mounted sights relative to the pivot. */
@@ -611,7 +619,7 @@ export function createAssembledPinFront(fonts: FontFaceSet, astrolabe: Astrolabe
   const pin = pinOf(astrolabe);
   return buildOnPivot(fonts, astrolabe, (ctx) => {
     drawDisc(ctx, pin.headWidth / 2);
-    drawWedgeInPlace(ctx, pin);
+    drawWedgeInPlace(ctx, pin, astrolabe.partThickness);
     drawDisc(ctx, pin.diameter / 2);
   });
 }
@@ -622,9 +630,10 @@ export function createAssembledPinBack(fonts: FontFaceSet, astrolabe: Astrolabe)
 }
 
 /** Show the shaft on both sides of the slot along the noon line. */
-function drawSlottedShaft(ctx: GraphicsContext, { diameter }: Pin): void {
+function drawSlottedShaft(ctx: GraphicsContext, { diameter, slotWidth }: Pin): void {
   const radius = diameter / 2;
-  const side = Math.acos(PIN_SLOT_WIDTH / diameter);
+  // A slot as wide as the pin splits it in two.
+  const side = Math.acos(Math.min(1, slotWidth / diameter));
   fillAndOutline(ctx, () => {
     for (const middle of [0, Math.PI]) {
       ctx.moveTo(radius * Math.cos(middle - side), radius * Math.sin(middle - side));
@@ -648,7 +657,7 @@ export function createPinParts(fonts: FontFaceSet, astrolabe: Astrolabe) {
     slottedShaft: buildOnPivot(fonts, astrolabe, (ctx) => drawSlottedShaft(ctx, pin)),
     slotLength: PIN_SLOT_LENGTH,
     washer: buildOnPivot(fonts, astrolabe, (ctx) => drawWasher(ctx, 0, 0, pin)),
-    wedge: buildOnPivot(fonts, astrolabe, (ctx) => drawWedgeInPlace(ctx, pin)),
+    wedge: buildOnPivot(fonts, astrolabe, (ctx) => drawWedgeInPlace(ctx, pin, astrolabe.partThickness)),
     wedgeHeight: PIN_SLOT_LENGTH,
   };
 }
@@ -661,7 +670,7 @@ export function createPinParts(fonts: FontFaceSet, astrolabe: Astrolabe) {
 export function createSightParts(fonts: FontFaceSet, astrolabe: Astrolabe): { page: string; standsAt: number }[] {
   const sight = sightOf(astrolabe, astrolabe.counterChanged);
   return [-1, 1].map((direction) => {
-    const line = direction * (sight.distance - PLATE_THICKNESS / 2);
+    const line = direction * (sight.distance - sight.thickness / 2);
     const page = buildOnPivot(fonts, astrolabe, (ctx) => {
       ctx.translate(line, sight.middle);
       ctx.rotate((-direction * Math.PI) / 2);

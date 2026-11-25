@@ -108,6 +108,7 @@ export type MessageId =
   | 'parts-button'
   | 'parts-use-default'
   | 'parts-pin-diameter'
+  | 'parts-material-thickness'
   | 'pages-heading'
   | 'pages-button'
   | 'pages-paper-size'

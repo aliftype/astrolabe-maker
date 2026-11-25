@@ -185,6 +185,7 @@ parts-button =
 parts-use-default =
     .title = استخدم القيمة المبدئية
 parts-pin-diameter = قطر المحور (مم)
+parts-material-thickness = سمك اللوح (مم)
 
 ## Options for all pages
 

@@ -41,10 +41,7 @@ export type Page = {
   isBack?: boolean;
   /** Position along the model's axis for an assembled face. */
   depth?: number;
-  /**
-   * Overrides for the page's 3D part. By default, the part is a 1.5 mm solid with the page on its face, positioned
-   * where the page lies.
-   */
+  /** Extra geometry for the 3D model of a part. */
   part?: () => Partial<ModelPart>;
   /** Back of the preceding part. */
   isBackSide?: boolean;
@@ -106,8 +103,8 @@ function assembly(astrolabe: Astrolabe, parts: ((part: Astrolabe) => string)[]):
 const SIGHT_TOP = 0.01 * MM;
 
 /**
- * Centre the parts on the pivot and omit registration marks. Keep the base, retaining ring and limb together when
- * exploding the model. Show the pin slot between the washer and the projecting end of the shaft.
+ * Use the sheet thickness for all layers and centre them on the pivot. Show the first plate and its reverse. Split
+ * the pin at the slot and omit internal faces. Explode the assembly without separating the three layers of the mater.
  */
 function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
   const part = withSettings(astrolabe, { showRegistrationMarks: false, paperSize: 'letter' });
@@ -126,8 +123,9 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
   );
   const sightTops = RulePrintEngine.createAssembledSights(fonts, part);
   const isFilm = part.reteType === 'modern';
+  const thickness = part.partThickness;
   /** The sights and pin head rest on the outer face of the alidade. */
-  const onAlidade = -RulePrintEngine.ALIDADE_THICKNESS;
+  const onAlidade = -thickness;
   const slotEnd = pin.slotStart + slotLength;
   const sightHeight = RulePrintEngine.sightOf(part, part.counterChanged).size;
   return [
@@ -135,21 +133,14 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
     { shape: shaft, base: onAlidade, layer: -2, thickness: pin.slotStart },
     { shape: slottedShaft, base: onAlidade + pin.slotStart, layer: -2, thickness: slotLength },
     { shape: shaft, face: shaft, base: onAlidade + slotEnd, layer: -2, thickness: pin.length - slotEnd },
-    { shape: mater, face: mater, backFace: back, base: 0, thickness: 1.5 * MM },
-    {
-      shape: alidade,
-      face: alidade,
-      base: 0,
-      layer: -1,
-      thickness: RulePrintEngine.ALIDADE_THICKNESS,
-      facesBack: true,
-    },
+    { shape: mater, face: mater, backFace: back, base: 0, thickness },
+    { shape: alidade, face: alidade, base: 0, layer: -1, thickness, facesBack: true },
     ...RulePrintEngine.createSightParts(fonts, part).map(({ page, standsAt }) => ({
       shape: page,
       face: page,
       base: onAlidade,
       layer: -1,
-      thickness: RulePrintEngine.PLATE_THICKNESS,
+      thickness,
       facesBack: true,
       standsAt,
     })),
@@ -161,27 +152,27 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
       thickness: SIGHT_TOP,
       facesBack: true,
     },
-    { shape: ring, face: ring, base: 1.5 * MM, thickness: 1.5 * MM },
-    { shape: FrontPrintEngine.createLimbShape(fonts, part), face: limb, base: 3 * MM, thickness: 1.5 * MM },
+    { shape: ring, face: ring, base: thickness, thickness },
+    { shape: FrontPrintEngine.createLimbShape(fonts, part), face: limb, base: 2 * thickness, thickness },
     {
       shape: plate,
       face: plate,
       backFace: sideB && FrontPrintEngine.createPlate(fonts, sideB),
-      base: 1.5 * MM,
+      base: thickness,
       layer: 1,
-      thickness: 1.5 * MM,
+      thickness,
     },
     {
       shape: isFilm ? RetePrintEngine.createFilmShape(fonts, part) : rete,
       face: rete,
-      base: 3 * MM,
+      base: 2 * thickness,
       layer: 2,
-      thickness: 1.5 * MM,
+      thickness,
       isFilm,
     },
-    { shape: rule, face: rule, base: 4.5 * MM, layer: 3, thickness: 2 * MM },
-    { shape: washer, face: washer, base: 6.5 * MM, layer: 4, thickness: RulePrintEngine.PLATE_THICKNESS },
-    { shape: wedge, face: wedge, base: 8 * MM, layer: 5, thickness: wedgeHeight },
+    { shape: rule, face: rule, base: 3 * thickness, layer: 3, thickness },
+    { shape: washer, face: washer, base: 4 * thickness, layer: 4, thickness },
+    { shape: wedge, face: wedge, base: 5 * thickness, layer: 5, thickness: wedgeHeight },
   ];
 }
 
@@ -195,7 +186,9 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
       pages: [
         {
           file: 'AstrolabeAssembledFront.svg',
-          depth: 4.5 * MM,
+          get depth() {
+            return 3 * astrolabe.partThickness;
+          },
           createPage: () =>
             assembly(astrolabe, [
               (part) => FrontPrintEngine.createAssembledMater(fonts, part),
@@ -294,7 +287,6 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
         {
           file: 'AstrolabeRules.svg',
           createPage: () => RulePrintEngine.createCombinedSheet(fonts, astrolabe),
-          part: () => ({ thickness: RulePrintEngine.ALIDADE_THICKNESS }),
         },
       ],
     },
@@ -388,10 +380,10 @@ export function allPages(tabs: Tab[]): Page[] {
 
 /**
  * Returns the parts that pages draw, each where its page lies on the screen: at an offset in points to the right of
- * the first page, in the row of pages. A part is its page's solid, 1.5 mm thick, with the page on its face and the
+ * the first page, in the row of pages. A part is its page's solid, with a thickness, with the page on its face and the
  * page of its other side, if the next is one, on its back, and what the page's part has besides.
  */
-export function pageParts(pages: Page[], offsets: number[]): ModelPart[] {
+export function pageParts(pages: Page[], offsets: number[], thickness: number): ModelPart[] {
   return pages.flatMap((page, i) => {
     if (!('createPage' in page) || page.isBackSide) return [];
     const next = pages[i + 1];
@@ -401,7 +393,7 @@ export function pageParts(pages: Page[], offsets: number[]): ModelPart[] {
     return [
       {
         shape: face,
-        thickness: RulePrintEngine.PLATE_THICKNESS,
+        thickness,
         ...otherSide,
         ...part,
         face,
