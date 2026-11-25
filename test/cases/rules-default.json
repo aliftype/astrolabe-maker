@@ -1,10 +1,6 @@
 {
   "components": [
     "AstrolabeRules",
-    "AstrolabeRulesSheet",
-    "AstrolabeAlidadeSheet",
-    "AstrolabeSightsSheet",
-    "AstrolabePinsSheet",
     "AstrolabeAssembledSights",
     "AstrolabeAssembledPinFront",
     "AstrolabeAssembledPinBack"

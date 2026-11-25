@@ -294,30 +294,7 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
         {
           file: 'AstrolabeRules.svg',
           createPage: () => RulePrintEngine.createCombinedSheet(fonts, astrolabe),
-          included: () => !astrolabe.hasRulerSheetsOfTen,
           part: () => ({ thickness: RulePrintEngine.ALIDADE_THICKNESS }),
-        },
-        {
-          file: 'AstrolabeRulesSheet.svg',
-          createPage: () => RulePrintEngine.buildRulesSheet(fonts, astrolabe),
-          included: () => astrolabe.hasRulerSheetsOfTen,
-          part: () => ({ thickness: RulePrintEngine.ALIDADE_THICKNESS }),
-        },
-        {
-          file: 'AstrolabeAlidadeSheet.svg',
-          createPage: () => RulePrintEngine.buildAlidadeSheet(fonts, astrolabe, astrolabe.counterChanged),
-          included: () => astrolabe.hasRulerSheetsOfTen,
-          part: () => ({ thickness: RulePrintEngine.ALIDADE_THICKNESS }),
-        },
-        {
-          file: 'AstrolabeSightsSheet.svg',
-          createPage: () => RulePrintEngine.buildSightsSheet(fonts, astrolabe, astrolabe.counterChanged),
-          included: () => astrolabe.hasRulerSheetsOfTen,
-        },
-        {
-          file: 'AstrolabePinsSheet.svg',
-          createPage: () => RulePrintEngine.buildPinsSheet(fonts, astrolabe),
-          included: () => astrolabe.hasRulerSheetsOfTen,
         },
       ],
     },

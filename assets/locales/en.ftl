@@ -502,9 +502,6 @@ rulers-left-sight-hole-diameter = Left sight hole diameter (mm)
 rulers-same-sight-holes =
     .title = Same as the right
 rulers-right-sight-hole-diameter = Right sight hole diameter (mm)
-rulers-sheets-of-ten = Sheets of { 10 } rules and { 10 } alidades
-rulers-sheets-of-ten-tooltip =
-    .title = Draw ten rules and ten alidades, for making many astrolabes, instead of one of each
 
 ## Astrolabe Variations tab
 

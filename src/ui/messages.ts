@@ -345,8 +345,6 @@ export type MessageId =
   | 'rulers-left-sight-hole-diameter'
   | 'rulers-same-sight-holes'
   | 'rulers-right-sight-hole-diameter'
-  | 'rulers-sheets-of-ten'
-  | 'rulers-sheets-of-ten-tooltip'
   | 'variations-caption'
   | 'variations-universal'
   | 'quadrants-caption'

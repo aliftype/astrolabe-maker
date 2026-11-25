@@ -1,5 +1,5 @@
 {
-  "components": ["AstrolabeRules", "AstrolabeRulesSheet", "AstrolabeAlidadeSheet", "AstrolabeSightsSheet"],
+  "components": ["AstrolabeRules"],
   "settings": {
     "inscriptionLanguage": "ar",
     "scaleNumerals": "abjad",

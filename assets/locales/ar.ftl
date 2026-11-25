@@ -481,9 +481,6 @@ rulers-left-sight-hole-diameter = قطر ثقب الهدفة اليسرى (مم)
 rulers-same-sight-holes =
     .title = مثل اليمنى
 rulers-right-sight-hole-diameter = قطر ثقب الهدفة اليمنى (مم)
-rulers-sheets-of-ten = أوراق بعشر مساطر وعشر عضادات
-rulers-sheets-of-ten-tooltip =
-    .title = ارسم عشر مساطر وعشر عضادات، لصنع أسطرلابات كثيرة، بدل واحدة من كلٍّ منها
 
 ## Astrolabe Variations tab
 

@@ -594,8 +594,6 @@ export class Astrolabe {
 
   /** print Universal Astrolabe sheets */
   printUniversalAstrolabe: boolean;
-  /** Print ten rules and ten alidades on separate sheets or one of each on a single sheet. */
-  hasRulerSheetsOfTen: boolean;
   /** print alidadeSheet and ruleSheet counterchanged */
   counterChanged: boolean;
 
@@ -684,7 +682,6 @@ export class Astrolabe {
     this.bottomLeft = '7-shadow-square'; // 7 Shadow Square
     this.bottomRight = '10-shadow-square';
     this.printUniversalAstrolabe = false;
-    this.hasRulerSheetsOfTen = false;
     this.counterChanged = true;
 
     this.capricornRadius = (72 * this.plateDiameter) / 2.0 - this.plateGap;

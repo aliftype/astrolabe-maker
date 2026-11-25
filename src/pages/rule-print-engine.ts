@@ -22,7 +22,7 @@ import { Astrolabe } from '../astrolabe.ts';
 import { inscriptionText } from '../inscriptions.ts';
 import { toRadians } from '../math/astro-math.ts';
 import type { FontFaceSet } from '../graphics/font.ts';
-import { GraphicsContext, MM, PAGE_HEIGHT } from '../graphics/graphics-context.ts';
+import { GraphicsContext, MM } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 import { plateSides } from './front-print-engine.ts';
@@ -548,11 +548,6 @@ function buildSheet(fonts: FontFaceSet, astrolabe: Astrolabe, rows: SheetRow[]):
   return ctx.toSVG();
 }
 
-/** Returns the rows of a sheet of ten, 72 points apart from the top, each drawn with the given function. */
-function tenRows(draw: (ctx: GraphicsContext) => void, hasPivot = true): SheetRow[] {
-  return Array.from({ length: 10 }, (_, i) => [PAGE_HEIGHT - (i + 1) * 72, draw, hasPivot]);
-}
-
 function buildRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   if (astrolabe.hasSingleRule) buildSingleRule(ctx, fonts, astrolabe);
   else buildDoubleRule(ctx, fonts, astrolabe);
@@ -676,51 +671,4 @@ export function createSightParts(fonts: FontFaceSet, astrolabe: Astrolabe): { pa
     });
     return { page, standsAt: 306 + line };
   });
-}
-
-/**
- * Draws a sheet of ten alidades
- *
- * @param astrolabe the astrolabe object
- * @param counterChange flag indicating whether or not to counterchange
- * @returns returns the svg code for drawing the rules and pointers
- */
-export function buildAlidadeSheet(fonts: FontFaceSet, astrolabe: Astrolabe, counterChange: boolean): string {
-  return buildSheet(
-    fonts,
-    astrolabe,
-    tenRows((ctx) => buildAlidade(ctx, fonts, astrolabe, counterChange)),
-  );
-}
-
-/** Lay out the sights for ten alidades on one sheet. */
-export function buildSightsSheet(fonts: FontFaceSet, astrolabe: Astrolabe, counterChange: boolean): string {
-  return buildSheet(
-    fonts,
-    astrolabe,
-    tenRows((ctx) => buildSights(ctx, astrolabe, counterChange), false),
-  );
-}
-
-/** Arrange the pin hardware for ten instruments on one sheet. */
-export function buildPinsSheet(fonts: FontFaceSet, astrolabe: Astrolabe): string {
-  return buildSheet(
-    fonts,
-    astrolabe,
-    tenRows((ctx) => buildPinParts(ctx, astrolabe), false),
-  );
-}
-
-/**
- * Draws a sheet of 10 rules
- *
- * @param astrolabe the astrolabe object
- * @returns returns the svg code for drawing the rules and pointers
- */
-export function buildRulesSheet(fonts: FontFaceSet, astrolabe: Astrolabe): string {
-  return buildSheet(
-    fonts,
-    astrolabe,
-    tenRows((ctx) => buildRule(ctx, fonts, astrolabe)),
-  );
 }
