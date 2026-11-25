@@ -1424,18 +1424,27 @@ function createPages(pages: Page[]): { file: string; svg: string }[] | null {
   return drawn;
 }
 
-/** Save all pages as a ZIP. In laser mode, skip pages without parts. */
-async function exportPages(isForLaser: boolean): Promise<void> {
+/**
+ * Save all pages as a ZIP. For laser cutting, skip empty pages and offer separate SVG or DXF files or a single
+ * combined DXF.
+ */
+async function exportPages(isForLaser: boolean, isDxf: boolean, isOneFile: boolean): Promise<void> {
   const pages = createPages(allPages(TABS));
   if (!pages) return;
   let convert = (svg: string): string | null => svg;
   if (isForLaser) {
-    const [{ laserPage }] = await Promise.all([import('../graphics/laser.ts'), loadPathops()]);
-    convert = laserPage;
+    const [{ laserDxf, laserPage }] = await Promise.all([import('../graphics/laser.ts'), loadPathops()]);
+    if (isDxf && isOneFile) {
+      const dxf = laserDxf(pages.map(({ svg }) => svg));
+      if (dxf !== null) download('astrolabe-laser.dxf', new Blob([dxf], { type: 'image/vnd.dxf' }));
+      return;
+    }
+    convert = isDxf ? (svg) => laserDxf([svg]) : laserPage;
   }
   const files = pages.flatMap(({ file, svg }) => {
     const page = convert(svg);
-    return page === null ? [] : [[file, strToU8(page)] as const];
+    const name = isForLaser && isDxf ? file.replace(/\.svg$/, '.dxf') : file;
+    return page === null ? [] : [[name, strToU8(page)] as const];
   });
   const zip = zipSync(Object.fromEntries(files));
   const name = isForLaser ? 'astrolabe-laser.zip' : 'astrolabe.zip';
@@ -1444,9 +1453,17 @@ async function exportPages(isForLaser: boolean): Promise<void> {
 
 /** Start the export only when the user confirms the dialog. */
 const exportDialog = document.querySelector<HTMLDialogElement>('#export')!;
+const [exportForLaser, exportAsDxf, exportOneFile] = ['#exportForLaser', '#exportAsDxf', '#exportOneFile'].map((id) =>
+  exportDialog.querySelector<HTMLInputElement>(id)!,
+);
+// DXF is available only for laser cutting. Only DXF can combine all pages.
+exportDialog.addEventListener('change', () => {
+  exportAsDxf.disabled = !exportForLaser.checked;
+  exportOneFile.disabled = exportAsDxf.disabled || !exportAsDxf.checked;
+});
 exportDialog.addEventListener('close', () => {
   if (exportDialog.returnValue === 'export') {
-    void exportPages(document.querySelector<HTMLInputElement>('#exportForLaser')!.checked);
+    void exportPages(exportForLaser.checked, exportAsDxf.checked, exportOneFile.checked);
   }
 });
 

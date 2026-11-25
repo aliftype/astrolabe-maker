@@ -45,6 +45,40 @@ export function dashes(lines, pattern, offset) {
 }
 
 /**
+ * Returns the SVG path data of paths with each curve as straight pieces, which stay within a distance of the curve.
+ * @param {string} paths
+ * @param {number} tolerance
+ * @returns {string}
+ */
+export function flatten(paths, tolerance) {
+    let deferred4_0;
+    let deferred4_1;
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +tolerance;
+        const ptr0 = passStringToWasm0(paths, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.flatten(retptr, ptr0, len0, val2);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+        var ptr3 = r0;
+        var len3 = r1;
+        if (r3) {
+            ptr3 = 0; len3 = 0;
+            throw takeFromExternrefTable0(r2);
+        }
+        deferred4_0 = ptr3;
+        deferred4_1 = len3;
+        return getStringFromWasm0(ptr3, len3);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+        wasm.__wbindgen_export3(deferred4_0, deferred4_1, 1);
+    }
+}
+
+/**
  * Returns the SVG path data of the intersection of two sets of paths, each filled by its own rule.
  * @param {string} a
  * @param {boolean} a_is_even_odd

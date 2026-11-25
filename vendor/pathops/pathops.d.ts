@@ -7,6 +7,11 @@
 export function dashes(lines: string, pattern: Float64Array | number[], offset: number): string;
 
 /**
+ * Returns the SVG path data of paths with each curve as straight pieces, which stay within a distance of the curve.
+ */
+export function flatten(paths: string, tolerance: number): string;
+
+/**
  * Returns the SVG path data of the intersection of two sets of paths, each filled by its own rule.
  */
 export function intersect(a: string, a_is_even_odd: boolean, b: string, b_is_even_odd: boolean): string;
@@ -44,6 +49,7 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly dashes: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
+    readonly flatten: (a: number, b: number, c: number, d: number) => void;
     readonly intersect: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly linesIn: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
     readonly linesOnce: (a: number, b: number, c: number, d: number, e: number) => void;

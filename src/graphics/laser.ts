@@ -1,4 +1,4 @@
-import { dashes, intersect, linesIn, linesOnce, subtract, unite } from 'pathops';
+import { dashes, flatten, intersect, linesIn, linesOnce, subtract, unite } from 'pathops';
 import svgpath from 'svgpath';
 
 import { fmt } from './graphics-context.ts';
@@ -22,6 +22,24 @@ interface Drawing {
   clip: string | null;
 }
 
+/** Laser paths and the enclosing SVG tags for one page. */
+interface LaserDrawings {
+  svg: string;
+  root: string;
+  lines: { width: string; data: string }[];
+  areas: string;
+  parts: string;
+}
+
+/** The layers of a DXF file, with their colours in the AutoCAD Color Index: red, blue and black. */
+const DXF_LAYERS = { CUT: 1, LINES: 5, SCAN: 7 };
+
+/** Maximum curve approximation error in DXF, in millimetres. */
+const DXF_TOLERANCE = 0.01;
+
+/** Millimetres per point. */
+const MM_PER_POINT = 25.4 / 72;
+
 function attributesOf(element: string): Record<string, string> {
   return Object.fromEntries([...element.matchAll(/ ([\w:-]+)="([^"]*)"/g)].map(([, name, value]) => [name, value]));
 }
@@ -32,11 +50,11 @@ function rounded(data: string): string {
 }
 
 /**
- * Cut the outlines and holes in red. Engrave visible marks on the material in black. Skip cut edges and registration
- * marks. Engrave overlapping lines once at the greater width. Keep curves and split dashed lines into dashes. Return
- * null for pages without parts.
+ * Cut each part and hole along one closed contour. Engrave only visible marks on the material. Skip cut edges and
+ * registration marks and keep the wider of overlapping strokes. Preserve curves and expand dashes. Return null for
+ * pages without parts.
  */
-export function laserPage(page: string): string | null {
+function laserDrawings(page: string): LaserDrawings | null {
   const clipPaths = new Map(
     [...page.matchAll(CLIP_PATH)].map(([, id, parent, data, rule]) => [
       id,
@@ -127,21 +145,90 @@ export function laserPage(page: string): string | null {
   const parts = unite([cover, ...pending].join(' '), false, '', false);
   if (!parts) return null;
 
-  const elements: string[] = [];
+  const laser: LaserDrawings = { svg, root, lines: [], areas: '', parts };
   // Process wider lines first so thinner overlapping lines cannot break them up.
   let drawn = '';
   for (const [width, data] of [...engraved].sort(([a], [b]) => Number(b) - Number(a))) {
     const all = data.join(' ');
     if (width === null) {
-      const areas = intersect(all, false, parts, false);
-      if (areas) elements.push(`<path d="${rounded(areas)}" fill="${ENGRAVE_COLOR}"/>`);
+      laser.areas = intersect(all, false, parts, false);
     } else {
       // Skip cut edges and engrave overlapping line segments only once.
       const pieces = linesOnce(linesIn(all, parts, true, false, false), drawn);
-      if (pieces) elements.push(`<path d="${rounded(pieces)}" stroke="${ENGRAVE_COLOR}" stroke-width="${width}"/>`);
+      if (pieces) laser.lines.push({ width, data: pieces });
       drawn += ` ${pieces}`;
     }
   }
-  elements.push(`<path d="${rounded(parts)}" stroke="${CUT_COLOR}" stroke-width="0.1"/>`);
-  return [svg, root, ...elements, '</g>', '</svg>'].join('\n') + '\n';
+  return laser;
+}
+
+/** Export cut and engraving paths as SVG. Keep curves intact and skip empty pages. */
+export function laserPage(page: string): string | null {
+  const laser = laserDrawings(page);
+  if (!laser) return null;
+  const elements = laser.lines.map(
+    ({ width, data }) => `<path d="${rounded(data)}" stroke="${ENGRAVE_COLOR}" stroke-width="${width}"/>`,
+  );
+  if (laser.areas) elements.push(`<path d="${rounded(laser.areas)}" fill="${ENGRAVE_COLOR}"/>`);
+  elements.push(`<path d="${rounded(laser.parts)}" stroke="${CUT_COLOR}" stroke-width="0.1"/>`);
+  return [laser.svg, laser.root, ...elements, '</g>', '</svg>'].join('\n') + '\n';
+}
+
+/**
+ * Export pages side by side in one R12 DXF file in millimetres. Flatten curves and separate cuts, lines and area
+ * outlines by layer. DXF drops line widths. Return null if there are no parts.
+ */
+export function laserDxf(pages: string[]): string | null {
+  const entities: string[] = [];
+  // Combined width and maximum page height.
+  let [right, top] = [0, 0];
+  for (const page of pages) {
+    const laser = laserDrawings(page);
+    if (!laser) continue;
+    const [, , width, height] = /viewBox="([^"]*)"/.exec(laser.svg)![1].split(' ').map(Number);
+    const [dx, dy] = (/translate\(([^ ]+) ([^)]+)\)/.exec(laser.root)?.slice(1) ?? ['0', '0']).map(Number);
+    const left = right;
+    const add = (layer: keyof typeof DXF_LAYERS, data: string) => {
+      const layerAttributes = `8\n${layer}\n62\n${DXF_LAYERS[layer]}`;
+      let vertices: string[] = [];
+      const end = (isClosed: boolean) => {
+        if (vertices.length > 1) {
+          entities.push(`0\nPOLYLINE\n${layerAttributes}\n66\n1\n10\n0\n20\n0\n70\n${Number(isClosed)}`, ...vertices);
+          entities.push(`0\nSEQEND\n${layerAttributes}`);
+        }
+        vertices = [];
+      };
+      svgpath(flatten(data, DXF_TOLERANCE / MM_PER_POINT))
+        .abs()
+        .iterate((segment) => {
+          if (segment[0] !== 'L') end(segment[0] === 'Z');
+          if (segment[0] !== 'L' && segment[0] !== 'M') return;
+          // DXF uses y up.
+          const [px, py] = [left + (segment[1] + dx) * MM_PER_POINT, (height - segment[2] - dy) * MM_PER_POINT];
+          vertices.push(`0\nVERTEX\n${layerAttributes}\n10\n${fmt(px)}\n20\n${fmt(py)}`);
+        });
+      end(false);
+    };
+    add('SCAN', laser.areas);
+    for (const { data } of laser.lines) add('LINES', data);
+    add('CUT', laser.parts);
+    [right, top] = [left + width * MM_PER_POINT, Math.max(top, height * MM_PER_POINT)];
+  }
+  if (!entities.length) return null;
+  const layers = Object.entries({ 0: 7, ...DXF_LAYERS }).map(
+    ([layer, color]) => `0\nLAYER\n2\n${layer}\n70\n0\n62\n${color}\n6\nCONTINUOUS`,
+  );
+  return (
+    [
+      '0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n9\n$MEASUREMENT\n70\n1',
+      `9\n$EXTMIN\n10\n0\n20\n0\n9\n$EXTMAX\n10\n${fmt(right)}\n20\n${fmt(top)}\n0\nENDSEC`,
+      '0\nSECTION\n2\nTABLES',
+      '0\nTABLE\n2\nLTYPE\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0\n0\nENDTAB',
+      `0\nTABLE\n2\nLAYER\n70\n${layers.length}`,
+      ...layers,
+      '0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES',
+      ...entities,
+      '0\nENDSEC\n0\nEOF',
+    ].join('\n') + '\n'
+  );
 }

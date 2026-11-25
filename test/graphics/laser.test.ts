@@ -3,7 +3,7 @@ import { initSync as initPathops } from 'pathops';
 import { describe, expect, it } from 'vitest';
 
 import { GraphicsContext } from '../../src/graphics/graphics-context.ts';
-import { laserPage } from '../../src/graphics/laser.ts';
+import { laserDxf, laserPage } from '../../src/graphics/laser.ts';
 import { ROOT, loadFonts } from '../helpers.ts';
 
 const fonts = loadFonts();
@@ -211,5 +211,13 @@ describe('laserPage', () => {
     const ctx = new GraphicsContext(fonts);
     line(ctx, 0, 0, 100, 100);
     expect(laserPage(ctx.toSVG())).to.equal(null);
+  });
+});
+
+describe('laserDxf', () => {
+  it('exports pages without a root translation', () => {
+    const ctx = new GraphicsContext(fonts);
+    part(ctx, 0, 0, 100, 20);
+    expect(laserDxf([ctx.toSVG()])).to.contain('POLYLINE');
   });
 });

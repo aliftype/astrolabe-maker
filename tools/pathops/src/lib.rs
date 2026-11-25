@@ -337,3 +337,11 @@ pub fn dashes(lines: &str, pattern: &[f64], offset: f64) -> Result<String, JsErr
     let lines = BezPath::from_svg(lines)?;
     Ok(BezPath::from_iter(kurbo::dash(lines.iter(), offset, pattern)).to_svg())
 }
+
+/// Approximate each curve with straight segments within the given tolerance.
+#[wasm_bindgen]
+pub fn flatten(paths: &str, tolerance: f64) -> Result<String, JsError> {
+    let mut result = BezPath::new();
+    kurbo::flatten(BezPath::from_svg(paths)?, tolerance, |el| result.push(el));
+    Ok(result.to_svg())
+}

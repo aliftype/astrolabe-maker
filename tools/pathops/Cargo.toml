@@ -15,7 +15,17 @@ linesweeper = "0.5"
 wasm-bindgen = "0.2"
 
 [package.metadata.wasm-pack.profile.release]
-wasm-opt = ["-Oz", "--all-features"]
+# The features that rustc uses for wasm32-unknown-unknown. With --all-features, wasm-opt 133 writes a compact import
+# section, which Node.js 26 does not compile.
+wasm-opt = [
+    "-Oz",
+    "--enable-bulk-memory",
+    "--enable-multivalue",
+    "--enable-mutable-globals",
+    "--enable-nontrapping-float-to-int",
+    "--enable-reference-types",
+    "--enable-sign-ext",
+]
 
 [profile.release]
 opt-level = "z"

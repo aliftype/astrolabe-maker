@@ -536,10 +536,16 @@ dialog.info h2 {
 
 .panel :disabled,
 .panel label:has(:disabled),
+dialog.info label:has(:disabled),
 #toolbar :disabled,
 #preview .empty,
 dialog.info .version {
   color: var(--muted);
+}
+
+/* An option that depends on the option above it. */
+dialog.info .dependent {
+  margin-inline-start: 1.5em;
 }
 
 .panel select,
