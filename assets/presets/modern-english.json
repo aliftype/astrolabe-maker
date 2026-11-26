@@ -38,7 +38,7 @@
     "bottomLeft": "blank",
     "shadowSquareNumbers": "simple",
     "bottomRight": "blank",
-    "reteType": "modern",
+    "rete": "modern",
     "eclipticDivision": 1,
     "hasSignSymbols": false,
     "hasCurvedStarNames": false,

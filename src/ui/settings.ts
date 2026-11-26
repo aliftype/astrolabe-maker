@@ -2,14 +2,14 @@ import { Astrolabe, type InscriptionLanguage } from '../astrolabe.ts';
 import type { FontFaceInit } from '../graphics/font.ts';
 import { INSCRIPTION_LANGUAGES } from '../inscriptions.ts';
 import { Location } from '../location.ts';
-import { INPUT_CONTROLS, type InputControl } from './controls.ts';
+import { DRAWING_CONTROLS, type DrawingPart, INPUT_CONTROLS, type InputControl } from './controls.ts';
 import { PRESET_IDS, type Preset, type PresetId, importPreset, presetFileName } from './presets.ts';
 
 /**
  * Returns the astrolabe property read by a control's getter.
  * Uses a proxy to capture the property access.
  */
-export function settingKey(control: InputControl): keyof Astrolabe {
+export function settingKey(control: Pick<InputControl, 'get'>): keyof Astrolabe {
   let key: string | symbol = '';
   control.get(new Proxy({} as Astrolabe, { get: (_, property) => (key = property) }));
   return key as keyof Astrolabe;
@@ -77,7 +77,7 @@ function controlSetting(control: InputControl): Setting {
   };
 }
 
-/** Apply the settings in this order. */
+/** Settings shared by presets, saved files and the browser. */
 const SETTINGS: Setting[] = [
   {
     key: 'userName',
@@ -149,21 +149,35 @@ const SETTINGS: Setting[] = [
     },
   },
   ...INPUT_CONTROLS.map(controlSetting),
+  ...DRAWING_CONTROLS.map((control): Setting => ({
+    key: control.part,
+    read: (astrolabe) => control.get(astrolabe) || control.getForm(astrolabe),
+    write: (astrolabe, value) => {
+      if (typeof value !== 'string' || !value) return;
+      const builtIn = control.forms.some(([form]) => form === value);
+      const name = builtIn ? '' : value;
+      if (name !== control.get(astrolabe)) astrolabe[`${control.part}Drawing`] = undefined;
+      control.set(astrolabe, name);
+      if (builtIn) control.setForm?.(astrolabe, value);
+    },
+  })),
 ];
 
-/**
- * A font embedded in a settings file or preset, with the name used to reference it in settings and its data as a data
- * URL.
- */
+/** Embedded font or drawing, stored as a data URL and referenced by filename. */
 export interface SettingsFile {
   name: string;
+  /** Omit the part for fonts. */
+  part?: DrawingPart;
   data: string;
 }
 
 /** Extract valid embedded files from a preset or settings file. */
 export function settingsFilesOf(files: unknown): SettingsFile[] {
   return (Array.isArray(files) ? files : []).filter(
-    (file): file is SettingsFile => typeof file?.name === 'string' && typeof file.data === 'string',
+    (file): file is SettingsFile =>
+      typeof file?.name === 'string' &&
+      typeof file.data === 'string' &&
+      (file.part === undefined || DRAWING_CONTROLS.some(({ part }) => part === file.part)),
   );
 }
 
@@ -172,17 +186,18 @@ export function prefixedName(prefix: string, name: string): string {
   return name.startsWith(`${prefix}/`) ? name : `${prefix}/${name}`;
 }
 
-/**
- * Returns settings in which the names of some files, the fonts in the lists of fonts, have a prefix, as a settings file
- * or a predefined astrolabe gives its files when the app adds them.
- */
+/** Update font and drawing references to use the prefixed filenames. */
 export function withPrefix(
   settings: Record<string, unknown>,
   files: SettingsFile[],
   prefix: string,
 ): Record<string, unknown> {
   const prefixed = structuredClone(settings);
-  for (const { name } of files) {
+  for (const { name, part } of files) {
+    if (part) {
+      if (prefixed[part] === name) prefixed[part] = prefixedName(prefix, name);
+      continue;
+    }
     for (const language of INSCRIPTION_LANGUAGES) {
       const faces = prefixed[`${language}Fonts`];
       if (!Array.isArray(faces)) continue;

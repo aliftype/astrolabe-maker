@@ -4,12 +4,12 @@ import { describe, expect, it } from 'vitest';
 import { Astrolabe } from '../../src/astrolabe.ts';
 import { readReteDrawing } from '../../src/pages/rete-drawing.ts';
 import { createRete, createReteTemplate } from '../../src/pages/rete-print-engine.ts';
-import { loadFonts, parseDrawing } from '../helpers.ts';
+import { loadFonts, loadPathops, parseDrawing } from '../helpers.ts';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const INKSCAPE = 'http://www.inkscape.org/namespaces/inkscape';
 const fonts = loadFonts();
-parseDrawing(`<svg xmlns="${SVG}"/>`);
+loadPathops();
 const astrolabe = Object.assign(new Astrolabe(), { epochYear: 2026, reteType: 'modern' });
 const groupId = (label: string) => label.toLowerCase().replaceAll(' ', '-');
 const wrap = (content: string) => parseDrawing(`<svg xmlns="${SVG}" xmlns:inkscape="${INKSCAPE}">${content}</svg>`);
@@ -31,7 +31,7 @@ function withEditorMetadata(source: string): Document {
 
 describe('editor-independent drawing metadata', () => {
   it('round-trips the rete template without editor namespaces', () => {
-    const source = createReteTemplate(astrolabe);
+    const source = createReteTemplate(fonts, astrolabe);
     expect(source).not.to.match(/inkscape:|sodipodi:/);
     const document = parseDrawing(source);
     const group = document.getElementById(groupId('Rete'))!;
@@ -142,7 +142,7 @@ describe('editor-independent drawing metadata', () => {
     expect(before.nameLines.size).to.equal(17);
     expect(before.nameLines.has('altair')).to.equal(true);
     const written = (drawing: typeof before) => {
-      const instrument = Object.assign(new Astrolabe(), astrolabe, { reteDrawing: drawing, reteType: 'custom' });
+      const instrument = Object.assign(new Astrolabe(), astrolabe, { reteDrawing: drawing });
       const svg = createRete(fonts, instrument);
       expect(svg).to.include('aria-label="Altair"');
       return svg;

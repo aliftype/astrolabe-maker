@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { Astrolabe, type InscriptionLanguage, type ReteType } from '../../src/astrolabe.ts';
 import { type GraphicsContext, MM } from '../../src/graphics/graphics-context.ts';
+import { cutOutline } from '../../src/graphics/laser.ts';
 import * as SVGToolKit from '../../src/graphics/svg-tool-kit.ts';
 import { fontFor } from '../../src/graphics/font.ts';
 import { type Box, shapeText } from '../../src/graphics/text-layout.ts';
@@ -17,6 +18,7 @@ import {
   drawnArcs,
   loadFonts,
   loadKashida,
+  loadPathops,
   parseDrawing,
   uprightTexts,
   writtenTexts,
@@ -478,18 +480,99 @@ describe('RetePrintEngine', () => {
     expect(shapes.filter((shape) => hasCornerAt(shape, place))).to.have.length(0);
   });
 
-  it('restores the path for each star name when importing a template', () => {
-    const a = new Astrolabe();
-    const drawing = readReteDrawing(parseDrawing(RetePrintEngine.createReteTemplate(a)), a.plateRadius);
-    const stars = Star.getStarsList('N').filter((star) => !isOnRing(a, starPlace(a, star)));
-    expect(stars).to.have.length.above(0);
-    for (const star of stars) {
-      const starts: Point[] = [];
-      svgpath(drawing.nameLines.get(star.key)!).iterate((segment) => {
-        if (segment[0] === 'M') starts.push({ x: segment[1], y: segment[2] });
-      });
-      const place = starPlace(a, star);
-      expect(Math.hypot(starts[0].x - place.x, starts[0].y - place.y), star.key).to.be.below(5);
+  it('records each star label’s path for the template', () => {
+    const styles: Partial<Astrolabe>[] = [
+      { reteType: 'traditional-simple' },
+      { reteType: 'traditional-ornate' },
+      { reteType: 'modern' },
+      { reteType: 'modern', hasCurvedStarNames: true },
+      { reteType: 'traditional-ornate', inscriptionLanguage: 'ar' },
+      { reteType: 'modern', hasCurvedStarNames: true, inscriptionLanguage: 'ar' },
+    ];
+    for (const style of styles) {
+      const written = new Map<string, string>();
+      const page = RetePrintEngine.createRete(fonts, Object.assign(new Astrolabe(), style), written);
+      expect(written.size, JSON.stringify(style)).to.be.above(10);
+      for (const [text, line] of written) {
+        // Bounds of the rendered text outline.
+        const outline = [...page.matchAll(/<path [^>]*aria-label="([^"]*)"[^>]*>/g)].find(
+          ([, label]) => label === text,
+        )![0];
+        const [, transform] = /transform="([^"]*)"/.exec(outline) ?? [];
+        const [xs, ys]: number[][] = [[], []];
+        svgpath(/ d="([^"]*)"/.exec(outline)![1])
+          .transform(transform ?? '')
+          .iterate((_, index, x, y) => {
+            if (!index) return;
+            xs.push(x);
+            ys.push(y);
+          });
+        // Allow a margin around the bounds.
+        const isNear = ([x, y]: number[], margin: number) =>
+          x >= Math.min(...xs) - margin &&
+          x <= Math.max(...xs) + margin &&
+          y >= Math.min(...ys) - margin &&
+          y <= Math.max(...ys) + margin;
+        // Use the start and final endpoint of the path in page coordinates.
+        const ends: number[][] = [];
+        svgpath(line)
+          .translate(306, 396)
+          .abs()
+          .iterate((segment, index, x, y) => {
+            if (index === 0) ends.push([Number(segment[1]), Number(segment[2])]);
+            else ends[1] = segment[0] === 'H' ? [Number(segment[1]), y] : segment.slice(-2).map(Number);
+          });
+        // Check the midpoint closely but allow more room at the ends because bending changes how far each letter
+        // reaches.
+        const message = `${text} in ${JSON.stringify(style)}: ${JSON.stringify(ends)}`;
+        expect(isNear([(ends[0][0] + ends[1][0]) / 2, (ends[0][1] + ends[1][1]) / 2], 1), message).to.equal(true);
+        expect(
+          ends.every((end) => isNear(end, 3)),
+          message,
+        ).to.equal(true);
+      }
     }
+  });
+
+  it('reimports a path for each star label, including stretched and abbreviated names', () => {
+    loadPathops();
+    const a = Object.assign(new Astrolabe(), {
+      reteType: 'modern',
+      hasCurvedStarNames: true,
+      inscriptionLanguage: 'ar',
+    } satisfies Partial<Astrolabe>);
+    const written = new Map<string, string>();
+    RetePrintEngine.createRete(fonts, a, written);
+    const drawing = readReteDrawing(parseDrawing(RetePrintEngine.createReteTemplate(fonts, a)), a.plateRadius);
+    for (const star of Star.getStarsList('N').filter((it) => !isOnRing(a, starPlace(a, it)))) {
+      const texts = [starName('ar', star), inscriptionText('ar', 'short-stars', star.key)];
+      const isWritten = [...written.keys()].some((text) => texts.includes(text.replaceAll('\u{640}', '')));
+      expect(drawing.nameLines.has(star.key), star.key).to.equal(isWritten);
+    }
+    expect(drawing.nameLines.size).to.be.above(10);
+  });
+
+  it('reproduces the built-in rete when importing its template', () => {
+    loadPathops();
+    const a = new Astrolabe();
+    // Bounds of the path segment endpoints.
+    const bounds = (data: string) => {
+      const [xs, ys]: number[][] = [[], []];
+      svgpath(data).iterate((_, index, x, y) => {
+        if (index) {
+          xs.push(x);
+          ys.push(y);
+        }
+      });
+      return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    };
+    const drawn = bounds(
+      svgpath(cutOutline(RetePrintEngine.createRete(fonts, a)))
+        .translate(-306, -396)
+        .toString(),
+    );
+    const drawing = readReteDrawing(parseDrawing(RetePrintEngine.createReteTemplate(fonts, a)), a.plateRadius);
+    bounds(drawing.outline).forEach((value, i) => expect(value).to.be.closeTo(drawn[i], 0.01));
+    expect(drawing.nameLines.size).to.be.above(10);
   });
 });

@@ -27,7 +27,9 @@ import {
 } from './cities.ts';
 import {
   type CheckboxControl,
+  DRAWING_CONTROLS,
   type DrawingControl,
+  type DrawingPart,
   type InputControl,
   NUMERALS_CONTROLS,
   PAGES_CONTROLS,
@@ -105,14 +107,16 @@ const fonts = new FontFaceSet([
 await initBidi({ module_or_path: bidiUrl });
 await initKashida({ module_or_path: kashidaUrl });
 
-/** Store fonts by family and the custom rete in IndexedDB. */
+/** Store fonts by family and custom drawings by part in IndexedDB. */
 const database = await new Promise<IDBDatabase | undefined>((resolve) => {
   try {
-    const request = indexedDB.open('astrolabe-maker-fonts', 2);
-    request.onupgradeneeded = () => {
+    const request = indexedDB.open('astrolabe-maker-fonts', 3);
+    request.onupgradeneeded = ({ oldVersion }) => {
       const stores = request.result.objectStoreNames;
       if (!stores.contains('fonts')) request.result.createObjectStore('fonts', { keyPath: 'family' });
-      if (!stores.contains('drawings')) request.result.createObjectStore('drawings', { keyPath: 'part' });
+      // Version 2 keyed drawings by part, allowing one drawing per part.
+      if (oldVersion === 2) request.result.deleteObjectStore('drawings');
+      if (oldVersion < 3) request.result.createObjectStore('drawings', { keyPath: ['part', 'name'] });
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => resolve(undefined);
@@ -626,92 +630,149 @@ function createPlatePlaceFields(place: Location): HTMLDivElement {
   return fields;
 }
 
-/** A stored custom rete drawing: its filename and SVG text. */
 interface StoredDrawing {
-  part: 'rete';
+  part: DrawingPart;
   name: string;
   svg: string;
 }
 
-/** The custom rete drawing selector and template download button. */
-const drawingFields = document.createElement('fieldset');
-const drawingSelect = document.createElement('select');
-const drawingFile = Object.assign(document.createElement('input'), { type: 'file', accept: '.svg', hidden: true });
-const templateButton = createIconButton(downloadIcon, 'rete-drawing-download');
-const drawingLabel = localize(document.createElement('label'), 'rete-drawing-tooltip');
-drawingLabel.append(localize(document.createElement('span'), 'rete-drawing'), drawingSelect);
-const drawingRow = Object.assign(document.createElement('div'), { className: 'place' });
-drawingRow.append(drawingLabel, templateButton);
-drawingFields.append(drawingRow, drawingFile);
-let drawingControl: DrawingControl | undefined;
-/** The drawing's filename, or undefined when using the template. */
-let drawingName: string | undefined;
+/** Each part has built-in shapes, a downloadable template and a collection of SVG files keyed by filename. */
+const DRAWING_PARTS: Record<
+  DrawingPart,
+  {
+    use: (drawing?: Document) => void;
+    template: () => string;
+    file: string;
+    messages: Record<'addFile' | 'download' | 'error', MessageId>;
+    drawings: Map<string, string>;
+  }
+> = {
+  rete: {
+    use: (drawing) => (astrolabe.reteDrawing = drawing && readReteDrawing(drawing, astrolabe.plateRadius)),
+    template: () => createReteTemplate(pageFonts, astrolabe),
+    file: 'rete-template.svg',
+    messages: { addFile: 'rete-drawing-file', download: 'rete-drawing-download', error: 'rete-drawing-error' },
+    drawings: new Map(),
+  },
+};
 
-/** Show the active template or custom filename in the selector. */
-function showDrawing(): void {
-  drawingSelect.replaceChildren(
-    localize(new Option('', 'template'), 'rete-drawing-template'),
-    ...(drawingName === undefined ? [] : [new Option(drawingName, 'drawing')]),
-    localize(new Option('', ''), 'rete-drawing-file'),
-  );
-  drawingSelect.value = drawingName === undefined ? 'template' : 'drawing';
-}
-
-/**
- * Makes the custom rete from the SVG text of a drawing, and returns whether the drawing can be used. A drawing that
- * cannot be used leaves the rete as it is, and the status line states the problem.
- */
-async function useDrawing(svg: string): Promise<boolean> {
+/** Try the new SVG before replacing the part. Report failures in the status line. */
+async function useDrawing(part: DrawingPart, svg: string): Promise<boolean> {
   try {
     await loadPathops();
-    const drawing = new DOMParser().parseFromString(svg, 'image/svg+xml');
-    astrolabe.reteDrawing = readReteDrawing(drawing, astrolabe.plateRadius);
+    DRAWING_PARTS[part].use(new DOMParser().parseFromString(svg, 'image/svg+xml'));
   } catch (error) {
-    showMessage(status, 'rete-drawing-error', { message: error instanceof Error ? error.message : String(error) });
+    const message = error instanceof Error ? error.message : String(error);
+    showMessage(status, DRAWING_PARTS[part].messages.error, { message });
     return false;
   }
   showMessage(status, null);
   return true;
 }
 
-if (database) {
-  const request = database.transaction('drawings').objectStore('drawings').get('rete');
-  const stored = await new Promise<StoredDrawing | undefined>((resolve) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => resolve(undefined);
-  });
-  if (stored && (await useDrawing(stored.svg))) drawingName = stored.name;
-}
-showDrawing();
-
-drawingSelect.addEventListener('change', () => {
-  if (drawingSelect.value === '') {
-    // Keep showing the current drawing until the file loads.
-    drawingSelect.value = drawingName === undefined ? 'template' : 'drawing';
-    drawingFile.click();
-  } else if (drawingSelect.value === 'template') {
-    astrolabe.reteDrawing = undefined;
-    drawingName = undefined;
-    database?.transaction('drawings', 'readwrite').objectStore('drawings').delete('rete');
-    showDrawing();
-    changed();
+/** Restore saved drawings. If a file is missing or invalid, clear its selection and use the built-in shape. */
+async function useSelectedDrawings(): Promise<void> {
+  for (const control of DRAWING_CONTROLS) {
+    const { use, drawings } = DRAWING_PARTS[control.part];
+    const svg = drawings.get(control.get(astrolabe));
+    if (svg && (await useDrawing(control.part, svg))) continue;
+    use();
+    control.set(astrolabe, '');
   }
-});
-drawingFile.addEventListener('change', async () => {
-  const file = drawingFile.files?.[0];
-  if (!file) return;
-  const svg = await file.text();
-  drawingFile.value = '';
-  if (!(await useDrawing(svg))) return;
-  drawingName = file.name;
-  const stored: StoredDrawing = { part: 'rete', name: file.name, svg };
-  database?.transaction('drawings', 'readwrite').objectStore('drawings').put(stored);
-  showDrawing();
-  changed();
-});
-templateButton.addEventListener('click', () => {
-  download('rete-template.svg', new Blob([createReteTemplate(astrolabe)], { type: 'image/svg+xml' }));
-});
+}
+
+if (database) {
+  const request = database.transaction('drawings').objectStore('drawings').getAll();
+  const stored = await new Promise<StoredDrawing[]>((resolve) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => resolve([]);
+  });
+  for (const { part, name, svg } of stored) {
+    if (part in DRAWING_PARTS) DRAWING_PARTS[part].drawings.set(name, svg);
+  }
+}
+await useSelectedDrawings();
+
+/** Keep the selectors so the app can refresh them after importing files. */
+const drawingFields: {
+  fields: HTMLFieldSetElement;
+  control: DrawingControl;
+  show: () => void;
+  showEntries: () => void;
+}[] = [];
+
+/**
+ * Returns the fields of a control's part: a select of the built-in forms of the part, the files of its stored drawings
+ * and the entry that adds a file, in a row with the button that downloads the selected entry. A built-in form downloads
+ * as the template of a drawing in that form.
+ */
+function createDrawingFields(control: DrawingControl): HTMLFieldSetElement {
+  const { part, forms: builtIns } = control;
+  const { use, template, file, messages, drawings } = DRAWING_PARTS[part];
+  const fields = document.createElement('fieldset');
+  const select = document.createElement('select');
+  const fileInput = Object.assign(document.createElement('input'), { type: 'file', accept: '.svg', hidden: true });
+  const downloadButton = createIconButton(downloadIcon, messages.download);
+  const label = localize(document.createElement('label'), control.title);
+  label.append(localize(document.createElement('span'), control.label), select);
+  const row = Object.assign(document.createElement('div'), { className: 'place' });
+  row.append(label, downloadButton);
+  fields.append(row, fileInput);
+  const showEntries = () => {
+    select.replaceChildren(
+      ...builtIns.map(([, message]) => localize(new Option(), message)),
+      ...[...drawings.keys()].map((name) => new Option(name)),
+      localize(new Option(), messages.addFile),
+    );
+  };
+  // Select the custom file or the built-in style.
+  const show = () => {
+    const name = control.get(astrolabe);
+    if (name) select.selectedIndex = builtIns.length + [...drawings.keys()].indexOf(name);
+    else select.selectedIndex = builtIns.findIndex(([value]) => value === control.getForm(astrolabe));
+  };
+  showEntries();
+  show();
+  select.addEventListener('change', async () => {
+    const names = [...drawings.keys()];
+    const index = select.selectedIndex - builtIns.length;
+    if (index < 0) {
+      control.set(astrolabe, '');
+      control.setForm?.(astrolabe, builtIns[select.selectedIndex][0]);
+      use();
+    } else if (index < names.length) {
+      if (await useDrawing(part, drawings.get(names[index])!)) control.set(astrolabe, names[index]);
+    } else {
+      // Keep the current selection until the file loads.
+      show();
+      fileInput.click();
+      return;
+    }
+    changed();
+  });
+  fileInput.addEventListener('change', async () => {
+    const chosen = fileInput.files?.[0];
+    if (!chosen) return;
+    const svg = await chosen.text();
+    fileInput.value = '';
+    if (!(await useDrawing(part, svg))) return;
+    drawings.set(chosen.name, svg);
+    const stored: StoredDrawing = { part, name: chosen.name, svg };
+    database?.transaction('drawings', 'readwrite').objectStore('drawings').put(stored);
+    control.set(astrolabe, chosen.name);
+    showEntries();
+    changed();
+  });
+  downloadButton.addEventListener('click', async () => {
+    const name = control.get(astrolabe);
+    const svg = drawings.get(name);
+    // Use the same outline for the template and the printed part.
+    if (svg === undefined) await loadPathops();
+    download(svg === undefined ? file : name, new Blob([svg ?? template()], { type: 'image/svg+xml' }));
+  });
+  drawingFields.push({ fields, control, show, showEntries });
+  return fields;
+}
 
 function showPlatePlaces(): void {
   platePlaces.replaceChildren(...astrolabe.platePlaces.map(createPlatePlaceFields));
@@ -747,7 +808,10 @@ function refresh(): void {
     }
   }
   if (placesControl) platePlaces.disabled = addPlace.disabled = !placesControl.enabled(astrolabe);
-  if (drawingControl) drawingFields.disabled = !drawingControl.enabled(astrolabe);
+  for (const { fields, control, show } of drawingFields) {
+    fields.disabled = !control.enabled(astrolabe);
+    show();
+  }
   signatureTemplate.value = astrolabe.signatureTemplates[astrolabe.inscriptionLanguage];
   hijriAdjustment.disabled = astrolabe.calendar === 'gregory';
   // Show the cube while 3D is active.
@@ -916,8 +980,7 @@ const panels = TABS.map((tab) => {
       panel.append(locationFields, platePlaces);
       placesControl = control;
     } else if (control.kind === 'drawing') {
-      panel.append(drawingFields);
-      drawingControl = control;
+      panel.append(createDrawingFields(control));
     } else if (control.kind === 'row') {
       const row = document.createElement('div');
       row.className = 'row';
@@ -1578,17 +1641,32 @@ function dataUrl(data: BlobPart, type: string): Promise<string> {
   });
 }
 
-/** Returns the files that the settings of the astrolabe use, which a settings file holds: the fonts loaded from files. */
-async function usedFiles(): Promise<SettingsFile[]> {
+/** Collects the settings and embeds the custom fonts and drawings they use. */
+async function collectSettingsFile() {
+  const saved = collectSettings(astrolabe);
   const sources = new Set(
     Object.values(astrolabe.inscriptionFonts).flatMap((faces) => faces.map(({ source }) => source)),
   );
-  return Promise.all(
-    [...sources].flatMap((name) => {
-      const data = loadedFonts.get(name);
-      return data ? [dataUrl(data, 'application/octet-stream').then((url) => ({ name, data: url }))] : [];
-    }),
+  const fontFiles = [...sources].flatMap((name) => {
+    const data = loadedFonts.get(name);
+    return data ? [{ name, data, type: 'application/octet-stream' }] : [];
+  });
+  const drawingFiles = DRAWING_CONTROLS.flatMap(({ part, get }) => {
+    const key = get(astrolabe);
+    const data = DRAWING_PARTS[part].drawings.get(key);
+    if (!key || !data) return [];
+    // Only browser storage needs the prefix. A settings file has at most one drawing per part.
+    const name = key.slice(key.lastIndexOf('/') + 1);
+    saved.settings[part] = name;
+    return [{ name, part, data, type: 'image/svg+xml' }];
+  });
+  const files = await Promise.all(
+    [...fontFiles, ...drawingFiles].map(async ({ data, type, ...file }) => ({
+      ...file,
+      data: await dataUrl(data, type),
+    })),
   );
+  return { ...saved, files: files.length ? files : undefined };
 }
 
 /**
@@ -1596,13 +1674,25 @@ async function usedFiles(): Promise<SettingsFile[]> {
  * settings file.
  */
 async function addFiles(files: SettingsFile[], prefix: string): Promise<void> {
-  for (const { name, data } of files) addFont(prefixedName(prefix, name), await (await fetch(data)).arrayBuffer());
+  for (const { name, part, data } of files) {
+    const response = await fetch(data);
+    const prefixed = prefixedName(prefix, name);
+    if (part) {
+      const stored: StoredDrawing = { part, name: prefixed, svg: await response.text() };
+      DRAWING_PARTS[part].drawings.set(prefixed, stored.svg);
+      database?.transaction('drawings', 'readwrite').objectStore('drawings').put(stored);
+    } else {
+      addFont(prefixed, await response.arrayBuffer());
+    }
+  }
+  for (const { showEntries } of drawingFields) showEntries();
 }
 
 /** Apply the imported settings and refresh the controls. */
-function useSettings(settings: Preset['settings']): void {
+async function useSettings(settings: Preset['settings']): Promise<void> {
   const previousLanguage = astrolabe.inscriptionLanguage;
   applySettings(astrolabe, settings);
+  await useSelectedDrawings();
   // A preset or settings file can change any setting, so refresh every field.
   showSignatureFields();
   localizeFields();
@@ -1612,13 +1702,12 @@ onMenuChoice(presets, async (item) => {
   if (item === 'load') {
     settingsFile.click();
   } else if (item === 'save') {
-    const files = await usedFiles();
-    const file = JSON.stringify({ ...collectSettings(astrolabe), ...(files.length ? { files } : {}) }, null, 2);
+    const file = JSON.stringify(await collectSettingsFile(), null, 2);
     download('astrolabe-settings.json', new Blob([file], { type: 'application/json' }));
   } else {
     activePreset = await loadPreset(item as PresetId);
     await addFiles(activePreset.files, presetFileName(activePreset.id));
-    useSettings(activePreset.settings);
+    await useSettings(activePreset.settings);
   }
 });
 // Opening a settings file keeps the active preset. Save differences relative to that preset.
@@ -1634,7 +1723,7 @@ settingsFile.addEventListener('change', async () => {
     // Prefix embedded filenames with the settings filename.
     const [files, prefix] = [settingsFilesOf(contents.files), file.name.replace(/\.json$/i, '')];
     await addFiles(files, prefix);
-    useSettings(withPrefix(settings, files, prefix));
+    await useSettings(withPrefix(settings, files, prefix));
   } catch (error) {
     showMessage(status, 'menu-presets-load-error', {
       message: error instanceof Error ? error.message : String(error),
@@ -1692,7 +1781,7 @@ modelButton.addEventListener('click', () => {
 // On the first visit, wait for the drawing and font controls before loading files from the preset.
 if (savedSettings === null && activePreset.files.length) {
   await addFiles(activePreset.files, presetFileName(activePreset.id));
-  useSettings(activePreset.settings);
+  await useSettings(activePreset.settings);
 }
 refresh();
 pageTabs.select(pageTabs.saved);

@@ -224,7 +224,6 @@ export class Astrolabe {
     ['traditional-simple', 'rete-style-traditional-simple'],
     ['traditional-ornate', 'rete-style-traditional-ornate'],
     ['modern', 'rete-style-modern'],
-    ['custom', 'rete-style-custom'],
   ] as const;
   static readonly ECLIPTICDIVISIONOPTIONS = [
     [3, 'rete-ecliptic-scale-3'],
@@ -582,6 +581,12 @@ export class Astrolabe {
   eclipticDivision: EclipticDivision = 1;
   /** Parsed rete drawing. Save only the filename in settings. */
   reteDrawing?: ReteDrawing;
+  /** An empty filename selects a built-in rete. */
+  reteDrawingName = '';
+  /** Use the custom rete when available. Otherwise use the selected style. */
+  get reteForm(): ReteType | 'custom' {
+    return this.reteDrawing ? 'custom' : this.reteType;
+  }
   /** Use symbols for the zodiac signs on the rete. */
   hasSignSymbols: boolean;
   /** Curve star names on the modern rete. Stretch Arabic names to 1.5 times the width of the widest name. */

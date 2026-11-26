@@ -47,9 +47,14 @@ export function loadFonts(): FontFaceSet {
   return fonts;
 }
 
+/** Initialise pathops for imports, templates and laser exports. */
+export function loadPathops(): void {
+  initPathops({ module: readFileSync(`${ROOT}/vendor/pathops/pathops_bg.wasm`) });
+}
+
 /** Parse the SVG and initialise pathops for custom retes. */
 export function parseDrawing(svg: string): Document {
-  initPathops({ module: readFileSync(`${ROOT}/vendor/pathops/pathops_bg.wasm`) });
+  loadPathops();
   return new DOMParser().parseFromString(svg, 'image/svg+xml') as unknown as Document;
 }
 

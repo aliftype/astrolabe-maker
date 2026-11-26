@@ -162,6 +162,14 @@ function laserDrawings(page: string): LaserDrawings | null {
   return laser;
 }
 
+/**
+ * Returns the outlines that a laser cuts along on a page, as path data in the coordinates of the page's root group: the
+ * white shapes of the parts joined, with their holes. A page with no parts has none.
+ */
+export function cutOutline(page: string): string {
+  return laserDrawings(page)?.parts ?? '';
+}
+
 /** Export cut and engraving paths as SVG. Keep curves intact and skip empty pages. */
 export function laserPage(page: string): string | null {
   const laser = laserDrawings(page);

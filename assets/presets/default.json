@@ -45,7 +45,7 @@
     "bottomLeft": "12-shadow-square",
     "shadowSquareNumbers": "detailed",
     "bottomRight": "12-shadow-square",
-    "reteType": "traditional-ornate",
+    "rete": "traditional-ornate",
     "eclipticDivision": 3,
     "hasSignSymbols": false,
     "hasCurvedStarNames": false,

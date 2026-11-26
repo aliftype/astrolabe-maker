@@ -1,7 +1,6 @@
 {
   "components": ["AstrolabeRete"],
   "settings": {
-    "reteType": "custom",
     "reteDrawing": "foliate-rete-drawing.svg",
     "inscriptionLanguage": "ar",
     "scaleNumerals": "abjad",

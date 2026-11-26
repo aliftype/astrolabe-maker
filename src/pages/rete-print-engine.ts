@@ -32,6 +32,7 @@ import { toDegrees, toRadians } from '../math/astro-math.ts';
 import { type FontFaceSet, type FontFamily, fontFor } from '../graphics/font.ts';
 import { type Box, shapeText } from '../graphics/text-layout.ts';
 import { GraphicsContext, MM, PAPER_SIZES, fmt } from '../graphics/graphics-context.ts';
+import { cutOutline } from '../graphics/laser.ts';
 import { NAMES_LAYER, PLATE_EDGE, RETE_LAYER } from './rete-drawing.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
@@ -84,6 +85,12 @@ const DRAWN_RETES = new WeakMap<ReteDrawing, DrawnRete>();
 
 /** Cached bevels for custom rete drawings, keyed by the ring centre and strip radii. */
 const DRAWN_BEVELS = new WeakMap<ReteDrawing, Map<string, { strip: string; rest: string }>>();
+
+/**
+ * Record the centreline of each star label for the template, keyed by page context and label text. Coordinates are in
+ * points from the rete centre, with y down.
+ */
+const NAME_LINES = new WeakMap<GraphicsContext, Map<string, string>>();
 
 function drawnRete(astrolabe: Astrolabe): DrawnRete {
   const drawing = astrolabe.reteDrawing!;
@@ -179,14 +186,14 @@ function tracePathData(ctx: GraphicsContext, data: string): void {
  */
 function buildRete(ctx: GraphicsContext, astrolabe: Astrolabe, pointers: Point[][] = []): void {
   const plateEdge = astrolabe.plateRadius;
-  const reteType = astrolabe.reteType;
+  const { reteForm } = astrolabe;
 
   // ==================== Create Rete ====================
 
-  if (reteType === 'custom' && astrolabe.reteDrawing) {
+  if (reteForm === 'custom') {
     // Fill the bevel of the custom ecliptic ring separately.
     const { outline, hasHub } = drawnRete(astrolabe);
-    const { strip, rest } = drawnEclipticBevel(astrolabe, astrolabe.reteDrawing);
+    const { strip, rest } = drawnEclipticBevel(astrolabe, astrolabe.reteDrawing!);
     ctx.fillStyle = '#ffffff';
     tracePathData(ctx, rest);
     if (hasHub) SVGToolKit.tracePinHole(ctx);
@@ -198,30 +205,7 @@ function buildRete(ctx: GraphicsContext, astrolabe: Astrolabe, pointers: Point[]
     ctx.fillStyle = '#000000';
     tracePathData(ctx, outline);
     ctx.stroke();
-  } else if (reteType === 'custom') {
-    // With no drawing, the frame is the frame of the template. Its rim and its ring overlap, so their edges are stroked
-    // twice as wide as the other lines, and their fills leave the outer halves.
-    const bands = templateFrame(astrolabe);
-    const traceBand = ({ y, outer, inner }: FrameBand) => {
-      for (const radius of [outer, inner]) {
-        ctx.moveTo(radius, -y);
-        ctx.arc(0, -y, radius, 0, 2 * Math.PI);
-      }
-    };
-    ctx.save();
-    ctx.lineWidth = 0.2;
-    ctx.beginPath();
-    bands.forEach(traceBand);
-    ctx.stroke();
-    ctx.restore();
-    ctx.fillStyle = '#ffffff';
-    for (const band of bands) {
-      ctx.beginPath();
-      traceBand(band);
-      ctx.fill('evenodd');
-    }
-    ctx.fillStyle = '#000000';
-  } else if (reteType !== 'modern') {
+  } else if (reteForm !== 'modern') {
     const parts = indicatorLineFrame(astrolabe);
     // Double the stroke width because the fill covers the inner half. This leaves the same border as on the other
     // parts.
@@ -248,7 +232,7 @@ function buildRete(ctx: GraphicsContext, astrolabe: Astrolabe, pointers: Point[]
 
   //mark rim of rete
   // Only the modern rete needs a cutting line at the plate edge.
-  if (reteType === 'modern') {
+  if (reteForm === 'modern') {
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.beginPath();
     ctx.arc(0, 0, plateEdge, 0, 2 * Math.PI);
@@ -367,21 +351,26 @@ function templateFrame(astrolabe: Astrolabe): [rim: FrameBand, ring: FrameBand] 
 }
 
 /**
- * The custom rete template uses Frame for the guides, Stars for labelled crosses, Rete for editable shapes and Names
- * for star label paths.
+ * Custom rete template in points from the centre. Frame contains the guide circles, pin hole and centreline. Stars
+ * marks each named star with a cross. Rete and Names contain the editable outlines and label paths.
  */
-export function createReteTemplate(astrolabe: Astrolabe): string {
+export function createReteTemplate(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   const { width, height, size } = PAPER_SIZES[astrolabe.paperSize];
   const edge = astrolabe.plateRadius;
-  const bands = templateFrame(astrolabe);
-  const [rim, ring] = bands;
-  const stars = placedStars(astrolabe).map(({ star, at }) => ({
-    key: star.key,
-    label: inscriptionText('en', 'stars', star.key),
-    name: inscriptionText(astrolabe.inscriptionLanguage, 'stars', star.key),
-    x: at.x,
-    y: -at.y,
-  }));
+  const [rim, ring] = templateFrame(astrolabe);
+  const written = new Map<string, string>();
+  const page = createRete(fonts, astrolabe, written);
+  // The modern rete represents clear film.
+  const film = astrolabe.reteForm === 'modern' ? createFilmShape(fonts, astrolabe) : page;
+  const shapes = svgpath(cutOutline(film)).translate(-306, -396).round(3).toString();
+  const language = astrolabe.inscriptionLanguage;
+  const stars = placedStars(astrolabe).map(({ star, at }) => {
+    const name = inscriptionText(language, 'stars', star.key);
+    // Match both forms of the star name, ignoring inserted kashidas.
+    const texts = [name, inscriptionText(language, 'short-stars', star.key)];
+    const line = [...written].find(([text]) => texts.includes(text.replaceAll('\u{640}', '')))?.[1];
+    return { key: star.key, label: inscriptionText('en', 'stars', star.key), name, x: at.x, y: -at.y, line };
+  });
   const layer = (label: string, attributes: string, description: string, content: string[]) => [
     `<g id="${label.toLowerCase().replaceAll(' ', '-')}"${attributes}>`,
     `<title>${label}</title>`,
@@ -391,11 +380,6 @@ export function createReteTemplate(astrolabe: Astrolabe): string {
   ];
   const circle = (id: string, label: string, y: number, radius: number) =>
     `<circle id="${id}" cx="0" cy="${fmt(-y)}" r="${fmt(radius)}"><title>${label}</title></circle>`;
-  // Represent each circle with two semicircles.
-  const round = (y: number, radius: number) => {
-    const [r, cy] = [fmt(radius), fmt(-y)];
-    return `M${r} ${cy}A${r} ${r} 0 1 0 -${r} ${cy}A${r} ${r} 0 1 0 ${r} ${cy}Z`;
-  };
   const hemisphere = astrolabe.location.latHemisphere === 'S' ? 'southern' : 'northern';
   return [
     `<svg xmlns="http://www.w3.org/2000/svg"` +
@@ -443,22 +427,18 @@ export function createReteTemplate(astrolabe: Astrolabe): string {
       '',
       'The shapes of the rete. The app joins the fills and the strokes of the paths and the rectangles of this ' +
         'group into one outline. A stroke must have butt ends and miter joins.',
-      bands.map(
-        ({ y, outer, inner }) =>
-          `<path style="fill:#d3af37;fill-rule:evenodd;stroke:none" d="${round(y, outer)}${round(y, inner)}"/>`,
-      ),
+      [`<path style="fill:#b3b3b3;fill-rule:evenodd;stroke:none" d="${shapes}"/>`],
     ),
     ...layer(
       NAMES_LAYER,
       ' style="fill:none;stroke:#ff00ff;stroke-width:0.25"',
-      "One path for each star: the line that the name of the star follows on the rete. Keep each path's " +
-        'ID: for example, name-line-altair matches star-altair in the Star points group. The name reads toward the point of the path nearest ' +
-        'to the star, at the nearest place where all of the name is on the rete. A name that does not fit at 6 ' +
-        'points takes its short form, if it has one, and only a short form that does not fit is smaller. A star with ' +
-        'no path has no name.',
-      stars.map(
-        ({ key, label, x, y }) =>
-          `<path id="name-line-${key}" d="M${fmt(x + 4)} ${fmt(y)}h30"><title>${label}</title></path>`,
+      "One path for each star with a name: the line that the name of the star follows on the rete. Keep each path's " +
+        'ID: for example, name-line-altair matches star-altair in the Star points group. The name reads toward the point of the ' +
+        'path nearest to the star, at the nearest place where all of the name is on the rete. A name that does not ' +
+        'fit at 6 points takes its short form, if it has one, and only a short form that does not fit is smaller. A ' +
+        'star with no path has no name.',
+      stars.flatMap(({ key, label, line }) =>
+        line ? [`<path id="name-line-${key}" d="${line}"><title>${label}</title></path>`] : [],
       ),
     ),
     '</svg>',
@@ -936,6 +916,9 @@ function fillInkCentredText(
   ctx.rotate(-Math.atan2(isFlipped ? -along.y : along.y, isFlipped ? -along.x : along.x));
   SVGToolKit.centerText(ctx, text, shaped.width / 2 - (left + right) / 2, (top + bottom) / 2);
   ctx.restore();
+  const half = (right - left) / 2;
+  const [x0, y0, x1, y1] = [at.x - half * along.x, at.y - half * along.y, at.x + half * along.x, at.y + half * along.y];
+  NAME_LINES.get(ctx)?.set(text, `M${fmt(x0)} ${fmt(-y0)}L${fmt(x1)} ${fmt(-y1)}`);
 }
 
 /** Spread flags along the edge nearest the star. Use a circular arc for a band and a straight segment otherwise. */
@@ -1019,6 +1002,22 @@ function writeBentNameAtRadius(
   else if (side > 0) SVGToolKit.drawOutsideCircularText(ctx, name, bearing - 90, radius);
   else SVGToolKit.drawInsideCircularText(ctx, name, bearing - 90, radius);
   ctx.restore();
+  const lines = NAME_LINES.get(ctx);
+  if (!lines) return;
+  // Centre Arabic by ink bounds and other text by advance.
+  const [inkFace, inkSize] = isArabic ? [face, size] : [ctx.currentFont(), ctx.fontSize];
+  const shaped = shapeText(inkFace, name, inkSize);
+  const ink = shaped.inkBox();
+  const offset = isArabic ? 0 : (ink.left + ink.right) / 2 - shaped.width / 2;
+  const middle = radius + (side * (ink.top + ink.bottom)) / 2;
+  // Point on the ink centreline at a given distance along the baseline.
+  const at = (length: number) => {
+    const angle = toRadians(bearing - 90) + (side * (offset + length)) / radius;
+    return `${fmt(centre.x + middle * Math.cos(angle))} ${fmt(-centre.y + middle * Math.sin(angle))}`;
+  };
+  const half = (ink.right - ink.left) / 2;
+  const arc = `M${at(-half)}A${fmt(middle)} ${fmt(middle)} 0 0 ${side > 0 ? 1 : 0} ${at(half)}`;
+  lines.set(name, svgpath(arc).unarc().toString());
 }
 
 /**
@@ -1965,7 +1964,7 @@ function zodiac(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe):
   ctx.arc(0, 0, zodiacRadius, 0, 2 * Math.PI);
   ctx.stroke();
   // A framed rete has an extra circle under the sign names.
-  if (astrolabe.reteType !== 'modern') {
+  if (astrolabe.reteForm !== 'modern') {
     ctx.beginPath();
     ctx.arc(0, 0, zodiacRadius - CIRCLE_UNDER_NAMES, 0, 2 * Math.PI);
     ctx.stroke();
@@ -2059,7 +2058,7 @@ const CIRCLE_UNDER_NAMES = ECLIPTIC_RING.width - 0.5 * MM;
 
 /** Extend the names and dividers to the circle below them or, without a frame, to the inner edge. */
 function ringFloor(astrolabe: Astrolabe): number {
-  return astrolabe.reteType === 'modern' ? ECLIPTIC_RING.width : CIRCLE_UNDER_NAMES;
+  return astrolabe.reteForm === 'modern' ? ECLIPTIC_RING.width : CIRCLE_UNDER_NAMES;
 }
 
 /**
@@ -2406,6 +2405,7 @@ function drawStars(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolab
     ctx.arc(at.x, -at.y, 1, 0, 2 * Math.PI);
     ctx.fill();
     ctx.fillText(name, box.left - ink.left, -(box.bottom - ink.bottom));
+    NAME_LINES.get(ctx)?.set(name, `M${fmt(box.left)} ${fmt(-(box.top + box.bottom) / 2)}H${fmt(box.right)}`);
   });
   ctx.restore();
 }
@@ -2641,12 +2641,13 @@ function writeDrawnStarNames(
 }
 
 /**
- * Draws the rete and rules
+ * Draws the rete and rules. When generating a template, record each label path by star name.
  * @param astrolabe Astrolabe containing settings
  * @returns returns String containing SVG code for Rete printing
  */
-export function createRete(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+export function createRete(fonts: FontFaceSet, astrolabe: Astrolabe, nameLines?: Map<string, string>): string {
   const ctx = new GraphicsContext(fonts, astrolabe);
+  if (nameLines) NAME_LINES.set(ctx, nameLines);
 
   // setup
   ctx.lineWidth = 0.1;
@@ -2659,18 +2660,17 @@ export function createRete(fonts: FontFaceSet, astrolabe: Astrolabe): string {
 
   ctx.save();
   SVGToolKit.clipPinHole(ctx);
-  const { reteType } = astrolabe;
-  // The simple and the ornate retes have a frame with star pointers. The rete of a drawing has its pointers in the
-  // drawing. The custom rete with no drawing shows the stars of the template, as the modern rete shows its stars.
-  const hasPointers = reteType === 'traditional-simple' || reteType === 'traditional-ornate';
+  const { reteForm } = astrolabe;
+  // Custom outlines already include their pointers.
+  const hasPointers = reteForm === 'traditional-simple' || reteForm === 'traditional-ornate';
   const pointers = hasPointers ? placeStarPointers(ctx, fonts, astrolabe) : undefined;
   buildRete(ctx, astrolabe, pointers?.outlines);
 
   if (pointers) {
     pointers.draw();
-  } else if (reteType === 'custom' && astrolabe.reteDrawing) {
+  } else if (reteForm === 'custom') {
     writeDrawnStarNames(ctx, fonts, astrolabe, drawnRete(astrolabe));
-  } else if (reteType === 'modern' && astrolabe.hasCurvedStarNames) {
+  } else if (reteForm === 'modern' && astrolabe.hasCurvedStarNames) {
     drawStarsWithCurvedNames(ctx, fonts, astrolabe);
   } else {
     drawStars(ctx, fonts, astrolabe);

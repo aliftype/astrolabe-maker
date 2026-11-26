@@ -83,7 +83,7 @@ function retePages(fonts: FontFaceSet, astrolabe: Astrolabe): Page[] {
     createPage: () => RetePrintEngine.createRete(fonts, rete),
     // The modern rete prints on clear film.
     part: () =>
-      rete.reteType === 'modern' ? { shape: RetePrintEngine.createFilmShape(fonts, rete), isFilm: true } : {},
+      rete.reteForm === 'modern' ? { shape: RetePrintEngine.createFilmShape(fonts, rete), isFilm: true } : {},
   }));
 }
 
@@ -144,7 +144,7 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
   );
   const { washer, wedge, wedgeHeight } = pinParts;
   const sightTops = RulePrintEngine.createAssembledSights(fonts, part);
-  const isFilm = part.reteType === 'modern';
+  const isFilm = part.reteForm === 'modern';
   const thickness = part.partThickness;
   /** The sights and pin head rest on the outer face of the alidade. */
   const onAlidade = -thickness;

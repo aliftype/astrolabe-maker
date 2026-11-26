@@ -80,11 +80,25 @@ export interface PlacesControl {
   enabled: (a: Astrolabe) => boolean;
 }
 
+/** A part that accepts a custom drawing. */
+export type DrawingPart = 'rete';
+
 /**
- * The custom rete drawing selector and template download button. Both are available when the control is enabled.
+ * List built-in shapes first, then saved drawings and the option to add a file. The download button exports the
+ * current choice as SVG.
  */
 export interface DrawingControl {
   kind: 'drawing';
+  part: DrawingPart;
+  label: MessageId;
+  title: MessageId;
+  /** Built-in forms use the same names in the menu and in settings files. */
+  forms: readonly (readonly [name: string, label: MessageId])[];
+  getForm: (a: Astrolabe) => string;
+  setForm?(a: Astrolabe, form: string): void;
+  /** The selected filename, or an empty string for a built-in shape. */
+  get: (a: Astrolabe) => string;
+  set: (a: Astrolabe, name: string) => void;
   enabled: (a: Astrolabe) => boolean;
 }
 
@@ -605,14 +619,17 @@ export const BACK_CONTROLS: Control[] = [
 
 export const RETE_CONTROLS: Control[] = [
   {
-    kind: 'select',
+    kind: 'drawing',
+    part: 'rete',
     label: 'rete-style',
     title: 'rete-style-tooltip',
-    options: Astrolabe.RETEOPTIONS,
-    get: (a) => a.reteType,
-    set: (a, value: ReteType) => (a.reteType = value),
+    forms: Astrolabe.RETEOPTIONS,
+    getForm: (a) => a.reteType,
+    setForm: (a, form: ReteType) => (a.reteType = form),
+    get: (a) => a.reteDrawingName,
+    set: (a, name) => (a.reteDrawingName = name),
+    enabled: () => true,
   },
-  { kind: 'drawing', enabled: (a) => a.reteType === 'custom' },
   {
     kind: 'select',
     label: 'rete-ecliptic-scale',
@@ -633,7 +650,7 @@ export const RETE_CONTROLS: Control[] = [
     title: 'rete-curved-star-names-tooltip',
     get: (a) => a.hasCurvedStarNames,
     set: (a, v) => (a.hasCurvedStarNames = v),
-    enabled: (a) => a.reteType === 'modern',
+    enabled: (a) => a.reteForm === 'modern',
   },
 ];
 
@@ -751,8 +768,8 @@ export const QUADRANT_CONTROLS: Control[] = [
   },
 ];
 
-/** Select, checkbox and number controls from the general settings and all tabs, including those in rows */
-export const INPUT_CONTROLS: InputControl[] = [
+/** The controls of the general settings and all tabs, including those in rows. */
+const CONTROLS = [
   ...SIGNATURE_CONTROLS,
   ...NUMERALS_CONTROLS,
   ...PARTS_CONTROLS,
@@ -765,11 +782,16 @@ export const INPUT_CONTROLS: InputControl[] = [
   ...RULERS_CONTROLS,
   ...VARIATIONS_CONTROLS,
   ...QUADRANT_CONTROLS,
-]
-  .flatMap((control) => (control.kind === 'row' ? control.controls : [control]))
+].flatMap((control) => (control.kind === 'row' ? control.controls : [control]));
+
+/** Include controls inside rows. */
+export const INPUT_CONTROLS: InputControl[] = CONTROLS
   // Apply sameAs first. Unchecking it can reset the field, so restore the saved value afterwards.
   .flatMap((control) => (control.kind === 'number' && control.sameAs ? [control.sameAs, control] : [control]))
   .filter(
     (control): control is InputControl =>
       control.kind === 'select' || control.kind === 'checkbox' || control.kind === 'number',
   );
+
+/** Drawing selectors across all tabs. */
+export const DRAWING_CONTROLS = CONTROLS.filter((control): control is DrawingControl => control.kind === 'drawing');
