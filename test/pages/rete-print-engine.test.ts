@@ -10,7 +10,7 @@ import { type Box, shapeText } from '../../src/graphics/text-layout.ts';
 import { inscriptionText } from '../../src/inscriptions.ts';
 import { insertKashida } from '../../src/kashida.ts';
 import * as AstroMath from '../../src/math/astro-math.ts';
-import { readReteDrawing } from '../../src/pages/rete-drawing.ts';
+import { readReteDrawing } from '../../src/pages/drawing.ts';
 import * as RetePrintEngine from '../../src/pages/rete-print-engine.ts';
 import { Star } from '../../src/star.ts';
 import {

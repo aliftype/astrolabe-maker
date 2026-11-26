@@ -325,6 +325,16 @@ front-limb-shape-tooltip =
     .title = Select the astrolabe's shape
 front-limb-shape-classic = Classic
 front-limb-shape-octagonal = Octagonal
+front-throne-drawing = Throne shape
+front-throne-drawing-tooltip =
+    .title = Select a custom drawing of the throne
+front-throne-drawing-template = Auto
+front-throne-drawing-file = Add a file…
+front-throne-drawing-download =
+    .title = Download the throne template
+# Variables:
+#   $message (String) - why the drawing cannot be used
+front-throne-drawing-error = The drawing cannot be used: { $message }
 front-hour-scale = Limb hour scale
 front-hour-scale-tooltip =
     .title = Select hour markings

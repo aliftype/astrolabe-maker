@@ -67,6 +67,11 @@ export interface ReteDrawing {
   nameLines: Map<string, string>;
 }
 
+/** Custom throne outline in points from the mater centre, with y down. */
+export interface ThroneDrawing {
+  outline: string;
+}
+
 /** Abjad form for each scale numbering style. */
 const ABJAD_FORMS: Partial<Record<ScaleNumerals, AbjadForm>> = {
   abjad: 'full',
@@ -473,6 +478,14 @@ export class Astrolabe {
   showThrone: boolean;
   /** selects shape of mater and throne */
   shapeOption: ShapeOption;
+  /** Parsed throne drawing. Save only the filename in settings. */
+  throneDrawing?: ThroneDrawing;
+  /** An empty filename means the throne follows the limb shape. */
+  throneDrawingName = '';
+  /** Use the custom throne when available. Otherwise follow the limb. */
+  get throneForm(): ShapeOption | 'custom' {
+    return this.throneDrawing ? 'custom' : this.shapeOption;
+  }
   /** Use zodiac symbols on ecliptic instead of labels */
   zodiacSymbols: boolean;
   /** Limb hour markings: Roman numerals, digits, Latin letters, or none. */

@@ -15,7 +15,8 @@ import {
   replaceFamily,
 } from '../graphics/font.ts';
 import { PAPER_SIZES } from '../graphics/graphics-context.ts';
-import { readReteDrawing } from '../pages/rete-drawing.ts';
+import { readReteDrawing, readThroneDrawing } from '../pages/drawing.ts';
+import { createThroneTemplate } from '../pages/front-print-engine.ts';
 import { createReteTemplate } from '../pages/rete-print-engine.ts';
 import {
   type City,
@@ -652,6 +653,17 @@ const DRAWING_PARTS: Record<
     template: () => createReteTemplate(pageFonts, astrolabe),
     file: 'rete-template.svg',
     messages: { addFile: 'rete-drawing-file', download: 'rete-drawing-download', error: 'rete-drawing-error' },
+    drawings: new Map(),
+  },
+  throne: {
+    use: (drawing) => (astrolabe.throneDrawing = drawing && readThroneDrawing(drawing, astrolabe.materRadius)),
+    template: () => createThroneTemplate(pageFonts, astrolabe),
+    file: 'throne-template.svg',
+    messages: {
+      addFile: 'front-throne-drawing-file',
+      download: 'front-throne-drawing-download',
+      error: 'front-throne-drawing-error',
+    },
     drawings: new Map(),
   },
 };

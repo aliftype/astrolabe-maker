@@ -1,0 +1,4 @@
+{
+  "components": ["AstrolabeMater", "AstrolabeRing", "AstrolabeLimb", "AstrolabeBack"],
+  "settings": { "throneDrawing": "throne-drawing.svg" }
+}

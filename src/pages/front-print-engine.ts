@@ -18,6 +18,7 @@
  * Ported from https://github.com/wymarc/astrolabe-generator/blob/c351afa/src/main/java/com/wymarc/astrolabe/generator/printengines/postscript/FrontPrintEngine.java
  */
 
+import svgpath from 'svgpath';
 import { Astrolabe } from '../astrolabe.ts';
 import type { InscriptionMessages } from '../inscription-messages.ts';
 import { formatDigits, inscriptionText } from '../inscriptions.ts';
@@ -35,9 +36,11 @@ import {
 } from '../math/astro-math.ts';
 import { type FontFaceSet, type FontFamily, fontFor, withVariations } from '../graphics/font.ts';
 import { type ShapedText, shapeText } from '../graphics/text-layout.ts';
-import { GraphicsContext } from '../graphics/graphics-context.ts';
+import { GraphicsContext, fmt } from '../graphics/graphics-context.ts';
+import { cutOutline } from '../graphics/laser.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
+import { MATER_EDGE, THRONE_LAYER, templateDrawing, templateLayer } from './drawing.ts';
 
 /** Translate a plate label in the inscription language. */
 function plateWord(astrolabe: Astrolabe, word: InscriptionMessages['plate'], args?: Record<string, string | number>) {
@@ -1960,18 +1963,6 @@ function drawPlateOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.stroke();
 }
 
-/** Match the throne to the mater shape. */
-function drawThrone(ctx: GraphicsContext, astrolabe: Astrolabe): void {
-  if (!astrolabe.showThrone) return;
-  ctx.save();
-  if (astrolabe.shapeOption === 'octagonal') {
-    SVGToolKit.buildMaterThrone2(ctx, astrolabe);
-  } else {
-    SVGToolKit.buildMaterThrone(ctx, astrolabe);
-  }
-  ctx.restore();
-}
-
 /**
  * Returns the SVG of the front of the mater's back plate: its outline with the throne, the nauticum or a horizons plate
  * in the womb, and the pivot. The ring and the limb, made separately, are joined on top of it.
@@ -1986,7 +1977,7 @@ export function createMater(fonts: FontFaceSet, astrolabe: Astrolabe): string {
 
   ctx.save();
   SVGToolKit.clipPinHole(ctx);
-  drawThrone(ctx, astrolabe);
+  SVGToolKit.buildThrone(ctx, astrolabe);
   ctx.save();
   SVGToolKit.drawMaterOutline(ctx, astrolabe, true);
   ctx.restore();
@@ -2035,7 +2026,7 @@ function drawLimb(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe
   ctx.save();
   // Keep the limb and throne outside the plate circle.
   SVGToolKit.clipOutside(ctx, () => traceLimbEdge(ctx, astrolabe));
-  drawThrone(ctx, astrolabe);
+  SVGToolKit.buildThrone(ctx, astrolabe);
   ctx.save();
   buildMaterLimb(ctx, fonts, astrolabe);
   ctx.restore();
@@ -2061,12 +2052,46 @@ export function createRing(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   return ctx.toSVG();
 }
 
+/**
+ * Custom throne template in points from the mater centre. Frame contains the mater outline, inner rim and centreline.
+ * Throne contains the editable outline.
+ */
+export function createThroneTemplate(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+  const { materRadius, innerLimbRadius } = astrolabe;
+  const circle = (id: string, label: string, radius: number) =>
+    `<circle id="${id}" cx="0" cy="0" r="${fmt(radius)}"><title>${label}</title></circle>`;
+  const ctx = new GraphicsContext(fonts, astrolabe);
+  SVGToolKit.buildThrone(ctx, astrolabe);
+  const shape = svgpath(cutOutline(ctx.toSVG())).round(3).toString();
+  return templateDrawing(astrolabe.paperSize, [
+    ...templateLayer(
+      'Frame',
+      ' style="fill:none;stroke:#808080;stroke-width:0.25"',
+      'The circles and the middle line of the mater, in points from its centre. The app takes the centre of the ' +
+        'mater and the scale of the drawing from the circle of its outer edge.',
+      [
+        circle(MATER_EDGE, 'Mater, outer edge', materRadius),
+        circle('frame-limb-inner', 'Limb, inner edge', innerLimbRadius),
+        `<path id="frame-middle-line" d="M0 ${fmt(-(materRadius + 100))}V${fmt(materRadius)}"><title>Middle line</title></path>`,
+      ],
+    ),
+    ...templateLayer(
+      THRONE_LAYER,
+      '',
+      'The shapes of the throne. The app joins the fills and the strokes of the paths and the rectangles of this ' +
+        'group into one outline. A stroke must have butt ends and miter joins. The hole for the shackle is a hole in ' +
+        'a shape. The mater covers the part of the throne inside its outer edge.',
+      [`<path style="fill:#b3b3b3;fill-rule:evenodd;stroke:none" d="${shape}"/>`],
+    ),
+  ]);
+}
+
 /** Mask the parts below the ring. Omit the seam where the throne meets the ring. */
 function drawRing(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.save();
   // Clip the throne to the outside of the ring.
   SVGToolKit.clipOutside(ctx, () => traceWombOutline(ctx, astrolabe));
-  drawThrone(ctx, astrolabe);
+  SVGToolKit.buildThrone(ctx, astrolabe);
   ctx.restore();
   traceWombOutline(ctx, astrolabe);
   traceMaterOutline(ctx, astrolabe);
@@ -2120,7 +2145,7 @@ export function createLimbShape(fonts: FontFaceSet, astrolabe: Astrolabe): strin
   ctx.translate(306, 396);
   ctx.lineWidth = 0.1;
 
-  drawThrone(ctx, astrolabe);
+  SVGToolKit.buildThrone(ctx, astrolabe);
   traceLimbEdge(ctx, astrolabe);
   traceMaterOutline(ctx, astrolabe);
   ctx.fillStyle = '#ffffff';

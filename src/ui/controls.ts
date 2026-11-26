@@ -81,7 +81,7 @@ export interface PlacesControl {
 }
 
 /** A part that accepts a custom drawing. */
-export type DrawingPart = 'rete';
+export type DrawingPart = 'rete' | 'throne';
 
 /**
  * List built-in shapes first, then saved drawings and the option to add a file. The download button exports the
@@ -252,6 +252,17 @@ export const FRONT_CONTROLS: Control[] = [
     options: Astrolabe.SHAPEOPTIONS,
     get: (a) => a.shapeOption,
     set: (a, value: ShapeOption) => (a.shapeOption = value),
+  },
+  {
+    kind: 'drawing',
+    part: 'throne',
+    label: 'front-throne-drawing',
+    title: 'front-throne-drawing-tooltip',
+    forms: [['auto', 'front-throne-drawing-template']],
+    getForm: () => 'auto',
+    get: (a) => a.throneDrawingName,
+    set: (a, name) => (a.throneDrawingName = name),
+    enabled: (a) => a.showThrone,
   },
   {
     kind: 'select',

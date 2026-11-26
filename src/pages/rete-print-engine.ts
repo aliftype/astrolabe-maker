@@ -31,9 +31,9 @@ import * as AstroMath from '../math/astro-math.ts';
 import { toDegrees, toRadians } from '../math/astro-math.ts';
 import { type FontFaceSet, type FontFamily, fontFor } from '../graphics/font.ts';
 import { type Box, shapeText } from '../graphics/text-layout.ts';
-import { GraphicsContext, MM, PAPER_SIZES, fmt } from '../graphics/graphics-context.ts';
+import { GraphicsContext, MM, fmt } from '../graphics/graphics-context.ts';
 import { cutOutline } from '../graphics/laser.ts';
-import { NAMES_LAYER, PLATE_EDGE, RETE_LAYER } from './rete-drawing.ts';
+import { NAMES_LAYER, PLATE_EDGE, RETE_LAYER, templateDrawing, templateLayer } from './drawing.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 import * as ZodiacSigns from '../graphics/zodiac-signs.ts';
@@ -166,21 +166,6 @@ function drawnRete(astrolabe: Astrolabe): DrawnRete {
   return drawn;
 }
 
-/** Trace straight and curved SVG segments. */
-function tracePathData(ctx: GraphicsContext, data: string): void {
-  ctx.beginPath();
-  svgpath(data)
-    .abs()
-    .iterate((segment) => {
-      if (segment[0] === 'M') ctx.moveTo(segment[1], segment[2]);
-      else if (segment[0] === 'L') ctx.lineTo(segment[1], segment[2]);
-      else if (segment[0] === 'Q') ctx.quadraticCurveTo(segment[1], segment[2], segment[3], segment[4]);
-      else if (segment[0] === 'C') {
-        ctx.bezierCurveTo(segment[1], segment[2], segment[3], segment[4], segment[5], segment[6]);
-      } else if (segment[0] === 'Z') ctx.closePath();
-    });
-}
-
 /**
  * Draws the Rete outlines, the frame's with the outlines of its star pointers, which are filled afterwards
  */
@@ -195,15 +180,18 @@ function buildRete(ctx: GraphicsContext, astrolabe: Astrolabe, pointers: Point[]
     const { outline, hasHub } = drawnRete(astrolabe);
     const { strip, rest } = drawnEclipticBevel(astrolabe, astrolabe.reteDrawing!);
     ctx.fillStyle = '#ffffff';
-    tracePathData(ctx, rest);
+    ctx.beginPath();
+    SVGToolKit.tracePathData(ctx, rest);
     if (hasHub) SVGToolKit.tracePinHole(ctx);
     ctx.fill('evenodd');
     ctx.className = 'bevel';
-    tracePathData(ctx, strip);
+    ctx.beginPath();
+    SVGToolKit.tracePathData(ctx, strip);
     ctx.fill();
     ctx.className = null;
     ctx.fillStyle = '#000000';
-    tracePathData(ctx, outline);
+    ctx.beginPath();
+    SVGToolKit.tracePathData(ctx, outline);
     ctx.stroke();
   } else if (reteForm !== 'modern') {
     const parts = indicatorLineFrame(astrolabe);
@@ -355,7 +343,6 @@ function templateFrame(astrolabe: Astrolabe): [rim: FrameBand, ring: FrameBand] 
  * marks each named star with a cross. Rete and Names contain the editable outlines and label paths.
  */
 export function createReteTemplate(fonts: FontFaceSet, astrolabe: Astrolabe): string {
-  const { width, height, size } = PAPER_SIZES[astrolabe.paperSize];
   const edge = astrolabe.plateRadius;
   const [rim, ring] = templateFrame(astrolabe);
   const written = new Map<string, string>();
@@ -371,21 +358,11 @@ export function createReteTemplate(fonts: FontFaceSet, astrolabe: Astrolabe): st
     const line = [...written].find(([text]) => texts.includes(text.replaceAll('\u{640}', '')))?.[1];
     return { key: star.key, label: inscriptionText('en', 'stars', star.key), name, x: at.x, y: -at.y, line };
   });
-  const layer = (label: string, attributes: string, description: string, content: string[]) => [
-    `<g id="${label.toLowerCase().replaceAll(' ', '-')}"${attributes}>`,
-    `<title>${label}</title>`,
-    ...(description ? [`<desc>${description}</desc>`] : []),
-    ...content,
-    '</g>',
-  ];
   const circle = (id: string, label: string, y: number, radius: number) =>
     `<circle id="${id}" cx="0" cy="${fmt(-y)}" r="${fmt(radius)}"><title>${label}</title></circle>`;
   const hemisphere = astrolabe.location.latHemisphere === 'S' ? 'southern' : 'northern';
-  return [
-    `<svg xmlns="http://www.w3.org/2000/svg"` +
-      ` width="${size[0]}" height="${size[1]}"` +
-      ` viewBox="${fmt(-width / 2)} ${fmt(-height / 2)} ${fmt(width)} ${fmt(height)}">`,
-    ...layer(
+  return templateDrawing(astrolabe.paperSize, [
+    ...templateLayer(
       'Frame',
       ' style="fill:none;stroke:#808080;stroke-width:0.25"',
       'The circles and the middle line of the frame of the rete, in points from the pole of the rete. The app takes ' +
@@ -399,13 +376,13 @@ export function createReteTemplate(fonts: FontFaceSet, astrolabe: Astrolabe): st
         `<path id="frame-middle-line" d="M${fmt(-edge)} 0H${fmt(edge)}"><title>Middle line</title></path>`,
       ],
     ),
-    ...layer(
+    ...templateLayer(
       'Stars',
       '',
       `The stars of the ${hemisphere} rete at the epoch ${astrolabe.epochYear}. The node in the middle of each cross ` +
         'is the star.',
       [
-        ...layer(
+        ...templateLayer(
           'Star points',
           ' style="fill:none;stroke:#00a0ff;stroke-width:0.25"',
           '',
@@ -414,7 +391,7 @@ export function createReteTemplate(fonts: FontFaceSet, astrolabe: Astrolabe): st
               `<path id="star-${key}" transform="translate(${fmt(x)} ${fmt(y)})" d="M-4 0H0 4M0-4V0 4"><title>${label}</title></path>`,
           ),
         ),
-        ...layer(
+        ...templateLayer(
           'Star names',
           ' style="font-size:6px;font-family:serif;fill:#00a0ff;stroke:none"',
           '',
@@ -422,14 +399,14 @@ export function createReteTemplate(fonts: FontFaceSet, astrolabe: Astrolabe): st
         ),
       ],
     ),
-    ...layer(
+    ...templateLayer(
       RETE_LAYER,
       '',
       'The shapes of the rete. The app joins the fills and the strokes of the paths and the rectangles of this ' +
         'group into one outline. A stroke must have butt ends and miter joins.',
       [`<path style="fill:#b3b3b3;fill-rule:evenodd;stroke:none" d="${shapes}"/>`],
     ),
-    ...layer(
+    ...templateLayer(
       NAMES_LAYER,
       ' style="fill:none;stroke:#ff00ff;stroke-width:0.25"',
       "One path for each star with a name: the line that the name of the star follows on the rete. Keep each path's " +
@@ -441,9 +418,7 @@ export function createReteTemplate(fonts: FontFaceSet, astrolabe: Astrolabe): st
         line ? [`<path id="name-line-${key}" d="${line}"><title>${label}</title></path>`] : [],
       ),
     ),
-    '</svg>',
-    '',
-  ].join('\n');
+  ]);
 }
 
 /** Bearing in degrees clockwise from the top. */

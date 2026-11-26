@@ -596,15 +596,7 @@ export function createPlate(fonts: FontFaceSet, astrolabe: Astrolabe): string {
 
   ctx.save();
   SVGToolKit.clipPinHole(ctx);
-  if (astrolabe.showThrone) {
-    ctx.save();
-    if (astrolabe.shapeOption === 'octagonal') {
-      SVGToolKit.buildMaterThrone2(ctx, astrolabe);
-    } else {
-      SVGToolKit.buildMaterThrone(ctx, astrolabe);
-    }
-    ctx.restore();
-  }
+  SVGToolKit.buildThrone(ctx, astrolabe);
 
   // Build the limb
   ctx.save();

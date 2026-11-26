@@ -1,7 +1,8 @@
 import { strokeOutline, unite } from 'pathops';
 import svgpath from 'svgpath';
 
-import type { ReteDrawing } from '../astrolabe.ts';
+import type { PaperSize, ReteDrawing, ThroneDrawing } from '../astrolabe.ts';
+import { PAPER_SIZES, fmt } from '../graphics/graphics-context.ts';
 
 export const RETE_LAYER = 'Rete';
 
@@ -9,6 +10,34 @@ export const NAMES_LAYER = 'Names';
 
 /** Reference circle for the plate edge, centred on the rete pole. */
 export const PLATE_EDGE = 'frame-rim-outer';
+
+export const THRONE_LAYER = 'Throne';
+
+/** Reference circle for the outer edge of the mater. */
+export const MATER_EDGE = 'frame-mater';
+
+export function templateLayer(label: string, attributes: string, description: string, content: string[]): string[] {
+  return [
+    `<g id="${label.toLowerCase().replaceAll(' ', '-')}"${attributes}>`,
+    `<title>${label}</title>`,
+    ...(description ? [`<desc>${description}</desc>`] : []),
+    ...content,
+    '</g>',
+  ];
+}
+
+/** Centre the template origin on the selected paper size. */
+export function templateDrawing(paperSize: PaperSize, lines: string[]): string {
+  const { width, height, size } = PAPER_SIZES[paperSize];
+  return [
+    '<svg xmlns="http://www.w3.org/2000/svg"' +
+      ` width="${size[0]}" height="${size[1]}"` +
+      ` viewBox="${fmt(-width / 2)} ${fmt(-height / 2)} ${fmt(width)} ${fmt(height)}">`,
+    ...lines,
+    '</svg>',
+    '',
+  ].join('\n');
+}
 
 /** Returns a star guide's key from its ID, or its name from its SVG title. */
 function drawingLabel(element: Element): string | null {
@@ -36,26 +65,30 @@ function styleOf(element: Element, property: string): string | null {
 }
 
 /**
- * Merge the fills and strokes of Rete paths and rectangles into one outline. Identify stars in Names by ID or SVG
- * title. Use the plate circle for the pole and scale. Read paint from each element's own style.
+ * Merge paths and rectangles into one outline, reading paint from each element. Measure in points from the reference
+ * circle's centre. Identify stars in Names by ID or SVG title.
  */
-export function readReteDrawing(drawing: Document, plateEdge: number): ReteDrawing {
+function readDrawing(
+  drawing: Document,
+  shapesLayer: string,
+  { id: edgeId, radius: edgeRadius }: { id: string; radius: number },
+): { outline: string; shapes: string[]; lines: Map<string, string> } {
   if (drawing.documentElement?.localName !== 'svg' || drawing.getElementsByTagName('parsererror').length) {
     throw new Error('Invalid SVG file');
   }
-  // The outlines of the fills and of the strokes of the rete, and the lines of the names, in the drawing's units.
+  // Outlines of the shape fills and strokes.
   const shapes: string[] = [];
   const lines = new Map<string, string>();
   const found: { edge?: { x: number; y: number; radius: number } } = {};
-  // Reads an element with its enclosing groups' transforms and its Rete or Names group.
+  // Apply the enclosing transforms and track the part or Names group.
   const read = (element: Element, outer: string, layer: string | null) => {
     const transforms = `${outer} ${element.getAttribute('transform') ?? ''}`;
     const [id, label] = [element.getAttribute('id'), drawingLabel(element)];
     const number = (name: string) => Number(element.getAttribute(name) ?? 0);
-    if (element.localName === 'circle' && id === PLATE_EDGE) {
+    if (element.localName === 'circle' && id === edgeId) {
       found.edge = { x: number('cx'), y: number('cy'), radius: number('r') };
     } else if (element.localName === 'svg' || element.localName === 'g') {
-      const group = [RETE_LAYER, NAMES_LAYER, 'Frame', 'Stars', 'Star points', 'Star names'].find(
+      const group = [RETE_LAYER, NAMES_LAYER, THRONE_LAYER, 'Frame', 'Stars', 'Star points', 'Star names'].find(
         (name) => id === name.toLowerCase().replaceAll(' ', '-'),
       );
       const inner = group ?? layer;
@@ -70,7 +103,7 @@ export function readReteDrawing(drawing: Document, plateEdge: number): ReteDrawi
           .transform(transforms)
           .toString(),
       );
-    } else if (layer === RETE_LAYER && (element.localName === 'path' || element.localName === 'rect')) {
+    } else if (layer === shapesLayer && (element.localName === 'path' || element.localName === 'rect')) {
       if (number('rx') || number('ry')) throw new Error(`The rectangle ${id} has round corners`);
       const [x, y, width, height] = [number('x'), number('y'), number('width'), number('height')];
       const shape =
@@ -102,19 +135,34 @@ export function readReteDrawing(drawing: Document, plateEdge: number): ReteDrawi
   };
   read(drawing.documentElement, '', null);
   const { edge } = found;
-  if (!edge || !(edge.radius > 0)) throw new Error(`Missing reference circle ${PLATE_EDGE}`);
-  if (!shapes.length) throw new Error(`Group ${RETE_LAYER} contains no shapes`);
+  if (!edge || !(edge.radius > 0)) throw new Error(`Missing reference circle ${edgeId}`);
+  if (!shapes.length) throw new Error(`Group ${shapesLayer} contains no shapes`);
 
-  // Returns path data of the drawing in points from the pole.
+  // Convert paths to points relative to the reference circle's centre.
   const inPoints = (data: string) =>
     svgpath(data)
       .translate(-edge.x, -edge.y)
-      .scale(plateEdge / edge.radius)
+      .scale(edgeRadius / edge.radius)
       .round(3)
       .toString();
   return {
     outline: inPoints(unite(shapes.join(' '), false, '', false)),
     shapes: shapes.map(inPoints),
-    nameLines: new Map([...lines].map(([star, data]) => [star, inPoints(data)])),
+    lines: new Map([...lines].map(([label, data]) => [label, inPoints(data)])),
   };
+}
+
+/**
+ * Returns the rete of a drawing for a plate's edge of a radius in points: the shapes of the Rete group, and the line of
+ * the name of each star in the Names group. The circle of the plate's edge gives the pole of the rete and the scale of
+ * the drawing.
+ */
+export function readReteDrawing(drawing: Document, plateEdge: number): ReteDrawing {
+  const { outline, shapes, lines } = readDrawing(drawing, RETE_LAYER, { id: PLATE_EDGE, radius: plateEdge });
+  return { outline, shapes, nameLines: lines };
+}
+
+/** Scale the custom throne to the specified mater radius in points. */
+export function readThroneDrawing(drawing: Document, materRadius: number): ThroneDrawing {
+  return { outline: readDrawing(drawing, THRONE_LAYER, { id: MATER_EDGE, radius: materRadius }).outline };
 }

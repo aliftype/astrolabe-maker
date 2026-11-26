@@ -12,6 +12,7 @@
     "abjadVariant": "mashriqi",
     "calendar": "islamic-umalqura",
     "showThrone": true,
+    "throne": "auto",
     "shapeOption": "classic",
     "zodiacSymbols": false,
     "showRegistrationMarks": true,

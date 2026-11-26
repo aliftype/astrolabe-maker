@@ -18,6 +18,8 @@
  * Ported from https://github.com/wymarc/astrolabe-generator/blob/c351afa/src/main/java/com/wymarc/astrolabe/generator/printengines/postscript/util/EPSToolKit.java
  */
 
+import svgpath from 'svgpath';
+
 import type { Astrolabe } from '../astrolabe.ts';
 import { toRadians } from '../math/astro-math.ts';
 import { type FontFaceSet, type FontFamily, fontFor } from './font.ts';
@@ -598,15 +600,49 @@ export function buildMaterThrone2(ctx: GraphicsContext, astrolabe: Astrolabe): v
   // ================ Draw Throne =================
 }
 
-/**
- * Clips what is drawn next, until the state is restored, to outside the throne that goes with the shape of the mater,
- * if the astrolabe has one.
- */
+/** Append the SVG segments to the current path. */
+export function tracePathData(ctx: GraphicsContext, data: string): void {
+  svgpath(data)
+    .abs()
+    .iterate((segment) => {
+      if (segment[0] === 'M') ctx.moveTo(segment[1], segment[2]);
+      else if (segment[0] === 'L') ctx.lineTo(segment[1], segment[2]);
+      else if (segment[0] === 'Q') ctx.quadraticCurveTo(segment[1], segment[2], segment[3], segment[4]);
+      else if (segment[0] === 'C') {
+        ctx.bezierCurveTo(segment[1], segment[2], segment[3], segment[4], segment[5], segment[6]);
+      } else if (segment[0] === 'Z') ctx.closePath();
+    });
+}
+
+/** Draw the custom throne outline and leave the holes open. */
+function buildCustomThrone(ctx: GraphicsContext, outline: string, isBack: boolean): void {
+  if (isBack) ctx.scale(-1, 1);
+  ctx.beginPath();
+  tracePathData(ctx, outline);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.fillStyle = '#000000';
+  ctx.stroke();
+}
+
+/** Draw the selected throne if present. */
+export function buildThrone(ctx: GraphicsContext, astrolabe: Astrolabe, isBack = false): void {
+  if (!astrolabe.showThrone) return;
+  ctx.save();
+  const { throneForm, throneDrawing } = astrolabe;
+  if (throneForm === 'octagonal') buildMaterThrone2(ctx, astrolabe);
+  else if (throneForm === 'classic') buildMaterThrone(ctx, astrolabe);
+  else buildCustomThrone(ctx, throneDrawing!.outline, isBack);
+  ctx.restore();
+}
+
+/** Clip out the throne until restore(). */
 export function clipThrone(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   if (!astrolabe.showThrone) return;
   clipOutside(ctx, () => {
-    if (astrolabe.shapeOption === 'octagonal') traceOctagonalThrone(ctx, astrolabe);
-    else traceClassicThrone(ctx, astrolabe);
+    if (astrolabe.throneForm === 'octagonal') traceOctagonalThrone(ctx, astrolabe);
+    else if (astrolabe.throneForm === 'classic') traceClassicThrone(ctx, astrolabe);
+    else tracePathData(ctx, astrolabe.throneDrawing!.outline);
     ctx.closePath();
   });
 }

@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { Astrolabe } from '../../src/astrolabe.ts';
-import { readReteDrawing } from '../../src/pages/rete-drawing.ts';
+import { createThroneTemplate } from '../../src/pages/front-print-engine.ts';
+import { readReteDrawing, readThroneDrawing } from '../../src/pages/drawing.ts';
 import { createRete, createReteTemplate } from '../../src/pages/rete-print-engine.ts';
 import { loadFonts, loadPathops, parseDrawing } from '../helpers.ts';
 
@@ -41,6 +42,18 @@ describe('editor-independent drawing metadata', () => {
     const drawing = readReteDrawing(document, astrolabe.plateRadius);
     expect(drawing.outline).not.to.equal('');
     expect(drawing.nameLines.has('altair')).to.equal(true);
+  });
+
+  it('round-trips the throne template without editor namespaces', () => {
+    const source = createThroneTemplate(fonts, astrolabe);
+    expect(source).not.to.match(/inkscape:|sodipodi:/);
+    const document = parseDrawing(source);
+    const group = document.getElementById(groupId('Throne'))!;
+    expect(
+      [...group.childNodes].some((child) => (child as Element).localName === 'title' && child.textContent === 'Throne'),
+    ).to.equal(true);
+    const drawing = readThroneDrawing(document, astrolabe.materRadius);
+    expect(drawing.outline).not.to.equal('');
   });
 
   it('prefers standard IDs and direct SVG titles while ignoring editor labels', () => {
@@ -148,5 +161,18 @@ describe('editor-independent drawing metadata', () => {
       return svg;
     };
     expect(written(after)).to.equal(written(before));
+  });
+
+  it('preserves the real throne drawing when unrelated editor metadata is added', () => {
+    const source = readFileSync(new URL('../fixtures/throne-drawing.svg', import.meta.url), 'utf8');
+    expect(source).not.to.match(/inkscape:|sodipodi:/);
+    const document = parseDrawing(source);
+    const annotated = withEditorMetadata(source);
+    expect(annotated.getElementsByTagName('g')[0].getAttributeNS(INKSCAPE, 'label')).to.equal(
+      'An unrelated editor label',
+    );
+    const before = readThroneDrawing(document, astrolabe.materRadius);
+    expect(before.outline).not.to.equal('');
+    expect(readThroneDrawing(annotated, astrolabe.materRadius)).to.deep.equal(before);
   });
 });

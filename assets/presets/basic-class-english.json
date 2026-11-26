@@ -5,6 +5,7 @@
     "textNumerals": "european",
     "calendar": "gregory",
     "showThrone": true,
+    "throne": "auto",
     "shapeOption": "classic",
     "zodiacSymbols": false,
     "showRegistrationMarks": true,
