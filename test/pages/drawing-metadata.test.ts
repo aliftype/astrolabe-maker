@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 
 import { Astrolabe } from '../../src/astrolabe.ts';
 import { createThroneTemplate } from '../../src/pages/front-print-engine.ts';
-import { readReteDrawing, readThroneDrawing } from '../../src/pages/drawing.ts';
+import { readPartDrawing, readReteDrawing } from '../../src/pages/drawing.ts';
 import { createRete, createReteTemplate } from '../../src/pages/rete-print-engine.ts';
+import { createAlidadeTemplate } from '../../src/pages/rule-print-engine.ts';
 import { loadFonts, loadPathops, parseDrawing } from '../helpers.ts';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -52,7 +53,21 @@ describe('editor-independent drawing metadata', () => {
     expect(
       [...group.childNodes].some((child) => (child as Element).localName === 'title' && child.textContent === 'Throne'),
     ).to.equal(true);
-    const drawing = readThroneDrawing(document, astrolabe.materRadius);
+    const drawing = readPartDrawing(document, 'Throne', astrolabe.materRadius);
+    expect(drawing.outline).not.to.equal('');
+  });
+
+  it('round-trips the alidade template without editor namespaces', () => {
+    const source = createAlidadeTemplate(astrolabe);
+    expect(source).not.to.match(/inkscape:|sodipodi:/);
+    const document = parseDrawing(source);
+    const group = document.getElementById(groupId('Alidade'))!;
+    expect(
+      [...group.childNodes].some(
+        (child) => (child as Element).localName === 'title' && child.textContent === 'Alidade',
+      ),
+    ).to.equal(true);
+    const drawing = readPartDrawing(document, 'Alidade', astrolabe.materRadius);
     expect(drawing.outline).not.to.equal('');
   });
 
@@ -171,8 +186,21 @@ describe('editor-independent drawing metadata', () => {
     expect(annotated.getElementsByTagName('g')[0].getAttributeNS(INKSCAPE, 'label')).to.equal(
       'An unrelated editor label',
     );
-    const before = readThroneDrawing(document, astrolabe.materRadius);
+    const before = readPartDrawing(document, 'Throne', astrolabe.materRadius);
     expect(before.outline).not.to.equal('');
-    expect(readThroneDrawing(annotated, astrolabe.materRadius)).to.deep.equal(before);
+    expect(readPartDrawing(annotated, 'Throne', astrolabe.materRadius)).to.deep.equal(before);
+  });
+
+  it('preserves the real alidade drawing when unrelated editor metadata is added', () => {
+    const source = readFileSync(new URL('../fixtures/alidade-drawing.svg', import.meta.url), 'utf8');
+    expect(source).not.to.match(/inkscape:|sodipodi:/);
+    const document = parseDrawing(source);
+    const annotated = withEditorMetadata(source);
+    expect(annotated.getElementsByTagName('g')[0].getAttributeNS(INKSCAPE, 'label')).to.equal(
+      'An unrelated editor label',
+    );
+    const before = readPartDrawing(document, 'Alidade', astrolabe.materRadius);
+    expect(before.outline).not.to.equal('');
+    expect(readPartDrawing(annotated, 'Alidade', astrolabe.materRadius)).to.deep.equal(before);
   });
 });

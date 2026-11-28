@@ -43,10 +43,10 @@ interface Common {
 export interface SelectControl extends Common {
   kind: 'select';
   /** Option values and message IDs for their labels. */
-  options: readonly (readonly [value: string | number, label: MessageId])[];
-  get: (a: Astrolabe) => string | number;
+  options: readonly (readonly [value: string | number | boolean, label: MessageId])[];
+  get: (a: Astrolabe) => string | number | boolean;
   // Use a method so each control's setter can accept its own option type.
-  set(a: Astrolabe, value: string | number): void;
+  set(a: Astrolabe, value: string | number | boolean): void;
 }
 
 /** A sameAs checkbox has a tooltip in place of a visible label. */
@@ -81,7 +81,7 @@ export interface PlacesControl {
 }
 
 /** A part that accepts a custom drawing. */
-export type DrawingPart = 'rete' | 'throne';
+export type DrawingPart = 'rete' | 'throne' | 'alidade';
 
 /**
  * List built-in shapes first, then saved drawings and the option to add a file. The download button exports the
@@ -668,11 +668,19 @@ export const RETE_CONTROLS: Control[] = [
 export const RULERS_CONTROLS: Control[] = [
   { kind: 'caption', label: 'rulers-alidade' },
   {
-    kind: 'checkbox',
-    label: 'rulers-counterchange',
-    title: 'rulers-counterchange-tooltip',
-    get: (a) => a.counterChanged,
-    set: (a, v) => (a.counterChanged = v),
+    kind: 'drawing',
+    part: 'alidade',
+    label: 'rulers-alidade-drawing',
+    title: 'rulers-alidade-drawing-tooltip',
+    forms: [
+      ['straight', 'rulers-alidade-drawing-straight'],
+      ['counterchanged', 'rulers-alidade-drawing-counterchanged'],
+    ],
+    getForm: (a) => (a.counterChanged ? 'counterchanged' : 'straight'),
+    setForm: (a, form) => (a.counterChanged = form === 'counterchanged'),
+    get: (a) => a.alidadeDrawingName,
+    set: (a, name) => (a.alidadeDrawingName = name),
+    enabled: () => true,
   },
   {
     ...sightHoleDiameterControl('rulers-right-sight-hole-diameter', 'rightSightHoleDiameter'),

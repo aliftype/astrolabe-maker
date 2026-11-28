@@ -150,7 +150,7 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
   const onAlidade = -thickness;
   /** Rest the washer on the rule or, if omitted, on the rete and limb. */
   const onFront = (3 + Number(part.hasRule)) * thickness;
-  const sightHeight = RulePrintEngine.sightOf(part, part.counterChanged).size;
+  const sightHeight = RulePrintEngine.sightOf(part, RulePrintEngine.isCounterChanged(part)).size;
   return [
     ...pinModelParts(pinParts, onAlidade, -2),
     { shape: mater, face: mater, backFace: back, base: 0, thickness },

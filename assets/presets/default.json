@@ -47,6 +47,7 @@
     "shadowSquareNumbers": "detailed",
     "bottomRight": "12-shadow-square",
     "rete": "traditional-ornate",
+    "alidade": "straight",
     "eclipticDivision": 3,
     "hasSignSymbols": false,
     "hasCurvedStarNames": false,
@@ -58,7 +59,6 @@
     "altitudeNumbering": 5,
     "altitudeQuadrants": "upper",
     "showZodiacAndCalendar": true,
-    "arabicMonths": "european",
-    "counterChanged": false
+    "arabicMonths": "european"
   }
 }

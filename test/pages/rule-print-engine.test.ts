@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { Astrolabe } from '../../src/astrolabe.ts';
+import { ALIDADE_LAYER, readPartDrawing } from '../../src/pages/drawing.ts';
 import * as RulePrintEngine from '../../src/pages/rule-print-engine.ts';
-import { loadFonts, loadKashida, writtenTexts } from '../helpers.ts';
+import { loadFonts, loadKashida, parseDrawing, writtenTexts } from '../helpers.ts';
 
 const fonts = loadFonts();
 loadKashida();
@@ -107,6 +108,16 @@ describe('RulePrintEngine', () => {
         const svg = RulePrintEngine.createAlidade(fonts, astrolabeWith({ counterChanged, ...settings }));
         expect(reachOf(svg, lastNumber), JSON.stringify({ counterChanged, ...settings })).to.be.below(nearestFoot(svg));
       }
+    }
+  });
+
+  it('determines the alidade style from the custom outline regardless of the selected style', () => {
+    for (const counterChanged of [true, false]) {
+      const a = astrolabeWith({ counterChanged });
+      const drawing = parseDrawing(RulePrintEngine.createAlidadeTemplate(a));
+      a.alidadeDrawing = readPartDrawing(drawing, ALIDADE_LAYER, a.materRadius);
+      a.counterChanged = !counterChanged;
+      expect(RulePrintEngine.isCounterChanged(a)).to.equal(counterChanged);
     }
   });
 });

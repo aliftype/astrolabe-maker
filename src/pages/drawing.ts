@@ -1,7 +1,7 @@
 import { strokeOutline, unite } from 'pathops';
 import svgpath from 'svgpath';
 
-import type { PaperSize, ReteDrawing, ThroneDrawing } from '../astrolabe.ts';
+import type { PaperSize, PartDrawing, ReteDrawing } from '../astrolabe.ts';
 import { PAPER_SIZES, fmt } from '../graphics/graphics-context.ts';
 
 export const RETE_LAYER = 'Rete';
@@ -12,6 +12,8 @@ export const NAMES_LAYER = 'Names';
 export const PLATE_EDGE = 'frame-rim-outer';
 
 export const THRONE_LAYER = 'Throne';
+
+export const ALIDADE_LAYER = 'Alidade';
 
 /** Reference circle for the outer edge of the mater. */
 export const MATER_EDGE = 'frame-mater';
@@ -24,6 +26,15 @@ export function templateLayer(label: string, attributes: string, description: st
     ...content,
     '</g>',
   ];
+}
+
+/** Template circle centred on the y axis. */
+export function templateCircle(id: string, label: string, radius: number, cy = 0): string {
+  return `<circle id="${id}" cx="0" cy="${fmt(cy)}" r="${fmt(radius)}"><title>${label}</title></circle>`;
+}
+
+export function templateRectangle(x0: number, y0: number, x1: number, y1: number): string {
+  return `M${fmt(x0)} ${fmt(y0)}H${fmt(x1)}V${fmt(y1)}H${fmt(x0)}Z`;
 }
 
 /** Centre the template origin on the selected paper size. */
@@ -88,9 +99,16 @@ function readDrawing(
     if (element.localName === 'circle' && id === edgeId) {
       found.edge = { x: number('cx'), y: number('cy'), radius: number('r') };
     } else if (element.localName === 'svg' || element.localName === 'g') {
-      const group = [RETE_LAYER, NAMES_LAYER, THRONE_LAYER, 'Frame', 'Stars', 'Star points', 'Star names'].find(
-        (name) => id === name.toLowerCase().replaceAll(' ', '-'),
-      );
+      const group = [
+        RETE_LAYER,
+        NAMES_LAYER,
+        THRONE_LAYER,
+        ALIDADE_LAYER,
+        'Frame',
+        'Stars',
+        'Star points',
+        'Star names',
+      ].find((name) => id === name.toLowerCase().replaceAll(' ', '-'));
       const inner = group ?? layer;
       for (let child = element.firstChild; child; child = child.nextSibling) {
         if (child.nodeType === child.ELEMENT_NODE) read(child as Element, transforms, inner);
@@ -162,7 +180,7 @@ export function readReteDrawing(drawing: Document, plateEdge: number): ReteDrawi
   return { outline, shapes, nameLines: lines };
 }
 
-/** Scale the custom throne to the specified mater radius in points. */
-export function readThroneDrawing(drawing: Document, materRadius: number): ThroneDrawing {
-  return { outline: readDrawing(drawing, THRONE_LAYER, { id: MATER_EDGE, radius: materRadius }).outline };
+/** Scale the custom part to the specified mater radius in points. */
+export function readPartDrawing(drawing: Document, layer: string, materRadius: number): PartDrawing {
+  return { outline: readDrawing(drawing, layer, { id: MATER_EDGE, radius: materRadius }).outline };
 }

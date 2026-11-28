@@ -509,9 +509,17 @@ rulers-single-rule = Single rule
 rulers-single-rule-tooltip =
     .title = Draw a single rule, from the centre to the limb, instead of a double rule across the face
 rulers-alidade = Alidade
-rulers-counterchange = Counterchange alidades
-rulers-counterchange-tooltip =
-    .title = Counterchange the offset of the arms
+rulers-alidade-drawing = Alidade shape
+rulers-alidade-drawing-tooltip =
+    .title = Select a custom drawing of the alidade
+rulers-alidade-drawing-straight = Straight
+rulers-alidade-drawing-counterchanged = Counterchanged
+rulers-alidade-drawing-file = Add a file…
+rulers-alidade-drawing-download =
+    .title = Download the alidade template
+# Variables:
+#   $message (String) - why the drawing cannot be used
+rulers-alidade-drawing-error = The drawing cannot be used: { $message }
 rulers-left-sight-hole-diameter = Left sight hole diameter (mm)
 rulers-same-sight-holes =
     .title = Same as the right

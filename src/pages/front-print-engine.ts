@@ -40,7 +40,7 @@ import { GraphicsContext, fmt } from '../graphics/graphics-context.ts';
 import { cutOutline } from '../graphics/laser.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
-import { MATER_EDGE, THRONE_LAYER, templateDrawing, templateLayer } from './drawing.ts';
+import { MATER_EDGE, THRONE_LAYER, templateCircle, templateDrawing, templateLayer } from './drawing.ts';
 
 /** Translate a plate label in the inscription language. */
 function plateWord(astrolabe: Astrolabe, word: InscriptionMessages['plate'], args?: Record<string, string | number>) {
@@ -2058,8 +2058,6 @@ export function createRing(fonts: FontFaceSet, astrolabe: Astrolabe): string {
  */
 export function createThroneTemplate(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   const { materRadius, innerLimbRadius } = astrolabe;
-  const circle = (id: string, label: string, radius: number) =>
-    `<circle id="${id}" cx="0" cy="0" r="${fmt(radius)}"><title>${label}</title></circle>`;
   const ctx = new GraphicsContext(fonts, astrolabe);
   SVGToolKit.buildThrone(ctx, astrolabe);
   const shape = svgpath(cutOutline(ctx.toSVG())).round(3).toString();
@@ -2070,8 +2068,8 @@ export function createThroneTemplate(fonts: FontFaceSet, astrolabe: Astrolabe): 
       'The circles and the middle line of the mater, in points from its centre. The app takes the centre of the ' +
         'mater and the scale of the drawing from the circle of its outer edge.',
       [
-        circle(MATER_EDGE, 'Mater, outer edge', materRadius),
-        circle('frame-limb-inner', 'Limb, inner edge', innerLimbRadius),
+        templateCircle(MATER_EDGE, 'Mater, outer edge', materRadius),
+        templateCircle('frame-limb-inner', 'Limb, inner edge', innerLimbRadius),
         `<path id="frame-middle-line" d="M0 ${fmt(-(materRadius + 100))}V${fmt(materRadius)}"><title>Middle line</title></path>`,
       ],
     ),

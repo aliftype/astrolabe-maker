@@ -33,7 +33,7 @@ import { type FontFaceSet, type FontFamily, fontFor } from '../graphics/font.ts'
 import { type Box, shapeText } from '../graphics/text-layout.ts';
 import { GraphicsContext, MM, fmt } from '../graphics/graphics-context.ts';
 import { cutOutline } from '../graphics/laser.ts';
-import { NAMES_LAYER, PLATE_EDGE, RETE_LAYER, templateDrawing, templateLayer } from './drawing.ts';
+import { NAMES_LAYER, PLATE_EDGE, RETE_LAYER, templateCircle, templateDrawing, templateLayer } from './drawing.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 import * as ZodiacSigns from '../graphics/zodiac-signs.ts';
@@ -358,8 +358,6 @@ export function createReteTemplate(fonts: FontFaceSet, astrolabe: Astrolabe): st
     const line = [...written].find(([text]) => texts.includes(text.replaceAll('\u{640}', '')))?.[1];
     return { key: star.key, label: inscriptionText('en', 'stars', star.key), name, x: at.x, y: -at.y, line };
   });
-  const circle = (id: string, label: string, y: number, radius: number) =>
-    `<circle id="${id}" cx="0" cy="${fmt(-y)}" r="${fmt(radius)}"><title>${label}</title></circle>`;
   const hemisphere = astrolabe.location.latHemisphere === 'S' ? 'southern' : 'northern';
   return templateDrawing(astrolabe.paperSize, [
     ...templateLayer(
@@ -368,11 +366,11 @@ export function createReteTemplate(fonts: FontFaceSet, astrolabe: Astrolabe): st
       'The circles and the middle line of the frame of the rete, in points from the pole of the rete. The app takes ' +
         'the pole of the rete and the scale of the drawing from the circle of the outer edge of the rim.',
       [
-        circle(PLATE_EDGE, 'Rim, outer edge', rim.y, rim.outer),
-        circle('frame-rim-inner', 'Rim, inner edge', rim.y, rim.inner),
-        circle('frame-ring-outer', 'Ecliptic ring, outer edge', ring.y, ring.outer),
-        circle('frame-ring-inner', 'Ecliptic ring, inner edge', ring.y, ring.inner),
-        circle('frame-pin-hole', 'Hole for the pin', 0, astrolabe.pinHoleRadius),
+        templateCircle(PLATE_EDGE, 'Rim, outer edge', rim.outer, -rim.y),
+        templateCircle('frame-rim-inner', 'Rim, inner edge', rim.inner, -rim.y),
+        templateCircle('frame-ring-outer', 'Ecliptic ring, outer edge', ring.outer, -ring.y),
+        templateCircle('frame-ring-inner', 'Ecliptic ring, inner edge', ring.inner, -ring.y),
+        templateCircle('frame-pin-hole', 'Hole for the pin', astrolabe.pinHoleRadius),
         `<path id="frame-middle-line" d="M${fmt(-edge)} 0H${fmt(edge)}"><title>Middle line</title></path>`,
       ],
     ),

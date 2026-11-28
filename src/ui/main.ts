@@ -15,9 +15,10 @@ import {
   replaceFamily,
 } from '../graphics/font.ts';
 import { PAPER_SIZES } from '../graphics/graphics-context.ts';
-import { readReteDrawing, readThroneDrawing } from '../pages/drawing.ts';
+import { ALIDADE_LAYER, THRONE_LAYER, readPartDrawing, readReteDrawing } from '../pages/drawing.ts';
 import { createThroneTemplate } from '../pages/front-print-engine.ts';
 import { createReteTemplate } from '../pages/rete-print-engine.ts';
+import { createAlidadeTemplate } from '../pages/rule-print-engine.ts';
 import {
   type City,
   type CitySearch,
@@ -656,13 +657,26 @@ const DRAWING_PARTS: Record<
     drawings: new Map(),
   },
   throne: {
-    use: (drawing) => (astrolabe.throneDrawing = drawing && readThroneDrawing(drawing, astrolabe.materRadius)),
+    use: (drawing) =>
+      (astrolabe.throneDrawing = drawing && readPartDrawing(drawing, THRONE_LAYER, astrolabe.materRadius)),
     template: () => createThroneTemplate(pageFonts, astrolabe),
     file: 'throne-template.svg',
     messages: {
       addFile: 'front-throne-drawing-file',
       download: 'front-throne-drawing-download',
       error: 'front-throne-drawing-error',
+    },
+    drawings: new Map(),
+  },
+  alidade: {
+    use: (drawing) =>
+      (astrolabe.alidadeDrawing = drawing && readPartDrawing(drawing, ALIDADE_LAYER, astrolabe.materRadius)),
+    template: () => createAlidadeTemplate(astrolabe),
+    file: 'alidade-template.svg',
+    messages: {
+      addFile: 'rulers-alidade-drawing-file',
+      download: 'rulers-alidade-drawing-download',
+      error: 'rulers-alidade-drawing-error',
     },
     drawings: new Map(),
   },

@@ -18,13 +18,24 @@
  * Ported from https://github.com/wymarc/astrolabe-generator/blob/c351afa/src/main/java/com/wymarc/astrolabe/generator/printengines/postscript/RulePrintEngine.java
  */
 
-import { Astrolabe } from '../astrolabe.ts';
+import { intersect } from 'pathops';
+import svgpath from 'svgpath';
+
+import { Astrolabe, type PartDrawing } from '../astrolabe.ts';
 import { inscriptionText } from '../inscriptions.ts';
 import { toRadians } from '../math/astro-math.ts';
 import type { FontFaceSet } from '../graphics/font.ts';
-import { GraphicsContext, MM } from '../graphics/graphics-context.ts';
+import { GraphicsContext, MM, fmt } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
+import {
+  ALIDADE_LAYER,
+  MATER_EDGE,
+  templateCircle,
+  templateDrawing,
+  templateLayer,
+  templateRectangle,
+} from './drawing.ts';
 import { plateSides } from './front-print-engine.ts';
 
 /** The bevel spans one fifth of the arm width along the fiducial edge, as on Kufic alidades. */
@@ -153,12 +164,25 @@ function fillAndOutline(ctx: GraphicsContext, traceOutline: () => void, traceHol
   ctx.stroke();
 }
 
-function traceSightSlot(ctx: GraphicsContext, sight: Sight, direction: 1 | -1, side: 1 | -1): void {
+/** Opposite corners of the sight slot. */
+function sightSlotCorners(sight: Sight, direction: 1 | -1, side: 1 | -1): [number, number, number, number] {
   const [length, width] = [sight.thickness + sight.clearance, SIGHT_TAB_WIDTH + sight.clearance];
   const [near, far] = [sight.distance - length / 2, sight.distance + length / 2];
   const centre = sight.middle + sight.tab;
   const [inner, outer] = [centre - width / 2, centre + width / 2];
-  traceRectangle(ctx, near * direction, inner * side, far * direction, outer * side);
+  return [near * direction, inner * side, far * direction, outer * side];
+}
+
+function traceSightSlot(ctx: GraphicsContext, sight: Sight, direction: 1 | -1, side: 1 | -1): void {
+  traceRectangle(ctx, ...sightSlotCorners(sight, direction, side));
+}
+
+/** The left arm lies below the axis. Only a counter-changed alidade has its right arm above the axis. */
+function alidadeArms(counterChange: boolean): [direction: 1 | -1, side: 1 | -1][] {
+  return [
+    [-1, 1],
+    [1, counterChange ? -1 : 1],
+  ];
 }
 
 /**
@@ -219,6 +243,88 @@ function buildPivot(ctx: GraphicsContext, arms: [direction: 1 | -1, side: 1 | -1
       ctx.stroke();
     }
   }
+}
+
+/** Start the closed contour with its straight segment on the x axis, if present. */
+function startingOnAxis(contour: string): string | undefined {
+  const pieces: { from: number[]; segment: (string | number)[] }[] = [];
+  let start = [0, 0];
+  svgpath(contour)
+    .abs()
+    .iterate((segment, _, x, y) => {
+      if (segment[0] === 'M') start = [segment[1], segment[2]];
+      else if (segment[0] !== 'Z') pieces.push({ from: [x, y], segment });
+      else if (x !== start[0] || y !== start[1]) pieces.push({ from: [x, y], segment: ['L', ...start] });
+    });
+  const isOnAxis = (y: number) => Math.abs(y) < 0.01;
+  const first = pieces.findIndex(
+    ({ from, segment }) => segment[0] === 'L' && isOnAxis(from[1]) && isOnAxis(Number(segment[2])),
+  );
+  if (first < 0) return undefined;
+  const pieceList = [...pieces.slice(first), ...pieces.slice(0, first)];
+  return `M${pieceList[0].from.join(' ')}${pieceList.map(({ segment }) => segment.join(' ')).join('')}Z`;
+}
+
+/** Cache bevels for custom arms by direction and side. */
+const DRAWN_BEVELS = new WeakMap<PartDrawing, Map<string, string[]>>();
+
+/**
+ * Extract the parts of a custom arm within the bevel width beyond the pivot. Start each strip on the fiducial line so
+ * the 3D view can identify that edge.
+ */
+function drawnBevel(drawing: PartDrawing, direction: 1 | -1, side: 1 | -1): string[] {
+  const cachedBevels = DRAWN_BEVELS.get(drawing) ?? new Map<string, string[]>();
+  DRAWN_BEVELS.set(drawing, cachedBevels);
+  const key = `${direction} ${side}`;
+  const band = templateRectangle(25 * direction, 0, 1000 * direction, BEVEL_WIDTH * side);
+  if (!cachedBevels.has(key)) {
+    const strips = intersect(drawing.outline, false, band, false).match(/M[^M]*/g) ?? [];
+    cachedBevels.set(
+      key,
+      strips.flatMap((strip) => startingOnAxis(strip) ?? []),
+    );
+  }
+  return cachedBevels.get(key)!;
+}
+
+/**
+ * For a custom alidade, check whether the outer half of the right arm lies entirely above the axis. Otherwise use the
+ * selected style.
+ */
+export function isCounterChanged(astrolabe: Astrolabe): boolean {
+  const drawing = astrolabe.alidadeDrawing;
+  if (!drawing) return astrolabe.counterChanged;
+  const length = alidadeLength(astrolabe);
+  return !intersect(drawing.outline, false, templateRectangle(length / 2, 0, length, BEVEL_WIDTH), false);
+}
+
+/** Trace the custom arm outline, leaving the pin hole and slots open. Draw the bevels as separate filled strips. */
+function buildDrawnArms(
+  ctx: GraphicsContext,
+  drawing: PartDrawing,
+  arms: [direction: 1 | -1, side: 1 | -1][],
+  traceSlots: () => void,
+): void {
+  const bevels = arms.flatMap(([direction, side]) => drawnBevel(drawing, direction, side));
+  ctx.beginPath();
+  SVGToolKit.tracePathData(ctx, drawing.outline);
+  SVGToolKit.tracePinHole(ctx);
+  traceSlots();
+  ctx.fillStyle = '#ffffff';
+  ctx.fill('evenodd');
+  ctx.className = 'bevel';
+  for (const bevel of bevels) {
+    ctx.beginPath();
+    SVGToolKit.tracePathData(ctx, bevel);
+    ctx.fill();
+  }
+  ctx.className = null;
+  ctx.fillStyle = '#000000';
+  ctx.beginPath();
+  SVGToolKit.tracePathData(ctx, drawing.outline);
+  for (const bevel of bevels) SVGToolKit.tracePathData(ctx, bevel);
+  traceSlots();
+  ctx.stroke();
 }
 
 /** Draw the square sight flat for cutting, with a central hole and a tab as long as the alidade is thick. */
@@ -434,34 +540,24 @@ function markRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe
 }
 
 /**
- * Draws the alidade
+ * Draws the alidade, from its drawing if the astrolabe has one.
  *
  * @param counterChange Is the alidade counter-changed?
  */
 function buildAlidade(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, counterChange: boolean): void {
   const ruleLength = alidadeLength(astrolabe);
   const sight = sightOf(astrolabe, counterChange);
+  const arms = alidadeArms(counterChange);
 
   // ==================== Create Alidade ====================
 
-  // draw Alidade pivot
-  // Mark pivot
-  buildPivot(ctx, [
-    [-1, 1],
-    [1, counterChange ? -1 : 1],
-  ]);
-
-  // draw left Alidade
-  buildArm(ctx, ruleLength, -1, 1, sight);
-
-  if (counterChange) {
-    // draw right Alidade arm counterchanged
-    // Draw rule
-    buildArm(ctx, ruleLength, 1, -1, sight);
+  if (astrolabe.alidadeDrawing) {
+    buildDrawnArms(ctx, astrolabe.alidadeDrawing, arms, () => {
+      for (const [direction, side] of arms) traceSightSlot(ctx, sight, direction, side);
+    });
   } else {
-    // do not counterchange the Alidade
-    // Draw rule
-    buildArm(ctx, ruleLength, 1, 1, sight);
+    buildPivot(ctx, arms);
+    for (const [direction, side] of arms) buildArm(ctx, ruleLength, direction, side, sight);
   }
 
   // Equation of time scale
@@ -589,8 +685,8 @@ function buildRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolab
  */
 export function createCombinedSheet(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   return buildSheet(fonts, astrolabe, [
-    [296, (ctx) => buildAlidade(ctx, fonts, astrolabe, astrolabe.counterChanged)],
-    [368, (ctx) => buildSights(ctx, astrolabe, astrolabe.counterChanged), false],
+    [296, (ctx) => buildAlidade(ctx, fonts, astrolabe, isCounterChanged(astrolabe))],
+    [368, (ctx) => buildSights(ctx, astrolabe, isCounterChanged(astrolabe)), false],
     ...(astrolabe.hasRule ? [[496, (ctx) => buildRule(ctx, fonts, astrolabe)] satisfies SheetRow] : []),
     [PIN_ROW, (ctx) => buildPinParts(ctx, astrolabe), false],
   ]);
@@ -603,12 +699,65 @@ export function createRule(fonts: FontFaceSet, astrolabe: Astrolabe): string {
 
 /** Back view of the alidade aligned with the pivot. */
 export function createAlidade(fonts: FontFaceSet, astrolabe: Astrolabe): string {
-  return buildSheet(fonts, astrolabe, [[396, (ctx) => buildAlidade(ctx, fonts, astrolabe, astrolabe.counterChanged)]]);
+  return buildSheet(fonts, astrolabe, [
+    [396, (ctx) => buildAlidade(ctx, fonts, astrolabe, isCounterChanged(astrolabe))],
+  ]);
+}
+
+/**
+ * Alidade template in points from the pivot. Frame includes the mater outline, fiducial line, pivot, pin hole, arm
+ * tips, bevels and sight slots. Alidade contains the editable shapes.
+ */
+export function createAlidadeTemplate(astrolabe: Astrolabe): string {
+  const length = alidadeLength(astrolabe);
+  const sight = sightOf(astrolabe, astrolabe.counterChanged);
+  const arms = alidadeArms(astrolabe.counterChanged);
+  const shape = (data: string) => `<path style="fill:#b3b3b3;stroke:none" d="${data}"/>`;
+  const frame = (label: string, data: string) => `<path d="${data}"><title>${label}</title></path>`;
+  return templateDrawing(astrolabe.paperSize, [
+    ...templateLayer(
+      'Frame',
+      ' style="fill:none;stroke:#808080;stroke-width:0.25"',
+      'The lines of the alidade, in points from the pivot. The app takes the pivot and the scale of the drawing from ' +
+        'the circle of the outer edge of the mater. The edges of the arms lie on the fiducial line.',
+      [
+        templateCircle(MATER_EDGE, 'Mater, outer edge', astrolabe.materRadius),
+        frame('Fiducial line', `M${fmt(-length - 20)} 0H${fmt(length + 20)}`),
+        templateCircle('frame-pivot', 'Pivot', 25),
+        templateCircle('frame-pin-hole', 'Hole for the pin', astrolabe.pinHoleRadius),
+        templateCircle('frame-arm-ends', 'Ends of the arms', length),
+        ...arms.map(([direction, side]) =>
+          frame('Band of a bevel', templateRectangle(25 * direction, 0, length * direction, BEVEL_WIDTH * side)),
+        ),
+        ...arms.map(([direction, side]) =>
+          frame('Slot for a sight', templateRectangle(...sightSlotCorners(sight, direction, side))),
+        ),
+      ],
+    ),
+    ...templateLayer(
+      ALIDADE_LAYER,
+      '',
+      'The shapes of the alidade, which start as the alidade that the app draws. The app joins the fills and the ' +
+        'strokes of the paths and the rectangles of this group into one outline. A stroke must have butt ends and ' +
+        'miter joins. The app draws the scales along the fiducial line, the slots for the sights, the hole for the ' +
+        'pin and the bevels. Keep the arms as wide as these shapes where the scales are, and keep the bands of the ' +
+        'bevels and the slots inside the shapes.',
+      [
+        shape('M25 0A25 25 0 1 0 -25 0A25 25 0 1 0 25 0Z'),
+        ...arms.map(([direction, side]) =>
+          shape(
+            `M0 0H${fmt(length * direction)}V${fmt(BEVEL_WIDTH * side)}` +
+              `L${fmt((length - 30) * direction)} ${fmt(25 * side)}H0Z`,
+          ),
+        ),
+      ],
+    ),
+  ]);
 }
 
 /** Seen from above, each sight spans its arm and shows only its thickness. */
 function buildStandingSights(ctx: GraphicsContext, astrolabe: Astrolabe): void {
-  const { size, distance, middle, thickness } = sightOf(astrolabe, astrolabe.counterChanged);
+  const { size, distance, middle, thickness } = sightOf(astrolabe, isCounterChanged(astrolabe));
   for (const x of [-distance, distance]) {
     fillAndOutline(ctx, () =>
       traceRectangle(ctx, x - thickness / 2, middle - size / 2, x + thickness / 2, middle + size / 2),
@@ -695,7 +844,7 @@ export function createPinParts(fonts: FontFaceSet, astrolabe: Astrolabe, isOnShe
  * past the line over the arm's slot.
  */
 export function createSightParts(fonts: FontFaceSet, astrolabe: Astrolabe): { page: string; standsAt: number }[] {
-  const sight = sightOf(astrolabe, astrolabe.counterChanged);
+  const sight = sightOf(astrolabe, isCounterChanged(astrolabe));
   return [-1, 1].map((direction) => {
     const line = direction * (sight.distance - sight.thickness / 2);
     const page = buildOnPivot(fonts, astrolabe, (ctx) => {

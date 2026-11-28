@@ -67,8 +67,8 @@ export interface ReteDrawing {
   nameLines: Map<string, string>;
 }
 
-/** Custom throne outline in points from the mater centre, with y down. */
-export interface ThroneDrawing {
+/** A part of a drawing: its outline as SVG path data, in points from the mater's centre with y down. */
+export interface PartDrawing {
   outline: string;
 }
 
@@ -479,7 +479,7 @@ export class Astrolabe {
   /** selects shape of mater and throne */
   shapeOption: ShapeOption;
   /** Parsed throne drawing. Save only the filename in settings. */
-  throneDrawing?: ThroneDrawing;
+  throneDrawing?: PartDrawing;
   /** An empty filename means the throne follows the limb shape. */
   throneDrawingName = '';
   /** Use the custom throne when available. Otherwise follow the limb. */
@@ -642,6 +642,10 @@ export class Astrolabe {
   printUniversalAstrolabe: boolean;
   /** print alidadeSheet and ruleSheet counterchanged */
   counterChanged: boolean;
+  /** Parsed alidade drawing. Save only the filename in settings. */
+  alidadeDrawing?: PartDrawing;
+  /** An empty filename selects the built-in alidade. */
+  alidadeDrawingName = '';
 
   /** print the basic type horary quadrant as an extra */
   printBasicHoraryQuadrant = false;
