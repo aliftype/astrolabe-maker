@@ -15,10 +15,10 @@ import {
   replaceFamily,
 } from '../graphics/font.ts';
 import { PAPER_SIZES } from '../graphics/graphics-context.ts';
-import { ALIDADE_LAYER, THRONE_LAYER, readPartDrawing, readReteDrawing } from '../pages/drawing.ts';
+import { ALIDADE_LAYER, RULE_LAYER, THRONE_LAYER, readPartDrawing, readReteDrawing } from '../pages/drawing.ts';
 import { createThroneTemplate } from '../pages/front-print-engine.ts';
 import { createReteTemplate } from '../pages/rete-print-engine.ts';
-import { createAlidadeTemplate } from '../pages/rule-print-engine.ts';
+import { createAlidadeTemplate, createRuleTemplate } from '../pages/rule-print-engine.ts';
 import {
   type City,
   type CitySearch,
@@ -677,6 +677,17 @@ const DRAWING_PARTS: Record<
       addFile: 'rulers-alidade-drawing-file',
       download: 'rulers-alidade-drawing-download',
       error: 'rulers-alidade-drawing-error',
+    },
+    drawings: new Map(),
+  },
+  rule: {
+    use: (drawing) => (astrolabe.ruleDrawing = drawing && readPartDrawing(drawing, RULE_LAYER, astrolabe.materRadius)),
+    template: () => createRuleTemplate(astrolabe),
+    file: 'rule-template.svg',
+    messages: {
+      addFile: 'rulers-rule-drawing-file',
+      download: 'rulers-rule-drawing-download',
+      error: 'rulers-rule-drawing-error',
     },
     drawings: new Map(),
   },

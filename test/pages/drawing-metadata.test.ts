@@ -5,7 +5,7 @@ import { Astrolabe } from '../../src/astrolabe.ts';
 import { createThroneTemplate } from '../../src/pages/front-print-engine.ts';
 import { readPartDrawing, readReteDrawing } from '../../src/pages/drawing.ts';
 import { createRete, createReteTemplate } from '../../src/pages/rete-print-engine.ts';
-import { createAlidadeTemplate } from '../../src/pages/rule-print-engine.ts';
+import { createAlidadeTemplate, createRuleTemplate } from '../../src/pages/rule-print-engine.ts';
 import { loadFonts, loadPathops, parseDrawing } from '../helpers.ts';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -68,6 +68,18 @@ describe('editor-independent drawing metadata', () => {
       ),
     ).to.equal(true);
     const drawing = readPartDrawing(document, 'Alidade', astrolabe.materRadius);
+    expect(drawing.outline).not.to.equal('');
+  });
+
+  it('round-trips the rule template without editor namespaces', () => {
+    const source = createRuleTemplate(astrolabe);
+    expect(source).not.to.match(/inkscape:|sodipodi:/);
+    const document = parseDrawing(source);
+    const group = document.getElementById(groupId('Rule'))!;
+    expect(
+      [...group.childNodes].some((child) => (child as Element).localName === 'title' && child.textContent === 'Rule'),
+    ).to.equal(true);
+    const drawing = readPartDrawing(document, 'Rule', astrolabe.materRadius);
     expect(drawing.outline).not.to.equal('');
   });
 
@@ -202,5 +214,18 @@ describe('editor-independent drawing metadata', () => {
     const before = readPartDrawing(document, 'Alidade', astrolabe.materRadius);
     expect(before.outline).not.to.equal('');
     expect(readPartDrawing(annotated, 'Alidade', astrolabe.materRadius)).to.deep.equal(before);
+  });
+
+  it('preserves the real rule drawing when unrelated editor metadata is added', () => {
+    const source = readFileSync(new URL('../fixtures/rule-drawing.svg', import.meta.url), 'utf8');
+    expect(source).not.to.match(/inkscape:|sodipodi:/);
+    const document = parseDrawing(source);
+    const annotated = withEditorMetadata(source);
+    expect(annotated.getElementsByTagName('g')[0].getAttributeNS(INKSCAPE, 'label')).to.equal(
+      'An unrelated editor label',
+    );
+    const before = readPartDrawing(document, 'Rule', astrolabe.materRadius);
+    expect(before.outline).not.to.equal('');
+    expect(readPartDrawing(annotated, 'Rule', astrolabe.materRadius)).to.deep.equal(before);
   });
 });

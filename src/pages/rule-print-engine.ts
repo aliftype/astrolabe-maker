@@ -31,6 +31,7 @@ import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 import {
   ALIDADE_LAYER,
   MATER_EDGE,
+  RULE_LAYER,
   templateCircle,
   templateDrawing,
   templateLayer,
@@ -91,6 +92,10 @@ interface Sight {
 
 function alidadeLength(astrolabe: Astrolabe): number {
   return astrolabe.materRadius - 5;
+}
+
+function ruleLength(astrolabe: Astrolabe): number {
+  return astrolabe.innerLimbRadius + 8;
 }
 
 /**
@@ -183,6 +188,16 @@ function alidadeArms(counterChange: boolean): [direction: 1 | -1, side: 1 | -1][
     [-1, 1],
     [1, counterChange ? -1 : 1],
   ];
+}
+
+/** On a double rule the left arm lies below the axis and the right arm above it. */
+function ruleArms(isSingle: boolean): [direction: 1 | -1, side: 1 | -1][] {
+  return isSingle
+    ? [[1, -1]]
+    : [
+        [-1, 1],
+        [1, -1],
+      ];
 }
 
 /**
@@ -433,56 +448,6 @@ function buildPinParts(ctx: GraphicsContext, astrolabe: Astrolabe): void {
 }
 
 /**
- * Draws a single Rule
- */
-function buildSingleRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
-  const ruleLength = astrolabe.innerLimbRadius + 8;
-
-  // ==================== Create Single Rule ====================
-
-  // draw rule pivot
-  // Mark pivot
-  buildPivot(ctx, [[1, -1]]);
-
-  // draw right rule
-  // Draw rule
-  buildArm(ctx, ruleLength, 1, -1);
-
-  // Mark rule
-  markRule(ctx, fonts, astrolabe);
-
-  // ==================== End Create Single Rule ====================
-}
-
-/**
- * Draws a double Rule
- */
-function buildDoubleRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
-  const ruleLength = astrolabe.innerLimbRadius + 8;
-
-  // ==================== Create Double Rule ====================
-
-  // draw rule pivot
-  // Mark pivot
-  buildPivot(ctx, [
-    [-1, 1],
-    [1, -1],
-  ]);
-
-  // draw left rule
-  buildArm(ctx, ruleLength, -1, 1);
-
-  // draw right rule
-  // Draw rule
-  buildArm(ctx, ruleLength, 1, -1);
-
-  // mark rule
-  markRule(ctx, fonts, astrolabe);
-
-  // ==================== End Create Double Rule ====================
-}
-
-/**
  * Mark each degree from 22° south to 50° north and label every 10°. Use negative numbers for southern declinations
  * with digits. Abjad has no sign or zero, so count from the equator and name each half, as on Oxford 40833.
  */
@@ -672,9 +637,19 @@ function buildSheet(fonts: FontFaceSet, astrolabe: Astrolabe, rows: SheetRow[]):
   return ctx.toSVG();
 }
 
+/**
+ * Draw the rule and declination scale. Use the double rule's bevels for custom arms, omitting the left arm on a
+ * single rule.
+ */
 function buildRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
-  if (astrolabe.hasSingleRule) buildSingleRule(ctx, fonts, astrolabe);
-  else buildDoubleRule(ctx, fonts, astrolabe);
+  if (astrolabe.ruleDrawing) {
+    buildDrawnArms(ctx, astrolabe.ruleDrawing, ruleArms(false), () => {});
+  } else {
+    const arms = ruleArms(astrolabe.hasSingleRule);
+    buildPivot(ctx, arms);
+    for (const [direction, side] of arms) buildArm(ctx, ruleLength(astrolabe), direction, side);
+  }
+  markRule(ctx, fonts, astrolabe);
 }
 
 /**
@@ -709,39 +684,71 @@ export function createAlidade(fonts: FontFaceSet, astrolabe: Astrolabe): string 
  * tips, bevels and sight slots. Alidade contains the editable shapes.
  */
 export function createAlidadeTemplate(astrolabe: Astrolabe): string {
-  const length = alidadeLength(astrolabe);
   const sight = sightOf(astrolabe, astrolabe.counterChanged);
   const arms = alidadeArms(astrolabe.counterChanged);
+  return armsTemplate(
+    astrolabe,
+    { name: 'alidade', layer: ALIDADE_LAYER, length: alidadeLength(astrolabe), arms },
+    arms.map(([direction, side]) =>
+      frameLine('Slot for a sight', templateRectangle(...sightSlotCorners(sight, direction, side))),
+    ),
+    'The app draws the scales along the fiducial line, the slots for the sights, the hole for the pin and the ' +
+      'bevels. Keep the arms as wide as these shapes where the scales are, and keep the bands of the bevels and the ' +
+      'slots inside the shapes.',
+  );
+}
+
+/**
+ * Rule template in points from the pivot. Frame includes the mater outline, fiducial line, pivot, pin hole, arm tips
+ * and bevels. Rule contains the editable shapes.
+ */
+export function createRuleTemplate(astrolabe: Astrolabe): string {
+  return armsTemplate(
+    astrolabe,
+    { name: 'rule', layer: RULE_LAYER, length: ruleLength(astrolabe), arms: ruleArms(astrolabe.hasSingleRule) },
+    [],
+    'The app draws the scale along the fiducial line, the hole for the pin and the bevels. Keep the arms as wide as ' +
+      'these shapes where the scale is, and keep the bands of the bevels inside the shapes.',
+  );
+}
+
+function frameLine(label: string, data: string): string {
+  return `<path d="${data}"><title>${label}</title></path>`;
+}
+
+/** Build the common guides for rules and alidades. Keep the editable pivot and arms separate from the Frame group. */
+function armsTemplate(
+  astrolabe: Astrolabe,
+  part: { name: string; layer: string; length: number; arms: [direction: 1 | -1, side: 1 | -1][] },
+  lines: string[],
+  drawn: string,
+): string {
+  const { name, layer, length, arms } = part;
   const shape = (data: string) => `<path style="fill:#b3b3b3;stroke:none" d="${data}"/>`;
-  const frame = (label: string, data: string) => `<path d="${data}"><title>${label}</title></path>`;
   return templateDrawing(astrolabe.paperSize, [
     ...templateLayer(
       'Frame',
       ' style="fill:none;stroke:#808080;stroke-width:0.25"',
-      'The lines of the alidade, in points from the pivot. The app takes the pivot and the scale of the drawing from ' +
+      `The lines of the ${name}, in points from the pivot. The app takes the pivot and the scale of the drawing from ` +
         'the circle of the outer edge of the mater. The edges of the arms lie on the fiducial line.',
       [
         templateCircle(MATER_EDGE, 'Mater, outer edge', astrolabe.materRadius),
-        frame('Fiducial line', `M${fmt(-length - 20)} 0H${fmt(length + 20)}`),
+        frameLine('Fiducial line', `M${fmt(-length - 20)} 0H${fmt(length + 20)}`),
         templateCircle('frame-pivot', 'Pivot', 25),
         templateCircle('frame-pin-hole', 'Hole for the pin', astrolabe.pinHoleRadius),
         templateCircle('frame-arm-ends', 'Ends of the arms', length),
         ...arms.map(([direction, side]) =>
-          frame('Band of a bevel', templateRectangle(25 * direction, 0, length * direction, BEVEL_WIDTH * side)),
+          frameLine('Band of a bevel', templateRectangle(25 * direction, 0, length * direction, BEVEL_WIDTH * side)),
         ),
-        ...arms.map(([direction, side]) =>
-          frame('Slot for a sight', templateRectangle(...sightSlotCorners(sight, direction, side))),
-        ),
+        ...lines,
       ],
     ),
     ...templateLayer(
-      ALIDADE_LAYER,
+      layer,
       '',
-      'The shapes of the alidade, which start as the alidade that the app draws. The app joins the fills and the ' +
+      `The shapes of the ${name}, which start as the ${name} that the app draws. The app joins the fills and the ` +
         'strokes of the paths and the rectangles of this group into one outline. A stroke must have butt ends and ' +
-        'miter joins. The app draws the scales along the fiducial line, the slots for the sights, the hole for the ' +
-        'pin and the bevels. Keep the arms as wide as these shapes where the scales are, and keep the bands of the ' +
-        'bevels and the slots inside the shapes.',
+        `miter joins. ${drawn}`,
       [
         shape('M25 0A25 25 0 1 0 -25 0A25 25 0 1 0 25 0Z'),
         ...arms.map(([direction, side]) =>

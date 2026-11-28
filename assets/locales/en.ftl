@@ -505,9 +505,17 @@ rete-curved-star-names-tooltip =
 
 rulers-rule = Rule
 rulers-add-rule = Add a rule
-rulers-single-rule = Single rule
-rulers-single-rule-tooltip =
-    .title = Draw a single rule, from the centre to the limb, instead of a double rule across the face
+rulers-rule-shape = Rule shape
+rulers-rule-shape-tooltip =
+    .title = Select a single rule, from the centre to the limb, or a double rule, across the face
+rulers-rule-shape-double = Double
+rulers-rule-shape-single = Single
+rulers-rule-drawing-file = Add a file…
+rulers-rule-drawing-download =
+    .title = Download the rule template
+# Variables:
+#   $message (String) - why the drawing cannot be used
+rulers-rule-drawing-error = The drawing cannot be used: { $message }
 rulers-alidade = Alidade
 rulers-alidade-drawing = Alidade shape
 rulers-alidade-drawing-tooltip =

@@ -46,6 +46,7 @@
     "shadowSquareNumbers": "detailed",
     "bottomRight": "blank",
     "rete": "traditional-simple",
+    "rule": "double",
     "alidade": "counterchanged",
     "eclipticDivision": 1,
     "hasSignSymbols": true,

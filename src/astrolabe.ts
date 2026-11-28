@@ -608,6 +608,10 @@ export class Astrolabe {
   hasRule: boolean;
   /** A single rule reaches from the centre to the limb. A double rule spans the face. */
   hasSingleRule: boolean;
+  /** Parsed rule drawing. Save only the filename in settings. */
+  ruleDrawing?: PartDrawing;
+  /** An empty filename selects the built-in rule. */
+  ruleDrawingName = '';
 
   /** radius of the tropic of capricorn in points */
   capricornRadius: number;

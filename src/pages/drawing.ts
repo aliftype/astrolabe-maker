@@ -15,6 +15,8 @@ export const THRONE_LAYER = 'Throne';
 
 export const ALIDADE_LAYER = 'Alidade';
 
+export const RULE_LAYER = 'Rule';
+
 /** Reference circle for the outer edge of the mater. */
 export const MATER_EDGE = 'frame-mater';
 
@@ -104,6 +106,7 @@ function readDrawing(
         NAMES_LAYER,
         THRONE_LAYER,
         ALIDADE_LAYER,
+        RULE_LAYER,
         'Frame',
         'Stars',
         'Star points',

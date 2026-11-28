@@ -7,7 +7,7 @@ import type { FontFaceSet } from '../src/graphics/font.ts';
 import { setInscriptionFonts } from '../src/inscriptions.ts';
 import * as BackPrintEngine from '../src/pages/back-print-engine.ts';
 import * as FrontPrintEngine from '../src/pages/front-print-engine.ts';
-import { ALIDADE_LAYER, THRONE_LAYER, readPartDrawing, readReteDrawing } from '../src/pages/drawing.ts';
+import { ALIDADE_LAYER, RULE_LAYER, THRONE_LAYER, readPartDrawing, readReteDrawing } from '../src/pages/drawing.ts';
 import * as RetePrintEngine from '../src/pages/rete-print-engine.ts';
 import * as RulePrintEngine from '../src/pages/rule-print-engine.ts';
 import * as AdvancedHoraryQuadrant from '../src/pages/advanced-horary-quadrant.ts';
@@ -52,6 +52,9 @@ interface TestCase {
   settings: Record<string, string | number | boolean>;
 }
 
+/** Map each custom part to its SVG group. */
+const PART_LAYERS = { throneDrawing: THRONE_LAYER, alidadeDrawing: ALIDADE_LAYER, ruleDrawing: RULE_LAYER };
+
 function makeAstrolabe(settings: TestCase['settings']): Astrolabe {
   const astrolabe = new Astrolabe();
   astrolabe.epochYear = YEAR;
@@ -66,11 +69,11 @@ function makeAstrolabe(settings: TestCase['settings']): Astrolabe {
       // Read the custom rete from the test fixtures.
       const drawing = readFileSync(path.join(ROOT, 'test', 'fixtures', String(value)), 'utf8');
       astrolabe.reteDrawing = readReteDrawing(parseDrawing(drawing), astrolabe.plateRadius);
-    } else if (key === 'throneDrawing' || key === 'alidadeDrawing') {
+    } else if (key in PART_LAYERS) {
       // Read the custom part from the test fixtures.
       const drawing = readFileSync(path.join(ROOT, 'test', 'fixtures', String(value)), 'utf8');
-      const layer = key === 'throneDrawing' ? THRONE_LAYER : ALIDADE_LAYER;
-      astrolabe[key] = readPartDrawing(parseDrawing(drawing), layer, astrolabe.materRadius);
+      const layer = PART_LAYERS[key as keyof typeof PART_LAYERS];
+      astrolabe[key as keyof typeof PART_LAYERS] = readPartDrawing(parseDrawing(drawing), layer, astrolabe.materRadius);
     } else if (key in astrolabe) {
       (astrolabe as unknown as Record<string, unknown>)[key] = value;
     } else {

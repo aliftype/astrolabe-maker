@@ -81,7 +81,7 @@ export interface PlacesControl {
 }
 
 /** A part that accepts a custom drawing. */
-export type DrawingPart = 'rete' | 'throne' | 'alidade';
+export type DrawingPart = 'rete' | 'throne' | 'alidade' | 'rule';
 
 /**
  * List built-in shapes first, then saved drawings and the option to add a file. The download button exports the
@@ -708,12 +708,19 @@ export const RULERS_CONTROLS: Control[] = [
     set: (a, v) => (a.hasRule = v),
   },
   {
-    kind: 'checkbox',
-    label: 'rulers-single-rule',
-    title: 'rulers-single-rule-tooltip',
+    kind: 'drawing',
+    part: 'rule',
+    label: 'rulers-rule-shape',
+    title: 'rulers-rule-shape-tooltip',
+    forms: [
+      ['double', 'rulers-rule-shape-double'],
+      ['single', 'rulers-rule-shape-single'],
+    ],
+    getForm: (a) => (a.hasSingleRule ? 'single' : 'double'),
+    setForm: (a, form) => (a.hasSingleRule = form === 'single'),
+    get: (a) => a.ruleDrawingName,
+    set: (a, name) => (a.ruleDrawingName = name),
     enabled: (a) => a.hasRule,
-    get: (a) => a.hasSingleRule,
-    set: (a, v) => (a.hasSingleRule = v),
   },
 ];
 

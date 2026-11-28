@@ -40,6 +40,7 @@
     "shadowSquareNumbers": "simple",
     "bottomRight": "12-shadow-square",
     "rete": "traditional-simple",
+    "rule": "double",
     "alidade": "counterchanged",
     "eclipticDivision": 1,
     "hasSignSymbols": false,

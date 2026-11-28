@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="-297.638 -420.945 595.276 841.89">
+<desc>A plain double rule for the tests, with pointed ends on the fiducial line and a round foot, so that the strips of the bevels end inside the outline.</desc>
+<g id="frame">
+<circle id="frame-mater" cx="0" cy="0" r="252.709"/>
+</g>
+<g id="rule">
+<path style="fill:#b3b3b3;stroke:none" d="M30 0A30 30 0 1 0 -30 0A30 30 0 1 0 30 0Z"/>
+<path style="fill:#b3b3b3;stroke:none" d="M0 0H-224.7L-180 25H0Z"/>
+<path style="fill:#b3b3b3;stroke:none" d="M0 0H224.7L180 -25H0Z"/>
+</g>
+</svg>
