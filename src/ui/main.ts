@@ -82,6 +82,7 @@ import screenIcon from '@tabler/icons/outline/device-desktop.svg?raw';
 import fontFeaturesIcon from '@tabler/icons/outline/settings.svg?raw';
 import saveIcon from '@tabler/icons/outline/device-floppy.svg?raw';
 import downloadIcon from '@tabler/icons/outline/download.svg?raw';
+import deleteIcon from '@tabler/icons/outline/trash.svg?raw';
 import printIcon from '@tabler/icons/outline/printer.svg?raw';
 import zoomInIcon from '@tabler/icons/outline/plus.svg?raw';
 import zoomOutIcon from '@tabler/icons/outline/minus.svg?raw';
@@ -645,7 +646,7 @@ const DRAWING_PARTS: Record<
     use: (drawing?: Document) => void;
     template: () => string;
     file: string;
-    messages: Record<'addFile' | 'download' | 'error', MessageId>;
+    messages: Record<'addFile' | 'download' | 'delete' | 'error', MessageId>;
     drawings: Map<string, string>;
   }
 > = {
@@ -653,7 +654,12 @@ const DRAWING_PARTS: Record<
     use: (drawing) => (astrolabe.reteDrawing = drawing && readReteDrawing(drawing, astrolabe.plateRadius)),
     template: () => createReteTemplate(pageFonts, astrolabe),
     file: 'rete-template.svg',
-    messages: { addFile: 'rete-drawing-file', download: 'rete-drawing-download', error: 'rete-drawing-error' },
+    messages: {
+      addFile: 'rete-drawing-file',
+      download: 'rete-drawing-download',
+      delete: 'rete-drawing-delete',
+      error: 'rete-drawing-error',
+    },
     drawings: new Map(),
   },
   throne: {
@@ -664,6 +670,7 @@ const DRAWING_PARTS: Record<
     messages: {
       addFile: 'front-throne-drawing-file',
       download: 'front-throne-drawing-download',
+      delete: 'front-throne-drawing-delete',
       error: 'front-throne-drawing-error',
     },
     drawings: new Map(),
@@ -676,6 +683,7 @@ const DRAWING_PARTS: Record<
     messages: {
       addFile: 'rulers-alidade-drawing-file',
       download: 'rulers-alidade-drawing-download',
+      delete: 'rulers-alidade-drawing-delete',
       error: 'rulers-alidade-drawing-error',
     },
     drawings: new Map(),
@@ -687,6 +695,7 @@ const DRAWING_PARTS: Record<
     messages: {
       addFile: 'rulers-rule-drawing-file',
       download: 'rulers-rule-drawing-download',
+      delete: 'rulers-rule-drawing-delete',
       error: 'rulers-rule-drawing-error',
     },
     drawings: new Map(),
@@ -738,11 +747,7 @@ const drawingFields: {
   showEntries: () => void;
 }[] = [];
 
-/**
- * Returns the fields of a control's part: a select of the built-in forms of the part, the files of its stored drawings
- * and the entry that adds a file, in a row with the button that downloads the selected entry. A built-in form downloads
- * as the template of a drawing in that form.
- */
+/** Build a selector with download and delete buttons. A built-in shape downloads as an SVG template. */
 function createDrawingFields(control: DrawingControl): HTMLFieldSetElement {
   const { part, forms: builtIns } = control;
   const { use, template, file, messages, drawings } = DRAWING_PARTS[part];
@@ -750,10 +755,11 @@ function createDrawingFields(control: DrawingControl): HTMLFieldSetElement {
   const select = document.createElement('select');
   const fileInput = Object.assign(document.createElement('input'), { type: 'file', accept: '.svg', hidden: true });
   const downloadButton = createIconButton(downloadIcon, messages.download);
+  const deleteButton = createIconButton(deleteIcon, messages.delete);
   const label = localize(document.createElement('label'), control.title);
   label.append(localize(document.createElement('span'), control.label), select);
-  const row = Object.assign(document.createElement('div'), { className: 'place' });
-  row.append(label, downloadButton);
+  const row = Object.assign(document.createElement('div'), { className: 'place drawing' });
+  row.append(label, downloadButton, deleteButton);
   fields.append(row, fileInput);
   const showEntries = () => {
     select.replaceChildren(
@@ -762,9 +768,10 @@ function createDrawingFields(control: DrawingControl): HTMLFieldSetElement {
       localize(new Option(), messages.addFile),
     );
   };
-  // Select the custom file or the built-in style.
+  // Only saved files can be deleted.
   const show = () => {
     const name = control.get(astrolabe);
+    deleteButton.disabled = !name;
     if (name) select.selectedIndex = builtIns.length + [...drawings.keys()].indexOf(name);
     else select.selectedIndex = builtIns.findIndex(([value]) => value === control.getForm(astrolabe));
   };
@@ -806,6 +813,16 @@ function createDrawingFields(control: DrawingControl): HTMLFieldSetElement {
     // Use the same outline for the template and the printed part.
     if (svg === undefined) await loadPathops();
     download(svg === undefined ? file : name, new Blob([svg ?? template()], { type: 'image/svg+xml' }));
+  });
+  // Delete the file from storage and switch back to the built-in shape.
+  deleteButton.addEventListener('click', () => {
+    const name = control.get(astrolabe);
+    drawings.delete(name);
+    database?.transaction('drawings', 'readwrite').objectStore('drawings').delete([part, name]);
+    control.set(astrolabe, '');
+    use();
+    showEntries();
+    changed();
   });
   drawingFields.push({ fields, control, show, showEntries });
   return fields;

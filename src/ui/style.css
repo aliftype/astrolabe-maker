@@ -471,6 +471,15 @@ dialog.info h2 {
   grid-area: 1 / 2;
 }
 
+/* Place the download and delete buttons between the label and selector. */
+.drawing {
+  grid-template-columns: 1fr auto auto auto;
+}
+
+.drawing > button + button {
+  grid-column: 3;
+}
+
 /* Give the font selector and features button together the width of one dropdown. */
 .font-face {
   grid-template-columns: 1fr auto auto auto auto;

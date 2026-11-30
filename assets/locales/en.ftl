@@ -332,6 +332,8 @@ front-throne-drawing-template = Auto
 front-throne-drawing-file = Add a file…
 front-throne-drawing-download =
     .title = Download the throne template
+front-throne-drawing-delete =
+    .title = Delete the selected file
 # Variables:
 #   $message (String) - why the drawing cannot be used
 front-throne-drawing-error = The drawing cannot be used: { $message }
@@ -488,6 +490,8 @@ rete-style-modern = Modern
 rete-drawing-file = Add a file…
 rete-drawing-download =
     .title = Download the rete template
+rete-drawing-delete =
+    .title = Delete the selected file
 # Variables:
 #   $message (String) - why the drawing cannot be used
 rete-drawing-error = The drawing cannot be used: { $message }
@@ -513,6 +517,8 @@ rulers-rule-shape-single = Single
 rulers-rule-drawing-file = Add a file…
 rulers-rule-drawing-download =
     .title = Download the rule template
+rulers-rule-drawing-delete =
+    .title = Delete the selected file
 # Variables:
 #   $message (String) - why the drawing cannot be used
 rulers-rule-drawing-error = The drawing cannot be used: { $message }
@@ -525,6 +531,8 @@ rulers-alidade-drawing-counterchanged = Counterchanged
 rulers-alidade-drawing-file = Add a file…
 rulers-alidade-drawing-download =
     .title = Download the alidade template
+rulers-alidade-drawing-delete =
+    .title = Delete the selected file
 # Variables:
 #   $message (String) - why the drawing cannot be used
 rulers-alidade-drawing-error = The drawing cannot be used: { $message }
