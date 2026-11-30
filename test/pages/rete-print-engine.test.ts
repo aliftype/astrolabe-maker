@@ -575,4 +575,71 @@ describe('RetePrintEngine', () => {
     bounds(drawing.outline).forEach((value, i) => expect(value).to.be.closeTo(drawn[i], 0.01));
     expect(drawing.nameLines.size).to.be.above(10);
   });
+
+  it('places star names from a template where the built-in rete places them', () => {
+    loadPathops();
+    // Use the modern rete's straight label paths. Reversing a label to read towards its star preserves its bounds
+    // only on a straight path.
+    const styles: Partial<Astrolabe>[] = [{ reteType: 'modern' }, { reteType: 'modern', inscriptionLanguage: 'ar' }];
+    // Index the centres of text bounds by label, ignoring kashidas.
+    const middles = (page: string) => {
+      const found = new Map<string, number[]>();
+      for (const [element, text] of page.matchAll(/<path [^>]*aria-label="([^"]*)"[^>]*>/g)) {
+        const [, transform] = /transform="([^"]*)"/.exec(element) ?? [];
+        const [xs, ys]: number[][] = [[], []];
+        svgpath(/ d="([^"]*)"/.exec(element)![1])
+          .transform(transform ?? '')
+          .iterate((_, index, x, y) => {
+            if (!index) return;
+            xs.push(x);
+            ys.push(y);
+          });
+        const middle = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+        found.set(text.replaceAll('\u{640}', ''), middle);
+      }
+      return found;
+    };
+    for (const style of styles) {
+      const a = Object.assign(new Astrolabe(), style);
+      const custom = Object.assign(new Astrolabe(), style);
+      custom.reteDrawing = readReteDrawing(parseDrawing(RetePrintEngine.createReteTemplate(fonts, a)), a.plateRadius);
+      const [before, after] = [a, custom].map((it) => middles(RetePrintEngine.createRete(fonts, it)));
+      const stars = Star.getStarsList('N').filter((star) => before.has(starName(a.inscriptionLanguage, star)));
+      expect(stars.length, JSON.stringify(style)).to.be.above(10);
+      for (const star of stars) {
+        const name = starName(a.inscriptionLanguage, star);
+        // Use the short form if the full name cannot fit at the custom rete's usual size.
+        const written = after.get(name) ?? after.get(inscriptionText(a.inscriptionLanguage, 'short-stars', star.key));
+        const [[x0, y0], [x1, y1]] = [before.get(name)!, written!];
+        expect(Math.hypot(x1 - x0, y1 - y0), `${name} in ${JSON.stringify(style)}`).to.be.below(1);
+      }
+    }
+  });
+
+  it('preserves full and abbreviated star names in the template', () => {
+    loadPathops();
+    // The traditional rete writes crowded names in their short forms.
+    const styles: Partial<Astrolabe>[] = [
+      { reteType: 'traditional-simple', inscriptionLanguage: 'ar', scaleNumerals: 'abjad', eclipticDivision: 3 },
+      { reteType: 'traditional-ornate', inscriptionLanguage: 'ar', scaleNumerals: 'abjad', eclipticDivision: 3 },
+    ];
+    // Record whether each star has its full name, a short name or no label.
+    const forms = (page: string) => {
+      const texts = new Set(
+        [...page.matchAll(/aria-label="([^"]*)"/g)].map(([, text]) => text.replaceAll('\u{640}', '')),
+      );
+      return Star.getStarsList('N').map((star) => {
+        const [full, short] = [starName('ar', star), inscriptionText('ar', 'short-stars', star.key)];
+        return texts.has(full) ? 'full' : texts.has(short) ? 'short' : 'none';
+      });
+    };
+    for (const style of styles) {
+      const a = Object.assign(new Astrolabe(), style);
+      const custom = Object.assign(new Astrolabe(), style);
+      custom.reteDrawing = readReteDrawing(parseDrawing(RetePrintEngine.createReteTemplate(fonts, a)), a.plateRadius);
+      const [before, after] = [a, custom].map((it) => forms(RetePrintEngine.createRete(fonts, it)));
+      expect(before, JSON.stringify(style)).to.include('short');
+      expect(after, JSON.stringify(style)).to.deep.equal(before);
+    }
+  });
 });

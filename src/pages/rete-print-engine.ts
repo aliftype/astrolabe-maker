@@ -408,10 +408,11 @@ export function createReteTemplate(fonts: FontFaceSet, astrolabe: Astrolabe): st
       NAMES_LAYER,
       ' style="fill:none;stroke:#ff00ff;stroke-width:0.25"',
       "One path for each star with a name: the line that the name of the star follows on the rete. Keep each path's " +
-        'ID: for example, name-line-altair matches star-altair in the Star points group. The name reads toward the point of the ' +
-        'path nearest to the star, at the nearest place where all of the name is on the rete. A name that does not ' +
-        'fit at 6 points takes its short form, if it has one, and only a short form that does not fit is smaller. A ' +
-        'star with no path has no name.',
+        'ID: for example, name-line-altair matches star-altair in the Star points group. The name reads toward the end of the ' +
+        'path that is nearer to the star, with the middle of its ink on the path. It is as large as the path and the ' +
+        `rete allow, up to ${STAR_NAME_SIZE} points, and it is centred on the path, or as near to that as all of it ` +
+        `is on the rete. A name that does not fit at ${STAR_NAME_SIZE} points takes its short form, if it has one, ` +
+        'and only a short form that does not fit is smaller. A star with no path has no name.',
       stars.flatMap(({ key, label, line }) =>
         line ? [`<path id="name-line-${key}" d="${line}"><title>${label}</title></path>`] : [],
       ),
@@ -2539,8 +2540,11 @@ function pointAlong(
 }
 
 /**
- * Start at the point nearest the star and lay the name along the longer remaining section, reading towards the star.
- * Keep the ink on the metal. Try the short form before reducing the size.
+ * Centre the ink on the custom path and read towards the end nearest the star. Allow 0.25 point of metal around the
+ * ink. Omit stars' names if they have no path.
+ *
+ * Try the full name at the traditional size, then the short form. Reduce the short form in half-point steps down to 3
+ * points. If nothing fits, centre it at 3 points.
  */
 function writeDrawnStarNames(
   ctx: GraphicsContext,
@@ -2553,58 +2557,62 @@ function writeDrawnStarNames(
   if (astrolabe.hasArabicScript) ctx.direction = 'rtl';
   for (const { star, at } of placedStars(astrolabe)) {
     const line = nameLines.get(star.key) ?? nameLines.get(inscriptionText('en', 'stars', star.key));
-    if (!line) continue;
+    const length = line?.places.at(-1);
+    if (!line || !length) continue;
     const full = inscriptionText(astrolabe.inscriptionLanguage, 'stars', star.key);
     const short = inscriptionText(astrolabe.inscriptionLanguage, 'short-stars', star.key);
-    // Nearest point to the star and its distance along the path.
-    const distances = line.points.map(([x, y]) => Math.hypot(x - at.x, y + at.y));
-    const nearest = line.places[distances.indexOf(Math.min(...distances))];
-    const length = line.places.at(-1)!;
-    // Use the longer section of the path and read towards the star.
-    const searchDistance = length - nearest >= nearest ? 1 : -1;
-    // Returns the place of a text's last letter at a size: the place nearest to the star, half a point at a time from
-    // the nearest point, where the text is on the line and its ink, with a quarter of a point round it, is on the
+    // Sample every half point and include the endpoint.
+    const places = [...Array.from({ length: Math.floor(2 * length) + 1 }, (_, k) => k / 2), length];
+    // Search outwards from the centred position in half-point steps. Keep the ink within the path length and on the
     // metal.
     const placeAt = (text: string, size: number) => {
       const ink = shapeText(face, text, size).inkBox();
       const [width, reach] = [ink.right - ink.left, (ink.top - ink.bottom) / 2 + 0.25];
-      // Whether the ink is on the metal across the line at each half point along it from the nearest point.
-      const isOnMetal: boolean[] = [];
-      for (let k = 0; nearest + (searchDistance * k) / 2 >= 0 && nearest + (searchDistance * k) / 2 <= length; k++) {
-        const { at, along } = pointAlong(line.points, line.places, nearest + (searchDistance * k) / 2);
-        isOnMetal.push(
-          [1, -1].every((side) =>
-            isInsidePolygons(contours, {
-              x: at[0] + side * reach * along[1],
-              y: at[1] - side * reach * along[0],
-            }),
-          ),
+      // Check for 0.25 point of metal on both sides of the ink at each sample.
+      const isOnMetal = places.map((place) => {
+        const { at, along } = pointAlong(line.points, line.places, place);
+        return [1, -1].every((side) =>
+          isInsidePolygons(contours, { x: at[0] + side * reach * along[1], y: at[1] - side * reach * along[0] }),
         );
+      });
+      const centred = (length - width) / 2;
+      for (let shift = 0; shift <= centred + 1e-6; shift += 0.5) {
+        for (const start of shift ? [centred - shift, centred + shift] : [centred]) {
+          const fitsOnMetal = places.every(
+            (place, i) => place < start - 1e-6 || place > start + width + 1e-6 || isOnMetal[i],
+          );
+          if (fitsOnMetal) return { size, ink, start };
+        }
       }
-      const count = Math.ceil(2 * width);
-      const first = isOnMetal.findIndex(
-        (_, k) => k + count < isOnMetal.length && isOnMetal.slice(k, k + count + 1).every(Boolean),
-      );
-      return first < 0 ? undefined : { size, ink, last: nearest + (searchDistance * first) / 2 };
+      return undefined;
     };
     // Use the largest size that fits.
     const largest = (text: string) => {
-      for (let size = 6; size >= 3; size -= 0.5) {
+      const unit = shapeText(face, text, 1).inkBox();
+      for (let size = Math.min(length / (unit.right - unit.left), STAR_NAME_SIZE); size >= 3; size -= 0.5) {
         const place = placeAt(text, size);
         if (place) return place;
       }
       return undefined;
     };
+    // Allow a shortfall under half a point because a curved centreline can be shorter than the ink.
     const fullNamePlacement = largest(full);
-    const useFullName = short === full || fullNamePlacement?.size === 6;
+    const useFullName =
+      short === full || (fullNamePlacement !== undefined && fullNamePlacement.size > STAR_NAME_SIZE - 0.5);
     const name = useFullName ? full : short;
     const placed = useFullName ? fullNamePlacement : largest(short);
-    // If no size fits, use 3 points at the nearest point.
-    const { size, ink, last } = placed ?? { size: 3, ink: shapeText(face, name, 3).inkBox(), last: nearest };
-    // The last letter lies on the left for Arabic and the right for English.
-    const toRight = astrolabe.hasArabicScript ? searchDistance : -searchDistance;
-    const half = shapeText(face, name, size).width / 2;
-    const middle = last + toRight * (half - (astrolabe.hasArabicScript ? ink.left : ink.right));
+    const smallest = shapeText(face, name, 3).inkBox();
+    const { size, ink, start } = placed ?? {
+      size: 3,
+      ink: smallest,
+      start: (length - (smallest.right - smallest.left)) / 2,
+    };
+    // Read towards the star. Reverse the sign for right-to-left text.
+    const [fromStart, fromEnd] = [line.points[0], line.points.at(-1)!].map(([x, y]) => Math.hypot(x - at.x, y + at.y));
+    const toRight = (fromEnd < fromStart ? 1 : -1) * (astrolabe.hasArabicScript ? -1 : 1);
+    // Distances along the path to the ink and advance midpoints.
+    const inkMiddle = start + (ink.right - ink.left) / 2;
+    const middle = inkMiddle - (toRight * (ink.left + ink.right - shapeText(face, name, size).width)) / 2;
     SVGToolKit.fillTextAlong(ctx, face, size, name, -(ink.top + ink.bottom) / 2, (place) => {
       const { at, along } = pointAlong(line.points, line.places, middle + toRight * place);
       return { at, along: [toRight * along[0], toRight * along[1]] };
