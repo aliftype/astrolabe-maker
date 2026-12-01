@@ -48,20 +48,19 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
-    readonly dashes: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
-    readonly flatten: (a: number, b: number, c: number, d: number) => void;
-    readonly intersect: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
-    readonly linesIn: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
-    readonly linesOnce: (a: number, b: number, c: number, d: number, e: number) => void;
-    readonly strokeOutline: (a: number, b: number, c: number, d: number, e: number) => void;
-    readonly subtract: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
-    readonly unite: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+    readonly dashes: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
+    readonly flatten: (a: number, b: number, c: number) => [number, number, number, number];
+    readonly intersect: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
+    readonly linesIn: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number, number];
+    readonly linesOnce: (a: number, b: number, c: number, d: number) => [number, number, number, number];
+    readonly strokeOutline: (a: number, b: number, c: number, d: number) => [number, number, number, number];
+    readonly subtract: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
+    readonly unite: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
     readonly __wbindgen_externrefs: WebAssembly.Table;
-    readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
-    readonly __wbindgen_export: (a: number, b: number) => number;
-    readonly __wbindgen_export2: (a: number, b: number, c: number, d: number) => number;
-    readonly __wbindgen_export3: (a: number, b: number, c: number) => void;
-    readonly __wbindgen_export4: (a: number) => void;
+    readonly __wbindgen_malloc: (a: number, b: number) => number;
+    readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
+    readonly __wbindgen_free: (a: number, b: number, c: number) => void;
+    readonly __externref_table_dealloc: (a: number) => void;
     readonly __wbindgen_start: () => void;
 }
 
