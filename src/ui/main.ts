@@ -1576,18 +1576,20 @@ function createPages(pages: Page[]): { file: string; svg: string }[] | null {
 }
 
 /**
- * Save all pages as a ZIP. For laser cutting, skip empty pages and offer separate SVG or DXF files or a single
- * combined DXF.
+ * Exports pages as separate files in a ZIP archive, or as one combined SVG or DXF file for laser cutting. Laser exports
+ * omit pages without parts.
  */
 async function exportPages(isForLaser: boolean, isDxf: boolean, isOneFile: boolean): Promise<void> {
   const pages = createPages(allPages(TABS));
   if (!pages) return;
   let convert = (svg: string): string | null => svg;
   if (isForLaser) {
-    const [{ laserDxf, laserPage }] = await Promise.all([import('../graphics/laser.ts'), loadPathops()]);
-    if (isDxf && isOneFile) {
-      const dxf = laserDxf(pages.map(({ svg }) => svg));
-      if (dxf !== null) download('astrolabe-laser.dxf', new Blob([dxf], { type: 'image/vnd.dxf' }));
+    const [{ laserDxf, laserPage, laserSheet }] = await Promise.all([import('../graphics/laser.ts'), loadPathops()]);
+    if (isOneFile) {
+      const svgs = pages.map(({ svg }) => svg);
+      const file = isDxf ? laserDxf(svgs) : laserSheet(svgs);
+      const [name, type] = isDxf ? ['astrolabe-laser.dxf', 'image/vnd.dxf'] : ['astrolabe-laser.svg', 'image/svg+xml'];
+      if (file !== null) download(name, new Blob([file], { type }));
       return;
     }
     convert = isDxf ? (svg) => laserDxf([svg]) : laserPage;
@@ -1607,10 +1609,10 @@ const exportDialog = document.querySelector<HTMLDialogElement>('#export')!;
 const [exportForLaser, exportAsDxf, exportOneFile] = ['#exportForLaser', '#exportAsDxf', '#exportOneFile'].map((id) =>
   exportDialog.querySelector<HTMLInputElement>(id)!,
 );
-// DXF is available only for laser cutting. Only DXF can combine all pages.
+// Only laser exports support DXF and combined files.
 exportDialog.addEventListener('change', () => {
   exportAsDxf.disabled = !exportForLaser.checked;
-  exportOneFile.disabled = exportAsDxf.disabled || !exportAsDxf.checked;
+  exportOneFile.disabled = exportAsDxf.disabled;
 });
 exportDialog.addEventListener('close', () => {
   if (exportDialog.returnValue === 'export') {

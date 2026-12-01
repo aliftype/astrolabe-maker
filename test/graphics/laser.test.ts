@@ -3,7 +3,7 @@ import { initSync as initPathops } from 'pathops';
 import { describe, expect, it } from 'vitest';
 
 import { GraphicsContext } from '../../src/graphics/graphics-context.ts';
-import { laserDxf, laserPage } from '../../src/graphics/laser.ts';
+import { laserDxf, laserPage, laserSheet } from '../../src/graphics/laser.ts';
 import { ROOT, loadFonts } from '../helpers.ts';
 
 const fonts = loadFonts();
@@ -219,5 +219,21 @@ describe('laserDxf', () => {
     const ctx = new GraphicsContext(fonts);
     part(ctx, 0, 0, 100, 20);
     expect(laserDxf([ctx.toSVG()])).to.contain('POLYLINE');
+  });
+});
+
+describe('laserSheet', () => {
+  it('arranges pages side by side and skips pages without parts', () => {
+    const [first, empty, last] = [new GraphicsContext(fonts), new GraphicsContext(fonts), new GraphicsContext(fonts)];
+    part(first, 0, 0, 100, 20);
+    line(empty, 0, 0, 100, 100);
+    part(last, 0, 0, 50, 20);
+    const pages = [first, empty, last].map((ctx) => ctx.toSVG());
+    // Width of the SVG viewBox.
+    const widthOf = (page: string) => Number(/viewBox="0 0 ([^ ]+)/.exec(page)![1]);
+    const sheet = laserSheet(pages)!;
+    const offsets = [...sheet.matchAll(/<g transform="translate\(([^ ]+) 0\)">/g)].map(([, x]) => Number(x));
+    expect(offsets).to.deep.equal([0, widthOf(pages[0])]);
+    expect(widthOf(sheet)).to.be.closeTo(2 * widthOf(pages[0]), 0.01);
   });
 });

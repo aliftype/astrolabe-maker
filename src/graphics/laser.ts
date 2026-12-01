@@ -174,12 +174,59 @@ export function cutOutline(page: string): string {
 export function laserPage(page: string): string | null {
   const laser = laserDrawings(page);
   if (!laser) return null;
+  return [laser.svg, laser.root, ...laserPaths(laser), '</g>', '</svg>'].join('\n') + '\n';
+}
+
+/**
+ * Returns the laser pages in one SVG file, arranged side by side as in a combined DXF export. Returns null if no page
+ * contains parts.
+ */
+export function laserSheet(pages: string[]): string | null {
+  const { placed, width, height } = sideBySide(pages);
+  if (!placed.length) return null;
+  const size = `width="${fmt(width * MM_PER_POINT)}mm" height="${fmt(height * MM_PER_POINT)}mm"`;
+  const elements = placed.flatMap(({ laser, left, height: pageHeight }) => [
+    `<g transform="translate(${fmt(left)} ${fmt(height - pageHeight)})">`,
+    laser.root,
+    ...laserPaths(laser),
+    '</g>',
+    '</g>',
+  ]);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" ${size} viewBox="0 0 ${fmt(width)} ${fmt(height)}">`;
+  return [svg, ...elements, '</svg>'].join('\n') + '\n';
+}
+
+/** Align the bottom edges of pages that contain parts. */
+function sideBySide(pages: string[]): {
+  placed: { laser: LaserDrawings; left: number; width: number; height: number }[];
+  width: number;
+  height: number;
+} {
+  const placed: { laser: LaserDrawings; left: number; width: number; height: number }[] = [];
+  // Combined width and maximum page height.
+  let [right, top] = [0, 0];
+  for (const page of pages) {
+    const laser = laserDrawings(page);
+    if (!laser) continue;
+    const [width, height] = /viewBox="([^"]*)"/.exec(laser.svg)![1].split(' ').map(Number).slice(2);
+    placed.push({ laser, left: right, width, height });
+    [right, top] = [right + width, Math.max(top, height)];
+  }
+  return { placed, width: right, height: top };
+}
+
+/**
+ * Returns the paths of the laser version of a page: the engraved lines, the engraved areas and the cut outlines. The
+ * cut outlines are red and all that is engraved is black, because laser software separates the cut from the engraving
+ * by colour.
+ */
+function laserPaths(laser: LaserDrawings): string[] {
   const elements = laser.lines.map(
     ({ width, data }) => `<path d="${rounded(data)}" stroke="${ENGRAVE_COLOR}" stroke-width="${width}"/>`,
   );
   if (laser.areas) elements.push(`<path d="${rounded(laser.areas)}" fill="${ENGRAVE_COLOR}"/>`);
   elements.push(`<path d="${rounded(laser.parts)}" stroke="${CUT_COLOR}" stroke-width="0.1"/>`);
-  return [laser.svg, laser.root, ...elements, '</g>', '</svg>'].join('\n') + '\n';
+  return elements;
 }
 
 /**
@@ -190,10 +237,7 @@ export function laserDxf(pages: string[]): string | null {
   const entities: string[] = [];
   // Combined width and maximum page height.
   let [right, top] = [0, 0];
-  for (const page of pages) {
-    const laser = laserDrawings(page);
-    if (!laser) continue;
-    const [, , width, height] = /viewBox="([^"]*)"/.exec(laser.svg)![1].split(' ').map(Number);
+  for (const { laser, width, height } of sideBySide(pages).placed) {
     const [dx, dy] = (/translate\(([^ ]+) ([^)]+)\)/.exec(laser.root)?.slice(1) ?? ['0', '0']).map(Number);
     const left = right;
     const add = (layer: keyof typeof DXF_LAYERS, data: string) => {
