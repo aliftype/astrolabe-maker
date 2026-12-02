@@ -1,4 +1,4 @@
-import { dashes, flatten, intersect, linesIn, linesOnce, subtract, unite } from 'pathops';
+import { dashes, flatten, intersect, linesIn, linesOnce, order, subtract, unite } from 'pathops';
 import svgpath from 'svgpath';
 
 import { fmt } from './graphics-context.ts';
@@ -215,23 +215,19 @@ function sideBySide(pages: string[]): {
   return { placed, width: right, height: top };
 }
 
-/**
- * Returns the paths of the laser version of a page: the engraved lines, the engraved areas and the cut outlines. The
- * cut outlines are red and all that is engraved is black, because laser software separates the cut from the engraving
- * by colour.
- */
+/** Use red for cuts and black for engraving. Reduce travel separately for each stroke width and for cut outlines. */
 function laserPaths(laser: LaserDrawings): string[] {
   const elements = laser.lines.map(
-    ({ width, data }) => `<path d="${rounded(data)}" stroke="${ENGRAVE_COLOR}" stroke-width="${width}"/>`,
+    ({ width, data }) => `<path d="${rounded(order(data))}" stroke="${ENGRAVE_COLOR}" stroke-width="${width}"/>`,
   );
   if (laser.areas) elements.push(`<path d="${rounded(laser.areas)}" fill="${ENGRAVE_COLOR}"/>`);
-  elements.push(`<path d="${rounded(laser.parts)}" stroke="${CUT_COLOR}" stroke-width="0.1"/>`);
+  elements.push(`<path d="${rounded(order(laser.parts))}" stroke="${CUT_COLOR}" stroke-width="0.1"/>`);
   return elements;
 }
 
 /**
- * Export pages side by side in one R12 DXF file in millimetres. Flatten curves and separate cuts, lines and area
- * outlines by layer. DXF drops line widths. Return null if there are no parts.
+ * Export pages side by side as R12 DXF in millimetres. Flatten curves and separate cuts, lines and engraved areas by
+ * layer. Order cuts separately from lines. DXF drops stroke widths, so order all engraved lines together.
  */
 export function laserDxf(pages: string[]): string | null {
   const entities: string[] = [];
@@ -262,8 +258,8 @@ export function laserDxf(pages: string[]): string | null {
       end(false);
     };
     add('SCAN', laser.areas);
-    for (const { data } of laser.lines) add('LINES', data);
-    add('CUT', laser.parts);
+    add('LINES', order(laser.lines.map(({ data }) => data).join(' ')));
+    add('CUT', order(laser.parts));
     [right, top] = [left + width * MM_PER_POINT, Math.max(top, height * MM_PER_POINT)];
   }
   if (!entities.length) return null;

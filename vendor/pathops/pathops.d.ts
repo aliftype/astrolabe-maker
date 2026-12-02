@@ -29,6 +29,14 @@ export function linesIn(lines: string, region: string, inside: boolean, outside:
 export function linesOnce(lines: string, before: string): string;
 
 /**
+ * Returns the SVG path data of paths with their subpaths in an order that keeps the travel between them short. The
+ * first subpath starts nearest to the origin, and each next one starts nearest to the end of the one before it. An open
+ * subpath can start at either end. A closed subpath comes after the closed subpaths inside its bounding box. So a laser
+ * cuts the holes of a part before the outline around them.
+ */
+export function order(paths: string): string;
+
+/**
  * Returns the SVG path data of the outline of the stroke of lines: a stroke of a width with butt ends, and with
  * pointed joins up to a miter limit.
  */
@@ -53,6 +61,7 @@ export interface InitOutput {
     readonly intersect: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
     readonly linesIn: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number, number];
     readonly linesOnce: (a: number, b: number, c: number, d: number) => [number, number, number, number];
+    readonly order: (a: number, b: number) => [number, number, number, number];
     readonly strokeOutline: (a: number, b: number, c: number, d: number) => [number, number, number, number];
     readonly subtract: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
     readonly unite: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];

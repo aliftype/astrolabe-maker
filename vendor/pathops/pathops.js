@@ -187,6 +187,35 @@ export function linesOnce(lines, before) {
 }
 
 /**
+ * Returns the SVG path data of paths with their subpaths in an order that keeps the travel between them short. The
+ * first subpath starts nearest to the origin, and each next one starts nearest to the end of the one before it. An open
+ * subpath can start at either end. A closed subpath comes after the closed subpaths inside its bounding box. So a laser
+ * cuts the holes of a part before the outline around them.
+ * @param {string} paths
+ * @returns {string}
+ */
+export function order(paths) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        const ptr0 = passStringToWasm0(paths, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.order(ptr0, len0);
+        var ptr2 = ret[0];
+        var len2 = ret[1];
+        if (ret[3]) {
+            ptr2 = 0; len2 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred3_0 = ptr2;
+        deferred3_1 = len2;
+        return getStringFromWasm0(ptr2, len2);
+    } finally {
+        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+    }
+}
+
+/**
  * Returns the SVG path data of the outline of the stroke of lines: a stroke of a width with butt ends, and with
  * pointed joins up to a miter limit.
  * @param {string} lines

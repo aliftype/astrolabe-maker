@@ -68,6 +68,20 @@ describe('laserPage', () => {
     expect(subpaths(laserPage(ctx.toSVG())!, 'stroke="#ff0000"')).to.have.length(1);
   });
 
+  it('cuts holes before outer outlines', () => {
+    const ctx = new GraphicsContext(fonts);
+    ctx.beginPath();
+    rectangle(ctx, 0, 0, 100, 20);
+    rectangle(ctx, 80, 5, 90, 15);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill('evenodd');
+    // Left edges in cutting order.
+    const leftEdges = subpaths(laserPage(ctx.toSVG())!, 'stroke="#ff0000"').map((points) =>
+      Math.min(...points.map(([x]) => x)),
+    );
+    expect(leftEdges).to.deep.equal([80, 0]);
+  });
+
   it('preserves curves when engraving', () => {
     const ctx = new GraphicsContext(fonts);
     part(ctx, 0, 0, 100, 100);
@@ -164,6 +178,14 @@ describe('laserPage', () => {
     ]);
   });
 
+  it('engraves neighbouring lines consecutively, starting each at its nearer endpoint', () => {
+    const ctx = new GraphicsContext(fonts);
+    part(ctx, 0, 0, 100, 20);
+    for (const x of [10, 70, 30, 50]) line(ctx, x, 5, x, 15);
+    const lines = subpaths(laserPage(ctx.toSVG())!, 'stroke="#000000"').map((points) => points.join(' '));
+    expect(lines).to.deep.equal(['10,5 10,15', '30,15 30,5', '50,5 50,15', '70,15 70,5']);
+  });
+
   it('engraves only the visible area on the material', () => {
     const ctx = new GraphicsContext(fonts);
     part(ctx, 0, 0, 100, 20);
@@ -219,6 +241,26 @@ describe('laserDxf', () => {
     const ctx = new GraphicsContext(fonts);
     part(ctx, 0, 0, 100, 20);
     expect(laserDxf([ctx.toSVG()])).to.contain('POLYLINE');
+  });
+
+  it('engraves neighbouring lines consecutively regardless of line width', () => {
+    const ctx = new GraphicsContext(fonts);
+    part(ctx, 0, 0, 100, 20);
+    for (const [x, width] of [
+      [10, 0.1],
+      [30, 0.4],
+      [50, 0.1],
+      [70, 0.4],
+    ]) {
+      ctx.lineWidth = width;
+      line(ctx, x, 5, x, 15);
+    }
+    // The starting x coordinate of each engraved polyline, in points.
+    const starts = laserDxf([ctx.toSVG()])!
+      .split('0\nPOLYLINE\n')
+      .filter((entity) => entity.startsWith('8\nLINES\n'))
+      .map((entity) => Math.round((Number(/VERTEX\n[^]*?\n10\n(.*)/.exec(entity)![1]) * 72) / 25.4));
+    expect(starts).to.deep.equal([10, 30, 50, 70]);
   });
 });
 

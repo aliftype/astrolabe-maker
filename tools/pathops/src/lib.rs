@@ -345,3 +345,56 @@ pub fn flatten(paths: &str, tolerance: f64) -> Result<String, JsError> {
     kurbo::flatten(BezPath::from_svg(paths)?, tolerance, |el| result.push(el));
     Ok(result.to_svg())
 }
+
+/// Start at the subpath nearest the origin, then choose the nearest available endpoint. Reverse open subpaths as
+/// needed. Cut closed paths inside a bounding box before its enclosing outline.
+#[wasm_bindgen]
+pub fn order(paths: &str) -> Result<String, JsError> {
+    let subpaths: Vec<BezPath> =
+        BezPath::from_svg(paths)?.subpaths().map(|elements| BezPath::from_vec(elements.to_vec())).collect();
+    // The bounding box of each closed subpath.
+    let boxes: Vec<Option<Rect>> = subpaths
+        .iter()
+        .map(|subpath| (subpath.elements().last() == Some(&PathEl::ClosePath)).then(|| subpath.bounding_box()))
+        .collect();
+    // Returns whether a closed subpath is inside the bounding box of another closed subpath.
+    let is_inside = |inner: usize, outer: usize| match (boxes[inner], boxes[outer]) {
+        (Some(a), Some(b)) => a.x0 > b.x0 && a.y0 > b.y0 && a.x1 < b.x1 && a.y1 < b.y1,
+        _ => false,
+    };
+    let count = subpaths.len();
+    // Number of unprocessed closed subpaths within each bounding box.
+    let mut remaining_inner: Vec<usize> =
+        (0..count).map(|outer| (0..count).filter(|&inner| is_inside(inner, outer)).count()).collect();
+    let mut is_done = vec![false; count];
+    let (mut at, mut result) = (Point::ZERO, BezPath::new());
+    for _ in 0..count {
+        // Squared distance, index and orientation of the nearest eligible subpath.
+        let mut nearest: Option<(f64, usize, bool)> = None;
+        for (i, subpath) in subpaths.iter().enumerate().filter(|&(i, _)| !is_done[i] && remaining_inner[i] == 0) {
+            let elements = subpath.elements();
+            // ClosePath ends at the start of the subpath without an explicit endpoint.
+            let ends = [(elements[0].end_point(), false), (elements.last().and_then(PathEl::end_point), true)];
+            for (end, is_reversed) in ends {
+                let Some(end) = end else { continue };
+                let distance = at.distance_squared(end);
+                if nearest.is_none_or(|(nearest, ..)| distance < nearest) {
+                    nearest = Some((distance, i, is_reversed));
+                }
+            }
+        }
+        let (_, i, is_reversed) = nearest.unwrap();
+        is_done[i] = true;
+        for outer in 0..count {
+            if is_inside(i, outer) {
+                remaining_inner[outer] -= 1;
+            }
+        }
+        let subpath = if is_reversed { subpaths[i].reverse_subpaths() } else { subpaths[i].clone() };
+        let elements = subpath.elements();
+        // A closed subpath ends at its start.
+        at = elements.last().and_then(PathEl::end_point).or(elements[0].end_point()).unwrap();
+        result.extend(subpath);
+    }
+    Ok(result.to_svg())
+}
