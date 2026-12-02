@@ -5,11 +5,11 @@ import { fmt } from './graphics-context.ts';
 
 const CUT_COLOR = '#ff0000';
 
-/** Front engraving colour, independent of print colour. */
-const ENGRAVE_COLOR = '#000000';
+/** Front engraving uses blue for lines and black for areas, matching the DXF layers regardless of print colours. */
+const ENGRAVE_COLORS = ['#0000ff', '#000000'];
 
-/** Back engraving colour, independent of print colour. */
-const BACK_COLOR = '#ff00ff';
+/** Back engraving uses green for lines and magenta for areas, matching the DXF layers regardless of print colours. */
+const BACK_COLORS = ['#00ff00', '#ff00ff'];
 
 /** The fill colours of the shapes of the parts on paper: white, or grey when the shapes are filled. */
 const PART_COLORS = new Set(['#ffffff', '#b3b3b3']);
@@ -567,19 +567,21 @@ function tightenPacking(parts: LaserPart[], offsets: number[][], width: number, 
 }
 
 /**
- * Use black for front engraving, magenta for back engraving and red for cuts. Reduce travel separately for cuts and
- * each engraving width.
+ * Use red for cuts and separate colours for line and area engraving on each face. Order the cuts and each group of
+ * equal-width lines independently to reduce travel.
  */
 function laserPaths(laser: LaserDrawings, back: LaserDrawings | null): string[] {
-  // Group engraving paths by face and operation.
-  const engraved = ({ lines, areas }: LaserDrawings, color: string) => [
-    ...lines.map(({ width, data }) => `<path d="${rounded(order(data))}" stroke="${color}" stroke-width="${width}"/>`),
-    ...(areas ? [`<path d="${rounded(areas)}" fill="${color}"/>`] : []),
+  // Returns engraving paths for one face, using separate colours for lines and areas.
+  const engraved = ({ lines, areas }: LaserDrawings, [lineColor, areaColor]: string[]) => [
+    ...lines.map(
+      ({ width, data }) => `<path d="${rounded(order(data))}" stroke="${lineColor}" stroke-width="${width}"/>`,
+    ),
+    ...(areas ? [`<path d="${rounded(areas)}" fill="${areaColor}"/>`] : []),
   ];
   return [
-    ...engraved(laser, ENGRAVE_COLOR),
+    ...engraved(laser, ENGRAVE_COLORS),
     `<path d="${rounded(order(laser.parts))}" stroke="${CUT_COLOR}" stroke-width="0.1"/>`,
-    ...(back ? engraved(back, BACK_COLOR) : []),
+    ...(back ? engraved(back, BACK_COLORS) : []),
   ];
 }
 

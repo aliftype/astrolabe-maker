@@ -117,7 +117,7 @@ describe('laserPage', () => {
     ctx.arc(50, 50, 30, 0, Math.PI);
     ctx.strokeStyle = '#000000';
     ctx.stroke();
-    const [, data] = laserPage(ctx.toSVG())!.match(/<path d="([^"]*)" stroke="#000000"/)!;
+    const [, data] = laserPage(ctx.toSVG())!.match(/<path d="([^"]*)" stroke="#0000ff"/)!;
     expect(data).to.include('C').and.not.include('L');
   });
 
@@ -126,7 +126,7 @@ describe('laserPage', () => {
     part(ctx, 0, 0, 100, 20);
     ctx.setLineDash([10, 10]);
     line(ctx, 10, 10, 90, 10);
-    const dashes = subpaths(laserPage(ctx.toSVG())!, 'stroke="#000000"').map((dash) => dash.map(([x]) => x).join('-'));
+    const dashes = subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"').map((dash) => dash.map(([x]) => x).join('-'));
     expect(dashes.toSorted()).to.deep.equal(['10-20', '30-40', '50-60', '70-80']);
   });
 
@@ -135,7 +135,7 @@ describe('laserPage', () => {
     part(ctx, 0, 0, 100, 20);
     line(ctx, 10, 10, 90, 10);
     part(ctx, 40, 5, 60, 15);
-    const lines = subpaths(laserPage(ctx.toSVG())!, 'stroke="#000000"');
+    const lines = subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"');
     expect(lines).to.have.length(2);
     expect(lines.flat().every(([x]) => x <= 40 || x >= 60)).to.equal(true);
   });
@@ -145,7 +145,7 @@ describe('laserPage', () => {
     part(ctx, 0, 0, 100, 20);
     line(ctx, 10, 10, 90, 10);
     part(ctx, 40, 10, 60, 20);
-    const lines = subpaths(laserPage(ctx.toSVG())!, 'stroke="#000000"');
+    const lines = subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"');
     expect(lines.some((points) => points.some(([x]) => x <= 50) && points.some(([x]) => x >= 50))).to.equal(true);
   });
 
@@ -159,7 +159,7 @@ describe('laserPage', () => {
     ctx.clip();
     line(ctx, -50, 15, 150, 15);
     ctx.restore();
-    const points = subpaths(laserPage(ctx.toSVG())!, 'stroke="#000000"').flat();
+    const points = subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"').flat();
     expect(points.filter(([, y]) => y === 5).every(([x]) => x >= 0 && x <= 100)).to.equal(true);
     expect(points.filter(([, y]) => y === 15).every(([x]) => x >= 20 && x <= 30)).to.equal(true);
   });
@@ -171,7 +171,7 @@ describe('laserPage', () => {
     rectangle(ctx, 0, 0, 100, 20);
     ctx.strokeStyle = '#000000';
     ctx.stroke();
-    expect(subpaths(laserPage(ctx.toSVG())!, 'stroke="#000000"')).to.have.length(0);
+    expect(subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"')).to.have.length(0);
   });
 
   it('engraves overlapping line segments only once', () => {
@@ -179,7 +179,7 @@ describe('laserPage', () => {
     part(ctx, 0, 0, 100, 20);
     line(ctx, 10, 10, 60, 10);
     line(ctx, 40, 10, 90, 10);
-    const lines = subpaths(laserPage(ctx.toSVG())!, 'stroke="#000000"');
+    const lines = subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"');
     const length = lines.reduce((sum, points) => sum + Math.abs(points.at(-1)![0] - points[0][0]), 0);
     expect(length).to.be.closeTo(80, 0.01);
   });
@@ -192,13 +192,13 @@ describe('laserPage', () => {
     ctx.lineWidth = 0.4;
     line(ctx, 40, 10, 90, 10);
     const page = laserPage(ctx.toSVG())!;
-    expect(subpaths(page, 'stroke="#000000" stroke-width="0.4"')).to.deep.equal([
+    expect(subpaths(page, 'stroke="#0000ff" stroke-width="0.4"')).to.deep.equal([
       [
         [40, 10],
         [90, 10],
       ],
     ]);
-    expect(subpaths(page, 'stroke="#000000" stroke-width="0.1"')).to.deep.equal([
+    expect(subpaths(page, 'stroke="#0000ff" stroke-width="0.1"')).to.deep.equal([
       [
         [10, 10],
         [40, 10],
@@ -210,7 +210,7 @@ describe('laserPage', () => {
     const ctx = new GraphicsContext(fonts);
     part(ctx, 0, 0, 100, 20);
     for (const x of [10, 70, 30, 50]) line(ctx, x, 5, x, 15);
-    const lines = subpaths(laserPage(ctx.toSVG())!, 'stroke="#000000"').map((points) => points.join(' '));
+    const lines = subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"').map((points) => points.join(' '));
     expect(lines).to.deep.equal(['10,5 10,15', '30,15 30,5', '50,5 50,15', '70,15 70,5']);
   });
 
@@ -239,7 +239,7 @@ describe('laserPage', () => {
     expect(subpaths(laserPage(ctx.toSVG())!, 'fill="#000000"')).to.have.length(1);
   });
 
-  it('engraves in black whatever the colour on paper, so that only the cut is red', () => {
+  it('uses blue for lines, black for areas and red for cuts, regardless of their colours on paper', () => {
     const ctx = new GraphicsContext(fonts);
     part(ctx, 0, 0, 100, 20);
     ctx.beginPath();
@@ -252,7 +252,7 @@ describe('laserPage', () => {
     ctx.fillStyle = '#ff0000';
     ctx.fill();
     const page = laserPage(ctx.toSVG())!;
-    expect(subpaths(page, 'stroke="#000000"')).to.have.length(1);
+    expect(subpaths(page, 'stroke="#0000ff"')).to.have.length(1);
     expect(subpaths(page, 'fill="#000000"')).to.have.length(1);
     expect(page.match(/#ff0000/g)).to.have.length(1);
   });
@@ -263,14 +263,16 @@ describe('laserPage', () => {
     expect(laserPage(ctx.toSVG())).to.equal(null);
   });
 
-  it('aligns magenta back engraving with the front and cuts once', () => {
+  it('aligns green lines and magenta areas on the back without repeating the cut', () => {
     const [front, back] = [new GraphicsContext(fonts), new GraphicsContext(fonts)];
     part(front, 0, 0, 100, 20);
     part(back, 0, 0, 100, 20);
     line(back, 10, 5, 90, 5);
+    area(back, 10, 10, 90, 15);
     const page = laserPage(front.toSVG(), back.toSVG())!;
     expect(subpaths(page, 'stroke="#ff0000"')).to.have.length(1);
-    expect(subpaths(page, 'stroke="#ff00ff"').map((points) => points.join(' '))).to.deep.equal(['10,5 90,5']);
+    expect(subpaths(page, 'stroke="#00ff00"').map((points) => points.join(' '))).to.deep.equal(['10,5 90,5']);
+    expect(subpaths(page, 'fill="#ff00ff"')).to.have.length(1);
   });
 });
 
@@ -465,7 +467,7 @@ describe('laserSheet', () => {
     line(ctx, 310, 310, 390, 310);
     const sheet = laserSheet([{ svg: ctx.toSVG() }], 300)!;
     // Each part keeps its centreline when placed beside the other.
-    const lines = sheetSubpaths(sheet, 'stroke="#000000"').map((points) => points.flat().map(Math.round).join(' '));
+    const lines = sheetSubpaths(sheet, 'stroke="#0000ff"').map((points) => points.flat().map(Math.round).join(' '));
     const expected = [
       [10 + SPACING, 10 + SPACING, 90 + SPACING, 10 + SPACING],
       [110 + 2 * SPACING, 10 + SPACING, 190 + 2 * SPACING, 10 + SPACING],
