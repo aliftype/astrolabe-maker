@@ -5,8 +5,11 @@ import { fmt } from './graphics-context.ts';
 
 const CUT_COLOR = '#ff0000';
 
-/** Use one engraving colour regardless of the printed colours. */
+/** Front engraving colour, independent of print colour. */
 const ENGRAVE_COLOR = '#000000';
+
+/** Back engraving colour, independent of print colour. */
+const BACK_COLOR = '#ff00ff';
 
 /** The fill colours of the shapes of the parts on paper: white, or grey when the shapes are filled. */
 const PART_COLORS = new Set(['#ffffff', '#b3b3b3']);
@@ -31,8 +34,23 @@ interface LaserDrawings {
   parts: string;
 }
 
-/** The layers of a DXF file, with their colours in the AutoCAD Color Index: red, blue and black. */
-const DXF_LAYERS = { CUT: 1, LINES: 5, SCAN: 7 };
+/**
+ * DXF layers use AutoCAD Colour Index values. The layer numbers give the work order. Engrave the front, cut the
+ * parts, then turn them over and engrave the back.
+ */
+const DXF_LAYERS = {
+  '01_FRONT_TEXT_SCAN': 7,
+  '02_FRONT_LINES': 5,
+  '03_CUT': 1,
+  '04_BACK_TEXT_SCAN': 6,
+  '05_BACK_LINES': 3,
+};
+
+/** Page and optional reverse side. */
+export interface PageFaces {
+  svg: string;
+  back?: string;
+}
 
 /** Maximum curve approximation error in DXF, in millimetres. */
 const DXF_TOLERANCE = 0.01;
@@ -170,25 +188,29 @@ export function cutOutline(page: string): string {
   return laserDrawings(page)?.parts ?? '';
 }
 
-/** Export cut and engraving paths as SVG. Keep curves intact and skip empty pages. */
-export function laserPage(page: string): string | null {
+/**
+ * Export the laser paths as SVG, preserving curves and aligning the engraving on both faces. Return null for pages
+ * without parts.
+ */
+export function laserPage(page: string, back?: string): string | null {
   const laser = laserDrawings(page);
   if (!laser) return null;
-  return [laser.svg, laser.root, ...laserPaths(laser), '</g>', '</svg>'].join('\n') + '\n';
+  const paths = laserPaths(laser, back ? laserDrawings(back) : null);
+  return [laser.svg, laser.root, ...paths, '</g>', '</svg>'].join('\n') + '\n';
 }
 
 /**
  * Returns the laser pages in one SVG file, arranged side by side as in a combined DXF export. Returns null if no page
  * contains parts.
  */
-export function laserSheet(pages: string[]): string | null {
+export function laserSheet(pages: PageFaces[]): string | null {
   const { placed, width, height } = sideBySide(pages);
   if (!placed.length) return null;
   const size = `width="${fmt(width * MM_PER_POINT)}mm" height="${fmt(height * MM_PER_POINT)}mm"`;
-  const elements = placed.flatMap(({ laser, left, height: pageHeight }) => [
+  const elements = placed.flatMap(({ laser, back, left, height: pageHeight }) => [
     `<g transform="translate(${fmt(left)} ${fmt(height - pageHeight)})">`,
     laser.root,
-    ...laserPaths(laser),
+    ...laserPaths(laser, back),
     '</g>',
     '</g>',
   ]);
@@ -196,44 +218,56 @@ export function laserSheet(pages: string[]): string | null {
   return [svg, ...elements, '</svg>'].join('\n') + '\n';
 }
 
-/** Align the bottom edges of pages that contain parts. */
-function sideBySide(pages: string[]): {
-  placed: { laser: LaserDrawings; left: number; width: number; height: number }[];
+/**
+ * Align both faces of each page and place the pages side by side along their bottom edges. Record offsets and
+ * dimensions in points.
+ */
+function sideBySide(pages: PageFaces[]): {
+  placed: { laser: LaserDrawings; back: LaserDrawings | null; left: number; width: number; height: number }[];
   width: number;
   height: number;
 } {
-  const placed: { laser: LaserDrawings; left: number; width: number; height: number }[] = [];
+  const placed: { laser: LaserDrawings; back: LaserDrawings | null; left: number; width: number; height: number }[] =
+    [];
   // Combined width and maximum page height.
   let [right, top] = [0, 0];
-  for (const page of pages) {
-    const laser = laserDrawings(page);
+  for (const { svg, back } of pages) {
+    const laser = laserDrawings(svg);
     if (!laser) continue;
     const [width, height] = /viewBox="([^"]*)"/.exec(laser.svg)![1].split(' ').map(Number).slice(2);
-    placed.push({ laser, left: right, width, height });
+    placed.push({ laser, back: back ? laserDrawings(back) : null, left: right, width, height });
     [right, top] = [right + width, Math.max(top, height)];
   }
   return { placed, width: right, height: top };
 }
 
-/** Use red for cuts and black for engraving. Reduce travel separately for each stroke width and for cut outlines. */
-function laserPaths(laser: LaserDrawings): string[] {
-  const elements = laser.lines.map(
-    ({ width, data }) => `<path d="${rounded(order(data))}" stroke="${ENGRAVE_COLOR}" stroke-width="${width}"/>`,
-  );
-  if (laser.areas) elements.push(`<path d="${rounded(laser.areas)}" fill="${ENGRAVE_COLOR}"/>`);
-  elements.push(`<path d="${rounded(order(laser.parts))}" stroke="${CUT_COLOR}" stroke-width="0.1"/>`);
-  return elements;
+/**
+ * Use black for front engraving, magenta for back engraving and red for cuts. Reduce travel separately for cuts and
+ * each engraving width.
+ */
+function laserPaths(laser: LaserDrawings, back: LaserDrawings | null): string[] {
+  // Group engraving paths by face and operation.
+  const engraved = ({ lines, areas }: LaserDrawings, color: string) => [
+    ...lines.map(({ width, data }) => `<path d="${rounded(order(data))}" stroke="${color}" stroke-width="${width}"/>`),
+    ...(areas ? [`<path d="${rounded(areas)}" fill="${color}"/>`] : []),
+  ];
+  return [
+    ...engraved(laser, ENGRAVE_COLOR),
+    `<path d="${rounded(order(laser.parts))}" stroke="${CUT_COLOR}" stroke-width="0.1"/>`,
+    ...(back ? engraved(back, BACK_COLOR) : []),
+  ];
 }
 
 /**
- * Export pages side by side as R12 DXF in millimetres. Flatten curves and separate cuts, lines and engraved areas by
- * layer. Order cuts separately from lines. DXF drops stroke widths, so order all engraved lines together.
+ * Use R12 DXF in millimetres. Place pages side by side and align each back with its front on separate layers. Flatten
+ * curves, separate cuts from engraving and order each to reduce travel. DXF drops line widths, so order all engraved
+ * lines together.
  */
-export function laserDxf(pages: string[]): string | null {
+export function laserDxf(pages: PageFaces[]): string | null {
   const entities: string[] = [];
   // Combined width and maximum page height.
   let [right, top] = [0, 0];
-  for (const { laser, width, height } of sideBySide(pages).placed) {
+  for (const { laser, back, width, height } of sideBySide(pages).placed) {
     const [dx, dy] = (/translate\(([^ ]+) ([^)]+)\)/.exec(laser.root)?.slice(1) ?? ['0', '0']).map(Number);
     const left = right;
     const add = (layer: keyof typeof DXF_LAYERS, data: string) => {
@@ -257,9 +291,14 @@ export function laserDxf(pages: string[]): string | null {
         });
       end(false);
     };
-    add('SCAN', laser.areas);
-    add('LINES', order(laser.lines.map(({ data }) => data).join(' ')));
-    add('CUT', order(laser.parts));
+    // Put engraved areas and lines on separate layers for each face.
+    const engrave = ({ areas, lines }: LaserDrawings, scan: keyof typeof DXF_LAYERS, line: keyof typeof DXF_LAYERS) => {
+      add(scan, areas);
+      add(line, order(lines.map(({ data }) => data).join(' ')));
+    };
+    engrave(laser, '01_FRONT_TEXT_SCAN', '02_FRONT_LINES');
+    add('03_CUT', order(laser.parts));
+    if (back) engrave(back, '04_BACK_TEXT_SCAN', '05_BACK_LINES');
     [right, top] = [left + width * MM_PER_POINT, Math.max(top, height * MM_PER_POINT)];
   }
   if (!entities.length) return null;

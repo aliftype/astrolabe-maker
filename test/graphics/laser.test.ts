@@ -234,13 +234,36 @@ describe('laserPage', () => {
     line(ctx, 0, 0, 100, 100);
     expect(laserPage(ctx.toSVG())).to.equal(null);
   });
+
+  it('aligns magenta back engraving with the front and cuts once', () => {
+    const [front, back] = [new GraphicsContext(fonts), new GraphicsContext(fonts)];
+    part(front, 0, 0, 100, 20);
+    part(back, 0, 0, 100, 20);
+    line(back, 10, 5, 90, 5);
+    const page = laserPage(front.toSVG(), back.toSVG())!;
+    expect(subpaths(page, 'stroke="#ff0000"')).to.have.length(1);
+    expect(subpaths(page, 'stroke="#ff00ff"').map((points) => points.join(' '))).to.deep.equal(['10,5 90,5']);
+  });
 });
 
 describe('laserDxf', () => {
   it('exports pages without a root translation', () => {
     const ctx = new GraphicsContext(fonts);
     part(ctx, 0, 0, 100, 20);
-    expect(laserDxf([ctx.toSVG()])).to.contain('POLYLINE');
+    expect(laserDxf([{ svg: ctx.toSVG() }])).to.contain('POLYLINE');
+  });
+
+  it('engraves the back of a part on the back layers, after a single cut', () => {
+    const [front, back] = [new GraphicsContext(fonts), new GraphicsContext(fonts)];
+    part(front, 0, 0, 100, 20);
+    line(front, 10, 15, 90, 15);
+    part(back, 0, 0, 100, 20);
+    line(back, 10, 5, 90, 5);
+    const layers = laserDxf([{ svg: front.toSVG(), back: back.toSVG() }])!
+      .split('0\nPOLYLINE\n')
+      .slice(1)
+      .map((entity) => /^8\n(\w+)/.exec(entity)![1]);
+    expect(layers).to.deep.equal(['02_FRONT_LINES', '03_CUT', '05_BACK_LINES']);
   });
 
   it('engraves neighbouring lines consecutively regardless of line width', () => {
@@ -256,9 +279,9 @@ describe('laserDxf', () => {
       line(ctx, x, 5, x, 15);
     }
     // The starting x coordinate of each engraved polyline, in points.
-    const starts = laserDxf([ctx.toSVG()])!
+    const starts = laserDxf([{ svg: ctx.toSVG() }])!
       .split('0\nPOLYLINE\n')
-      .filter((entity) => entity.startsWith('8\nLINES\n'))
+      .filter((entity) => entity.startsWith('8\n02_FRONT_LINES\n'))
       .map((entity) => Math.round((Number(/VERTEX\n[^]*?\n10\n(.*)/.exec(entity)![1]) * 72) / 25.4));
     expect(starts).to.deep.equal([10, 30, 50, 70]);
   });
@@ -273,7 +296,7 @@ describe('laserSheet', () => {
     const pages = [first, empty, last].map((ctx) => ctx.toSVG());
     // Width of the SVG viewBox.
     const widthOf = (page: string) => Number(/viewBox="0 0 ([^ ]+)/.exec(page)![1]);
-    const sheet = laserSheet(pages)!;
+    const sheet = laserSheet(pages.map((svg) => ({ svg })))!;
     const offsets = [...sheet.matchAll(/<g transform="translate\(([^ ]+) 0\)">/g)].map(([, x]) => Number(x));
     expect(offsets).to.deep.equal([0, widthOf(pages[0])]);
     expect(widthOf(sheet)).to.be.closeTo(2 * widthOf(pages[0]), 0.01);

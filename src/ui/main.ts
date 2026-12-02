@@ -331,7 +331,7 @@ function placeInModel(
   const [shift, isBack, depth] =
     page.depth !== undefined
       ? [0, Boolean(page.isBack), page.depth]
-      : page.isBackSide
+      : page.backOf && page.backOf === pages[index - 1]?.file
         ? [612 - PAPER_SIZES[astrolabe.paperSize].width - offsets[index - 1], true, 0]
         : [offsets[index], false, astrolabe.partThickness];
   return { isBack, depth, toView: (x) => x + shift, fromView: (x) => x - shift };
@@ -1551,7 +1551,7 @@ function showMessage(element: HTMLElement, id: MessageId | null, args?: Record<s
 }
 
 /** Validate all locations before saving or printing. Skip 3D models. */
-function createPages(pages: Page[]): { file: string; svg: string }[] | null {
+function createPages(pages: Page[]): { file: string; svg: string; backOf?: string }[] | null {
   showMessage(status, null);
   const invalid = options.querySelector<HTMLInputElement>('.place [aria-invalid="true"]:enabled');
   if (invalid) {
@@ -1559,11 +1559,11 @@ function createPages(pages: Page[]): { file: string; svg: string }[] | null {
     invalid.focus();
     return null;
   }
-  const drawn: { file: string; svg: string }[] = [];
+  const drawn: { file: string; svg: string; backOf?: string }[] = [];
   for (const page of pages) {
     if (!('createPage' in page)) continue;
     try {
-      drawn.push({ file: page.file, svg: page.createPage() });
+      drawn.push({ file: page.file, svg: page.createPage(), backOf: page.backOf });
     } catch (error) {
       showMessage(status, 'save-error', {
         file: page.file,
@@ -1580,22 +1580,25 @@ function createPages(pages: Page[]): { file: string; svg: string }[] | null {
  * omit pages without parts.
  */
 async function exportPages(isForLaser: boolean, isDxf: boolean, isOneFile: boolean): Promise<void> {
-  const pages = createPages(allPages(TABS));
-  if (!pages) return;
-  let convert = (svg: string): string | null => svg;
+  const drawn = createPages(allPages(TABS));
+  if (!drawn) return;
+  // Pair the back engraving with the front page, which supplies the cut outline.
+  const pages = drawn
+    .filter(({ backOf }) => !isForLaser || !drawn.some(({ file }) => file === backOf))
+    .map(({ file, svg }) => ({ file, svg, back: drawn.find(({ backOf }) => backOf === file)?.svg }));
+  let convert: (svg: string, back?: string) => string | null = (svg) => svg;
   if (isForLaser) {
     const [{ laserDxf, laserPage, laserSheet }] = await Promise.all([import('../graphics/laser.ts'), loadPathops()]);
     if (isOneFile) {
-      const svgs = pages.map(({ svg }) => svg);
-      const file = isDxf ? laserDxf(svgs) : laserSheet(svgs);
+      const file = isDxf ? laserDxf(pages) : laserSheet(pages);
       const [name, type] = isDxf ? ['astrolabe-laser.dxf', 'image/vnd.dxf'] : ['astrolabe-laser.svg', 'image/svg+xml'];
       if (file !== null) download(name, new Blob([file], { type }));
       return;
     }
-    convert = isDxf ? (svg) => laserDxf([svg]) : laserPage;
+    convert = isDxf ? (svg, back) => laserDxf([{ svg, back }]) : laserPage;
   }
-  const files = pages.flatMap(({ file, svg }) => {
-    const page = convert(svg);
+  const files = pages.flatMap(({ file, svg, back }) => {
+    const page = convert(svg, back);
     const name = isForLaser && isDxf ? file.replace(/\.svg$/, '.dxf') : file;
     return page === null ? [] : [[name, strToU8(page)] as const];
   });

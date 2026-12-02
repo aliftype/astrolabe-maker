@@ -45,8 +45,8 @@ export type Page = {
   part?: () => Partial<ModelPart>;
   /** The parts that 3D shows on the page besides the one it draws, such as the pin that the rules sheet draws. */
   moreParts?: () => ModelPart[];
-  /** Back of the preceding part. */
-  isBackSide?: boolean;
+  /** Filename of the matching front page for a two-sided part. */
+  backOf?: string;
 } & ({ createPage: () => string } | { createModel: () => ModelPart[] });
 
 export interface Tab {
@@ -62,11 +62,12 @@ export interface Tab {
 
 /** Draw one page per plate side. In a set, label the sides a and b under the same plate number. */
 function platePages(fonts: FontFaceSet, astrolabe: Astrolabe): Page[] {
+  const fileOf = (i: number) =>
+    astrolabe.plateMode === 'one' ? 'AstrolabePlate.svg' : `AstrolabePlate${Math.floor(i / 2) + 1}${'ab'[i % 2]}.svg`;
   return FrontPrintEngine.plateSides(astrolabe).map((side, i) => ({
-    file:
-      astrolabe.plateMode === 'one' ? 'AstrolabePlate.svg' : `AstrolabePlate${Math.floor(i / 2) + 1}${'ab'[i % 2]}.svg`,
+    file: fileOf(i),
     createPage: () => FrontPrintEngine.createPlate(fonts, side),
-    isBackSide: i % 2 === 1,
+    backOf: i % 2 === 1 ? fileOf(i - 1) : undefined,
   }));
 }
 
@@ -270,6 +271,7 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
           createPage: () => BackPrintEngine.createBack(fonts, astrolabe),
           // Turn the back plate over to show the womb.
           part: () => ({ backFace: FrontPrintEngine.createMater(fonts, astrolabe) }),
+          backOf: 'AstrolabeMater.svg',
         },
       ],
     },
@@ -415,9 +417,9 @@ export function allPages(tabs: Tab[]): Page[] {
  */
 export function pageParts(pages: Page[], offsets: number[], thickness: number): ModelPart[] {
   return pages.flatMap((page, i) => {
-    if (!('createPage' in page) || page.isBackSide) return [];
+    if (!('createPage' in page) || (page.backOf && page.backOf === pages[i - 1]?.file)) return [];
     const next = pages[i + 1];
-    const otherSide = next?.isBackSide && 'createPage' in next ? { backFace: next.createPage() } : {};
+    const otherSide = next?.backOf === page.file && 'createPage' in next ? { backFace: next.createPage() } : {};
     const part = page.part?.() ?? {};
     const face = part.face ?? page.createPage();
     return [
