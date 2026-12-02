@@ -52,6 +52,24 @@ export interface PageFaces {
   back?: string;
 }
 
+/** Front and back paths with their offset on the sheet in points. */
+interface Placed {
+  laser: LaserDrawings;
+  back: LaserDrawings | null;
+  x: number;
+  y: number;
+}
+
+/** Sheet contents and dimensions in points. */
+interface Sheet {
+  placed: Placed[];
+  width: number;
+  height: number;
+}
+
+/** Gap between parts and around the sheet, in millimetres. */
+const SPACING = 5;
+
 /** Maximum curve approximation error in DXF, in millimetres. */
 const DXF_TOLERANCE = 0.01;
 
@@ -65,6 +83,20 @@ function attributesOf(element: string): Record<string, string> {
 /** Round coordinates to the same precision as the printed pages. */
 function rounded(data: string): string {
   return data.replace(/-?\d+(\.\d+)?/g, (number) => fmt(Number(number)));
+}
+
+/** Include Bézier control points in the bounds. */
+function boxOf(data: string): number[] {
+  const box = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const [, x, y] of data.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)) {
+    box.splice(0, 4, Math.min(box[0], +x), Math.min(box[1], +y), Math.max(box[2], +x), Math.max(box[3], +y));
+  }
+  return box;
+}
+
+/** Read the page translation from the root group. */
+function shiftOf(root: string): number[] {
+  return (/translate\(([^ ]+) ([^)]+)\)/.exec(root)?.slice(1) ?? ['0', '0']).map(Number);
 }
 
 /**
@@ -200,45 +232,133 @@ export function laserPage(page: string, back?: string): string | null {
 }
 
 /**
- * Returns the laser pages in one SVG file, arranged side by side as in a combined DXF export. Returns null if no page
- * contains parts.
+ * Pack parts onto one SVG sheet using the same width in millimetres as the combined DXF export. Return null if there
+ * are no parts.
  */
-export function laserSheet(pages: PageFaces[]): string | null {
-  const { placed, width, height } = sideBySide(pages);
-  if (!placed.length) return null;
-  const size = `width="${fmt(width * MM_PER_POINT)}mm" height="${fmt(height * MM_PER_POINT)}mm"`;
-  const elements = placed.flatMap(({ laser, back, left, height: pageHeight }) => [
-    `<g transform="translate(${fmt(left)} ${fmt(height - pageHeight)})">`,
+export function laserSheet(pages: PageFaces[], width: number): string | null {
+  const sheet = packed(pages, width);
+  if (!sheet.placed.length) return null;
+  const size = `width="${fmt(sheet.width * MM_PER_POINT)}mm" height="${fmt(sheet.height * MM_PER_POINT)}mm"`;
+  const elements = sheet.placed.flatMap(({ laser, back, x, y }) => [
+    `<g transform="translate(${fmt(x)} ${fmt(y)})">`,
     laser.root,
     ...laserPaths(laser, back),
     '</g>',
     '</g>',
   ]);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" ${size} viewBox="0 0 ${fmt(width)} ${fmt(height)}">`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" ${size} viewBox="0 0 ${fmt(sheet.width)} ${fmt(sheet.height)}">`;
   return [svg, ...elements, '</svg>'].join('\n') + '\n';
 }
 
 /**
- * Align both faces of each page and place the pages side by side along their bottom edges. Record offsets and
- * dimensions in points.
+ * Align pages along their bottom edges from left to right. Keep each back with its front and skip pages without
+ * parts.
  */
-function sideBySide(pages: PageFaces[]): {
-  placed: { laser: LaserDrawings; back: LaserDrawings | null; left: number; width: number; height: number }[];
-  width: number;
-  height: number;
-} {
-  const placed: { laser: LaserDrawings; back: LaserDrawings | null; left: number; width: number; height: number }[] =
-    [];
-  // Combined width and maximum page height.
-  let [right, top] = [0, 0];
-  for (const { svg, back } of pages) {
+function sideBySide(pages: PageFaces[]): Sheet {
+  const drawn = pages.flatMap(({ svg, back }) => {
     const laser = laserDrawings(svg);
-    if (!laser) continue;
+    if (!laser) return [];
     const [width, height] = /viewBox="([^"]*)"/.exec(laser.svg)![1].split(' ').map(Number).slice(2);
-    placed.push({ laser, back: back ? laserDrawings(back) : null, left: right, width, height });
-    [right, top] = [right + width, Math.max(top, height)];
+    return [{ laser, back: back ? laserDrawings(back) : null, width, height }];
+  });
+  const height = Math.max(0, ...drawn.map((page) => page.height));
+  let right = 0;
+  const placed = drawn.map(({ laser, back, width, height: pageHeight }) => {
+    right += width;
+    return { laser, back, x: right - width, y: height - pageHeight };
+  });
+  return { placed, width: right, height };
+}
+
+/** Pack the parts and both faces of their engravings on a sheet of the specified width. */
+function packed(pages: PageFaces[], width: number): Sheet {
+  const parts = pages.flatMap(({ svg, back }) => {
+    const laser = laserDrawings(svg);
+    return laser ? partsOf(laser, back ? laserDrawings(back) : null) : [];
+  });
+  const sizes = parts.map(({ box: [left, top, right, bottom] }) => [right - left, bottom - top]);
+  const { places, size } = pack(sizes, width / MM_PER_POINT, SPACING / MM_PER_POINT);
+  return {
+    placed: parts.map(({ laser, back, box }, i) => ({
+      laser,
+      back,
+      x: places[i][0] - box[0],
+      y: places[i][1] - box[1],
+    })),
+    width: size[0],
+    height: size[1],
+  };
+}
+
+/** Split the laser paths into parts and keep the matching back engraving with each part. */
+function partsOf(
+  laser: LaserDrawings,
+  back: LaserDrawings | null,
+): { laser: LaserDrawings; back: LaserDrawings | null; box: number[] }[] {
+  const [dx, dy] = shiftOf(laser.root);
+  const outlines = (laser.parts.match(/M[^M]*/g) ?? []).map((data) => ({ data, box: boxOf(data) }));
+  const isInside = (a: number[], b: number[]) => a[0] > b[0] && a[1] > b[1] && a[2] < b[2] && a[3] < b[3];
+  const area = ([left, top, right, bottom]: number[]) => (right - left) * (bottom - top);
+  const outer = outlines.filter(({ box }) => !outlines.some((other) => isInside(box, other.box)));
+  // Find the part that owns this contour.
+  const partOf = (box: number[]) =>
+    outer
+      .filter((part) => part.box === box || isInside(box, part.box))
+      .reduce((smallest, part) => (area(part.box) < area(smallest.box) ? part : smallest));
+  return outer.map((part) => {
+    const box = [part.box[0] + dx, part.box[1] + dy, part.box[2] + dx, part.box[3] + dy];
+    if (outer.length === 1) return { laser, back, box };
+    const region = outlines
+      .filter((outline) => partOf(outline.box) === part)
+      .map(({ data }) => data)
+      .join(' ');
+    const clip = (drawings: LaserDrawings): LaserDrawings => ({
+      ...drawings,
+      lines: drawings.lines.flatMap(({ width, data }) => {
+        const pieces = linesIn(data, region, true, false, true);
+        return pieces ? [{ width, data: pieces }] : [];
+      }),
+      areas: drawings.areas && intersect(drawings.areas, false, region, false),
+      parts: region,
+    });
+    return { laser: clip(laser), back: back && clip(back), box };
+  });
+}
+
+/**
+ * Pack the tallest boxes first, leaving a gap between boxes and around the sheet. Minimise the enclosing area,
+ * breaking ties by height and then by distance from the left.
+ */
+function pack(sizes: number[][], width: number, spacing: number): { places: number[][]; size: number[] } {
+  // Reserve space on the right and below each box. Offset the first box by the same amount.
+  const room = Math.max(width - spacing, ...sizes.map(([boxWidth]) => boxWidth + spacing));
+  // Top edges of the placed boxes, from left to right.
+  let skyline = [{ x: 0, width: room, y: 0 }];
+  const places: number[][] = [];
+  // Right and bottom bounds including gaps.
+  let [right, bottom] = [0, 0];
+  const order = sizes.map((_, i) => i).sort((a, b) => sizes[b][1] - sizes[a][1] || sizes[b][0] - sizes[a][0]);
+  for (const i of order) {
+    const [w, h] = [sizes[i][0] + spacing, sizes[i][1] + spacing];
+    let best: { x: number; y: number; area: number } | null = null;
+    for (const { x } of skyline) {
+      if (x + w > room) break;
+      const y = Math.max(...skyline.filter((step) => step.x < x + w && step.x + step.width > x).map((step) => step.y));
+      const area = Math.max(right, x + w) * Math.max(bottom, y + h);
+      if (!best || area < best.area - 0.01 || (area < best.area + 0.01 && y < best.y)) best = { x, y, area };
+    }
+    const { x, y } = best!;
+    places[i] = [x + spacing, y + spacing];
+    [right, bottom] = [Math.max(right, x + w), Math.max(bottom, y + h)];
+    skyline = [
+      ...skyline.filter((step) => step.x + step.width <= x),
+      { x, width: w, y: y + h },
+      ...skyline
+        .filter((step) => step.x + step.width > x + w)
+        .map((step) => (step.x >= x + w ? step : { x: x + w, width: step.x + step.width - x - w, y: step.y })),
+    ];
   }
-  return { placed, width: right, height: top };
+  return { places, size: [right + spacing, bottom + spacing] };
 }
 
 /**
@@ -259,17 +379,17 @@ function laserPaths(laser: LaserDrawings, back: LaserDrawings | null): string[] 
 }
 
 /**
- * Use R12 DXF in millimetres. Place pages side by side and align each back with its front on separate layers. Flatten
- * curves, separate cuts from engraving and order each to reduce travel. DXF drops line widths, so order all engraved
- * lines together.
+ * Export R12 DXF in millimetres, with pages side by side or parts packed on one sheet. Approximate curves with
+ * straight segments. Give cuts, lines and engraved areas separate layers and align the back layers with the front.
+ *
+ * Order cuts and engraved lines separately to reduce travel. DXF drops stroke widths, so all engraved lines can share
+ * one ordering. Return null if there are no parts.
  */
-export function laserDxf(pages: PageFaces[]): string | null {
+export function laserDxf(pages: PageFaces[], width?: number): string | null {
   const entities: string[] = [];
-  // Combined width and maximum page height.
-  let [right, top] = [0, 0];
-  for (const { laser, back, width, height } of sideBySide(pages).placed) {
-    const [dx, dy] = (/translate\(([^ ]+) ([^)]+)\)/.exec(laser.root)?.slice(1) ?? ['0', '0']).map(Number);
-    const left = right;
+  const sheet = width === undefined ? sideBySide(pages) : packed(pages, width);
+  for (const { laser, back, x, y } of sheet.placed) {
+    const [dx, dy] = shiftOf(laser.root);
     const add = (layer: keyof typeof DXF_LAYERS, data: string) => {
       const layerAttributes = `8\n${layer}\n62\n${DXF_LAYERS[layer]}`;
       let vertices: string[] = [];
@@ -286,7 +406,7 @@ export function laserDxf(pages: PageFaces[]): string | null {
           if (segment[0] !== 'L') end(segment[0] === 'Z');
           if (segment[0] !== 'L' && segment[0] !== 'M') return;
           // DXF uses y up.
-          const [px, py] = [left + (segment[1] + dx) * MM_PER_POINT, (height - segment[2] - dy) * MM_PER_POINT];
+          const [px, py] = [(segment[1] + dx + x) * MM_PER_POINT, (sheet.height - segment[2] - dy - y) * MM_PER_POINT];
           vertices.push(`0\nVERTEX\n${layerAttributes}\n10\n${fmt(px)}\n20\n${fmt(py)}`);
         });
       end(false);
@@ -299,7 +419,6 @@ export function laserDxf(pages: PageFaces[]): string | null {
     engrave(laser, '01_FRONT_TEXT_SCAN', '02_FRONT_LINES');
     add('03_CUT', order(laser.parts));
     if (back) engrave(back, '04_BACK_TEXT_SCAN', '05_BACK_LINES');
-    [right, top] = [left + width * MM_PER_POINT, Math.max(top, height * MM_PER_POINT)];
   }
   if (!entities.length) return null;
   const layers = Object.entries({ 0: 7, ...DXF_LAYERS }).map(
@@ -308,7 +427,8 @@ export function laserDxf(pages: PageFaces[]): string | null {
   return (
     [
       '0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n9\n$MEASUREMENT\n70\n1',
-      `9\n$EXTMIN\n10\n0\n20\n0\n9\n$EXTMAX\n10\n${fmt(right)}\n20\n${fmt(top)}\n0\nENDSEC`,
+      `9\n$EXTMIN\n10\n0\n20\n0\n9\n$EXTMAX\n10\n${fmt(sheet.width * MM_PER_POINT)}\n20\n${fmt(sheet.height * MM_PER_POINT)}`,
+      '0\nENDSEC',
       '0\nSECTION\n2\nTABLES',
       '0\nTABLE\n2\nLTYPE\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0\n0\nENDTAB',
       `0\nTABLE\n2\nLAYER\n70\n${layers.length}`,

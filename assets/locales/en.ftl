@@ -205,6 +205,9 @@ parts-material-thickness = Material thickness (mm)
 parts-clearance = Clearance (mm)
 parts-clearance-tooltip =
     .title = How much wider an opening is than the part that fits into it
+parts-sheet-width = Sheet width (mm)
+parts-sheet-width-tooltip =
+    .title = The parts are packed within this width when exported to one file
 
 ## Options for all pages
 
@@ -591,7 +594,7 @@ export-dxf-tooltip =
     .title = Export laser cutting files in DXF format, with curves approximated by straight segments
 export-one-file = All pages in one file
 export-one-file-tooltip =
-    .title = Export one file with all the pages side by side
+    .title = Export one file with the parts of all the pages packed together
 export-button = Export
 about-dialog =
     .aria-label = About

@@ -1590,7 +1590,7 @@ async function exportPages(isForLaser: boolean, isDxf: boolean, isOneFile: boole
   if (isForLaser) {
     const [{ laserDxf, laserPage, laserSheet }] = await Promise.all([import('../graphics/laser.ts'), loadPathops()]);
     if (isOneFile) {
-      const file = isDxf ? laserDxf(pages) : laserSheet(pages);
+      const file = isDxf ? laserDxf(pages, astrolabe.sheetWidth) : laserSheet(pages, astrolabe.sheetWidth);
       const [name, type] = isDxf ? ['astrolabe-laser.dxf', 'image/vnd.dxf'] : ['astrolabe-laser.svg', 'image/svg+xml'];
       if (file !== null) download(name, new Blob([file], { type }));
       return;

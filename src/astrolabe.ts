@@ -568,6 +568,8 @@ export class Astrolabe {
   get clearancePoints(): number {
     return this.clearance * MM;
   }
+  /** Sheet width in millimetres for combined laser exports. */
+  sheetWidth: number;
   /** Right sight hole diameter in millimetres. */
   rightSightHoleDiameter: number;
   /** Link the left sight hole diameter to the right. */
@@ -698,6 +700,7 @@ export class Astrolabe {
     this.pinDiameter = 6;
     this.materialThickness = 1.5;
     this.clearance = 0.5;
+    this.sheetWidth = 600;
     // King records a 2 mm hole on a Spanish alidade (In Synchrony with the Heavens, vol. 2, p. 858). The treatises
     // describe the holes as narrow («ضيقة») or small («صغير») without giving a size.
     this.rightSightHoleDiameter = 2;

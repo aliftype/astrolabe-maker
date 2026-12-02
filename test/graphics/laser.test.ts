@@ -18,6 +18,20 @@ function subpaths(page: string, attribute: string): number[][][] {
   );
 }
 
+/** Collect the matching subpaths in sheet coordinates. */
+function sheetSubpaths(sheet: string, attribute: string): number[][][] {
+  return sheet
+    .split('<g transform="translate(')
+    .slice(1)
+    .flatMap((group) => {
+      const [x, y] = group.split(')')[0].split(' ').map(Number);
+      return subpaths(group, attribute).map((points) => points.map(([px, py]) => [px + x, py + y]));
+    });
+}
+
+/** Convert the 5 mm gap between parts and around the sheet to points. */
+const SPACING = (5 * 72) / 25.4;
+
 function rectangle(ctx: GraphicsContext, left: number, top: number, right: number, bottom: number): void {
   ctx.moveTo(left, top);
   ctx.lineTo(right, top);
@@ -266,6 +280,30 @@ describe('laserDxf', () => {
     expect(layers).to.deep.equal(['02_FRONT_LINES', '03_CUT', '05_BACK_LINES']);
   });
 
+  it('packs the parts of all pages within the sheet width', () => {
+    const pages = [0, 1].map(() => {
+      const ctx = new GraphicsContext(fonts);
+      part(ctx, 0, 0, 100, 20);
+      return { svg: ctx.toSVG() };
+    });
+    // Cut polyline bounds in millimetres from the bottom of the sheet, with y up.
+    const boxes = laserDxf(pages, 100)!
+      .split('0\nPOLYLINE\n')
+      .filter((entity) => entity.startsWith('8\n03_CUT\n'))
+      .map((entity) => {
+        const points = [...entity.matchAll(/\n10\n(.*)\n20\n(.*)/g)].slice(1).map(([, x, y]) => [Number(x), Number(y)]);
+        const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
+        return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map((value) => value.toFixed(2));
+      });
+    // The parts are 100 by 20 points, side by side, 5 mm apart and 5 mm from the edges.
+    const [width, height] = [(100 * 25.4) / 72, (20 * 25.4) / 72];
+    const expected = [
+      [5, 5, 5 + width, 5 + height],
+      [10 + width, 5, 10 + 2 * width, 5 + height],
+    ].map((box) => box.map((value) => value.toFixed(2)));
+    expect(boxes).to.deep.equal(expected);
+  });
+
   it('engraves neighbouring lines consecutively regardless of line width', () => {
     const ctx = new GraphicsContext(fonts);
     part(ctx, 0, 0, 100, 20);
@@ -288,17 +326,45 @@ describe('laserDxf', () => {
 });
 
 describe('laserSheet', () => {
-  it('arranges pages side by side and skips pages without parts', () => {
-    const [first, empty, last] = [new GraphicsContext(fonts), new GraphicsContext(fonts), new GraphicsContext(fonts)];
-    part(first, 0, 0, 100, 20);
-    line(empty, 0, 0, 100, 100);
-    part(last, 0, 0, 50, 20);
-    const pages = [first, empty, last].map((ctx) => ctx.toSVG());
-    // Width of the SVG viewBox.
-    const widthOf = (page: string) => Number(/viewBox="0 0 ([^ ]+)/.exec(page)![1]);
-    const sheet = laserSheet(pages.map((svg) => ({ svg })))!;
-    const offsets = [...sheet.matchAll(/<g transform="translate\(([^ ]+) 0\)">/g)].map(([, x]) => Number(x));
-    expect(offsets).to.deep.equal([0, widthOf(pages[0])]);
-    expect(widthOf(sheet)).to.be.closeTo(2 * widthOf(pages[0]), 0.01);
+  it('packs the parts of all pages within the sheet width and skips pages without parts', () => {
+    const pages = [0, 1, 2, 3].map((i) => {
+      const ctx = new GraphicsContext(fonts);
+      if (i === 1) line(ctx, 0, 0, 100, 100);
+      else part(ctx, 0, 0, 100, 20);
+      return { svg: ctx.toSVG() };
+    });
+    // Two 100-point parts fit across a 100 mm sheet.
+    const sheet = laserSheet(pages, 100)!;
+    const corners = sheetSubpaths(sheet, 'stroke="#ff0000"').map((points) => [
+      Math.min(...points.map(([x]) => x)),
+      Math.min(...points.map(([, y]) => y)),
+    ]);
+    const expected = [
+      [SPACING, SPACING],
+      [100 + 2 * SPACING, SPACING],
+      [SPACING, 20 + 2 * SPACING],
+    ];
+    expect(corners.map((corner) => corner.map(Math.round))).to.deep.equal(
+      expected.map((corner) => corner.map(Math.round)),
+    );
+    const [width, height] = /viewBox="0 0 ([^ ]+) ([^"]+)"/.exec(sheet)!.slice(1).map(Number);
+    expect(width).to.be.closeTo(200 + 3 * SPACING, 0.01);
+    expect(height).to.be.closeTo(40 + 3 * SPACING, 0.01);
+  });
+
+  it('packs each part with its own engraving', () => {
+    const ctx = new GraphicsContext(fonts);
+    part(ctx, 0, 0, 100, 20);
+    line(ctx, 10, 10, 90, 10);
+    part(ctx, 300, 300, 400, 320);
+    line(ctx, 310, 310, 390, 310);
+    const sheet = laserSheet([{ svg: ctx.toSVG() }], 300)!;
+    // Each part keeps its centreline when placed beside the other.
+    const lines = sheetSubpaths(sheet, 'stroke="#000000"').map((points) => points.flat().map(Math.round).join(' '));
+    const expected = [
+      [10 + SPACING, 10 + SPACING, 90 + SPACING, 10 + SPACING],
+      [110 + 2 * SPACING, 10 + SPACING, 190 + 2 * SPACING, 10 + SPACING],
+    ].map((points) => points.map(Math.round).join(' '));
+    expect(lines.toSorted()).to.deep.equal(expected.toSorted());
   });
 });

@@ -231,6 +231,16 @@ export const PARTS_CONTROLS: NumberControl[] = [
     get: (a) => a.clearance,
     set: (a, v) => (a.clearance = v),
   },
+  {
+    kind: 'number',
+    label: 'parts-sheet-width',
+    title: 'parts-sheet-width-tooltip',
+    min: 100,
+    max: 2000,
+    defaultValue: defaults.sheetWidth,
+    get: (a) => a.sheetWidth,
+    set: (a, v) => (a.sheetWidth = v),
+  },
 ];
 
 export const ASTROLABE_CONTROLS: Control[] = [

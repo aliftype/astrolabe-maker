@@ -111,6 +111,8 @@ export type MessageId =
   | 'parts-material-thickness'
   | 'parts-clearance'
   | 'parts-clearance-tooltip'
+  | 'parts-sheet-width'
+  | 'parts-sheet-width-tooltip'
   | 'pages-heading'
   | 'pages-button'
   | 'pages-paper-size'

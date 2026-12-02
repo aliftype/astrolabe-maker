@@ -189,6 +189,9 @@ parts-material-thickness = سمك اللوح (مم)
 parts-clearance = الخلوص (مم)
 parts-clearance-tooltip =
     .title = كم تزيد الفتحة على الجزء الذي يدخل فيها
+parts-sheet-width = عرض اللوح (مم)
+parts-sheet-width-tooltip =
+    .title = تُرص الأجزاء في حدود هذا العرض حين تُصدَّر في ملف واحد
 
 ## Options for all pages
 
@@ -559,7 +562,7 @@ export-dxf-tooltip =
     .title = صدر ملفات القص بالليزر بصيغة DXF، مع تقريب المنحنيات بقطع مستقيمة
 export-one-file = كل الصفحات في ملف واحد
 export-one-file-tooltip =
-    .title = صدر ملفًا واحدًا فيه كل الصفحات متجاورة
+    .title = صدر ملفًا واحدًا فيه أجزاء كل الصفحات مرصوصة معًا
 export-button = صدر
 about-dialog =
     .aria-label = عن البرنامج
