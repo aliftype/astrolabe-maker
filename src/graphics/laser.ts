@@ -60,6 +60,13 @@ interface Placed {
   y: number;
 }
 
+/** A part of a laser page: its drawings, the drawings of its back, and its box in the coordinates of the page. */
+interface LaserPart {
+  laser: LaserDrawings;
+  back: LaserDrawings | null;
+  box: number[];
+}
+
 /** Sheet contents and dimensions in points. */
 interface Sheet {
   placed: Placed[];
@@ -92,6 +99,10 @@ function boxOf(data: string): number[] {
     box.splice(0, 4, Math.min(box[0], +x), Math.min(box[1], +y), Math.max(box[2], +x), Math.max(box[3], +y));
   }
   return box;
+}
+
+function areaOf([left, top, right, bottom]: number[]): number {
+  return (right - left) * (bottom - top);
 }
 
 /** Read the page translation from the root group. */
@@ -270,41 +281,54 @@ function sideBySide(pages: PageFaces[]): Sheet {
   return { placed, width: right, height };
 }
 
-/** Pack the parts and both faces of their engravings on a sheet of the specified width. */
+/**
+ * Pack both faces together. Keep parts that already fit in an opening, such as a plate inside its ring, with their
+ * enclosing part. Cut them before cutting the opening.
+ */
 function packed(pages: PageFaces[], width: number): Sheet {
   const parts = pages.flatMap(({ svg, back }) => {
     const laser = laserDrawings(svg);
     return laser ? partsOf(laser, back ? laserDrawings(back) : null) : [];
   });
-  const sizes = parts.map(({ box: [left, top, right, bottom] }) => [right - left, bottom - top]);
+  // Parts nested in each opening.
+  const nestedParts = new Map<LaserPart, LaserPart[]>();
+  const isNested = (part: LaserPart) => [...nestedParts.values()].some((inside) => inside.includes(part));
+  // Check that the part fits inside the outline without touching it or any nested parts.
+  const fitsIn = ({ laser, box }: LaserPart, other: LaserPart) =>
+    box.every((value, i) => (i < 2 ? value >= other.box[i] : value <= other.box[i])) &&
+    !subtract(laser.parts, false, outerContour(other), false) &&
+    [other, ...(nestedParts.get(other) ?? [])].every((part) => !intersect(laser.parts, false, part.laser.parts, false));
+  for (const part of parts) {
+    if (nestedParts.has(part)) continue;
+    const other = parts.find((other) => other !== part && !isNested(other) && fitsIn(part, other));
+    if (other) nestedParts.set(other, [...(nestedParts.get(other) ?? []), part]);
+  }
+  const topLevelParts = parts.filter((part) => !isNested(part));
+  const sizes = topLevelParts.map(({ box: [left, top, right, bottom] }) => [right - left, bottom - top]);
   const { places, size } = pack(sizes, width / MM_PER_POINT, SPACING / MM_PER_POINT);
-  return {
-    placed: parts.map(({ laser, back, box }, i) => ({
-      laser,
-      back,
-      x: places[i][0] - box[0],
-      y: places[i][1] - box[1],
-    })),
-    width: size[0],
-    height: size[1],
-  };
+  const placed = topLevelParts.flatMap((part, i) => {
+    const [x, y] = [places[i][0] - part.box[0], places[i][1] - part.box[1]];
+    return [...(nestedParts.get(part) ?? []), part].map(({ laser, back }) => ({ laser, back, x, y }));
+  });
+  return { placed, width: size[0], height: size[1] };
+}
+
+/** Use the subpath with the largest bounding box as the outer contour. */
+function outerContour({ laser }: LaserPart): string {
+  return (laser.parts.match(/M[^M]*/g) ?? []).reduce((a, b) => (areaOf(boxOf(b)) > areaOf(boxOf(a)) ? b : a));
 }
 
 /** Split the laser paths into parts and keep the matching back engraving with each part. */
-function partsOf(
-  laser: LaserDrawings,
-  back: LaserDrawings | null,
-): { laser: LaserDrawings; back: LaserDrawings | null; box: number[] }[] {
+function partsOf(laser: LaserDrawings, back: LaserDrawings | null): LaserPart[] {
   const [dx, dy] = shiftOf(laser.root);
   const outlines = (laser.parts.match(/M[^M]*/g) ?? []).map((data) => ({ data, box: boxOf(data) }));
   const isInside = (a: number[], b: number[]) => a[0] > b[0] && a[1] > b[1] && a[2] < b[2] && a[3] < b[3];
-  const area = ([left, top, right, bottom]: number[]) => (right - left) * (bottom - top);
   const outer = outlines.filter(({ box }) => !outlines.some((other) => isInside(box, other.box)));
   // Find the part that owns this contour.
   const partOf = (box: number[]) =>
     outer
       .filter((part) => part.box === box || isInside(box, part.box))
-      .reduce((smallest, part) => (area(part.box) < area(smallest.box) ? part : smallest));
+      .reduce((smallest, part) => (areaOf(part.box) < areaOf(smallest.box) ? part : smallest));
   return outer.map((part) => {
     const box = [part.box[0] + dx, part.box[1] + dy, part.box[2] + dx, part.box[3] + dy];
     if (outer.length === 1) return { laser, back, box };

@@ -48,6 +48,20 @@ function part(ctx: GraphicsContext, left: number, top: number, right: number, bo
   ctx.fill();
 }
 
+/** A filled disc represents material. */
+function disc(ctx: GraphicsContext, x: number, y: number, radius: number): void {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, 2 * Math.PI);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+}
+
+/** Bounds in left, top, right, bottom order. */
+function boxOf(points: number[][]): number[] {
+  const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+}
+
 /** Black fill marks an area to engrave. */
 function area(ctx: GraphicsContext, left: number, top: number, right: number, bottom: number): void {
   ctx.beginPath();
@@ -350,6 +364,43 @@ describe('laserSheet', () => {
     const [width, height] = /viewBox="0 0 ([^ ]+) ([^"]+)"/.exec(sheet)!.slice(1).map(Number);
     expect(width).to.be.closeTo(200 + 3 * SPACING, 0.01);
     expect(height).to.be.closeTo(40 + 3 * SPACING, 0.01);
+  });
+
+  it('cuts a nested part before the opening that contains it', () => {
+    const [ring, fits, overlaps] = [new GraphicsContext(fonts), new GraphicsContext(fonts), new GraphicsContext(fonts)];
+    ring.beginPath();
+    rectangle(ring, 0, 0, 100, 100);
+    rectangle(ring, 20, 20, 80, 80);
+    ring.fillStyle = '#ffffff';
+    ring.fill('evenodd');
+    part(fits, 30, 30, 70, 70);
+    part(overlaps, 10, 30, 50, 70);
+    const pages = [ring, fits, overlaps].map((ctx) => ({ svg: ctx.toSVG() }));
+    const sheet = laserSheet(pages, 300)!;
+    // Outline bounds in cutting order.
+    const [inside, opening, outline, outside] = sheetSubpaths(sheet, 'stroke="#ff0000"').map((points) => {
+      const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
+      return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    });
+    expect(inside.map((value, i) => Math.round(value - outline[i % 2]))).to.deep.equal([30, 30, 70, 70]);
+    expect(opening.map((value, i) => Math.round(value - outline[i % 2]))).to.deep.equal([20, 20, 80, 80]);
+    expect(outside[0] > outline[2] || outside[1] > outline[3]).to.equal(true);
+  });
+
+  it('nests a part only if it fits entirely inside the opening', () => {
+    const [round, square] = [new GraphicsContext(fonts), new GraphicsContext(fonts)];
+    disc(round, 50, 50, 50);
+    // The square overlaps the disc's bounding box but clears the disc.
+    part(square, 0, 0, 10, 10);
+    const sheet = laserSheet([{ svg: round.toSVG() }, { svg: square.toSVG() }], 46)!;
+    const boxes = sheetSubpaths(sheet, 'stroke="#ff0000"').map(boxOf);
+    const [[left, top, right, bottom], [x0, y0, x1, y1]] = [100, 10].map((size) =>
+      boxes.find((box) => Math.round(box[2] - box[0]) === size)!,
+    );
+    // The square is 5 mm from the disc, to within 0.1 mm.
+    const [cx, cy] = [(left + right) / 2, (top + bottom) / 2];
+    const gap = Math.hypot(Math.max(x0 - cx, 0, cx - x1), Math.max(y0 - cy, 0, cy - y1)) - 50;
+    expect(gap).to.be.above(SPACING - (0.1 * 72) / 25.4);
   });
 
   it('packs each part with its own engraving', () => {
