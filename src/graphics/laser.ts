@@ -60,11 +60,12 @@ interface Placed {
   y: number;
 }
 
-/** A part of a laser page: its drawings, the drawings of its back, and its box in the coordinates of the page. */
+/** Paths for both faces, bounds in page coordinates and the source page index. */
 interface LaserPart {
   laser: LaserDrawings;
   back: LaserDrawings | null;
   box: number[];
+  page: number;
 }
 
 /** Sheet contents and dimensions in points. */
@@ -77,11 +78,23 @@ interface Sheet {
 /** Gap between parts and around the sheet, in millimetres. */
 const SPACING = 5;
 
+/** Outline vertices in order and their bounding box. */
+interface Outline {
+  points: number[][];
+  box: number[];
+}
+
 /** Maximum curve approximation error in DXF, in millimetres. */
 const DXF_TOLERANCE = 0.01;
 
 /** Millimetres per point. */
 const MM_PER_POINT = 25.4 / 72;
+
+/** Allow 0.1 mm of error when approximating curves for packing. */
+const FIT_TOLERANCE = 0.1 / MM_PER_POINT;
+
+/** Try placements at 1 mm intervals. */
+const FIT_STEP = 1 / MM_PER_POINT;
 
 function attributesOf(element: string): Record<string, string> {
   return Object.fromEntries([...element.matchAll(/ ([\w:-]+)="([^"]*)"/g)].map(([, name, value]) => [name, value]));
@@ -103,6 +116,66 @@ function boxOf(data: string): number[] {
 
 function areaOf([left, top, right, bottom]: number[]): number {
   return (right - left) * (bottom - top);
+}
+
+function outlineFrom(points: number[][]): Outline {
+  const box = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const [x, y] of points) {
+    box.splice(0, 4, Math.min(box[0], x), Math.min(box[1], y), Math.max(box[2], x), Math.max(box[3], y));
+  }
+  return { points, box };
+}
+
+function squaredDistance([px, py]: number[], [ax, ay]: number[], [bx, by]: number[]): number {
+  const [dx, dy] = [bx - ax, by - ay];
+  const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return (px - ax - t * dx) ** 2 + (py - ay - t * dy) ** 2;
+}
+
+/** Test containment with the even–odd rule. */
+function pointInOutline([x, y]: number[], { points }: Outline): boolean {
+  let isInside = false;
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    const [[xi, yi], [xj, yj]] = [points[i], points[j]];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) isInside = !isInside;
+  }
+  return isInside;
+}
+
+/** Check the minimum gap and reject nested outlines. */
+function hasClearance(a: Outline, b: Outline, distance: number): boolean {
+  // Check whether the point lies more than the given distance from the box.
+  const isFar = ([x, y]: number[], [left, top, right, bottom]: number[]) =>
+    x < left - distance || x > right + distance || y < top - distance || y > bottom + distance;
+  if (
+    a.box[0] > b.box[2] + distance ||
+    b.box[0] > a.box[2] + distance ||
+    a.box[1] > b.box[3] + distance ||
+    b.box[1] > a.box[3] + distance
+  ) {
+    return true;
+  }
+  if (pointInOutline(a.points[0], b) || pointInOutline(b.points[0], a)) return false;
+  for (const [from, to] of [
+    [a, b],
+    [b, a],
+  ]) {
+    // Candidate segments from the second outline within the search distance.
+    const segments = to.points
+      .map((point, i) => [point, to.points[(i + 1) % to.points.length]])
+      .filter(
+        ([[x0, y0], [x1, y1]]) =>
+          Math.max(x0, x1) >= from.box[0] - distance &&
+          Math.min(x0, x1) <= from.box[2] + distance &&
+          Math.max(y0, y1) >= from.box[1] - distance &&
+          Math.min(y0, y1) <= from.box[3] + distance,
+      );
+    for (const point of from.points) {
+      if (isFar(point, to.box)) continue;
+      for (const [p, q] of segments) if (squaredDistance(point, p, q) < distance ** 2) return false;
+    }
+  }
+  return true;
 }
 
 /** Read the page translation from the root group. */
@@ -286,9 +359,9 @@ function sideBySide(pages: PageFaces[]): Sheet {
  * enclosing part. Cut them before cutting the opening.
  */
 function packed(pages: PageFaces[], width: number): Sheet {
-  const parts = pages.flatMap(({ svg, back }) => {
+  const parts = pages.flatMap(({ svg, back }, page) => {
     const laser = laserDrawings(svg);
-    return laser ? partsOf(laser, back ? laserDrawings(back) : null) : [];
+    return laser ? partsOf(laser, back ? laserDrawings(back) : null, page) : [];
   });
   // Parts nested in each opening.
   const nestedParts = new Map<LaserPart, LaserPart[]>();
@@ -305,12 +378,16 @@ function packed(pages: PageFaces[], width: number): Sheet {
   }
   const topLevelParts = parts.filter((part) => !isNested(part));
   const sizes = topLevelParts.map(({ box: [left, top, right, bottom] }) => [right - left, bottom - top]);
-  const { places, size } = pack(sizes, width / MM_PER_POINT, SPACING / MM_PER_POINT);
+  const spacing = SPACING / MM_PER_POINT;
+  const { places, size } = pack(sizes, width / MM_PER_POINT, spacing);
+  const boxOffsets = places.map(([x, y], i) => [x - topLevelParts[i].box[0], y - topLevelParts[i].box[1]]);
+  const offsets = tightenPacking(topLevelParts, boxOffsets, size[0], spacing);
   const placed = topLevelParts.flatMap((part, i) => {
-    const [x, y] = [places[i][0] - part.box[0], places[i][1] - part.box[1]];
+    const [x, y] = offsets[i];
     return [...(nestedParts.get(part) ?? []), part].map(({ laser, back }) => ({ laser, back, x, y }));
   });
-  return { placed, width: size[0], height: size[1] };
+  const height = Math.max(spacing, ...topLevelParts.map(({ box }, i) => box[3] + offsets[i][1])) + spacing;
+  return { placed, width: size[0], height };
 }
 
 /** Use the subpath with the largest bounding box as the outer contour. */
@@ -318,8 +395,15 @@ function outerContour({ laser }: LaserPart): string {
   return (laser.parts.match(/M[^M]*/g) ?? []).reduce((a, b) => (areaOf(boxOf(b)) > areaOf(boxOf(a)) ? b : a));
 }
 
-/** Split the laser paths into parts and keep the matching back engraving with each part. */
-function partsOf(laser: LaserDrawings, back: LaserDrawings | null): LaserPart[] {
+/** Approximate the outer contour with straight segments in page coordinates. */
+function outlineOf(part: LaserPart): Outline {
+  const [dx, dy] = shiftOf(part.laser.root);
+  const points = [...flatten(outerContour(part), FIT_TOLERANCE).matchAll(/(-?[\d.]+),(-?[\d.]+)/g)];
+  return outlineFrom(points.map(([, x, y]) => [Number(x) + dx, Number(y) + dy]));
+}
+
+/** Split laser paths by part and attach both faces' engravings to each part. */
+function partsOf(laser: LaserDrawings, back: LaserDrawings | null, page: number): LaserPart[] {
   const [dx, dy] = shiftOf(laser.root);
   const outlines = (laser.parts.match(/M[^M]*/g) ?? []).map((data) => ({ data, box: boxOf(data) }));
   const isInside = (a: number[], b: number[]) => a[0] > b[0] && a[1] > b[1] && a[2] < b[2] && a[3] < b[3];
@@ -331,7 +415,7 @@ function partsOf(laser: LaserDrawings, back: LaserDrawings | null): LaserPart[] 
       .reduce((smallest, part) => (areaOf(part.box) < areaOf(smallest.box) ? part : smallest));
   return outer.map((part) => {
     const box = [part.box[0] + dx, part.box[1] + dy, part.box[2] + dx, part.box[3] + dy];
-    if (outer.length === 1) return { laser, back, box };
+    if (outer.length === 1) return { laser, back, box, page };
     const region = outlines
       .filter((outline) => partOf(outline.box) === part)
       .map(({ data }) => data)
@@ -345,7 +429,7 @@ function partsOf(laser: LaserDrawings, back: LaserDrawings | null): LaserPart[] 
       areas: drawings.areas && intersect(drawings.areas, false, region, false),
       parts: region,
     });
-    return { laser: clip(laser), back: back && clip(back), box };
+    return { laser: clip(laser), back: back && clip(back), box, page };
   });
 }
 
@@ -383,6 +467,103 @@ function pack(sizes: number[][], width: number, spacing: number): { places: numb
     ];
   }
   return { places, size: [right + spacing, bottom + spacing] };
+}
+
+/**
+ * Start with the packed boxes and use the actual outlines to move parts closer. Keep rows from the same page
+ * together.
+ *
+ * Fill gaps along the top first, placing each row as low as possible and then as close to the gap centre as possible.
+ * Place the remaining rows tallest first, preferring the highest available position and then the leftmost.
+ */
+function tightenPacking(parts: LaserPart[], offsets: number[][], width: number, spacing: number): number[][] {
+  const outlines = parts.map(outlineOf);
+  const moved = (i: number, [x, y]: number[]) => outlineFrom(outlines[i].points.map(([px, py]) => [px + x, py + y]));
+  const placed = new Map(parts.map((_, i) => [i, moved(i, offsets[i])]));
+  // Check the row's clearance from the sheet edges and other parts at this offset.
+  const fits = (row: number[], offset: number[]) =>
+    row.every((i) => {
+      const outline = moved(i, offset);
+      const [left, top, right] = outline.box;
+      if (left < spacing - 0.01 || top < spacing - 0.01 || right > width - spacing + 0.01) return false;
+      return [...placed].every(([j, other]) => row.includes(j) || hasClearance(outline, other, spacing));
+    });
+  const move = (row: number[], offset: number[]) => {
+    for (const i of row) {
+      offsets[i] = offset;
+      placed.set(i, moved(i, offset));
+    }
+  };
+  // Row bounds in page coordinates.
+  const rowBounds = (row: number[]) => outlineFrom(row.flatMap((i) => outlines[i].points)).box;
+  // The parts at the top of the sheet, from left to right, and the spaces between them.
+  const tops = parts
+    .map((_, i) => i)
+    .filter((i) => parts[i].box[1] + offsets[i][1] < spacing + 0.01)
+    .sort((i, j) => placed.get(i)!.box[0] - placed.get(j)!.box[0]);
+  const spaces = tops.slice(1).map((right, k) => ({ left: tops[k], right, count: 0 }));
+  // Group the remaining parts by page and overlapping vertical bounds.
+  const rows: number[][] = [];
+  for (const i of parts.map((_, i) => i).filter((i) => !tops.includes(i))) {
+    const { page, box } = parts[i];
+    const overlapsRow = (j: number) => parts[j].page === page && parts[j].box[1] < box[3] && box[1] < parts[j].box[3];
+    const row = rows.find((row) => row.some(overlapsRow));
+    if (row) row.push(i);
+    else rows.push([i]);
+  }
+  rows.sort((a, b) => areaOf(rowBounds(b)) - areaOf(rowBounds(a)));
+  for (const row of rows) {
+    const box = rowBounds(row);
+    const [w, h] = [box[2] - box[0], box[3] - box[1]];
+    const space = spaces
+      .toSorted((a, b) => a.count - b.count)
+      .find(({ left, right }) => {
+        const [l, r] = [placed.get(left)!, placed.get(right)!];
+        // The gap spans the two part centres down to their closest approach.
+        const [from, to] = [(l.box[0] + l.box[2]) / 2, (r.box[0] + r.box[2]) / 2];
+        const bottom = Math.min(l.points.find(([x]) => x === l.box[2])![1], r.points.find(([x]) => x === r.box[0])![1]);
+        let widest = -Infinity;
+        for (let y = spacing; y + h <= bottom; y += 5 * FIT_STEP) {
+          const xs = ({ points }: Outline) => points.filter(([, py]) => py > y - spacing && py < y + h + spacing);
+          widest = Math.max(widest, Math.min(...xs(r).map(([x]) => x)) - Math.max(...xs(l).map(([x]) => x)));
+        }
+        if (w + 2 * spacing > widest) return false;
+        // Try the lowest positions first, starting near the middle.
+        const middle = (from + to - w) / 2;
+        const corners: number[][] = [];
+        for (let x = from - w / 2; x <= to - w / 2; x += FIT_STEP) {
+          for (let y = spacing; y <= bottom - h; y += FIT_STEP) corners.push([x, y]);
+        }
+        corners.sort((p, q) => q[1] - p[1] || Math.abs(p[0] - middle) - Math.abs(q[0] - middle));
+        for (const [x, y] of corners) {
+          if (!fits(row, [x - box[0], y - box[1]])) continue;
+          move(row, [x - box[0], y - box[1]]);
+          return true;
+        }
+        return false;
+      });
+    if (space) space.count++;
+    else for (const i of row) placed.delete(i);
+  }
+  const heightOf = (row: number[]) => rowBounds(row)[3] - rowBounds(row)[1];
+  for (const row of rows.filter((row) => !placed.has(row[0])).sort((a, b) => heightOf(b) - heightOf(a))) {
+    const box = rowBounds(row);
+    const startY = Math.max(spacing, ...[...placed.values()].map((other) => other.box[3] + spacing));
+    let best: { top: number; offset: number[] } | null = null;
+    for (let x = spacing; x + box[2] - box[0] <= width - spacing; x += FIT_STEP) {
+      // Move the row up from below the sheet until it meets another part.
+      const [dx, dy] = [x - box[0], startY - box[1]];
+      let [low, high] = [0, startY - spacing];
+      while (high - low > FIT_TOLERANCE) {
+        const rise = (low + high) / 2;
+        if (fits(row, [dx, dy - rise])) low = rise;
+        else high = rise;
+      }
+      if (!best || startY - low < best.top - 0.01) best = { top: startY - low, offset: [dx, dy - low] };
+    }
+    move(row, best?.offset ?? [spacing - box[0], startY - box[1]]);
+  }
+  return offsets;
 }
 
 /**

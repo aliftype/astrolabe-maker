@@ -403,6 +403,60 @@ describe('laserSheet', () => {
     expect(gap).to.be.above(SPACING - (0.1 * 72) / 25.4);
   });
 
+  it('distributes rows across gaps in the top row as low as they fit', () => {
+    const pages = [0, 1, 2, 3, 4].map((i) => {
+      const ctx = new GraphicsContext(fonts);
+      if (i < 3) disc(ctx, 150, 150, 150);
+      else part(ctx, 0, 0, 10, 10);
+      // A row of two squares on one page.
+      if (i === 3) part(ctx, 20, 0, 30, 10);
+      return { svg: ctx.toSVG() };
+    });
+    // Three discs fit across 338 mm with no room beside them for a square.
+    const sheet = laserSheet(pages, 338)!;
+    const [, height] = /viewBox="0 0 ([^ ]+) ([^"]+)"/.exec(sheet)!.slice(1).map(Number);
+    expect(height).to.be.closeTo(300 + 2 * SPACING, 0.01);
+    // Centre the pair in the first gap and the single square in the second.
+    const squares = sheetSubpaths(sheet, 'stroke="#ff0000"')
+      .map(boxOf)
+      .filter(([left, , right]) => right - left < 20)
+      .toSorted((a, b) => a[0] - b[0]);
+    const middles = [300 + 1.5 * SPACING, 600 + 2.5 * SPACING];
+    [middles[0] - 15, middles[0] + 5, middles[1] - 5].forEach((left, i) =>
+      expect(squares[i][0]).to.be.closeTo(left, 2),
+    );
+    // The squares fit well below the tops of the discs.
+    for (const [, top] of squares) expect(top).to.be.above(SPACING + 50);
+  });
+
+  it('moves a part up until the outlines reach the required clearance', () => {
+    const [arch, block] = [new GraphicsContext(fonts), new GraphicsContext(fonts)];
+    // Cut a notch in the middle of the bottom edge.
+    arch.beginPath();
+    for (const [x, y] of [
+      [0, 0],
+      [200, 0],
+      [200, 100],
+      [140, 100],
+      [140, 50],
+      [60, 50],
+      [60, 100],
+      [0, 100],
+    ]) {
+      if (x === 0 && y === 0) arch.moveTo(x, y);
+      else arch.lineTo(x, y);
+    }
+    arch.closePath();
+    arch.fillStyle = '#ffffff';
+    arch.fill();
+    part(block, 0, 0, 40, 20);
+    // At 90 mm the sheet is too narrow to put the block beside the arch.
+    const sheet = laserSheet([{ svg: arch.toSVG() }, { svg: block.toSVG() }], 90)!;
+    // The block fits in the notch without increasing the sheet height.
+    const [, height] = /viewBox="0 0 ([^ ]+) ([^"]+)"/.exec(sheet)!.slice(1).map(Number);
+    expect(height).to.be.closeTo(100 + 2 * SPACING, 0.01);
+  });
+
   it('packs each part with its own engraving', () => {
     const ctx = new GraphicsContext(fonts);
     part(ctx, 0, 0, 100, 20);
