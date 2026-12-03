@@ -596,7 +596,7 @@ export function createPlate(fonts: FontFaceSet, astrolabe: Astrolabe): string {
 
   ctx.save();
   SVGToolKit.clipPinHole(ctx);
-  SVGToolKit.buildThrone(ctx, astrolabe);
+  SVGToolKit.buildThrone(ctx, astrolabe, 'front');
 
   // Build the limb
   ctx.save();

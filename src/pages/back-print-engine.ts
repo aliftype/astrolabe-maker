@@ -1593,7 +1593,7 @@ export function createBack(fonts: FontFaceSet, astrolabe: Astrolabe): string {
 
   ctx.save();
   SVGToolKit.clipPinHole(ctx);
-  SVGToolKit.buildThrone(ctx, astrolabe, true);
+  SVGToolKit.buildThrone(ctx, astrolabe, 'back');
   ctx.save();
   buildBackLimb(ctx, fonts, astrolabe);
   ctx.restore();

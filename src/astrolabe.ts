@@ -56,20 +56,32 @@ export type EclipticDivision = (typeof Astrolabe.ECLIPTICDIVISIONOPTIONS)[number
 export type Calendar = (typeof Astrolabe.CALENDAROPTIONS)[number][0];
 export type InscriptionLanguage = 'en' | 'ar';
 
+/** Engraved SVG path and stroke width. */
+export interface EngravedLine {
+  data: string;
+  width: number;
+}
+
 /**
- * The rete of a drawing, in points from the rete's centre with y down: the outline of the frame as SVG path data, the
- * shapes that the outline joins, each as SVG path data, and the line that the name of each star follows, as SVG path
- * data by the star's key or English name.
+ * Rete paths in points from the centre, with y increasing downwards. Index star name paths by catalogue key or
+ * English name.
  */
 export interface ReteDrawing {
   outline: string;
   shapes: string[];
+  engravedAreas: string;
+  engravedLines: EngravedLine[];
   nameLines: Map<string, string>;
 }
 
-/** A part of a drawing: its outline as SVG path data, in points from the mater's centre with y down. */
+/**
+ * A part drawing with its outline and engraved areas as SVG path data, plus engraved lines. Coordinates are in points
+ * relative to the mater's centre, with y increasing downwards.
+ */
 export interface PartDrawing {
   outline: string;
+  engravedAreas: string;
+  engravedLines: EngravedLine[];
 }
 
 /** Abjad form for each scale numbering style. */

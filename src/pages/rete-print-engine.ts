@@ -193,6 +193,7 @@ function buildRete(ctx: GraphicsContext, astrolabe: Astrolabe, pointers: Point[]
     ctx.beginPath();
     SVGToolKit.tracePathData(ctx, outline);
     ctx.stroke();
+    SVGToolKit.drawEngravings(ctx, astrolabe.reteDrawing!);
   } else if (reteForm !== 'modern') {
     const parts = indicatorLineFrame(astrolabe);
     // Double the stroke width because the fill covers the inner half. This leaves the same border as on the other
@@ -401,7 +402,8 @@ export function createReteTemplate(fonts: FontFaceSet, astrolabe: Astrolabe): st
       RETE_LAYER,
       '',
       'The shapes of the rete. The app joins the fills and the strokes of the paths and the rectangles of this ' +
-        'group into one outline. A stroke must have butt ends and miter joins.',
+        'group into one outline. Black fills and strokes are engraved rather than added to the outline. A stroke ' +
+        'must have butt ends and miter joins.',
       [`<path style="fill:#b3b3b3;fill-rule:evenodd;stroke:none" d="${shapes}"/>`],
     ),
     ...templateLayer(

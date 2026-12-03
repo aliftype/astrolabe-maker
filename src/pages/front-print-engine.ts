@@ -2026,7 +2026,7 @@ function drawLimb(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe
   ctx.save();
   // Keep the limb and throne outside the plate circle.
   SVGToolKit.clipOutside(ctx, () => traceLimbEdge(ctx, astrolabe));
-  SVGToolKit.buildThrone(ctx, astrolabe);
+  SVGToolKit.buildThrone(ctx, astrolabe, 'front');
   ctx.save();
   buildMaterLimb(ctx, fonts, astrolabe);
   ctx.restore();
@@ -2077,8 +2077,9 @@ export function createThroneTemplate(fonts: FontFaceSet, astrolabe: Astrolabe): 
       THRONE_LAYER,
       '',
       'The shapes of the throne. The app joins the fills and the strokes of the paths and the rectangles of this ' +
-        'group into one outline. A stroke must have butt ends and miter joins. The hole for the shackle is a hole in ' +
-        'a shape. The mater covers the part of the throne inside its outer edge.',
+        'group into one outline. Black fills and strokes are engraved rather than added to the outline. A stroke ' +
+        'must have butt ends and miter joins. The hole for the shackle is a hole in a shape. The mater covers the part ' +
+        'of the throne inside its outer edge.',
       [`<path style="fill:#b3b3b3;fill-rule:evenodd;stroke:none" d="${shape}"/>`],
     ),
   ]);

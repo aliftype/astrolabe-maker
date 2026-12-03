@@ -1,4 +1,4 @@
-import { strokeOutline, unite } from 'pathops';
+import { linesIn, strokeOutline, subtract, unite } from 'pathops';
 import svgpath from 'svgpath';
 
 import type { PaperSize, PartDrawing, ReteDrawing } from '../astrolabe.ts';
@@ -78,20 +78,25 @@ function styleOf(element: Element, property: string): string | null {
 }
 
 /**
- * Merge paths and rectangles into one outline, reading paint from each element. Measure in points from the reference
- * circle's centre. Identify stars in Names by ID or SVG title.
+ * Read template coordinates in points from the reference circle's centre. Combine non-black fills and strokes into
+ * the outline. Black fills engrave areas and black strokes engrave lines. Later shapes cover earlier engravings.
+ *
+ * Identify parts and stars by ID, falling back to SVG titles for stars. Read paint from each element's own style.
  */
 function readDrawing(
   drawing: Document,
   shapesLayer: string,
   { id: edgeId, radius: edgeRadius }: { id: string; radius: number },
-): { outline: string; shapes: string[]; lines: Map<string, string> } {
+): PartDrawing & { shapes: string[]; lines: Map<string, string> } {
   if (drawing.documentElement?.localName !== 'svg' || drawing.getElementsByTagName('parsererror').length) {
     throw new Error('Invalid SVG file');
   }
-  // Outlines of the shape fills and strokes.
+  // Shape fill and stroke outlines, engravings with the number of preceding shapes, and name lines, in drawing units.
   const shapes: string[] = [];
+  const engravedAreas: { data: string; shapesBefore: number }[] = [];
+  const engravedLines: { data: string; width: number; shapesBefore: number }[] = [];
   const lines = new Map<string, string>();
+  const isBlack = (color: string) => /^(#000|#000000|black)$/i.test(color);
   const found: { edge?: { x: number; y: number; radius: number } } = {};
   // Apply the enclosing transforms and track the part or Names group.
   const read = (element: Element, outer: string, layer: string | null) => {
@@ -133,7 +138,11 @@ function readDrawing(
         .transform(transforms)
         .toString();
       const [fill, stroke] = [styleOf(element, 'fill'), styleOf(element, 'stroke')];
-      if (fill && fill !== 'none') shapes.push(unite(data, styleOf(element, 'fill-rule') === 'evenodd', '', false));
+      if (fill && fill !== 'none') {
+        const filled = unite(data, styleOf(element, 'fill-rule') === 'evenodd', '', false);
+        if (isBlack(fill)) engravedAreas.push({ data: filled, shapesBefore: shapes.length });
+        else shapes.push(filled);
+      }
       if (stroke && stroke !== 'none') {
         const [cap, join] = [
           styleOf(element, 'stroke-linecap') ?? 'butt',
@@ -150,7 +159,8 @@ function readDrawing(
         const scale = Math.sqrt(Math.abs((ax - ox) * (by - oy) - (ay - oy) * (bx - ox)));
         const width = Number(styleOf(element, 'stroke-width') ?? 1) * scale;
         const limit = Number(styleOf(element, 'stroke-miterlimit') ?? 4);
-        shapes.push(unite(strokeOutline(data, width, limit), false, '', false));
+        if (isBlack(stroke)) engravedLines.push({ data, width, shapesBefore: shapes.length });
+        else shapes.push(unite(strokeOutline(data, width, limit), false, '', false));
       }
     }
   };
@@ -166,24 +176,37 @@ function readDrawing(
       .scale(edgeRadius / edge.radius)
       .round(3)
       .toString();
+  // Later shapes hide the parts of the engraving they cover.
+  const coverAfter = (shapesBefore: number) => shapes.slice(shapesBefore).join(' ');
+  const shownAreas = engravedAreas.map(({ data, shapesBefore }) =>
+    subtract(data, false, coverAfter(shapesBefore), false),
+  );
   return {
     outline: inPoints(unite(shapes.join(' '), false, '', false)),
     shapes: shapes.map(inPoints),
+    engravedAreas: inPoints(unite(shownAreas.join(' '), false, '', false)),
+    engravedLines: engravedLines.flatMap(({ data, width, shapesBefore }) => {
+      const visiblePath = linesIn(data, coverAfter(shapesBefore), false, true, true);
+      return visiblePath ? [{ data: inPoints(visiblePath), width: (width * edgeRadius) / edge.radius }] : [];
+    }),
     lines: new Map([...lines].map(([label, data]) => [label, inPoints(data)])),
   };
 }
 
 /**
- * Returns the rete of a drawing for a plate's edge of a radius in points: the shapes of the Rete group, and the line of
- * the name of each star in the Names group. The circle of the plate's edge gives the pole of the rete and the scale of
- * the drawing.
+ * Read outlines and engravings from Rete and label paths from Names. The plate edge sets the pole and scale.
+ * plateEdge is the radius in points.
  */
 export function readReteDrawing(drawing: Document, plateEdge: number): ReteDrawing {
-  const { outline, shapes, lines } = readDrawing(drawing, RETE_LAYER, { id: PLATE_EDGE, radius: plateEdge });
-  return { outline, shapes, nameLines: lines };
+  const { lines, ...rete } = readDrawing(drawing, RETE_LAYER, { id: PLATE_EDGE, radius: plateEdge });
+  return { ...rete, nameLines: lines };
 }
 
-/** Scale the custom part to the specified mater radius in points. */
+/** Read the part's outline and engravings relative to the mater circle. materRadius is in points. */
 export function readPartDrawing(drawing: Document, layer: string, materRadius: number): PartDrawing {
-  return { outline: readDrawing(drawing, layer, { id: MATER_EDGE, radius: materRadius }).outline };
+  const { outline, engravedAreas, engravedLines } = readDrawing(drawing, layer, {
+    id: MATER_EDGE,
+    radius: materRadius,
+  });
+  return { outline, engravedAreas, engravedLines };
 }

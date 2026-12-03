@@ -1,9 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="-297.638 -420.945 595.276 841.89">
-<desc>A plain throne for the tests. Its two sides are not the same, and its square hole for the shackle is off the middle, so that the back shows it the other way round.</desc>
+<desc>A plain throne for the tests. Its two sides are not the same, and its square hole for the shackle is off the middle, so that the back shows it the other way round. A black line and a black triangle are engraved on it, and a shape drawn after them covers a piece of each.</desc>
 <g id="frame">
 <circle id="frame-mater" cx="0" cy="0" r="252.709"/>
 </g>
 <g id="throne">
 <path style="fill:#b3b3b3;fill-rule:evenodd;stroke:none" d="M-60 -245L60 -245L40 -320L-30 -320ZM8 -305H22V-291H8Z"/>
+<path style="fill:none;stroke:#000000;stroke-width:0.5" d="M-40 -260L20 -285"/>
+<path style="fill:#000000;stroke:none" d="M-15 -295L-5 -295L-10 -280Z"/>
+<path style="fill:#b3b3b3;stroke:none" d="M-10 -290H5V-270H-10Z"/>
 </g>
 </svg>

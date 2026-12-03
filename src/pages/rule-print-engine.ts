@@ -313,7 +313,7 @@ export function isCounterChanged(astrolabe: Astrolabe): boolean {
   return !intersect(drawing.outline, false, templateRectangle(length / 2, 0, length, BEVEL_WIDTH), false);
 }
 
-/** Trace the custom arm outline, leaving the pin hole and slots open. Draw the bevels as separate filled strips. */
+/** Draw the custom outline and engravings. Leave the pin hole and slots open and fill each bevel separately. */
 function buildDrawnArms(
   ctx: GraphicsContext,
   drawing: PartDrawing,
@@ -340,6 +340,7 @@ function buildDrawnArms(
   for (const bevel of bevels) SVGToolKit.tracePathData(ctx, bevel);
   traceSlots();
   ctx.stroke();
+  SVGToolKit.drawEngravings(ctx, drawing);
 }
 
 /** Draw the square sight flat for cutting, with a central hole and a tab as long as the alidade is thick. */
@@ -747,8 +748,8 @@ function armsTemplate(
       layer,
       '',
       `The shapes of the ${name}, which start as the ${name} that the app draws. The app joins the fills and the ` +
-        'strokes of the paths and the rectangles of this group into one outline. A stroke must have butt ends and ' +
-        `miter joins. ${drawn}`,
+        'strokes of the paths and the rectangles of this group into one outline. Black fills and strokes are engraved ' +
+        `rather than added to the outline. A stroke must have butt ends and miter joins. ${drawn}`,
       [
         shape('M25 0A25 25 0 1 0 -25 0A25 25 0 1 0 25 0Z'),
         ...arms.map(([direction, side]) =>

@@ -20,7 +20,7 @@
 
 import svgpath from 'svgpath';
 
-import type { Astrolabe } from '../astrolabe.ts';
+import type { Astrolabe, PartDrawing } from '../astrolabe.ts';
 import { toRadians } from '../math/astro-math.ts';
 import { type FontFaceSet, type FontFamily, fontFor } from './font.ts';
 import { shapeText } from './text-layout.ts';
@@ -614,25 +614,44 @@ export function tracePathData(ctx: GraphicsContext, data: string): void {
     });
 }
 
-/** Draw the custom throne outline and leave the holes open. */
-function buildCustomThrone(ctx: GraphicsContext, outline: string, isBack: boolean): void {
-  if (isBack) ctx.scale(-1, 1);
+/** Fill engraved areas black and use the page stroke width for engraved lines. */
+export function drawEngravings(ctx: GraphicsContext, { engravedAreas, engravedLines }: PartDrawing): void {
+  ctx.save();
+  if (engravedAreas) {
+    ctx.fillStyle = '#000000';
+    ctx.beginPath();
+    tracePathData(ctx, engravedAreas);
+    ctx.fill();
+  }
+  for (const { data, width } of engravedLines) {
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    tracePathData(ctx, data);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/** Leave the throne holes open. Include engravings only when a face is specified and mirror the back view. */
+function buildCustomThrone(ctx: GraphicsContext, drawing: PartDrawing, face?: 'front' | 'back'): void {
+  if (face === 'back') ctx.scale(-1, 1);
   ctx.beginPath();
-  tracePathData(ctx, outline);
+  tracePathData(ctx, drawing.outline);
   ctx.fillStyle = '#ffffff';
   ctx.fill();
   ctx.fillStyle = '#000000';
   ctx.stroke();
+  if (face) drawEngravings(ctx, drawing);
 }
 
-/** Draw the selected throne if present. */
-export function buildThrone(ctx: GraphicsContext, astrolabe: Astrolabe, isBack = false): void {
+/** Omit the face for interior layers of the mater. */
+export function buildThrone(ctx: GraphicsContext, astrolabe: Astrolabe, face?: 'front' | 'back'): void {
   if (!astrolabe.showThrone) return;
   ctx.save();
   const { throneForm, throneDrawing } = astrolabe;
   if (throneForm === 'octagonal') buildMaterThrone2(ctx, astrolabe);
   else if (throneForm === 'classic') buildMaterThrone(ctx, astrolabe);
-  else buildCustomThrone(ctx, throneDrawing!.outline, isBack);
+  else buildCustomThrone(ctx, throneDrawing!, face);
   ctx.restore();
 }
 
