@@ -184,9 +184,9 @@ function shiftOf(root: string): number[] {
 }
 
 /**
- * Cut each part and hole along one closed contour. Engrave only visible marks on the material. Skip cut edges and
- * registration marks and keep the wider of overlapping strokes. Preserve curves and expand dashes. Return null for
- * pages without parts.
+ * Cut a closed contour around each part and hole. Skip registration marks and strokes within one line width of a cut.
+ * Engrave overlapping lines once at the greater width. Preserve curves and expand dashed lines. Return null if there
+ * are no parts.
  */
 function laserDrawings(page: string): LaserDrawings | null {
   const clipPaths = new Map(
@@ -287,8 +287,9 @@ function laserDrawings(page: string): LaserDrawings | null {
     if (width === null) {
       laser.areas = intersect(all, false, parts, false);
     } else {
-      // Skip cut edges and engrave overlapping line segments only once.
-      const pieces = linesOnce(linesIn(all, parts, true, false, false), drawn);
+      // Omit lines within one line width of a cut edge. This prevents engraving over the cut when an outline is drawn
+      // on or just inside an edge. Where lines overlap, engrave the shared stretch once.
+      const pieces = linesOnce(linesIn(all, parts, true, false, false, Number(width)), drawn);
       if (pieces) laser.lines.push({ width, data: pieces });
       drawn += ` ${pieces}`;
     }

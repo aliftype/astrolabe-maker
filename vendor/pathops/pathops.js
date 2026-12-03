@@ -108,21 +108,24 @@ export function intersect(a, a_is_even_odd, b, b_is_even_odd) {
 
 /**
  * Returns the SVG path data of the pieces of lines that are in the wanted places: inside a region, outside it, or
- * along its edge. The region is a set of closed paths, filled by the nonzero rule.
+ * along its edge. The region is a set of closed paths, filled by the nonzero rule. A point of a line is on the edge
+ * when it is within a tolerance of it, which is ON_EDGE if none is given.
  * @param {string} lines
  * @param {string} region
  * @param {boolean} inside
  * @param {boolean} outside
  * @param {boolean} on_edge
+ * @param {number | null} [tolerance]
  * @returns {string}
  */
-export function linesIn(lines, region, inside, outside, on_edge) {
-    let deferred7_0;
-    let deferred7_1;
+export function linesIn(lines, region, inside, outside, on_edge, tolerance) {
+    let deferred8_0;
+    let deferred8_1;
     try {
         const val3 = +inside;
         const val4 = +outside;
         const val5 = +on_edge;
+        const val6 = +(isLikeNone(tolerance) ? 0 : tolerance);
         let ptr0, len0, ptr1, len1;
         try {
             ptr0 = passStringToWasm0(lines, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
@@ -134,18 +137,18 @@ export function linesIn(lines, region, inside, outside, on_edge) {
             if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
             throw e;
         }
-        const ret = wasm.linesIn(ptr0, len0, ptr1, len1, val3, val4, val5);
-        var ptr6 = ret[0];
-        var len6 = ret[1];
+        const ret = wasm.linesIn(ptr0, len0, ptr1, len1, val3, val4, val5, !isLikeNone(tolerance), val6);
+        var ptr7 = ret[0];
+        var len7 = ret[1];
         if (ret[3]) {
-            ptr6 = 0; len6 = 0;
+            ptr7 = 0; len7 = 0;
             throw takeFromExternrefTable0(ret[2]);
         }
-        deferred7_0 = ptr6;
-        deferred7_1 = len6;
-        return getStringFromWasm0(ptr6, len6);
+        deferred8_0 = ptr7;
+        deferred8_1 = len7;
+        return getStringFromWasm0(ptr7, len7);
     } finally {
-        wasm.__wbindgen_free(deferred7_0, deferred7_1, 1);
+        wasm.__wbindgen_free(deferred8_0, deferred8_1, 1);
     }
 }
 
@@ -187,10 +190,9 @@ export function linesOnce(lines, before) {
 }
 
 /**
- * Returns the SVG path data of paths with their subpaths in an order that keeps the travel between them short. The
- * first subpath starts nearest to the origin, and each next one starts nearest to the end of the one before it. An open
- * subpath can start at either end. A closed subpath comes after the closed subpaths inside its bounding box. So a laser
- * cuts the holes of a part before the outline around them.
+ * Returns SVG path data with subpaths ordered to reduce travel between them. The first subpath starts nearest
+ * the origin, and each subsequent subpath starts nearest the previous endpoint. Open subpaths may be reversed.
+ * Closed subpaths follow the closed subpaths within their bounding boxes, so holes are cut before outer outlines.
  * @param {string} paths
  * @returns {string}
  */
@@ -366,6 +368,10 @@ function getUint8ArrayMemory0() {
         cachedUint8ArrayMemory0 = new Uint8Array(wasm.memory.buffer);
     }
     return cachedUint8ArrayMemory0;
+}
+
+function isLikeNone(x) {
+    return x === undefined || x === null;
 }
 
 function passArrayF64ToWasm0(arg, malloc) {

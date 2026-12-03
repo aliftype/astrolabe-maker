@@ -174,6 +174,16 @@ describe('laserPage', () => {
     expect(subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"')).to.have.length(0);
   });
 
+  it('omits engraved lines within one line width of a part edge', () => {
+    const ctx = new GraphicsContext(fonts);
+    part(ctx, 0, 0, 100, 20);
+    ctx.lineWidth = 0.6;
+    line(ctx, 10, 0.3, 90, 0.3);
+    line(ctx, 10, 1, 90, 1);
+    const lines = subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"');
+    expect(lines.map(([[, y]]) => y)).to.deep.equal([1]);
+  });
+
   it('engraves overlapping line segments only once', () => {
     const ctx = new GraphicsContext(fonts);
     part(ctx, 0, 0, 100, 20);

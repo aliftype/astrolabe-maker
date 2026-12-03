@@ -18,9 +18,10 @@ export function intersect(a: string, a_is_even_odd: boolean, b: string, b_is_eve
 
 /**
  * Returns the SVG path data of the pieces of lines that are in the wanted places: inside a region, outside it, or
- * along its edge. The region is a set of closed paths, filled by the nonzero rule.
+ * along its edge. The region is a set of closed paths, filled by the nonzero rule. A point of a line is on the edge
+ * when it is within a tolerance of it, which is ON_EDGE if none is given.
  */
-export function linesIn(lines: string, region: string, inside: boolean, outside: boolean, on_edge: boolean): string;
+export function linesIn(lines: string, region: string, inside: boolean, outside: boolean, on_edge: boolean, tolerance?: number | null): string;
 
 /**
  * Returns the SVG path data of lines with each stretch there once: a piece of a line that runs along a line before
@@ -29,10 +30,9 @@ export function linesIn(lines: string, region: string, inside: boolean, outside:
 export function linesOnce(lines: string, before: string): string;
 
 /**
- * Returns the SVG path data of paths with their subpaths in an order that keeps the travel between them short. The
- * first subpath starts nearest to the origin, and each next one starts nearest to the end of the one before it. An open
- * subpath can start at either end. A closed subpath comes after the closed subpaths inside its bounding box. So a laser
- * cuts the holes of a part before the outline around them.
+ * Returns SVG path data with subpaths ordered to reduce travel between them. The first subpath starts nearest
+ * the origin, and each subsequent subpath starts nearest the previous endpoint. Open subpaths may be reversed.
+ * Closed subpaths follow the closed subpaths within their bounding boxes, so holes are cut before outer outlines.
  */
 export function order(paths: string): string;
 
@@ -59,7 +59,7 @@ export interface InitOutput {
     readonly dashes: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
     readonly flatten: (a: number, b: number, c: number) => [number, number, number, number];
     readonly intersect: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
-    readonly linesIn: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number, number];
+    readonly linesIn: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number, number];
     readonly linesOnce: (a: number, b: number, c: number, d: number) => [number, number, number, number];
     readonly order: (a: number, b: number) => [number, number, number, number];
     readonly strokeOutline: (a: number, b: number, c: number, d: number) => [number, number, number, number];

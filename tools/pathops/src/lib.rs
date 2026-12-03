@@ -8,7 +8,7 @@ use linesweeper::topology::{BinaryWindingNumber, Topology};
 use linesweeper::FillRule;
 use wasm_bindgen::prelude::*;
 
-/// Maximum distance for treating a point as lying on the edge.
+/// Default tolerance for treating a point on a line as lying on a region's edge.
 const ON_EDGE: f64 = 0.01;
 
 /// Maximum deviation between a curve and its chords.
@@ -98,23 +98,24 @@ fn band_of(y: f64) -> i64 {
     (y / BAND).floor() as i64
 }
 
-/// Approximate the boundary or lines with straight segments indexed by band.
-#[derive(Default)]
+/// Approximate the boundary or lines with segments. Count points within the tolerance as lying on the edge. Index
+/// segments by horizontal band.
 struct Edge {
+    tolerance: f64,
     bands: HashMap<i64, Vec<Line>>,
 }
 
 impl Edge {
     /// Build a boundary from closed paths.
-    fn new(region: &BezPath) -> Self {
-        let mut edge = Self::default();
+    fn new(region: &BezPath, tolerance: f64) -> Self {
+        let mut edge = Self { tolerance, bands: HashMap::new() };
         edge.add(region);
         edge
     }
 
     /// Adds paths to the edge.
     fn add(&mut self, paths: &BezPath) {
-        let bands = &mut self.bands;
+        let (tolerance, bands) = (self.tolerance, &mut self.bands);
         let (mut start, mut last) = (Point::ZERO, Point::ZERO);
         kurbo::flatten(paths.iter(), FLATNESS, |el| {
             let end = match el {
@@ -129,7 +130,7 @@ impl Edge {
             last = end;
             if piece.p0 != piece.p1 {
                 let (top, bottom) = (piece.p0.y.min(piece.p1.y), piece.p0.y.max(piece.p1.y));
-                for band in band_of(top - ON_EDGE)..=band_of(bottom + ON_EDGE) {
+                for band in band_of(top - tolerance)..=band_of(bottom + tolerance) {
                     bands.entry(band).or_default().push(piece);
                 }
             }
@@ -146,8 +147,9 @@ impl Edge {
     }
 
     fn has(&self, point: Point) -> bool {
-        let pieces = self.bands.get(&band_of(point.y));
-        pieces.is_some_and(|pieces| pieces.iter().any(|piece| piece.nearest(point, 0.0).distance_sq < ON_EDGE * ON_EDGE))
+        let (pieces, tolerance_squared) = (self.bands.get(&band_of(point.y)), self.tolerance * self.tolerance);
+        pieces
+            .is_some_and(|pieces| pieces.iter().any(|piece| piece.nearest(point, 0.0).distance_sq < tolerance_squared))
     }
 
     /// Test containment with the nonzero winding rule.
@@ -219,7 +221,8 @@ fn keep(stretches: &mut Vec<BezPath>, continues: bool, piece: PathSeg) {
     }
 }
 
-/// Split the subpath where it meets the edge. Retain connected runs inside, outside or on the edge as requested.
+/// Keep connected stretches on the requested side of the boundary. Preserve uncut segments. Drop stretches below
+/// MIN_LENGTH and, after cutting, fragments shorter than twice the edge tolerance.
 fn stretches_in(
     segments: Vec<PathSeg>,
     is_closed: bool,
@@ -239,13 +242,13 @@ fn stretches_in(
         for step in 0..steps {
             let (from, to) = (step as f64 / steps as f64, (step + 1) as f64 / steps as f64);
             let chord = Line::new(segment.eval(from), segment.eval(to));
-            for piece in edge.near(Rect::from_points(chord.p0, chord.p1).inflate(ON_EDGE, ON_EDGE)) {
+            for piece in edge.near(Rect::from_points(chord.p0, chord.p1).inflate(edge.tolerance, edge.tolerance)) {
                 let crossings = PathSeg::Line(chord).intersect_line(piece);
                 cuts.extend(crossings.iter().map(|crossing| from + crossing.segment_t.clamp(0.0, 1.0) * (to - from)));
                 // A segment can meet or leave the boundary at an endpoint without crossing it.
                 for point in [piece.p0, piece.p1] {
                     let nearest = chord.nearest(point, 0.0);
-                    if nearest.distance_sq < ON_EDGE * ON_EDGE {
+                    if nearest.distance_sq < edge.tolerance * edge.tolerance {
                         cuts.push(from + nearest.t * (to - from));
                     }
                 }
@@ -295,14 +298,25 @@ fn stretches_in(
         let first = stretches.remove(0);
         stretches.last_mut().unwrap().extend(first.iter().skip(1));
     }
-    stretches.retain(|stretch| stretch.perimeter(FLATNESS) > MIN_LENGTH);
+    // Drop corner remnants of cut subpaths that are shorter than twice the edge tolerance.
+    let shortest = if is_whole { MIN_LENGTH } else { MIN_LENGTH.max(2.0 * edge.tolerance) };
+    stretches.retain(|stretch| stretch.perimeter(FLATNESS) > shortest);
     stretches
 }
 
-/// Clip lines to the inside, outside or boundary of the nonzero fill.
+/// Clip lines to the inside, outside or boundary of a nonzero fill. Treat points within the specified tolerance of
+/// the boundary as lying on it. The tolerance defaults to ON_EDGE.
 #[wasm_bindgen(js_name = linesIn)]
-pub fn lines_in(lines: &str, region: &str, inside: bool, outside: bool, on_edge: bool) -> Result<String, JsError> {
-    let (lines, edge) = (BezPath::from_svg(lines)?, Edge::new(&BezPath::from_svg(region)?));
+pub fn lines_in(
+    lines: &str,
+    region: &str,
+    inside: bool,
+    outside: bool,
+    on_edge: bool,
+    tolerance: Option<f64>,
+) -> Result<String, JsError> {
+    let edge = Edge::new(&BezPath::from_svg(region)?, tolerance.unwrap_or(ON_EDGE));
+    let lines = BezPath::from_svg(lines)?;
     let mut result = BezPath::new();
     for (segments, is_closed) in subpaths(&lines) {
         result.extend(stretches_in(segments, is_closed, &edge, inside, outside, on_edge).into_iter().flatten());
@@ -314,7 +328,7 @@ pub fn lines_in(lines: &str, region: &str, inside: bool, outside: bool, on_edge:
 #[wasm_bindgen(js_name = linesOnce)]
 pub fn lines_once(lines: &str, before: &str) -> Result<String, JsError> {
     let lines = BezPath::from_svg(lines)?;
-    let (mut drawn, mut result) = (Edge::new(&BezPath::from_svg(before)?), BezPath::new());
+    let (mut drawn, mut result) = (Edge::new(&BezPath::from_svg(before)?, ON_EDGE), BezPath::new());
     for (segments, is_closed) in subpaths(&lines) {
         for stretch in stretches_in(segments, is_closed, &drawn, true, true, false) {
             drawn.add(&stretch);
