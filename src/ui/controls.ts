@@ -820,14 +820,13 @@ export const QUADRANT_CONTROLS: Control[] = [
   },
 ];
 
-/** The controls of the general settings and all tabs, including those in rows. */
+/** Collect settings from all panels, including nested rows. The Astrolabe tab changes only the view. */
 const CONTROLS = [
   ...SIGNATURE_CONTROLS,
   ...NUMERALS_CONTROLS,
   ...FONT_CONTROLS,
   ...PARTS_CONTROLS,
   ...PAGES_CONTROLS,
-  ...ASTROLABE_CONTROLS,
   ...FRONT_CONTROLS,
   ...BACK_CONTROLS,
   ...PLATES_CONTROLS,

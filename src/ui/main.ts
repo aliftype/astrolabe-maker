@@ -158,10 +158,7 @@ function loadSavedSettings(): unknown {
   }
 }
 
-/**
- * Loads the tabs of the side panels, zoom level, part of the pages in view and camera of the model saved in the
- * browser.
- */
+/** Restore the tabs, zoom, visible area and 3D view from browser storage. */
 function loadSavedView(): {
   tab?: unknown;
   settingsTab?: unknown;
@@ -169,6 +166,8 @@ function loadSavedView(): {
   zoomCorrection?: unknown;
   x?: unknown;
   y?: unknown;
+  showIn3D?: unknown;
+  showExploded?: unknown;
   camera?: { target?: unknown; direction?: unknown };
 } | null {
   try {
@@ -189,6 +188,11 @@ const astrolabe = new Astrolabe();
 const savedSettings = loadSavedSettings();
 let activePreset = await loadPreset(savedPresetId(savedSettings));
 applySavedSettings(astrolabe, savedSettings, activePreset);
+// Save these flags with the view preferences.
+for (const key of ['showIn3D', 'showExploded'] as const) {
+  const value = savedView?.[key];
+  if (typeof value === 'boolean') astrolabe[key] = value;
+}
 /** Include the extra faces used for drawing, but keep them out of the font selector. */
 const pageFonts = new FontFaceSet(fonts);
 setInscriptionFonts(pageFonts, astrolabe);
@@ -884,28 +888,30 @@ function saveSettings(): void {
   }
 }
 
-/**
- * Saves the tabs of the side panels, zoom level, zoom correction and part of the pages in view for the next visit. The
- * part in view is saved as its centre, in fractions of the pages' width and height.
- */
+/** Save the centre of the visible area as fractions of the page width and height so it survives zoom changes. */
 function saveView(): void {
   const x = (preview.scrollLeft + preview.clientWidth / 2) / preview.scrollWidth;
   const y = (preview.scrollTop + preview.clientHeight / 2) / preview.scrollHeight;
+  const { showIn3D, showExploded } = astrolabe;
   try {
     const camera = modelView?.cameraView() ?? savedCamera;
-    localStorage.setItem(VIEW_KEY, JSON.stringify({ ...selectedTabs, zoom, zoomCorrection, x, y, camera }));
+    localStorage.setItem(
+      VIEW_KEY,
+      JSON.stringify({ ...selectedTabs, zoom, zoomCorrection, x, y, showIn3D, showExploded, camera }),
+    );
   } catch {
     // The view still works without persistent storage.
   }
 }
 preview.addEventListener('scrollend', saveView);
 
-/** Update the controls and fonts, redraw the pages and save the settings. */
+/** Update the controls and fonts, redraw the pages and save the settings and view. */
 function changed(): void {
   refresh();
   setInscriptionFonts(pageFonts, astrolabe);
   render();
   saveSettings();
+  saveView();
 }
 
 /** Wait for a pause in typing before redrawing and saving. */

@@ -141,13 +141,6 @@ const SETTINGS: Setting[] = [
       if (Array.isArray(value)) astrolabe.platePlaces = value.flatMap((place: unknown) => placeOf(place) ?? []);
     },
   },
-  {
-    key: 'showIn3D',
-    read: (astrolabe) => astrolabe.showIn3D,
-    write: (astrolabe, value) => {
-      if (typeof value === 'boolean') astrolabe.showIn3D = value;
-    },
-  },
   ...INPUT_CONTROLS.map(controlSetting),
   ...DRAWING_CONTROLS.map((control): Setting => ({
     key: control.part,
