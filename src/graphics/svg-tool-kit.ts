@@ -648,7 +648,7 @@ export function tracePathData(ctx: GraphicsContext, data: string): void {
     });
 }
 
-/** Fill engraved areas black and use the page stroke width for engraved lines. */
+/** Fills engraved areas black and draws engraved lines at the page's line width. */
 export function drawEngravings(ctx: GraphicsContext, { engravedAreas, engravedLines }: PartDrawing): void {
   ctx.save();
   if (engravedAreas) {
@@ -657,8 +657,7 @@ export function drawEngravings(ctx: GraphicsContext, { engravedAreas, engravedLi
     tracePathData(ctx, engravedAreas);
     ctx.fill();
   }
-  for (const { data, width } of engravedLines) {
-    ctx.lineWidth = width;
+  for (const data of engravedLines) {
     ctx.beginPath();
     tracePathData(ctx, data);
     ctx.stroke();

@@ -94,7 +94,7 @@ function readDrawing(
   // Shape fill and stroke outlines, engravings with the number of preceding shapes, and name lines, in drawing units.
   const shapes: string[] = [];
   const engravedAreas: { data: string; shapesBefore: number }[] = [];
-  const engravedLines: { data: string; width: number; shapesBefore: number }[] = [];
+  const engravedLines: { data: string; shapesBefore: number }[] = [];
   const lines = new Map<string, string>();
   const isBlack = (color: string) => /^(#000|#000000|black)$/i.test(color);
   const found: { edge?: { x: number; y: number; radius: number } } = {};
@@ -159,7 +159,7 @@ function readDrawing(
         const scale = Math.sqrt(Math.abs((ax - ox) * (by - oy) - (ay - oy) * (bx - ox)));
         const width = Number(styleOf(element, 'stroke-width') ?? 1) * scale;
         const limit = Number(styleOf(element, 'stroke-miterlimit') ?? 4);
-        if (isBlack(stroke)) engravedLines.push({ data, width, shapesBefore: shapes.length });
+        if (isBlack(stroke)) engravedLines.push({ data, shapesBefore: shapes.length });
         else shapes.push(unite(strokeOutline(data, width, limit), false, '', false));
       }
     }
@@ -185,9 +185,9 @@ function readDrawing(
     outline: inPoints(unite(shapes.join(' '), false, '', false)),
     shapes: shapes.map(inPoints),
     engravedAreas: inPoints(unite(shownAreas.join(' '), false, '', false)),
-    engravedLines: engravedLines.flatMap(({ data, width, shapesBefore }) => {
+    engravedLines: engravedLines.flatMap(({ data, shapesBefore }) => {
       const visiblePath = linesIn(data, coverAfter(shapesBefore), false, true, true);
-      return visiblePath ? [{ data: inPoints(visiblePath), width: (width * edgeRadius) / edge.radius }] : [];
+      return visiblePath ? [inPoints(visiblePath)] : [];
     }),
     lines: new Map([...lines].map(([label, data]) => [label, inPoints(data)])),
   };
