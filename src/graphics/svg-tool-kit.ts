@@ -272,8 +272,13 @@ export function fillBentText(
   radius: number,
   side: 1 | -1,
 ): void {
+  // Map points above the baseline to concentric circles offset by their height.
+  const lineAt = (place: number, height: number): Point => {
+    const phi = angle + (side * place) / radius;
+    return [(radius + side * height) * Math.cos(phi), (radius + side * height) * Math.sin(phi)];
+  };
   // Keep the chord within 0.01 units of the arc.
-  fillBentGlyphs(ctx, face, size, text, Math.sqrt(8 * radius * 0.01), (middle, width) => {
+  fillBentGlyphs(ctx, face, size, text, Math.sqrt(8 * radius * 0.01), lineAt, (middle, width) => {
     const phi = angle + (side * (middle - width / 2)) / radius;
     const [cos, sin] = [Math.cos(phi), Math.sin(phi)];
     // Unit vectors along the baseline and toward the tops of the letters.
@@ -300,8 +305,16 @@ export function fillTextAlong(
   rise: number,
   curveAt: (place: number) => { at: Point; along: Point },
 ): void {
+  // Offset the curve by the rise plus the height above the baseline. The offset is perpendicular to the chord between
+  // points 0.1 units before and after the position, so its direction changes smoothly at corners.
+  const lineAt = (place: number, height: number): Point => {
+    const [[x0, y0], [x1, y1]] = [curveAt(place - 0.1).at, curveAt(place + 0.1).at];
+    const length = Math.hypot(x1 - x0, y1 - y0);
+    const [x, y] = curveAt(place).at;
+    return [x + ((rise + height) * (y1 - y0)) / length, y - ((rise + height) * (x1 - x0)) / length];
+  };
   // A one-unit chord stays within 0.01 units of an arc of radius 12 or greater.
-  fillBentGlyphs(ctx, face, size, text, 1, (middle, width) => {
+  fillBentGlyphs(ctx, face, size, text, 1, lineAt, (middle, width) => {
     const place = middle - width / 2;
     const [tx, ty] = curveAt(place).along;
     return (u, v) => {
@@ -312,10 +325,8 @@ export function fillTextAlong(
 }
 
 /**
- * Fills text with each glyph bent around the middle of its advance. For that middle, from the start of the text, and
- * the width of the text, bendAt gives the function that moves a point of the glyph: the point is given along the
- * baseline from the middle, and above the baseline. Outline segments are bent in pieces of at most a length, drawn as
- * one curve each.
+ * Bend each glyph about the midpoint of its advance. Use bendAt to move vertical strips rigidly and keep stems
+ * parallel. For single-line fonts, use lineAt at the tatweel height to keep joining strokes connected.
  */
 function fillBentGlyphs(
   ctx: GraphicsContext,
@@ -323,16 +334,25 @@ function fillBentGlyphs(
   size: number,
   text: string,
   pieceLength: number,
+  lineAt: (place: number, height: number) => Point,
   bendAt: (middle: number, width: number) => (u: number, v: number) => Point,
 ): void {
   const glyphs = shapeText(face, text, size, ctx).glyphs();
   const width = glyphs.reduce((sum, glyph) => sum + glyph.advance, 0);
+  const [tatweel] = face.primary.isSingleLine ? shapeText(face, '\u{640}', size).glyphs() : [];
+  const joinHeight = tatweel?.isSingleLine ? (tatweel.outline[0]?.values[1] ?? 0) : 0;
   const traceGlyph = (glyph: Glyph) => {
     // Bend each mark with the glyph in its cluster that has a nonzero advance.
     const baseGlyph = glyphs.find(({ cluster, advance }) => cluster === glyph.cluster && advance) ?? glyph;
     const middle = baseGlyph.x + baseGlyph.advance / 2;
     const move = bendAt(middle, width);
-    const bend = ([x, y]: Point): Point => move(glyph.x + glyph.dx + x - middle, glyph.dy + y);
+    const bend = ([x, y]: Point): Point => {
+      const [u, v] = [glyph.x + glyph.dx + x - middle, glyph.dy + y];
+      if (!glyph.isSingleLine) return move(u, v);
+      const [joinX, joinY] = lineAt(glyph.x + glyph.dx + x - width / 2, joinHeight);
+      const [[x0, y0], [x1, y1]] = [move(u, joinHeight), move(u, v)];
+      return [joinX + x1 - x0, joinY + y1 - y0];
+    };
     let current: Point = [0, 0];
     for (const { type, values } of glyph.outline) {
       const points: Point[] = [current];

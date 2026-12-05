@@ -80,6 +80,44 @@ describe('SVGToolKit', () => {
     expect(Math.max(...xs) - Math.min(...xs)).to.be.closeTo(right - left, 0.01);
   });
 
+  it('fillBentText keeps the joins of single-line glyphs closed', () => {
+    const ctx = new GraphicsContext(fonts);
+    // On a small circle, joined glyphs point in noticeably different directions.
+    SVGToolKit.fillBentText(ctx, fontFor(fonts, 'Astrolabe Single Line')!, 20, 'لو', Math.PI / 2, 20, 1);
+    const [, data] = ctx.toSVG().match(/<path aria-label="لو" d="([^"]*)"/)!;
+    const ends = data
+      .split('M')
+      .slice(1)
+      .flatMap((subpath, i) => {
+        const numbers = subpath.match(/-?[\d.]+/g)!.map(Number);
+        return [
+          [i, ...numbers.slice(0, 2)],
+          [i, ...numbers.slice(-2)],
+        ];
+      });
+    // The joining endpoints of the lām and wāw should coincide.
+    const gaps = ends.flatMap(([i, x, y]) => ends.filter(([j]) => j !== i).map(([, u, v]) => Math.hypot(x - u, y - v)));
+    expect(Math.min(...gaps)).to.be.below(0.001);
+  });
+
+  it('fillBentText keeps the stems of a single-line glyph parallel', () => {
+    const ctx = new GraphicsContext(fonts);
+    // At the top of a small circle, the three stems in the single glyph for «لله» should stay upright.
+    SVGToolKit.fillBentText(ctx, fontFor(fonts, 'Astrolabe Single Line')!, 20, 'لله', -Math.PI / 2, 20, 1);
+    const [, data] = ctx.toSVG().match(/<path aria-label="لله" d="([^"]*)"/)!;
+    const stems = new Set<number>();
+    let start: number[] = [];
+    for (const [, command, values] of data.matchAll(/([MQ])([^MQ]*)/g)) {
+      const numbers = values.match(/-?[\d.]+/g)!.map(Number);
+      const end = numbers.slice(-2);
+      // A vertical segment has its control point on the same vertical line.
+      const isVertical = [numbers[0], end[0]].every((x) => Math.abs(x - start[0]) < 0.001);
+      if (command === 'Q' && isVertical && Math.abs(end[1] - start[1]) > 0.1) stems.add(Math.round(start[0] * 100));
+      start = end;
+    }
+    expect(stems.size).to.equal(3);
+  });
+
   it('fillBentText bends marks with their base in left-to-right text', () => {
     // In left-to-right text, a mark follows its base, like the grave accent on Ọ̀ in the Yoruba word Ọ̀yọ́.
     const mada = { primary: new FontFace('Mada', readFileSync(`${ROOT}/assets/fonts/mada/Mada.ttf`)), fallbacks: [] };
