@@ -142,6 +142,22 @@ function pointInOutline([x, y]: number[], { points }: Outline): boolean {
   return isInside;
 }
 
+/** Exclude intersections at endpoints. */
+function segmentsCross([ax, ay]: number[], [bx, by]: number[], [cx, cy]: number[], [dx, dy]: number[]): boolean {
+  if (
+    Math.max(ax, bx) < Math.min(cx, dx) ||
+    Math.max(cx, dx) < Math.min(ax, bx) ||
+    Math.max(ay, by) < Math.min(cy, dy) ||
+    Math.max(cy, dy) < Math.min(ay, by)
+  )
+    return false;
+  const cSide = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+  const dSide = (bx - ax) * (dy - ay) - (by - ay) * (dx - ax);
+  const aSide = (dx - cx) * (ay - cy) - (dy - cy) * (ax - cx);
+  const bSide = (dx - cx) * (by - cy) - (dy - cy) * (bx - cx);
+  return cSide * dSide < 0 && aSide * bSide < 0;
+}
+
 /** Check the minimum gap and reject nested outlines. */
 function hasClearance(a: Outline, b: Outline, distance: number): boolean {
   // Check whether the point lies more than the given distance from the box.
@@ -170,6 +186,14 @@ function hasClearance(a: Outline, b: Outline, distance: number): boolean {
           Math.max(y0, y1) >= from.box[1] - distance &&
           Math.min(y0, y1) <= from.box[3] + distance,
       );
+    // Edges can cross even when their endpoints are far apart. Check each pair once, before skipping distant points.
+    if (from === a) {
+      for (let i = 0; i < from.points.length; i++) {
+        for (const [p, q] of segments) {
+          if (segmentsCross(from.points[i], from.points[(i + 1) % from.points.length], p, q)) return false;
+        }
+      }
+    }
     for (const point of from.points) {
       if (isFar(point, to.box)) continue;
       for (const [p, q] of segments) if (squaredDistance(point, p, q) < distance ** 2) return false;

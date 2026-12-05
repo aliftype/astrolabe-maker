@@ -1,10 +1,15 @@
 import { readFileSync } from 'node:fs';
-import { initSync as initPathops } from 'pathops';
+import { initSync as initPathops, intersect } from 'pathops';
+import svgpath from 'svgpath';
 import { describe, expect, it } from 'vitest';
 
+import { Astrolabe } from '../../src/astrolabe.ts';
 import { GraphicsContext } from '../../src/graphics/graphics-context.ts';
 import { laserDxf, laserPage, laserSheet } from '../../src/graphics/laser.ts';
-import { ROOT, loadFonts } from '../helpers.ts';
+import { setInscriptionFonts } from '../../src/inscriptions.ts';
+import { allPages, createTabs } from '../../src/ui/pages.ts';
+import { applySettings } from '../../src/ui/settings.ts';
+import { ROOT, loadFonts, parseDrawing } from '../helpers.ts';
 
 const fonts = loadFonts();
 initPathops({ module: readFileSync(`${ROOT}/vendor/pathops/pathops_bg.wasm`) });
@@ -369,6 +374,41 @@ describe('laserDxf', () => {
 });
 
 describe('laserSheet', () => {
+  it('keeps the parts of the Advanced class (English) preset from overlapping', () => {
+    const astrolabe = new Astrolabe();
+    astrolabe.epochYear = 2026;
+    for (const preset of ['default', 'advanced-class-english']) {
+      applySettings(astrolabe, JSON.parse(readFileSync(`${ROOT}/assets/presets/${preset}.json`, 'utf8')).settings);
+    }
+    const presetFonts = loadFonts();
+    setInscriptionFonts(presetFonts, astrolabe);
+    const drawn = allPages(createTabs(presetFonts, astrolabe)).flatMap((page) =>
+      'createPage' in page ? [{ file: page.file, svg: page.createPage(), backOf: page.backOf }] : [],
+    );
+    const pages = drawn
+      .filter(({ backOf }) => !drawn.some(({ file }) => file === backOf))
+      .map(({ file, svg }) => ({ svg, back: drawn.find(({ backOf }) => backOf === file)?.svg }));
+    const sheet = parseDrawing(laserSheet(pages, 600)!);
+    const paths: string[] = [];
+    // Compare filled material in sheet coordinates, preserving holes and all enclosing transforms.
+    const read = (element: Element, outer = '') => {
+      const transform = `${outer} ${element.getAttribute('transform') ?? ''}`;
+      if (element.localName === 'path' && element.getAttribute('stroke') === '#ff0000') {
+        paths.push(svgpath(element.getAttribute('d')!).transform(transform).toString());
+      }
+      for (let child = element.firstChild; child; child = child.nextSibling) {
+        if (child.nodeType === child.ELEMENT_NODE) read(child as Element, transform);
+      }
+    };
+    read(sheet.documentElement);
+    expect(paths).to.have.length(12);
+    for (let i = 0; i < paths.length; i++) {
+      for (let j = i + 1; j < paths.length; j++) {
+        expect(intersect(paths[i], false, paths[j], false), `parts ${i} and ${j}`).to.equal('');
+      }
+    }
+  });
+
   it('packs the parts of all pages within the sheet width and skips pages without parts', () => {
     const pages = [0, 1, 2, 3].map((i) => {
       const ctx = new GraphicsContext(fonts);
