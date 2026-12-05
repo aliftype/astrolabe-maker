@@ -121,6 +121,13 @@ describe('laserPage', () => {
     expect(data).to.include('C').and.not.include('L');
   });
 
+  it('engraves a short line, such as a dot', () => {
+    const ctx = new GraphicsContext(fonts);
+    part(ctx, 0, 0, 100, 40);
+    line(ctx, 50, 20, 50.01, 20);
+    expect(subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"')).to.have.length(1);
+  });
+
   it('engraves text from a single-line font as lines', () => {
     const ctx = new GraphicsContext(fonts);
     part(ctx, 0, 0, 100, 40);

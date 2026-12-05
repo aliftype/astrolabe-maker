@@ -23,7 +23,7 @@ const PIECE: f64 = 20.0;
 /// Discard degenerate contours that linesweeper can return.
 const MIN_AREA: f64 = 1e-6;
 
-/// Discard line fragments shorter than this threshold.
+/// Minimum length of a retained piece of a cut line. Shorter pieces are remnants at an edge.
 const MIN_LENGTH: f64 = 0.1;
 
 fn fill_rule(is_even_odd: bool) -> FillRule {
@@ -221,8 +221,8 @@ fn keep(stretches: &mut Vec<BezPath>, continues: bool, piece: PathSeg) {
     }
 }
 
-/// Keep connected stretches on the requested side of the boundary. Preserve uncut segments. Drop stretches below
-/// MIN_LENGTH and, after cutting, fragments shorter than twice the edge tolerance.
+/// Split at the boundary and keep connected stretches on the requested side. Preserve intact dots and other nonzero
+/// paths. For cut fragments, enforce both MIN_LENGTH and twice the edge tolerance.
 fn stretches_in(
     segments: Vec<PathSeg>,
     is_closed: bool,
@@ -298,8 +298,8 @@ fn stretches_in(
         let first = stretches.remove(0);
         stretches.last_mut().unwrap().extend(first.iter().skip(1));
     }
-    // Drop corner remnants of cut subpaths that are shorter than twice the edge tolerance.
-    let shortest = if is_whole { MIN_LENGTH } else { MIN_LENGTH.max(2.0 * edge.tolerance) };
+    // For cut subpaths, drop stretches shorter than MIN_LENGTH or twice the edge tolerance.
+    let shortest = if is_whole { 0.0 } else { MIN_LENGTH.max(2.0 * edge.tolerance) };
     stretches.retain(|stretch| stretch.perimeter(FLATNESS) > shortest);
     stretches
 }

@@ -18,8 +18,8 @@ export function intersect(a: string, a_is_even_odd: boolean, b: string, b_is_eve
 
 /**
  * Returns the SVG path data of the pieces of lines that are in the wanted places: inside a region, outside it, or
- * along its edge. The region is a set of closed paths, filled by the nonzero rule. A point of a line is on the edge
- * when it is within a tolerance of it, which is ON_EDGE if none is given.
+ * along its edge. The region is a set of closed paths, filled by the nonzero rule. A point on a line counts as being on
+ * the edge when it is within the tolerance, which defaults to ON_EDGE.
  */
 export function linesIn(lines: string, region: string, inside: boolean, outside: boolean, on_edge: boolean, tolerance?: number | null): string;
 
