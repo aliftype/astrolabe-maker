@@ -45,6 +45,8 @@ export interface Glyph {
   dy: number;
   /** UTF-16 offset of the cluster in the original text. A mark shares its base's cluster. */
   cluster: number;
+  /** Stroke the open contours of single-line glyphs. */
+  isSingleLine?: boolean;
 }
 
 /** Split CSS settings at commas. Treat 'normal' as an empty list. */
@@ -62,6 +64,16 @@ interface TextRun {
   end: number;
   isRtl: boolean;
   lang: string;
+}
+
+/** Reopen each contour by removing the closing line and Z command added by HarfBuzz. */
+function openPaths(outline: hb.SvgPathCommand[]): hb.SvgPathCommand[] {
+  const paths: hb.SvgPathCommand[] = [];
+  for (const command of outline) {
+    if (command.type === 'Z') paths.pop();
+    else paths.push(command);
+  }
+  return paths;
 }
 
 /** HarfBuzz uses .notdef for missing glyphs. */
@@ -87,7 +99,7 @@ function createFont(face: FontFace) {
   const font = new hb.Font(source);
   font.setVariations(splitSettings(face.variationSettings).map((setting) => hb.Variation.fromString(setting)!));
   const features = splitSettings(face.featureSettings).map((setting) => hb.Feature.fromString(setting)!);
-  return { font, features, source, upem: source.upem };
+  return { font, features, source, upem: source.upem, isSingleLine: face.isSingleLine };
 }
 
 type ShapingFont = ReturnType<typeof createFont>;
@@ -182,7 +194,8 @@ function inkBox(glyphs: ShapedGlyph[], size: number, upem: number, includesMarks
     const unit = upem / face.upem;
     const extents = face.font.glyphExtents(codepoint);
     const isIncluded = includesMarks || face.source.getGlyphClass(codepoint) !== hb.GlyphClass.MARK;
-    const hasInk = extents?.width && extents.height;
+    // A straight line or dot in a single-line font still has ink when its bounding box has zero width or height.
+    const hasInk = face.isSingleLine ? face.font.glyphToJson(codepoint).length > 0 : extents?.width && extents.height;
     if (extents && hasInk && isIncluded) {
       box.left = Math.min(box.left, x + (xOffset + extents.xBearing) * unit);
       box.right = Math.max(box.right, x + (xOffset + extents.xBearing + extents.width) * unit);
@@ -200,7 +213,7 @@ function outlines(glyphs: ShapedGlyph[], size: number, x: number): Glyph[] {
   return glyphs.map(({ face, codepoint, cluster, xAdvance, xOffset, yOffset }) => {
     const scale = size / face.upem;
     const commands = face.font.glyphToJson(codepoint);
-    const outline = commands.map(({ type, values }) => ({
+    const outline = (face.isSingleLine ? openPaths(commands) : commands).map(({ type, values }) => ({
       type,
       values: values.map((value) => value * scale),
     }));
@@ -212,6 +225,7 @@ function outlines(glyphs: ShapedGlyph[], size: number, x: number): Glyph[] {
       dy: yOffset * scale,
       cluster,
     };
+    if (face.isSingleLine) glyph.isSingleLine = true;
     x += xAdvance * scale;
     return glyph;
   });

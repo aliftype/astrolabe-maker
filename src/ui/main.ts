@@ -32,6 +32,7 @@ import {
   DRAWING_CONTROLS,
   type DrawingControl,
   type DrawingPart,
+  FONT_CONTROLS,
   type InputControl,
   NUMERALS_CONTROLS,
   PAGES_CONTROLS,
@@ -69,6 +70,7 @@ import { version } from '../../package.json';
 import fontUrl from '../../assets/fonts/urw-base35/NimbusRoman-Regular.otf?url';
 import symbolsFontUrl from '../../assets/fonts/noto/NotoSansSymbols-Regular.ttf?url';
 import arabicFontUrl from '../../assets/fonts/astrolabe/Astrolabe.ttf?url';
+import singleLineFontUrl from '../../assets/fonts/astrolabe/AstrolabeSingleLine.ttf?url';
 import bidiUrl from 'bidi/bidi_bg.wasm?url';
 import pathopsUrl from 'pathops/pathops_bg.wasm?url';
 import kashidaUrl from 'raqim-kashida/kashida_bg.wasm?url';
@@ -106,6 +108,7 @@ const fonts = new FontFaceSet([
   new FontFace('Nimbus Roman', await (await fetch(fontUrl)).arrayBuffer()),
   new FontFace('Noto Sans Symbols', await (await fetch(symbolsFontUrl)).arrayBuffer()),
   new FontFace('Astrolabe', await (await fetch(arabicFontUrl)).arrayBuffer()),
+  new FontFace('Astrolabe Single Line', await (await fetch(singleLineFontUrl)).arrayBuffer(), { isSingleLine: true }),
 ]);
 await initBidi({ module_or_path: bidiUrl });
 await initKashida({ module_or_path: kashidaUrl });
@@ -1060,6 +1063,7 @@ const pageTabs = createTabList(
 
 signatureTemplate.closest('label')!.after(...SIGNATURE_CONTROLS.map(createControl));
 inscriptionLanguage.closest('label')!.after(...NUMERALS_CONTROLS.map(createControl));
+document.querySelector('#numberFonts')!.after(...FONT_CONTROLS.map(createControl));
 document.querySelector('#partsHeading')!.after(...PARTS_CONTROLS.map(createControl));
 document.querySelector('#pagesHeading')!.after(...PAGES_CONTROLS.map(createControl));
 
@@ -1256,9 +1260,11 @@ function createFontFields(face: FontFaceInit, list: FontList, isMain: boolean): 
   } else {
     localize(select, 'inscriptions-fallback-font');
   }
-  // An empty value opens the font chooser.
+  // An empty value marks the option for loading a font file. The Single-line fonts checkbox selects variants that
+  // are omitted from this list.
   const addFontOption = localize(new Option('', ''), 'inscriptions-font-file');
-  select.replaceChildren(addFontOption, ...[...fonts].map(({ family }) => new Option(family, family)));
+  const listed = [...fonts].filter(({ isSingleLine }) => !isSingleLine);
+  select.replaceChildren(addFontOption, ...listed.map(({ family }) => new Option(family, family)));
   select.value = face.source;
   select.addEventListener('change', () => {
     if (select.value) {

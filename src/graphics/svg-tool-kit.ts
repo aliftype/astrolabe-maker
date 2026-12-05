@@ -23,7 +23,7 @@ import svgpath from 'svgpath';
 import type { Astrolabe, PartDrawing } from '../astrolabe.ts';
 import { toRadians } from '../math/astro-math.ts';
 import { type FontFaceSet, type FontFamily, fontFor } from './font.ts';
-import { shapeText } from './text-layout.ts';
+import { type Glyph, shapeText } from './text-layout.ts';
 import { type GraphicsContext, PAGE_HEIGHT, PAGE_WIDTH } from './graphics-context.ts';
 
 /**
@@ -327,8 +327,7 @@ function fillBentGlyphs(
 ): void {
   const glyphs = shapeText(face, text, size, ctx).glyphs();
   const width = glyphs.reduce((sum, glyph) => sum + glyph.advance, 0);
-  ctx.beginPath();
-  glyphs.forEach((glyph) => {
+  const traceGlyph = (glyph: Glyph) => {
     // Bend each mark with the glyph in its cluster that has a nonzero advance.
     const baseGlyph = glyphs.find(({ cluster, advance }) => cluster === glyph.cluster && advance) ?? glyph;
     const middle = baseGlyph.x + baseGlyph.advance / 2;
@@ -362,8 +361,23 @@ function fillBentGlyphs(
       }
       if (type !== 'Z') current = points[points.length - 1];
     }
-  });
-  ctx.fill('nonzero', text);
+  };
+  // Stroke single-line glyphs using the page's line settings and the text colour. Fill other glyphs;
+  // text with no glyphs fills an empty path.
+  const lines = glyphs.filter((glyph) => glyph.isSingleLine);
+  if (lines.length < glyphs.length || !glyphs.length) {
+    ctx.beginPath();
+    glyphs.filter((glyph) => !glyph.isSingleLine).forEach(traceGlyph);
+    ctx.fill('nonzero', text);
+  }
+  if (lines.length) {
+    ctx.beginPath();
+    lines.forEach(traceGlyph);
+    ctx.save();
+    ctx.strokeStyle = ctx.fillStyle;
+    ctx.stroke(text);
+    ctx.restore();
+  }
 }
 
 /**

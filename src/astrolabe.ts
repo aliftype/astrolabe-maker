@@ -385,6 +385,8 @@ export class Astrolabe {
   }
   /** Font lists by language, in the format of DEFAULT_INSCRIPTION_FONTS. */
   inscriptionFonts: Record<InscriptionLanguage, FontFaceInit[]> = structuredClone(DEFAULT_INSCRIPTION_FONTS);
+  /** Use single-line variants where available. */
+  hasSingleLineFonts = false;
   /** Scale labels can use digits, full abjad or single letters. */
   scaleNumerals: ScaleNumerals = 'european';
   /** Numeral style used in the plate inscription and the signature. */

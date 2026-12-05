@@ -10,6 +10,7 @@ const fonts = loadFonts();
 const font = fontFor(fonts, 'Nimbus Roman')!;
 const arabic = fontFor(fonts, 'Astrolabe')!;
 const symbols = fontFor(fonts, 'Noto Sans Symbols')!;
+const singleLine = fontFor(fonts, 'Astrolabe Single Line')!;
 const mada = { primary: new FontFace('Mada', readFileSync(`${ROOT}/assets/fonts/mada/Mada.ttf`)), fallbacks: [] };
 
 /** Cluster text in visual order. */
@@ -161,6 +162,18 @@ describe('ShapedText', () => {
   it('inkBox includes marks at their offsets', () => {
     // The dot of ب is a mark below the letter.
     expect(shapeText(arabic, 'ب', 750).inkBox()).to.deep.equal({ left: 0, right: 507, bottom: -125, top: 205 });
+  });
+
+  it('returns single-line glyphs as open paths', () => {
+    const [alef] = shapeText(singleLine, 'ا', 750).glyphs();
+    expect(alef.outline.map(({ type }) => type)).not.to.include('Z');
+    const [start, end] = [alef.outline[0], alef.outline.at(-1)!].map(({ values }) => values.slice(-2));
+    expect(end, 'the end of the stroke').not.to.deep.equal(start);
+  });
+
+  it('measures a straight stroke in a single-line font', () => {
+    // The kashida is a straight line with a bounding box of zero height.
+    expect(shapeText(singleLine, 'ـ', 750).inkBox()).to.deep.equal({ left: 0, right: 50, bottom: 25, top: 25 });
   });
 
   it('shapes text with its feature and variation settings', () => {

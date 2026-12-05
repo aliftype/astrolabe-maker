@@ -6,6 +6,8 @@ export interface FontFaceDescriptors {
   featureSettings?: string;
   /** CSS font-variation-settings, either 'normal' or a list such as "'MSHQ' 120". */
   variationSettings?: string;
+  /** Stroke open contours in single-line fonts. This descriptor extends CSS. */
+  isSingleLine?: boolean;
 }
 
 /** A saved font face entry using the FontFace constructor's argument names. */
@@ -58,6 +60,7 @@ export class FontFace {
   readonly data: Uint8Array | ArrayBuffer;
   readonly featureSettings: string;
   readonly variationSettings: string;
+  readonly isSingleLine: boolean;
   /** Variation axes by tag, with their minimum, default and maximum values. */
   readonly axes: Record<string, hb.AxisInfo>;
   private face: hb.Face;
@@ -69,6 +72,7 @@ export class FontFace {
     this.data = data;
     this.featureSettings = descriptors.featureSettings ?? 'normal';
     this.variationSettings = descriptors.variationSettings ?? 'normal';
+    this.isSingleLine = descriptors.isSingleLine ?? false;
     this.axes = face.getAxisInfos();
   }
 
@@ -130,9 +134,9 @@ export function fontFor(fonts: FontFaceSet, family: string, language?: string): 
 
 /** Vary the primary face without changing the fallback order. */
 export function withVariations(font: FontFamily, variationSettings: string): FontFamily {
-  const { family, data, featureSettings } = font.primary;
+  const { family, data, featureSettings, isSingleLine } = font.primary;
   return {
-    primary: new FontFace(family, data, { featureSettings, variationSettings }),
+    primary: new FontFace(family, data, { featureSettings, variationSettings, isSingleLine }),
     fallbacks: font.fallbacks,
     numberFont: font.numberFont,
   };

@@ -176,6 +176,9 @@ inscriptions-fallback-font-remove =
     .title = احذف الخط البديل
 inscriptions-font-features =
     .title = خصائص الخط
+inscriptions-single-line-fonts = خطوط أحادية المسار
+inscriptions-single-line-fonts-tooltip =
+    .title = استخدم النسخ أحادية المسار من الخطوط عند توفرها، لينقش الليزر الحروف بتتبّع مساراتها بدلًا من ملء حدودها
 
 ## Options for the parts of the instrument
 

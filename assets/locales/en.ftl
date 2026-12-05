@@ -192,6 +192,9 @@ inscriptions-fallback-font-remove =
     .title = Remove the fallback font
 inscriptions-font-features =
     .title = Font features
+inscriptions-single-line-fonts = Single-line fonts
+inscriptions-single-line-fonts-tooltip =
+    .title = Use single-line versions of fonts where available, so the laser engraves text as lines
 
 ## Options for the parts of the instrument
 

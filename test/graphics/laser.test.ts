@@ -121,6 +121,16 @@ describe('laserPage', () => {
     expect(data).to.include('C').and.not.include('L');
   });
 
+  it('engraves text from a single-line font as lines', () => {
+    const ctx = new GraphicsContext(fonts);
+    part(ctx, 0, 0, 100, 40);
+    ctx.font = '20px Astrolabe Single Line';
+    ctx.fillText('بسم', 50, 30);
+    const page = laserPage(ctx.toSVG())!;
+    expect(subpaths(page, 'stroke="#0000ff"'), 'lines').not.to.have.length(0);
+    expect(page, 'no area').not.to.include('fill="#000000"');
+  });
+
   it('engraves a dashed line as its dashes', () => {
     const ctx = new GraphicsContext(fonts);
     part(ctx, 0, 0, 100, 20);

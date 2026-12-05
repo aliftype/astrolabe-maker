@@ -34,6 +34,7 @@ type Item =
       miterLimit: number;
       dash: number[];
       dashOffset: number;
+      ariaLabel?: string;
       clip: number | null;
       className: string | null;
     }
@@ -117,6 +118,13 @@ function multiply(m: Matrix, n: Matrix): Matrix {
 export function fmt(value: number): string {
   const s = Number(value.toFixed(3)).toString();
   return s === '-0' ? '0' : s;
+}
+
+/** Control points precede the endpoint. */
+function segmentOf(type: string, [a, b, c]: Point[]): Segment {
+  if (type === 'M' || type === 'L') return { type, x: a.x, y: a.y };
+  if (type === 'Q') return { type, x1: a.x, y1: a.y, x: b.x, y: b.y };
+  return { type: 'C', x1: a.x, y1: a.y, x2: b.x, y2: b.y, x: c.x, y: c.y };
 }
 
 /** Escape text for an SVG attribute. */
@@ -281,17 +289,24 @@ export class GraphicsContext {
     }
   }
 
-  stroke(): void {
+  /** Strokes the current path, optionally labelling the text it represents. */
+  stroke(ariaLabel?: string): void {
+    this.addLine([...this.path], this.state.strokeStyle, ariaLabel);
+  }
+
+  /** Adds a coloured line using the current line settings and an optional text label. */
+  private addLine(path: Segment[], color: string, ariaLabel?: string): void {
     const s = this.scaleFactor;
     this.items.push({
       kind: 'stroke',
-      path: [...this.path],
-      color: this.state.strokeStyle,
+      path,
+      color,
       lineWidth: this.state.lineWidth * s,
       lineJoin: this.state.lineJoin,
       miterLimit: this.state.miterLimit,
       dash: this.state.dash.map((v) => v * s),
       dashOffset: this.state.dashOffset * s,
+      ariaLabel,
       clip: this.state.clip,
       className: this.state.className,
     });
@@ -491,9 +506,24 @@ export class GraphicsContext {
     this.fillGlyphs(run.text, run.glyphs(), x, y);
   }
 
+  /** Stroke single-line glyphs in the text colour and fill the other glyphs. */
   private fillGlyphs(text: string, glyphs: Glyph[], x: number, y: number): void {
+    // Glyphs use y up and pages use y down.
+    const lines = glyphs
+      .filter((glyph) => glyph.isSingleLine)
+      .flatMap((glyph) =>
+        glyph.outline.map(({ type, values }) => {
+          const points: Point[] = [];
+          for (let i = 0; i < values.length; i += 2) {
+            points.push(this.transform(x + glyph.x + glyph.dx + values[i], y - glyph.dy - values[i + 1]));
+          }
+          return segmentOf(type, points);
+        }),
+      );
+    if (lines.length) this.addLine(lines, this.state.fillStyle, text);
     // Glyphs use y up and SVG uses y down.
     const outlines = glyphs
+      .filter((glyph) => !glyph.isSingleLine)
       .flatMap((glyph) =>
         glyph.outline.map(({ type, values }) => {
           const point = values.map((value, i) => fmt(i % 2 ? -glyph.dy - value : glyph.x + glyph.dx + value));
@@ -540,7 +570,8 @@ export class GraphicsContext {
       const join =
         (item.lineJoin === 'miter' ? '' : ` stroke-linejoin="${item.lineJoin}"`) +
         (item.miterLimit === MITER_LIMIT ? '' : ` stroke-miterlimit="${fmt(item.miterLimit)}"`);
-      return `<path d="${this.pathData(item.path)}" stroke="${item.color}" stroke-width="${fmt(item.lineWidth)}"${join}${dash}/>`;
+      const label = item.ariaLabel === undefined ? '' : `aria-label="${escapeXml(item.ariaLabel)}" `;
+      return `<path ${label}d="${this.pathData(item.path)}" stroke="${item.color}" stroke-width="${fmt(item.lineWidth)}"${join}${dash}/>`;
     }
     if (item.kind === 'fill') {
       const rule = item.evenOdd ? ' fill-rule="evenodd"' : '';

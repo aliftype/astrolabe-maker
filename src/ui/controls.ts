@@ -30,6 +30,7 @@ import {
   type UnequalHourNumbers,
   type WombOption,
 } from '../astrolabe.ts';
+import { INSCRIPTION_LANGUAGES, SINGLE_LINE_FONTS } from '../inscriptions.ts';
 import type { MessageId } from './messages.ts';
 
 /** Use the tooltip for details that the label omits. */
@@ -161,6 +162,21 @@ export const NUMERALS_CONTROLS: SelectControl[] = [
     enabled: (a) => a.hasAbjadScales || a.textNumerals === 'abjad',
     get: (a) => a.abjadVariant,
     set: (a, value: AbjadVariant) => (a.abjadVariant = value),
+  },
+];
+
+export const FONT_CONTROLS: InputControl[] = [
+  {
+    kind: 'checkbox',
+    label: 'inscriptions-single-line-fonts',
+    title: 'inscriptions-single-line-fonts-tooltip',
+    // Scales in any language can use Arabic fonts for abjad numerals.
+    enabled: (a) =>
+      INSCRIPTION_LANGUAGES.some((language) =>
+        a.inscriptionFonts[language].some(({ source }) => SINGLE_LINE_FONTS.has(source)),
+      ),
+    get: (a) => a.hasSingleLineFonts,
+    set: (a, v) => (a.hasSingleLineFonts = v),
   },
 ];
 
@@ -808,6 +824,7 @@ export const QUADRANT_CONTROLS: Control[] = [
 const CONTROLS = [
   ...SIGNATURE_CONTROLS,
   ...NUMERALS_CONTROLS,
+  ...FONT_CONTROLS,
   ...PARTS_CONTROLS,
   ...PAGES_CONTROLS,
   ...ASTROLABE_CONTROLS,

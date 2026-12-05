@@ -42,6 +42,9 @@ export function loadFonts(): FontFaceSet {
     new FontFace('Nimbus Roman', readFileSync(`${ROOT}/assets/fonts/urw-base35/NimbusRoman-Regular.otf`)),
     new FontFace('Noto Sans Symbols', readFileSync(`${ROOT}/assets/fonts/noto/NotoSansSymbols-Regular.ttf`)),
     new FontFace('Astrolabe', readFileSync(`${ROOT}/assets/fonts/astrolabe/Astrolabe.ttf`)),
+    new FontFace('Astrolabe Single Line', readFileSync(`${ROOT}/assets/fonts/astrolabe/AstrolabeSingleLine.ttf`), {
+      isSingleLine: true,
+    }),
   ]);
   setInscriptionFonts(fonts, new Astrolabe());
   return fonts;

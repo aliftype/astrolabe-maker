@@ -81,11 +81,11 @@ describe('setInscriptionFonts', () => {
     const count = faces.size;
     const old = fontFor(faces, 'serif', 'ar')!;
     const a = new Astrolabe();
-    a.inscriptionFonts.ar[0].featureSettings = 'normal';
+    a.hasSingleLineFonts = true;
     setInscriptionFonts(faces, a);
     expect(faces.size).to.equal(count);
     expect(faces.has(old.primary)).to.equal(false);
-    expect(fontFor(faces, 'serif', 'ar')!.primary.featureSettings).to.equal('normal');
+    expect(fontFor(faces, 'serif', 'ar')!.primary.isSingleLine).to.equal(true);
   });
 
   it('loads faces for every supported inscription language', () => {
@@ -130,5 +130,15 @@ describe('setInscriptionFonts', () => {
     });
     expect(fontFor(faces, 'serif', 'en')!.primary.data === nimbus).to.equal(true);
     expect(fontFor(faces, 'serif', 'ar')!.primary.data === astrolabe).to.equal(true);
+  });
+
+  it('uses available single-line font versions when enabled', () => {
+    const faces = facesOf((a) => (a.hasSingleLineFonts = true));
+    const serif = fontFor(faces, 'serif', 'ar')!;
+    expect(serif.primary.data === findFace(fonts, 'Astrolabe Single Line')!.data, 'main font').to.equal(true);
+    expect(serif.primary.isSingleLine).to.equal(true);
+    expect(fontFor(faces, 'numbers', 'ar')!.primary.isSingleLine).to.equal(true);
+    // Nimbus Roman and Noto Sans Symbols have no single-line version.
+    expect(serif.fallbacks.map(({ isSingleLine }) => isSingleLine)).to.deep.equal([false, false]);
   });
 });

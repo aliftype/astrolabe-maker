@@ -104,6 +104,8 @@ export type MessageId =
   | 'inscriptions-fallback-font-add'
   | 'inscriptions-fallback-font-remove'
   | 'inscriptions-font-features'
+  | 'inscriptions-single-line-fonts'
+  | 'inscriptions-single-line-fonts-tooltip'
   | 'parts-heading'
   | 'parts-button'
   | 'parts-use-default'

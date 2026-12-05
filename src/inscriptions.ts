@@ -76,6 +76,9 @@ export const INSCRIPTION_NUMBER_FEATURES: Record<string, string> = {
   Astrolabe: "'ss01', 'ss02', 'ss05', 'ss06', 'ss07'",
 };
 
+/** Maps bundled font families to their single-line versions. */
+export const SINGLE_LINE_FONTS = new Map([['Astrolabe', 'Astrolabe Single Line']]);
+
 /**
  * The default fonts of each inscription language. Drawing code asks for a family: `serif` for text, `numbers` for numbers
  * written as letters and `signature`. The first face of a family is its main font, and the later ones its fallback
@@ -99,10 +102,12 @@ export const DEFAULT_INSCRIPTION_FONTS: Record<InscriptionLanguage, FontFaceInit
 /**
  * Register families such as "ar serif" from the astrolabe's font table. Missing glyphs fall back to the
  * remaining faces in the family, then to the serif faces. Text and signatures use the numbers face for digits.
- * If a saved font is unavailable, use the language's default font.
+ * If a saved font is unavailable, use the language's default font. Use single-line versions when enabled.
  */
 export function setInscriptionFonts(fonts: FontFaceSet, astrolabe: Astrolabe): void {
-  const fontOf = (name: string) => findFace(fonts, name);
+  /** Returns the named font, using its single-line version when enabled and available. */
+  const fontOf = (name: string) =>
+    findFace(fonts, (astrolabe.hasSingleLineFonts && SINGLE_LINE_FONTS.get(name)) || name);
   for (const language of INSCRIPTION_LANGUAGES) {
     const entries = (family: string) => astrolabe.inscriptionFonts[language].filter((entry) => entry.family === family);
     const [serif, ...serifFallbacks] = entries('serif');
@@ -112,6 +117,7 @@ export function setInscriptionFonts(fonts: FontFaceSet, astrolabe: Astrolabe): v
       const source = (fontOf(entry.source) ?? fontOf(DEFAULT_INSCRIPTION_FONTS[language][0].source))!;
       return new FontFace(`${language} ${family}`, source.data, {
         featureSettings: entry.featureSettings,
+        isSingleLine: source.isSingleLine,
       });
     };
     const addFamily = (family: string, [main, ...familyFallbacks]: FontFaceInit[]) => {
