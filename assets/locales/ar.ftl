@@ -7,13 +7,13 @@ app-title = { -app-name }
 ## Menus
 
 menu-file = ملف
+menu-file-open = افتح…
+menu-file-save = احفظ
+menu-file-open-error = تعذّر استخدام ملف الإعدادات: { $message }
 menu-file-export = صدر…
 menu-file-print-all = اطبع الكل
 menu-file-print-current = اطبع المنظور الحالي
 menu-presets = أسطرلابات جاهزة
-menu-presets-load = حمّل ملف إعدادات…
-menu-presets-save = احفظ الإعدادات في ملف
-menu-presets-load-error = تعذّر استخدام ملف الإعدادات: { $message }
 menu-help = مساعدة
 menu-help-about = عن البرنامج
 menu-help-program-help = مساعدة البرنامج

@@ -1648,6 +1648,8 @@ function print(pages: Page[]): void {
 window.addEventListener('afterprint', () => printArea.replaceChildren());
 
 const ACTIONS: Record<string, () => void> = {
+  open: () => settingsFile.click(),
+  save: () => void saveSettingsFile(),
   export: () => {
     // Escape closes the dialog and keeps its last return value.
     exportDialog.returnValue = '';
@@ -1666,19 +1668,24 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-action]
   button.addEventListener('click', () => ACTIONS[button.dataset.action!]());
 }
 
-// Ctrl or Cmd with + or − zooms around the preview's centre; with 0, it resets to 100%, the pages' actual size.
-// These shortcuts replace the browser's zoom shortcuts.
-const ZOOM_KEYS = new Map([
+// Use Ctrl on Windows and Linux and Cmd on Mac. Override browser shortcuts for zoom and file operations, but leave
+// Shift combinations to the browser.
+const isMac = navigator.userAgent.includes('Mac');
+const SHORTCUT_KEYS = new Map([
   ['+', 'zoom-in'],
   ['=', 'zoom-in'],
   ['-', 'zoom-out'],
   ['0', 'actual-size'],
+  ['O', 'open'],
+  ['S', 'save'],
+  ['E', 'export'],
 ]);
 document.addEventListener('keydown', (event) => {
-  // A digit key stands for its digit in any keyboard layout, such as the Arabic one, where it types ٠ to ٩.
-  const key = event.code.startsWith('Digit') ? event.code.slice(-1) : event.key;
-  const action = ZOOM_KEYS.get(key);
-  if ((!event.ctrlKey && !event.metaKey) || !action) return;
+  // Use physical key codes so letter and digit shortcuts stay the same across keyboard layouts.
+  const isLetter = event.code.startsWith('Key');
+  const key = isLetter || event.code.startsWith('Digit') ? event.code.slice(-1) : event.key;
+  const action = isLetter && event.shiftKey ? undefined : SHORTCUT_KEYS.get(key);
+  if (!(isMac ? event.metaKey : event.ctrlKey) || !action) return;
   event.preventDefault();
   ACTIONS[action]();
 });
@@ -1769,17 +1776,14 @@ async function useSettings(settings: Preset['settings']): Promise<void> {
   localizeFields();
   showInscriptionLanguage(previousLanguage);
 }
-onMenuChoice(presets, async (item) => {
-  if (item === 'load') {
-    settingsFile.click();
-  } else if (item === 'save') {
-    const file = JSON.stringify(await collectSettingsFile(), null, 2);
-    download('astrolabe-settings.json', new Blob([file], { type: 'application/json' }));
-  } else {
-    activePreset = await loadPreset(item as PresetId);
-    await addFiles(activePreset.files, presetFileName(activePreset.id));
-    await useSettings(activePreset.settings);
-  }
+async function saveSettingsFile(): Promise<void> {
+  const file = JSON.stringify(await collectSettingsFile(), null, 2);
+  download('astrolabe-settings.json', new Blob([file], { type: 'application/json' }));
+}
+onMenuChoice(presets, async (id) => {
+  activePreset = await loadPreset(id as PresetId);
+  await addFiles(activePreset.files, presetFileName(activePreset.id));
+  await useSettings(activePreset.settings);
 });
 // Opening a settings file keeps the active preset. Save differences relative to that preset.
 settingsFile.addEventListener('change', async () => {
@@ -1796,7 +1800,7 @@ settingsFile.addEventListener('change', async () => {
     await addFiles(files, prefix);
     await useSettings(withPrefix(settings, files, prefix));
   } catch (error) {
-    showMessage(status, 'menu-presets-load-error', {
+    showMessage(status, 'menu-file-open-error', {
       message: error instanceof Error ? error.message : String(error),
     });
   }
