@@ -1689,6 +1689,11 @@ document.addEventListener('keydown', (event) => {
   event.preventDefault();
   ACTIONS[action]();
 });
+// Show File menu shortcuts after the item names, using ⌘ on a Mac.
+for (const [key, action] of SHORTCUT_KEYS) {
+  const option = document.querySelector(`#fileMenu option[value='${action}']`);
+  option?.append(' ', Object.assign(document.createElement('kbd'), { textContent: isMac ? `⌘${key}` : `Ctrl+${key}` }));
+}
 
 // Hide the button if the browser lacks full screen support.
 const fullScreenButton = document.querySelector<HTMLButtonElement>('#toolbar [data-action=full-screen]')!;

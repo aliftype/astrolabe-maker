@@ -190,6 +190,38 @@ header {
   opacity: 0;
 }
 
+/* Align menu shortcuts at the end of each row in browsers that support customizable selects. */
+@supports (appearance: base-select) {
+  .menu select,
+  .menu ::picker(select) {
+    appearance: base-select;
+  }
+
+  .menu ::picker(select) {
+    border: none;
+    background: var(--top-bar);
+    box-shadow: 1px 1px 5px #0006;
+  }
+
+  .menu option:not([hidden]) {
+    display: flex;
+    gap: 2em;
+  }
+
+  .menu option:is(:hover, :focus-visible) {
+    background: var(--hover);
+  }
+
+  .menu option::checkmark {
+    display: none;
+  }
+
+  .menu kbd {
+    margin-inline-start: auto;
+    font: inherit;
+  }
+}
+
 #toolbar {
   grid-area: preview;
   align-self: start;
