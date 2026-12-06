@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { Astrolabe } from '../../src/astrolabe.ts';
+import { MM } from '../../src/graphics/graphics-context.ts';
+import { Location } from '../../src/location.ts';
 import { ALIDADE_LAYER, readPartDrawing } from '../../src/pages/drawing.ts';
 import * as RulePrintEngine from '../../src/pages/rule-print-engine.ts';
 import { loadFonts, loadKashida, parseDrawing, writtenTexts } from '../helpers.ts';
@@ -48,6 +50,42 @@ function reachOf(svg: string, text: string): number {
 }
 
 describe('RulePrintEngine', () => {
+  it('keeps the pin dimensions and cut sheet unchanged when generating spare plates', () => {
+    const a = astrolabeWith({ materialThickness: 3 });
+    const originalPin = RulePrintEngine.createPinParts(fonts, a).pin;
+    const originalSheet = RulePrintEngine.createCombinedSheet(fonts, a);
+    const cases: Partial<Astrolabe>[] = [
+      { plateMode: 'set', plateSetBy: 'latitudes', plateLatitudeFrom: 21, plateLatitudeTo: 36, plateLatitudeStep: 3 },
+      {
+        plateMode: 'set',
+        plateSetBy: 'places',
+        platePlaces: [Location.at('212522N 0394935E', 'Mecca'), Location.at('242800N 0393600E', 'Medina')],
+      },
+      { plateMode: 'one', showHorizonPlate: true },
+    ];
+    for (const settings of cases) {
+      Object.assign(a, settings);
+      expect(RulePrintEngine.createPinParts(fonts, a).pin, JSON.stringify(settings)).to.deep.equal(originalPin);
+      expect(RulePrintEngine.createCombinedSheet(fonts, a), JSON.stringify(settings)).to.equal(originalSheet);
+    }
+  });
+
+  it('places the wedge slot after the washer at the chosen material thickness', () => {
+    const cases: [thickness: number, hasRule: boolean, slotStart: number, length: number][] = [
+      [3, true, 18, 26.5],
+      [3, false, 15, 23.5],
+      [2.7, true, 16.2, 24.7],
+      [1.5, false, 7.5, 16],
+    ];
+    for (const [materialThickness, hasRule, slotStart, length] of cases) {
+      const a = astrolabeWith({ materialThickness, hasRule, plateMode: 'set', showHorizonPlate: true });
+      const parts = RulePrintEngine.createPinParts(fonts, a);
+      expect(parts.pin.slotStart / MM).to.be.closeTo(slotStart, 1e-9);
+      expect(parts.pin.length / MM).to.be.closeTo(length, 1e-9);
+      expect(parts.slotLength / MM).to.be.closeTo(3.5, 1e-9);
+    }
+  });
+
   it('uses negative decimal numbers for southern declinations', () => {
     const written = new Set(texts(RulePrintEngine.createRule(fonts, new Astrolabe())));
     expect([...written].sort()).to.deep.equal(['−10', '−20', '0', '10', '20', '30', '40', '50'].sort());

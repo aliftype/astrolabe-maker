@@ -139,10 +139,7 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
   const plate = FrontPrintEngine.createPlate(fonts, sideA);
   const rete = RetePrintEngine.createRete(fonts, part);
   const rule = part.hasRule && RulePrintEngine.createRule(fonts, part);
-  const pinParts = RulePrintEngine.createPinParts(
-    fonts,
-    withSettings(part, { plateMode: 'one', showHorizonPlate: false }),
-  );
+  const pinParts = RulePrintEngine.createPinParts(fonts, part);
   const { washer, wedge, wedgeHeight } = pinParts;
   const sightTops = RulePrintEngine.createAssembledSights(fonts, part);
   const isFilm = part.reteForm === 'modern';

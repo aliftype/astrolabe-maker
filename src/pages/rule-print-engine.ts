@@ -37,7 +37,6 @@ import {
   templateLayer,
   templateRectangle,
 } from './drawing.ts';
-import { plateSides } from './front-print-engine.ts';
 
 /** The bevel spans one fifth of the arm width along the fiducial edge, as on Kufic alidades. */
 const BEVEL_WIDTH = 5;
@@ -124,15 +123,14 @@ function sightHoleRadius(astrolabe: Astrolabe, direction: number): number {
 }
 
 /**
- * Returns the sizes of the pin, a clevis pin of ISO 2341, whose head is about 5/3 of it wide and 1/3 of it high. It goes
- * through the alidade, the mater's back, the plates, the rete and the rule, if the astrolabe has one, and reaches past
- * them to hold the washer and the wedge. Its slot starts past the washer.
+ * Use ISO 2341 clevis pin proportions. Allow for the alidade, base, one plate, rete and optional rule. Start the
+ * wedge slot above the washer.
  */
 function pinOf(astrolabe: Astrolabe): Pin {
   const diameter = astrolabe.pinDiameter * MM;
   const thickness = astrolabe.partThickness;
-  const plates = Math.ceil(plateSides(astrolabe).length / 2) + Number(astrolabe.showHorizonPlate);
-  const slotStart = (plates + 4 + Number(astrolabe.hasRule)) * thickness;
+  // Only one plate fits at a time, including the horizons plate.
+  const slotStart = (5 + Number(astrolabe.hasRule)) * thickness;
   return {
     diameter,
     headWidth: (diameter * 5) / 3,
