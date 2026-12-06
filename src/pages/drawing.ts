@@ -104,7 +104,24 @@ function readDrawing(
     const [id, label] = [element.getAttribute('id'), drawingLabel(element)];
     const number = (name: string) => Number(element.getAttribute(name) ?? 0);
     if (element.localName === 'circle' && id === edgeId) {
-      found.edge = { x: number('cx'), y: number('cy'), radius: number('r') };
+      // Transform the reference along with the paths, keeping its centre and radius in the same coordinates.
+      const points: number[][] = [];
+      svgpath('M0 0L1 0L0 1')
+        .transform(transforms)
+        .iterate((segment) => points.push([segment[1]!, segment[2]!]));
+      const [[ox, oy], [xx, xy], [yx, yy]] = points;
+      const [ax, ay, bx, by] = [xx - ox, xy - oy, yx - ox, yy - oy];
+      const [scaleX, scaleY] = [Math.hypot(ax, ay), Math.hypot(bx, by)];
+      // A single radius only describes the reference if the transformed axes stay equal and perpendicular.
+      if (
+        !(scaleX > 0 && scaleY > 0 && Number.isFinite(scaleX) && Number.isFinite(scaleY)) ||
+        Math.abs(scaleX - scaleY) > 1e-6 * Math.max(scaleX, scaleY) ||
+        Math.abs((ax / scaleX) * (bx / scaleY) + (ay / scaleX) * (by / scaleY)) > 1e-6
+      ) {
+        throw new Error(`Transform distorts reference circle ${edgeId}`);
+      }
+      const [cx, cy] = [number('cx'), number('cy')];
+      found.edge = { x: ax * cx + bx * cy + ox, y: ay * cx + by * cy + oy, radius: number('r') * scaleX };
     } else if (element.localName === 'svg' || element.localName === 'g') {
       const group = [
         RETE_LAYER,
@@ -166,7 +183,9 @@ function readDrawing(
   };
   read(drawing.documentElement, '', null);
   const { edge } = found;
-  if (!edge || !(edge.radius > 0)) throw new Error(`Missing reference circle ${edgeId}`);
+  if (!edge || !(edge.radius > 0) || ![edge.x, edge.y, edge.radius].every(Number.isFinite)) {
+    throw new Error(`Missing reference circle ${edgeId}`);
+  }
   if (!shapes.length) throw new Error(`Group ${shapesLayer} contains no shapes`);
 
   // Convert paths to points relative to the reference circle's centre.
