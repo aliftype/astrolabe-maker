@@ -902,8 +902,11 @@ export function clearModel(): void {
 }
 
 /**
- * Rebuild only changed parts and keep the old view visible until the model is ready. When switching from a page,
- * start facing it and rotate to the saved orientation. Tilt a head-on model as it opens to reveal the layers.
+ * Reuse unchanged parts and build the rest before calling place, so the old view remains visible. If isCurrent fails,
+ * discard only the newly built parts.
+ *
+ * When switching from a page, start aligned with it and rotate back to the saved view. Tilt a head-on view to reveal
+ * the layers as they separate.
  */
 export async function showModel(
   container: HTMLElement,
@@ -912,6 +915,7 @@ export async function showModel(
   isExploded: boolean,
   view?: FaceView,
   place?: () => void,
+  isCurrent?: () => boolean,
 ): Promise<void> {
   const request = ++requests;
   // Use the saved orientation for the first model, if available.
@@ -926,7 +930,7 @@ export async function showModel(
   const built = await Promise.all(
     parts.map((part) => shown.find((old) => isSamePart(old.part, part)) ?? buildPart(part, renderer)),
   );
-  if (request !== requests) {
+  if (request !== requests || isCurrent?.() === false) {
     for (const part of built) if (!shown.includes(part)) dispose(part.placed);
     return;
   }

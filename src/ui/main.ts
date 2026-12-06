@@ -270,6 +270,8 @@ function uniqueIds(container: Element): void {
 /** Previously shown tab and pages, used to identify newly added pages. */
 let shownTab: Tab | undefined;
 let shownPages: Page[] = [];
+/** Ignore pending 3D updates after a redraw. */
+let renderRequest = 0;
 /** Load the model and three.js on the first switch to 3D. */
 let modelView: typeof import('./model.ts') | undefined;
 /** Delay in milliseconds before rebuilding the model after an edit. */
@@ -294,21 +296,27 @@ function showPageError(figure: HTMLElement, error: unknown): void {
  * updating an existing one.
  */
 function showModelPage(figure: HTMLElement, createModel: () => ModelPart[], view?: FaceView): void {
+  const request = renderRequest;
+  const isCurrent = () => request === renderRequest;
   const place = () => {
-    if (!figure.isConnected) preview.replaceChildren(figure);
+    if (isCurrent() && !figure.isConnected) preview.replaceChildren(figure);
   };
   modelTimer = setTimeout(
     async () => {
+      if (!isCurrent()) return;
       figure.querySelector('.error')?.remove();
       try {
         const parts = createModel();
         if (!modelView) {
-          modelView = await import('./model.ts');
+          const loaded = await import('./model.ts');
+          if (!isCurrent()) return;
+          modelView = loaded;
           modelView.watchCamera(savedCamera, saveView);
         }
         const scale = CSS_PIXELS_PER_POINT * zoom * zoomCorrection;
-        await modelView.showModel(figure, parts, scale, astrolabe.showExploded, view, place);
+        await modelView.showModel(figure, parts, scale, astrolabe.showExploded, view, place, isCurrent);
       } catch (error) {
+        if (!isCurrent()) return;
         place();
         showPageError(figure, error);
       }
@@ -402,6 +410,7 @@ function scrollToFace({ isBack, x, y }: FaceView): FaceView | undefined {
  * until the new one is ready.
  */
 function render(): void {
+  const request = ++renderRequest;
   const pages = includedPages([activeTab]);
   const added =
     activeTab === shownTab ? pages.find((page) => !shownPages.some(({ file }) => file === page.file)) : undefined;
@@ -465,7 +474,7 @@ function render(): void {
   if (outgoingModel) {
     const leave = () => {
       outgoingModel.remove();
-      modelView?.clearModel();
+      if (request === renderRequest) modelView?.clearModel();
     };
     if (!shownView || !modelView?.straighten(shownView, leave)) leave();
   }
