@@ -23,9 +23,6 @@ const PIECE: f64 = 20.0;
 /// Discard degenerate contours that linesweeper can return.
 const MIN_AREA: f64 = 1e-6;
 
-/// Minimum length of a retained piece of a cut line. Shorter pieces are remnants at an edge.
-const MIN_LENGTH: f64 = 0.1;
-
 fn fill_rule(is_even_odd: bool) -> FillRule {
     if is_even_odd {
         FillRule::EvenOdd
@@ -221,8 +218,11 @@ fn keep(stretches: &mut Vec<BezPath>, continues: bool, piece: PathSeg) {
     }
 }
 
-/// Split at the boundary and keep connected stretches on the requested side. Preserve intact dots and other nonzero
-/// paths. For cut fragments, enforce both MIN_LENGTH and twice the edge tolerance.
+/// Split the subpath wherever it crosses, touches or leaves the boundary. Keep the requested portions inside,
+/// outside or on the boundary. Preserve connected segments and uncut curves.
+///
+/// Apply the minimum length only to fragments of cut paths. Keep intact short paths such as dots unless they have
+/// zero length.
 fn stretches_in(
     segments: Vec<PathSeg>,
     is_closed: bool,
@@ -230,6 +230,7 @@ fn stretches_in(
     inside: bool,
     outside: bool,
     on_edge: bool,
+    minimum_length: f64,
 ) -> Vec<BezPath> {
     let start = segments.first().map(|segment| PathEl::MoveTo(segment.start()));
     // Extend the last stretch until a segment is discarded.
@@ -298,14 +299,13 @@ fn stretches_in(
         let first = stretches.remove(0);
         stretches.last_mut().unwrap().extend(first.iter().skip(1));
     }
-    // For cut subpaths, drop stretches shorter than MIN_LENGTH or twice the edge tolerance.
-    let shortest = if is_whole { 0.0 } else { MIN_LENGTH.max(2.0 * edge.tolerance) };
+    let shortest = if is_whole { 0.0 } else { minimum_length };
     stretches.retain(|stretch| stretch.perimeter(FLATNESS) > shortest);
     stretches
 }
 
-/// Clip lines to the inside, outside or boundary of a nonzero fill. Treat points within the specified tolerance of
-/// the boundary as lying on it. The tolerance defaults to ON_EDGE.
+/// Clip to the inside, outside or boundary of a nonzero fill. ON_EDGE accounts for rounding unless a tolerance is
+/// supplied. Apply the minimum length only to cut fragments and keep every nonzero fragment by default.
 #[wasm_bindgen(js_name = linesIn)]
 pub fn lines_in(
     lines: &str,
@@ -314,12 +314,17 @@ pub fn lines_in(
     outside: bool,
     on_edge: bool,
     tolerance: Option<f64>,
+    minimum_length: Option<f64>,
 ) -> Result<String, JsError> {
     let edge = Edge::new(&BezPath::from_svg(region)?, tolerance.unwrap_or(ON_EDGE));
     let lines = BezPath::from_svg(lines)?;
     let mut result = BezPath::new();
     for (segments, is_closed) in subpaths(&lines) {
-        result.extend(stretches_in(segments, is_closed, &edge, inside, outside, on_edge).into_iter().flatten());
+        result.extend(
+            stretches_in(segments, is_closed, &edge, inside, outside, on_edge, minimum_length.unwrap_or(0.0))
+                .into_iter()
+                .flatten(),
+        );
     }
     Ok(result.to_svg())
 }
@@ -330,7 +335,7 @@ pub fn lines_once(lines: &str, before: &str) -> Result<String, JsError> {
     let lines = BezPath::from_svg(lines)?;
     let (mut drawn, mut result) = (Edge::new(&BezPath::from_svg(before)?, ON_EDGE), BezPath::new());
     for (segments, is_closed) in subpaths(&lines) {
-        for stretch in stretches_in(segments, is_closed, &drawn, true, true, false) {
+        for stretch in stretches_in(segments, is_closed, &drawn, true, true, false, 0.0) {
             drawn.add(&stretch);
             result.extend(stretch);
         }

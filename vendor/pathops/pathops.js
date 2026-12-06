@@ -109,23 +109,26 @@ export function intersect(a, a_is_even_odd, b, b_is_even_odd) {
 /**
  * Returns the SVG path data of the pieces of lines that are in the wanted places: inside a region, outside it, or
  * along its edge. The region is a set of closed paths, filled by the nonzero rule. A point on a line counts as being on
- * the edge when it is within the tolerance, which defaults to ON_EDGE.
+ * the edge when it is within the tolerance, which defaults to ON_EDGE. The optional minimum length applies only to
+ * fragments of cut subpaths; by default, every nonzero fragment is kept.
  * @param {string} lines
  * @param {string} region
  * @param {boolean} inside
  * @param {boolean} outside
  * @param {boolean} on_edge
  * @param {number | null} [tolerance]
+ * @param {number | null} [minimum_length]
  * @returns {string}
  */
-export function linesIn(lines, region, inside, outside, on_edge, tolerance) {
-    let deferred8_0;
-    let deferred8_1;
+export function linesIn(lines, region, inside, outside, on_edge, tolerance, minimum_length) {
+    let deferred9_0;
+    let deferred9_1;
     try {
         const val3 = +inside;
         const val4 = +outside;
         const val5 = +on_edge;
         const val6 = +(isLikeNone(tolerance) ? 0 : tolerance);
+        const val7 = +(isLikeNone(minimum_length) ? 0 : minimum_length);
         let ptr0, len0, ptr1, len1;
         try {
             ptr0 = passStringToWasm0(lines, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
@@ -137,18 +140,18 @@ export function linesIn(lines, region, inside, outside, on_edge, tolerance) {
             if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
             throw e;
         }
-        const ret = wasm.linesIn(ptr0, len0, ptr1, len1, val3, val4, val5, !isLikeNone(tolerance), val6);
-        var ptr7 = ret[0];
-        var len7 = ret[1];
+        const ret = wasm.linesIn(ptr0, len0, ptr1, len1, val3, val4, val5, !isLikeNone(tolerance), val6, !isLikeNone(minimum_length), val7);
+        var ptr8 = ret[0];
+        var len8 = ret[1];
         if (ret[3]) {
-            ptr7 = 0; len7 = 0;
+            ptr8 = 0; len8 = 0;
             throw takeFromExternrefTable0(ret[2]);
         }
-        deferred8_0 = ptr7;
-        deferred8_1 = len7;
-        return getStringFromWasm0(ptr7, len7);
+        deferred9_0 = ptr8;
+        deferred9_1 = len8;
+        return getStringFromWasm0(ptr8, len8);
     } finally {
-        wasm.__wbindgen_free(deferred8_0, deferred8_1, 1);
+        wasm.__wbindgen_free(deferred9_0, deferred9_1, 1);
     }
 }
 

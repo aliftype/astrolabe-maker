@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { initSync as initPathops, intersect } from 'pathops';
+import { initSync as initPathops, intersect, linesIn, linesOnce } from 'pathops';
 import svgpath from 'svgpath';
 import { describe, expect, it } from 'vitest';
 
@@ -131,6 +131,77 @@ describe('laserPage', () => {
     part(ctx, 0, 0, 100, 40);
     line(ctx, 50, 20, 50.01, 20);
     expect(subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"')).to.have.length(1);
+  });
+
+  it('keeps short visible line fragments after clipping or covering', () => {
+    for (const operation of ['clip', 'cover']) {
+      const ctx = new GraphicsContext(fonts);
+      part(ctx, 0, 0, 100, 40);
+      if (operation === 'clip') {
+        ctx.beginPath();
+        rectangle(ctx, 50, 0, 50.05, 40);
+        ctx.clip();
+      }
+      line(ctx, 10, 20, 90, 20);
+      if (operation === 'cover') part(ctx, 10.05, 5, 90, 35);
+      const lines = subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"');
+      const start = operation === 'clip' ? 50 : 10;
+      expect(lines, operation).to.deep.equal([
+        [
+          [start, 20],
+          [start + 0.05, 20],
+        ],
+      ]);
+    }
+  });
+
+  it('keeps a short unique extension beyond an overlapping wider line', () => {
+    const ctx = new GraphicsContext(fonts);
+    part(ctx, 0, 0, 100, 40);
+    ctx.lineWidth = 0.1;
+    line(ctx, 10, 20, 20.05, 20);
+    ctx.lineWidth = 0.2;
+    line(ctx, 10, 20, 20, 20);
+    const page = laserPage(ctx.toSVG())!;
+    expect(subpaths(page, 'stroke="#0000ff" stroke-width="0.1"')).to.deep.equal([
+      [
+        [20, 20],
+        [20.05, 20],
+      ],
+    ]);
+    expect(subpaths(page, 'stroke="#0000ff" stroke-width="0.2"')).to.deep.equal([
+      [
+        [10, 20],
+        [20, 20],
+      ],
+    ]);
+  });
+
+  it('keeps a short curved connection from a single-line zodiac name', () => {
+    // These strokes come from the Scorpio label on the wood preset's rete.
+    const stem = 'M430.049 323.468Q429.988 322.964 429.923 322.461';
+    const crossingStrokes =
+      'M430.661 322.643Q430.343 322.807 429.97 322.832Q430.339 322.775 430.687 322.85 ' +
+      'M429.958 322.736Q429.894 322.233 429.826 321.729';
+    const kept = linesOnce(stem, crossingStrokes).match(/M[^M]*/g) ?? [];
+    expect(kept).to.have.length(2);
+    const ends: number[][] = [];
+    svgpath(kept[1]).iterate((segment) => {
+      if (segment[0] === 'M') ends.push([segment[1], segment[2]]);
+      else if (segment[0] === 'Q') ends.push([segment[3], segment[4]]);
+    });
+    expect(ends[0][0]).to.be.closeTo(429.970372, 0.000001);
+    expect(ends[0][1]).to.be.closeTo(322.831929, 0.000001);
+    expect(ends[1][0]).to.be.closeTo(429.958221, 0.000001);
+    expect(ends[1][1]).to.be.closeTo(322.735941, 0.000001);
+  });
+
+  it('applies an explicit minimum only to fragments created by clipping', () => {
+    const region = 'M0 0H100V40H0Z';
+    const clipped = 'M-1 20H0.05';
+    expect(linesIn(clipped, region, true, false, false, 0.001)).not.to.equal('');
+    expect(linesIn(clipped, region, true, false, false, 0.001, 0.1)).to.equal('');
+    expect(linesIn('M50 20H50.05', region, true, false, false, 0.001, 0.1)).not.to.equal('');
   });
 
   it('engraves text from a single-line font as lines', () => {

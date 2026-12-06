@@ -312,8 +312,10 @@ function laserDrawings(page: string): LaserDrawings | null {
       laser.areas = intersect(all, false, parts, false);
     } else {
       // Omit lines within one line width of a cut edge. This prevents engraving over the cut when an outline is drawn
-      // on or just inside an edge. Where lines overlap, engrave the shared stretch once.
-      const pieces = linesOnce(linesIn(all, parts, true, false, false, Number(width)), drawn);
+      // on or just inside an edge. Drop tiny remnants of those edge outlines, keeping this cleanup separate from
+      // ordinary clipping and duplicate removal. Where lines overlap, engrave the shared stretch once.
+      const lineWidth = Number(width);
+      const pieces = linesOnce(linesIn(all, parts, true, false, false, lineWidth, Math.max(0.1, 2 * lineWidth)), drawn);
       if (pieces) laser.lines.push({ width, data: pieces });
       drawn += ` ${pieces}`;
     }

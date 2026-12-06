@@ -19,9 +19,10 @@ export function intersect(a: string, a_is_even_odd: boolean, b: string, b_is_eve
 /**
  * Returns the SVG path data of the pieces of lines that are in the wanted places: inside a region, outside it, or
  * along its edge. The region is a set of closed paths, filled by the nonzero rule. A point on a line counts as being on
- * the edge when it is within the tolerance, which defaults to ON_EDGE.
+ * the edge when it is within the tolerance, which defaults to ON_EDGE. The optional minimum length applies only to
+ * fragments of cut subpaths; by default, every nonzero fragment is kept.
  */
-export function linesIn(lines: string, region: string, inside: boolean, outside: boolean, on_edge: boolean, tolerance?: number | null): string;
+export function linesIn(lines: string, region: string, inside: boolean, outside: boolean, on_edge: boolean, tolerance?: number | null, minimum_length?: number | null): string;
 
 /**
  * Returns the SVG path data of lines with each stretch there once: a piece of a line that runs along a line before
@@ -59,7 +60,7 @@ export interface InitOutput {
     readonly dashes: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
     readonly flatten: (a: number, b: number, c: number) => [number, number, number, number];
     readonly intersect: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
-    readonly linesIn: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number, number];
+    readonly linesIn: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => [number, number, number, number];
     readonly linesOnce: (a: number, b: number, c: number, d: number) => [number, number, number, number];
     readonly order: (a: number, b: number) => [number, number, number, number];
     readonly strokeOutline: (a: number, b: number, c: number, d: number) => [number, number, number, number];
