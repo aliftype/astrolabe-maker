@@ -278,7 +278,7 @@ export function timeCorrection(lonDegree: number, lonMin: number, lonSec: number
   if (Math.abs(longitude) - timeZone * 15 > 7.5) {
     timeZone++;
   }
-  return (Math.abs(longitude) - timeZone * 15) * 4;
+  return (longitude - Math.sign(longitude) * timeZone * 15) * 4;
 }
 
 /** Keep each unit with its number and put the sign on the first number shown. */

@@ -131,16 +131,59 @@ describe('AstroMath', () => {
   it('getTimeCorrection keeps the sign of a correction under a minute', () => {
     // Alexandria at 29°54′57″E has a time correction of −20 seconds.
     expect(AstroMath.getTimeCorrection('en', 29, 54, 57, 'E')).to.equal('Time correction: \u22120 Minutes 20 Seconds');
-    expect(AstroMath.getTimeCorrection('en', 74, 50, 10, 'W')).to.equal('Time correction: \u22120 Minutes 39 Seconds');
+    expect(AstroMath.getTimeCorrection('en', 74, 50, 10, 'W')).to.equal('Time correction: 0 Minutes 39 Seconds');
+    expect(AstroMath.getTimeCorrection('en', 75, 9, 49, 'W')).to.equal('Time correction: \u22120 Minutes 39 Seconds');
   });
 
-  it('qiblaAngle and getTimeCorrection', () => {
+  it('computes signed longitude corrections on both sides of the reference meridian', () => {
+    // Round city coordinates to whole arcseconds as the city selector does. Every 900 arcseconds east of the
+    // reference meridian adds one minute.
+    for (const [city, degrees, minutes, seconds, direction, expected] of [
+      ['New York City', 74, 0, 22, 'W', 3578 / 900],
+      ['Philadelphia', 75, 9, 49, 'W', -589 / 900],
+      ['Pittsburgh', 79, 59, 45, 'W', -17985 / 900],
+      ['Cairo', 31, 14, 59, 'E', 4499 / 900],
+      ['Alexandria', 29, 54, 57, 'E', -303 / 900],
+    ] as const) {
+      close(AstroMath.timeCorrection(degrees, minutes, seconds, direction), expected, city);
+    }
+  });
+
+  it('uses the meridian closer to Greenwich for halfway longitudes', () => {
+    for (const direction of ['E', 'W']) {
+      for (const degrees of [0, 15, 75, 180]) {
+        expect(AstroMath.timeCorrection(degrees, 0, 0, direction), `${degrees} ${direction}`).toBe(0);
+      }
+      for (const degrees of [7, 22, 172]) {
+        expect(AstroMath.timeCorrection(degrees, 30, 0, direction), `${degrees}.5 ${direction}`).to.equal(
+          direction === 'E' ? 30 : -30,
+        );
+      }
+      close(
+        AstroMath.timeCorrection(7, 30, 1, direction),
+        (direction === 'E' ? -1 : 1) * (30 - 1 / 900),
+        `just beyond 7.5 ${direction}`,
+      );
+    }
+    expect(AstroMath.getTimeCorrection('en', 0, 0, 0, 'W')).to.equal('Time correction: 0 Minutes 0 Seconds');
+  });
+
+  it('formats longitude corrections for western and eastern locations', () => {
+    for (const [degrees, minutes, seconds, direction, expected] of [
+      [74, 0, 22, 'W', 'Time correction: 3 Minutes 58 Seconds'],
+      [75, 9, 49, 'W', 'Time correction: \u22120 Minutes 39 Seconds'],
+      [31, 14, 59, 'E', 'Time correction: 4 Minutes 59 Seconds'],
+      [29, 54, 57, 'E', 'Time correction: \u22120 Minutes 20 Seconds'],
+    ] as const) {
+      expect(AstroMath.getTimeCorrection('en', degrees, minutes, seconds, direction)).to.equal(expected);
+    }
+  });
+
+  // The ported fixtures reverse the sign for western longitudes. Use the independent cases above for corrections.
+  it('computes qibla angles for the fixture locations', () => {
     for (const row of fixtures.locations) {
       const loc = parseLocation(row.text);
       close(AstroMath.qiblaAngle(loc), row.qibla, `qiblaAngle(${row.text})`);
-      expect(
-        AstroMath.getTimeCorrection('en', loc.lonDegrees, loc.lonMinutes, loc.lonSeconds, loc.lonHemisphere),
-      ).to.equal(row.timeCorrection.replace('-', '\u2212'));
     }
   });
 

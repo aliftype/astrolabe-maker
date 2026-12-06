@@ -1158,6 +1158,36 @@ describe('FrontPrintEngine', () => {
     expect(FrontPrintEngine.detailedPlateInscription(a).at(-1)).to.deep.equal([['تصحيح الوقت', '−0د 20ث']]);
   });
 
+  it('prints the signed longitude correction for western and eastern cities', () => {
+    const a = new Astrolabe();
+    for (const [location, expected] of [
+      ['404251N 0740022W', 'Time correction: 3 Minutes 58 Seconds'],
+      ['395709N 0750949W', 'Time correction: −0 Minutes 39 Seconds'],
+      ['300345N 0311459E', 'Time correction: 4 Minutes 59 Seconds'],
+      ['311200N 0295457E', 'Time correction: −0 Minutes 20 Seconds'],
+    ]) {
+      a.location.setLocation(location);
+      expect(
+        writtenTexts(FrontPrintEngine.createPlate(fonts, a)).map(({ text }) => text),
+        location,
+      ).to.include(expected);
+    }
+  });
+
+  it('keeps western correction signs in the Arabic plate inscription', () => {
+    const a = arabicAstrolabe();
+    a.textNumerals = 'european';
+    for (const [location, negative, numbers] of [
+      ['395709N 0750949W', true, ['0', '39']],
+      ['404251N 0740022W', false, ['3', '58']],
+    ] as const) {
+      a.location.setLocation(location);
+      const correction = FrontPrintEngine.detailedPlateInscription(a).at(-1)![0][1];
+      expect(correction.startsWith('−'), location).to.equal(negative);
+      expect(correction.match(/\d+/g), location).to.deep.equal(numbers);
+    }
+  });
+
   it('preserves the stored sight-hole size in independent copies for each plate side', () => {
     for (const plateSetBy of ['latitudes', 'places'] as const) {
       const a = new Astrolabe();
