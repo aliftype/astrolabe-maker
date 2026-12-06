@@ -101,7 +101,7 @@ describe('BackPrintEngine', () => {
   });
 
   it.each(['ar', 'en'] as const)('keeps the chosen back scales with %s inscriptions', (inscriptionLanguage) => {
-    const a = Object.assign(new Astrolabe(), {
+    const a = new Astrolabe().withSettings({
       inscriptionLanguage,
       showZodiacAndCalendar: false,
       altitudeNumbering: 10,
@@ -111,7 +111,7 @@ describe('BackPrintEngine', () => {
       bottomRight: 'blank',
     });
     const numbers = (settings: Partial<Astrolabe>) =>
-      drawnTexts(() => BackPrintEngine.createBack(fonts, Object.assign(a, settings))).map(({ text }) => text);
+      drawnTexts(() => BackPrintEngine.createBack(fonts, a.withSettings(settings))).map(({ text }) => text);
 
     expect(numbers({ cotangentScaleLayout: 'cells' }))
       .to.include('45')

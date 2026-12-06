@@ -4,6 +4,36 @@ import { Astrolabe } from '../src/astrolabe.ts';
 import { MM } from '../src/graphics/graphics-context.ts';
 
 describe('Astrolabe', () => {
+  it('copies separate sight-hole sizes without changing the original settings', () => {
+    const original = new Astrolabe();
+    original.hasSameSightHoles = false;
+    original.leftSightHoleDiameter = 1;
+    original.rightSightHoleDiameter = 3;
+    const copy = original.withSettings({ paperSize: 'letter', showRegistrationMarks: false });
+    expect([copy.leftSightHoleDiameter, copy.rightSightHoleDiameter]).to.deep.equal([1, 3]);
+    copy.leftSightHoleDiameter = 1.5;
+    copy.rightSightHoleDiameter = 4;
+    expect([original.leftSightHoleDiameter, original.rightSightHoleDiameter]).to.deep.equal([1, 3]);
+    expect([original.paperSize, original.showRegistrationMarks]).to.deep.equal(['a4', true]);
+    expect([copy.paperSize, copy.showRegistrationMarks]).to.deep.equal(['letter', false]);
+  });
+
+  it('preserves the stored left sight size while linked and applies explicit overrides afterwards', () => {
+    const original = new Astrolabe();
+    original.leftSightHoleDiameter = 1;
+    original.rightSightHoleDiameter = 3;
+    const linked = original.withSettings({});
+    expect(linked.leftSightHoleDiameter).to.equal(3);
+    linked.hasSameSightHoles = false;
+    expect(linked.leftSightHoleDiameter).to.equal(1);
+    const overridden = original.withSettings({ hasSameSightHoles: false, leftSightHoleDiameter: 1.5 });
+    expect(overridden.leftSightHoleDiameter).to.equal(1.5);
+    expect(original.hasSameSightHoles).to.equal(true);
+    expect(original.leftSightHoleDiameter).to.equal(3);
+    original.hasSameSightHoles = false;
+    expect(original.leftSightHoleDiameter).to.equal(1);
+  });
+
   it('uses the current year in the selected calendar after applying the Hijri adjustment', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const a = new Astrolabe();

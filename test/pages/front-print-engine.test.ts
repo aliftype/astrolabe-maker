@@ -339,7 +339,7 @@ describe('FrontPrintEngine', () => {
   });
 
   it.each(['ar', 'en'] as const)('uses the chosen plate labels with %s inscriptions', (inscriptionLanguage) => {
-    const a = Object.assign(new Astrolabe(), { inscriptionLanguage, showUnequalHoursLines: true });
+    const a = new Astrolabe().withSettings({ inscriptionLanguage, showUnequalHoursLines: true });
     const labels = () =>
       drawnTexts(() => FrontPrintEngine.createPlate(fonts, a)).map(({ text }) => text.replaceAll('ـ', ''));
     const meridian = inscriptionLanguage === 'ar' ? 'خط الزوال' : 'Meridian line';
@@ -470,7 +470,7 @@ describe('FrontPrintEngine', () => {
   it.each(['ar', 'en'] as const)(
     'places the almucantar numbers independently of the numeral style on %s plates',
     (inscriptionLanguage) => {
-      const a = Object.assign(new Astrolabe(), { inscriptionLanguage, degreeInterval: 5 });
+      const a = new Astrolabe().withSettings({ inscriptionLanguage, degreeInterval: 5 });
       for (const scaleNumerals of ['european', 'abjad'] as const) {
         a.scaleNumerals = scaleNumerals;
         const positions = () =>
@@ -486,7 +486,7 @@ describe('FrontPrintEngine', () => {
   );
 
   it('numbers the limb in digits every 5° and in abjad every 10° without zero', () => {
-    const a = Object.assign(new Astrolabe(), { degreeScaleType: '0-360', hourMarkings: 'none', limbNumbering: 5 });
+    const a = new Astrolabe().withSettings({ degreeScaleType: '0-360', hourMarkings: 'none', limbNumbering: 5 });
     const numbers = () => drawnTexts(() => FrontPrintEngine.createLimb(fonts, a)).map(({ text }) => text);
     expect(numbers()).to.deep.equal(Array.from({ length: 72 }, (_, i) => String((i + 1) * 5)));
     a.limbNumbering = 10;
@@ -721,7 +721,7 @@ describe('FrontPrintEngine', () => {
   it.each(['ar', 'en'] as const)(
     'uses the same horizons in the mater and on the separate plate with %s inscriptions',
     (inscriptionLanguage) => {
-      const a = Object.assign(new Astrolabe(), { inscriptionLanguage, womb: 'horizon-plate' });
+      const a = new Astrolabe().withSettings({ inscriptionLanguage, womb: 'horizon-plate' });
       for (const draw of [
         () => FrontPrintEngine.createMater(fonts, a),
         () => FrontPrintEngine.createPlate(fonts, a, true),
@@ -1156,6 +1156,32 @@ describe('FrontPrintEngine', () => {
     // Alexandria at 29°54′57″E is 20 seconds behind 30°E.
     a.location.setLocation('311200N 0295457E');
     expect(FrontPrintEngine.detailedPlateInscription(a).at(-1)).to.deep.equal([['تصحيح الوقت', '−0د 20ث']]);
+  });
+
+  it('preserves the stored sight-hole size in independent copies for each plate side', () => {
+    for (const plateSetBy of ['latitudes', 'places'] as const) {
+      const a = new Astrolabe();
+      a.plateMode = 'set';
+      a.plateSetBy = plateSetBy;
+      a.plateLatitudeFrom = 21;
+      a.plateLatitudeTo = 24;
+      a.plateLatitudeStep = 3;
+      a.platePlaces = [Location.at('333900S 1511200E', 'Sydney')];
+      a.leftSightHoleDiameter = 1;
+      a.rightSightHoleDiameter = 3;
+      const sides = FrontPrintEngine.plateSides(a);
+      expect(sides, plateSetBy).to.have.length(2);
+      for (const side of sides) side.hasSameSightHoles = false;
+      expect(
+        sides.map((side) => side.leftSightHoleDiameter),
+        plateSetBy,
+      ).to.deep.equal([1, 1]);
+      sides[0].leftSightHoleDiameter = 1.5;
+      expect(sides[1].leftSightHoleDiameter, plateSetBy).to.equal(1);
+      expect(a.hasSameSightHoles, plateSetBy).to.equal(true);
+      a.hasSameSightHoles = false;
+      expect(a.leftSightHoleDiameter, plateSetBy).to.equal(1);
+    }
   });
 
   it('limits range plates to latitude and longest day in the selected hemisphere', () => {

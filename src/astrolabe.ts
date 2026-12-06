@@ -753,4 +753,12 @@ export class Astrolabe {
     this.cancerRadius = this.equatorRadius * Math.tan(toRadians((90 - 23.44) / 2.0));
     this.universalLimbRadius = (72 * (this.plateDiameter + 0.5)) / 2.0;
   }
+
+  /** Returns a shallow copy with the given settings changed. */
+  withSettings(settings: Partial<Astrolabe>): Astrolabe {
+    const copy = Object.assign(new Astrolabe(), this);
+    // Preserve the stored left size while the holes are linked.
+    copy.#leftSightHoleDiameter = this.#leftSightHoleDiameter;
+    return Object.assign(copy, settings);
+  }
 }

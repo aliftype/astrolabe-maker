@@ -2182,8 +2182,7 @@ export function createPlate(fonts: FontFaceSet, astrolabe: Astrolabe, isHorizonP
  */
 export function plateSides(astrolabe: Astrolabe): Astrolabe[] {
   if (astrolabe.plateMode === 'one') return [astrolabe];
-  const sideAt = (location: Location): Astrolabe =>
-    Object.assign(Object.create(Astrolabe.prototype), astrolabe, { location });
+  const sideAt = (location: Location): Astrolabe => astrolabe.withSettings({ location });
   if (astrolabe.plateSetBy === 'places') return [astrolabe.location, ...astrolabe.platePlaces].map(sideAt);
   const { plateLatitudeFrom: from, plateLatitudeTo: to, plateLatitudeStep: step } = astrolabe;
   const sides: Astrolabe[] = [];

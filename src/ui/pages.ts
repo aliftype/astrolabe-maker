@@ -88,17 +88,12 @@ function retePages(fonts: FontFaceSet, astrolabe: Astrolabe): Page[] {
   }));
 }
 
-/** Returns a copy of an astrolabe with some of its settings changed. */
-function withSettings(astrolabe: Astrolabe, settings: Partial<Astrolabe>): Astrolabe {
-  return Object.assign(Object.create(Astrolabe.prototype), astrolabe, settings);
-}
-
 /**
  * Returns a face of the assembled astrolabe: its parts from the bottom up, each drawn as a page with no registration
  * marks, which the style sheet lays on one another.
  */
 function assembly(astrolabe: Astrolabe, parts: ((part: Astrolabe) => string)[]): string {
-  const unmarked = withSettings(astrolabe, { showRegistrationMarks: false });
+  const unmarked = astrolabe.withSettings({ showRegistrationMarks: false });
   return `<div class="assembly">${parts.map((draw) => draw(unmarked)).join('')}</div>`;
 }
 
@@ -129,7 +124,7 @@ function pinModelParts(
  * exploded.
  */
 function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
-  const part = withSettings(astrolabe, { showRegistrationMarks: false, paperSize: 'letter' });
+  const part = astrolabe.withSettings({ showRegistrationMarks: false, paperSize: 'letter' });
   const mater = FrontPrintEngine.createMater(fonts, part);
   const back = BackPrintEngine.createBack(fonts, part);
   const alidade = RulePrintEngine.createAlidade(fonts, part);
