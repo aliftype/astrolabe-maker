@@ -33,8 +33,16 @@ import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 import * as ZodiacSigns from '../graphics/zodiac-signs.ts';
 
+/** The Gregorian calendar's month lengths and total days for the selected epoch year. */
+function calendarYear(astrolabe: Astrolabe) {
+  const monthDays = [...Astrolabe.MONTHSDAYS];
+  if (AstroMath.isLeapYear(astrolabe.epochYear)) monthDays[1] = 29;
+  return { monthDays, daysInYear: monthDays.reduce((total, days) => total + days, 0) };
+}
+
 /** Calendar geometry shared by the offset ring and the equation-of-time curve. */
 function offsetCalendarGeometry(astrolabe: Astrolabe) {
+  const calendar = calendarYear(astrolabe);
   const t = AstroMath.getT(astrolabe.epochYear);
   const lineOfApsides = AstroMath.angleOfLineOfApsides(t);
   const outerRadius = astrolabe.backRimInnerRadius - 2;
@@ -43,9 +51,10 @@ function offsetCalendarGeometry(astrolabe: Astrolabe) {
   const delta = 2 * eccentricityOfOrbit * outerRadius;
   const calendarRadius = outerRadius - delta;
   const meanAnomaly = AstroMath.manom(t);
-  const calRotation = meanAnomaly + astrolabe.location.longitude / 365.0;
-  const increment = 360.0 / 365.0;
+  const calRotation = meanAnomaly + astrolabe.location.longitude / calendar.daysInYear;
+  const increment = 360.0 / calendar.daysInYear;
   return {
+    ...calendar,
     lineOfApsides,
     delta,
     calendarRadius,
@@ -66,7 +75,7 @@ function offsetCalendarGeometry(astrolabe: Astrolabe) {
  */
 function buildCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
   const geometry = offsetCalendarGeometry(astrolabe);
-  const { calendarRadius, delta, lineOfApsides, calRotation, increment } = geometry;
+  const { calendarRadius, delta, lineOfApsides, calRotation, increment, monthDays, daysInYear } = geometry;
   let count: number;
   let count2: number; // counters
   // Put day numbers between the ticks and the month names.
@@ -112,7 +121,7 @@ function buildCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: 
   ctx.rotate(toRadians(-calRotation)); // line up calendar to proper orientation
 
   //step 5 draw calendar markings and label
-  for (count = 1; count <= 365; count++) {
+  for (count = 1; count <= daysInYear; count++) {
     // mark days
     ctx.beginPath();
     ctx.moveTo(calendarRadius - 5, 0);
@@ -126,11 +135,11 @@ function buildCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: 
     ctx.moveTo(calendarRadius - depth, 0);
     ctx.lineTo(calendarRadius, 0);
     ctx.stroke();
-    ctx.rotate(toRadians(-increment * Astrolabe.MONTHSDAYS[count]));
+    ctx.rotate(toRadians(-increment * monthDays[count]));
   }
   for (count = 0; count <= 11; count++) {
     // Mark every fifth day. The cell dividers span the whole band.
-    for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
+    for (count2 = 0; count2 < monthDays[count]; count2++) {
       if (count2 === 10 || count2 === 20 || count2 === 30) {
         ctx.beginPath();
         ctx.moveTo(useCells ? numberInner : calendarRadius - 10, 0);
@@ -158,10 +167,10 @@ function buildCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: 
       SVGToolKit.drawOutsideCircularText(
         ctx,
         monthNames[count],
-        -(totalDays + Math.trunc(Astrolabe.MONTHSDAYS[count] / 2)) * increment,
+        -(totalDays + Math.trunc(monthDays[count] / 2)) * increment,
         calendarRadius - (depth - 2),
       );
-      totalDays += Astrolabe.MONTHSDAYS[count];
+      totalDays += monthDays[count];
     }
   }
   if (useCells) {
@@ -170,7 +179,7 @@ function buildCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: 
     ctx.setFont(SVGToolKit.scaleNumberFace(fonts, astrolabe), FONT_SIZES.xSmall); // label tens of days
     totalDays = 0;
     for (count = 0; count <= 11; count++) {
-      for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
+      for (count2 = 0; count2 < monthDays[count]; count2++) {
         if (count2 === 10 || count2 === 20 || count2 === 30) {
           SVGToolKit.drawOutsideCircularText(
             ctx,
@@ -180,7 +189,7 @@ function buildCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: 
           );
         }
       }
-      totalDays += Astrolabe.MONTHSDAYS[count];
+      totalDays += monthDays[count];
     }
   }
 
@@ -194,6 +203,7 @@ function buildCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: 
  * Builds the concentric calendar ring
  */
 function buildConcentricCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
+  const { monthDays, daysInYear } = calendarYear(astrolabe);
   const calendarRadius = astrolabe.backRimInnerRadius - 7; //inside the zodiac ring
   let count: number;
   let count2: number; // counters
@@ -237,7 +247,7 @@ function buildConcentricCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, a
   const jDay = 1.0 / 36525.0; // change in T per day
 
   // draw calendar markings and label
-  for (count = 0; count < 365; count++) {
+  for (count = 0; count < daysInYear; count++) {
     // mark days
     const rotation = AstroMath.geolong(t + count * jDay);
     ctx.rotate(toRadians(-rotation));
@@ -257,13 +267,13 @@ function buildConcentricCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, a
     ctx.lineTo(calendarRadius, 0);
     ctx.stroke();
     ctx.rotate(toRadians(rotation));
-    totalDays = totalDays + Astrolabe.MONTHSDAYS[count];
+    totalDays = totalDays + monthDays[count];
   }
 
   totalDays = 0;
   for (count = 0; count <= 11; count++) {
     // Mark every fifth day. The cell dividers span the whole band.
-    for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
+    for (count2 = 0; count2 < monthDays[count]; count2++) {
       const rotation = AstroMath.geolong(t + (totalDays + count2) * jDay);
       ctx.rotate(toRadians(-rotation));
       if (count2 === 10 || count2 === 20 || count2 === 30) {
@@ -280,7 +290,7 @@ function buildConcentricCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, a
       }
       ctx.rotate(toRadians(rotation));
     }
-    totalDays = totalDays + Astrolabe.MONTHSDAYS[count];
+    totalDays = totalDays + monthDays[count];
   }
   const angleOfDay = (day: number) => -AstroMath.geolong(t + day * jDay);
   if (astrolabe.hasArabicScript) {
@@ -291,9 +301,9 @@ function buildConcentricCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, a
     const monthNames = astrolabe.monthNames;
 
     for (count = 0; count <= 11; count++) {
-      const rotation = AstroMath.geolong(t + (totalDays + Math.trunc(Astrolabe.MONTHSDAYS[count] / 2)) * jDay);
+      const rotation = AstroMath.geolong(t + (totalDays + Math.trunc(monthDays[count] / 2)) * jDay);
       SVGToolKit.drawOutsideCircularText(ctx, monthNames[count], -rotation, calendarRadius - (depth - 2));
-      totalDays += Astrolabe.MONTHSDAYS[count];
+      totalDays += monthDays[count];
     }
   }
   if (useCells) {
@@ -302,13 +312,13 @@ function buildConcentricCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, a
     ctx.setFont(SVGToolKit.scaleNumberFace(fonts, astrolabe), FONT_SIZES.xSmall); // label tens of days
     totalDays = 0;
     for (count = 0; count <= 11; count++) {
-      for (count2 = 0; count2 < Astrolabe.MONTHSDAYS[count]; count2++) {
+      for (count2 = 0; count2 < monthDays[count]; count2++) {
         const rotation = AstroMath.geolong(t + (totalDays + count2) * jDay);
         if (count2 === 10 || count2 === 20 || count2 === 30) {
           SVGToolKit.drawOutsideCircularText(ctx, astrolabe.scaleNumber(count2), -rotation, calendarRadius - 9);
         }
       }
-      totalDays += Astrolabe.MONTHSDAYS[count];
+      totalDays += monthDays[count];
     }
   }
   // ================ End Draw Concentric Calendar Ring =================
@@ -1436,6 +1446,7 @@ function labelArabicMonths(
   outerRadius: number,
   angleOfDay: (day: number) => number,
 ): void {
+  const { monthDays } = calendarYear(astrolabe);
   const face = fontFor(fonts, 'serif', astrolabe.inscriptionLanguage)!;
   const monthNames = astrolabe.monthNames;
   const names = monthNames.map((name) => insertKashida(name));
@@ -1445,14 +1456,14 @@ function labelArabicMonths(
     names,
     innerRadius,
     outerRadius,
-    toRadians(daySpan(angleOfDay, 31, 59)),
+    toRadians(daySpan(angleOfDay, 31, 31 + monthDays[1])),
     1,
     RING_LABEL_SIZE,
     1,
   );
   let start = 0;
   monthNames.forEach((name, month) => {
-    const end = start + Astrolabe.MONTHSDAYS[month];
+    const end = start + monthDays[month];
     const stretched = stretch(face, name, size, toRadians(daySpan(angleOfDay, start, end)) * baselineRadius - 6);
     const angle = toRadians(angleOfDay((start + end) / 2));
     SVGToolKit.fillBentText(ctx, stretched.face, size, stretched.text, angle, baselineRadius, 1);
@@ -1472,6 +1483,7 @@ function labelDayCells(
   outerRadius: number,
   angleOfDay: (day: number) => number,
 ): void {
+  const { monthDays } = calendarYear(astrolabe);
   const face = SVGToolKit.scaleNumberFace(fonts, astrolabe);
   const interval = astrolabe.altitudeNumbering;
   const days = Array.from({ length: 30 / interval }, (_, i) => interval * (i + 1));
@@ -1489,7 +1501,7 @@ function labelDayCells(
     1,
   );
   let start = 0;
-  for (const length of Astrolabe.MONTHSDAYS) {
+  for (const length of monthDays) {
     days.forEach((day, i) => {
       if (day < length) {
         const angle = toRadians(angleOfDay(start + day - 2.5));
@@ -1585,6 +1597,7 @@ function labelBack(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolab
 function drawEOT(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   const outerRadius = astrolabe.backInnerRadius - 13;
   const innerRadius = outerRadius / 4.0;
+  const { daysInYear } = calendarYear(astrolabe);
 
   const angleOfDay = astrolabe.concentricCalendar ? undefined : offsetCalendarGeometry(astrolabe).angleOfDay;
   const points = AstroMath.equationOfTimePoints(
@@ -1592,6 +1605,7 @@ function drawEOT(ctx: GraphicsContext, astrolabe: Astrolabe): void {
     outerRadius,
     AstroMath.getT(astrolabe.epochYear),
     angleOfDay,
+    daysInYear,
   );
   ctx.beginPath();
   ctx.moveTo(points[0].x, -points[0].y);

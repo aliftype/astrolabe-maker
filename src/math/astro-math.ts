@@ -347,6 +347,7 @@ export function equationOfTime(day: number, T: number): number {
  * @param innerLimit Innermost limit of the graph from the center
  * @param outerlimit Outermost limit of the graph from the center
  * @param angleOfDay the angle of a day's calendar tick from the pivot, in degrees
+ * @param daysInYear the number of calendar days, 365 by default
  * @returns An ArrayList of Point2D
  */
 export function equationOfTimePoints(
@@ -354,11 +355,12 @@ export function equationOfTimePoints(
   outerlimit: number,
   T: number,
   angleOfDay: (day: number) => number = (day) => geolong(T + day / 36525),
+  daysInYear = 365,
 ): { x: number; y: number }[] {
   const points: { x: number; y: number }[] = [];
   const scaling = (outerlimit - innerLimit) / 34.0; //-17 to 17
 
-  for (let i = 0; i < 366; i++) {
+  for (let i = 0; i <= daysInYear; i++) {
     //for each day of the current year, compute the eot adjustment in minutes
     const minutes = equationOfTime(i, T);
     const degrees = normal(angleOfDay(i));

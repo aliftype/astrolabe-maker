@@ -24,13 +24,13 @@ function straightPaths(svg: string): Point[][] {
 }
 
 function calendarTicks(paths: Point[][]): Point[][] {
-  // Skip the 365 daily ticks to reach the longer calendar divisions.
+  // The calendar draws its short day ticks before its longer month and day divisions.
   let ticks: Point[][] = [];
   for (const points of paths) {
     if (points.length === 2 && Math.abs(Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y) - 5) < 0.002) {
       ticks.push(points);
-      if (ticks.length === 365) return ticks;
     } else {
+      if (ticks.length >= 365) return ticks;
       ticks = [];
     }
   }
@@ -58,6 +58,36 @@ function readingsAtTick(graph: Point[], tick: Point, astrolabe: Astrolabe): numb
   return readings;
 }
 
+describe('Calendar dates', () => {
+  for (const concentricCalendar of [true, false]) {
+    for (const year of [2000, 2026, 2028, 2100]) {
+      for (const inscriptionLanguage of ['en', 'ar'] as const) {
+        it(`aligns ${year} month boundaries on the ${concentricCalendar ? 'concentric' : 'offset'} calendar in ${inscriptionLanguage}`, () => {
+          const a = new Astrolabe();
+          a.epochYear = year;
+          a.concentricCalendar = concentricCalendar;
+          a.inscriptionLanguage = inscriptionLanguage;
+          if (inscriptionLanguage === 'ar') a.scaleNumerals = 'abjad';
+          const paths = straightPaths(createBack(fonts, a));
+          const ticks = calendarTicks(paths);
+          const start = paths.indexOf(ticks.at(-1)!) + 1;
+          const monthTicks = paths.slice(start, start + 12);
+          const dayOfYear = (month: number) => (Date.UTC(year, month, 1) - Date.UTC(year, 0, 1)) / 86400000;
+          expect(ticks.length).to.equal(dayOfYear(12));
+          monthTicks.forEach((monthTick, month) => {
+            const dateTick = ticks[dayOfYear(month)];
+            expect(monthTick.length, `month ${month + 1}`).to.equal(2);
+            expect(
+              Math.hypot(monthTick[1].x - dateTick[1].x, monthTick[1].y - dateTick[1].y),
+              `month ${month + 1} starts at day ${dayOfYear(month)}`,
+            ).to.be.lessThan(0.002);
+          });
+        });
+      }
+    }
+  }
+});
+
 describe('Equation-of-time calendar readings', () => {
   for (const concentricCalendar of [true, false]) {
     for (const [city, location, plateDiameter] of [
@@ -65,26 +95,30 @@ describe('Equation-of-time calendar readings', () => {
       ['New York', '404251N 0740022W', 8],
       ['Sydney', '335200S 1511200E', 10],
     ] as const) {
-      it(`reads each day's correction on the ${concentricCalendar ? 'concentric' : 'offset'} calendar in ${city}`, () => {
-        const a = new Astrolabe();
-        a.epochYear = 2026;
-        a.concentricCalendar = concentricCalendar;
-        a.showEquationOfTime = true;
-        a.plateDiameter = plateDiameter;
-        a.location.setLocation(location);
-        const paths = straightPaths(createBack(fonts, a));
-        const ticks = calendarTicks(paths);
-        const graph = paths.find((points) => points.length === 367);
-        expect(graph, 'rendered equation-of-time curve').to.be.an('array');
-        const t = getT(a.epochYear);
-        for (let day = 0; day < ticks.length; day++) {
-          const readings = readingsAtTick(graph!, ticks[day][1], a);
-          const expected = equationOfTime(day, t);
-          // The offset calendar also puts the following January 1 on the first day's ray.
-          const error = Math.min(...readings.map((minutes) => Math.abs(minutes - expected)));
-          expect(error, `day ${day}, readings ${readings.join(', ')}; expected ${expected}`).to.be.lessThan(1 / 60);
-        }
-      });
+      for (const year of [2026, 2028]) {
+        it(`reads each day's correction in ${year} on the ${concentricCalendar ? 'concentric' : 'offset'} calendar in ${city}`, () => {
+          const a = new Astrolabe();
+          a.epochYear = year;
+          a.concentricCalendar = concentricCalendar;
+          a.showEquationOfTime = true;
+          a.plateDiameter = plateDiameter;
+          a.location.setLocation(location);
+          const paths = straightPaths(createBack(fonts, a));
+          const ticks = calendarTicks(paths);
+          const daysInYear = (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 86400000;
+          expect(ticks.length).to.equal(daysInYear);
+          const graph = paths.find((points) => points.length === daysInYear + 2);
+          expect(graph, 'rendered equation-of-time curve').to.be.an('array');
+          const t = getT(a.epochYear);
+          for (let day = 0; day < ticks.length; day++) {
+            const readings = readingsAtTick(graph!, ticks[day][1], a);
+            const expected = equationOfTime(day, t);
+            // The offset calendar also puts the following January 1 on the first day's ray.
+            const error = Math.min(...readings.map((minutes) => Math.abs(minutes - expected)));
+            expect(error, `day ${day}, readings ${readings.join(', ')}; expected ${expected}`).to.be.lessThan(1 / 60);
+          }
+        });
+      }
     }
   }
 });

@@ -5,6 +5,7 @@ import { FontFaceSet, fontFor } from '../../src/graphics/font.ts';
 import * as SVGToolKit from '../../src/graphics/svg-tool-kit.ts';
 import { shapeText } from '../../src/graphics/text-layout.ts';
 import { setInscriptionFonts } from '../../src/inscriptions.ts';
+import { geolong, getT, normal, toDegrees, toRadians } from '../../src/math/astro-math.ts';
 import * as BackPrintEngine from '../../src/pages/back-print-engine.ts';
 import {
   bentOutlines,
@@ -27,6 +28,68 @@ function withoutInnerScales(a: Astrolabe): void {
 }
 
 describe('BackPrintEngine', () => {
+  for (const concentricCalendar of [true, false]) {
+    it(`aligns leap-year labels with their dates on the ${concentricCalendar ? 'concentric' : 'offset'} calendar`, () => {
+      const a = new Astrolabe();
+      a.epochYear = 2028;
+      a.concentricCalendar = concentricCalendar;
+      withoutInnerScales(a);
+      const angleOfDay = (day: number) =>
+        concentricCalendar ? -geolong(getT(2028) + day / 36525) : (-day * 360) / 366;
+      const monthStarts = Array.from(
+        { length: 13 },
+        (_, month) => (Date.UTC(2028, month, 1) - Date.UTC(2028, 0, 1)) / 86400000,
+      );
+      const outsideText = vi.spyOn(SVGToolKit, 'drawOutsideCircularText');
+      BackPrintEngine.createBack(fonts, a);
+      const englishCalls = [...outsideText.mock.calls];
+      outsideText.mockRestore();
+      const englishMonths = englishCalls.filter(([, text]) => a.monthNames.includes(text));
+      expect(englishMonths).to.have.length(12);
+      englishMonths.forEach(([, , angle], month) => {
+        const middle = monthStarts[month] + Math.trunc((monthStarts[month + 1] - monthStarts[month]) / 2);
+        expect(angle, a.monthNames[month]).to.be.closeTo(angleOfDay(middle), 1e-9);
+      });
+      const numberRadius = englishMonths[0][3] + a.calendarDepth - 2 - 9;
+      const englishDays = englishCalls.filter(([, , , radius]) => Math.abs(radius - numberRadius) < 1e-9);
+      expect(englishDays[5][1], 'March 10').to.equal('10');
+      expect(englishDays[5][2], 'March 10 angle').to.be.closeTo(angleOfDay(70) + (concentricCalendar ? 0 : 1), 1e-9);
+
+      a.inscriptionLanguage = 'ar';
+      a.scaleNumerals = 'abjad';
+      a.backScaleLayout = 'cells';
+      a.altitudeNumbering = 5;
+      const fitLabels = vi.spyOn(SVGToolKit, 'fitLabelsInBand');
+      const bentText = vi.spyOn(SVGToolKit, 'fillBentText');
+      BackPrintEngine.createBack(fonts, a);
+      const fits = fitLabels.mock.calls.map((args, i) => ({ args, result: fitLabels.mock.results[i].value }));
+      const arabicCalls = [...bentText.mock.calls];
+      fitLabels.mockRestore();
+      bentText.mockRestore();
+      const monthFit = fits.find(({ args }) => args[1].length === 12 && args[3] < a.backRimInnerRadius)!;
+      expect(monthFit, 'Arabic calendar month band').to.not.equal(undefined);
+      expect(monthFit.args[4], 'February spans 29 days').to.be.closeTo(
+        toRadians(normal(angleOfDay(31) - angleOfDay(60))),
+        1e-9,
+      );
+      const arabicMonths = arabicCalls.filter((call) => call[5] === monthFit.result.baselineRadius);
+      expect(arabicMonths).to.have.length(12);
+      arabicMonths.forEach((call, month) => {
+        const middle = (monthStarts[month] + monthStarts[month + 1]) / 2;
+        expect(toDegrees(call[4]), a.monthNames[month]).to.be.closeTo(angleOfDay(middle), 1e-9);
+      });
+      const dayFit = fits.find(({ args }) => args[2] === monthFit.args[3])!;
+      const arabicDays = arabicCalls.filter((call) => call[5] === dayFit.result.baselineRadius);
+      expect(arabicDays).to.have.length(67);
+      // January has six five-day labels and February has five. The next label is March 5.
+      expect(arabicDays[11][3]).to.equal(a.scaleNumber(5));
+      expect(toDegrees(arabicDays[11][4]), 'March 5 label centred in its five-day cell').to.be.closeTo(
+        angleOfDay(62.5),
+        1e-9,
+      );
+    });
+  }
+
   it('leaves the location name, longitude and time correction to the plate', () => {
     const a = new Astrolabe();
     const svg = BackPrintEngine.createBack(fonts, a);
