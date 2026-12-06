@@ -4,6 +4,9 @@ import svgpath from 'svgpath';
 import { describe, expect, it } from 'vitest';
 
 import { Astrolabe, type PartDrawing, type ReteDrawing } from '../../src/astrolabe.ts';
+import { FontFaceSet } from '../../src/graphics/font.ts';
+import { GraphicsContext } from '../../src/graphics/graphics-context.ts';
+import { drawEngravings } from '../../src/graphics/svg-tool-kit.ts';
 import { MATER_EDGE, PLATE_EDGE, THRONE_LAYER, readPartDrawing, readReteDrawing } from '../../src/pages/drawing.ts';
 import { parseDrawing } from '../helpers.ts';
 
@@ -154,6 +157,83 @@ describe('drawing reference circles', () => {
       const drawing = parseDrawing(throneSource);
       circle(drawing).setAttribute('transform', transform);
       expect(() => readPartDrawing(drawing, THRONE_LAYER, astrolabe.materRadius), transform).to.throw(/circle/);
+    }
+  });
+});
+
+/** Reads a part with a reference radius of ten points, so its coordinates need no conversion. */
+function readStrokeExample(elements: string): PartDrawing {
+  return readPartDrawing(
+    parseDrawing(`<svg xmlns="http://www.w3.org/2000/svg">
+      <circle id="frame-mater" cx="0" cy="0" r="10"/>
+      <g id="throne">${elements}</g>
+    </svg>`),
+    THRONE_LAYER,
+    10,
+  );
+}
+
+describe('drawing structural strokes', () => {
+  it('scales horizontal and vertical stroke widths by their respective dimensions', () => {
+    const part = readStrokeExample(`<g transform="scale(2 1)">
+      <path d="M0 0H10" fill="none" stroke="#b3b3b3" stroke-width="2"/>
+      <path d="M15 0V10" fill="none" stroke="#b3b3b3" stroke-width="2"/>
+    </g>`);
+    // Horizontal strokes remain two points high. Vertical strokes widen to four points.
+    expectPathNear(part.outline, 'M0 -1H20V1H0ZM28 0H32V10H28Z', 'scaled strokes');
+  });
+
+  it('shears the butt ends along with the sides of a structural stroke', () => {
+    const part = readStrokeExample(
+      '<path d="M0 0H10" transform="matrix(1 0 0.75 1 0 0)" fill="none" stroke="#b3b3b3" stroke-width="2"/>',
+    );
+    expectPathNear(part.outline, 'M-0.75 -1L9.25 -1L10.75 1L0.75 1Z', 'sheared stroke');
+  });
+
+  it('preserves stroke geometry through nested rotation, scaling and reflection', () => {
+    for (const [transform, expected] of [
+      ['rotate(90) scale(-2 1)', 'M6 -23H8V-3H6Z'],
+      ['rotate(90) scale(-2 -2)', 'M5 -23H9V-3H5Z'],
+      ['scale(-1 1)', 'M-3 -4H7V-2H-3Z'],
+    ]) {
+      const part = readStrokeExample(`<g transform="translate(7 -3)">
+        <g transform="${transform}"><path d="M0 0H10" fill="none" stroke="#b3b3b3" stroke-width="2"/></g>
+      </g>`);
+      expectPathNear(part.outline, expected, transform);
+    }
+  });
+
+  it('stretches a stroked rectangle and its inner opening without changing its miter corners', () => {
+    const part = readStrokeExample(
+      '<rect x="0" y="0" width="10" height="6" transform="scale(2 1)" fill="none" stroke="#b3b3b3" stroke-width="2"/>',
+    );
+    expectPathNear(part.outline, 'M-2 -1H22V7H-2ZM2 1V5H18V1Z', 'rectangle frame');
+  });
+
+  it('covers earlier engraved lines and areas with the transformed structural stroke', () => {
+    const part = readStrokeExample(`
+      <path d="M-5 -5H25V15H-5Z" fill="#b3b3b3"/>
+      <path d="M-4 0H24" fill="none" stroke="#000000" stroke-width="2"/>
+      <path d="M-4 -0.5H24V0.5H-4Z" fill="#000000"/>
+      <path d="M5 -4V4" transform="scale(2 1)" fill="none" stroke="#b3b3b3" stroke-width="2"/>
+    `);
+    expectPathNear(part.engravedLines.join(' '), 'M-4 0H8M12 0H24', 'visible engraved line');
+    expectPathNear(part.engravedAreas, 'M-4 -0.5H8V0.5H-4ZM12 -0.5H24V0.5H12Z', 'visible engraved areas');
+  });
+
+  it('keeps black engravings as transformed centre lines drawn at the page line width', () => {
+    for (const width of [0.1, 4]) {
+      const part = readStrokeExample(`
+        <path d="M-5 -5H25V15H-5Z" fill="#b3b3b3"/>
+        <path d="M0 0H10" transform="translate(3 4) scale(2 1)" fill="none" stroke="#000000" stroke-width="${width}"/>
+      `);
+      expect(part.engravedLines).to.have.length(1);
+      expect(part.engravedAreas).to.equal('');
+      expectPathNear(part.engravedLines[0], 'M3 4H23', 'engraved centre line');
+      const ctx = new GraphicsContext(new FontFaceSet([]));
+      ctx.lineWidth = 0.1;
+      drawEngravings(ctx, part);
+      expect([...ctx.toSVG().matchAll(/stroke-width="([^"]*)"/g)].map((match) => match[1])).to.deep.equal(['0.1']);
     }
   });
 });

@@ -167,17 +167,16 @@ function readDrawing(
         ];
         if (cap !== 'butt' || join !== 'miter')
           throw new Error(`Unsupported stroke of ${id} (linecap ${cap}, linejoin ${join})`);
-        // The determinant gives the transformed area of a unit square. Use its square root to scale widths.
-        const corners: number[][] = [];
-        svgpath('M0 0L1 0L0 1')
-          .transform(transforms)
-          .iterate((segment) => corners.push([segment[1]!, segment[2]!]));
-        const [[ox, oy], [ax, ay], [bx, by]] = corners;
-        const scale = Math.sqrt(Math.abs((ax - ox) * (by - oy) - (ay - oy) * (bx - ox)));
-        const width = Number(styleOf(element, 'stroke-width') ?? 1) * scale;
-        const limit = Number(styleOf(element, 'stroke-miterlimit') ?? 4);
         if (isBlack(stroke)) engravedLines.push({ data, shapesBefore: shapes.length });
-        else shapes.push(unite(strokeOutline(data, width, limit), false, '', false));
+        else {
+          const width = Number(styleOf(element, 'stroke-width') ?? 1);
+          const limit = Number(styleOf(element, 'stroke-miterlimit') ?? 4);
+          // Outline the stroke before transforming it, so stretching or skewing affects its width too.
+          const outline = svgpath(strokeOutline(shape ?? '', width, limit))
+            .transform(transforms)
+            .toString();
+          shapes.push(unite(outline, false, '', false));
+        }
       }
     }
   };
