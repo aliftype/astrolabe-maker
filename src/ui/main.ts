@@ -120,9 +120,17 @@ const database = await new Promise<IDBDatabase | undefined>((resolve) => {
     request.onupgradeneeded = ({ oldVersion }) => {
       const stores = request.result.objectStoreNames;
       if (!stores.contains('fonts')) request.result.createObjectStore('fonts', { keyPath: 'family' });
-      // Version 2 keyed drawings by part, allowing one drawing per part.
-      if (oldVersion === 2) request.result.deleteObjectStore('drawings');
-      if (oldVersion < 3) request.result.createObjectStore('drawings', { keyPath: ['part', 'name'] });
+      if (oldVersion === 2) {
+        // Version 2 stores one drawing per part. Keep it when switching to keys that also include the filename.
+        const drawings = request.transaction!.objectStore('drawings').getAll();
+        drawings.onsuccess = () => {
+          request.result.deleteObjectStore('drawings');
+          const store = request.result.createObjectStore('drawings', { keyPath: ['part', 'name'] });
+          for (const drawing of drawings.result as StoredDrawing[]) store.put(drawing);
+        };
+      } else if (oldVersion < 3) {
+        request.result.createObjectStore('drawings', { keyPath: ['part', 'name'] });
+      }
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => resolve(undefined);
@@ -742,6 +750,10 @@ if (database) {
   });
   for (const { part, name, svg } of stored) {
     if (part in DRAWING_PARTS) DRAWING_PARTS[part].drawings.set(name, svg);
+  }
+  // Before drawings were selected by filename, 'custom' selected the only stored rete.
+  if ((savedSettings as { reteType?: unknown } | null)?.reteType === 'custom' && !astrolabe.reteDrawingName) {
+    astrolabe.reteDrawingName = stored.find(({ part }) => part === 'rete')?.name ?? '';
   }
 }
 await useSelectedDrawings();
