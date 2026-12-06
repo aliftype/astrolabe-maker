@@ -77,11 +77,33 @@ function styleOf(element: Element, property: string): string | null {
   return element.getAttribute(property);
 }
 
+const PAINT_DEFAULTS = {
+  fill: 'black',
+  stroke: 'none',
+  'fill-rule': 'nonzero',
+  'stroke-width': '1',
+  'stroke-linecap': 'butt',
+  'stroke-linejoin': 'miter',
+  'stroke-miterlimit': '4',
+};
+
+/** Resolves an inherited paint property from inline styles and presentation attributes. */
+function inheritedStyle(element: Element, property: keyof typeof PAINT_DEFAULTS): string {
+  for (let current: Node | null = element; current?.nodeType === element.ELEMENT_NODE; current = current.parentNode) {
+    const value = styleOf(current as Element, property)?.trim();
+    const keyword = value?.toLowerCase();
+    if (keyword === 'initial') return PAINT_DEFAULTS[property];
+    if (value && keyword !== 'inherit' && keyword !== 'unset') return value;
+  }
+  return PAINT_DEFAULTS[property];
+}
+
 /**
  * Read template coordinates in points from the reference circle's centre. Combine non-black fills and strokes into
  * the outline. Black fills engrave areas and black strokes engrave lines. Later shapes cover earlier engravings.
  *
- * Identify parts and stars by ID, falling back to SVG titles for stars. Read paint from each element's own style.
+ * Identify parts and stars by ID, falling back to SVG titles for stars. Inherit paint from enclosing groups and the
+ * SVG root.
  */
 function readDrawing(
   drawing: Document,
@@ -154,23 +176,20 @@ function readDrawing(
       const data = svgpath(shape ?? '')
         .transform(transforms)
         .toString();
-      const [fill, stroke] = [styleOf(element, 'fill'), styleOf(element, 'stroke')];
-      if (fill && fill !== 'none') {
-        const filled = unite(data, styleOf(element, 'fill-rule') === 'evenodd', '', false);
+      const [fill, stroke] = [inheritedStyle(element, 'fill'), inheritedStyle(element, 'stroke')];
+      if (fill !== 'none') {
+        const filled = unite(data, inheritedStyle(element, 'fill-rule') === 'evenodd', '', false);
         if (isBlack(fill)) engravedAreas.push({ data: filled, shapesBefore: shapes.length });
         else shapes.push(filled);
       }
-      if (stroke && stroke !== 'none') {
-        const [cap, join] = [
-          styleOf(element, 'stroke-linecap') ?? 'butt',
-          styleOf(element, 'stroke-linejoin') ?? 'miter',
-        ];
+      if (stroke !== 'none') {
+        const [cap, join] = [inheritedStyle(element, 'stroke-linecap'), inheritedStyle(element, 'stroke-linejoin')];
         if (cap !== 'butt' || join !== 'miter')
           throw new Error(`Unsupported stroke of ${id} (linecap ${cap}, linejoin ${join})`);
         if (isBlack(stroke)) engravedLines.push({ data, shapesBefore: shapes.length });
         else {
-          const width = Number(styleOf(element, 'stroke-width') ?? 1);
-          const limit = Number(styleOf(element, 'stroke-miterlimit') ?? 4);
+          const width = Number(inheritedStyle(element, 'stroke-width'));
+          const limit = Number(inheritedStyle(element, 'stroke-miterlimit'));
           // Outline the stroke before transforming it, so stretching or skewing affects its width too.
           const outline = svgpath(strokeOutline(shape ?? '', width, limit))
             .transform(transforms)

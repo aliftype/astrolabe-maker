@@ -162,9 +162,9 @@ describe('drawing reference circles', () => {
 });
 
 /** Reads a part with a reference radius of ten points, so its coordinates need no conversion. */
-function readStrokeExample(elements: string): PartDrawing {
+function readStrokeExample(elements: string, rootAttributes = ''): PartDrawing {
   return readPartDrawing(
-    parseDrawing(`<svg xmlns="http://www.w3.org/2000/svg">
+    parseDrawing(`<svg xmlns="http://www.w3.org/2000/svg" ${rootAttributes}>
       <circle id="frame-mater" cx="0" cy="0" r="10"/>
       <g id="throne">${elements}</g>
     </svg>`),
@@ -234,6 +234,88 @@ describe('drawing structural strokes', () => {
       ctx.lineWidth = 0.1;
       drawEngravings(ctx, part);
       expect([...ctx.toSVG().matchAll(/stroke-width="([^"]*)"/g)].map((match) => match[1])).to.deep.equal(['0.1']);
+    }
+  });
+});
+
+describe('drawing paint styles', () => {
+  it('reads the same foliate rete when its paint styles are moved to enclosing groups', () => {
+    const expected = readReteDrawing(parseDrawing(reteSource), astrolabe.plateRadius);
+    const drawing = parseDrawing(reteSource);
+    const layer = drawing.getElementById('rete')!;
+    const properties = new Set([
+      'fill',
+      'fill-rule',
+      'stroke',
+      'stroke-width',
+      'stroke-linecap',
+      'stroke-linejoin',
+      'stroke-miterlimit',
+    ]);
+    for (const element of [...layer.getElementsByTagName('*')]) {
+      if (element.localName !== 'path' && element.localName !== 'rect') continue;
+      const declarations = (element.getAttribute('style') ?? '').split(';');
+      const isPaint = (declaration: string) => properties.has(declaration.split(':')[0].trim());
+      const group = drawing.createElementNS(element.namespaceURI, 'g');
+      group.setAttribute('style', declarations.filter(isPaint).join(';'));
+      element.setAttribute('style', declarations.filter((declaration) => !isPaint(declaration)).join(';'));
+      element.parentNode!.insertBefore(group, element);
+      group.appendChild(element);
+    }
+    expectReteNear(readReteDrawing(drawing, astrolabe.plateRadius), expected);
+  });
+
+  it('inherits nested paint styles while allowing local attributes and styles to override them', () => {
+    const part = readStrokeExample(
+      `<g stroke-width="2">
+      <g stroke-width="4">
+        <path d="M0 0H10"/>
+        <path d="M0 8H10" stroke-width="1" style="stroke-width:2"/>
+        <path d="M20 -2H30V2H20Z" fill="#b3b3b3" stroke="none"/>
+        <path d="M21 0H29" stroke="#b3b3b3" style="stroke:black"/>
+      </g>
+    </g>`,
+      'fill="none" stroke="#b3b3b3"',
+    );
+    expectPathNear(part.outline, 'M0 -2H10V2H0ZM0 7H10V9H0ZM20 -2H30V2H20Z', 'inherited strokes');
+    expect(part.engravedLines).to.have.length(1);
+    expectPathNear(part.engravedLines[0], 'M21 0H29', 'local black stroke');
+    expect(part.engravedAreas).to.equal('');
+  });
+
+  it('resolves inherit and unset from the parent and initial from SVG defaults', () => {
+    const elements = `<g fill="none" stroke="#b3b3b3" stroke-width="4">
+      <path d="M0 0H10" fill="inherit" stroke="unset" stroke-width="initial"/>
+      <path d="M0 4H10" style="fill:unset;stroke:inherit;stroke-width:inherit"/>
+      <path d="M20 -2H30V2H20Z" fill="#b3b3b3" stroke="initial"/>
+      <path d="M22 -1H24V1H22Z" fill="initial" stroke="initial"/>
+    </g>`;
+    for (const source of [elements, elements.replace(/\b(inherit|unset|initial)\b/g, (value) => value.toUpperCase())]) {
+      const part = readStrokeExample(source);
+      expectPathNear(part.outline, 'M0 -0.5H10V0.5H0ZM0 2H10V6H0ZM20 -2H30V2H20Z', 'reset strokes');
+      expectPathNear(part.engravedAreas, 'M22 -1H24V1H22Z', 'initial black fill');
+      expect(part.engravedLines).to.have.length(0);
+    }
+  });
+
+  it('uses the default black fill and no stroke, and inherits the even-odd fill rule', () => {
+    const part = readStrokeExample(`
+      <g fill="#b3b3b3" fill-rule="evenodd"><path d="M0 0H20V20H0ZM5 5H15V15H5Z"/></g>
+      <path d="M1 1H3V3H1Z"/>
+    `);
+    expectPathNear(part.outline, 'M0 0H20V20H0ZM5 5V15H15V5Z', 'inherited fill rule');
+    expectPathNear(part.engravedAreas, 'M1 1H3V3H1Z', 'default black fill');
+    expect(part.engravedLines).to.have.length(0);
+  });
+
+  it('checks inherited stroke ends and joins, and accepts local resets to their defaults', () => {
+    for (const property of ['stroke-linecap', 'stroke-linejoin']) {
+      const elements = `<g fill="none" stroke="#b3b3b3" ${property}="round">
+        <path id="stem" d="M0 0H10"/>
+      </g>`;
+      expect(() => readStrokeExample(elements), property).to.throw(/stroke of stem/);
+      const reset = readStrokeExample(elements.replace('id="stem"', `id="stem" ${property}="initial"`));
+      expectPathNear(reset.outline, 'M0 -0.5H10V0.5H0Z', property);
     }
   });
 });
