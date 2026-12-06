@@ -667,7 +667,7 @@ interface StoredDrawing {
 const DRAWING_PARTS: Record<
   DrawingPart,
   {
-    use: (drawing?: Document) => void;
+    use: (drawing?: Document, target?: Astrolabe) => void;
     template: () => string;
     file: string;
     messages: Record<'addFile' | 'download' | 'delete' | 'error', MessageId>;
@@ -675,7 +675,8 @@ const DRAWING_PARTS: Record<
   }
 > = {
   rete: {
-    use: (drawing) => (astrolabe.reteDrawing = drawing && readReteDrawing(drawing, astrolabe.plateRadius)),
+    use: (drawing, target = astrolabe) =>
+      (target.reteDrawing = drawing && readReteDrawing(drawing, target.plateRadius)),
     template: () => createReteTemplate(pageFonts, astrolabe),
     file: 'rete-template.svg',
     messages: {
@@ -687,8 +688,8 @@ const DRAWING_PARTS: Record<
     drawings: new Map(),
   },
   throne: {
-    use: (drawing) =>
-      (astrolabe.throneDrawing = drawing && readPartDrawing(drawing, THRONE_LAYER, astrolabe.materRadius)),
+    use: (drawing, target = astrolabe) =>
+      (target.throneDrawing = drawing && readPartDrawing(drawing, THRONE_LAYER, target.materRadius)),
     template: () => createThroneTemplate(pageFonts, astrolabe),
     file: 'throne-template.svg',
     messages: {
@@ -700,8 +701,8 @@ const DRAWING_PARTS: Record<
     drawings: new Map(),
   },
   alidade: {
-    use: (drawing) =>
-      (astrolabe.alidadeDrawing = drawing && readPartDrawing(drawing, ALIDADE_LAYER, astrolabe.materRadius)),
+    use: (drawing, target = astrolabe) =>
+      (target.alidadeDrawing = drawing && readPartDrawing(drawing, ALIDADE_LAYER, target.materRadius)),
     template: () => createAlidadeTemplate(astrolabe),
     file: 'alidade-template.svg',
     messages: {
@@ -713,7 +714,8 @@ const DRAWING_PARTS: Record<
     drawings: new Map(),
   },
   rule: {
-    use: (drawing) => (astrolabe.ruleDrawing = drawing && readPartDrawing(drawing, RULE_LAYER, astrolabe.materRadius)),
+    use: (drawing, target = astrolabe) =>
+      (target.ruleDrawing = drawing && readPartDrawing(drawing, RULE_LAYER, target.materRadius)),
     template: () => createRuleTemplate(astrolabe),
     file: 'rule-template.svg',
     messages: {
@@ -1773,30 +1775,110 @@ async function collectSettingsFile() {
   return { ...saved, files: files.length ? files : undefined };
 }
 
-/**
- * Import embedded files like individually selected files. Prefix each filename with the name of its preset or
- * settings file.
- */
-async function addFiles(files: SettingsFile[], prefix: string): Promise<void> {
-  for (const { name, part, data } of files) {
-    const response = await fetch(data);
-    const prefixed = prefixedName(prefix, name);
-    if (part) {
-      const stored: StoredDrawing = { part, name: prefixed, svg: await response.text() };
-      DRAWING_PARTS[part].drawings.set(prefixed, stored.svg);
-      database?.transaction('drawings', 'readwrite').objectStore('drawings').put(stored);
-    } else {
-      addFont(prefixed, await response.arrayBuffer());
+let settingsImport = Promise.resolve();
+
+/** Imports settings in order, keeping the controls unchanged until each import finishes. */
+function useSettings(
+  settings: Preset['settings'],
+  files: SettingsFile[] = [],
+  prefix = '',
+  preset?: Preset,
+): Promise<void> {
+  const pending = settingsImport.then(async () => {
+    const previous = [options.inert, settingsPanel.inert, presets.disabled, settingsFile.disabled];
+    options.inert = settingsPanel.inert = presets.disabled = settingsFile.disabled = true;
+    try {
+      await importSettings(settings, files, prefix, preset);
+    } finally {
+      [options.inert, settingsPanel.inert, presets.disabled, settingsFile.disabled] = previous;
     }
-  }
-  for (const { showEntries } of drawingFields) showEntries();
+  });
+  // A failed import must not prevent the next one from running.
+  settingsImport = pending.catch(() => {});
+  return pending;
 }
 
-/** Apply the imported settings and refresh the controls. */
-async function useSettings(settings: Preset['settings']): Promise<void> {
+/** Checks and stores an import before changing the current settings or file lists. */
+async function importSettings(
+  settings: Preset['settings'],
+  files: SettingsFile[] = [],
+  prefix = '',
+  preset?: Preset,
+): Promise<void> {
+  const fontFiles: { family: string; data: ArrayBuffer; face: FontFace }[] = [];
+  const drawingFiles: StoredDrawing[] = [];
+  for (const { name, part, data } of files) {
+    const response = await fetch(data);
+    if (!response.ok) throw new Error(`${name} could not be read (${response.status})`);
+    const prefixed = prefixedName(prefix, name);
+    if (part) {
+      drawingFiles.push({ part, name: prefixed, svg: await response.text() });
+    } else {
+      const data = await response.arrayBuffer();
+      fontFiles.push({ family: prefixed, data, face: new FontFace(prefixed, data) });
+    }
+  }
+
+  // Settings can change places and font tables in place, so validate on an independent astrolabe.
+  const candidate = new Astrolabe();
+  applySettings(candidate, collectSettings(astrolabe).settings);
+  applySettings(candidate, settings);
+  if (drawingFiles.length || DRAWING_CONTROLS.some((control) => control.get(candidate))) await loadPathops();
+  const readDrawing = (part: DrawingPart, name: string, svg: string) => {
+    try {
+      DRAWING_PARTS[part].use(new DOMParser().parseFromString(svg, 'image/svg+xml'), candidate);
+    } catch (error) {
+      throw new Error(`${name}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+    }
+  };
+  // Check embedded drawings even if the settings do not select them.
+  for (const { part, name, svg } of drawingFiles) readDrawing(part, name, svg);
+  for (const control of DRAWING_CONTROLS) {
+    const name = control.get(candidate);
+    if (!name) {
+      DRAWING_PARTS[control.part].use(undefined, candidate);
+      continue;
+    }
+    const svg =
+      drawingFiles.findLast((file) => file.part === control.part && file.name === name)?.svg ??
+      DRAWING_PARTS[control.part].drawings.get(name);
+    if (svg === undefined) throw new Error(`The drawing ${name} is missing`);
+    readDrawing(control.part, name, svg);
+  }
+  const checkedFonts = new FontFaceSet(fonts);
+  for (const { face } of fontFiles) replaceFamily(checkedFonts, face);
+  setInscriptionFonts(checkedFonts, candidate);
+
+  // One transaction keeps a failed write from replacing only some of the stored files.
+  if (database && (fontFiles.length || drawingFiles.length)) {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction(['fonts', 'drawings'], 'readwrite');
+      transaction.oncomplete = () => resolve();
+      transaction.onabort = () => reject(transaction.error ?? new Error('Could not store imported files'));
+      try {
+        for (const { family, data } of fontFiles) transaction.objectStore('fonts').put({ family, data });
+        for (const drawing of drawingFiles) transaction.objectStore('drawings').put(drawing);
+      } catch (error) {
+        transaction.abort();
+        reject(error);
+      }
+    });
+  }
+
+  for (const { family, data, face } of fontFiles) {
+    replaceFamily(fonts, face);
+    replaceFamily(pageFonts, face);
+    loadedFonts.set(family, data);
+  }
+  for (const { part, name, svg } of drawingFiles) DRAWING_PARTS[part].drawings.set(name, svg);
   const previousLanguage = astrolabe.inscriptionLanguage;
   applySettings(astrolabe, settings);
-  await useSelectedDrawings();
+  astrolabe.reteDrawing = candidate.reteDrawing;
+  astrolabe.throneDrawing = candidate.throneDrawing;
+  astrolabe.alidadeDrawing = candidate.alidadeDrawing;
+  astrolabe.ruleDrawing = candidate.ruleDrawing;
+  if (preset) activePreset = preset;
+  for (const { showEntries } of drawingFields) showEntries();
   // A preset or settings file can change any setting, so refresh every field.
   showSignatureFields();
   localizeFields();
@@ -1807,9 +1889,15 @@ async function saveSettingsFile(): Promise<void> {
   download('astrolabe-settings.json', new Blob([file], { type: 'application/json' }));
 }
 onMenuChoice(presets, async (id) => {
-  activePreset = await loadPreset(id as PresetId);
-  await addFiles(activePreset.files, presetFileName(activePreset.id));
-  await useSettings(activePreset.settings);
+  try {
+    const preset = await loadPreset(id as PresetId);
+    await useSettings(preset.settings, preset.files, presetFileName(preset.id), preset);
+    showMessage(status, null);
+  } catch (error) {
+    showMessage(status, 'menu-file-open-error', {
+      message: error instanceof Error ? error.message : String(error),
+    });
+  }
 });
 // Opening a settings file keeps the active preset. Save differences relative to that preset.
 settingsFile.addEventListener('change', async () => {
@@ -1823,8 +1911,7 @@ settingsFile.addEventListener('change', async () => {
     showMessage(status, null);
     // Prefix embedded filenames with the settings filename.
     const [files, prefix] = [settingsFilesOf(contents.files), file.name.replace(/\.json$/i, '')];
-    await addFiles(files, prefix);
-    await useSettings(withPrefix(settings, files, prefix));
+    await useSettings(withPrefix(settings, files, prefix), files, prefix);
   } catch (error) {
     showMessage(status, 'menu-file-open-error', {
       message: error instanceof Error ? error.message : String(error),
@@ -1881,8 +1968,7 @@ modelButton.addEventListener('click', () => {
 
 // On the first visit, wait for the drawing and font controls before loading files from the preset.
 if (savedSettings === null && activePreset.files.length) {
-  await addFiles(activePreset.files, presetFileName(activePreset.id));
-  await useSettings(activePreset.settings);
+  await useSettings(activePreset.settings, activePreset.files, presetFileName(activePreset.id));
 }
 refresh();
 pageTabs.select(pageTabs.saved);
