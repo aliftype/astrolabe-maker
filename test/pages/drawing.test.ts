@@ -319,3 +319,124 @@ describe('drawing paint styles', () => {
     }
   });
 });
+
+describe('drawing visibility', () => {
+  it('omits hidden artwork without letting it cover earlier engravings', () => {
+    for (const style of [
+      'display:none',
+      'visibility:hidden',
+      'visibility:collapse',
+      'opacity:0',
+      'opacity:0%',
+      'opacity:-0.5',
+      'fill-opacity:0;stroke-opacity:0',
+    ]) {
+      const part = readStrokeExample(`
+        <rect x="-5" y="-5" width="30" height="20" fill="#b3b3b3"/>
+        <path d="M0 0H20" fill="none" stroke="black"/>
+        <path d="M0 2H20V3H0Z" fill="black"/>
+        <g style="${style}">
+          <rect x="8" y="-2" width="4" height="6" fill="#b3b3b3"/>
+          <rect x="30" y="0" width="5" height="5" fill="#b3b3b3"/>
+          <path d="M0 8H20" fill="none" stroke="black"/>
+          <path d="M0 10H20V11H0Z" fill="black"/>
+        </g>
+      `);
+      expectPathNear(part.outline, 'M-5 -5H25V15H-5Z', `${style}: outline`);
+      expectPathNear(part.engravedAreas, 'M0 2H20V3H0Z', `${style}: engraved areas`);
+      expect(part.engravedLines, style).to.have.length(1);
+      expectPathNear(part.engravedLines[0], 'M0 0H20', `${style}: engraved line`);
+    }
+  });
+
+  it('allows visibility overrides unless an ancestor has display:none or zero opacity', () => {
+    for (const visibility of ['visible', 'initial']) {
+      const part = readStrokeExample(`
+        <rect x="0" y="0" width="10" height="10" fill="#b3b3b3"/>
+        <g display="none"><rect x="20" y="0" width="10" height="10" fill="#b3b3b3" display="inline"/></g>
+        <g opacity="0"><rect x="30" y="0" width="10" height="10" fill="#b3b3b3" opacity="1"/></g>
+        <g visibility="hidden">
+          <rect x="40" y="0" width="10" height="10" fill="#b3b3b3" visibility="${visibility}"/>
+          <rect x="60" y="0" width="10" height="10" fill="#b3b3b3" visibility="unset"/>
+        </g>
+      `);
+      expectPathNear(part.outline, 'M0 0H10V10H0ZM40 0H50V10H40Z', visibility);
+    }
+  });
+
+  it('controls fill and stroke opacity independently and permits inherited opacity overrides', () => {
+    const part = readStrokeExample(`
+      <rect x="-5" y="-5" width="30" height="20" fill="#b3b3b3"/>
+      <path d="M0 0H2V2H0Z" fill="black" stroke="black" fill-opacity="0"/>
+      <path d="M4 0H6V2H4Z" fill="black" stroke="black" stroke-opacity="0%"/>
+      <g fill-opacity="0" stroke-opacity="0">
+        <path d="M8 0H10V2H8Z" fill="black"/>
+        <path d="M12 0H14" fill="none" stroke="black"/>
+        <path d="M16 0H18V2H16Z" fill="black" fill-opacity="initial"/>
+        <path d="M20 0H22" fill="none" stroke="black" stroke-opacity="1"/>
+      </g>
+    `);
+    expectPathNear(part.outline, 'M-5 -5H25V15H-5Z', 'material');
+    expectPathNear(part.engravedAreas, 'M4 0H6V2H4ZM16 0H18V2H16Z', 'visible black fills');
+    expect(part.engravedLines).to.have.length(2);
+    expectPathNear(part.engravedLines[0], 'M0 0H2V2H0Z', 'stroke with an invisible fill');
+    expectPathNear(part.engravedLines[1], 'M20 0H22', 'stroke overriding inherited zero opacity');
+  });
+
+  it('honours inline declaration order and priority for visibility', () => {
+    for (const [style, visible] of [
+      ['display:none;display:inline', true],
+      ['display:inline;display:none', false],
+      ['display:none !important;display:inline', false],
+      ['display:none;DISPLAY:inline !important', true],
+      ['display:none !important;display:inline !important', true],
+      ['display:inline;OPACITY:0 !important;opacity:1', false],
+      ['display:inline;opacity:1 !important;opacity:0', true],
+    ] as const) {
+      const part = readStrokeExample(`
+        <rect x="0" y="0" width="10" height="10" fill="#b3b3b3"/>
+        <rect x="20" y="0" width="10" height="10" fill="#b3b3b3" display="none" style="${style}"/>
+      `);
+      const expected = 'M0 0H10V10H0Z' + (visible ? 'M20 0H30V10H20Z' : '');
+      expectPathNear(part.outline, expected, style);
+    }
+  });
+
+  it('ignores unsupported corners and stroke ends or joins when their paint is hidden', () => {
+    for (const style of ['display:none', 'visibility:hidden', 'opacity:0']) {
+      const part = readStrokeExample(`
+        <rect x="0" y="0" width="10" height="10" fill="#b3b3b3"/>
+        <g style="${style}">
+          <rect x="20" y="0" width="10" height="10" rx="2" fill="#b3b3b3"/>
+          <path d="M0 20H10" fill="none" stroke="#b3b3b3" stroke-linecap="round"/>
+          <path d="M0 30H10V40" fill="none" stroke="black" stroke-linejoin="round"/>
+        </g>
+        <rect x="30" y="0" width="10" height="10" rx="2" fill="#b3b3b3" fill-opacity="0"/>
+        <path d="M0 50H10" fill="none" stroke="black" stroke-opacity="0" stroke-linecap="round"/>
+      `);
+      expectPathNear(part.outline, 'M0 0H10V10H0Z', style);
+      expect(part.engravedAreas).to.equal('');
+      expect(part.engravedLines).to.have.length(0);
+    }
+  });
+
+  it('retains hidden reference circles and star name guides inside hidden enclosing groups', () => {
+    const expected = readReteDrawing(parseDrawing(reteSource), astrolabe.plateRadius);
+    expect(expected.nameLines.size).to.be.above(0);
+    for (const style of ['display:none', 'visibility:hidden', 'opacity:0%']) {
+      const drawing = parseDrawing(reteSource);
+      for (const layer of [...drawing.getElementsByTagName('g')]) {
+        const id = layer.getAttribute('id');
+        if (id !== 'frame' && id !== 'names') continue;
+        const group = drawing.createElementNS(layer.namespaceURI, 'g');
+        group.setAttribute('style', style);
+        layer.setAttribute('style', style);
+        for (const element of [...layer.getElementsByTagName('*')]) element.setAttribute('style', style);
+        layer.parentNode!.insertBefore(group, layer);
+        group.appendChild(layer);
+      }
+      // These are geometric guides, so hiding their paint must not alter any imported coordinates or names.
+      expect(readReteDrawing(drawing, astrolabe.plateRadius), style).to.deep.equal(expected);
+    }
+  });
+});

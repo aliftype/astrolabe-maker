@@ -70,32 +70,48 @@ function drawingLabel(element: Element): string | null {
 
 /** An inline style overrides the corresponding presentation attribute. */
 function styleOf(element: Element, property: string): string | null {
+  let value = element.getAttribute(property);
+  let important = false;
   for (const declaration of (element.getAttribute('style') ?? '').split(';')) {
-    const [name, value] = declaration.split(':');
-    if (name.trim() === property && value !== undefined) return value.trim();
+    const [name, raw] = declaration.split(':');
+    if (name.trim().toLowerCase() !== property || raw === undefined) continue;
+    const isImportant = /!\s*important\s*$/i.test(raw);
+    const candidate = raw.replace(/!\s*important\s*$/i, '').trim();
+    if (!candidate || (important && !isImportant)) continue;
+    value = candidate;
+    important = isImportant;
   }
-  return element.getAttribute(property);
+  return value;
 }
 
-const PAINT_DEFAULTS = {
+const INHERITED_DEFAULTS = {
   fill: 'black',
   stroke: 'none',
   'fill-rule': 'nonzero',
+  'fill-opacity': '1',
+  'stroke-opacity': '1',
   'stroke-width': '1',
   'stroke-linecap': 'butt',
   'stroke-linejoin': 'miter',
   'stroke-miterlimit': '4',
+  visibility: 'visible',
 };
 
-/** Resolves an inherited paint property from inline styles and presentation attributes. */
-function inheritedStyle(element: Element, property: keyof typeof PAINT_DEFAULTS): string {
+/** Resolves an inherited property from inline styles and presentation attributes. */
+function inheritedStyle(element: Element, property: keyof typeof INHERITED_DEFAULTS): string {
   for (let current: Node | null = element; current?.nodeType === element.ELEMENT_NODE; current = current.parentNode) {
     const value = styleOf(current as Element, property)?.trim();
     const keyword = value?.toLowerCase();
-    if (keyword === 'initial') return PAINT_DEFAULTS[property];
+    if (keyword === 'initial') return INHERITED_DEFAULTS[property];
     if (value && keyword !== 'inherit' && keyword !== 'unset') return value;
   }
-  return PAINT_DEFAULTS[property];
+  return INHERITED_DEFAULTS[property];
+}
+
+/** Returns whether a numeric or percentage opacity makes paint fully transparent. */
+function isTransparent(opacity: string | null): boolean {
+  const value = opacity?.trim();
+  return !!value && Number(value.replace(/%$/, '')) <= 0;
 }
 
 /**
@@ -103,7 +119,7 @@ function inheritedStyle(element: Element, property: keyof typeof PAINT_DEFAULTS)
  * the outline. Black fills engrave areas and black strokes engrave lines. Later shapes cover earlier engravings.
  *
  * Identify parts and stars by ID, falling back to SVG titles for stars. Inherit paint from enclosing groups and the
- * SVG root.
+ * SVG root. Skip hidden artwork but keep hidden guides.
  */
 function readDrawing(
   drawing: Document,
@@ -121,8 +137,11 @@ function readDrawing(
   const isBlack = (color: string) => /^(#000|#000000|black)$/i.test(color);
   const found: { edge?: { x: number; y: number; radius: number } } = {};
   // Apply the enclosing transforms and track the part or Names group.
-  const read = (element: Element, outer: string, layer: string | null) => {
+  const read = (element: Element, outer: string, layer: string | null, hidden: boolean) => {
     const transforms = `${outer} ${element.getAttribute('transform') ?? ''}`;
+    // Display and opacity affect the whole subtree. Check visibility on each shape.
+    hidden ||=
+      styleOf(element, 'display')?.trim().toLowerCase() === 'none' || isTransparent(styleOf(element, 'opacity'));
     const [id, label] = [element.getAttribute('id'), drawingLabel(element)];
     const number = (name: string) => Number(element.getAttribute(name) ?? 0);
     if (element.localName === 'circle' && id === edgeId) {
@@ -158,7 +177,7 @@ function readDrawing(
       ].find((name) => id === name.toLowerCase().replaceAll(' ', '-'));
       const inner = group ?? layer;
       for (let child = element.firstChild; child; child = child.nextSibling) {
-        if (child.nodeType === child.ELEMENT_NODE) read(child as Element, transforms, inner);
+        if (child.nodeType === child.ELEMENT_NODE) read(child as Element, transforms, inner, hidden);
       }
     } else if (layer === NAMES_LAYER && element.localName === 'path') {
       if (!label) throw new Error(`Path ${id} in ${NAMES_LAYER} has no star ID or SVG title`);
@@ -169,6 +188,12 @@ function readDrawing(
           .toString(),
       );
     } else if (layer === shapesLayer && (element.localName === 'path' || element.localName === 'rect')) {
+      if (hidden || inheritedStyle(element, 'visibility').toLowerCase() !== 'visible') return;
+      const fill = isTransparent(inheritedStyle(element, 'fill-opacity')) ? 'none' : inheritedStyle(element, 'fill');
+      const stroke = isTransparent(inheritedStyle(element, 'stroke-opacity'))
+        ? 'none'
+        : inheritedStyle(element, 'stroke');
+      if (fill === 'none' && stroke === 'none') return;
       if (number('rx') || number('ry')) throw new Error(`The rectangle ${id} has round corners`);
       const [x, y, width, height] = [number('x'), number('y'), number('width'), number('height')];
       const shape =
@@ -176,7 +201,6 @@ function readDrawing(
       const data = svgpath(shape ?? '')
         .transform(transforms)
         .toString();
-      const [fill, stroke] = [inheritedStyle(element, 'fill'), inheritedStyle(element, 'stroke')];
       if (fill !== 'none') {
         const filled = unite(data, inheritedStyle(element, 'fill-rule') === 'evenodd', '', false);
         if (isBlack(fill)) engravedAreas.push({ data: filled, shapesBefore: shapes.length });
@@ -199,7 +223,7 @@ function readDrawing(
       }
     }
   };
-  read(drawing.documentElement, '', null);
+  read(drawing.documentElement, '', null, false);
   const { edge } = found;
   if (!edge || !(edge.radius > 0) || ![edge.x, edge.y, edge.radius].every(Number.isFinite)) {
     throw new Error(`Missing reference circle ${edgeId}`);
