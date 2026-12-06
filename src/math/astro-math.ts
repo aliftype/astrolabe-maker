@@ -346,20 +346,22 @@ export function equationOfTime(day: number, T: number): number {
  *
  * @param innerLimit Innermost limit of the graph from the center
  * @param outerlimit Outermost limit of the graph from the center
+ * @param angleOfDay the angle of a day's calendar tick from the pivot, in degrees
  * @returns An ArrayList of Point2D
  */
-export function equationOfTimePoints(innerLimit: number, outerlimit: number, T: number): { x: number; y: number }[] {
+export function equationOfTimePoints(
+  innerLimit: number,
+  outerlimit: number,
+  T: number,
+  angleOfDay: (day: number) => number = (day) => geolong(T + day / 36525),
+): { x: number; y: number }[] {
   const points: { x: number; y: number }[] = [];
   const scaling = (outerlimit - innerLimit) / 34.0; //-17 to 17
-
-  // First compute the angle of the first day of the year to use to align the EOT angle to the calendar ring
-  const meanVelocity = 360.0 / 365.24; // Mean angular orbital velocity of Earth in degrees/day
-  const offsetAngle = angleOfLineOfApsides(T) + meanVelocity * 2; //January 1 is two days from the perihelion
 
   for (let i = 0; i < 366; i++) {
     //for each day of the current year, compute the eot adjustment in minutes
     const minutes = equationOfTime(i, T);
-    const degrees = normal(i * (360.0 / 365.0) - offsetAngle);
+    const degrees = normal(angleOfDay(i));
     const r = (outerlimit + innerLimit) / 2.0 - minutes * scaling;
     const x = r * Math.cos(toRadians(degrees));
     const y = r * Math.sin(toRadians(degrees));

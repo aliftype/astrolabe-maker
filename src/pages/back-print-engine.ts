@@ -33,11 +33,40 @@ import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 import * as ZodiacSigns from '../graphics/zodiac-signs.ts';
 
+/** Calendar geometry shared by the offset ring and the equation-of-time curve. */
+function offsetCalendarGeometry(astrolabe: Astrolabe) {
+  const t = AstroMath.getT(astrolabe.epochYear);
+  const lineOfApsides = AstroMath.angleOfLineOfApsides(t);
+  const outerRadius = astrolabe.backRimInnerRadius - 2;
+  //orbital eccentricity for this date
+  const eccentricityOfOrbit = 0.01670862 - 0.000042037 * t - 0.0000001236 * (t * t) + 0.00000000004 * (t * t * t);
+  const delta = 2 * eccentricityOfOrbit * outerRadius;
+  const calendarRadius = outerRadius - delta;
+  const meanAnomaly = AstroMath.manom(t);
+  const calRotation = meanAnomaly + astrolabe.location.longitude / 365.0;
+  const increment = 360.0 / 365.0;
+  return {
+    lineOfApsides,
+    delta,
+    calendarRadius,
+    calRotation,
+    increment,
+    angleOfDay(day: number): number {
+      // Aim from the pivot at the tick's outer end, allowing for the calendar's offset centre.
+      const angle = toRadians(calRotation + day * increment);
+      const x = calendarRadius * Math.cos(angle) - delta;
+      const y = calendarRadius * Math.sin(angle);
+      return AstroMath.normal(AstroMath.toDegrees(Math.atan2(y, x)) - lineOfApsides);
+    },
+  };
+}
+
 /**
  * Builds the default offset calendar ring
  */
 function buildCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
-  let calendarRadius = astrolabe.backRimInnerRadius - 2; //inside the zodiac ring
+  const geometry = offsetCalendarGeometry(astrolabe);
+  const { calendarRadius, delta, lineOfApsides, calRotation, increment } = geometry;
   let count: number;
   let count2: number; // counters
   // Put day numbers between the ticks and the month names.
@@ -47,8 +76,6 @@ function buildCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: 
 
   let totalDays: number; //counter
   // ================ Draw Offset Calendar Ring =================
-  const t = AstroMath.getT(astrolabe.epochYear); //Time in Julian centuries from J2000.0
-  const lineOfApsides = AstroMath.angleOfLineOfApsides(t); //angle of line of apsides
   ctx.rotate(toRadians(lineOfApsides)); // rotate to line up line of apsides with 0 degrees
   // draw Line of Apsides
   ctx.beginPath();
@@ -57,10 +84,6 @@ function buildCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: 
   ctx.stroke();
 
   //step 2 find the offset and set the origin to it
-  //orbital eccentricity for this date
-  const eccentricityOfOrbit = 0.01670862 - 0.000042037 * t - 0.0000001236 * (t * t) + 0.00000000004 * (t * t * t);
-  const delta = 2 * eccentricityOfOrbit * calendarRadius; //offset of calendar ring
-  calendarRadius = calendarRadius - delta; // fit ring iside zodiac ring
   const numberInner = calendarRadius - (5 + numberBand);
   ctx.translate(-delta, 0); // center on calendar center
 
@@ -86,12 +109,9 @@ function buildCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: 
   ctx.stroke();
 
   //step 4 compute rotation to start with
-  const meanAnomaly = AstroMath.manom(t); // compute Mean Anomaly
-  const calRotation = meanAnomaly + astrolabe.location.longitude / 365.0; //todo test for 0 long
   ctx.rotate(toRadians(-calRotation)); // line up calendar to proper orientation
 
   //step 5 draw calendar markings and label
-  const increment = 360.0 / 365.0; // 360/365 number of degrees for each day tick
   for (count = 1; count <= 365; count++) {
     // mark days
     ctx.beginPath();
@@ -1566,7 +1586,13 @@ function drawEOT(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   const outerRadius = astrolabe.backInnerRadius - 13;
   const innerRadius = outerRadius / 4.0;
 
-  const points = AstroMath.equationOfTimePoints(innerRadius, outerRadius, AstroMath.getT(astrolabe.epochYear));
+  const angleOfDay = astrolabe.concentricCalendar ? undefined : offsetCalendarGeometry(astrolabe).angleOfDay;
+  const points = AstroMath.equationOfTimePoints(
+    innerRadius,
+    outerRadius,
+    AstroMath.getT(astrolabe.epochYear),
+    angleOfDay,
+  );
   ctx.beginPath();
   ctx.moveTo(points[0].x, -points[0].y);
   for (const point of points) {
