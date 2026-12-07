@@ -1,4 +1,3 @@
-import { strToU8, zipSync } from 'fflate';
 import initBidi from 'bidi';
 import initKashida from 'raqim-kashida';
 
@@ -51,6 +50,7 @@ import {
   setLanguage,
 } from './l10n.ts';
 import type { MessageId } from './messages.ts';
+import { exportFiles } from './export.ts';
 import type { CameraView, FaceView, ModelPart } from './model.ts';
 import { type Page, type Tab, allPages, createTabs, includedPages, pageParts } from './pages.ts';
 import { PRESET_IDS, type Preset, type PresetId, presetFileName } from './presets.ts';
@@ -1615,48 +1615,93 @@ function createPages(pages: Page[]): { file: string; svg: string; backOf?: strin
  * omit pages without parts.
  */
 async function exportPages(isForLaser: boolean, isDxf: boolean, isOneFile: boolean): Promise<void> {
-  const drawn = createPages(allPages(TABS));
-  if (!drawn) return;
-  // Pair the back engraving with the front page, which supplies the cut outline.
-  const pages = drawn
-    .filter(({ backOf }) => !isForLaser || !drawn.some(({ file }) => file === backOf))
-    .map(({ file, svg }) => ({ file, svg, back: drawn.find(({ backOf }) => backOf === file)?.svg }));
-  let convert: (svg: string, back?: string) => string | null = (svg) => svg;
-  if (isForLaser) {
-    const [{ laserDxf, laserPage, laserSheet }] = await Promise.all([import('../graphics/laser.ts'), loadPathops()]);
-    if (isOneFile) {
-      const file = isDxf ? laserDxf(pages, astrolabe.sheetWidth) : laserSheet(pages, astrolabe.sheetWidth);
-      const [name, type] = isDxf ? ['astrolabe-laser.dxf', 'image/vnd.dxf'] : ['astrolabe-laser.svg', 'image/svg+xml'];
-      if (file !== null) download(name, new Blob([file], { type }));
-      return;
+  if (exportController) return;
+  const controller = new AbortController();
+  exportController = controller;
+  setExportBusy(true);
+  try {
+    const { pages, sheetWidth } = createExportSnapshot();
+    const drawn: { file: string; svg: string; backOf?: string }[] = [];
+    for (const page of pages) {
+      // Let the dialog paint and handle Cancel between page draws.
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      if (controller.signal.aborted) return;
+      const next = createPages([page]);
+      if (!next) return;
+      drawn.push(...next);
     }
-    convert = isDxf ? (svg, back) => laserDxf([{ svg, back }]) : laserPage;
+    const result = await exportFiles({ pages: drawn, isForLaser, isDxf, isOneFile, sheetWidth }, controller.signal);
+    if (result && !controller.signal.aborted) download(result.file, result.data);
+  } catch (error) {
+    if (!controller.signal.aborted) {
+      const extension = isForLaser && isOneFile ? (isDxf ? 'dxf' : 'svg') : 'zip';
+      showMessage(status, 'save-error', {
+        file: `${isForLaser ? 'astrolabe-laser' : 'astrolabe'}.${extension}`,
+        message: error instanceof Error ? error.message : String(error),
+      });
+    }
+  } finally {
+    // A cancelled job may finish after the user has started another export.
+    if (exportController === controller) {
+      exportController = undefined;
+      setExportBusy(false);
+      exportDialog.close();
+      options.querySelector<HTMLInputElement>('.place [aria-invalid="true"]:enabled')?.focus();
+    }
   }
-  const files = pages.flatMap(({ file, svg, back }) => {
-    const page = convert(svg, back);
-    const name = isForLaser && isDxf ? file.replace(/\.svg$/, '.dxf') : file;
-    return page === null ? [] : [[name, strToU8(page)] as const];
-  });
-  const zip = zipSync(Object.fromEntries(files));
-  const name = isForLaser ? 'astrolabe-laser.zip' : 'astrolabe.zip';
-  download(name, new Blob([zip as Uint8Array<ArrayBuffer>], { type: 'application/zip' }));
 }
 
-/** Start the export only when the user confirms the dialog. */
+/** Snapshot fonts and settings so edits between pages cannot change an export in progress. */
+function createExportSnapshot(): { pages: Page[]; sheetWidth: number } {
+  const copy = new Astrolabe();
+  applySettings(copy, collectSettings(astrolabe).settings);
+  copy.epochYear = astrolabe.epochYear;
+  copy.throneDrawing = astrolabe.throneDrawing;
+  copy.reteDrawing = astrolabe.reteDrawing;
+  copy.ruleDrawing = astrolabe.ruleDrawing;
+  copy.alidadeDrawing = astrolabe.alidadeDrawing;
+  const exportFonts = new FontFaceSet(fonts);
+  setInscriptionFonts(exportFonts, copy);
+  return { pages: allPages(createTabs(exportFonts, copy)), sheetWidth: copy.sheetWidth };
+}
+
+/** Keep Cancel available while preparing the pages. */
 const exportDialog = document.querySelector<HTMLDialogElement>('#export')!;
 const [exportForLaser, exportAsDxf, exportOneFile] = ['#exportForLaser', '#exportAsDxf', '#exportOneFile'].map((id) =>
   exportDialog.querySelector<HTMLInputElement>(id)!,
 );
+const exportButton = exportDialog.querySelector<HTMLButtonElement>('[value="export"]')!;
+const exportProgress = exportDialog.querySelector<HTMLProgressElement>('progress')!;
+let exportController: AbortController | undefined;
+
+function setExportBusy(busy: boolean): void {
+  exportForLaser.disabled = exportButton.disabled = busy;
+  exportAsDxf.disabled = busy || !exportForLaser.checked;
+  exportOneFile.disabled = exportAsDxf.disabled;
+  exportProgress.hidden = !busy;
+  exportDialog.setAttribute('aria-busy', String(busy));
+}
+
+function cancelExport(): void {
+  const controller = exportController;
+  exportController = undefined;
+  controller?.abort();
+  setExportBusy(false);
+}
+
 // Only laser exports support DXF and combined files.
 exportDialog.addEventListener('change', () => {
-  exportAsDxf.disabled = !exportForLaser.checked;
-  exportOneFile.disabled = exportAsDxf.disabled;
+  setExportBusy(Boolean(exportController));
 });
-exportDialog.addEventListener('close', () => {
-  if (exportDialog.returnValue === 'export') {
+exportDialog.addEventListener('submit', (event) => {
+  if ((event.submitter as HTMLButtonElement | null)?.value === 'export') {
+    event.preventDefault();
     void exportPages(exportForLaser.checked, exportAsDxf.checked, exportOneFile.checked);
+  } else {
+    cancelExport();
   }
 });
+exportDialog.addEventListener('cancel', cancelExport);
 
 const pageStyle = document.head.appendChild(document.createElement('style'));
 

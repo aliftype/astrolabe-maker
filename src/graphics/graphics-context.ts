@@ -2,6 +2,9 @@ import type { PaperSize } from '../astrolabe.ts';
 import { type FontFaceSet, type FontFamily, fontFor } from './font.ts';
 import { type Direction, type Glyph, type GlyphRun, type ShapedText, shapeText } from './text-layout.ts';
 
+import { fmt } from './svg-page.ts';
+export { fmt } from './svg-page.ts';
+
 export type Matrix = [a: number, b: number, c: number, d: number, e: number, f: number];
 
 interface Point {
@@ -112,12 +115,6 @@ function multiply(m: Matrix, n: Matrix): Matrix {
     n[4] * m[0] + n[5] * m[2] + m[4],
     n[4] * m[1] + n[5] * m[3] + m[5],
   ];
-}
-
-/** Round SVG numbers to three decimal places. */
-export function fmt(value: number): string {
-  const s = Number(value.toFixed(3)).toString();
-  return s === '-0' ? '0' : s;
 }
 
 /** Control points precede the endpoint. */
