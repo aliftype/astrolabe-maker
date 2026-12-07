@@ -243,6 +243,19 @@ describe('atomic settings imports', () => {
     for (const { part } of files) expect(a[`${part}Drawing`]).toBeDefined();
   });
 
+  it('rejects the entire import if a later font is truncated', async () => {
+    const source = readFileSync(new URL('../../assets/fonts/astrolabe/Astrolabe.ttf', import.meta.url));
+    const badFont: SettingsFile = { name: 'InterruptedArabic.ttf', data: dataUrl(source.subarray(0, 3000)) };
+    const h = harness({ storage: true });
+    const before = snapshot(h);
+    await expect(h.import(imported, [drawingFile, fontFile, badFont])).rejects.toThrow(/font|invalid|incomplete/i);
+    expect(h.context.fetch).toHaveBeenCalledTimes(3);
+    expect(snapshot(h)).to.deep.equal(before);
+    expect(h.database.transaction).not.toHaveBeenCalled();
+    expect(h.context.showInscriptionLanguage).not.toHaveBeenCalled();
+    expect(locks(h)).to.deep.equal([false, false, false, false]);
+  });
+
   it('leaves files, settings and the preset unchanged when a later embedded file cannot be read', async () => {
     const h = harness({ storage: true, failFetch: fontFile.data });
     const before = snapshot(h);

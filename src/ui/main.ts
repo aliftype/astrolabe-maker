@@ -141,6 +141,7 @@ const database = await new Promise<IDBDatabase | undefined>((resolve) => {
 
 /** Font data by family, for embedding in settings files. */
 const loadedFonts = new Map<string, ArrayBuffer>();
+const storedFontErrors: string[] = [];
 
 if (database) {
   const request = database.transaction('fonts').objectStore('fonts').getAll();
@@ -149,8 +150,13 @@ if (database) {
     request.onerror = () => resolve([]);
   });
   for (const { family, data } of storedFonts) {
-    replaceFamily(fonts, new FontFace(family, data));
-    loadedFonts.set(family, data);
+    try {
+      replaceFamily(fonts, new FontFace(family, data));
+      loadedFonts.set(family, data);
+    } catch (error) {
+      // Earlier versions could store incomplete fonts. Keep loading the remaining fonts.
+      storedFontErrors.push(`${family}: ${error instanceof Error ? error.message : String(error)}`);
+    }
   }
 }
 const STORAGE_KEY = 'astrolabe-maker';
@@ -1410,12 +1416,21 @@ function addFont(family: string, data: ArrayBuffer): void {
 }
 fontFile.addEventListener('change', async () => {
   const file = fontFile.files?.[0];
-  if (!file || !fontFileTarget) return;
-  const data = await file.arrayBuffer();
-  const family = familyName(data) || file.name;
-  addFont(family, data);
-  fontFile.value = '';
-  setFontSource(fontFileTarget.face, fontFileTarget.list, family);
+  const target = fontFileTarget;
+  if (!file || !target) return;
+  try {
+    const data = await file.arrayBuffer();
+    const family = familyName(data) || file.name;
+    addFont(family, data);
+    setFontSource(target.face, target.list, family);
+    showMessage(status, null);
+  } catch (error) {
+    showMessage(status, 'inscriptions-font-error', {
+      message: `${file.name}: ${error instanceof Error ? error.message : String(error)}`,
+    });
+  } finally {
+    fontFile.value = '';
+  }
 });
 let cityDataPromise: Promise<City[]> | undefined;
 const citySearches = new Map<string, Promise<CitySearch | undefined>>();
@@ -1860,7 +1875,11 @@ async function importSettings(
       drawingFiles.push({ part, name: prefixed, svg: await response.text() });
     } else {
       const data = await response.arrayBuffer();
-      fontFiles.push({ family: prefixed, data, face: new FontFace(prefixed, data) });
+      try {
+        fontFiles.push({ family: prefixed, data, face: new FontFace(prefixed, data) });
+      } catch (error) {
+        throw new Error(`${name}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+      }
     }
   }
 
@@ -2039,6 +2058,9 @@ function localizeFields(): void {
 
 setLanguage(savedLanguage ?? 'auto');
 localizeFields();
+if (storedFontErrors.length) {
+  showMessage(status, 'inscriptions-font-error', { message: storedFontErrors.join('; ') });
+}
 languageMenu.addEventListener('change', () => {
   setLanguage(languageMenu.value);
   localizeFields();

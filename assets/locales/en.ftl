@@ -181,6 +181,7 @@ inscriptions-font = Font
 inscriptions-font-tooltip =
     .title = Font for inscription text
 inscriptions-font-file = Add a file…
+inscriptions-font-error = The font cannot be used: { $message }
 inscriptions-number-font = Number font
 inscriptions-number-font-tooltip =
     .title = Font for inscription numbers

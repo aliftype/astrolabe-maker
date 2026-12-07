@@ -31,9 +31,50 @@ export const DEFAULT_FEATURES = new Set(
 /** Caches one HarfBuzz face per font data object, shared by FontFace instances. */
 const HB_FACES = new WeakMap<Uint8Array | ArrayBuffer, hb.Face>();
 
+/** Checks the font's directory and table ranges before HarfBuzz reads the data. This does not validate table contents. */
+function validateFontData(data: Uint8Array | ArrayBuffer): void {
+  const view =
+    data instanceof Uint8Array ? new DataView(data.buffer, data.byteOffset, data.byteLength) : new DataView(data);
+  const fits = (offset: number, length: number) => offset <= view.byteLength && length <= view.byteLength - offset;
+  const invalid = (): never => {
+    throw new Error('The font file is invalid or incomplete');
+  };
+  if (!fits(0, 12)) invalid();
+  let directory = 0;
+  if (view.getUint32(0) === 0x74746366) {
+    // A collection's first face has its own directory, but table offsets remain relative to the whole file.
+    const version = view.getUint32(4);
+    const count = view.getUint32(8);
+    if (
+      (version !== 0x00010000 && version !== 0x00020000) ||
+      count === 0 ||
+      !fits(12, count * 4 + (version === 0x00020000 ? 12 : 0))
+    ) {
+      invalid();
+    }
+    directory = view.getUint32(12);
+  }
+  if (!fits(directory, 12)) invalid();
+  // OpenType TrueType and CFF, plus the older Apple 'true' and 'typ1' signatures that HarfBuzz also accepts.
+  if (![0x00010000, 0x4f54544f, 0x74727565, 0x74797031].includes(view.getUint32(directory))) invalid();
+  const count = view.getUint16(directory + 4);
+  if (count === 0 || !fits(directory + 12, count * 16)) invalid();
+  let hasTable = false;
+  for (let i = 0; i < count; i++) {
+    const record = directory + 12 + i * 16;
+    const offset = view.getUint32(record + 8);
+    const length = view.getUint32(record + 12);
+    if (length === 0) continue;
+    hasTable = true;
+    if (!fits(offset, length)) invalid();
+  }
+  if (!hasTable) invalid();
+}
+
 export function hbFace(data: Uint8Array | ArrayBuffer): hb.Face {
   let face = HB_FACES.get(data);
   if (!face) {
+    validateFontData(data);
     face = new hb.Face(new hb.Blob(data));
     HB_FACES.set(data, face);
   }

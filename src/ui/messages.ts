@@ -98,6 +98,7 @@ export type MessageId =
   | 'inscriptions-font'
   | 'inscriptions-font-tooltip'
   | 'inscriptions-font-file'
+  | 'inscriptions-font-error'
   | 'inscriptions-number-font'
   | 'inscriptions-number-font-tooltip'
   | 'inscriptions-fallback-font'

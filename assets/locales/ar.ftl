@@ -165,6 +165,7 @@ inscriptions-font = الخط
 inscriptions-font-tooltip =
     .title = خط نصوص الكتابة
 inscriptions-font-file = أضف ملفًا…
+inscriptions-font-error = تعذّر استخدام الخط: { $message }
 inscriptions-number-font = خط الأعداد
 inscriptions-number-font-tooltip =
     .title = خط أعداد الكتابة
