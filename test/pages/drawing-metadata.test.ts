@@ -145,6 +145,26 @@ describe('editor-independent drawing metadata', () => {
     ).to.throw(/no star ID or SVG title/);
   });
 
+  it('uses a clone name ID without letting cloned groups or reference circles change its role or origin', () => {
+    const drawing = readReteDrawing(
+      wrap(`<defs><path id="guide" d="M0 0H10"><title>Capella</title></path>
+        <use id="middle" href="#guide"><title>Deneb</title></use></defs>
+      <g id="names"><circle id="frame-rim-outer" r="10"/><rect width="10" height="6" fill="#b3b3b3"/>
+        <use id="name-line-altair" href="#middle" x="2" y="12"><title>Sirius</title></use>
+      </g>
+      <g id="rete"><use href="#names" x="30" y="20"/></g>`),
+      10,
+    );
+    const expected = readReteDrawing(
+      wrap(
+        '<circle id="frame-rim-outer" r="10"/><g id="rete"><rect x="30" y="20" width="10" height="6" fill="#b3b3b3"/></g>',
+      ),
+      10,
+    );
+    expect(drawing.outline).to.equal(expected.outline);
+    expect([...drawing.nameLines]).to.deep.equal([['altair', 'M2 12H12']]);
+  });
+
   it('excludes recognized guide groups while retaining ordinary nested artwork', () => {
     const drawing = readReteDrawing(
       wrap(`<circle id="frame-rim-outer" r="10"/>

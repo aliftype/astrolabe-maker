@@ -98,8 +98,16 @@ const INHERITED_DEFAULTS = {
 };
 
 /** Resolves an inherited property from inline styles and presentation attributes. */
-function inheritedStyle(element: Element, property: keyof typeof INHERITED_DEFAULTS): string {
-  for (let current: Node | null = element; current?.nodeType === element.ELEMENT_NODE; current = current.parentNode) {
+function inheritedStyle(
+  element: Element,
+  property: keyof typeof INHERITED_DEFAULTS,
+  parents?: ReadonlyMap<Node, Node>,
+): string {
+  for (
+    let current: Node | null = element;
+    current?.nodeType === element.ELEMENT_NODE;
+    current = parents?.get(current) ?? current.parentNode
+  ) {
     const value = styleOf(current as Element, property)?.trim();
     const keyword = value?.toLowerCase();
     if (keyword === 'initial') return INHERITED_DEFAULTS[property];
@@ -119,7 +127,7 @@ function isTransparent(opacity: string | null): boolean {
  * the outline. Black fills engrave areas and black strokes engrave lines. Later shapes cover earlier engravings.
  *
  * Identify parts and stars by ID, falling back to SVG titles for stars. Inherit paint from enclosing groups and the
- * SVG root. Skip hidden artwork but keep hidden guides.
+ * SVG root. Skip hidden artwork but keep hidden guides. Apply each local clone's transforms and inherited paint.
  */
 function readDrawing(
   drawing: Document,
@@ -136,15 +144,27 @@ function readDrawing(
   const lines = new Map<string, string>();
   const isBlack = (color: string) => /^(#000|#000000|black)$/i.test(color);
   const found: { edge?: { x: number; y: number; radius: number } } = {};
+  // A referenced root inherits from its use instance, regardless of its original parents.
+  const parents = new Map<Node, Node>();
+  const inherited = (element: Element, property: keyof typeof INHERITED_DEFAULTS) =>
+    inheritedStyle(element, property, parents);
+  const active = new Set<Element>();
   // Apply the enclosing transforms and track the part or Names group.
-  const read = (element: Element, outer: string, layer: string | null, hidden: boolean) => {
+  const read = (
+    element: Element,
+    outer: string,
+    layer: string | null,
+    hidden: boolean,
+    instance = false,
+    instanceLabel: string | null = null,
+  ) => {
     const transforms = `${outer} ${element.getAttribute('transform') ?? ''}`;
     // Display and opacity affect the whole subtree. Check visibility on each shape.
     hidden ||=
       styleOf(element, 'display')?.trim().toLowerCase() === 'none' || isTransparent(styleOf(element, 'opacity'));
-    const [id, label] = [element.getAttribute('id'), drawingLabel(element)];
+    const [id, label] = [element.getAttribute('id'), instanceLabel ?? drawingLabel(element)];
     const number = (name: string) => Number(element.getAttribute(name) ?? 0);
-    if (element.localName === 'circle' && id === edgeId) {
+    if (!instance && element.localName === 'circle' && id === edgeId) {
       // Transform the reference along with the paths, keeping its centre and radius in the same coordinates.
       const points: number[][] = [];
       svgpath('M0 0L1 0L0 1')
@@ -175,9 +195,47 @@ function readDrawing(
         'Star points',
         'Star names',
       ].find((name) => id === name.toLowerCase().replaceAll(' ', '-'));
-      const inner = group ?? layer;
-      for (let child = element.firstChild; child; child = child.nextSibling) {
-        if (child.nodeType === child.ELEMENT_NODE) read(child as Element, transforms, inner, hidden);
+      const inner = instance ? layer : (group ?? layer);
+      active.add(element);
+      try {
+        for (let child = element.firstChild; child; child = child.nextSibling) {
+          if (child.nodeType === child.ELEMENT_NODE) read(child as Element, transforms, inner, hidden, instance);
+        }
+      } finally {
+        active.delete(element);
+      }
+    } else if (element.localName === 'use' && (layer === shapesLayer || layer === NAMES_LAYER)) {
+      if (hidden && layer === shapesLayer) return;
+      const useName = id ? `use ${id}` : 'use element';
+      const href = (
+        element.hasAttribute('href')
+          ? element.getAttribute('href')
+          : element.getAttributeNS('http://www.w3.org/1999/xlink', 'href')
+      )?.trim();
+      if (!href?.startsWith('#') || href.length === 1) {
+        throw new Error(`${useName} must reference an element in this file`);
+      }
+      const target = drawing.getElementById(href.slice(1));
+      if (!target) throw new Error(`${useName} references missing element ${href}`);
+      if (!['path', 'rect', 'g', 'use'].includes(target.localName)) {
+        throw new Error(`${useName} references unsupported element ${target.localName}`);
+      }
+      if (target === element || active.has(target)) {
+        throw new Error(`Circular reference from ${useName} to ${href}`);
+      }
+      const [x, y] = [number('x'), number('y')];
+      if (![x, y].every(Number.isFinite)) {
+        throw new Error(`${useName} requires finite x and y coordinates`);
+      }
+      active.add(element);
+      parents.set(target, element);
+      try {
+        // Apply the source transform first, then x/y, then the use transform.
+        const name = layer === NAMES_LAYER && target.localName !== 'g' ? label : null;
+        read(target, `${transforms} translate(${x} ${y})`, layer, hidden, true, name);
+      } finally {
+        parents.delete(target);
+        active.delete(element);
       }
     } else if (layer === NAMES_LAYER && element.localName === 'path') {
       if (!label) throw new Error(`Path ${id} in ${NAMES_LAYER} has no star ID or SVG title`);
@@ -188,11 +246,9 @@ function readDrawing(
           .toString(),
       );
     } else if (layer === shapesLayer && (element.localName === 'path' || element.localName === 'rect')) {
-      if (hidden || inheritedStyle(element, 'visibility').toLowerCase() !== 'visible') return;
-      const fill = isTransparent(inheritedStyle(element, 'fill-opacity')) ? 'none' : inheritedStyle(element, 'fill');
-      const stroke = isTransparent(inheritedStyle(element, 'stroke-opacity'))
-        ? 'none'
-        : inheritedStyle(element, 'stroke');
+      if (hidden || inherited(element, 'visibility').toLowerCase() !== 'visible') return;
+      const fill = isTransparent(inherited(element, 'fill-opacity')) ? 'none' : inherited(element, 'fill');
+      const stroke = isTransparent(inherited(element, 'stroke-opacity')) ? 'none' : inherited(element, 'stroke');
       if (fill === 'none' && stroke === 'none') return;
       if (number('rx') || number('ry')) throw new Error(`The rectangle ${id} has round corners`);
       const [x, y, width, height] = [number('x'), number('y'), number('width'), number('height')];
@@ -202,18 +258,18 @@ function readDrawing(
         .transform(transforms)
         .toString();
       if (fill !== 'none') {
-        const filled = unite(data, inheritedStyle(element, 'fill-rule') === 'evenodd', '', false);
+        const filled = unite(data, inherited(element, 'fill-rule') === 'evenodd', '', false);
         if (isBlack(fill)) engravedAreas.push({ data: filled, shapesBefore: shapes.length });
         else shapes.push(filled);
       }
       if (stroke !== 'none') {
-        const [cap, join] = [inheritedStyle(element, 'stroke-linecap'), inheritedStyle(element, 'stroke-linejoin')];
+        const [cap, join] = [inherited(element, 'stroke-linecap'), inherited(element, 'stroke-linejoin')];
         if (cap !== 'butt' || join !== 'miter')
           throw new Error(`Unsupported stroke of ${id} (linecap ${cap}, linejoin ${join})`);
         if (isBlack(stroke)) engravedLines.push({ data, shapesBefore: shapes.length });
         else {
-          const width = Number(inheritedStyle(element, 'stroke-width'));
-          const limit = Number(inheritedStyle(element, 'stroke-miterlimit'));
+          const width = Number(inherited(element, 'stroke-width'));
+          const limit = Number(inherited(element, 'stroke-miterlimit'));
           // Outline the stroke before transforming it, so stretching or skewing affects its width too.
           const outline = svgpath(strokeOutline(shape ?? '', width, limit))
             .transform(transforms)
