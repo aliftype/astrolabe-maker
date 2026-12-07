@@ -259,6 +259,18 @@ export function longestDay(latitude: number, obliquity: number): number {
 }
 
 /**
+ * Returns the signed longitude from the nearest fifteen-degree meridian, in arcseconds.
+ * Integer DMS coordinates remain exact until the final conversion to time.
+ */
+function timeMeridianOffset(lonDegree: number, lonMin: number, lonSec: number, lonDir: string | null): number {
+  const longitude = (lonDegree * 3600 + lonMin * 60 + lonSec) * (lonDir === 'W' ? -1 : 1);
+  const absoluteLongitude = Math.abs(longitude);
+  let timeZone = Math.trunc(absoluteLongitude / 54000);
+  if (absoluteLongitude - timeZone * 54000 > 27000) timeZone++;
+  return longitude - Math.sign(longitude) * timeZone * 54000;
+}
+
+/**
  * Computes time correction for location within time zone. time zones are 1 hour wide so the difference
  * between the suns positon and therefore local solar time will vary 60 minutes across a timezone
  *
@@ -269,22 +281,25 @@ export function longestDay(latitude: number, obliquity: number): number {
  * @returns time correction in minutes
  */
 export function timeCorrection(lonDegree: number, lonMin: number, lonSec: number, lonDir: string | null): number {
-  let longitude = lonDegree + lonMin / 60.0 + lonSec / 3600.0;
-  if (lonDir === 'W') {
-    longitude = -longitude;
-  }
+  return timeMeridianOffset(lonDegree, lonMin, lonSec, lonDir) / 900;
+}
 
-  let timeZone = Math.trunc(Math.abs(longitude / 15.0));
-  if (Math.abs(longitude) - timeZone * 15 > 7.5) {
-    timeZone++;
-  }
-  return (longitude - Math.sign(longitude) * timeZone * 15) * 4;
+/** Returns the sign and truncated whole minutes and seconds of a longitude correction. */
+export function timeCorrectionParts(
+  lonDegree: number,
+  lonMin: number,
+  lonSec: number,
+  lonDir: string | null,
+): { negative: boolean; minutes: number; seconds: number } {
+  const correction = timeMeridianOffset(lonDegree, lonMin, lonSec, lonDir);
+  const totalSeconds = Math.trunc(Math.abs(correction) / 15);
+  return { negative: correction < 0, minutes: Math.trunc(totalSeconds / 60), seconds: totalSeconds % 60 };
 }
 
 /** Keep each unit with its number and put the sign on the first number shown. */
 export function timeCorrectionWords(
   language: InscriptionLanguage,
-  { negative, minutes, seconds }: { negative: boolean; minutes: number; seconds: number },
+  { negative, minutes, seconds }: ReturnType<typeof timeCorrectionParts>,
   writeNumber: (n: number) => string,
 ): string[] {
   const words: string[] = [];
@@ -319,10 +334,7 @@ export function getTimeCorrection(
   lonDir: string | null,
   writeNumber: (n: number) => string = String,
 ): string {
-  const offset = timeCorrection(lonDegree, lonMin, lonSec, lonDir);
-  const minutes = Math.trunc(Math.abs(offset));
-  const seconds = Math.trunc((Math.abs(offset) - minutes) * 60);
-  const parts = { negative: offset < 0, minutes, seconds };
+  const parts = timeCorrectionParts(lonDegree, lonMin, lonSec, lonDir);
   const words = timeCorrectionWords(language, parts, writeNumber);
   return words.length ? `${inscriptionText(language, 'plate', 'time-correction')}: ${words.join(' ')}` : '';
 }

@@ -29,7 +29,7 @@ import { ThreePointCenter } from '../math/three-point-center.ts';
 import {
   getTimeCorrection,
   longestDay,
-  timeCorrection,
+  timeCorrectionParts,
   timeCorrectionWords,
   toDegrees,
   toRadians,
@@ -124,13 +124,7 @@ export function detailedPlateInscription(astrolabe: Astrolabe): string[][][] {
     rows.push([[plateWord(astrolabe, 'longitude'), longitudeValue, [...longitudeWords, direction].join(' ')]]);
   }
   if (astrolabe.showTimeCorrection) {
-    const offset = timeCorrection(lonDegrees, lonMinutes, lonSeconds, lonHemisphere);
-    const minutesOff = Math.trunc(Math.abs(offset));
-    const correction = {
-      negative: offset < 0,
-      minutes: minutesOff,
-      seconds: Math.trunc((Math.abs(offset) - minutesOff) * 60),
-    };
+    const correction = timeCorrectionParts(lonDegrees, lonMinutes, lonSeconds, lonHemisphere);
     const correctionWord = plateWord(astrolabe, 'time-correction');
     if (isAbjad) {
       const words = timeCorrectionWords(astrolabe.inscriptionLanguage, correction, text);

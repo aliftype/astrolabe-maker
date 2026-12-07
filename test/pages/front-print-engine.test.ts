@@ -282,7 +282,7 @@ describe('FrontPrintEngine', () => {
     a.showCity = false;
     const labels = () => writtenTexts(FrontPrintEngine.createPlate(fonts, a)).map(({ text }) => text);
     a.location.setLocation('513031N 0000733W');
-    expect(labels()).to.include.members(['نا° ل′', 'Longitude: ز′W']);
+    expect(labels()).to.include.members(['نا° ل′', 'Longitude: ز′W', 'Time correction: −ل Seconds']);
     a.location.setLocation('300000N 0300000E');
     const wholeDegrees = labels();
     expect(wholeDegrees).to.include.members(['ل°', 'Longitude: ل°E']);
@@ -1172,6 +1172,23 @@ describe('FrontPrintEngine', () => {
         location,
       ).to.include(expected);
     }
+  });
+
+  it('prints exact whole seconds for Tokyo in English and both Arabic numeral styles', () => {
+    const a = new Astrolabe();
+    // The city selector rounds Tokyo's longitude to 139°41′30″E, or 1,126 seconds of time east of 135°E.
+    a.location.setLocation('354122N 1394130E');
+    a.location.locationName = 'Tokyo, Japan';
+    expect(writtenTexts(FrontPrintEngine.createPlate(fonts, a)).map(({ text }) => text)).to.include(
+      'Time correction: 18 Minutes 46 Seconds',
+    );
+    a.inscriptionLanguage = 'ar';
+    a.textNumerals = 'european';
+    const digitCorrection = FrontPrintEngine.detailedPlateInscription(a).at(-1)![0][1];
+    expect(digitCorrection.match(/\d+/g)).to.deep.equal(['18', '46']);
+    a.textNumerals = 'abjad';
+    const abjadCorrection = FrontPrintEngine.detailedPlateInscription(a).at(-1)![0];
+    expect([abjadCorrection[1], abjadCorrection[3]]).to.deep.equal([a.textNumber(18), a.textNumber(46)]);
   });
 
   it('keeps western correction signs in the Arabic plate inscription', () => {

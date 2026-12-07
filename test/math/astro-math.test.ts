@@ -179,6 +179,52 @@ describe('AstroMath', () => {
     }
   });
 
+  it('preserves exact whole seconds when formatting longitude corrections', () => {
+    for (const [degrees, minutes, seconds, direction, expected] of [
+      [139, 41, 30, 'E', 'Time correction: 18 Minutes 46 Seconds'],
+      [87, 39, 0, 'W', 'Time correction: 9 Minutes 24 Seconds'],
+      [151, 12, 0, 'E', 'Time correction: 4 Minutes 48 Seconds'],
+      [79, 59, 45, 'W', 'Time correction: \u221219 Minutes 59 Seconds'],
+    ] as const) {
+      expect(AstroMath.getTimeCorrection('en', degrees, minutes, seconds, direction)).to.equal(expected);
+    }
+  });
+
+  it('splits whole seconds correctly on both sides of a minute boundary', () => {
+    for (const direction of ['E', 'W']) {
+      for (const [degrees, minutes, seconds, signedSeconds] of [
+        [30, 0, 15, 1],
+        [30, 14, 45, 59],
+        [30, 15, 0, 60],
+        [30, 15, 15, 61],
+        [29, 59, 45, -1],
+        [29, 45, 15, -59],
+        [29, 45, 0, -60],
+        [29, 44, 45, -61],
+      ]) {
+        const negative = direction === 'W' ? signedSeconds > 0 : signedSeconds < 0;
+        const magnitude = Math.abs(signedSeconds);
+        const expected = `Time correction: ${negative ? '\u2212' : ''}${Math.trunc(magnitude / 60)} Minutes ${magnitude % 60} Seconds`;
+        expect(
+          AstroMath.getTimeCorrection('en', degrees, minutes, seconds, direction),
+          `${degrees} ${minutes} ${seconds} ${direction}`,
+        ).to.equal(expected);
+      }
+    }
+  });
+
+  it('truncates fractional seconds and preserves the sign', () => {
+    for (const [degrees, minutes, seconds, direction, expected] of [
+      [74, 0, 22, 'W', 'Time correction: 3 Minutes 58 Seconds'],
+      [30, 14, 59, 'E', 'Time correction: 0 Minutes 59 Seconds'],
+      [30, 15, 1, 'E', 'Time correction: 1 Minutes 0 Seconds'],
+      [30, 0, 1, 'E', 'Time correction: 0 Minutes 0 Seconds'],
+      [30, 0, 1, 'W', 'Time correction: \u22120 Minutes 0 Seconds'],
+    ] as const) {
+      expect(AstroMath.getTimeCorrection('en', degrees, minutes, seconds, direction)).to.equal(expected);
+    }
+  });
+
   // The ported fixtures reverse the sign for western longitudes. Use the independent cases above for corrections.
   it('computes qibla angles for the fixture locations', () => {
     for (const row of fixtures.locations) {
