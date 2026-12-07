@@ -339,13 +339,12 @@ function fillBentGlyphs(
 ): void {
   const glyphs = shapeText(face, text, size, ctx).glyphs();
   const width = glyphs.reduce((sum, glyph) => sum + glyph.advance, 0);
-  const [tatweel] = face.primary.isSingleLine ? shapeText(face, '\u{640}', size).glyphs() : [];
-  const joinHeight = tatweel?.isSingleLine ? (tatweel.outline[0]?.values[1] ?? 0) : 0;
   const traceGlyph = (glyph: Glyph) => {
     // Bend each mark with the glyph in its cluster that has a nonzero advance.
     const baseGlyph = glyphs.find(({ cluster, advance }) => cluster === glyph.cluster && advance) ?? glyph;
     const middle = baseGlyph.x + baseGlyph.advance / 2;
     const move = bendAt(middle, width);
+    const joinHeight = glyph.joinHeight ?? 0;
     const bend = ([x, y]: Point): Point => {
       const [u, v] = [glyph.x + glyph.dx + x - middle, glyph.dy + y];
       if (!glyph.isSingleLine) return move(u, v);

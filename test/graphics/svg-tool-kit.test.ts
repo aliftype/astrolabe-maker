@@ -100,6 +100,38 @@ describe('SVGToolKit', () => {
     expect(Math.min(...gaps)).to.be.below(0.001);
   });
 
+  for (const side of [1, -1] as const) {
+    it(`preserves single-line fallback joins on the ${side === 1 ? 'outside' : 'inside'} of a circle`, () => {
+      const singleLine = fontFor(fonts, 'Astrolabe Single Line')!;
+      const fallback = { primary: fontFor(fonts, 'Nimbus Roman')!.primary, fallbacks: [singleLine.primary] };
+      const text = 'خالد بن حسني';
+      const draw = (face: FontFamily) => {
+        const ctx = new GraphicsContext(fonts);
+        SVGToolKit.fillBentText(ctx, face, 12, text, Math.PI / 2, 80, side);
+        return ctx.toSVG();
+      };
+      // All letters come from the same font, whether it is selected directly or used as a fallback.
+      expect(shapeText(fallback, text, 12).glyphs()).to.deep.equal(shapeText(singleLine, text, 12).glyphs());
+      expect(draw(fallback)).to.equal(draw(singleLine));
+    });
+  }
+
+  it('preserves single-line fallback joins on a custom curve', () => {
+    const singleLine = fontFor(fonts, 'Astrolabe Single Line')!;
+    const fallback = { primary: fontFor(fonts, 'Nimbus Roman')!.primary, fallbacks: [singleLine.primary] };
+    const curveAt = (place: number): { at: [number, number]; along: [number, number] } => {
+      const slope = place / 100;
+      const length = Math.hypot(1, slope);
+      return { at: [place, (place * place) / 200], along: [1 / length, slope / length] };
+    };
+    const draw = (face: FontFamily) => {
+      const ctx = new GraphicsContext(fonts);
+      SVGToolKit.fillTextAlong(ctx, face, 12, 'خالد بن حسني', 5, curveAt);
+      return ctx.toSVG();
+    };
+    expect(draw(fallback)).to.equal(draw(singleLine));
+  });
+
   it('fillBentText keeps the stems of a single-line glyph parallel', () => {
     const ctx = new GraphicsContext(fonts);
     // At the top of a small circle, the three stems in the single glyph for «لله» should stay upright.
