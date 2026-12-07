@@ -54,10 +54,77 @@ describe('Location', () => {
     }
   });
 
-  it('isValidLocation matches the fixtures', () => {
-    for (const [text, valid] of fixtures.isValidLocation) {
-      expect(Location.isValidLocation(text), `isValidLocation(${JSON.stringify(text)})`).to.equal(valid);
+  // The ported fixture accepts 60 minutes and 60 seconds. Check geographic bounds separately.
+  it('accepts valid coordinates at the equator, poles and date line', () => {
+    for (const latitude of ['000000', '300345', '895959', '900000']) {
+      for (const longitude of ['0000000', '0311459', '0995959', '1795959', '1800000']) {
+        for (const ns of ['N', 'S']) {
+          for (const ew of ['E', 'W']) {
+            const text = `${latitude}${ns} ${longitude}${ew}`;
+            expect(Location.isValidLocation(text), text).to.equal(true);
+          }
+        }
+      }
     }
+  });
+
+  it('limits every minute and second field to 0–59', () => {
+    const cairo = '300345N 0311459E';
+    for (const position of [2, 4, 11, 13]) {
+      for (let value = 0; value < 100; value++) {
+        const text = cairo.slice(0, position) + String(value).padStart(2, '0') + cairo.slice(position + 2);
+        expect(Location.isValidLocation(text), text).to.equal(value < 60);
+      }
+    }
+    expect(Location.isValidLocation('605959S 0596060E')).to.equal(false);
+  });
+
+  it('limits latitude to 90 degrees and longitude to 180 degrees', () => {
+    for (let degrees = 0; degrees < 100; degrees++) {
+      const latitude = `${String(degrees).padStart(2, '0')}0000`;
+      for (const hemisphere of ['N', 'S']) {
+        const text = `${latitude}${hemisphere} 0311459E`;
+        expect(Location.isValidLocation(text), text).to.equal(degrees <= 90);
+      }
+    }
+    for (let degrees = 0; degrees < 1000; degrees++) {
+      const longitude = `${String(degrees).padStart(3, '0')}0000`;
+      for (const hemisphere of ['E', 'W']) {
+        const text = `300345N ${longitude}${hemisphere}`;
+        expect(Location.isValidLocation(text), text).to.equal(degrees <= 180);
+      }
+    }
+  });
+
+  it('rejects nonzero minutes or seconds beyond a pole or the date line', () => {
+    for (const text of [
+      '900001N 0311459E',
+      '900100S 0311459E',
+      '905959N 0311459E',
+      '300345N 1800001E',
+      '300345S 1800100W',
+      '300345N 1805959W',
+    ])
+      expect(Location.isValidLocation(text), text).to.equal(false);
+  });
+
+  it('requires the canonical coordinate format', () => {
+    for (const text of [
+      '',
+      '300345n 0311459E',
+      '300345N 0311459e',
+      '300345N0311459E',
+      '300345N  0311459E',
+      '300345N\t0311459E',
+      '300345N 0311459E\n',
+      ' 300345N 0311459E',
+      '300345N 0311459E ',
+      '300345N 031459E',
+      '300345E 0311459N',
+      '300345N 03114.9E',
+      '300345N 0311459Eextra',
+    ])
+      expect(Location.isValidLocation(text), JSON.stringify(text)).to.equal(false);
   });
 
   it('constructor', () => {

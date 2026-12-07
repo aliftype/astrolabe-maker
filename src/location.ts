@@ -175,8 +175,7 @@ export class Location {
   }
 
   static isValidLocation(locationIn: string): boolean {
-    const regex =
-      /^([0-8][0-9]|[9][0])([0-5][0-9]|[6][0])([0-5][0-9]|[6][0])[NS] ([0][0-9][0-9]|[0-1][0-8][0-9]|[1][8][0])([0-5][0-9]|[6][0])([0-5][0-9]|[6][0])[EW]$/;
+    const regex = /^(?:[0-8]\d|90)[0-5]\d[0-5]\d[NS] (?:0\d{2}|1[0-7]\d|180)[0-5]\d[0-5]\d[EW]$/;
     // first check format
     if (!regex.test(locationIn)) {
       return false;
