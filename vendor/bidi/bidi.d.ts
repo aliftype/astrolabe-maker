@@ -7,11 +7,19 @@
  */
 export function bidiRuns(text: string, base_level?: number | null): Uint32Array;
 
+/**
+ * Returns logical script runs as start, end and ISO 15924 tag, with offsets in UTF-16 code units.
+ * The tag packs its four ASCII bytes into a big-endian u32. Common-only text uses Zyyy.
+ * Common and Inherited characters follow their surrounding script; paired punctuation follows its opener.
+ */
+export function scriptRuns(text: string): Uint32Array;
+
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly bidiRuns: (a: number, b: number, c: number) => [number, number];
+    readonly scriptRuns: (a: number, b: number) => [number, number];
     readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;

@@ -1,4 +1,4 @@
-import { bidiRuns } from 'bidi';
+import { bidiRuns, scriptRuns } from 'bidi';
 import * as hb from 'harfbuzzjs';
 
 import { type FontFace, type FontFamily, hbFace } from './font.ts';
@@ -58,13 +58,14 @@ function splitSettings(settings: string): string[] {
 /** Shaped glyph in its own font's units. */
 type ShapedGlyph = hb.GlyphInfo & hb.GlyphPosition & { face: ShapingFont; run: TextRun };
 
-/** A part of a text in one direction, in UTF-16 code units; the rest of the text is its context. */
+/** Run of one direction and script, with UTF-16 offsets into the full text. */
 interface TextRun {
   text: string;
   start: number;
   end: number;
   isRtl: boolean;
   lang: string;
+  script?: string;
 }
 
 /** Reopen each contour by removing the closing line and Z command added by HarfBuzz. */
@@ -119,17 +120,38 @@ function shapingFont(face: FontFace): ShapingFont {
 const buffer = new hb.Buffer();
 
 /**
- * Returns the text's glyphs in visual order. Each run of one direction is shaped with the rest of the
- * text as context, so the glyphs' clusters are offsets into the whole text.
+ * Shape each run with the full text as context to keep cluster offsets relative to the original string. Return glyphs
+ * in visual order.
  */
 function shapeGlyphs(font: FontFamily, text: string, { direction, lang }: TextContext): ShapedGlyph[] {
   const baseLevel = direction === 'inherit' ? undefined : Number(direction === 'rtl');
   const runs = bidiRuns(text, baseLevel);
+  const scripts = scriptRuns(text);
   const glyphs: ShapedGlyph[] = [];
   for (let i = 0; i < runs.length; i += 3) {
     const isRtl = runs[i + 2] % 2 === 1;
-    const part = { text, start: runs[i], end: runs[i + 1], isRtl, lang };
-    glyphs.push(...shapeDigitsApart(part, font));
+    // BiDi runs arrive in visual order, so find the first overlapping script run by its logical position.
+    let low = 0;
+    let high = scripts.length / 3;
+    while (low < high) {
+      const middle = Math.floor((low + high) / 2);
+      if (scripts[middle * 3 + 1] <= runs[i]) low = middle + 1;
+      else high = middle;
+    }
+    const parts: TextRun[] = [];
+    for (let j = low * 3; j < scripts.length && scripts[j] < runs[i + 1]; j += 3) {
+      const tag = scripts[j + 2];
+      parts.push({
+        text,
+        start: Math.max(runs[i], scripts[j]),
+        end: Math.min(runs[i + 1], scripts[j + 1]),
+        isRtl,
+        lang,
+        script: String.fromCharCode(tag >>> 24, (tag >>> 16) & 0xff, (tag >>> 8) & 0xff, tag & 0xff),
+      });
+    }
+    if (isRtl) parts.reverse();
+    for (const part of parts) glyphs.push(...shapeDigitsApart(part, font));
   }
   return glyphs;
 }
@@ -175,10 +197,11 @@ function shapeRun(run: TextRun, face: FontFace, fallbacks: readonly FontFace[], 
 
 /** Shape the run without fallback and return glyphs in visual order. */
 function shapeInFace(run: TextRun, face: ShapingFont): ShapedGlyph[] {
-  const { text, start, end, isRtl, lang } = run;
+  const { text, start, end, isRtl, lang, script } = run;
   buffer.reset();
   buffer.addText(text, start, end - start);
   buffer.guessSegmentProperties();
+  if (script) buffer.setScript(script);
   buffer.setDirection(isRtl ? hb.Direction.RTL : hb.Direction.LTR);
   if (lang !== 'inherit') buffer.setLanguage(lang);
   hb.shape(face.font, buffer, face.features);

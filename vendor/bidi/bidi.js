@@ -16,6 +16,22 @@ export function bidiRuns(text, base_level) {
     wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
     return v3;
 }
+
+/**
+ * Returns logical script runs as start, end and ISO 15924 tag, with offsets in UTF-16 code units.
+ * The tag packs its four ASCII bytes into a big-endian u32. Common-only text uses Zyyy.
+ * Common and Inherited characters follow their surrounding script; paired punctuation follows its opener.
+ * @param {string} text
+ * @returns {Uint32Array}
+ */
+export function scriptRuns(text) {
+    const ptr0 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.scriptRuns(ptr0, len0);
+    var v2 = getArrayU32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v2;
+}
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
