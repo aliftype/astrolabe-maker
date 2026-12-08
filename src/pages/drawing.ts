@@ -1,4 +1,4 @@
-import { linesIn, strokeOutline, subtract, unite } from 'pathops';
+import { intersect, linesIn, strokeOutline, subtract, unite } from 'pathops';
 import svgpath from 'svgpath';
 
 import type { PaperSize, PartDrawing, ReteDrawing } from '../astrolabe.ts';
@@ -88,6 +88,7 @@ const INHERITED_DEFAULTS = {
   fill: 'black',
   stroke: 'none',
   'fill-rule': 'nonzero',
+  'clip-rule': 'nonzero',
   'fill-opacity': '1',
   'stroke-opacity': '1',
   'stroke-width': '1',
@@ -122,12 +123,69 @@ function isTransparent(opacity: string | null): boolean {
   return !!value && Number(value.replace(/%$/, '')) <= 0;
 }
 
+/** Resolves an element's own clip; only an explicit inherit takes the parent's value. */
+function clipOf(element: Element, parents?: ReadonlyMap<Node, Node>): string | null {
+  for (
+    let current: Node | null = element;
+    current?.nodeType === element.ELEMENT_NODE;
+    current = parents?.get(current) ?? current.parentNode
+  ) {
+    const value = styleOf(current as Element, 'clip-path')?.trim();
+    if (!value || ['none', 'initial', 'unset'].includes(value.toLowerCase())) return null;
+    if (value.toLowerCase() !== 'inherit') return value;
+  }
+  return null;
+}
+
+/** Returns the unpainted silhouette of a clipping shape, in its own coordinates. */
+function clipShape(element: Element): string {
+  const number = (name: string) => {
+    const value = Number(element.getAttribute(name) ?? 0);
+    if (!Number.isFinite(value)) throw new Error(`The ${name} of a clipping shape must be a finite number`);
+    return value;
+  };
+  switch (element.localName) {
+    case 'path':
+      return element.getAttribute('d') ?? '';
+    case 'rect': {
+      const [x, y, width, height] = ['x', 'y', 'width', 'height'].map(number);
+      if (width <= 0 || height <= 0) return '';
+      const rx = Math.min(width / 2, Math.max(0, number(element.hasAttribute('rx') ? 'rx' : 'ry')));
+      const ry = Math.min(height / 2, Math.max(0, number(element.hasAttribute('ry') ? 'ry' : 'rx')));
+      if (!rx || !ry) return `M${x} ${y}h${width}v${height}h${-width}Z`;
+      return (
+        `M${x + rx} ${y}h${width - 2 * rx}a${rx} ${ry} 0 0 1 ${rx} ${ry}` +
+        `v${height - 2 * ry}a${rx} ${ry} 0 0 1 ${-rx} ${ry}` +
+        `h${2 * rx - width}a${rx} ${ry} 0 0 1 ${-rx} ${-ry}` +
+        `v${2 * ry - height}a${rx} ${ry} 0 0 1 ${rx} ${-ry}Z`
+      );
+    }
+    case 'circle':
+    case 'ellipse': {
+      const [cx, cy] = ['cx', 'cy'].map(number);
+      const rx = number(element.localName === 'circle' ? 'r' : 'rx');
+      const ry = number(element.localName === 'circle' ? 'r' : 'ry');
+      return rx > 0 && ry > 0 ? `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0Z` : '';
+    }
+    case 'polygon':
+    case 'polyline': {
+      const points = element.getAttribute('points')?.trim();
+      return points ? `M${points}Z` : '';
+    }
+    case 'line':
+      return '';
+    default:
+      throw new Error(`Convert ${element.localName} elements in clipping paths to paths`);
+  }
+}
+
 /**
  * Read template coordinates in points from the reference circle's centre. Combine non-black fills and strokes into
  * the outline. Black fills engrave areas and black strokes engrave lines. Later shapes cover earlier engravings.
  *
  * Identify parts and stars by ID, falling back to SVG titles for stars. Inherit paint from enclosing groups and the
- * SVG root. Skip hidden artwork but keep hidden guides. Apply each local clone's transforms and inherited paint.
+ * SVG root. Skip hidden artwork but keep hidden guides. Apply each local clone's transforms and inherited paint. Clip
+ * outlines and engravings in the owner's coordinates.
  */
 function readDrawing(
   drawing: Document,
@@ -136,6 +194,24 @@ function readDrawing(
 ): PartDrawing & { shapes: string[]; lines: Map<string, string> } {
   if (drawing.documentElement?.localName !== 'svg' || drawing.getElementsByTagName('parsererror').length) {
     throw new Error('Invalid SVG file');
+  }
+  // Stylesheets anywhere in the document can change the imported shapes, including rules inside defs.
+  const hasStylesheet = [...drawing.getElementsByTagName('*')].some((element) => {
+    const html = element.namespaceURI === 'http://www.w3.org/1999/xhtml';
+    return (
+      ((html || element.namespaceURI === 'http://www.w3.org/2000/svg') &&
+        element.localName === 'style' &&
+        !!element.textContent?.trim()) ||
+      (html &&
+        element.localName === 'link' &&
+        (element.getAttribute('rel') ?? '').toLowerCase().split(/\s+/).includes('stylesheet'))
+    );
+  });
+  const hasExternalStylesheet = [...drawing.childNodes].some(
+    (node) => node.nodeType === node.PROCESSING_INSTRUCTION_NODE && node.nodeName === 'xml-stylesheet',
+  );
+  if (hasStylesheet || hasExternalStylesheet) {
+    throw new Error('Stylesheets are not supported. Apply styles directly to the SVG elements before importing');
   }
   // Shape fill and stroke outlines, engravings with the number of preceding shapes, and name lines, in drawing units.
   const shapes: string[] = [];
@@ -149,6 +225,60 @@ function readDrawing(
   const inherited = (element: Element, property: keyof typeof INHERITED_DEFAULTS) =>
     inheritedStyle(element, property, parents);
   const active = new Set<Element>();
+  const clipRegions = new Map<Element, string>();
+  const activeClips = new Set<Element>();
+  // Clip children contribute their silhouettes, regardless of their fill, stroke or opacity.
+  const readClip = (value: string, transform: string): string => {
+    const reference = /^url\(\s*(?:"#([^"]+)"|'#([^']+)'|#([^\s)]+))\s*\)$/i.exec(value);
+    if (!reference) throw new Error('Expected a local clipPath reference');
+    const id = reference[1] ?? reference[2] ?? reference[3];
+    const element = drawing.getElementById(id);
+    if (!element || element.namespaceURI !== 'http://www.w3.org/2000/svg' || element.localName !== 'clipPath') {
+      throw new Error(`Missing clipping path ${id}`);
+    }
+    if (activeClips.has(element)) throw new Error(`Circular reference in clipping path ${id}`);
+    if (!clipRegions.has(element)) {
+      const units = element.getAttribute('clipPathUnits');
+      if (units && units !== 'userSpaceOnUse') {
+        throw new Error(`Use userSpaceOnUse for clipping path ${id}`);
+      }
+      activeClips.add(element);
+      try {
+        let region = '';
+        for (let node = element.firstChild; node; node = node.nextSibling) {
+          if (node.nodeType !== node.ELEMENT_NODE) continue;
+          const child = node as Element;
+          if (child.namespaceURI !== 'http://www.w3.org/2000/svg') continue;
+          if (['title', 'desc', 'metadata'].includes(child.localName)) continue;
+          if (
+            styleOf(child, 'display')?.trim().toLowerCase() === 'none' ||
+            inheritedStyle(child, 'visibility').toLowerCase() !== 'visible'
+          )
+            continue;
+          const childTransform = child.getAttribute('transform') ?? '';
+          let data = svgpath(
+            unite(clipShape(child), inheritedStyle(child, 'clip-rule').toLowerCase() === 'evenodd', '', false),
+          )
+            .transform(childTransform)
+            .toString();
+          const childClip = clipOf(child);
+          if (childClip) data = intersect(data, false, readClip(childClip, childTransform), false);
+          region = unite(region, false, data, false);
+        }
+        const ownClip = clipOf(element);
+        if (ownClip) region = intersect(region, false, readClip(ownClip, ''), false);
+        clipRegions.set(
+          element,
+          svgpath(region)
+            .transform(element.getAttribute('transform') ?? '')
+            .toString(),
+        );
+      } finally {
+        activeClips.delete(element);
+      }
+    }
+    return svgpath(clipRegions.get(element)!).transform(transform).toString();
+  };
   // Apply the enclosing transforms and track the part or Names group.
   const read = (
     element: Element,
@@ -157,6 +287,7 @@ function readDrawing(
     hidden: boolean,
     instance = false,
     instanceLabel: string | null = null,
+    outerClip: () => string | null = () => null,
   ) => {
     const transforms = `${outer} ${element.getAttribute('transform') ?? ''}`;
     // Display and opacity affect the whole subtree. Check visibility on each shape.
@@ -164,6 +295,21 @@ function readDrawing(
       styleOf(element, 'display')?.trim().toLowerCase() === 'none' || isTransparent(styleOf(element, 'opacity'));
     const [id, label] = [element.getAttribute('id'), instanceLabel ?? drawingLabel(element)];
     const number = (name: string) => Number(element.getAttribute(name) ?? 0);
+    const ownClip = clipOf(element, parents);
+    let region: string | null | undefined;
+    // Resolve clips only for imported paint, so unused definitions and guides remain harmless.
+    const getClip = ownClip
+      ? () => {
+          if (region === undefined) {
+            const outerRegion = outerClip();
+            const transform =
+              element.localName === 'use' ? `${transforms} translate(${number('x')} ${number('y')})` : transforms;
+            region = readClip(ownClip, transform);
+            if (outerRegion !== null) region = intersect(region, false, outerRegion, false);
+          }
+          return region;
+        }
+      : outerClip;
     if (!instance && element.localName === 'circle' && id === edgeId) {
       // Transform the reference along with the paths, keeping its centre and radius in the same coordinates.
       const points: number[][] = [];
@@ -199,7 +345,8 @@ function readDrawing(
       active.add(element);
       try {
         for (let child = element.firstChild; child; child = child.nextSibling) {
-          if (child.nodeType === child.ELEMENT_NODE) read(child as Element, transforms, inner, hidden, instance);
+          if (child.nodeType === child.ELEMENT_NODE)
+            read(child as Element, transforms, inner, hidden, instance, null, getClip);
         }
       } finally {
         active.delete(element);
@@ -232,7 +379,7 @@ function readDrawing(
       try {
         // Apply the source transform first, then x/y, then the use transform.
         const name = layer === NAMES_LAYER && target.localName !== 'g' ? label : null;
-        read(target, `${transforms} translate(${x} ${y})`, layer, hidden, true, name);
+        read(target, `${transforms} translate(${x} ${y})`, layer, hidden, true, name, getClip);
       } finally {
         parents.delete(target);
         active.delete(element);
@@ -250,6 +397,8 @@ function readDrawing(
       const fill = isTransparent(inherited(element, 'fill-opacity')) ? 'none' : inherited(element, 'fill');
       const stroke = isTransparent(inherited(element, 'stroke-opacity')) ? 'none' : inherited(element, 'stroke');
       if (fill === 'none' && stroke === 'none') return;
+      const clip = getClip();
+      const clipped = (data: string) => (clip === null ? data : intersect(data, false, clip, false));
       if (number('rx') || number('ry')) throw new Error(`The rectangle ${id} has round corners`);
       const [x, y, width, height] = [number('x'), number('y'), number('width'), number('height')];
       const shape =
@@ -258,7 +407,7 @@ function readDrawing(
         .transform(transforms)
         .toString();
       if (fill !== 'none') {
-        const filled = unite(data, inherited(element, 'fill-rule') === 'evenodd', '', false);
+        const filled = clipped(unite(data, inherited(element, 'fill-rule') === 'evenodd', '', false));
         if (isBlack(fill)) engravedAreas.push({ data: filled, shapesBefore: shapes.length });
         else shapes.push(filled);
       }
@@ -266,7 +415,11 @@ function readDrawing(
         const [cap, join] = [inherited(element, 'stroke-linecap'), inherited(element, 'stroke-linejoin')];
         if (cap !== 'butt' || join !== 'miter')
           throw new Error(`Unsupported stroke of ${id} (linecap ${cap}, linejoin ${join})`);
-        if (isBlack(stroke)) engravedLines.push({ data, shapesBefore: shapes.length });
+        if (isBlack(stroke))
+          engravedLines.push({
+            data: clip === null ? data : linesIn(data, clip, true, false, true),
+            shapesBefore: shapes.length,
+          });
         else {
           const width = Number(inherited(element, 'stroke-width'));
           const limit = Number(inherited(element, 'stroke-miterlimit'));
@@ -274,7 +427,7 @@ function readDrawing(
           const outline = svgpath(strokeOutline(shape ?? '', width, limit))
             .transform(transforms)
             .toString();
-          shapes.push(unite(outline, false, '', false));
+          shapes.push(clipped(unite(outline, false, '', false)));
         }
       }
     }
