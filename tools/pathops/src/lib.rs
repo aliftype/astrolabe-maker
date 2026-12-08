@@ -354,7 +354,17 @@ pub fn stroke_outline(lines: &str, width: f64, miter_limit: f64) -> Result<Strin
 #[wasm_bindgen]
 pub fn dashes(lines: &str, pattern: &[f64], offset: f64) -> Result<String, JsError> {
     let lines = BezPath::from_svg(lines)?;
-    Ok(BezPath::from_iter(kurbo::dash(lines.iter(), offset, pattern)).to_svg())
+    let mut result = BezPath::new();
+    // Tiny dash lengths can produce excessive output or stop advancing at floating-point precision.
+    for (index, element) in kurbo::dash(lines.iter(), offset, pattern).enumerate() {
+        if index == 100_000 {
+            return Err(JsError::new(
+                "The dash pattern produces too many path segments",
+            ));
+        }
+        result.push(element);
+    }
+    Ok(result.to_svg())
 }
 
 /// Approximate each curve with straight segments within the given tolerance.

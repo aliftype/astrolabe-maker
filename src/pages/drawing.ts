@@ -1,4 +1,4 @@
-import { intersect, linesIn, strokeOutline, subtract, unite } from 'pathops';
+import { dashes, intersect, linesIn, strokeOutline, subtract, unite } from 'pathops';
 import svgpath from 'svgpath';
 
 import type { PaperSize, PartDrawing, ReteDrawing } from '../astrolabe.ts';
@@ -96,6 +96,8 @@ const INHERITED_DEFAULTS = {
   'stroke-linecap': 'butt',
   'stroke-linejoin': 'miter',
   'stroke-miterlimit': '4',
+  'stroke-dasharray': 'none',
+  'stroke-dashoffset': '0',
   visibility: 'visible',
 };
 
@@ -277,6 +279,37 @@ function readDrawing(
     if (isTransparent(inherited(element, `${property}-opacity`))) return 'none';
     const color = inherited(element, property);
     return paintKind(color.toLowerCase() === 'currentcolor' ? inherited(element, 'color') : color);
+  };
+  // Dash lengths are measured before transforms, just like stroke width.
+  const dashed = (element: Element, shape: string): string => {
+    const value = inherited(element, 'stroke-dasharray');
+    if (value.toLowerCase() === 'none') return shape;
+    const units: Record<string, number> = {
+      '': 1,
+      px: 1,
+      pt: 96 / 72,
+      pc: 16,
+      in: 96,
+      cm: 96 / 2.54,
+      mm: 96 / 25.4,
+      q: 96 / 101.6,
+    };
+    const length = (value: string) => {
+      const match = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)([a-z]*)$/i.exec(value);
+      const amount = match ? Number(match[1]) * units[match[2].toLowerCase()] : NaN;
+      if (!Number.isFinite(amount)) throw new Error('Use numbers or absolute units for dash lengths and offsets');
+      return amount;
+    };
+    let pattern = value.split(/\s*,\s*|\s+/).map(length);
+    if (pattern.some((part) => part < 0)) throw new Error('Dash lengths must not be negative');
+    if (pattern.length % 2) pattern = [...pattern, ...pattern];
+    const total = pattern.reduce((sum, part) => sum + part, 0);
+    if (!Number.isFinite(total)) throw new Error('The total dash pattern length must be finite');
+    if (!total) return shape;
+    if (element.hasAttribute('pathLength')) {
+      throw new Error('Convert pathLength dash values to drawing units');
+    }
+    return dashes(shape, pattern, length(inherited(element, 'stroke-dashoffset')));
   };
   const active = new Set<Element>();
   const clipRegions = new Map<Element, string>();
@@ -468,16 +501,18 @@ function readDrawing(
         const [cap, join] = [inherited(element, 'stroke-linecap'), inherited(element, 'stroke-linejoin')];
         if (cap !== 'butt' || join !== 'miter')
           throw new Error(`Unsupported stroke of ${id} (linecap ${cap}, linejoin ${join})`);
-        if (stroke === 'black')
+        const stroked = dashed(element, shape);
+        if (stroke === 'black') {
+          const line = stroked === shape ? data : svgpath(stroked).transform(transforms).toString();
           engravedLines.push({
-            data: clip === null ? data : linesIn(data, clip, true, false, true),
+            data: clip === null ? line : linesIn(line, clip, true, false, true),
             shapesBefore: shapes.length,
           });
-        else {
+        } else {
           const width = Number(inherited(element, 'stroke-width'));
           const limit = Number(inherited(element, 'stroke-miterlimit'));
           // Outline the stroke before transforming it, so stretching or skewing affects its width too.
-          const outline = svgpath(strokeOutline(shape, width, limit))
+          const outline = svgpath(strokeOutline(stroked, width, limit))
             .transform(transforms)
             .toString();
           shapes.push(clipped(unite(outline, false, '', false)));

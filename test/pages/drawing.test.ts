@@ -440,3 +440,146 @@ describe('drawing visibility', () => {
     }
   });
 });
+
+/** Check both position and length to catch lines crossing a dash gap. */
+function expectDashPathNear(actual: string, expected: string, label: string): void {
+  expectPathNear(actual, expected, label);
+  const length = (data: string) =>
+    geometry(data).segments.reduce((sum, [[x0, y0], [x1, y1]]) => sum + Math.hypot(x1 - x0, y1 - y0), 0);
+  expect(length(actual), `${label}: total length`).to.be.closeTo(length(expected), 0.01);
+}
+
+/** Supplies material beneath engravings without covering them. */
+function readDashExample(elements: string, rootAttributes = ''): PartDrawing {
+  return readStrokeExample(`<rect x="-10" y="-10" width="80" height="40" fill="gray"/>${elements}`, rootAttributes);
+}
+
+describe('dashed strokes in imported drawings', () => {
+  it('places engraving dashes before stretching the drawing', () => {
+    const part = readDashExample(`<g transform="scale(2 1)" stroke-dasharray="3, 2" stroke-dashoffset="1">
+      <path d="M0 0H16" fill="none" stroke="black"/>
+    </g>`);
+    expectDashPathNear(part.engravedLines.join(' '), 'M0 0H4M8 0H14M18 0H24M28 0H32', 'stretched dashes');
+  });
+
+  it('outlines each material dash before stretching its width and ends', () => {
+    const part = readStrokeExample(`<path d="M0 0H12" transform="scale(2 1)" fill="none"
+      stroke="gray" stroke-width="2" stroke-dasharray="3 2"/>`);
+    expectDashPathNear(part.outline, 'M0 -1H6V1H0ZM10 -1H16V1H10ZM20 -1H24V1H20Z', 'material dashes');
+  });
+
+  it('inherits inline patterns through use elements and allows a clone to disable them', () => {
+    const part = readDashExample(`
+      <defs><path id="dash-line" d="M0 0H10" fill="none"/></defs>
+      <g stroke="black" style="stroke-dasharray:2,3;stroke-dashoffset:1">
+        <use href="#dash-line" x="10"/>
+        <use href="#dash-line" y="10" stroke-dasharray="none"/>
+      </g>`);
+    expectDashPathNear(part.engravedLines.join(' '), 'M10 0H11M14 0H16M19 0H20M0 10H10', 'cloned dashes');
+  });
+
+  it.each([
+    ['1', 'M0 0H1M4 0H6M9 0H11'],
+    ['-1', 'M1 0H3M6 0H8M11 0H12'],
+  ])('applies offset %s from the start of each subpath', (offset, expected) => {
+    const part = readDashExample(`<path d="M0 0H12M0 5H12" fill="none" stroke="black"
+      stroke-dasharray="2 3" stroke-dashoffset="${offset}"/>`);
+    const second = svgpath(expected).translate(0, 5).toString();
+    expectDashPathNear(part.engravedLines.join(' '), `${expected} ${second}`, 'dash offset');
+  });
+
+  it('repeats odd patterns with alternating dashes and gaps', () => {
+    const part = readDashExample('<path d="M0 0H20" fill="none" stroke="black" stroke-dasharray="2 3 4"/>');
+    expectDashPathNear(part.engravedLines.join(' '), 'M0 0H2M5 0H9M11 0H14M18 0H20', 'odd pattern');
+  });
+
+  it('rejects patterns that would produce excessive geometry', () => {
+    expect(() =>
+      readDashExample('<path d="M0 0H20" fill="none" stroke="black" stroke-dasharray="0.0001 0.0001"/>'),
+    ).to.throw(/dash pattern produces too many/);
+  });
+
+  it.each(['none', '0', '0 0 0', 'initial'])('uses a solid stroke for %s and ignores its unused offset', (pattern) => {
+    const part = readDashExample(`<g stroke-dasharray="2 3"><path d="M0 0H20" fill="none" stroke="black"
+        stroke-dasharray="${pattern}" stroke-dashoffset="10%" pathLength="100"/></g>`);
+    expectDashPathNear(part.engravedLines.join(' '), 'M0 0H20', 'solid stroke');
+  });
+
+  it.each([
+    ['0 4', ''],
+    ['4 0', 'M0 0H20'],
+    ['2 0 0 3', 'M0 0H2M5 0H7M10 0H12M15 0H17'],
+  ])('supports zero entries in %s without adding butt-cap dots', (pattern, expected) => {
+    const part = readDashExample(`<path d="M0 0H20" fill="none" stroke="black" stroke-dasharray="${pattern}"/>`);
+    expectDashPathNear(part.engravedLines.join(' '), expected, 'zero entries');
+  });
+
+  it('preserves a filled shape when its outline is dashed', () => {
+    const part = readStrokeExample('<path d="M0 0H8V4H0Z" fill="gray" stroke="black" stroke-dasharray="3 3"/>');
+    expectDashPathNear(part.outline, 'M0 0H8V4H0Z', 'filled shape');
+    expectDashPathNear(part.engravedLines.join(' '), 'M0 0H3M6 0H8V1M8 4H5M2 4H0V3', 'dashed border');
+  });
+
+  it('clips positioned dashes and lets later shapes cover only their painted parts', () => {
+    const part = readDashExample(`
+      <defs><clipPath id="dash-clip"><rect x="3" y="-1" width="11" height="2"/></clipPath></defs>
+      <path d="M0 0H20" fill="none" stroke="black" stroke-dasharray="2 3" clip-path="url(#dash-clip)"/>
+      <rect x="6" y="-1" width="5" height="2" fill="gray"/>`);
+    expectDashPathNear(part.engravedLines.join(' '), 'M5 0H6M11 0H12', 'clipped and covered dashes');
+  });
+
+  it('leaves earlier engraving visible through gaps in later material strokes', () => {
+    const part = readDashExample(`
+      <path d="M0 0H20" fill="none" stroke="black"/>
+      <path d="M0 0H20" fill="none" stroke="gray" stroke-width="2" stroke-dasharray="2 3"/>`);
+    expectDashPathNear(part.engravedLines.join(' '), 'M2 0H5M7 0H10M12 0H15M17 0H20', 'engraving through gaps');
+  });
+
+  it('ignores dash declarations on hidden shapes and shapes with no visible stroke', () => {
+    const part = readDashExample(`
+      <g stroke-dasharray="not-a-pattern" stroke-dashoffset="not-an-offset">
+        <path d="M0 0H20" fill="none" stroke="black" display="none"/>
+        <path d="M0 0H20" fill="none" stroke="black" visibility="hidden"/>
+        <path d="M0 0H20" fill="none" stroke="black" stroke-opacity="0"/>
+        <path d="M0 0H20" fill="none" stroke="none"/>
+        <path d="M0 0H2V2H0Z" fill="black" stroke="none"/>
+      </g>`);
+    expect(part.engravedLines).to.have.length(0);
+    expectDashPathNear(part.engravedAreas, 'M0 0H2V2H0Z', 'fill without stroke');
+  });
+
+  it.each(['2 -3', 'NaN 3', 'Infinity 3', '2oops 3', '1e308 1e308', '1e308', '1e308in 1'])(
+    'rejects invalid pattern %s before passing it to the geometry library',
+    (pattern) => {
+      expect(() =>
+        readDashExample(`<path d="M0 0H20" fill="none" stroke="black" stroke-dasharray="${pattern}"/>`),
+      ).to.throw(/dash/i);
+    },
+  );
+
+  it.each([
+    ['96px 48px', '48px'],
+    ['72pt 36pt', '36pt'],
+    ['6pc 3pc', '3pc'],
+    ['1in 0.5in', '0.5in'],
+    ['2.54cm 1.27cm', '1.27cm'],
+    ['25.4mm 12.7mm', '12.7mm'],
+    ['101.6q 50.8q', '50.8q'],
+  ])('converts absolute lengths in %s into SVG user units', (pattern, offset) => {
+    const part = readDashExample(`<path d="M0 0H300" fill="none" stroke="black"
+      stroke-dasharray="${pattern}" stroke-dashoffset="${offset}"/>`);
+    expectDashPathNear(part.engravedLines.join(' '), 'M0 0H48M96 0H192M240 0H300', 'absolute lengths');
+  });
+
+  it.each([
+    'stroke-dasharray="10% 5%"',
+    'stroke-dasharray="2em 1em"',
+    'stroke-dasharray="2 3" stroke-dashoffset="10%"',
+    'stroke-dasharray="2 3" stroke-dashoffset="Infinity"',
+    'stroke-dasharray="2 3" pathLength="100"',
+  ])('rejects unsupported or invalid dash measurements in %s', (attributes) => {
+    expect(() => readDashExample(`<path d="M0 0H20" fill="none" stroke="black" ${attributes}/>`)).to.throw(
+      /dash|pathLength/i,
+    );
+  });
+});
