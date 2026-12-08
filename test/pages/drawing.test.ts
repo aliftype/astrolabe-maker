@@ -402,7 +402,7 @@ describe('drawing visibility', () => {
     }
   });
 
-  it('ignores unsupported corners and stroke ends or joins when their paint is hidden', () => {
+  it('omits hidden rounded rectangles and strokes with unsupported ends or joins', () => {
     for (const style of ['display:none', 'visibility:hidden', 'opacity:0']) {
       const part = readStrokeExample(`
         <rect x="0" y="0" width="10" height="10" fill="#b3b3b3"/>

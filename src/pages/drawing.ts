@@ -137,12 +137,20 @@ function clipOf(element: Element, parents?: ReadonlyMap<Node, Node>): string | n
   return null;
 }
 
-/** Returns the unpainted silhouette of a clipping shape, in its own coordinates. */
-function clipShape(element: Element): string {
+const SHAPE_ELEMENTS = new Set(['path', 'rect', 'circle', 'ellipse', 'line', 'polygon', 'polyline']);
+
+/** Returns a shape's path in its own coordinates, preserving open strokes. */
+function shapePath(element: Element): string {
   const number = (name: string) => {
     const value = Number(element.getAttribute(name) ?? 0);
-    if (!Number.isFinite(value)) throw new Error(`The ${name} of a clipping shape must be a finite number`);
+    if (!Number.isFinite(value)) throw new Error(`The ${name} of ${element.localName} must be a finite number`);
     return value;
+  };
+  const radius = (name: string, other: string) => {
+    const value = element.getAttribute(name);
+    if (value && value.trim().toLowerCase() !== 'auto') return number(name);
+    const fallback = element.getAttribute(other);
+    return fallback && fallback.trim().toLowerCase() !== 'auto' ? number(other) : 0;
   };
   switch (element.localName) {
     case 'path':
@@ -150,9 +158,9 @@ function clipShape(element: Element): string {
     case 'rect': {
       const [x, y, width, height] = ['x', 'y', 'width', 'height'].map(number);
       if (width <= 0 || height <= 0) return '';
-      const rx = Math.min(width / 2, Math.max(0, number(element.hasAttribute('rx') ? 'rx' : 'ry')));
-      const ry = Math.min(height / 2, Math.max(0, number(element.hasAttribute('ry') ? 'ry' : 'rx')));
-      if (!rx || !ry) return `M${x} ${y}h${width}v${height}h${-width}Z`;
+      const rx = Math.min(width / 2, Math.max(0, radius('rx', 'ry')));
+      const ry = Math.min(height / 2, Math.max(0, radius('ry', 'rx')));
+      if (!rx || !ry) return `M${x} ${y}h${width}v${height}h${-width}z`;
       return (
         `M${x + rx} ${y}h${width - 2 * rx}a${rx} ${ry} 0 0 1 ${rx} ${ry}` +
         `v${height - 2 * ry}a${rx} ${ry} 0 0 1 ${-rx} ${ry}` +
@@ -163,29 +171,29 @@ function clipShape(element: Element): string {
     case 'circle':
     case 'ellipse': {
       const [cx, cy] = ['cx', 'cy'].map(number);
-      const rx = number(element.localName === 'circle' ? 'r' : 'rx');
-      const ry = number(element.localName === 'circle' ? 'r' : 'ry');
+      const rx = element.localName === 'circle' ? number('r') : radius('rx', 'ry');
+      const ry = element.localName === 'circle' ? number('r') : radius('ry', 'rx');
       return rx > 0 && ry > 0 ? `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0Z` : '';
     }
     case 'polygon':
     case 'polyline': {
       const points = element.getAttribute('points')?.trim();
-      return points ? `M${points}Z` : '';
+      return points ? `M${points}${element.localName === 'polygon' ? 'Z' : ''}` : '';
     }
     case 'line':
-      return '';
+      return `M${number('x1')} ${number('y1')}L${number('x2')} ${number('y2')}`;
     default:
-      throw new Error(`Convert ${element.localName} elements in clipping paths to paths`);
+      throw new Error(`Convert ${element.localName} elements to paths`);
   }
 }
 
 /**
- * Read template coordinates in points from the reference circle's centre. Combine non-black fills and strokes into
- * the outline. Black fills engrave areas and black strokes engrave lines. Later shapes cover earlier engravings.
+ * Read a custom SVG template in points from the reference circle's centre. Non-black fills and strokes form the
+ * outline. Black fills mark engraved areas and black strokes mark lines engraved at the page line width. Later shapes
+ * cover earlier engravings.
  *
- * Identify parts and stars by ID, falling back to SVG titles for stars. Inherit paint from enclosing groups and the
- * SVG root. Skip hidden artwork but keep hidden guides. Apply each local clone's transforms and inherited paint. Clip
- * outlines and engravings in the owner's coordinates.
+ * Identify parts and star labels by ID, falling back to SVG titles for star names. Keep reference circles and label
+ * paths even when hidden.
  */
 function readDrawing(
   drawing: Document,
@@ -257,7 +265,7 @@ function readDrawing(
             continue;
           const childTransform = child.getAttribute('transform') ?? '';
           let data = svgpath(
-            unite(clipShape(child), inheritedStyle(child, 'clip-rule').toLowerCase() === 'evenodd', '', false),
+            unite(shapePath(child), inheritedStyle(child, 'clip-rule').toLowerCase() === 'evenodd', '', false),
           )
             .transform(childTransform)
             .toString();
@@ -310,7 +318,8 @@ function readDrawing(
           return region;
         }
       : outerClip;
-    if (!instance && element.localName === 'circle' && id === edgeId) {
+    if (element.localName === 'circle' && id === edgeId) {
+      if (instance) return;
       // Transform the reference along with the paths, keeping its centre and radius in the same coordinates.
       const points: number[][] = [];
       svgpath('M0 0L1 0L0 1')
@@ -364,7 +373,10 @@ function readDrawing(
       }
       const target = drawing.getElementById(href.slice(1));
       if (!target) throw new Error(`${useName} references missing element ${href}`);
-      if (!['path', 'rect', 'g', 'use'].includes(target.localName)) {
+      const supported =
+        ['path', 'rect', 'g', 'use'].includes(target.localName) ||
+        (layer === shapesLayer && SHAPE_ELEMENTS.has(target.localName));
+      if (!supported) {
         throw new Error(`${useName} references unsupported element ${target.localName}`);
       }
       if (target === element || active.has(target)) {
@@ -392,20 +404,15 @@ function readDrawing(
           .transform(transforms)
           .toString(),
       );
-    } else if (layer === shapesLayer && (element.localName === 'path' || element.localName === 'rect')) {
+    } else if (layer === shapesLayer && SHAPE_ELEMENTS.has(element.localName)) {
       if (hidden || inherited(element, 'visibility').toLowerCase() !== 'visible') return;
       const fill = isTransparent(inherited(element, 'fill-opacity')) ? 'none' : inherited(element, 'fill');
       const stroke = isTransparent(inherited(element, 'stroke-opacity')) ? 'none' : inherited(element, 'stroke');
       if (fill === 'none' && stroke === 'none') return;
       const clip = getClip();
       const clipped = (data: string) => (clip === null ? data : intersect(data, false, clip, false));
-      if (number('rx') || number('ry')) throw new Error(`The rectangle ${id} has round corners`);
-      const [x, y, width, height] = [number('x'), number('y'), number('width'), number('height')];
-      const shape =
-        element.localName === 'rect' ? `M${x} ${y}h${width}v${height}h${-width}z` : element.getAttribute('d');
-      const data = svgpath(shape ?? '')
-        .transform(transforms)
-        .toString();
+      const shape = shapePath(element);
+      const data = svgpath(shape).transform(transforms).toString();
       if (fill !== 'none') {
         const filled = clipped(unite(data, inherited(element, 'fill-rule') === 'evenodd', '', false));
         if (isBlack(fill)) engravedAreas.push({ data: filled, shapesBefore: shapes.length });
@@ -424,7 +431,7 @@ function readDrawing(
           const width = Number(inherited(element, 'stroke-width'));
           const limit = Number(inherited(element, 'stroke-miterlimit'));
           // Outline the stroke before transforming it, so stretching or skewing affects its width too.
-          const outline = svgpath(strokeOutline(shape ?? '', width, limit))
+          const outline = svgpath(strokeOutline(shape, width, limit))
             .transform(transforms)
             .toString();
           shapes.push(clipped(unite(outline, false, '', false)));
