@@ -85,6 +85,7 @@ function styleOf(element: Element, property: string): string | null {
 }
 
 const INHERITED_DEFAULTS = {
+  color: 'black',
   fill: 'black',
   stroke: 'none',
   'fill-rule': 'nonzero',
@@ -112,6 +113,7 @@ function inheritedStyle(
     const value = styleOf(current as Element, property)?.trim();
     const keyword = value?.toLowerCase();
     if (keyword === 'initial') return INHERITED_DEFAULTS[property];
+    if (property === 'color' && keyword === 'currentcolor') continue;
     if (value && keyword !== 'inherit' && keyword !== 'unset') return value;
   }
   return INHERITED_DEFAULTS[property];
@@ -121,6 +123,46 @@ function inheritedStyle(
 function isTransparent(opacity: string | null): boolean {
   const value = opacity?.trim();
   return !!value && Number(value.replace(/%$/, '')) <= 0;
+}
+
+/** Classifies named black, RGB and hex paint as engraving, material, or no paint. */
+function paintKind(value: string): 'black' | 'material' | 'none' {
+  const color = value.trim().toLowerCase();
+  if (color === 'none' || color === 'transparent') return 'none';
+  if (color === 'black') return 'black';
+  const hex = /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/.exec(color)?.[1];
+  if (hex) {
+    const digits = hex.length <= 4 ? [...hex].map((digit) => digit + digit).join('') : hex;
+    if (digits.slice(6) === '00') return 'none';
+    return digits.slice(0, 6) === '000000' ? 'black' : 'material';
+  }
+  const rgb = /^rgba?\((.*)\)$/s.exec(color)?.[1];
+  if (rgb) {
+    const legacy = rgb.includes(',');
+    let channels: string[];
+    let alpha: string;
+    if (legacy) {
+      const parts = rgb.split(',').map((part) => part.trim());
+      channels = parts.slice(0, 3);
+      alpha = parts[3] ?? '1';
+      if (parts.length !== 3 && parts.length !== 4) return 'material';
+      if (channels.some((part) => part.endsWith('%') !== channels[0].endsWith('%'))) return 'material';
+    } else {
+      const parts = rgb.split('/');
+      if (parts.length > 2) return 'material';
+      channels = parts[0].trim().split(/\s+/);
+      alpha = parts[1]?.trim() ?? '1';
+    }
+    const valid = (part: string) =>
+      (!legacy && part === 'none') || /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?%?$/.test(part);
+    if (channels.length === 3 && channels.every(valid) && valid(alpha)) {
+      // Only zero matters here: negative channels and alpha clamp to zero in CSS.
+      const amount = (part: string) => (part === 'none' ? 0 : Number(part.replace(/%$/, '')));
+      if (amount(alpha) <= 0) return 'none';
+      return channels.every((part) => amount(part) <= 0) ? 'black' : 'material';
+    }
+  }
+  return 'material';
 }
 
 /** Resolves an element's own clip; only an explicit inherit takes the parent's value. */
@@ -226,12 +268,16 @@ function readDrawing(
   const engravedAreas: { data: string; shapesBefore: number }[] = [];
   const engravedLines: { data: string; shapesBefore: number }[] = [];
   const lines = new Map<string, string>();
-  const isBlack = (color: string) => /^(#000|#000000|black)$/i.test(color);
   const found: { edge?: { x: number; y: number; radius: number } } = {};
   // A referenced root inherits from its use instance, regardless of its original parents.
   const parents = new Map<Node, Node>();
   const inherited = (element: Element, property: keyof typeof INHERITED_DEFAULTS) =>
     inheritedStyle(element, property, parents);
+  const paint = (element: Element, property: 'fill' | 'stroke') => {
+    if (isTransparent(inherited(element, `${property}-opacity`))) return 'none';
+    const color = inherited(element, property);
+    return paintKind(color.toLowerCase() === 'currentcolor' ? inherited(element, 'color') : color);
+  };
   const active = new Set<Element>();
   const clipRegions = new Map<Element, string>();
   const activeClips = new Set<Element>();
@@ -406,8 +452,8 @@ function readDrawing(
       );
     } else if (layer === shapesLayer && SHAPE_ELEMENTS.has(element.localName)) {
       if (hidden || inherited(element, 'visibility').toLowerCase() !== 'visible') return;
-      const fill = isTransparent(inherited(element, 'fill-opacity')) ? 'none' : inherited(element, 'fill');
-      const stroke = isTransparent(inherited(element, 'stroke-opacity')) ? 'none' : inherited(element, 'stroke');
+      const fill = paint(element, 'fill');
+      const stroke = paint(element, 'stroke');
       if (fill === 'none' && stroke === 'none') return;
       const clip = getClip();
       const clipped = (data: string) => (clip === null ? data : intersect(data, false, clip, false));
@@ -415,14 +461,14 @@ function readDrawing(
       const data = svgpath(shape).transform(transforms).toString();
       if (fill !== 'none') {
         const filled = clipped(unite(data, inherited(element, 'fill-rule') === 'evenodd', '', false));
-        if (isBlack(fill)) engravedAreas.push({ data: filled, shapesBefore: shapes.length });
+        if (fill === 'black') engravedAreas.push({ data: filled, shapesBefore: shapes.length });
         else shapes.push(filled);
       }
       if (stroke !== 'none') {
         const [cap, join] = [inherited(element, 'stroke-linecap'), inherited(element, 'stroke-linejoin')];
         if (cap !== 'butt' || join !== 'miter')
           throw new Error(`Unsupported stroke of ${id} (linecap ${cap}, linejoin ${join})`);
-        if (isBlack(stroke))
+        if (stroke === 'black')
           engravedLines.push({
             data: clip === null ? data : linesIn(data, clip, true, false, true),
             shapesBefore: shapes.length,
