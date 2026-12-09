@@ -69,9 +69,17 @@ function drawingLabel(element: Element): string | null {
   return null;
 }
 
+function validPaintOrder(value: string): boolean {
+  const order = value.trim().toLowerCase();
+  if (['normal', 'initial', 'inherit', 'unset'].includes(order)) return true;
+  const parts = order.split(/\s+/);
+  return parts.every((part) => ['fill', 'stroke', 'markers'].includes(part)) && new Set(parts).size === parts.length;
+}
+
 /** An inline style overrides the corresponding presentation attribute. */
 function styleOf(element: Element, property: string, attributes = true): string | null {
   let value = attributes ? element.getAttribute(property) : null;
+  if (property === 'paint-order' && value !== null && !validPaintOrder(value)) value = null;
   if (property === 'mask-image') value ??= element.getAttribute('mask');
   const marker = ['marker-start', 'marker-mid', 'marker-end'].includes(property);
   if (marker) value ??= element.getAttribute('marker');
@@ -91,6 +99,7 @@ function styleOf(element: Element, property: string, attributes = true): string 
     const isImportant = /!\s*important\s*$/i.test(raw);
     let candidate = raw.replace(/!\s*important\s*$/i, '').trim();
     if (!candidate || (important && !isImportant)) continue;
+    if (property === 'paint-order' && !validPaintOrder(candidate)) continue;
     if (key === 'mask') {
       const mode = /\s+(alpha|luminance|match-source)$/i.exec(candidate);
       if (property === 'mask-mode')
@@ -1130,10 +1139,8 @@ function readDrawing(
           mode.region =
             kind === 'black' ? subtract(mode.region, false, data, false) : unite(mode.region, false, data, false);
       };
-      const paintOrder = mode ? inherited(element, 'paint-order').toLowerCase() : 'normal';
+      const paintOrder = inherited(element, 'paint-order').toLowerCase();
       const order = paintOrder === 'normal' ? [] : paintOrder.split(/\s+/);
-      if (order.some((part) => !['fill', 'stroke', 'markers'].includes(part)) || new Set(order).size !== order.length)
-        throw new Error('A mask paint-order must list fill, stroke or markers at most once each');
       // Unlisted operations follow the specified ones in the default SVG painting order.
       for (const property of new Set([...order, 'fill', 'stroke'])) {
         if (property === 'fill' && fill !== 'none') {

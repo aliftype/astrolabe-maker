@@ -271,6 +271,34 @@ describe('drawing structural strokes', () => {
 });
 
 describe('drawing paint styles', () => {
+  const leaf = '<path d="M0 0Q3 0 6 4Q2 4 0 0Z"';
+  const engravedLeaf = leaf + ' fill="black" stroke="gray" stroke-width="4"/>';
+  const fill = leaf + ' fill="black"/>';
+  const stroke = leaf + ' fill="none" stroke="gray" stroke-width="4"/>';
+
+  it('paints an engraved fill over its material stroke when the group requests stroke first', () => {
+    const strokeFirst = readStrokeExample(stroke + fill);
+    const fillFirst = readStrokeExample(fill + stroke);
+    expect(strokeFirst.engravedAreas).not.to.equal(fillFirst.engravedAreas);
+    expect(readStrokeExample(engravedLeaf)).to.deep.equal(fillFirst);
+    for (const order of ['stroke', 'stroke fill', 'markers stroke fill']) {
+      expect(readStrokeExample(`<g paint-order="${order}">${engravedLeaf}</g>`)).to.deep.equal(strokeFirst);
+    }
+    expect(
+      readStrokeExample(`<g paint-order="stroke"><g style="paint-order:normal">${engravedLeaf}</g></g>`),
+    ).to.deep.equal(fillFirst);
+  });
+
+  it('ignores invalid paint orders when resolving inline and inherited styles', () => {
+    const invalid = '<g paint-order="unknown" style="paint-order:fill fill !important">';
+    expect(readStrokeExample(`<g paint-order="stroke">${invalid}${engravedLeaf}</g></g>`)).to.deep.equal(
+      readStrokeExample(stroke + fill),
+    );
+    expect(readStrokeExample(`<g style="paint-order:stroke;paint-order:unknown">${engravedLeaf}</g>`)).to.deep.equal(
+      readStrokeExample(stroke + fill),
+    );
+  });
+
   it('reads the same foliate rete when its paint styles are moved to enclosing groups', () => {
     const expected = readReteDrawing(parseDrawing(reteSource), astrolabe.plateRadius);
     const drawing = parseDrawing(reteSource);
