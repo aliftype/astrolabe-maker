@@ -510,6 +510,26 @@ describe('dashed strokes in imported drawings', () => {
     expectDashPathNear(part.engravedLines.join(' '), 'M10 0H11M14 0H16M19 0H20M0 10H10', 'cloned dashes');
   });
 
+  it('resolves inherited percentage dashes and offsets in the stroked path’s own viewport', () => {
+    // The inner viewBox has a normalized diagonal of 10, so 20% is 2 and -10% is -1.
+    const part = readDashExample(
+      `<g fill="none" stroke="black" stroke-dasharray="20% 1px" stroke-dashoffset="-10%">
+      <svg width="28" height="4" viewBox="0 0 14 2"><path d="M0 1H14"/></svg>
+    </g>`,
+      'viewBox="0 0 200 100"',
+    );
+    expectDashPathNear(part.engravedLines.join(' '), 'M2 2H6M8 2H12M14 2H18M20 2H24M26 2H28', 'viewport dashes');
+  });
+
+  it('resolves a percentage offset on a material stroke with absolute dash lengths', () => {
+    const part = readStrokeExample(
+      `<path d="M0 0H12" fill="none" stroke="gray" stroke-width="2"
+      stroke-dasharray="2 3" stroke-dashoffset="10%"/>`,
+      'viewBox="0 0 14 2"',
+    );
+    expectPathNear(part.outline, 'M0 -1H1V1H0Z M4 -1H6V1H4Z M9 -1H11V1H9Z', 'material dash offset');
+  });
+
   it.each([
     ['1', 'M0 0H1M4 0H6M9 0H11'],
     ['-1', 'M1 0H3M6 0H8M11 0H12'],
@@ -603,10 +623,17 @@ describe('dashed strokes in imported drawings', () => {
     expectDashPathNear(part.engravedLines.join(' '), 'M0 0H48M96 0H192M240 0H300', 'absolute lengths');
   });
 
+  it.each(['stroke-dasharray="10% 5%"', 'stroke-dasharray="2 3" stroke-dashoffset="10%"'])(
+    'requires a known viewport for %s',
+    (attributes) => {
+      expect(() => readDashExample(`<path d="M0 0H20" fill="none" stroke="black" ${attributes}/>`)).to.throw(
+        /viewport/i,
+      );
+    },
+  );
+
   it.each([
-    'stroke-dasharray="10% 5%"',
     'stroke-dasharray="2em 1em"',
-    'stroke-dasharray="2 3" stroke-dashoffset="10%"',
     'stroke-dasharray="2 3" stroke-dashoffset="Infinity"',
     'stroke-dasharray="2 3" pathLength="100"',
   ])('rejects unsupported or invalid dash measurements in %s', (attributes) => {

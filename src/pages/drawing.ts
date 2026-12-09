@@ -243,7 +243,7 @@ function absoluteLength(value: string): number {
   return match ? Number(match[1]) * units[match[2].toLowerCase()] : NaN;
 }
 
-/** Circle radii and stroke widths use the viewport's normalized diagonal for percentages. */
+/** Resolves a length whose percentage base is the viewport's normalized diagonal. */
 function diagonalLength(value: string, viewportSize?: (axis: number) => number): number {
   if (!value.endsWith('%')) return absoluteLength(value);
   const match = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)%$/i.exec(value);
@@ -631,12 +631,13 @@ function readDrawing(
     };
   };
   // Dash lengths are measured before transforms, just like stroke width.
-  const dashed = (element: Element, shape: string): string => {
+  const dashed = (element: Element, shape: string, viewportSize?: (axis: number) => number): string => {
     const value = inherited(element, 'stroke-dasharray');
     if (value.toLowerCase() === 'none') return shape;
     const length = (value: string) => {
-      const amount = absoluteLength(value);
-      if (!Number.isFinite(amount)) throw new Error('Use numbers or absolute units for dash lengths and offsets');
+      const amount = diagonalLength(value, viewportSize);
+      if (!Number.isFinite(amount))
+        throw new Error('Use numbers, absolute lengths or viewport percentages for dash lengths and offsets');
       return amount;
     };
     let pattern = value.split(/\s*,\s*|\s+/).map(length);
@@ -1145,7 +1146,7 @@ function readDrawing(
           const [cap, join] = [inherited(element, 'stroke-linecap'), inherited(element, 'stroke-linejoin')];
           if (cap !== 'butt' || join !== 'miter')
             throw new Error(`Unsupported stroke of ${id} (linecap ${cap}, linejoin ${join})`);
-          const stroked = dashed(element, shape);
+          const stroked = dashed(element, shape, viewportSize);
           if (stroke === 'black' && !mode) {
             const line = stroked === shape ? data : svgpath(stroked).transform(transform).toString();
             engravedLines.push({
