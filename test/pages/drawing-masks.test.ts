@@ -90,6 +90,12 @@ describe('vector masks in imported drawings', () => {
     );
   });
 
+  it('honours a percentage stroke width when a black line cuts through a white mask', () => {
+    const slit = '<path d="M10 0V20" fill="none" stroke="black" stroke-width="4%"/>';
+    const masked = read(`<g mask="url(#mask)">${material}</g>`, mask(white + slit));
+    same(masked, read(area('M0 0H8V20H0Z M12 0H20V20H12Z')));
+  });
+
   it('outlines white and black mask strokes before combining them with fills', () => {
     const definitions = mask(white + '<path d="M10 0V20" fill="none" stroke="black" stroke-width="4"/>');
     same(read(`<g mask="url(#mask)">${material}</g>`, definitions), read(area('M0 0H8V20H0Z M12 0H20V20H12Z')));

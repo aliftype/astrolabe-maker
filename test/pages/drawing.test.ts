@@ -174,6 +174,38 @@ function readStrokeExample(elements: string, rootAttributes = ''): PartDrawing {
 }
 
 describe('drawing structural strokes', () => {
+  it('preserves material stroke widths written in absolute units', () => {
+    for (const width of ['4px', '3pt']) {
+      const part = readStrokeExample(`<g style="stroke-width:${width}" transform="scale(1 2)">
+        <path d="M0 3H10" fill="none" stroke="gray"/></g>`);
+      expectPathNear(part.outline, 'M0 2H10V10H0Z', width);
+    }
+  });
+
+  it('resolves inherited percentage widths in the viewport of the stroked path', () => {
+    const path = '<path d="M2 3H12" stroke="gray" fill="none"/>';
+    const drawing = (width: string) =>
+      readStrokeExample(
+        `<g stroke-width="${width}">
+      <svg width="60" height="80" viewBox="0 0 30 40">${path}</svg></g>`,
+        'viewBox="0 0 200 100"',
+      );
+    expect(drawing('10%')).to.deep.equal(drawing(String(5 / Math.SQRT2)));
+  });
+
+  it('skips zero-width engravings and material strokes while keeping the fill', () => {
+    const fill = '<rect width="20" height="10" fill="gray"/>';
+    const invisible = '<path d="M0 5H20" fill="none" stroke="black" stroke-width="0px"/>';
+    const filled = '<rect width="20" height="10" fill="gray" stroke="red" stroke-width="0%" stroke-linecap="round"/>';
+    expect(readStrokeExample(filled + invisible)).to.deep.equal(readStrokeExample(fill));
+  });
+
+  it('reports an unsupported width on a visible material stroke', () => {
+    expect(() => readStrokeExample('<path d="M2 3H12" stroke="gray" fill="none" stroke-width="1em"/>')).to.throw(
+      /stroke.width/i,
+    );
+  });
+
   it('scales horizontal and vertical stroke widths by their respective dimensions', () => {
     const part = readStrokeExample(`<g transform="scale(2 1)">
       <path d="M0 0H10" fill="none" stroke="#b3b3b3" stroke-width="2"/>

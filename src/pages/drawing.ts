@@ -243,6 +243,18 @@ function absoluteLength(value: string): number {
   return match ? Number(match[1]) * units[match[2].toLowerCase()] : NaN;
 }
 
+/** Circle radii and stroke widths use the viewport's normalized diagonal for percentages. */
+function diagonalLength(value: string, viewportSize?: (axis: number) => number): number {
+  if (!value.endsWith('%')) return absoluteLength(value);
+  const match = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)%$/i.exec(value);
+  if (!match) return NaN;
+  const percentage = Number(match[1]);
+  if (percentage === 0) return 0;
+  if (!viewportSize) return NaN;
+  const diagonal = Math.hypot(viewportSize(0), viewportSize(1)) / Math.SQRT2;
+  return (percentage * diagonal) / 100;
+}
+
 /** Converts supported CSS transform functions to SVG's unitless 2D syntax. */
 function cssTransform(value: string, size: (axis: number) => number): string {
   const number = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?$/i;
@@ -339,14 +351,12 @@ function geometryLength(
   parents?: ReadonlyMap<Node, Node>,
 ): number {
   const raw = geometryStyle(element, name, parents)?.trim() ?? '0';
-  let value = raw === 'auto' && ['width', 'height'].includes(name) ? 0 : absoluteLength(raw);
-  if (raw.endsWith('%')) {
-    const base =
-      name === 'r'
-        ? Math.hypot(viewportSize?.(0) ?? NaN, viewportSize?.(1) ?? NaN) / Math.SQRT2
-        : viewportSize?.(['y', 'cy', 'y1', 'y2', 'height', 'ry'].includes(name) ? 1 : 0);
+  let value: number;
+  if (name === 'r') value = diagonalLength(raw, viewportSize);
+  else if (raw.endsWith('%')) {
+    const base = viewportSize?.(['y', 'cy', 'y1', 'y2', 'height', 'ry'].includes(name) ? 1 : 0);
     value = (Number(raw.slice(0, -1)) * (base ?? NaN)) / 100;
-  }
+  } else value = raw === 'auto' && ['width', 'height'].includes(name) ? 0 : absoluteLength(raw);
   if (!Number.isFinite(value)) throw new Error(`${element.localName} requires a finite SVG length for ${name}`);
   return value;
 }
@@ -1080,6 +1090,13 @@ function readDrawing(
       if (fill === 'none' && stroke === 'none') return;
       const transform = transforms();
       if (transform === null) return;
+      const width = stroke === 'none' ? 0 : diagonalLength(inherited(element, 'stroke-width'), viewportSize);
+      if (!Number.isFinite(width) || width < 0)
+        throw new Error('Use a nonnegative number, absolute length or viewport percentage for stroke-width');
+      if (width === 0) {
+        stroke = 'none';
+        if (fill === 'none') return;
+      }
       if (mode?.kind === 'mask') {
         for (
           let current: Node | null = element;
@@ -1091,7 +1108,7 @@ function readDrawing(
           if (blend && blend !== 'normal') throw new Error('Blend modes are not supported in masks');
         }
         fill = paint(element, 'fill', mode.type);
-        stroke = paint(element, 'stroke', mode.type);
+        if (stroke !== 'none') stroke = paint(element, 'stroke', mode.type);
         if (stroke !== 'none' && ownStyle(element, 'vector-effect', parents))
           throw new Error('Convert non-scaling strokes in masks to paths');
       }
@@ -1136,13 +1153,9 @@ function readDrawing(
               shapesBefore: shapes.length,
             });
           } else {
-            const width = mode
-              ? absoluteLength(inherited(element, 'stroke-width'))
-              : Number(inherited(element, 'stroke-width'));
             const limit = Number(inherited(element, 'stroke-miterlimit'));
-            if (mode && (!Number.isFinite(width) || width < 0 || !Number.isFinite(limit) || limit < 1))
-              throw new Error('Mask strokes need a finite nonnegative width and a miter limit of at least one');
-            if (mode && width === 0) continue;
+            if (mode && (!Number.isFinite(limit) || limit < 1))
+              throw new Error('Mask strokes require a finite miter limit of at least one');
             // Outline the stroke before transforming it, so stretching or skewing affects its width too.
             const outline = svgpath(strokeOutline(stroked, width, limit))
               .transform(transform)
