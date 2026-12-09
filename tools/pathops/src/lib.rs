@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use kurbo::{
     BezPath, Cap, CubicBez, Join, Line, ParamCurve, ParamCurveNearest, PathEl, PathSeg, Point, QuadBez, Rect, Shape,
-    Stroke, StrokeOpts,
+    Stroke, StrokeOpts, Vec2,
 };
 use linesweeper::topology::{BinaryWindingNumber, Topology};
 use linesweeper::FillRule;
@@ -99,13 +99,18 @@ fn band_of(y: f64) -> i64 {
 /// segments by horizontal band.
 struct Edge {
     tolerance: f64,
+    cut_at_clearance: bool,
     bands: HashMap<i64, Vec<Line>>,
 }
 
 impl Edge {
     /// Build a boundary from closed paths.
-    fn new(region: &BezPath, tolerance: f64) -> Self {
-        let mut edge = Self { tolerance, bands: HashMap::new() };
+    fn new(region: &BezPath, clearance: Option<f64>) -> Self {
+        let mut edge = Self {
+            tolerance: clearance.unwrap_or(ON_EDGE),
+            cut_at_clearance: clearance.is_some_and(|width| width > 0.0),
+            bands: HashMap::new(),
+        };
         edge.add(region);
         edge
     }
@@ -160,6 +165,37 @@ impl Edge {
             }
         }
         winding != 0
+    }
+}
+
+/// Splits a curve at the sides of an edge's clearance strip and at the disks around its endpoints.
+fn clearance_cuts(curve: PathSeg, edge: Line, radius: f64, mut cut: impl FnMut(f64)) {
+    let direction = (edge.p1 - edge.p0).normalize();
+    let normal = Vec2::new(-direction.y, direction.x) * radius;
+    for side in [edge + normal, edge - normal] {
+        for hit in curve.intersect_line(side) {
+            cut(hit.segment_t.clamp(0.0, 1.0));
+        }
+    }
+    // The chord approximates this piece of the engraving to within FLATNESS.
+    let delta = curve.end() - curve.start();
+    let length = delta.hypot();
+    if length == 0.0 {
+        return;
+    }
+    let unit = delta / length;
+    for end in [edge.p0, edge.p1] {
+        let to_end = end - curve.start();
+        let distance = unit.cross(to_end).abs();
+        if distance < radius {
+            let along = unit.dot(to_end);
+            let half = ((radius - distance) * (radius + distance)).sqrt();
+            for t in [(along - half) / length, (along + half) / length] {
+                if (0.0..=1.0).contains(&t) {
+                    cut(t);
+                }
+            }
+        }
     }
 }
 
@@ -242,6 +278,13 @@ fn stretches_in(
         let steps = steps_of(segment);
         for step in 0..steps {
             let (from, to) = (step as f64 / steps as f64, (step + 1) as f64 / steps as f64);
+            if edge.cut_at_clearance {
+                let curve = segment.subsegment(from..to);
+                for piece in edge.near(curve.bounding_box().inflate(edge.tolerance, edge.tolerance)) {
+                    clearance_cuts(curve, piece, edge.tolerance, |t| cuts.push(from + t * (to - from)));
+                }
+                continue;
+            }
             let chord = Line::new(segment.eval(from), segment.eval(to));
             for piece in edge.near(Rect::from_points(chord.p0, chord.p1).inflate(edge.tolerance, edge.tolerance)) {
                 let crossings = PathSeg::Line(chord).intersect_line(piece);
@@ -304,8 +347,10 @@ fn stretches_in(
     stretches
 }
 
-/// Clip to the inside, outside or boundary of a nonzero fill. ON_EDGE accounts for rounding unless a tolerance is
-/// supplied. Apply the minimum length only to cut fragments and keep every nonzero fragment by default.
+/// Clip SVG lines to the inside, outside or boundary of a region using the nonzero fill rule. An explicit tolerance
+/// sets the distance from the edge. The default ON_EDGE absorbs rounding errors at intersections.
+///
+/// The minimum length applies only to cut fragments. By default, keep every nonzero fragment.
 #[wasm_bindgen(js_name = linesIn)]
 pub fn lines_in(
     lines: &str,
@@ -316,7 +361,7 @@ pub fn lines_in(
     tolerance: Option<f64>,
     minimum_length: Option<f64>,
 ) -> Result<String, JsError> {
-    let edge = Edge::new(&BezPath::from_svg(region)?, tolerance.unwrap_or(ON_EDGE));
+    let edge = Edge::new(&BezPath::from_svg(region)?, tolerance);
     let lines = BezPath::from_svg(lines)?;
     let mut result = BezPath::new();
     for (segments, is_closed) in subpaths(&lines) {
@@ -333,7 +378,7 @@ pub fn lines_in(
 #[wasm_bindgen(js_name = linesOnce)]
 pub fn lines_once(lines: &str, before: &str) -> Result<String, JsError> {
     let lines = BezPath::from_svg(lines)?;
-    let (mut drawn, mut result) = (Edge::new(&BezPath::from_svg(before)?, ON_EDGE), BezPath::new());
+    let (mut drawn, mut result) = (Edge::new(&BezPath::from_svg(before)?, None), BezPath::new());
     for (segments, is_closed) in subpaths(&lines) {
         for stretch in stretches_in(segments, is_closed, &drawn, true, true, false, 0.0) {
             drawn.add(&stretch);

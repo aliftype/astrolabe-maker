@@ -277,6 +277,56 @@ describe('laserPage', () => {
     expect(lines.map(([[, y]]) => y)).to.deep.equal([1]);
   });
 
+  it('keeps the length of a shallow engraving that clears the cut edge', () => {
+    const ctx = new GraphicsContext(fonts);
+    part(ctx, 0, 0, 100, 100);
+    ctx.lineWidth = 0.1;
+    line(ctx, 10, 0.01, 90, 0.15);
+    expect(subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"')).to.deep.equal([
+      [
+        [61.429, 0.1],
+        [90, 0.15],
+      ],
+    ]);
+  });
+
+  it('clips a curved engraving at both crossings of the clearance boundary', () => {
+    const kept = linesIn('M10 0.01Q50 0.31 90 0.01', 'M0 0H100V100H0Z', true, false, false, 0.1);
+    const segments: (string | number)[][] = [];
+    svgpath(kept)
+      .abs()
+      .iterate((segment) => {
+        segments.push(segment);
+      });
+    expect(segments.map(([command]) => command)).to.deep.equal(['M', 'Q']);
+    // Along this curve y = 0.01 + 0.6 t(1 - t), so y = 0.1 at x = 50 ± 40√0.4.
+    expect(segments[0][1]).to.be.closeTo(50 - 40 * Math.sqrt(0.4), 1e-6);
+    expect(segments[1][3]).to.be.closeTo(50 + 40 * Math.sqrt(0.4), 1e-6);
+    expect(segments[0][2]).to.be.closeTo(0.1, 1e-6);
+    expect(segments[1][4]).to.be.closeTo(0.1, 1e-6);
+  });
+
+  it('keeps one line width of clearance around the corners of a cutout', () => {
+    const ctx = new GraphicsContext(fonts);
+    ctx.beginPath();
+    rectangle(ctx, 0, 0, 100, 40);
+    rectangle(ctx, 50, 20, 60, 30);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill('evenodd');
+    ctx.lineWidth = 1;
+    line(ctx, 10, 19.4, 90, 19.4);
+    expect(subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"')).to.deep.equal([
+      [
+        [10, 19.4],
+        [49.2, 19.4],
+      ],
+      [
+        [60.8, 19.4],
+        [90, 19.4],
+      ],
+    ]);
+  });
+
   it('engraves overlapping line segments only once', () => {
     const ctx = new GraphicsContext(fonts);
     part(ctx, 0, 0, 100, 20);

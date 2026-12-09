@@ -109,7 +109,8 @@ export function intersect(a, a_is_even_odd, b, b_is_even_odd) {
 /**
  * Returns the SVG path data of the pieces of lines that are in the wanted places: inside a region, outside it, or
  * along its edge. The region is a set of closed paths, filled by the nonzero rule. A point on a line counts as being on
- * the edge when it is within the tolerance, which defaults to ON_EDGE. The optional minimum length applies only to
+ * the edge when it is within the tolerance. An explicit tolerance clips at that distance from the edge. By default,
+ * ON_EDGE accounts for rounding at geometric intersections. The optional minimum length applies only to
  * fragments of cut subpaths; by default, every nonzero fragment is kept.
  * @param {string} lines
  * @param {string} region
