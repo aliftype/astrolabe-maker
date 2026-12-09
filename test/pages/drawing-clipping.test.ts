@@ -61,6 +61,35 @@ describe('clipping in imported drawings', () => {
     same(read(`<g clip-path="url(#crop)">${material}</g>`, definitions), read(area('M0 0H10V20H0Z')));
   });
 
+  it('positions reused clip shapes and resolves the clip rule for each instance', () => {
+    const ring = '<path id="ring" d="M0 0H8V8H0Z M2 2H6V6H2Z" transform="translate(1 1)"/>';
+    const clip = `<clipPath id="crop" xmlns:xlink="http://www.w3.org/1999/xlink">
+      <use xlink:href="#ring" x="1" transform="scale(2 1)" clip-rule="evenodd"/>
+      <use href="#ring" y="10"/></clipPath>`;
+    const input = document(
+      `<g clip-path="url(#crop)">${material}</g>`,
+      `<g display="none" clip-rule="evenodd">${ring}</g>${clip}`,
+    );
+    const original = input.toString();
+    same(readPartDrawing(input, THRONE_LAYER, 10), read(area('M4 1H20V9H4Z M8 3V7H16V3Z M1 11H9V19H1Z')));
+    expect(input.toString()).to.equal(original);
+  });
+
+  it('uses the referenced shape’s visibility and clips both the shape and its instance', () => {
+    const definitions = `<clipPath id="top"><rect width="20" height="5"/></clipPath>
+      <clipPath id="left"><rect width="4" height="20"/></clipPath>
+      <rect id="tile" width="10" height="10" visibility="visible" clip-path="url(#top)"/>
+      <clipPath id="crop"><use href="#tile" x="5" visibility="hidden" clip-path="url(#left)"/>
+      <use href="#missing" display="none"/><use href="#missing" visibility="hidden"/></clipPath>`;
+    same(read(`<g clip-path="url(#crop)">${material}</g>`, definitions), read(area('M5 0H9V5H5Z')));
+  });
+
+  it('scales a shared clip shape to the owner’s bounds', () => {
+    const definitions = `<rect id="half" width=".5" height="1"/>
+      <clipPath id="crop" clipPathUnits="objectBoundingBox"><use href="#half" x=".25"/></clipPath>`;
+    same(read(`<g clip-path="url(#crop)">${material}</g>`, definitions), read(area('M5 0H15V20H5Z')));
+  });
+
   it('composes owner, clipPath and child transforms in their respective coordinate systems', () => {
     const definitions =
       '<clipPath id="crop" transform="translate(1 2)"><rect transform="translate(2 1)" width="4" height="5"/></clipPath>';
@@ -251,6 +280,10 @@ describe('clipping in imported drawings', () => {
       ['inset(0 50% 0 0)', crop],
       ['url(other.svg#crop)', crop],
       ['url(#crop)', '<clipPath id="crop"><text>Cutout</text></clipPath>'],
+      ['url(#crop)', '<clipPath id="crop"><use href="#missing"/></clipPath>'],
+      ['url(#crop)', '<clipPath id="crop"><use href="other.svg#tile"/></clipPath>'],
+      ['url(#crop)', '<clipPath id="crop"><use id="copy" href="#copy"/></clipPath>'],
+      ['url(#crop)', '<g id="tile"><rect width="5" height="5"/></g><clipPath id="crop"><use href="#tile"/></clipPath>'],
       [
         'url(#crop)',
         '<clipPath id="crop" clip-path="url(#again)"><rect width="10" height="10"/></clipPath><clipPath id="again" clip-path="url(#crop)"/>',

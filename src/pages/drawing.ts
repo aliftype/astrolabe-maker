@@ -663,6 +663,7 @@ function readDrawing(
   const active = new Set<Element>();
   type ReadMode =
     | { kind: 'bounds'; root: Element; paths: string[]; active: Set<Element> }
+    | { kind: 'clip'; root: Element; region: string; active: Set<Element> }
     | { kind: 'mask'; root: Element; type: 'alpha' | 'luminance'; region: string; active: Set<Element> };
   const activeMasks = new Set<Element>();
   const activeClips = new Set<Element>();
@@ -804,34 +805,23 @@ function readDrawing(
     activeClips.add(element);
     try {
       const region = inDefinition(() => {
-        let region = '';
+        const clip: ReadMode = { kind: 'clip', root: element, region: '', active: new Set() };
         for (let node = element.firstChild; node; node = node.nextSibling) {
-          if (node.nodeType !== node.ELEMENT_NODE) continue;
-          const child = node as Element;
-          if (child.namespaceURI !== 'http://www.w3.org/2000/svg') continue;
-          if (['title', 'desc', 'metadata'].includes(child.localName)) continue;
-          if (
-            ownStyle(child, 'display', parents)?.toLowerCase() === 'none' ||
-            inherited(child, 'visibility').toLowerCase() !== 'visible'
-          )
-            continue;
-          const childTransform = transformOf(child, viewportSize);
-          let data = svgpath(
-            unite(
-              shapePath(child, viewportSize, parents),
-              inherited(child, 'clip-rule').toLowerCase() === 'evenodd',
-              '',
+          if (node.nodeType === node.ELEMENT_NODE)
+            read(
+              node as Element,
+              () => '',
+              shapesLayer,
               false,
-            ),
-          )
-            .transform(childTransform)
-            .toString();
-          const childClip = ownStyle(child, 'clip-path', parents);
-          if (childClip) data = intersect(data, false, readClip(childClip, child, childTransform, viewportSize), false);
-          region = unite(region, false, data, false);
+              false,
+              null,
+              () => null,
+              viewportSize,
+              clip,
+            );
         }
         // The clipPath transform acts in the owner's coordinates after the bounding-box scale.
-        return svgpath(region)
+        return svgpath(clip.region)
           .transform(`${transform} ${transformOf(element, viewportSize)} ${boxTransform}`)
           .toString();
       });
@@ -943,8 +933,9 @@ function readDrawing(
       const viewport = getViewport();
       return viewport.empty ? null : `${transform} ${viewport.transform}`;
     };
+    const readsPaint = !mode || mode.kind === 'mask';
     const checkFilter = () => {
-      if (mode?.kind !== 'bounds' && !hidden && hasEffect(element, 'filter', mode?.root) && transforms() !== null) {
+      if (readsPaint && !hidden && hasEffect(element, 'filter', mode?.root) && transforms() !== null) {
         throw new Error('Unsupported filter. Remove it or convert its output to paths');
       }
     };
@@ -952,12 +943,20 @@ function readDrawing(
     // Display and opacity affect the whole subtree. Check visibility on each shape.
     hidden ||=
       ownStyle(element, 'display', parents)?.toLowerCase() === 'none' ||
-      (mode?.kind !== 'bounds' && isTransparent(ownStyle(element, 'opacity', parents)));
-    if (mode?.kind === 'bounds' && hidden) return;
+      (readsPaint && isTransparent(ownStyle(element, 'opacity', parents)));
+    if (!readsPaint && hidden) return;
+    if (mode?.kind === 'clip' && element.localName !== 'use' && !SHAPE_ELEMENTS.has(element.localName)) {
+      if (
+        ['title', 'desc', 'metadata'].includes(element.localName) ||
+        inherited(element, 'visibility').toLowerCase() !== 'visible'
+      )
+        return;
+      throw new Error(`Convert ${element.localName} elements to paths`);
+    }
     const [id, label] = [element.getAttribute('id'), instanceLabel ?? drawingLabel(element)];
     const number = (name: string) => geometryLength(element, name, viewportSize, parents);
     const ownClip = ownStyle(element, 'clip-path', parents);
-    const ownMask = ownStyle(element, 'mask-image', parents);
+    const ownMask = readsPaint ? ownStyle(element, 'mask-image', parents) : null;
     let region: string | null | undefined;
     // Resolve clips only for imported paint, so unused definitions and guides remain harmless.
     const getClip =
@@ -1047,11 +1046,18 @@ function readDrawing(
           ? element.getAttribute('href')
           : element.getAttributeNS('http://www.w3.org/1999/xlink', 'href')
       )?.trim();
-      if (!href?.startsWith('#') || href.length === 1) {
-        throw new Error(`${useName} must reference an element in this file`);
+      const targetId = href?.startsWith('#') ? href.slice(1) : '';
+      const target = targetId ? drawing.getElementById(targetId) : null;
+      if (!target) {
+        if (mode?.kind === 'clip' && inherited(element, 'visibility').toLowerCase() !== 'visible') return;
+        if (!targetId) throw new Error(`${useName} must reference an element in this file`);
+        throw new Error(`${useName} references missing element ${href}`);
       }
-      const target = drawing.getElementById(href.slice(1));
-      if (!target) throw new Error(`${useName} references missing element ${href}`);
+      if (
+        mode?.kind === 'clip' &&
+        (target.namespaceURI !== element.namespaceURI || !SHAPE_ELEMENTS.has(target.localName))
+      )
+        throw new Error('A use element in a clipping path must refer directly to an SVG shape');
       const supported =
         ['path', 'rect', 'g', 'a', 'use'].includes(target.localName) ||
         (layer === shapesLayer && SHAPE_ELEMENTS.has(target.localName));
@@ -1100,6 +1106,14 @@ function readDrawing(
       // Filters can create paint even when fill, stroke or visibility suppress the source shape.
       checkFilter();
       if (hidden || inherited(element, 'visibility').toLowerCase() !== 'visible') return;
+      if (mode?.kind === 'clip') {
+        const path = shapePath(element, viewportSize, parents);
+        const silhouette = unite(path, inherited(element, 'clip-rule').toLowerCase() === 'evenodd', '', false);
+        const data = svgpath(silhouette).transform(transforms()!).toString();
+        const clip = getClip();
+        mode.region = unite(mode.region, false, clip === null ? data : intersect(data, false, clip, false), false);
+        return;
+      }
       let fill = paint(element, 'fill');
       let stroke = paint(element, 'stroke');
       if (
