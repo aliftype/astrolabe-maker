@@ -1,0 +1,6 @@
+[toolchain]
+channel = "1.99.0"
+profile = "minimal"
+targets = ["wasm32-unknown-unknown"]
+# With rust-src installed, rustc uses the sysroot paths that tools/update-wasm.js remaps.
+components = ["rust-src"]

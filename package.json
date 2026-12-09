@@ -22,11 +22,11 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc",
-    "update-bidi": "wasm-pack build tools/bidi --release --target web --out-dir ../../vendor/bidi && rm vendor/bidi/.gitignore vendor/bidi/bidi_bg.wasm.d.ts",
+    "update-bidi": "node tools/update-wasm.js bidi",
     "update-cities": "node tools/cities.js",
     "update-expectations": "vitest run test/render.test.ts -u",
     "update-l10n-types": "vitest run test/inscriptions.test.ts -u",
-    "update-pathops": "wasm-pack build tools/pathops --release --target web --out-dir ../../vendor/pathops && rm vendor/pathops/.gitignore vendor/pathops/pathops_bg.wasm.d.ts"
+    "update-pathops": "node tools/update-wasm.js pathops"
   },
   "dependencies": {
     "@fluent/bundle": "^0.19.1",

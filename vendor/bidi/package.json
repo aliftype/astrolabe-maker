@@ -5,11 +5,11 @@
   "version": "1.0.0",
   "license": "GPL-3.0-or-later",
   "files": [
-    "bidi_bg.wasm",
-    "bidi.js",
-    "bidi.d.ts",
     "LICENSE-APACHE",
-    "LICENSE-UNICODE"
+    "LICENSE-UNICODE",
+    "bidi.d.ts",
+    "bidi.js",
+    "bidi_bg.wasm"
   ],
   "main": "bidi.js",
   "types": "bidi.d.ts",

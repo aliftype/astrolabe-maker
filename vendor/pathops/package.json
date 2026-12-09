@@ -5,11 +5,11 @@
   "version": "1.0.0",
   "license": "GPL-3.0-or-later",
   "files": [
-    "pathops_bg.wasm",
-    "pathops.js",
-    "pathops.d.ts",
     "LICENSE-APACHE",
-    "LICENSE-UNICODE"
+    "LICENSE-UNICODE",
+    "pathops.d.ts",
+    "pathops.js",
+    "pathops_bg.wasm"
   ],
   "main": "pathops.js",
   "types": "pathops.d.ts",
