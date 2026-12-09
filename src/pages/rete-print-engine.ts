@@ -30,12 +30,12 @@ import { Star } from '../star.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toDegrees, toRadians } from '../math/astro-math.ts';
 import { type FontFaceSet, type FontFamily, fontFor } from '../graphics/font.ts';
-import { type Box, shapeText } from '../graphics/text-layout.ts';
-import { GraphicsContext, MM, fmt, svgPage } from '../graphics/graphics-context.ts';
+import { BRASS_FILL, GraphicsContext, MM, fmt, svgPage } from '../graphics/graphics-context.ts';
 import { cutOutline } from '../graphics/laser.ts';
 import { NAMES_LAYER, PLATE_EDGE, RETE_LAYER, templateCircle, templateDrawing, templateLayer } from './drawing.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
+import { type Box, shapeText } from '../graphics/text-layout.ts';
 import * as ZodiacSigns from '../graphics/zodiac-signs.ts';
 
 /**
@@ -404,7 +404,7 @@ export function createReteTemplate(fonts: FontFaceSet, astrolabe: Astrolabe): st
       'The shapes of the rete. The app joins the fills and the strokes of the paths and the rectangles of this ' +
         'group into one outline. Black fills and strokes are engraved rather than added to the outline. A stroke ' +
         'must have butt ends and miter joins.',
-      [`<path style="fill:#b3b3b3;fill-rule:evenodd;stroke:none" d="${shapes}"/>`],
+      [`<path style="fill:${BRASS_FILL};fill-rule:evenodd;stroke:none" d="${shapes}"/>`],
     ),
     ...templateLayer(
       NAMES_LAYER,

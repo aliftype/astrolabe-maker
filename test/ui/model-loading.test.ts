@@ -42,6 +42,9 @@ class Figure {
   querySelector(selector: string) {
     return selector === '.error' && this.errors.length ? { remove: () => this.errors.shift() } : undefined;
   }
+  querySelectorAll() {
+    return [];
+  }
   scrollIntoView() {}
   remove() {
     if (this.parent) this.parent.children = this.parent.children.filter((figure) => figure !== this);
@@ -112,6 +115,8 @@ function previewHarness() {
     faceInMiddle: () => undefined,
     scrollToFace: (view: unknown) => view,
     uniqueIds: () => {},
+    pendingOutlines: new Map(),
+    showPreviewOutlines: () => {},
     localize: () => {},
     saveView: vi.fn(),
     showPageError: vi.fn((figure: Figure, error: unknown) => figure.errors.push(error)),

@@ -538,6 +538,8 @@ const SHACKLE_RADIUS = 7;
 /** Marks a centre with a small cross, six points across by default. */
 export function markCentre(ctx: GraphicsContext, x: number, y: number, width = 6): void {
   const half = width / 2;
+  ctx.save();
+  ctx.strokeStyle = 'currentColor';
   ctx.beginPath();
   ctx.moveTo(x, y + half);
   ctx.lineTo(x, y - half);
@@ -546,6 +548,7 @@ export function markCentre(ctx: GraphicsContext, x: number, y: number, width = 6
   ctx.moveTo(x - half, y);
   ctx.lineTo(x + half, y);
   ctx.stroke();
+  ctx.restore();
 }
 
 /** Fills a throne white, but for the hole for the shackle at the given height, to cover what is drawn under it. */

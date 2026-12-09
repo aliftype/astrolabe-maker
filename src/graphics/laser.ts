@@ -302,6 +302,12 @@ export function cutOutline(page: LaserPage): string {
   return laserDrawings(page)?.parts ?? '';
 }
 
+/** Returns the edges of the solid material and its openings after the preview layers are combined. */
+export function previewOutline(layers: LaserPage[]): string {
+  const shapes = layers.map(cutOutline);
+  return shapes.length === 1 ? shapes[0] : unite(shapes.join(' '), false, '', false);
+}
+
 /**
  * Export the laser paths as SVG, preserving curves and aligning the engraving on both faces. Return null for pages
  * without parts.

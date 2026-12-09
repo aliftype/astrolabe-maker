@@ -25,7 +25,7 @@ import { Astrolabe, type PartDrawing } from '../astrolabe.ts';
 import { inscriptionText } from '../inscriptions.ts';
 import { toRadians } from '../math/astro-math.ts';
 import type { FontFaceSet } from '../graphics/font.ts';
-import { GraphicsContext, MM, fmt, svgPage } from '../graphics/graphics-context.ts';
+import { BRASS_FILL, GraphicsContext, MM, fmt, svgPage } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 import {
@@ -669,15 +669,19 @@ export function drawCombinedSheetPage(fonts: FontFaceSet, astrolabe: Astrolabe):
 }
 
 /** Front view of the rule aligned with the pivot. */
-export function createRule(fonts: FontFaceSet, astrolabe: Astrolabe): string {
-  return buildSheet(fonts, astrolabe, [[396, (ctx) => buildRule(ctx, fonts, astrolabe)]]).toSVG();
+export const createRule = svgPage(drawRulePage);
+
+export function drawRulePage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
+  return buildSheet(fonts, astrolabe, [[396, (ctx) => buildRule(ctx, fonts, astrolabe)]]);
 }
 
 /** Back view of the alidade aligned with the pivot. */
-export function createAlidade(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+export const createAlidade = svgPage(drawAlidadePage);
+
+export function drawAlidadePage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
   return buildSheet(fonts, astrolabe, [
     [396, (ctx) => buildAlidade(ctx, fonts, astrolabe, isCounterChanged(astrolabe))],
-  ]).toSVG();
+  ]);
 }
 
 /**
@@ -725,7 +729,7 @@ function armsTemplate(
   drawn: string,
 ): string {
   const { name, layer, length, arms } = part;
-  const shape = (data: string) => `<path style="fill:#b3b3b3;stroke:none" d="${data}"/>`;
+  const shape = (data: string) => `<path style="fill:${BRASS_FILL};stroke:none" d="${data}"/>`;
   return templateDrawing(astrolabe.paperSize, [
     ...templateLayer(
       'Frame',
@@ -773,9 +777,9 @@ function buildStandingSights(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   }
 }
 
-/** Centre the drawing on the pivot. */
-function buildOnPivot(fonts: FontFaceSet, astrolabe: Astrolabe, draw: (ctx: GraphicsContext) => void): string {
-  return buildSheet(fonts, astrolabe, [[396, draw, false]]).toSVG();
+/** Centre the page on the pivot without marking a hole. */
+function buildOnPivot(fonts: FontFaceSet, astrolabe: Astrolabe, draw: (ctx: GraphicsContext) => void): GraphicsContext {
+  return buildSheet(fonts, astrolabe, [[396, draw, false]]);
 }
 
 function drawDisc(ctx: GraphicsContext, radius: number): void {
@@ -789,12 +793,16 @@ function drawWedgeInPlace(ctx: GraphicsContext, { diameter }: Pin, thickness: nu
 }
 
 /** Top view of the mounted sights relative to the pivot. */
-export function createAssembledSights(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+export const createAssembledSights = svgPage(drawAssembledSightsPage);
+
+export function drawAssembledSightsPage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
   return buildOnPivot(fonts, astrolabe, (ctx) => buildStandingSights(ctx, astrolabe));
 }
 
 /** Top view of the washer, wedge and pin on the rule. */
-export function createAssembledPinFront(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+export const createAssembledPinFront = svgPage(drawAssembledPinFrontPage);
+
+export function drawAssembledPinFrontPage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
   const pin = pinOf(astrolabe);
   return buildOnPivot(fonts, astrolabe, (ctx) => {
     drawDisc(ctx, pin.headWidth / 2);
@@ -804,7 +812,9 @@ export function createAssembledPinFront(fonts: FontFaceSet, astrolabe: Astrolabe
 }
 
 /** Top view of the pin head on the alidade. */
-export function createAssembledPinBack(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+export const createAssembledPinBack = svgPage(drawAssembledPinBackPage);
+
+export function drawAssembledPinBackPage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
   return buildOnPivot(fonts, astrolabe, (ctx) => drawDisc(ctx, pinOf(astrolabe).headWidth / 2));
 }
 
@@ -830,7 +840,7 @@ function drawSlottedShaft(ctx: GraphicsContext, { diameter, slotWidth }: Pin): v
 export function createPinParts(fonts: FontFaceSet, astrolabe: Astrolabe, isOnSheet = false) {
   const pin = pinOf(astrolabe);
   const build = (draw: (ctx: GraphicsContext) => void) =>
-    isOnSheet ? buildSheet(fonts, astrolabe, [[PIN_ROW, draw, false]]).toSVG() : buildOnPivot(fonts, astrolabe, draw);
+    (isOnSheet ? buildSheet(fonts, astrolabe, [[PIN_ROW, draw, false]]) : buildOnPivot(fonts, astrolabe, draw)).toSVG();
   return {
     pin,
     head: build((ctx) => drawDisc(ctx, pin.headWidth / 2)),
@@ -860,6 +870,6 @@ export function createSightParts(fonts: FontFaceSet, astrolabe: Astrolabe): { pa
       ctx.rotate((-direction * Math.PI) / 2);
       drawSight(ctx, 0, -sight.size / 2, sight, sightHoleRadius(astrolabe, direction));
     });
-    return { page, standsAt: 306 + line };
+    return { page: page.toSVG(), standsAt: 306 + line };
   });
 }

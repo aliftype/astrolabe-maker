@@ -102,6 +102,12 @@ interface GraphicsState {
   className: string | null;
 }
 
+export const BRASS_FILL = '#dfc88d';
+
+interface SvgColors {
+  currentColor?: string;
+}
+
 /** Maximum arc angle per cubic Bézier. The error stays within five millionths of the radius. */
 const ARC_PIECE = Math.PI / 4;
 
@@ -161,15 +167,12 @@ export class GraphicsContext {
 
   /** Paper size for this page. */
   private paperSize: PaperSize;
-  /** Whether white part fills are drawn grey, like a traditional rete's frame. */
+  /** Use brass for white part fills. */
   fillsShapes: boolean;
   /** Pin hole radius. */
   pinHoleRadius: number;
 
-  /**
-   * Creates a page context with the given paper size and inscription language, plus optional grey fills for parts.
-   * Text uses the inscription language unless another language is specified. Pin holes use the given radius.
-   */
+  /** Text defaults to the inscription language unless the caller specifies another language. */
   constructor(
     fonts: FontFaceSet,
     page: { paperSize: PaperSize; fillsShapes?: boolean; inscriptionLanguage?: string; pinHoleRadius?: number } = {
@@ -322,7 +325,7 @@ export class GraphicsContext {
       kind,
       path: [...this.path],
       color:
-        kind === 'part' && this.fillsShapes && this.state.fillStyle === '#ffffff' ? '#b3b3b3' : this.state.fillStyle,
+        kind === 'part' && this.fillsShapes && this.state.fillStyle === '#ffffff' ? BRASS_FILL : this.state.fillStyle,
       evenOdd: fillRule === 'evenodd',
       ariaLabel,
       clip: this.state.clip,
@@ -572,7 +575,8 @@ export class GraphicsContext {
     return d.join('');
   }
 
-  private itemElement(item: Item): string {
+  private itemElement(item: Item, colors: SvgColors): string {
+    const color = item.color === 'currentColor' ? (colors.currentColor ?? '#000000') : item.color;
     if (item.kind === 'stroke') {
       const dash = item.dash.length
         ? ` stroke-dasharray="${item.dash.map(fmt).join(' ')}"` +
@@ -582,21 +586,21 @@ export class GraphicsContext {
         (item.lineJoin === 'miter' ? '' : ` stroke-linejoin="${item.lineJoin}"`) +
         (item.miterLimit === MITER_LIMIT ? '' : ` stroke-miterlimit="${fmt(item.miterLimit)}"`);
       const label = item.ariaLabel === undefined ? '' : `aria-label="${escapeXml(item.ariaLabel)}" `;
-      return `<path ${label}d="${this.pathData(item.path)}" stroke="${item.color}" stroke-width="${fmt(item.lineWidth)}"${join}${dash}/>`;
+      return `<path ${label}d="${this.pathData(item.path)}" stroke="${color}" stroke-width="${fmt(item.lineWidth)}"${join}${dash}/>`;
     }
     if (item.kind !== 'text') {
       const rule = item.evenOdd ? ' fill-rule="evenodd"' : '';
       const label = item.ariaLabel === undefined ? '' : `aria-label="${escapeXml(item.ariaLabel)}" `;
-      return `<path ${label}d="${this.pathData(item.path)}" fill="${item.color}"${rule}/>`;
+      return `<path ${label}d="${this.pathData(item.path)}" fill="${color}"${rule}/>`;
     }
     const matrix = item.matrix.map(fmt).join(' ');
-    return `<path aria-label="${escapeXml(item.text)}" transform="matrix(${matrix})" d="${item.outlines}" fill="${item.color}"/>`;
+    return `<path aria-label="${escapeXml(item.text)}" transform="matrix(${matrix})" d="${item.outlines}" fill="${color}"/>`;
   }
 
-  toLaserPage(): LaserPage {
+  toLaserPage({ partsOnly = false } = {}): LaserPage {
     const paths: LaserPage['paths'] = [];
     for (const item of this.items) {
-      if (item.paperOnly) continue;
+      if (item.paperOnly || (partsOnly && item.kind !== 'part')) continue;
       const { clip } = item;
       if (item.kind === 'stroke') {
         paths.push({
@@ -622,7 +626,7 @@ export class GraphicsContext {
     return { paperSize: this.paperSize, paths, clips };
   }
 
-  toSVG(): string {
+  toSVG(colors: SvgColors = {}): string {
     const used = new Set<number>();
     for (const item of this.items) {
       for (let clip = item.clip; clip !== null && !used.has(clip); clip = this.clipPaths[clip].parent) {
@@ -650,7 +654,7 @@ export class GraphicsContext {
         if (isGrouped(item)) body.push(`<g${className}${clipPath}>`);
         group = item;
       }
-      body.push(this.itemElement(item));
+      body.push(this.itemElement(item, colors));
     }
     if (isGrouped(group)) body.push('</g>');
 

@@ -80,10 +80,7 @@ function eclipticLongitude(angle: number): number {
 /** Page coordinates relative to the centre, with y down. */
 type Point = { x: number; y: number };
 
-/**
- * Returns an astrolabe with the traditional rete, at the given location or the default one, its shapes filled grey, so
- * that its brass is grey.
- */
+/** Use brass fills to identify the traditional frame. */
 function traditionalReteAstrolabe(location?: string): Astrolabe {
   const a = new Astrolabe();
   a.fillsShapes = true;
@@ -143,9 +140,9 @@ function curvedStarNames(a: Astrolabe): { name: string; bearing: number; radius:
   return drawn.filter(({ name }) => names.includes(name));
 }
 
-/** Collect polygons from the grey fills that represent brass. */
+/** Returns the polygons of each brass-filled path in the rete. */
 function brass(svg: string): Point[][][] {
-  return [...svg.matchAll(/<path d="([^"]+)" fill="#b3b3b3"/g)].map(([, d]) =>
+  return [...svg.matchAll(/<path d="([^"]+)" fill="#dfc88d"/g)].map(([, d]) =>
     d
       .split('M')
       .filter(Boolean)

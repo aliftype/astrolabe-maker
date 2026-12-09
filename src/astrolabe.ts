@@ -589,7 +589,7 @@ export class Astrolabe {
   }
   /** Centre each drawing on the chosen paper size. */
   paperSize: PaperSize;
-  /** Whether the pages fill the shapes of the parts grey, like the frame of the traditional rete. */
+  /** Fill the metal areas with brass. */
   fillsShapes: boolean;
   showIn3D: boolean;
   /** Separate the layers along the pivot in 3D. */

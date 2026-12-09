@@ -14,7 +14,8 @@ import {
   findFace,
   replaceFamily,
 } from '../graphics/font.ts';
-import { PAPER_SIZES } from '../graphics/graphics-context.ts';
+import { type LaserPage, PAPER_SIZES } from '../graphics/graphics-context.ts';
+import { previewOutline } from '../graphics/laser.ts';
 import { ALIDADE_LAYER, RULE_LAYER, THRONE_LAYER, readPartDrawing, readReteDrawing } from '../pages/drawing.ts';
 import { createThroneTemplate } from '../pages/front-print-engine.ts';
 import { createReteTemplate } from '../pages/rete-print-engine.ts';
@@ -53,7 +54,7 @@ import {
 import type { MessageId } from './messages.ts';
 import { exportFiles } from './export.ts';
 import type { CameraView, FaceView, ModelPart } from './model.ts';
-import { type Page, type Tab, allPages, createTabs, includedPages, pageParts } from './pages.ts';
+import { type Page, type Tab, allPages, createTabs, includedPages, pageParts, previewSvg } from './pages.ts';
 import { PRESET_IDS, type Preset, type PresetId, presetFileName } from './presets.ts';
 import {
   type SettingsFile,
@@ -264,6 +265,34 @@ function download(file: string, data: Blob): void {
 
 let pagesShown = 0;
 
+const systemDark = matchMedia('(prefers-color-scheme: dark)');
+const pendingOutlines = new Map<SVGElement, LaserPage[]>();
+
+/** Draw each perimeter once, when the page is first shown against dark paper. */
+async function showPreviewOutlines(): Promise<void> {
+  const scheme = document.documentElement.dataset.colorScheme;
+  if (!pendingOutlines.size || !(scheme === 'dark' || (scheme !== 'light' && systemDark.matches))) return;
+  try {
+    await loadPathops();
+  } catch (error) {
+    console.error(error);
+    return;
+  }
+  for (const [group, layers] of pendingOutlines) {
+    pendingOutlines.delete(group);
+    try {
+      const data = previewOutline(layers);
+      if (!data) continue;
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('class', 'part-outline');
+      path.setAttribute('d', data);
+      group.append(path);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+}
+
 /** Each page starts at clip0. Prefix IDs to avoid collisions between pages. */
 function uniqueIds(container: Element): void {
   for (const svg of container.querySelectorAll('svg')) {
@@ -417,6 +446,7 @@ function scrollToFace({ isBack, x, y }: FaceView): FaceView | undefined {
  * until the new one is ready.
  */
 function render(): void {
+  pendingOutlines.clear();
   const request = ++renderRequest;
   const pages = includedPages([activeTab]);
   const added =
@@ -462,14 +492,28 @@ function render(): void {
     const figure = document.createElement('figure');
     try {
       if ('createPage' in page) {
-        figure.innerHTML = page.createPage();
+        const layers: LaserPage[] = [];
+        figure.innerHTML = page.createPage((drawing, drawShape) => {
+          if (drawing.fillsShapes) {
+            figure.style.setProperty('--part-outline-width', String(drawing.lineWidth));
+            layers.push((drawShape?.() ?? drawing).toLaserPage({ partsOnly: true }));
+          }
+          return previewSvg(drawing);
+        });
         uniqueIds(figure);
+        if (layers.length) {
+          const top = Array.from(figure.querySelectorAll<SVGGElement>('svg > g')).at(-1);
+          if (top) pendingOutlines.set(top, layers);
+        } else {
+          figure.className = 'unfilled';
+        }
       }
     } catch (error) {
       showPageError(figure, error);
     }
     preview.insertBefore(figure, outgoingModel ?? null);
   }
+  void showPreviewOutlines();
   if (!pages.length) {
     const empty = document.createElement('p');
     empty.className = 'empty';
@@ -2039,10 +2083,12 @@ let theme = 0;
 function showTheme(): void {
   const { scheme, icon, name } = THEMES[theme];
   document.documentElement.dataset.colorScheme = scheme;
+  void showPreviewOutlines();
   themeButton.innerHTML = icon;
   localize(themeButton, name);
 }
 showTheme();
+systemDark.addEventListener('change', showPreviewOutlines);
 themeButton.addEventListener('click', () => {
   theme = (theme + 1) % THEMES.length;
   showTheme();

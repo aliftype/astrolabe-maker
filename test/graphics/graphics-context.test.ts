@@ -494,7 +494,7 @@ describe('GraphicsContext', () => {
     expect(letter).not.to.include('transform=');
   });
 
-  it('replaces white fills with grey for parts while preserving other colours', () => {
+  it('gives white parts a brass fill when shape fills are enabled', () => {
     const ctx = new GraphicsContext(fonts, { paperSize: 'letter', fillsShapes: true });
     ctx.moveTo(0, 0);
     ctx.lineTo(10, 0);
@@ -504,7 +504,7 @@ describe('GraphicsContext', () => {
       ctx.fillPart();
     }
     expect(ctx.toSVG()).to.include(
-      '<path d="M0 0L10 0L10 10" fill="#b3b3b3"/>\n<path d="M0 0L10 0L10 10" fill="#000000"/>',
+      '<path d="M0 0L10 0L10 10" fill="#dfc88d"/>\n<path d="M0 0L10 0L10 10" fill="#000000"/>',
     );
   });
 });

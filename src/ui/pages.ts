@@ -33,6 +33,14 @@ import rulersIcon from '../../assets/icons/rule.svg?raw';
 import variationsIcon from '../../assets/icons/universal.svg?raw';
 import quadrantsIcon from '../../assets/icons/quadrant.svg?raw';
 
+type RenderPage = (drawing: GraphicsContext, drawShape?: () => GraphicsContext) => string;
+const renderSvg: RenderPage = (drawing) => drawing.toSVG();
+
+/** Draw centre marks in the page's foreground colour. */
+export function previewSvg(drawing: GraphicsContext): string {
+  return drawing.toSVG({ currentColor: 'currentColor' });
+}
+
 /** Only printable pages can be saved or printed. The 3D model is for preview. */
 export type Page = {
   file: string;
@@ -47,7 +55,9 @@ export type Page = {
   moreParts?: () => ModelPart[];
   /** Filename of the matching front page for a two-sided part. */
   backOf?: string;
-} & ({ createPage: () => string; drawPage?: () => GraphicsContext } | { createModel: () => ModelPart[] });
+} & (
+  { createPage: (render?: RenderPage) => string; drawPage?: () => GraphicsContext } | { createModel: () => ModelPart[] }
+);
 
 export interface Tab {
   /** Message ID for the tab name, also used as the panel heading. */
@@ -61,8 +71,8 @@ export interface Tab {
 }
 
 /** A printable page and the drawing used for laser export. */
-function printablePage(drawPage: () => GraphicsContext) {
-  return { drawPage, createPage: () => drawPage().toSVG() };
+function printablePage(drawPage: () => GraphicsContext, drawShape?: () => GraphicsContext) {
+  return { drawPage, createPage: (render = renderSvg) => render(drawPage(), drawShape) };
 }
 
 /** Draw one page per plate side. In a set, label the sides a and b under the same plate number. */
@@ -86,7 +96,10 @@ function retePages(fonts: FontFaceSet, astrolabe: Astrolabe): Page[] {
   const retes = sides.filter((side, i) => sides.findIndex((other) => isSouthern(other) === isSouthern(side)) === i);
   return retes.map((rete) => ({
     file: retes.length > 1 ? `AstrolabeRete${isSouthern(rete) ? 'Southern' : 'Northern'}.svg` : 'AstrolabeRete.svg',
-    ...printablePage(() => RetePrintEngine.drawRetePage(fonts, rete)),
+    ...printablePage(
+      () => RetePrintEngine.drawRetePage(fonts, rete),
+      rete.reteForm === 'modern' ? () => RetePrintEngine.drawFilmShapePage(fonts, rete) : undefined,
+    ),
     // The modern rete prints on clear film.
     part: () =>
       rete.reteForm === 'modern' ? { shape: RetePrintEngine.createFilmShape(fonts, rete), isFilm: true } : {},
@@ -97,9 +110,9 @@ function retePages(fonts: FontFaceSet, astrolabe: Astrolabe): Page[] {
  * Returns a face of the assembled astrolabe: its parts from the bottom up, each drawn as a page with no registration
  * marks, which the style sheet lays on one another.
  */
-function assembly(astrolabe: Astrolabe, parts: ((part: Astrolabe) => string)[]): string {
+function assembly(astrolabe: Astrolabe, parts: ((part: Astrolabe) => GraphicsContext)[], render = renderSvg): string {
   const unmarked = astrolabe.withSettings({ showRegistrationMarks: false });
-  return `<div class="assembly">${parts.map((draw) => draw(unmarked)).join('')}</div>`;
+  return `<div class="assembly">${parts.map((draw) => render(draw(unmarked))).join('')}</div>`;
 }
 
 /** A thin layer on top of each sight keeps its outline visible from directly behind. */
@@ -207,27 +220,35 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
           get depth() {
             return 3 * astrolabe.partThickness;
           },
-          createPage: () =>
-            assembly(astrolabe, [
-              (part) => FrontPrintEngine.createAssembledMater(fonts, part),
-              (part) => FrontPrintEngine.createPlate(fonts, FrontPrintEngine.plateSides(part)[0]),
-              (part) => RetePrintEngine.createRete(fonts, part),
-              ...(astrolabe.hasRule ? [(part: Astrolabe) => RulePrintEngine.createRule(fonts, part)] : []),
-              (part) => RulePrintEngine.createAssembledPinFront(fonts, part),
-            ]),
+          createPage: (render) =>
+            assembly(
+              astrolabe,
+              [
+                (part) => FrontPrintEngine.drawAssembledMaterPage(fonts, part),
+                (part) => FrontPrintEngine.drawPlatePage(fonts, FrontPrintEngine.plateSides(part)[0]),
+                (part) => RetePrintEngine.drawRetePage(fonts, part),
+                ...(astrolabe.hasRule ? [(part: Astrolabe) => RulePrintEngine.drawRulePage(fonts, part)] : []),
+                (part) => RulePrintEngine.drawAssembledPinFrontPage(fonts, part),
+              ],
+              render,
+            ),
           included: () => !astrolabe.showIn3D,
         },
         {
           file: 'AstrolabeAssembledBack.svg',
           isBack: true,
           depth: 0,
-          createPage: () =>
-            assembly(astrolabe, [
-              (part) => BackPrintEngine.createBack(fonts, part),
-              (part) => RulePrintEngine.createAlidade(fonts, part),
-              (part) => RulePrintEngine.createAssembledSights(fonts, part),
-              (part) => RulePrintEngine.createAssembledPinBack(fonts, part),
-            ]),
+          createPage: (render) =>
+            assembly(
+              astrolabe,
+              [
+                (part) => BackPrintEngine.drawBackPage(fonts, part),
+                (part) => RulePrintEngine.drawAlidadePage(fonts, part),
+                (part) => RulePrintEngine.drawAssembledSightsPage(fonts, part),
+                (part) => RulePrintEngine.drawAssembledPinBackPage(fonts, part),
+              ],
+              render,
+            ),
           included: () => !astrolabe.showIn3D,
         },
         {

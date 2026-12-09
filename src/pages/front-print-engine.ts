@@ -36,7 +36,7 @@ import {
 } from '../math/astro-math.ts';
 import { type FontFaceSet, type FontFamily, fontFor, withVariations } from '../graphics/font.ts';
 import { type ShapedText, shapeText } from '../graphics/text-layout.ts';
-import { GraphicsContext, fmt, svgPage } from '../graphics/graphics-context.ts';
+import { BRASS_FILL, GraphicsContext, fmt, svgPage } from '../graphics/graphics-context.ts';
 import { cutOutline } from '../graphics/laser.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
@@ -2080,7 +2080,7 @@ export function createThroneTemplate(fonts: FontFaceSet, astrolabe: Astrolabe): 
         'group into one outline. Black fills and strokes are engraved rather than added to the outline. A stroke ' +
         'must have butt ends and miter joins. The hole for the shackle is a hole in a shape. The mater covers the part ' +
         'of the throne inside its outer edge.',
-      [`<path style="fill:#b3b3b3;fill-rule:evenodd;stroke:none" d="${shape}"/>`],
+      [`<path style="fill:${BRASS_FILL};fill-rule:evenodd;stroke:none" d="${shape}"/>`],
     ),
   ]);
 }
@@ -2108,7 +2108,9 @@ function drawRing(ctx: GraphicsContext, astrolabe: Astrolabe): void {
 }
 
 /** Assemble the retaining ring and limb on the mater base. */
-export function createAssembledMater(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+export const createAssembledMater = svgPage(drawAssembledMaterPage);
+
+export function drawAssembledMaterPage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
@@ -2135,7 +2137,7 @@ export function createAssembledMater(fonts: FontFaceSet, astrolabe: Astrolabe): 
 
   SVGToolKit.markPivot(ctx);
 
-  return ctx.toSVG();
+  return ctx;
 }
 
 /** The 3D limb includes the throne and the rim around the rete. */

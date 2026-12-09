@@ -33,7 +33,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { MM } from '../graphics/graphics-context.ts';
+import { BRASS_FILL, MM } from '../graphics/graphics-context.ts';
 
 /**
  * A face viewed head-on. The target uses page coordinates with the pivot at (306, 396). Measure depth in points from
@@ -48,7 +48,7 @@ export interface FaceView {
 
 /** A 3D part built from the printed pages. */
 export interface ModelPart {
-  /** An SVG page filled white or grey where the part is solid. */
+  /** An SVG page with the solid areas of the part filled in. */
   shape: string;
   /** Front engraving, if visible. */
   face?: string;
@@ -483,8 +483,8 @@ export function centreModel(): void {
 }
 
 /**
- * Render the page region in pixels per point. Keep strokes at least one pixel wide and no thinner than the finest
- * engraving. Show the metal through the fill and leave unprinted film transparent.
+ * Render the page region at the requested pixels per point. Keep strokes at least one pixel wide and no thinner than
+ * the finest engraving. Expose the metal through white and brass fills. Leave unprinted film transparent.
  */
 async function pageTexture(
   svg: string,
@@ -506,7 +506,7 @@ async function pageTexture(
       /stroke-width="([^"]*)"/g,
       (_, lineWidth: string) => `stroke-width="${Math.max(Number(lineWidth), ENGRAVING.width, 1 / scale)}"`,
     )
-    .replaceAll(isFilm ? 'fill="#ffffff"' : 'fill="#b3b3b3"', isFilm ? 'fill="none"' : 'fill="#ffffff"');
+    .replaceAll(isFilm ? 'fill="#ffffff"' : `fill="${BRASS_FILL}"`, isFilm ? 'fill="none"' : 'fill="#ffffff"');
   const image = new Image();
   image.src = URL.createObjectURL(new Blob([page], { type: 'image/svg+xml' }));
   try {
@@ -709,14 +709,16 @@ function firstEdge(points: Vector2[]): Vector2[] {
 }
 
 /**
- * Extract solid regions, bevels and hook blades from white and grey fills. Skip registration marks and side views.
- * The model renders round parts separately.
+ * Returns the solid areas, bevels and hook blades drawn on the page. White and brass fills mark the material.
+ * Registration marks and side views are omitted.
  */
 function filledShapes(page: string): { solids: Shape[]; bevels: Bevel[]; needles: HalfNeedle[] } {
   // Skip lines, text and registration marks before parsing. They account for most of the SVG.
   const solid = page
     .replace(/<g class="registration-marks">[^]*?<\/g>/, '')
-    .replace(/<path [^>]*>/g, (path) => (/ fill="#(ffffff|b3b3b3)"/.test(path) ? path : ''));
+    .replace(/<path [^>]*>/g, (path) =>
+      path.includes(' fill="#ffffff"') || path.includes(` fill="${BRASS_FILL}"`) ? path : '',
+    );
   const solids: Shape[] = [];
   const bevels: Bevel[] = [];
   const needles: HalfNeedle[] = [];

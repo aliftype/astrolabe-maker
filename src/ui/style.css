@@ -12,7 +12,6 @@
   --foreground: light-dark(#000, #fff);
   --background: light-dark(#f6f6f6, #333);
   --page: light-dark(#fff, #222);
-  --page-shade: light-dark(#b3b3b3, #646464);
   --panel: light-dark(#fff, #484848);
   --top-bar: light-dark(#eee, #3c3c3c);
   --input: light-dark(#eee, #333);
@@ -647,6 +646,32 @@ dialog.info .dependent {
   background: none;
 }
 
+#preview .part-outline {
+  fill: none;
+  stroke: light-dark(transparent, white);
+  stroke-width: var(--part-outline-width);
+  pointer-events: none;
+}
+
+/* On unfilled pages the paper and ink follow the theme, as do the registration marks on every page. */
+#preview .unfilled [fill='#ffffff'],
+#preview .registration-marks [fill='#ffffff'] {
+  fill: var(--page);
+}
+
+#preview .unfilled [stroke='#000000'],
+#preview .registration-marks [stroke='#000000'] {
+  stroke: var(--foreground);
+}
+
+#preview .unfilled [stroke='#ffffff'] {
+  stroke: var(--page);
+}
+
+#preview .unfilled [fill='#000000'] {
+  fill: var(--foreground);
+}
+
 /* Overlay the model on the pages until the transition finishes. */
 #preview .model {
   position: relative;
@@ -661,31 +686,6 @@ dialog.info .dependent {
   inset: 0;
   width: 100%;
   height: 100%;
-}
-
-/* Apply theme colours only to the preview. Preserve print and export colours. */
-#preview [stroke='#000000'] {
-  stroke: var(--foreground);
-}
-
-#preview [fill='#000000'] {
-  fill: var(--foreground);
-}
-
-#preview [stroke='#ffffff'] {
-  stroke: var(--page);
-}
-
-#preview [fill='#ffffff'] {
-  fill: var(--page);
-}
-
-#preview [stroke='#b3b3b3'] {
-  stroke: var(--page-shade);
-}
-
-#preview [fill='#b3b3b3'] {
-  fill: var(--page-shade);
 }
 
 dialog.info {
