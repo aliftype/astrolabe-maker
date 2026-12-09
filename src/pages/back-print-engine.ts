@@ -28,7 +28,7 @@ import * as ArcsOfTheSigns from './arcs-of-the-signs.ts';
 import * as SineGrid from './sine-grid.ts';
 import { type FontFaceSet, type FontFamily, fontFor } from '../graphics/font.ts';
 import { shapeText } from '../graphics/text-layout.ts';
-import { GraphicsContext } from '../graphics/graphics-context.ts';
+import { GraphicsContext, svgPage } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 import * as ZodiacSigns from '../graphics/zodiac-signs.ts';
@@ -102,7 +102,7 @@ function buildCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: 
   ctx.arc(0, 0, calendarRadius, 0, 2 * Math.PI);
   // The calendar and pivot have different centres.
   SVGToolKit.tracePinHole(ctx, delta, 0);
-  ctx.fill('evenodd'); //use fill to remove hidden parts of line of apsides
+  ctx.fillPart('evenodd'); //use fill to remove hidden parts of line of apsides
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   ctx.beginPath();
   ctx.arc(0, 0, calendarRadius, 0, 2 * Math.PI);
@@ -229,7 +229,7 @@ function buildConcentricCalendarRing(ctx: GraphicsContext, fonts: FontFaceSet, a
   ctx.beginPath();
   ctx.arc(0, 0, calendarRadius, 0, 2 * Math.PI);
   SVGToolKit.tracePinHole(ctx);
-  ctx.fill('evenodd'); //use fill to remove hidden parts of line of apsides
+  ctx.fillPart('evenodd'); //use fill to remove hidden parts of line of apsides
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   ctx.beginPath();
   ctx.arc(0, 0, calendarRadius, 0, 2 * Math.PI);
@@ -597,7 +597,7 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: 
     ctx.lineTo(shadowSide - 6, shadowSide - 6);
     ctx.lineTo(0, shadowSide - 6);
     ctx.closePath();
-    ctx.fill();
+    ctx.fillPart();
     ctx.beginPath();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.moveTo(0, 0);
@@ -626,7 +626,7 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: 
       ctx.lineTo(shadowSide - 12, shadowSide - 12);
       ctx.lineTo(0, shadowSide - 12);
       ctx.closePath();
-      ctx.fill();
+      ctx.fillPart();
       ctx.strokeStyle = ctx.fillStyle = '#000000';
       if (!detailed) {
         // Mark the midpoint of the 10- and 12-unit squares.
@@ -717,7 +717,7 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: 
     ctx.lineTo(-(shadowSide - 6), shadowSide - 6);
     ctx.lineTo(0, shadowSide - 6);
     ctx.closePath();
-    ctx.fill();
+    ctx.fillPart();
     ctx.beginPath();
     ctx.strokeStyle = ctx.fillStyle = '#000000';
     ctx.moveTo(0, 0);
@@ -745,7 +745,7 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: 
       ctx.lineTo(-(shadowSide - 12), shadowSide - 12);
       ctx.lineTo(0, shadowSide - 12);
       ctx.closePath();
-      ctx.fill();
+      ctx.fillPart();
       ctx.strokeStyle = ctx.fillStyle = '#000000';
       // mark mid line
       if (!detailed) {
@@ -892,7 +892,7 @@ function buildLunarMansions(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe:
   ctx.lineTo(-mansionRadius, 0);
   ctx.arc(0, 0, mansionRadius, toRadians(-180), -2 * Math.PI, true);
   ctx.closePath();
-  ctx.fill();
+  ctx.fillPart();
 
   // Draw circles
   ctx.strokeStyle = ctx.fillStyle = '#000000';
@@ -1621,7 +1621,9 @@ function drawEOT(ctx: GraphicsContext, astrolabe: Astrolabe): void {
  * @param astrolabe the astrolabe object
  * @returns returns the svg code for drawing the back of the astrolabe
  */
-export function createBack(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+export const createBack = svgPage(drawBackPage);
+
+export function drawBackPage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   // setup
@@ -1695,5 +1697,5 @@ export function createBack(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   // Mark pivot
   SVGToolKit.markPivot(ctx);
 
-  return ctx.toSVG();
+  return ctx;
 }

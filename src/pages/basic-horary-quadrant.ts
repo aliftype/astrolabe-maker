@@ -30,7 +30,7 @@
 import type { Astrolabe } from '../astrolabe.ts';
 import { toRadians } from '../math/astro-math.ts';
 import type { FontFaceSet } from '../graphics/font.ts';
-import { GraphicsContext } from '../graphics/graphics-context.ts';
+import { GraphicsContext, svgPage } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 
@@ -76,7 +76,7 @@ function buildShadowSquare(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.lineTo(shadowSide - 6, shadowSide - 6);
   ctx.lineTo(0, shadowSide - 6);
   ctx.closePath();
-  ctx.fill();
+  ctx.fillPart();
   ctx.beginPath();
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   ctx.moveTo(0, 0);
@@ -103,7 +103,7 @@ function buildShadowSquare(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.lineTo(shadowSide - 12, shadowSide - 12);
   ctx.lineTo(0, shadowSide - 12);
   ctx.closePath();
-  ctx.fill();
+  ctx.fillPart();
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   ctx.font = `${FONT_SIZES.xSmall}px serif`;
 
@@ -129,7 +129,9 @@ function buildShadowSquare(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // =============== End Right Shadow Square =================
 }
 
-export function printQuadrant(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+export const printQuadrant = svgPage(drawQuadrantPage);
+
+export function drawQuadrantPage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   let count: number;
@@ -235,5 +237,5 @@ export function printQuadrant(fonts: FontFaceSet, astrolabe: Astrolabe): string 
 
   SVGToolKit.markHole(ctx, 36, 36);
 
-  return ctx.toSVG();
+  return ctx;
 }

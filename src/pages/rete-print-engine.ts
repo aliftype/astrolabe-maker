@@ -31,7 +31,7 @@ import * as AstroMath from '../math/astro-math.ts';
 import { toDegrees, toRadians } from '../math/astro-math.ts';
 import { type FontFaceSet, type FontFamily, fontFor } from '../graphics/font.ts';
 import { type Box, shapeText } from '../graphics/text-layout.ts';
-import { GraphicsContext, MM, fmt } from '../graphics/graphics-context.ts';
+import { GraphicsContext, MM, fmt, svgPage } from '../graphics/graphics-context.ts';
 import { cutOutline } from '../graphics/laser.ts';
 import { NAMES_LAYER, PLATE_EDGE, RETE_LAYER, templateCircle, templateDrawing, templateLayer } from './drawing.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
@@ -183,11 +183,11 @@ function buildRete(ctx: GraphicsContext, astrolabe: Astrolabe, pointers: Point[]
     ctx.beginPath();
     SVGToolKit.tracePathData(ctx, rest);
     if (hasHub) SVGToolKit.tracePinHole(ctx);
-    ctx.fill('evenodd');
+    ctx.fillPart('evenodd');
     ctx.className = 'bevel';
     ctx.beginPath();
     SVGToolKit.tracePathData(ctx, strip);
-    ctx.fill();
+    ctx.fillPart();
     ctx.className = null;
     ctx.fillStyle = '#000000';
     ctx.beginPath();
@@ -347,10 +347,10 @@ export function createReteTemplate(fonts: FontFaceSet, astrolabe: Astrolabe): st
   const edge = astrolabe.plateRadius;
   const [rim, ring] = templateFrame(astrolabe);
   const written = new Map<string, string>();
-  const page = createRete(fonts, astrolabe, written);
+  const page = drawRetePage(fonts, astrolabe, written);
   // The modern rete represents clear film.
-  const film = astrolabe.reteForm === 'modern' ? createFilmShape(fonts, astrolabe) : page;
-  const shapes = svgpath(cutOutline(film)).translate(-306, -396).round(3).toString();
+  const film = astrolabe.reteForm === 'modern' ? drawFilmShapePage(fonts, astrolabe) : page;
+  const shapes = svgpath(cutOutline(film.toLaserPage())).translate(-306, -396).round(3).toString();
   const language = astrolabe.inscriptionLanguage;
   const stars = placedStars(astrolabe).map(({ star, at }) => {
     const name = inscriptionText(language, 'stars', star.key);
@@ -626,7 +626,7 @@ function oriented(polygon: Point[], isHole = false): Point[] {
 /** Opposite winding cuts holes in the enclosing polygon. */
 function fillPolygons(ctx: GraphicsContext, polygons: Point[][]): void {
   tracePolygons(ctx, polygons);
-  ctx.fill();
+  ctx.fillPart();
 }
 
 /** Trace polygons and open polylines relative to the rete centre, with y up. */
@@ -1728,7 +1728,7 @@ function placeStarPointers(
     ctx.className = 'half-needle';
     for (const { bladeCurves } of hooks) {
       traceCurves(ctx, [bladeCurves]);
-      ctx.fill();
+      ctx.fillPart();
     }
     ctx.className = null;
     strokeHooks('miter', (group) => {
@@ -1745,7 +1745,7 @@ function placeStarPointers(
         ...curves.map((outline) => oriented(outline)),
         ...openings.map((hole) => oriented(hole, true)),
       ]);
-      ctx.fill();
+      ctx.fillPart();
     }
     ctx.fillStyle = '#000000';
     strokeHooks('bevel', (group) =>
@@ -2628,7 +2628,13 @@ function writeDrawnStarNames(
  * @param astrolabe Astrolabe containing settings
  * @returns returns String containing SVG code for Rete printing
  */
-export function createRete(fonts: FontFaceSet, astrolabe: Astrolabe, nameLines?: Map<string, string>): string {
+export const createRete = svgPage(drawRetePage);
+
+export function drawRetePage(
+  fonts: FontFaceSet,
+  astrolabe: Astrolabe,
+  nameLines?: Map<string, string>,
+): GraphicsContext {
   const ctx = new GraphicsContext(fonts, astrolabe);
   if (nameLines) NAME_LINES.set(ctx, nameLines);
 
@@ -2668,17 +2674,19 @@ export function createRete(fonts: FontFaceSet, astrolabe: Astrolabe, nameLines?:
 
   ctx.restore();
 
-  return ctx.toSVG();
+  return ctx;
 }
 
 /** Use a disc with a pin hole for the film in the 3D view. */
-export function createFilmShape(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+export const createFilmShape = svgPage(drawFilmShapePage);
+
+export function drawFilmShapePage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
   const ctx = new GraphicsContext(fonts, astrolabe);
   ctx.translate(306, 396);
   ctx.beginPath();
   ctx.arc(0, 0, astrolabe.plateRadius, 0, 2 * Math.PI);
   SVGToolKit.tracePinHole(ctx);
   ctx.fillStyle = '#ffffff';
-  ctx.fill('evenodd');
-  return ctx.toSVG();
+  ctx.fillPart('evenodd');
+  return ctx;
 }

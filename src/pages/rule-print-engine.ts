@@ -25,7 +25,7 @@ import { Astrolabe, type PartDrawing } from '../astrolabe.ts';
 import { inscriptionText } from '../inscriptions.ts';
 import { toRadians } from '../math/astro-math.ts';
 import type { FontFaceSet } from '../graphics/font.ts';
-import { GraphicsContext, MM, fmt } from '../graphics/graphics-context.ts';
+import { GraphicsContext, MM, fmt, svgPage } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 import {
@@ -160,7 +160,7 @@ function fillAndOutline(ctx: GraphicsContext, traceOutline: () => void, traceHol
   traceOutline();
   traceHoles?.();
   ctx.fillStyle = '#ffffff';
-  ctx.fill(traceHoles ? 'evenodd' : 'nonzero');
+  ctx.fillPart(traceHoles ? 'evenodd' : 'nonzero');
   ctx.fillStyle = '#000000';
   ctx.beginPath();
   traceOutline();
@@ -216,11 +216,11 @@ function buildArm(ctx: GraphicsContext, length: number, direction: 1 | -1, side:
   ctx.closePath();
   if (sight) traceSightSlot(ctx, sight, direction, side);
   ctx.fillStyle = '#ffffff';
-  ctx.fill(sight ? 'evenodd' : 'nonzero');
+  ctx.fillPart(sight ? 'evenodd' : 'nonzero');
   ctx.beginPath();
   traceRectangle(ctx, 25 * direction, 0, length * direction, bevel);
   ctx.className = 'bevel';
-  ctx.fill();
+  ctx.fillPart();
   ctx.className = null;
   ctx.fillStyle = '#000000';
   ctx.beginPath();
@@ -245,7 +245,7 @@ function buildPivot(ctx: GraphicsContext, arms: [direction: 1 | -1, side: 1 | -1
   ctx.arc(0, 0, 25, 0, 2 * Math.PI);
   SVGToolKit.tracePinHole(ctx);
   ctx.fillStyle = '#ffffff';
-  ctx.fill('evenodd');
+  ctx.fillPart('evenodd');
   ctx.fillStyle = '#000000';
   for (const direction of [1, -1] as const) {
     for (const side of [1, -1] as const) {
@@ -324,12 +324,12 @@ function buildDrawnArms(
   SVGToolKit.tracePinHole(ctx);
   traceSlots();
   ctx.fillStyle = '#ffffff';
-  ctx.fill('evenodd');
+  ctx.fillPart('evenodd');
   ctx.className = 'bevel';
   for (const bevel of bevels) {
     ctx.beginPath();
     SVGToolKit.tracePathData(ctx, bevel);
-    ctx.fill();
+    ctx.fillPart();
   }
   ctx.className = null;
   ctx.fillStyle = '#000000';
@@ -615,8 +615,8 @@ function buildAlidade(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astro
 /** A row of a sheet: its height, drawing function, and whether the drawing has a pivot at the row's origin. */
 type SheetRow = [y: number, draw: (ctx: GraphicsContext) => void, hasPivot?: boolean];
 
-/** Returns a sheet's SVG, drawing each row from the sheet's horizontal centre at that row's height. */
-function buildSheet(fonts: FontFaceSet, astrolabe: Astrolabe, rows: SheetRow[]): string {
+/** Centre each row horizontally at its assigned height. */
+function buildSheet(fonts: FontFaceSet, astrolabe: Astrolabe, rows: SheetRow[]): GraphicsContext {
   const ctx = new GraphicsContext(fonts, astrolabe);
   SVGToolKit.registrationMarks(ctx, astrolabe);
 
@@ -633,7 +633,7 @@ function buildSheet(fonts: FontFaceSet, astrolabe: Astrolabe, rows: SheetRow[]):
     ctx.restore();
   }
 
-  return ctx.toSVG();
+  return ctx;
 }
 
 /**
@@ -657,7 +657,9 @@ function buildRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolab
  * @param astrolabe the astrolabe object
  * @returns SVG for the rule and alidade
  */
-export function createCombinedSheet(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+export const createCombinedSheet = svgPage(drawCombinedSheetPage);
+
+export function drawCombinedSheetPage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
   return buildSheet(fonts, astrolabe, [
     [296, (ctx) => buildAlidade(ctx, fonts, astrolabe, isCounterChanged(astrolabe))],
     [368, (ctx) => buildSights(ctx, astrolabe, isCounterChanged(astrolabe)), false],
@@ -668,14 +670,14 @@ export function createCombinedSheet(fonts: FontFaceSet, astrolabe: Astrolabe): s
 
 /** Front view of the rule aligned with the pivot. */
 export function createRule(fonts: FontFaceSet, astrolabe: Astrolabe): string {
-  return buildSheet(fonts, astrolabe, [[396, (ctx) => buildRule(ctx, fonts, astrolabe)]]);
+  return buildSheet(fonts, astrolabe, [[396, (ctx) => buildRule(ctx, fonts, astrolabe)]]).toSVG();
 }
 
 /** Back view of the alidade aligned with the pivot. */
 export function createAlidade(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   return buildSheet(fonts, astrolabe, [
     [396, (ctx) => buildAlidade(ctx, fonts, astrolabe, isCounterChanged(astrolabe))],
-  ]);
+  ]).toSVG();
 }
 
 /**
@@ -773,7 +775,7 @@ function buildStandingSights(ctx: GraphicsContext, astrolabe: Astrolabe): void {
 
 /** Centre the drawing on the pivot. */
 function buildOnPivot(fonts: FontFaceSet, astrolabe: Astrolabe, draw: (ctx: GraphicsContext) => void): string {
-  return buildSheet(fonts, astrolabe, [[396, draw, false]]);
+  return buildSheet(fonts, astrolabe, [[396, draw, false]]).toSVG();
 }
 
 function drawDisc(ctx: GraphicsContext, radius: number): void {
@@ -828,7 +830,7 @@ function drawSlottedShaft(ctx: GraphicsContext, { diameter, slotWidth }: Pin): v
 export function createPinParts(fonts: FontFaceSet, astrolabe: Astrolabe, isOnSheet = false) {
   const pin = pinOf(astrolabe);
   const build = (draw: (ctx: GraphicsContext) => void) =>
-    isOnSheet ? buildSheet(fonts, astrolabe, [[PIN_ROW, draw, false]]) : buildOnPivot(fonts, astrolabe, draw);
+    isOnSheet ? buildSheet(fonts, astrolabe, [[PIN_ROW, draw, false]]).toSVG() : buildOnPivot(fonts, astrolabe, draw);
   return {
     pin,
     head: build((ctx) => drawDisc(ctx, pin.headWidth / 2)),

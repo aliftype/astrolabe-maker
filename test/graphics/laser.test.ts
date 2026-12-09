@@ -50,7 +50,7 @@ function part(ctx: GraphicsContext, left: number, top: number, right: number, bo
   ctx.beginPath();
   rectangle(ctx, left, top, right, bottom);
   ctx.fillStyle = '#ffffff';
-  ctx.fill();
+  ctx.fillPart();
 }
 
 /** A filled disc represents material. */
@@ -58,7 +58,7 @@ function disc(ctx: GraphicsContext, x: number, y: number, radius: number): void 
   ctx.beginPath();
   ctx.arc(x, y, radius, 0, 2 * Math.PI);
   ctx.fillStyle = '#ffffff';
-  ctx.fill();
+  ctx.fillPart();
 }
 
 /** Bounds in left, top, right, bottom order. */
@@ -88,7 +88,7 @@ describe('laserPage', () => {
     const ctx = new GraphicsContext(fonts);
     part(ctx, 0, 0, 60, 20);
     part(ctx, 40, 0, 100, 20);
-    expect(subpaths(laserPage(ctx.toSVG())!, 'stroke="#ff0000"')).to.have.length(1);
+    expect(subpaths(laserPage(ctx.toLaserPage())!, 'stroke="#ff0000"')).to.have.length(1);
   });
 
   it('cuts overlapping subpaths as one outline', () => {
@@ -97,8 +97,8 @@ describe('laserPage', () => {
     rectangle(ctx, 0, 0, 60, 20);
     rectangle(ctx, 40, 0, 100, 20);
     ctx.fillStyle = '#ffffff';
-    ctx.fill();
-    expect(subpaths(laserPage(ctx.toSVG())!, 'stroke="#ff0000"')).to.have.length(1);
+    ctx.fillPart();
+    expect(subpaths(laserPage(ctx.toLaserPage())!, 'stroke="#ff0000"')).to.have.length(1);
   });
 
   it('cuts holes before outer outlines', () => {
@@ -107,9 +107,9 @@ describe('laserPage', () => {
     rectangle(ctx, 0, 0, 100, 20);
     rectangle(ctx, 80, 5, 90, 15);
     ctx.fillStyle = '#ffffff';
-    ctx.fill('evenodd');
+    ctx.fillPart('evenodd');
     // Left edges in cutting order.
-    const leftEdges = subpaths(laserPage(ctx.toSVG())!, 'stroke="#ff0000"').map((points) =>
+    const leftEdges = subpaths(laserPage(ctx.toLaserPage())!, 'stroke="#ff0000"').map((points) =>
       Math.min(...points.map(([x]) => x)),
     );
     expect(leftEdges).to.deep.equal([80, 0]);
@@ -122,7 +122,7 @@ describe('laserPage', () => {
     ctx.arc(50, 50, 30, 0, Math.PI);
     ctx.strokeStyle = '#000000';
     ctx.stroke();
-    const [, data] = laserPage(ctx.toSVG())!.match(/<path d="([^"]*)" stroke="#0000ff"/)!;
+    const [, data] = laserPage(ctx.toLaserPage())!.match(/<path d="([^"]*)" stroke="#0000ff"/)!;
     expect(data).to.include('C').and.not.include('L');
   });
 
@@ -130,7 +130,7 @@ describe('laserPage', () => {
     const ctx = new GraphicsContext(fonts);
     part(ctx, 0, 0, 100, 40);
     line(ctx, 50, 20, 50.01, 20);
-    expect(subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"')).to.have.length(1);
+    expect(subpaths(laserPage(ctx.toLaserPage())!, 'stroke="#0000ff"')).to.have.length(1);
   });
 
   it('keeps short visible line fragments after clipping or covering', () => {
@@ -144,7 +144,7 @@ describe('laserPage', () => {
       }
       line(ctx, 10, 20, 90, 20);
       if (operation === 'cover') part(ctx, 10.05, 5, 90, 35);
-      const lines = subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"');
+      const lines = subpaths(laserPage(ctx.toLaserPage())!, 'stroke="#0000ff"');
       const start = operation === 'clip' ? 50 : 10;
       expect(lines, operation).to.deep.equal([
         [
@@ -162,7 +162,7 @@ describe('laserPage', () => {
     line(ctx, 10, 20, 20.05, 20);
     ctx.lineWidth = 0.2;
     line(ctx, 10, 20, 20, 20);
-    const page = laserPage(ctx.toSVG())!;
+    const page = laserPage(ctx.toLaserPage())!;
     expect(subpaths(page, 'stroke="#0000ff" stroke-width="0.1"')).to.deep.equal([
       [
         [20, 20],
@@ -209,7 +209,7 @@ describe('laserPage', () => {
     part(ctx, 0, 0, 100, 40);
     ctx.font = '20px Astrolabe Single Line';
     ctx.fillText('بسم', 50, 30);
-    const page = laserPage(ctx.toSVG())!;
+    const page = laserPage(ctx.toLaserPage())!;
     expect(subpaths(page, 'stroke="#0000ff"'), 'lines').not.to.have.length(0);
     expect(page, 'no area').not.to.include('fill="#000000"');
   });
@@ -219,7 +219,9 @@ describe('laserPage', () => {
     part(ctx, 0, 0, 100, 20);
     ctx.setLineDash([10, 10]);
     line(ctx, 10, 10, 90, 10);
-    const dashes = subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"').map((dash) => dash.map(([x]) => x).join('-'));
+    const dashes = subpaths(laserPage(ctx.toLaserPage())!, 'stroke="#0000ff"').map((dash) =>
+      dash.map(([x]) => x).join('-'),
+    );
     expect(dashes.toSorted()).to.deep.equal(['10-20', '30-40', '50-60', '70-80']);
   });
 
@@ -228,7 +230,7 @@ describe('laserPage', () => {
     part(ctx, 0, 0, 100, 20);
     line(ctx, 10, 10, 90, 10);
     part(ctx, 40, 5, 60, 15);
-    const lines = subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"');
+    const lines = subpaths(laserPage(ctx.toLaserPage())!, 'stroke="#0000ff"');
     expect(lines).to.have.length(2);
     expect(lines.flat().every(([x]) => x <= 40 || x >= 60)).to.equal(true);
   });
@@ -238,7 +240,7 @@ describe('laserPage', () => {
     part(ctx, 0, 0, 100, 20);
     line(ctx, 10, 10, 90, 10);
     part(ctx, 40, 10, 60, 20);
-    const lines = subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"');
+    const lines = subpaths(laserPage(ctx.toLaserPage())!, 'stroke="#0000ff"');
     expect(lines.some((points) => points.some(([x]) => x <= 50) && points.some(([x]) => x >= 50))).to.equal(true);
   });
 
@@ -252,7 +254,7 @@ describe('laserPage', () => {
     ctx.clip();
     line(ctx, -50, 15, 150, 15);
     ctx.restore();
-    const points = subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"').flat();
+    const points = subpaths(laserPage(ctx.toLaserPage())!, 'stroke="#0000ff"').flat();
     expect(points.filter(([, y]) => y === 5).every(([x]) => x >= 0 && x <= 100)).to.equal(true);
     expect(points.filter(([, y]) => y === 15).every(([x]) => x >= 20 && x <= 30)).to.equal(true);
   });
@@ -264,7 +266,7 @@ describe('laserPage', () => {
     rectangle(ctx, 0, 0, 100, 20);
     ctx.strokeStyle = '#000000';
     ctx.stroke();
-    expect(subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"')).to.have.length(0);
+    expect(subpaths(laserPage(ctx.toLaserPage())!, 'stroke="#0000ff"')).to.have.length(0);
   });
 
   it('omits engraved lines within one line width of a part edge', () => {
@@ -273,7 +275,7 @@ describe('laserPage', () => {
     ctx.lineWidth = 0.6;
     line(ctx, 10, 0.3, 90, 0.3);
     line(ctx, 10, 1, 90, 1);
-    const lines = subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"');
+    const lines = subpaths(laserPage(ctx.toLaserPage())!, 'stroke="#0000ff"');
     expect(lines.map(([[, y]]) => y)).to.deep.equal([1]);
   });
 
@@ -282,7 +284,7 @@ describe('laserPage', () => {
     part(ctx, 0, 0, 100, 100);
     ctx.lineWidth = 0.1;
     line(ctx, 10, 0.01, 90, 0.15);
-    expect(subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"')).to.deep.equal([
+    expect(subpaths(laserPage(ctx.toLaserPage())!, 'stroke="#0000ff"')).to.deep.equal([
       [
         [61.429, 0.1],
         [90, 0.15],
@@ -312,10 +314,10 @@ describe('laserPage', () => {
     rectangle(ctx, 0, 0, 100, 40);
     rectangle(ctx, 50, 20, 60, 30);
     ctx.fillStyle = '#ffffff';
-    ctx.fill('evenodd');
+    ctx.fillPart('evenodd');
     ctx.lineWidth = 1;
     line(ctx, 10, 19.4, 90, 19.4);
-    expect(subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"')).to.deep.equal([
+    expect(subpaths(laserPage(ctx.toLaserPage())!, 'stroke="#0000ff"')).to.deep.equal([
       [
         [10, 19.4],
         [49.2, 19.4],
@@ -332,7 +334,7 @@ describe('laserPage', () => {
     part(ctx, 0, 0, 100, 20);
     line(ctx, 10, 10, 60, 10);
     line(ctx, 40, 10, 90, 10);
-    const lines = subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"');
+    const lines = subpaths(laserPage(ctx.toLaserPage())!, 'stroke="#0000ff"');
     const length = lines.reduce((sum, points) => sum + Math.abs(points.at(-1)![0] - points[0][0]), 0);
     expect(length).to.be.closeTo(80, 0.01);
   });
@@ -344,7 +346,7 @@ describe('laserPage', () => {
     line(ctx, 10, 10, 60, 10);
     ctx.lineWidth = 0.4;
     line(ctx, 40, 10, 90, 10);
-    const page = laserPage(ctx.toSVG())!;
+    const page = laserPage(ctx.toLaserPage())!;
     expect(subpaths(page, 'stroke="#0000ff" stroke-width="0.4"')).to.deep.equal([
       [
         [40, 10],
@@ -363,7 +365,7 @@ describe('laserPage', () => {
     const ctx = new GraphicsContext(fonts);
     part(ctx, 0, 0, 100, 20);
     for (const x of [10, 70, 30, 50]) line(ctx, x, 5, x, 15);
-    const lines = subpaths(laserPage(ctx.toSVG())!, 'stroke="#0000ff"').map((points) => points.join(' '));
+    const lines = subpaths(laserPage(ctx.toLaserPage())!, 'stroke="#0000ff"').map((points) => points.join(' '));
     expect(lines).to.deep.equal(['10,5 10,15', '30,15 30,5', '50,5 50,15', '70,15 70,5']);
   });
 
@@ -372,7 +374,7 @@ describe('laserPage', () => {
     part(ctx, 0, 0, 100, 20);
     area(ctx, -50, 5, 150, 15);
     part(ctx, 40, 0, 60, 20);
-    const shapes = subpaths(laserPage(ctx.toSVG())!, 'fill="#000000"');
+    const shapes = subpaths(laserPage(ctx.toLaserPage())!, 'fill="#000000"');
     expect(shapes).to.have.length(2);
     expect(shapes.flat().every(([x]) => (x >= 0 && x <= 40) || (x >= 60 && x <= 100))).to.equal(true);
   });
@@ -389,7 +391,7 @@ describe('laserPage', () => {
     ctx.lineTo(70, 5);
     ctx.closePath();
     ctx.fill();
-    expect(subpaths(laserPage(ctx.toSVG())!, 'fill="#000000"')).to.have.length(1);
+    expect(subpaths(laserPage(ctx.toLaserPage())!, 'fill="#000000"')).to.have.length(1);
   });
 
   it('uses blue for lines, black for areas and red for cuts, regardless of their colours on paper', () => {
@@ -404,16 +406,35 @@ describe('laserPage', () => {
     rectangle(ctx, 10, 10, 90, 15);
     ctx.fillStyle = '#ff0000';
     ctx.fill();
-    const page = laserPage(ctx.toSVG())!;
+    const page = laserPage(ctx.toLaserPage())!;
     expect(subpaths(page, 'stroke="#0000ff"')).to.have.length(1);
     expect(subpaths(page, 'fill="#000000"')).to.have.length(1);
     expect(page.match(/#ff0000/g)).to.have.length(1);
   });
 
+  it('uses drawing roles even when a part and its engraving have the same paper colour', () => {
+    const ctx = new GraphicsContext(fonts);
+    ctx.fillStyle = '#b3b3b3';
+    ctx.beginPath();
+    rectangle(ctx, 0, 0, 100, 40);
+    ctx.fillPart();
+    ctx.beginPath();
+    rectangle(ctx, 20, 10, 80, 30);
+    ctx.fill();
+    ctx.onPaper(() => line(ctx, 10, 5, 90, 5));
+    ctx.className = 'registration-marks';
+    line(ctx, 10, 35, 90, 35);
+
+    const page = laserPage(structuredClone(ctx.toLaserPage()))!;
+    expect(subpaths(page, 'stroke="#ff0000"').map(boxOf)).to.deep.equal([[0, 0, 100, 40]]);
+    expect(subpaths(page, 'fill="#000000"').map(boxOf)).to.deep.equal([[20, 10, 80, 30]]);
+    expect(subpaths(page, 'stroke="#0000ff"').map(boxOf)).to.deep.equal([[10, 35, 90, 35]]);
+  });
+
   it('returns null when a page has no parts', () => {
     const ctx = new GraphicsContext(fonts);
     line(ctx, 0, 0, 100, 100);
-    expect(laserPage(ctx.toSVG())).to.equal(null);
+    expect(laserPage(ctx.toLaserPage())).to.equal(null);
   });
 
   it('aligns green lines and magenta areas on the back without repeating the cut', () => {
@@ -422,7 +443,7 @@ describe('laserPage', () => {
     part(back, 0, 0, 100, 20);
     line(back, 10, 5, 90, 5);
     area(back, 10, 10, 90, 15);
-    const page = laserPage(front.toSVG(), back.toSVG())!;
+    const page = laserPage(front.toLaserPage(), back.toLaserPage())!;
     expect(subpaths(page, 'stroke="#ff0000"')).to.have.length(1);
     expect(subpaths(page, 'stroke="#00ff00"').map((points) => points.join(' '))).to.deep.equal(['10,5 90,5']);
     expect(subpaths(page, 'fill="#ff00ff"')).to.have.length(1);
@@ -433,7 +454,7 @@ describe('laserDxf', () => {
   it('exports pages without a root translation', () => {
     const ctx = new GraphicsContext(fonts);
     part(ctx, 0, 0, 100, 20);
-    expect(laserDxf([{ svg: ctx.toSVG() }])).to.contain('POLYLINE');
+    expect(laserDxf([{ front: ctx.toLaserPage() }])).to.contain('POLYLINE');
   });
 
   it('engraves the back of a part on the back layers, after a single cut', () => {
@@ -442,7 +463,7 @@ describe('laserDxf', () => {
     line(front, 10, 15, 90, 15);
     part(back, 0, 0, 100, 20);
     line(back, 10, 5, 90, 5);
-    const layers = laserDxf([{ svg: front.toSVG(), back: back.toSVG() }])!
+    const layers = laserDxf([{ front: front.toLaserPage(), back: back.toLaserPage() }])!
       .split('0\nPOLYLINE\n')
       .slice(1)
       .map((entity) => /^8\n(\w+)/.exec(entity)![1]);
@@ -453,7 +474,7 @@ describe('laserDxf', () => {
     const pages = [0, 1].map(() => {
       const ctx = new GraphicsContext(fonts);
       part(ctx, 0, 0, 100, 20);
-      return { svg: ctx.toSVG() };
+      return { front: ctx.toLaserPage() };
     });
     // Cut polyline bounds in millimetres from the bottom of the sheet, with y up.
     const boxes = laserDxf(pages, 100)!
@@ -486,7 +507,7 @@ describe('laserDxf', () => {
       line(ctx, x, 5, x, 15);
     }
     // The starting x coordinate of each engraved polyline, in points.
-    const starts = laserDxf([{ svg: ctx.toSVG() }])!
+    const starts = laserDxf([{ front: ctx.toLaserPage() }])!
       .split('0\nPOLYLINE\n')
       .filter((entity) => entity.startsWith('8\n02_FRONT_LINES\n'))
       .map((entity) => Math.round((Number(/VERTEX\n[^]*?\n10\n(.*)/.exec(entity)![1]) * 72) / 25.4));
@@ -504,11 +525,13 @@ describe('laserSheet', () => {
     const presetFonts = loadFonts();
     setInscriptionFonts(presetFonts, astrolabe);
     const drawn = allPages(createTabs(presetFonts, astrolabe)).flatMap((page) =>
-      'createPage' in page ? [{ file: page.file, svg: page.createPage(), backOf: page.backOf }] : [],
+      'drawPage' in page && page.drawPage
+        ? [{ file: page.file, front: page.drawPage().toLaserPage(), backOf: page.backOf }]
+        : [],
     );
     const pages = drawn
       .filter(({ backOf }) => !drawn.some(({ file }) => file === backOf))
-      .map(({ file, svg }) => ({ svg, back: drawn.find(({ backOf }) => backOf === file)?.svg }));
+      .map(({ file, front }) => ({ front, back: drawn.find(({ backOf }) => backOf === file)?.front }));
     const sheet = parseDrawing(laserSheet(pages, 600)!);
     const paths: string[] = [];
     // Compare filled material in sheet coordinates, preserving holes and all enclosing transforms.
@@ -535,7 +558,7 @@ describe('laserSheet', () => {
       const ctx = new GraphicsContext(fonts);
       if (i === 1) line(ctx, 0, 0, 100, 100);
       else part(ctx, 0, 0, 100, 20);
-      return { svg: ctx.toSVG() };
+      return { front: ctx.toLaserPage() };
     });
     // Two 100-point parts fit across a 100 mm sheet.
     const sheet = laserSheet(pages, 100)!;
@@ -562,10 +585,10 @@ describe('laserSheet', () => {
     rectangle(ring, 0, 0, 100, 100);
     rectangle(ring, 20, 20, 80, 80);
     ring.fillStyle = '#ffffff';
-    ring.fill('evenodd');
+    ring.fillPart('evenodd');
     part(fits, 30, 30, 70, 70);
     part(overlaps, 10, 30, 50, 70);
-    const pages = [ring, fits, overlaps].map((ctx) => ({ svg: ctx.toSVG() }));
+    const pages = [ring, fits, overlaps].map((ctx) => ({ front: ctx.toLaserPage() }));
     const sheet = laserSheet(pages, 300)!;
     // Outline bounds in cutting order.
     const [inside, opening, outline, outside] = sheetSubpaths(sheet, 'stroke="#ff0000"').map((points) => {
@@ -582,7 +605,7 @@ describe('laserSheet', () => {
     disc(round, 50, 50, 50);
     // The square overlaps the disc's bounding box but clears the disc.
     part(square, 0, 0, 10, 10);
-    const sheet = laserSheet([{ svg: round.toSVG() }, { svg: square.toSVG() }], 46)!;
+    const sheet = laserSheet([{ front: round.toLaserPage() }, { front: square.toLaserPage() }], 46)!;
     const boxes = sheetSubpaths(sheet, 'stroke="#ff0000"').map(boxOf);
     const [[left, top, right, bottom], [x0, y0, x1, y1]] = [100, 10].map((size) =>
       boxes.find((box) => Math.round(box[2] - box[0]) === size)!,
@@ -600,7 +623,7 @@ describe('laserSheet', () => {
       else part(ctx, 0, 0, 10, 10);
       // A row of two squares on one page.
       if (i === 3) part(ctx, 20, 0, 30, 10);
-      return { svg: ctx.toSVG() };
+      return { front: ctx.toLaserPage() };
     });
     // Three discs fit across 338 mm with no room beside them for a square.
     const sheet = laserSheet(pages, 338)!;
@@ -638,10 +661,10 @@ describe('laserSheet', () => {
     }
     arch.closePath();
     arch.fillStyle = '#ffffff';
-    arch.fill();
+    arch.fillPart();
     part(block, 0, 0, 40, 20);
     // At 90 mm the sheet is too narrow to put the block beside the arch.
-    const sheet = laserSheet([{ svg: arch.toSVG() }, { svg: block.toSVG() }], 90)!;
+    const sheet = laserSheet([{ front: arch.toLaserPage() }, { front: block.toLaserPage() }], 90)!;
     // The block fits in the notch without increasing the sheet height.
     const [, height] = /viewBox="0 0 ([^ ]+) ([^"]+)"/.exec(sheet)!.slice(1).map(Number);
     expect(height).to.be.closeTo(100 + 2 * SPACING, 0.01);
@@ -653,7 +676,7 @@ describe('laserSheet', () => {
     line(ctx, 10, 10, 90, 10);
     part(ctx, 300, 300, 400, 320);
     line(ctx, 310, 310, 390, 310);
-    const sheet = laserSheet([{ svg: ctx.toSVG() }], 300)!;
+    const sheet = laserSheet([{ front: ctx.toLaserPage() }], 300)!;
     // Each part keeps its centreline when placed beside the other.
     const lines = sheetSubpaths(sheet, 'stroke="#0000ff"').map((points) => points.flat().map(Math.round).join(' '));
     const expected = [

@@ -30,7 +30,7 @@ class TestWorker {
 }
 
 const request: ExportRequest = {
-  pages: [{ file: 'Plate.svg', svg: '<svg/>', backOf: 'Mater.svg' }],
+  pages: [{ file: 'Plate.svg', drawing: { paperSize: 'letter', paths: [], clips: [] }, backOf: 'Mater.svg' }],
   isForLaser: true,
   isDxf: false,
   isOneFile: true,

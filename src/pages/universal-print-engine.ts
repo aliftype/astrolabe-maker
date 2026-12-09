@@ -23,7 +23,7 @@ import { inscriptionText } from '../inscriptions.ts';
 import { toRadians } from '../math/astro-math.ts';
 import { ThreePointCenter } from '../math/three-point-center.ts';
 import type { FontFaceSet } from '../graphics/font.ts';
-import { GraphicsContext } from '../graphics/graphics-context.ts';
+import { GraphicsContext, svgPage } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 
@@ -126,11 +126,11 @@ function buildSaphea(ctx: GraphicsContext, astrolabe: Astrolabe, isRete: boolean
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
   ctx.beginPath();
   ctx.arc(0, -y, r, 0, 2 * Math.PI);
-  ctx.fill();
+  ctx.fillPart();
   if (!isRete) {
     ctx.beginPath();
     ctx.arc(0, y, r, 0, 2 * Math.PI);
-    ctx.fill();
+    ctx.fillPart();
   }
   ctx.strokeStyle = ctx.fillStyle = '#000000';
 
@@ -350,7 +350,9 @@ function buildMaterLimb(ctx: GraphicsContext, astrolabe: Astrolabe): void {
  * @param astrolabe the astrolabe object
  * @returns returns the svg code for drawing the front of the astrolabe
  */
-export function createRete(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+export const createRete = svgPage(drawRetePage);
+
+export function drawRetePage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   // setup
@@ -374,10 +376,12 @@ export function createRete(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   // Mark pivot
   SVGToolKit.markPivot(ctx);
 
-  return ctx.toSVG();
+  return ctx;
 }
 
-export function createRegula(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+export const createRegula = svgPage(drawRegulaPage);
+
+export function drawRegulaPage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   // setup
@@ -401,7 +405,7 @@ export function createRegula(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   ctx.closePath();
   SVGToolKit.tracePinHole(ctx);
   ctx.fillStyle = '#ffffff';
-  ctx.fill('evenodd');
+  ctx.fillPart('evenodd');
   ctx.fillStyle = '#000000';
 
   // draw rule
@@ -575,7 +579,7 @@ export function createRegula(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   //pivot
   SVGToolKit.markPivot(ctx);
 
-  return ctx.toSVG();
+  return ctx;
 }
 
 /**
@@ -584,7 +588,9 @@ export function createRegula(fonts: FontFaceSet, astrolabe: Astrolabe): string {
  * @param astrolabe the astrolabe object
  * @returns returns the svg code for drawing the front of the astrolabe
  */
-export function createPlate(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+export const createPlate = svgPage(drawPlatePage);
+
+export function drawPlatePage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   // setup
@@ -618,5 +624,5 @@ export function createPlate(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   // Mark pivot
   SVGToolKit.markPivot(ctx);
 
-  return ctx.toSVG();
+  return ctx;
 }

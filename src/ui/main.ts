@@ -4,6 +4,7 @@ import initKashida from 'raqim-kashida';
 import { Astrolabe, type InscriptionLanguage } from '../astrolabe.ts';
 import { INSCRIPTION_FEATURES, INSCRIPTION_NUMBER_FEATURES, setInscriptionFonts } from '../inscriptions.ts';
 import { Location } from '../location.ts';
+import type { DrawnPage, ExportRequest } from '../graphics/export.ts';
 import {
   DEFAULT_FEATURES,
   FontFace,
@@ -1613,8 +1614,10 @@ function showMessage(element: HTMLElement, id: MessageId | null, args?: Record<s
   }
 }
 
+type PageRenderer<T> = (page: Extract<Page, { createPage: () => string }>) => T | undefined;
+
 /** Validate all locations before saving or printing. Skip 3D models. */
-function createPages(pages: Page[]): { file: string; svg: string; backOf?: string }[] | null {
+function createPages<T>(pages: Page[], render: PageRenderer<T>): DrawnPage<T>[] | null {
   showMessage(status, null);
   const invalid = options.querySelector<HTMLInputElement>('.place [aria-invalid="true"]:enabled');
   if (invalid) {
@@ -1622,11 +1625,12 @@ function createPages(pages: Page[]): { file: string; svg: string; backOf?: strin
     invalid.focus();
     return null;
   }
-  const drawn: { file: string; svg: string; backOf?: string }[] = [];
+  const drawn: DrawnPage<T>[] = [];
   for (const page of pages) {
     if (!('createPage' in page)) continue;
     try {
-      drawn.push({ file: page.file, svg: page.createPage(), backOf: page.backOf });
+      const drawing = render(page);
+      if (drawing !== undefined) drawn.push({ file: page.file, drawing, backOf: page.backOf });
     } catch (error) {
       reportError(status, 'save-error', error, page.file);
       return null;
@@ -1646,16 +1650,28 @@ async function exportPages(isForLaser: boolean, isDxf: boolean, isOneFile: boole
   setExportBusy(true);
   try {
     const { pages, sheetWidth } = createExportSnapshot();
-    const drawn: { file: string; svg: string; backOf?: string }[] = [];
-    for (const page of pages) {
-      // Let the dialog paint and handle Cancel between page draws.
-      await new Promise<void>((resolve) => setTimeout(resolve, 0));
-      if (controller.signal.aborted) return;
-      const next = createPages([page]);
-      if (!next) return;
-      drawn.push(...next);
-    }
-    const result = await exportFiles({ pages: drawn, isForLaser, isDxf, isOneFile, sheetWidth }, controller.signal);
+    const save = async <T,>(render: PageRenderer<T>, request: (pages: DrawnPage<T>[]) => ExportRequest) => {
+      const drawn: DrawnPage<T>[] = [];
+      for (const page of pages) {
+        // Let the dialog paint and handle Cancel between page draws.
+        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        if (controller.signal.aborted) return null;
+        const next = createPages([page], render);
+        if (!next) return null;
+        drawn.push(...next);
+      }
+      return exportFiles(request(drawn), controller.signal);
+    };
+    const format = { isDxf, isOneFile, sheetWidth };
+    const result = isForLaser
+      ? await save(
+          (page) => page.drawPage?.().toLaserPage(),
+          (pages) => ({ ...format, isForLaser: true, pages }),
+        )
+      : await save(
+          (page) => page.createPage(),
+          (pages) => ({ ...format, isForLaser: false, pages }),
+        );
     if (result && !controller.signal.aborted) download(result.file, result.data);
   } catch (error) {
     if (!controller.signal.aborted) {
@@ -1728,10 +1744,10 @@ exportDialog.addEventListener('cancel', cancelExport);
 const pageStyle = document.head.appendChild(document.createElement('style'));
 
 function print(pages: Page[]): void {
-  const drawn = createPages(pages);
+  const drawn = createPages(pages, (page) => page.createPage());
   if (!drawn?.length) return;
   pageStyle.textContent = `@page { size: ${PAPER_SIZES[astrolabe.paperSize].page}; }`;
-  printArea.innerHTML = drawn.map(({ svg }) => `<div class="page">${svg}</div>`).join('');
+  printArea.innerHTML = drawn.map(({ drawing }) => `<div class="page">${drawing}</div>`).join('');
   uniqueIds(printArea);
   window.print();
 }

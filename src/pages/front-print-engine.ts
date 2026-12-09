@@ -36,7 +36,7 @@ import {
 } from '../math/astro-math.ts';
 import { type FontFaceSet, type FontFamily, fontFor, withVariations } from '../graphics/font.ts';
 import { type ShapedText, shapeText } from '../graphics/text-layout.ts';
-import { GraphicsContext, fmt } from '../graphics/graphics-context.ts';
+import { GraphicsContext, fmt, svgPage } from '../graphics/graphics-context.ts';
 import { cutOutline } from '../graphics/laser.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
@@ -872,7 +872,7 @@ function clearZenith(ctx: GraphicsContext, astrolabe: Astrolabe): void {
     // Near the poles the circle encloses the pivot.
     if (zenith.center + holeRadius <= zenith.radius) SVGToolKit.tracePinHole(ctx);
   }
-  ctx.fill('evenodd');
+  ctx.fillPart('evenodd');
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   // Use the heavier stroke for the 80° almucantar.
   ctx.lineWidth = astrolabe.zenithCircleAltitude === 80 ? 0.4 : 0.1;
@@ -1951,7 +1951,7 @@ function drawPlateOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   tracePlateOutline(ctx, astrolabe);
   SVGToolKit.tracePinHole(ctx);
   ctx.fillStyle = '#ffffff';
-  ctx.fill('evenodd');
+  ctx.fillPart('evenodd');
   ctx.fillStyle = '#000000';
   tracePlateOutline(ctx, astrolabe);
   ctx.stroke();
@@ -1961,7 +1961,9 @@ function drawPlateOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
  * Returns the SVG of the front of the mater's back plate: its outline with the throne, the nauticum or a horizons plate
  * in the womb, and the pivot. The ring and the limb, made separately, are joined on top of it.
  */
-export function createMater(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+export const createMater = svgPage(drawMaterPage);
+
+export function drawMaterPage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
@@ -1981,7 +1983,7 @@ export function createMater(fonts: FontFaceSet, astrolabe: Astrolabe): string {
 
   SVGToolKit.markPivot(ctx);
 
-  return ctx.toSVG();
+  return ctx;
 }
 
 /** Draw the selected womb engraving, if any. */
@@ -2001,7 +2003,9 @@ function drawWomb(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe
  * Returns the SVG of the limb, made separately and joined on top of the ring on the mater's back plate: the ring with
  * the scales round the rete, and the throne, which all three pieces carry.
  */
-export function createLimb(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+export const createLimb = svgPage(drawLimbPage);
+
+export function drawLimbPage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
@@ -2012,7 +2016,7 @@ export function createLimb(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   drawLimb(ctx, fonts, astrolabe);
   SVGToolKit.markCentre(ctx, 0, 0);
 
-  return ctx.toSVG();
+  return ctx;
 }
 
 /** Draws the limb with the throne, hollow inside the circle of the plates. */
@@ -2033,7 +2037,9 @@ function drawLimb(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe
  * The retaining ring fits between the mater and the limb. Its tab fits the plate notch, and all three layers share
  * the throne outline.
  */
-export function createRing(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+export const createRing = svgPage(drawRingPage);
+
+export function drawRingPage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
@@ -2043,7 +2049,7 @@ export function createRing(fonts: FontFaceSet, astrolabe: Astrolabe): string {
 
   drawRing(ctx, astrolabe);
 
-  return ctx.toSVG();
+  return ctx;
 }
 
 /**
@@ -2054,7 +2060,7 @@ export function createThroneTemplate(fonts: FontFaceSet, astrolabe: Astrolabe): 
   const { materRadius, innerLimbRadius } = astrolabe;
   const ctx = new GraphicsContext(fonts, astrolabe);
   SVGToolKit.buildThrone(ctx, astrolabe);
-  const shape = svgpath(cutOutline(ctx.toSVG())).round(3).toString();
+  const shape = svgpath(cutOutline(ctx.toLaserPage())).round(3).toString();
   return templateDrawing(astrolabe.paperSize, [
     ...templateLayer(
       'Frame',
@@ -2089,7 +2095,7 @@ function drawRing(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   traceWombOutline(ctx, astrolabe);
   traceMaterOutline(ctx, astrolabe);
   ctx.fillStyle = '#ffffff';
-  ctx.fill('evenodd');
+  ctx.fillPart('evenodd');
   ctx.fillStyle = '#000000';
   traceWombOutline(ctx, astrolabe);
   ctx.stroke();
@@ -2116,7 +2122,7 @@ export function createAssembledMater(fonts: FontFaceSet, astrolabe: Astrolabe): 
   traceWombOutline(ctx, astrolabe);
   SVGToolKit.tracePinHole(ctx);
   ctx.fillStyle = '#ffffff';
-  ctx.fill('evenodd');
+  ctx.fillPart('evenodd');
   ctx.fillStyle = '#000000';
   drawRing(ctx, astrolabe);
   drawLimb(ctx, fonts, astrolabe);
@@ -2142,13 +2148,15 @@ export function createLimbShape(fonts: FontFaceSet, astrolabe: Astrolabe): strin
   traceLimbEdge(ctx, astrolabe);
   traceMaterOutline(ctx, astrolabe);
   ctx.fillStyle = '#ffffff';
-  ctx.fill('evenodd');
+  ctx.fillPart('evenodd');
 
   return ctx.toSVG();
 }
 
 /** Include the notch for the retaining ring on both local and horizons plates. */
-export function createPlate(fonts: FontFaceSet, astrolabe: Astrolabe, isHorizonPlate = false): string {
+export const createPlate = svgPage(drawPlatePage);
+
+export function drawPlatePage(fonts: FontFaceSet, astrolabe: Astrolabe, isHorizonPlate = false): GraphicsContext {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
@@ -2166,7 +2174,7 @@ export function createPlate(fonts: FontFaceSet, astrolabe: Astrolabe, isHorizonP
 
   SVGToolKit.markPivot(ctx);
 
-  return ctx.toSVG();
+  return ctx;
 }
 
 /**

@@ -34,7 +34,7 @@ import { toDegrees, toRadians } from '../math/astro-math.ts';
 import { InterSect } from '../math/inter-sect.ts';
 import { ThreePointCenter } from '../math/three-point-center.ts';
 import type { FontFaceSet } from '../graphics/font.ts';
-import { GraphicsContext } from '../graphics/graphics-context.ts';
+import { GraphicsContext, svgPage } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 
@@ -686,12 +686,14 @@ function getHeader(ctx: GraphicsContext, astrolabe: Astrolabe): void {
  * @param forCAD Each layer a separate color for using with CAD/cutting software
  * @returns returns the svg code for drawing the quadrant
  */
-export function createQuadrantFront(
+export const createQuadrantFront = svgPage(drawQuadrantFrontPage);
+
+export function drawQuadrantFrontPage(
   fonts: FontFaceSet,
   astrolabe: Astrolabe,
   isColor: boolean,
   forCAD: boolean,
-): string {
+): GraphicsContext {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   //set up header
@@ -717,7 +719,7 @@ export function createQuadrantFront(
   drawHourLines(ctx, astrolabe, isColor, forCAD);
   ctx.restore();
 
-  return ctx.toSVG();
+  return ctx;
 }
 
 /**
@@ -727,12 +729,14 @@ export function createQuadrantFront(
  * @param forCAD Each layer a separate color for using with CAD/cutting software
  * @returns returns the svg code for drawing the quadrant
  */
-export function createQuadrantBack(
+export const createQuadrantBack = svgPage(drawQuadrantBackPage);
+
+export function drawQuadrantBackPage(
   fonts: FontFaceSet,
   astrolabe: Astrolabe,
   isColor: boolean,
   forCAD: boolean,
-): string {
+): GraphicsContext {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   //set up header
@@ -763,5 +767,5 @@ export function createQuadrantBack(
   drawMedallion(ctx, astrolabe);
   ctx.restore();
 
-  return ctx.toSVG();
+  return ctx;
 }

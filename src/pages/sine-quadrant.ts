@@ -32,7 +32,7 @@ import type { Astrolabe } from '../astrolabe.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toRadians } from '../math/astro-math.ts';
 import type { FontFaceSet } from '../graphics/font.ts';
-import { GraphicsContext } from '../graphics/graphics-context.ts';
+import { GraphicsContext, svgPage } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 
@@ -122,7 +122,7 @@ function drawSight(ctx: GraphicsContext): void {
   ctx.lineTo(540, 0);
   // Fold the sight up from the same sheet.
   ctx.fillStyle = '#ffffff';
-  ctx.fill();
+  ctx.fillPart();
   ctx.fillStyle = '#000000';
   ctx.stroke();
 }
@@ -317,16 +317,13 @@ function drawVernier(ctx: GraphicsContext): void {
   }
 }
 
-/**
- * Returns the svg code of a quadrant: its outline, then its scales 36 points in from the outline's corner, each part
- * drawn within its own save and restore.
- */
+/** Draw the scales 36 points from the corner. Isolate each part's graphics state. */
 function buildQuadrant(
   fonts: FontFaceSet,
   astrolabe: Astrolabe,
   outline: (ctx: GraphicsContext) => void,
   scales: ((ctx: GraphicsContext) => void)[],
-): string {
+): GraphicsContext {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   // setup
@@ -348,7 +345,7 @@ function buildQuadrant(
     ctx.restore();
   }
 
-  return ctx.toSVG();
+  return ctx;
 }
 
 /**
@@ -356,7 +353,9 @@ function buildQuadrant(
  * @param color boolean
  * @returns svg code to print out sine quadrant
  */
-export function printQuadrant(fonts: FontFaceSet, astrolabe: Astrolabe, color: boolean): string {
+export const printQuadrant = svgPage(drawQuadrantPage);
+
+export function drawQuadrantPage(fonts: FontFaceSet, astrolabe: Astrolabe, color: boolean): GraphicsContext {
   return buildQuadrant(
     fonts,
     astrolabe,
@@ -386,7 +385,9 @@ export function printQuadrant(fonts: FontFaceSet, astrolabe: Astrolabe, color: b
  *
  * @returns SVG code for printing quadrant
  */
-export function printVernierQuadrant(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+export const printVernierQuadrant = svgPage(drawVernierQuadrantPage);
+
+export function drawVernierQuadrantPage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
   return buildQuadrant(fonts, astrolabe, drawOutline, [
     (ctx) =>
       drawDegreeScale(ctx, astrolabe, {

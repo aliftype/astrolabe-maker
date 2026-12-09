@@ -501,7 +501,7 @@ describe('GraphicsContext', () => {
     ctx.lineTo(10, 10);
     for (const color of ['#ffffff', '#000000']) {
       ctx.fillStyle = color;
-      ctx.fill();
+      ctx.fillPart();
     }
     expect(ctx.toSVG()).to.include(
       '<path d="M0 0L10 0L10 10" fill="#b3b3b3"/>\n<path d="M0 0L10 0L10 10" fill="#000000"/>',

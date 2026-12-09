@@ -1,7 +1,8 @@
 import { dashes, flatten, intersect, linesIn, linesOnce, order, subtract, unite } from 'pathops';
 import svgpath from 'svgpath';
 
-import { fmt } from './graphics-context.ts';
+import type { LaserPage } from './graphics-context.ts';
+import { fmt, pageFrame } from './svg-page.ts';
 
 const CUT_COLOR = '#ff0000';
 
@@ -11,24 +12,19 @@ const ENGRAVE_COLORS = ['#0000ff', '#000000'];
 /** Back engraving uses green for lines and magenta for areas, matching the DXF layers regardless of print colours. */
 const BACK_COLORS = ['#00ff00', '#ff00ff'];
 
-/** The fill colours of the shapes of the parts on paper: white, or grey when the shapes are filled. */
-const PART_COLORS = new Set(['#ffffff', '#b3b3b3']);
-
-/** Clip ID, parent clip ID, path data and fill rule. */
-const CLIP_PATH = /<clipPath id="([^"]+)"(?: clip-path="url\(#([^)]+)\)")?><path d="([^"]*)"( clip-rule="evenodd")?/g;
-
 /** A line, engraved area or part outline with its clipping path. Area and part contours do not overlap. */
 interface Drawing {
   kind: 'line' | 'area' | 'part';
   width: string | null;
   data: string;
-  clip: string | null;
+  clip: number | null;
 }
 
-/** Laser paths and the enclosing SVG tags for one page. */
+/**
+ * Cut outlines and visible engravings in the drawing coordinates of a page.
+ */
 interface LaserDrawings {
-  svg: string;
-  root: string;
+  frame: ReturnType<typeof pageFrame>;
   lines: { width: string; data: string }[];
   areas: string;
   parts: string;
@@ -48,8 +44,8 @@ const DXF_LAYERS = {
 
 /** Page and optional reverse side. */
 export interface PageFaces {
-  svg: string;
-  back?: string;
+  front: LaserPage;
+  back?: LaserPage;
 }
 
 /** Front and back paths with their offset on the sheet in points. */
@@ -95,10 +91,6 @@ const FIT_TOLERANCE = 0.1 / MM_PER_POINT;
 
 /** Try placements at 1 mm intervals. */
 const FIT_STEP = 1 / MM_PER_POINT;
-
-function attributesOf(element: string): Record<string, string> {
-  return Object.fromEntries([...element.matchAll(/ ([\w:-]+)="([^"]*)"/g)].map(([, name, value]) => [name, value]));
-}
 
 /** Round coordinates to the same precision as the printed pages. */
 function rounded(data: string): string {
@@ -202,62 +194,44 @@ function hasClearance(a: Outline, b: Outline, distance: number): boolean {
   return true;
 }
 
-/** Read the page translation from the root group. */
-function shiftOf(root: string): number[] {
-  return (/translate\(([^ ]+) ([^)]+)\)/.exec(root)?.slice(1) ?? ['0', '0']).map(Number);
-}
-
 /**
- * Cut a closed contour around each part and hole. Skip registration marks and strokes within one line width of a cut.
- * Engrave overlapping lines once at the greater width. Preserve curves and expand dashed lines. Return null if there
- * are no parts.
+ * Cut one closed contour per part and hole. Engrave only visible marks on the material. Skip registration marks and
+ * lines within one stroke width of a cut. Engrave overlapping segments once at the greater width. Preserve curves and
+ * expand dashed strokes into individual dashes. Return null for pages without parts.
  */
-function laserDrawings(page: string): LaserDrawings | null {
-  const clipPaths = new Map(
-    [...page.matchAll(CLIP_PATH)].map(([, id, parent, data, rule]) => [
-      id,
-      { parent: parent ?? null, data, isEvenOdd: rule !== undefined },
-    ]),
-  );
-  const regions = new Map<string, string>();
+function laserDrawings(page: LaserPage): LaserDrawings | null {
+  const regions = new Map<number, string>();
   // Clip the shape to the visible region.
-  const clipped = (shape: string, clip: string | null): string =>
+  const clipped = (shape: string, clip: number | null): string =>
     clip === null ? shape : intersect(shape, false, regionOf(clip), false);
   // Intersect the clip with all enclosing clips.
-  const regionOf = (id: string): string => {
+  const regionOf = (id: number): string => {
     if (!regions.has(id)) {
-      const { parent, data, isEvenOdd } = clipPaths.get(id)!;
-      regions.set(id, clipped(unite(data, isEvenOdd, '', false), parent));
+      const { parent, data, evenOdd } = page.clips[id];
+      regions.set(id, clipped(unite(data, evenOdd, '', false), parent));
     }
     return regions.get(id)!;
   };
 
-  const lines = page.split('\n');
-  const [svg, root] = [lines[0], lines.find((line) => line.startsWith('<g '))!];
-  // Skip drawings before the first part. They lie underneath it or outside the material.
   const drawings: Drawing[] = [];
-  // Track the class and clip of each enclosing group.
-  const groups: { className: string | null; clip: string | null }[] = [];
-  for (const line of lines) {
-    if (line.startsWith('<g ')) {
-      const { class: className, 'clip-path': clip } = attributesOf(line);
-      groups.push({ className: className ?? null, clip: clip?.slice(5, -1) ?? null });
-    } else if (line === '</g>') {
-      groups.pop();
-    } else if (line.startsWith('<path ') && groups.at(-1)?.className !== 'registration-marks') {
-      const { d, transform, stroke, 'stroke-width': width, fill, ...attributes } = attributesOf(line);
-      const kind = stroke ? 'line' : PART_COLORS.has(fill) ? 'part' : 'area';
-      if (!(stroke ?? fill) || (kind !== 'part' && !drawings.length)) continue;
-      let data = svgpath(d)
-        .transform(transform ?? '')
-        .toString();
-      if (attributes['stroke-dasharray']) {
-        const pattern = attributes['stroke-dasharray'].split(' ').map(Number);
-        data = dashes(data, pattern, Number(attributes['stroke-dashoffset'] ?? 0));
-      }
-      // Convert fills to non-overlapping outlines before combining different fill rules.
-      if (!stroke) data = unite(data, attributes['fill-rule'] === 'evenodd', '', false);
-      drawings.push({ kind, width: width ?? null, data, clip: groups.at(-1)?.clip ?? null });
+  for (const path of page.paths) {
+    // Anything drawn before the first part is underneath it or outside the material.
+    if (path.kind !== 'part' && !drawings.length) continue;
+    let data = path.data;
+    if (path.kind === 'line') {
+      if (path.dash.length)
+        data = dashes(
+          data,
+          path.dash.map((n) => Number(fmt(n))),
+          Number(fmt(path.dashOffset)),
+        );
+      drawings.push({ kind: 'line', width: fmt(path.width), data, clip: path.clip });
+    } else {
+      if (path.matrix)
+        data = svgpath(data)
+          .matrix(path.matrix.map((n) => Number(fmt(n))))
+          .toString();
+      drawings.push({ kind: path.kind, width: null, data: unite(data, path.evenOdd, '', false), clip: path.clip });
     }
   }
   if (!drawings.length) return null;
@@ -303,7 +277,7 @@ function laserDrawings(page: string): LaserDrawings | null {
   const parts = unite([cover, ...pending].join(' '), false, '', false);
   if (!parts) return null;
 
-  const laser: LaserDrawings = { svg, root, lines: [], areas: '', parts };
+  const laser: LaserDrawings = { frame: pageFrame(page.paperSize), lines: [], areas: '', parts };
   // Process wider lines first so thinner overlapping lines cannot break them up.
   let drawn = '';
   for (const [width, data] of [...engraved].sort(([a], [b]) => Number(b) - Number(a))) {
@@ -323,11 +297,8 @@ function laserDrawings(page: string): LaserDrawings | null {
   return laser;
 }
 
-/**
- * Returns the outlines that a laser cuts along on a page, as path data in the coordinates of the page's root group: the
- * white shapes of the parts joined, with their holes. A page with no parts has none.
- */
-export function cutOutline(page: string): string {
+/** Combine the part outlines and holes in the page's root coordinates to get the cut paths. */
+export function cutOutline(page: LaserPage): string {
   return laserDrawings(page)?.parts ?? '';
 }
 
@@ -335,11 +306,11 @@ export function cutOutline(page: string): string {
  * Export the laser paths as SVG, preserving curves and aligning the engraving on both faces. Return null for pages
  * without parts.
  */
-export function laserPage(page: string, back?: string): string | null {
+export function laserPage(page: LaserPage, back?: LaserPage): string | null {
   const laser = laserDrawings(page);
   if (!laser) return null;
   const paths = laserPaths(laser, back ? laserDrawings(back) : null);
-  return [laser.svg, laser.root, ...paths, '</g>', '</svg>'].join('\n') + '\n';
+  return [laser.frame.svg, laser.frame.root, ...paths, '</g>', '</svg>'].join('\n') + '\n';
 }
 
 /**
@@ -352,7 +323,7 @@ export function laserSheet(pages: PageFaces[], width: number): string | null {
   const size = `width="${fmt(sheet.width * MM_PER_POINT)}mm" height="${fmt(sheet.height * MM_PER_POINT)}mm"`;
   const elements = sheet.placed.flatMap(({ laser, back, x, y }) => [
     `<g transform="translate(${fmt(x)} ${fmt(y)})">`,
-    laser.root,
+    laser.frame.root,
     ...laserPaths(laser, back),
     '</g>',
     '</g>',
@@ -366,10 +337,10 @@ export function laserSheet(pages: PageFaces[], width: number): string | null {
  * parts.
  */
 function sideBySide(pages: PageFaces[]): Sheet {
-  const drawn = pages.flatMap(({ svg, back }) => {
-    const laser = laserDrawings(svg);
+  const drawn = pages.flatMap(({ front, back }) => {
+    const laser = laserDrawings(front);
     if (!laser) return [];
-    const [width, height] = /viewBox="([^"]*)"/.exec(laser.svg)![1].split(' ').map(Number).slice(2);
+    const { width, height } = laser.frame;
     return [{ laser, back: back ? laserDrawings(back) : null, width, height }];
   });
   const height = Math.max(0, ...drawn.map((page) => page.height));
@@ -386,8 +357,8 @@ function sideBySide(pages: PageFaces[]): Sheet {
  * enclosing part. Cut them before cutting the opening.
  */
 function packed(pages: PageFaces[], width: number): Sheet {
-  const parts = pages.flatMap(({ svg, back }, page) => {
-    const laser = laserDrawings(svg);
+  const parts = pages.flatMap(({ front, back }, page) => {
+    const laser = laserDrawings(front);
     return laser ? partsOf(laser, back ? laserDrawings(back) : null, page) : [];
   });
   // Parts nested in each opening.
@@ -424,14 +395,14 @@ function outerContour({ laser }: LaserPart): string {
 
 /** Approximate the outer contour with straight segments in page coordinates. */
 function outlineOf(part: LaserPart): Outline {
-  const [dx, dy] = shiftOf(part.laser.root);
+  const { dx, dy } = part.laser.frame;
   const points = [...flatten(outerContour(part), FIT_TOLERANCE).matchAll(/(-?[\d.]+),(-?[\d.]+)/g)];
   return outlineFrom(points.map(([, x, y]) => [Number(x) + dx, Number(y) + dy]));
 }
 
 /** Split laser paths by part and attach both faces' engravings to each part. */
 function partsOf(laser: LaserDrawings, back: LaserDrawings | null, page: number): LaserPart[] {
-  const [dx, dy] = shiftOf(laser.root);
+  const { dx, dy } = laser.frame;
   const outlines = (laser.parts.match(/M[^M]*/g) ?? []).map((data) => ({ data, box: boxOf(data) }));
   const isInside = (a: number[], b: number[]) => a[0] > b[0] && a[1] > b[1] && a[2] < b[2] && a[3] < b[3];
   const outer = outlines.filter(({ box }) => !outlines.some((other) => isInside(box, other.box)));
@@ -623,7 +594,7 @@ export function laserDxf(pages: PageFaces[], width?: number): string | null {
   const entities: string[] = [];
   const sheet = width === undefined ? sideBySide(pages) : packed(pages, width);
   for (const { laser, back, x, y } of sheet.placed) {
-    const [dx, dy] = shiftOf(laser.root);
+    const { dx, dy } = laser.frame;
     const add = (layer: keyof typeof DXF_LAYERS, data: string) => {
       const layerAttributes = `8\n${layer}\n62\n${DXF_LAYERS[layer]}`;
       let vertices: string[] = [];

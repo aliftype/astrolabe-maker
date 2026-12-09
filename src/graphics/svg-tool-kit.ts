@@ -38,13 +38,9 @@ export function fillBackground(ctx: GraphicsContext): void {
   ctx.lineTo(612, 0);
   ctx.lineTo(612, 792);
   ctx.closePath();
-  // The paper stays white when the shapes of the parts are filled grey.
-  const { fillsShapes } = ctx;
-  ctx.fillsShapes = false;
   ctx.fillStyle = '#ffffff';
   ctx.fill();
   ctx.fillStyle = '#000000';
-  ctx.fillsShapes = fillsShapes;
 }
 
 /** Add a circular hole for an even–odd fill. */
@@ -89,7 +85,7 @@ export function fillQuadrant(ctx: GraphicsContext, radius: number, margin: numbe
   ctx.closePath();
   if (holeRadius > 0) traceHole(ctx, 0, 0, holeRadius);
   ctx.fillStyle = '#ffffff';
-  ctx.fill('evenodd');
+  ctx.fillPart('evenodd');
   ctx.restore();
 }
 
@@ -111,36 +107,38 @@ export function markPivot(ctx: GraphicsContext): void {
  */
 export function registrationMarks(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   if (!astrolabe.showRegistrationMarks) return;
-  ctx.className = 'registration-marks';
-  // ================ Draw Registration Marks =================
-  // Fills the page (8.5" x 11") with white.
-  fillBackground(ctx);
+  ctx.onPaper(() => {
+    ctx.className = 'registration-marks';
+    // ================ Draw Registration Marks =================
+    // Fills the page (8.5" x 11") with white.
+    fillBackground(ctx);
 
-  // Marks the page (8.5" x 11") with corner Reg marks
-  // Registration Marks
-  ctx.lineWidth = 0.1;
-  for (const [x, y] of [
-    [36, 756],
-    [576, 756],
-    [576, 36],
-    [36, 36],
-  ] as const) {
-    const [inX, inY] = [Math.sign(306 - x), Math.sign(396 - y)];
-    ctx.beginPath();
-    ctx.arc(x, y, 5, 0, 2 * Math.PI);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(x - 6 * inX, y);
-    ctx.lineTo(x + 14 * inX, y);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(x, y - 6 * inY);
-    ctx.lineTo(x, y + 14 * inY);
-    ctx.stroke();
-  }
-  //612 x 792
-  // ================ End Registration Marks =================
-  ctx.className = null;
+    // Marks the page (8.5" x 11") with corner Reg marks
+    // Registration Marks
+    ctx.lineWidth = 0.1;
+    for (const [x, y] of [
+      [36, 756],
+      [576, 756],
+      [576, 36],
+      [36, 36],
+    ] as const) {
+      const [inX, inY] = [Math.sign(306 - x), Math.sign(396 - y)];
+      ctx.beginPath();
+      ctx.arc(x, y, 5, 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x - 6 * inX, y);
+      ctx.lineTo(x + 14 * inX, y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x, y - 6 * inY);
+      ctx.lineTo(x, y + 14 * inY);
+      ctx.stroke();
+    }
+    //612 x 792
+    // ================ End Registration Marks =================
+    ctx.className = null;
+  });
 }
 
 /**
@@ -526,7 +524,7 @@ export function diamond(ctx: GraphicsContext, x: number, y: number): void {
   ctx.beginPath();
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
   ctx.arc(x, y, 2, 0, 2 * Math.PI);
-  ctx.fill();
+  ctx.fillPart();
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   ctx.beginPath();
   ctx.arc(x, y, 2, 0, 2 * Math.PI);
@@ -557,7 +555,7 @@ function fillThrone(ctx: GraphicsContext, traceOutline: () => void, shackleY: nu
   ctx.closePath();
   traceHole(ctx, 0, shackleY, SHACKLE_RADIUS);
   ctx.fillStyle = '#ffffff';
-  ctx.fill('evenodd');
+  ctx.fillPart('evenodd');
   ctx.fillStyle = '#000000';
 }
 
@@ -670,7 +668,7 @@ function buildCustomThrone(ctx: GraphicsContext, drawing: PartDrawing, face?: 'f
   ctx.beginPath();
   tracePathData(ctx, drawing.outline);
   ctx.fillStyle = '#ffffff';
-  ctx.fill();
+  ctx.fillPart();
   ctx.fillStyle = '#000000';
   ctx.stroke();
   if (face) drawEngravings(ctx, drawing);
@@ -728,7 +726,7 @@ export function drawMaterOutline(ctx: GraphicsContext, astrolabe: Astrolabe, sto
   trace();
   tracePinHole(ctx);
   ctx.fillStyle = '#ffffff';
-  ctx.fill('evenodd');
+  ctx.fillPart('evenodd');
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   ctx.save();
   if (stopsAtThrone) clipThrone(ctx, astrolabe);

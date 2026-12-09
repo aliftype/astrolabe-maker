@@ -193,6 +193,27 @@ function eclipticLatitude({ ra, dec }: Star): number {
 }
 
 describe('RetePrintEngine', () => {
+  it.each([1, 3] as const)(
+    'keeps the %d° scale, frame and star names in place when changing numerals',
+    (eclipticDivision) => {
+      loadPathops();
+      const a = traditionalReteAstrolabe();
+      a.eclipticDivision = eclipticDivision;
+      const draw = () => {
+        const names = new Map<string, string>();
+        const page = RetePrintEngine.drawRetePage(fonts, a, names);
+        const svg = page.toSVG();
+        const first = a.scaleNumber(eclipticDivision === 3 ? 6 : 10);
+        expect(svg.match(new RegExp(`aria-label="${first}"`, 'g'))).to.have.length(12);
+        expect(names.size).to.be.above(0);
+        return { outline: cutOutline(page.toLaserPage()), names };
+      };
+      const original = draw();
+      a.scaleNumerals = 'abjad';
+      expect(draw()).to.deep.equal(original);
+    },
+  );
+
   it('draws 3° divisions, 6° cells and a double circle on the ecliptic ring', () => {
     let rete!: ReturnType<typeof arabicRete>;
     const radii = drawnArcs(() => (rete = arabicRete())).map(({ radius }) => Number(radius.toFixed(3)));
@@ -567,7 +588,7 @@ describe('RetePrintEngine', () => {
       return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
     };
     const drawn = bounds(
-      svgpath(cutOutline(RetePrintEngine.createRete(fonts, a)))
+      svgpath(cutOutline(RetePrintEngine.drawRetePage(fonts, a).toLaserPage()))
         .translate(-306, -396)
         .toString(),
     );

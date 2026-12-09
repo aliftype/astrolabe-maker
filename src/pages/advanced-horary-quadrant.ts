@@ -32,7 +32,7 @@ import type { Location } from '../location.ts';
 import * as AstroMath from '../math/astro-math.ts';
 import { toDegrees, toRadians } from '../math/astro-math.ts';
 import type { FontFaceSet } from '../graphics/font.ts';
-import { GraphicsContext } from '../graphics/graphics-context.ts';
+import { GraphicsContext, svgPage } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 
@@ -78,7 +78,7 @@ function drawShadowSquare(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.lineTo(shadowSide - 12, shadowSide - 12);
   ctx.lineTo(0, shadowSide - 12);
   ctx.closePath();
-  ctx.fill();
+  ctx.fillPart();
   ctx.beginPath();
   ctx.strokeStyle = ctx.fillStyle = '#000000';
   ctx.moveTo(0, 0);
@@ -104,7 +104,7 @@ function drawShadowSquare(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.lineTo(shadowSide - 24, shadowSide - 24);
   ctx.lineTo(0, shadowSide - 24);
   ctx.closePath();
-  ctx.fill();
+  ctx.fillPart();
   ctx.strokeStyle = ctx.fillStyle = '#000000';
 
   // mark 6 line
@@ -553,7 +553,9 @@ function drawSineScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.stroke();
 }
 
-export function printQuadrant(fonts: FontFaceSet, astrolabe: Astrolabe): string {
+export const printQuadrant = svgPage(drawQuadrantPage);
+
+export function drawQuadrantPage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
   const epochYear = astrolabe.epochYear;
   const ctx = new GraphicsContext(fonts, astrolabe);
 
@@ -583,5 +585,5 @@ export function printQuadrant(fonts: FontFaceSet, astrolabe: Astrolabe): string 
   ctx.restore();
   drawUnequalHours(ctx, astrolabe);
 
-  return ctx.toSVG();
+  return ctx;
 }

@@ -3,6 +3,7 @@ import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 import { describe, expect, it, vi } from 'vitest';
 
+import type { LaserPage } from '../../src/graphics/graphics-context.ts';
 import type { ExportRequest, ExportResult } from '../../src/graphics/export.ts';
 
 // Run the real dialog functions without starting the rest of main.ts.
@@ -39,10 +40,15 @@ const result: ExportResult = { file: 'astrolabe-laser.svg', data: new Blob(['<sv
 function dialogHarness() {
   const timers: (() => void)[] = [];
   const jobs: ReturnType<typeof deferred<ExportResult | null>>[] = [];
+  const geometry: LaserPage = { paperSize: 'letter', paths: [], clips: [] };
   const pages = [
-    { file: 'Mater.svg', svg: '<svg id="mater"/>' },
-    { file: 'Back.svg', svg: '<svg id="back"/>', backOf: 'Mater.svg' },
-  ];
+    { file: 'Mater.svg', backOf: undefined },
+    { file: 'Back.svg', backOf: 'Mater.svg' },
+  ].map((page) => ({
+    ...page,
+    createPage: vi.fn(() => '<svg/>'),
+    drawPage: () => ({ toLaserPage: () => geometry }),
+  }));
   const context = {
     AbortController,
     Error,
@@ -59,7 +65,13 @@ function dialogHarness() {
     console: { error: vi.fn() },
     download: vi.fn(),
     createExportSnapshot: vi.fn(() => ({ pages, sheetWidth: 600 })),
-    createPages: vi.fn<(input: typeof pages) => typeof pages | null>((input) => input),
+    createPages: vi.fn(
+      (
+        input: typeof pages,
+        render: (page: (typeof pages)[number]) => string | LaserPage,
+      ): { file: string; backOf?: string; drawing: string | LaserPage }[] | null =>
+        input.map((page) => ({ file: page.file, backOf: page.backOf, drawing: render(page) })),
+    ),
     exportFiles: vi.fn<(request: ExportRequest, signal: AbortSignal) => Promise<ExportResult | null>>(() => {
       const job = deferred<ExportResult | null>();
       jobs.push(job);
@@ -76,6 +88,7 @@ function dialogHarness() {
     context,
     jobs,
     pages,
+    geometry,
     start: (laser = true, dxf = false, oneFile = true) => context.actual.exportPages(laser, dxf, oneFile),
     cancel: () => context.actual.cancelExport(),
     async nextPage() {
@@ -103,10 +116,17 @@ describe('export dialog', () => {
     expect(h.context.createPages).not.toHaveBeenCalled();
     await h.drawPages();
     expect(h.context.exportFiles).toHaveBeenCalledWith(
-      { pages: h.pages, isForLaser: true, isDxf: false, isOneFile: true, sheetWidth: 600 },
+      {
+        pages: h.pages.map(({ file, backOf }) => ({ file, backOf, drawing: h.geometry })),
+        isForLaser: true,
+        isDxf: false,
+        isOneFile: true,
+        sheetWidth: 600,
+      },
       expect.any(AbortSignal),
     );
     expect(h.context.exportDialog.close).not.toHaveBeenCalled();
+    for (const page of h.pages) expect(page.createPage).not.toHaveBeenCalled();
     h.jobs[0].resolve(result);
     await pending;
     expect(h.context.download).toHaveBeenCalledExactlyOnceWith(result.file, result.data);

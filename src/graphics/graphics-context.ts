@@ -1,9 +1,9 @@
 import type { PaperSize } from '../astrolabe.ts';
 import { type FontFaceSet, type FontFamily, fontFor } from './font.ts';
+import { MITER_LIMIT, MM, escapeXml, fmt, pageFrame } from './svg-page.ts';
 import { type Direction, type Glyph, type GlyphRun, type ShapedText, shapeText } from './text-layout.ts';
 
-import { fmt } from './svg-page.ts';
-export { fmt } from './svg-page.ts';
+export { MM, PAGE_HEIGHT, PAGE_WIDTH, PAPER_SIZES, fmt, pageFrame } from './svg-page.ts';
 
 export type Matrix = [a: number, b: number, c: number, d: number, e: number, f: number];
 
@@ -27,7 +27,7 @@ export interface TextMetrics {
   actualBoundingBoxDescent: number;
 }
 
-type Item =
+type Item = { paperOnly?: boolean } & (
   | {
       kind: 'stroke';
       path: Segment[];
@@ -42,7 +42,7 @@ type Item =
       className: string | null;
     }
   | {
-      kind: 'fill';
+      kind: 'area' | 'part';
       path: Segment[];
       color: string;
       evenOdd: boolean;
@@ -59,12 +59,26 @@ type Item =
       color: string;
       clip: number | null;
       className: string | null;
-    };
+    }
+);
 
 interface ClipPath {
   parent: number | null;
   path: Segment[];
   evenOdd: boolean;
+}
+
+/** Drawing operations sent to the laser export worker in painting order. */
+export interface LaserPage {
+  paperSize: PaperSize;
+  clips: { parent: number | null; data: string; evenOdd: boolean }[];
+  paths: ({
+    data: string;
+    clip: number | null;
+  } & (
+    | { kind: 'line'; width: number; dash: number[]; dashOffset: number }
+    | { kind: 'part' | 'area'; evenOdd: boolean; matrix?: Matrix }
+  ))[];
 }
 
 interface GraphicsState {
@@ -88,23 +102,8 @@ interface GraphicsState {
   className: string | null;
 }
 
-/** Page dimensions in points. */
-export const PAGE_WIDTH = 612;
-export const PAGE_HEIGHT = 792;
-/** Points per millimetre. */
-export const MM = 72 / 25.4;
-
 /** Maximum arc angle per cubic Bézier. The error stays within five millionths of the radius. */
 const ARC_PIECE = Math.PI / 4;
-
-/** Default miter limit unless the line overrides it. */
-const MITER_LIMIT = 10;
-
-/** Paper dimensions in points, SVG/CSS size strings and CSS @page names. */
-export const PAPER_SIZES: Record<PaperSize, { width: number; height: number; size: [string, string]; page: string }> = {
-  a4: { width: (210 / 25.4) * 72, height: (297 / 25.4) * 72, size: ['210mm', '297mm'], page: 'A4' },
-  letter: { width: PAGE_WIDTH, height: PAGE_HEIGHT, size: ['8.5in', '11in'], page: 'letter' },
-};
 
 function multiply(m: Matrix, n: Matrix): Matrix {
   return [
@@ -117,16 +116,15 @@ function multiply(m: Matrix, n: Matrix): Matrix {
   ];
 }
 
+export function svgPage<Args extends unknown[]>(draw: (...args: Args) => GraphicsContext) {
+  return (...args: Args) => draw(...args).toSVG();
+}
+
 /** Control points precede the endpoint. */
 function segmentOf(type: string, [a, b, c]: Point[]): Segment {
   if (type === 'M' || type === 'L') return { type, x: a.x, y: a.y };
   if (type === 'Q') return { type, x1: a.x, y1: a.y, x: b.x, y: b.y };
   return { type: 'C', x1: a.x, y1: a.y, x2: b.x, y2: b.y, x: c.x, y: c.y };
-}
-
-/** Escape text for an SVG attribute. */
-function escapeXml(text: string): string {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 /**
@@ -163,7 +161,7 @@ export class GraphicsContext {
 
   /** Paper size for this page. */
   private paperSize: PaperSize;
-  /** Use grey for solid part fills. */
+  /** Whether white part fills are drawn grey, like a traditional rete's frame. */
   fillsShapes: boolean;
   /** Pin hole radius. */
   pinHoleRadius: number;
@@ -309,18 +307,34 @@ export class GraphicsContext {
     });
   }
 
-  /** With 'evenodd', a path of two nested circles fills the ring between them. */
   /** Fill the path and optionally label the text it represents. */
   fill(fillRule: 'nonzero' | 'evenodd' = 'nonzero', ariaLabel?: string): void {
+    this.addFill('area', fillRule, ariaLabel);
+  }
+
+  /** Fills material that forms a part and covers earlier engravings. */
+  fillPart(fillRule: 'nonzero' | 'evenodd' = 'nonzero'): void {
+    this.addFill('part', fillRule);
+  }
+
+  private addFill(kind: 'area' | 'part', fillRule: 'nonzero' | 'evenodd', ariaLabel?: string): void {
     this.items.push({
-      kind: 'fill',
+      kind,
       path: [...this.path],
-      color: this.fillsShapes && this.state.fillStyle === '#ffffff' ? '#b3b3b3' : this.state.fillStyle,
+      color:
+        kind === 'part' && this.fillsShapes && this.state.fillStyle === '#ffffff' ? '#b3b3b3' : this.state.fillStyle,
       evenOdd: fillRule === 'evenodd',
       ariaLabel,
       clip: this.state.clip,
       className: this.state.className,
     });
+  }
+
+  /** Draws print guides that the laser should skip. */
+  onPaper(draw: () => void): void {
+    const start = this.items.length;
+    draw();
+    for (let i = start; i < this.items.length; i++) this.items[i].paperOnly = true;
   }
 
   /** With 'evenodd', a path of two nested circles clips to the ring between them */
@@ -570,13 +584,42 @@ export class GraphicsContext {
       const label = item.ariaLabel === undefined ? '' : `aria-label="${escapeXml(item.ariaLabel)}" `;
       return `<path ${label}d="${this.pathData(item.path)}" stroke="${item.color}" stroke-width="${fmt(item.lineWidth)}"${join}${dash}/>`;
     }
-    if (item.kind === 'fill') {
+    if (item.kind !== 'text') {
       const rule = item.evenOdd ? ' fill-rule="evenodd"' : '';
       const label = item.ariaLabel === undefined ? '' : `aria-label="${escapeXml(item.ariaLabel)}" `;
       return `<path ${label}d="${this.pathData(item.path)}" fill="${item.color}"${rule}/>`;
     }
     const matrix = item.matrix.map(fmt).join(' ');
     return `<path aria-label="${escapeXml(item.text)}" transform="matrix(${matrix})" d="${item.outlines}" fill="${item.color}"/>`;
+  }
+
+  toLaserPage(): LaserPage {
+    const paths: LaserPage['paths'] = [];
+    for (const item of this.items) {
+      if (item.paperOnly) continue;
+      const { clip } = item;
+      if (item.kind === 'stroke') {
+        paths.push({
+          kind: 'line',
+          clip,
+          data: this.pathData(item.path),
+          width: item.lineWidth,
+          dash: item.dash,
+          dashOffset: item.dashOffset,
+        });
+      } else if (item.kind === 'text') {
+        paths.push({ kind: 'area', clip, data: item.outlines, evenOdd: false, matrix: item.matrix });
+      } else {
+        paths.push({
+          kind: item.kind,
+          clip,
+          data: this.pathData(item.path),
+          evenOdd: item.evenOdd,
+        });
+      }
+    }
+    const clips = this.clipPaths.map(({ parent, path, evenOdd }) => ({ parent, data: this.pathData(path), evenOdd }));
+    return { paperSize: this.paperSize, paths, clips };
   }
 
   toSVG(): string {
@@ -611,15 +654,10 @@ export class GraphicsContext {
     }
     if (isGrouped(group)) body.push('</g>');
 
-    // Centre the Letter layout on the chosen paper.
-    const { width, height, size } = PAPER_SIZES[this.paperSize];
-    const [dx, dy] = [(width - PAGE_WIDTH) / 2, (height - PAGE_HEIGHT) / 2];
-    const transform = dx || dy ? ` transform="translate(${fmt(dx)} ${fmt(dy)})"` : '';
-    const lines = [
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${size[0]}" height="${size[1]}" viewBox="0 0 ${fmt(width)} ${fmt(height)}">`,
-    ];
+    const { svg, root } = pageFrame(this.paperSize);
+    const lines = [svg];
     if (defs.length) lines.push(`<defs>${defs.join('')}</defs>`);
-    lines.push(`<g fill="none" stroke-miterlimit="${MITER_LIMIT}"${transform}>`, ...body, '</g>', '</svg>');
+    lines.push(root, ...body, '</g>', '</svg>');
     return lines.join('\n') + '\n';
   }
 }

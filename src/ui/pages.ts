@@ -9,7 +9,7 @@ import * as EqualHours from '../pages/equal-hours.ts';
 import * as SineQuadrant from '../pages/sine-quadrant.ts';
 import * as UniversalPrintEngine from '../pages/universal-print-engine.ts';
 import type { FontFaceSet } from '../graphics/font.ts';
-import { MM } from '../graphics/graphics-context.ts';
+import { type GraphicsContext, MM } from '../graphics/graphics-context.ts';
 import {
   ASTROLABE_CONTROLS,
   BACK_CONTROLS,
@@ -47,7 +47,7 @@ export type Page = {
   moreParts?: () => ModelPart[];
   /** Filename of the matching front page for a two-sided part. */
   backOf?: string;
-} & ({ createPage: () => string } | { createModel: () => ModelPart[] });
+} & ({ createPage: () => string; drawPage?: () => GraphicsContext } | { createModel: () => ModelPart[] });
 
 export interface Tab {
   /** Message ID for the tab name, also used as the panel heading. */
@@ -60,13 +60,18 @@ export interface Tab {
   pages: Page[];
 }
 
+/** A printable page and the drawing used for laser export. */
+function printablePage(drawPage: () => GraphicsContext) {
+  return { drawPage, createPage: () => drawPage().toSVG() };
+}
+
 /** Draw one page per plate side. In a set, label the sides a and b under the same plate number. */
 function platePages(fonts: FontFaceSet, astrolabe: Astrolabe): Page[] {
   const fileOf = (i: number) =>
     astrolabe.plateMode === 'one' ? 'AstrolabePlate.svg' : `AstrolabePlate${Math.floor(i / 2) + 1}${'ab'[i % 2]}.svg`;
   return FrontPrintEngine.plateSides(astrolabe).map((side, i) => ({
     file: fileOf(i),
-    createPage: () => FrontPrintEngine.createPlate(fonts, side),
+    ...printablePage(() => FrontPrintEngine.drawPlatePage(fonts, side)),
     backOf: i % 2 === 1 ? fileOf(i - 1) : undefined,
   }));
 }
@@ -81,7 +86,7 @@ function retePages(fonts: FontFaceSet, astrolabe: Astrolabe): Page[] {
   const retes = sides.filter((side, i) => sides.findIndex((other) => isSouthern(other) === isSouthern(side)) === i);
   return retes.map((rete) => ({
     file: retes.length > 1 ? `AstrolabeRete${isSouthern(rete) ? 'Southern' : 'Northern'}.svg` : 'AstrolabeRete.svg',
-    createPage: () => RetePrintEngine.createRete(fonts, rete),
+    ...printablePage(() => RetePrintEngine.drawRetePage(fonts, rete)),
     // The modern rete prints on clear film.
     part: () =>
       rete.reteForm === 'modern' ? { shape: RetePrintEngine.createFilmShape(fonts, rete), isFilm: true } : {},
@@ -240,14 +245,14 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
       pages: [
         {
           file: 'AstrolabeMater.svg',
-          createPage: () => FrontPrintEngine.createMater(fonts, astrolabe),
+          ...printablePage(() => FrontPrintEngine.drawMaterPage(fonts, astrolabe)),
           // Engrave both faces of the base.
           part: () => ({ backFace: BackPrintEngine.createBack(fonts, astrolabe) }),
         },
-        { file: 'AstrolabeRing.svg', createPage: () => FrontPrintEngine.createRing(fonts, astrolabe) },
+        { file: 'AstrolabeRing.svg', ...printablePage(() => FrontPrintEngine.drawRingPage(fonts, astrolabe)) },
         {
           file: 'AstrolabeLimb.svg',
-          createPage: () => FrontPrintEngine.createLimb(fonts, astrolabe),
+          ...printablePage(() => FrontPrintEngine.drawLimbPage(fonts, astrolabe)),
           part: () => ({ shape: FrontPrintEngine.createLimbShape(fonts, astrolabe) }),
         },
       ],
@@ -260,7 +265,7 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
       pages: [
         {
           file: 'AstrolabeBack.svg',
-          createPage: () => BackPrintEngine.createBack(fonts, astrolabe),
+          ...printablePage(() => BackPrintEngine.drawBackPage(fonts, astrolabe)),
           // Turn the back plate over to show the womb.
           part: () => ({ backFace: FrontPrintEngine.createMater(fonts, astrolabe) }),
           backOf: 'AstrolabeMater.svg',
@@ -277,7 +282,7 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
           ...platePages(fonts, astrolabe),
           {
             file: 'AstrolabeHorizonPlate.svg',
-            createPage: () => FrontPrintEngine.createPlate(fonts, astrolabe, true),
+            ...printablePage(() => FrontPrintEngine.drawPlatePage(fonts, astrolabe, true)),
             included: () => astrolabe.showHorizonPlate,
           },
         ];
@@ -300,7 +305,7 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
       pages: [
         {
           file: 'AstrolabeRules.svg',
-          createPage: () => RulePrintEngine.createCombinedSheet(fonts, astrolabe),
+          ...printablePage(() => RulePrintEngine.drawCombinedSheetPage(fonts, astrolabe)),
           // Lay the pin on its side with the head aligned to the start of the drawing.
           moreParts: () => {
             const pinParts = RulePrintEngine.createPinParts(fonts, astrolabe, true);
@@ -323,17 +328,17 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
       pages: [
         {
           file: 'UniversalPlate.svg',
-          createPage: () => UniversalPrintEngine.createPlate(fonts, astrolabe),
+          ...printablePage(() => UniversalPrintEngine.drawPlatePage(fonts, astrolabe)),
           included: () => astrolabe.printUniversalAstrolabe,
         },
         {
           file: 'UniversalPlateRete.svg',
-          createPage: () => UniversalPrintEngine.createRete(fonts, astrolabe),
+          ...printablePage(() => UniversalPrintEngine.drawRetePage(fonts, astrolabe)),
           included: () => astrolabe.printUniversalAstrolabe,
         },
         {
           file: 'UniversalPlateRegula.svg',
-          createPage: () => UniversalPrintEngine.createRegula(fonts, astrolabe),
+          ...printablePage(() => UniversalPrintEngine.drawRegulaPage(fonts, astrolabe)),
           included: () => astrolabe.printUniversalAstrolabe,
         },
       ],
@@ -346,37 +351,37 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
       pages: [
         {
           file: 'BasicHoraryQuadrant.svg',
-          createPage: () => BasicHoraryQuadrant.printQuadrant(fonts, astrolabe),
+          ...printablePage(() => BasicHoraryQuadrant.drawQuadrantPage(fonts, astrolabe)),
           included: () => astrolabe.printBasicHoraryQuadrant,
         },
         {
           file: 'AdvancedHoraryQuadrant.svg',
-          createPage: () => AdvancedHoraryQuadrant.printQuadrant(fonts, astrolabe),
+          ...printablePage(() => AdvancedHoraryQuadrant.drawQuadrantPage(fonts, astrolabe)),
           included: () => astrolabe.printAdvancedHoraryQuadrant && withinLimits(astrolabe),
         },
         {
           file: 'SineQuadrant.svg',
-          createPage: () => SineQuadrant.printQuadrant(fonts, astrolabe, false),
+          ...printablePage(() => SineQuadrant.drawQuadrantPage(fonts, astrolabe, false)),
           included: () => astrolabe.printSineQuadrant,
         },
         {
           file: 'ColorSineQuadrant.svg',
-          createPage: () => SineQuadrant.printQuadrant(fonts, astrolabe, true),
+          ...printablePage(() => SineQuadrant.drawQuadrantPage(fonts, astrolabe, true)),
           included: () => astrolabe.printColorSineQuadrant,
         },
         {
           file: 'VernierSineQuadrant.svg',
-          createPage: () => SineQuadrant.printVernierQuadrant(fonts, astrolabe),
+          ...printablePage(() => SineQuadrant.drawVernierQuadrantPage(fonts, astrolabe)),
           included: () => astrolabe.printAdvancedSineQuadrant,
         },
         {
           file: 'EqualHoursQuadrantBack.svg',
-          createPage: () => EqualHours.createQuadrantBack(fonts, astrolabe, false, false),
+          ...printablePage(() => EqualHours.drawQuadrantBackPage(fonts, astrolabe, false, false)),
           included: () => astrolabe.printEqualHoursHoraryQuadrant && withinLimits(astrolabe),
         },
         {
           file: 'EqualHoursQuadrantFront.svg',
-          createPage: () => EqualHours.createQuadrantFront(fonts, astrolabe, true, false),
+          ...printablePage(() => EqualHours.drawQuadrantFrontPage(fonts, astrolabe, true, false)),
           included: () => astrolabe.printEqualHoursHoraryQuadrant && withinLimits(astrolabe),
         },
       ],
