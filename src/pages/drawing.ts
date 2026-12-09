@@ -1,4 +1,5 @@
 import { dashes, intersect, linesIn, strokeOutline, subtract, unite } from 'pathops';
+import { SVGPathData } from 'svg-pathdata';
 import svgpath from 'svgpath';
 
 import type { PaperSize, PartDrawing, ReteDrawing } from '../astrolabe.ts';
@@ -71,13 +72,31 @@ function drawingLabel(element: Element): string | null {
 /** An inline style overrides the corresponding presentation attribute. */
 function styleOf(element: Element, property: string): string | null {
   let value = element.getAttribute(property);
+  if (property === 'mask-image') value ??= element.getAttribute('mask');
+  const marker = ['marker-start', 'marker-mid', 'marker-end'].includes(property);
+  if (marker) value ??= element.getAttribute('marker');
   let important = false;
   for (const declaration of (element.getAttribute('style') ?? '').split(';')) {
-    const [name, raw] = declaration.split(':');
-    if (name.trim().toLowerCase() !== property || raw === undefined) continue;
+    const colon = declaration.indexOf(':');
+    if (colon < 0) continue;
+    const key = declaration.slice(0, colon).trim().toLowerCase();
+    const raw = declaration.slice(colon + 1);
+    // The mask shorthand sets mask-image too. Respect declaration order and !important.
+    if (
+      key !== property &&
+      !(['mask-image', 'mask-mode'].includes(property) && key === 'mask') &&
+      !(marker && key === 'marker')
+    )
+      continue;
     const isImportant = /!\s*important\s*$/i.test(raw);
-    const candidate = raw.replace(/!\s*important\s*$/i, '').trim();
+    let candidate = raw.replace(/!\s*important\s*$/i, '').trim();
     if (!candidate || (important && !isImportant)) continue;
+    if (key === 'mask') {
+      const mode = /\s+(alpha|luminance|match-source)$/i.exec(candidate);
+      if (property === 'mask-mode')
+        candidate = ['inherit', 'initial', 'unset'].includes(candidate) ? candidate : (mode?.[1] ?? 'match-source');
+      else if (mode) candidate = candidate.slice(0, mode.index);
+    }
     value = candidate;
     important = isImportant;
   }
@@ -98,6 +117,10 @@ const INHERITED_DEFAULTS = {
   'stroke-miterlimit': '4',
   'stroke-dasharray': 'none',
   'stroke-dashoffset': '0',
+  'paint-order': 'normal',
+  'marker-start': 'none',
+  'marker-mid': 'none',
+  'marker-end': 'none',
   visibility: 'visible',
 };
 
@@ -127,16 +150,30 @@ function isTransparent(opacity: string | null): boolean {
   return !!value && Number(value.replace(/%$/, '')) <= 0;
 }
 
-/** Classifies named black, RGB and hex paint as engraving, material, or no paint. */
-function paintKind(value: string): 'black' | 'material' | 'none' {
+/** Classifies solid paint, checking that mask paint is fully opaque or fully transparent. */
+function paintKind(value: string, maskType?: 'alpha' | 'luminance'): 'black' | 'material' | 'none' {
   const color = value.trim().toLowerCase();
+  const unsupported = (): 'material' => {
+    if (maskType) throw new Error('Use solid opaque paint in masks');
+    return 'material';
+  };
+  const classify = (black: boolean, white: boolean, alpha: number): 'black' | 'material' | 'none' => {
+    if (alpha <= 0) return 'none';
+    if (maskType && alpha < 1) throw new Error('Mask paint must be fully opaque or fully transparent');
+    if (maskType === 'alpha') return 'material';
+    if (maskType && !black && !white) throw new Error('Luminance masks need opaque black and white paint');
+    return black ? 'black' : 'material';
+  };
   if (color === 'none' || color === 'transparent') return 'none';
-  if (color === 'black') return 'black';
+  if (color === 'black' || color === 'white') return classify(color === 'black', color === 'white', 1);
   const hex = /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/.exec(color)?.[1];
   if (hex) {
     const digits = hex.length <= 4 ? [...hex].map((digit) => digit + digit).join('') : hex;
-    if (digits.slice(6) === '00') return 'none';
-    return digits.slice(0, 6) === '000000' ? 'black' : 'material';
+    return classify(
+      digits.slice(0, 6) === '000000',
+      digits.slice(0, 6) === 'ffffff',
+      digits.length === 8 ? parseInt(digits.slice(6), 16) / 255 : 1,
+    );
   }
   const rgb = /^rgba?\((.*)\)$/s.exec(color)?.[1];
   if (rgb) {
@@ -147,35 +184,44 @@ function paintKind(value: string): 'black' | 'material' | 'none' {
       const parts = rgb.split(',').map((part) => part.trim());
       channels = parts.slice(0, 3);
       alpha = parts[3] ?? '1';
-      if (parts.length !== 3 && parts.length !== 4) return 'material';
-      if (channels.some((part) => part.endsWith('%') !== channels[0].endsWith('%'))) return 'material';
+      if (parts.length !== 3 && parts.length !== 4) return unsupported();
+      if (channels.some((part) => part.endsWith('%') !== channels[0].endsWith('%'))) return unsupported();
     } else {
       const parts = rgb.split('/');
-      if (parts.length > 2) return 'material';
+      if (parts.length > 2) return unsupported();
       channels = parts[0].trim().split(/\s+/);
       alpha = parts[1]?.trim() ?? '1';
     }
     const valid = (part: string) =>
       (!legacy && part === 'none') || /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?%?$/.test(part);
     if (channels.length === 3 && channels.every(valid) && valid(alpha)) {
-      // Only zero matters here: negative channels and alpha clamp to zero in CSS.
+      // CSS clamps channels and alpha at their minimum and maximum values.
       const amount = (part: string) => (part === 'none' ? 0 : Number(part.replace(/%$/, '')));
-      if (amount(alpha) <= 0) return 'none';
-      return channels.every((part) => amount(part) <= 0) ? 'black' : 'material';
+      return classify(
+        channels.every((part) => amount(part) <= 0),
+        channels.every((part) => amount(part) >= (part.endsWith('%') ? 100 : 255)),
+        amount(alpha) / (alpha.endsWith('%') ? 100 : 1),
+      );
     }
   }
+  if (maskType && (maskType !== 'alpha' || !/^[a-z]+$/.test(color))) throw new Error('Use solid opaque paint in masks');
   return 'material';
 }
 
-/** Resolves an element's own clip; only an explicit inherit takes the parent's value. */
-function clipOf(element: Element, parents?: ReadonlyMap<Node, Node>): string | null {
+/** Inherit this property only when explicitly set to inherit. */
+function ownStyle(element: Element, property: string, parents?: ReadonlyMap<Node, Node>): string | null {
   for (
     let current: Node | null = element;
     current?.nodeType === element.ELEMENT_NODE;
     current = parents?.get(current) ?? current.parentNode
   ) {
-    const value = styleOf(current as Element, 'clip-path')?.trim();
-    if (!value || ['none', 'initial', 'unset'].includes(value.toLowerCase())) return null;
+    const value = styleOf(current as Element, property)?.trim();
+    if (
+      !value ||
+      ['initial', 'unset'].includes(value.toLowerCase()) ||
+      (property !== 'display' && value.toLowerCase() === 'none')
+    )
+      return null;
     if (value.toLowerCase() !== 'inherit') return value;
   }
   return null;
@@ -200,9 +246,17 @@ function absoluteLength(value: string): number {
 const SHAPE_ELEMENTS = new Set(['path', 'rect', 'circle', 'ellipse', 'line', 'polygon', 'polyline']);
 
 /** Returns a shape's path in its own coordinates, preserving open strokes. */
-function shapePath(element: Element): string {
+function shapePath(element: Element, viewportSize?: (axis: number) => number): string {
   const number = (name: string) => {
-    const value = Number(element.getAttribute(name) ?? 0);
+    const raw = element.getAttribute(name)?.trim() ?? '0';
+    let value = viewportSize ? absoluteLength(raw) : Number(raw);
+    if (viewportSize && raw.endsWith('%')) {
+      const base =
+        name === 'r'
+          ? Math.hypot(viewportSize(0), viewportSize(1)) / Math.SQRT2
+          : viewportSize(['y', 'cy', 'y1', 'y2', 'height', 'ry'].includes(name) ? 1 : 0);
+      value = (Number(raw.slice(0, -1)) * base) / 100;
+    }
     if (!Number.isFinite(value)) throw new Error(`The ${name} of ${element.localName} must be a finite number`);
     return value;
   };
@@ -291,10 +345,80 @@ function readDrawing(
   const parents = new Map<Node, Node>();
   const inherited = (element: Element, property: keyof typeof INHERITED_DEFAULTS) =>
     inheritedStyle(element, property, parents);
-  const paint = (element: Element, property: 'fill' | 'stroke') => {
+  const binaryOpacity = (value: string | null): number => {
+    const raw = value ?? '1';
+    const amount = Number(raw.replace(/%$/, '')) / (raw.endsWith('%') ? 100 : 1);
+    if (!Number.isFinite(amount) || (amount > 0 && amount < 1)) throw new Error('Mask opacity must be zero or one');
+    return Math.max(0, Math.min(1, amount));
+  };
+  const paint = (element: Element, property: 'fill' | 'stroke', maskType?: 'alpha' | 'luminance') => {
     if (isTransparent(inherited(element, `${property}-opacity`))) return 'none';
     const color = inherited(element, property);
-    return paintKind(color.toLowerCase() === 'currentcolor' ? inherited(element, 'color') : color);
+    const kind = paintKind(color.toLowerCase() === 'currentcolor' ? inherited(element, 'color') : color, maskType);
+    if (maskType && kind !== 'none') binaryOpacity(inherited(element, `${property}-opacity`));
+    return kind;
+  };
+  // Group effects apply to descendants even when the descendants reset their own effect properties.
+  const hasEffect = (element: Element, property: 'filter', stop?: Element): boolean => {
+    for (
+      let current: Node | null = element;
+      current?.nodeType === element.ELEMENT_NODE && current !== stop;
+      current = parents.get(current) ?? current.parentNode
+    ) {
+      const value = ownStyle(current as Element, property, parents)
+        ?.trim()
+        .toLowerCase();
+      if (value && !['none', 'initial', 'unset', 'inherit'].includes(value)) return true;
+    }
+    return false;
+  };
+  // Embedded HTML can restore visibility inherited from a hidden foreignObject.
+  const hasVisibleBox = (element: Element): boolean => {
+    if (styleOf(element, 'display')?.trim().toLowerCase() === 'none' || isTransparent(styleOf(element, 'opacity')))
+      return false;
+    return (
+      inherited(element, 'visibility').toLowerCase() === 'visible' ||
+      [...element.childNodes].some((node) => node.nodeType === node.ELEMENT_NODE && hasVisibleBox(node as Element))
+    );
+  };
+  // Text descendants can restore visibility or paint that the text element itself suppresses.
+  const hasVisibleContent = (element: Element, inText = false, stop?: Element): boolean => {
+    if (
+      element.namespaceURI !== 'http://www.w3.org/2000/svg' ||
+      styleOf(element, 'display')?.trim().toLowerCase() === 'none' ||
+      isTransparent(styleOf(element, 'opacity'))
+    )
+      return false;
+    if (hasEffect(element, 'filter', stop)) return true;
+    const name = element.localName;
+    const visible = inherited(element, 'visibility').toLowerCase() === 'visible';
+    if (['image', 'foreignObject'].includes(name)) {
+      return (
+        (name === 'foreignObject' ? hasVisibleBox(element) : visible) &&
+        !['width', 'height'].some((dimension) => absoluteLength(styleOf(element, dimension)?.trim() ?? '') === 0)
+      );
+    }
+    if (name === 'use') return true;
+    const text = ['text', 'tspan', 'textPath'].includes(name) || (inText && name === 'a');
+    if (text || SHAPE_ELEMENTS.has(name)) {
+      const painted = visible && (paint(element, 'fill') !== 'none' || paint(element, 'stroke') !== 'none');
+      if (
+        painted &&
+        (!text ||
+          [...element.childNodes].some(
+            (node) =>
+              (node.nodeType === node.TEXT_NODE || node.nodeType === node.CDATA_SECTION_NODE) &&
+              !!node.textContent?.trim(),
+          ))
+      )
+        return true;
+    }
+    if (text || ['svg', 'g', 'a', 'switch'].includes(name)) {
+      return [...element.childNodes].some(
+        (node) => node.nodeType === node.ELEMENT_NODE && hasVisibleContent(node as Element, text, stop),
+      );
+    }
+    return false;
   };
   // Work in root viewBox coordinates until the reference circle sets the scale.
   const viewportOf = (element: Element, parentSize?: (axis: number) => number) => {
@@ -391,6 +515,10 @@ function readDrawing(
     return dashes(shape, pattern, length(inherited(element, 'stroke-dashoffset')));
   };
   const active = new Set<Element>();
+  type ReadMode =
+    | { kind: 'bounds'; root: Element; paths: string[]; viewportLengths: boolean; active: Set<Element> }
+    | { kind: 'mask'; root: Element; type: 'alpha' | 'luminance'; region: string; active: Set<Element> };
+  const activeMasks = new Set<Element>();
   const clipRegions = new Map<Element, string>();
   const activeClips = new Set<Element>();
   // Clip children contribute their silhouettes, regardless of their fill, stroke or opacity.
@@ -427,11 +555,11 @@ function readDrawing(
           )
             .transform(childTransform)
             .toString();
-          const childClip = clipOf(child);
+          const childClip = ownStyle(child, 'clip-path');
           if (childClip) data = intersect(data, false, readClip(childClip, childTransform), false);
           region = unite(region, false, data, false);
         }
-        const ownClip = clipOf(element);
+        const ownClip = ownStyle(element, 'clip-path');
         if (ownClip) region = intersect(region, false, readClip(ownClip, ''), false);
         clipRegions.set(
           element,
@@ -445,6 +573,94 @@ function readDrawing(
     }
     return svgpath(clipRegions.get(element)!).transform(transform).toString();
   };
+  const readMask = (
+    value: string,
+    owner: Element,
+    transform: string,
+    viewportSize?: (axis: number) => number,
+    ownerMode?: ReadMode,
+  ): string => {
+    const reference = /^url\(\s*(?:"#([^"]+)"|'#([^']+)'|#([^\s)]+))\s*\)$/i.exec(value);
+    if (!reference) throw new Error('Expected a single local mask reference');
+    const id = reference[1] ?? reference[2] ?? reference[3];
+    const element = drawing.getElementById(id);
+    if (!element || element.namespaceURI !== 'http://www.w3.org/2000/svg' || element.localName !== 'mask')
+      throw new Error(`Missing mask ${id}`);
+    if (activeMasks.has(element)) throw new Error(`Circular reference in mask ${id}`);
+    activeMasks.add(element);
+    try {
+      const units = element.getAttribute('maskUnits') ?? 'objectBoundingBox';
+      const contentUnits = element.getAttribute('maskContentUnits') ?? 'userSpaceOnUse';
+      if (![units, contentUnits].every((value) => ['objectBoundingBox', 'userSpaceOnUse'].includes(value)))
+        throw new Error(`Unsupported coordinate units for mask ${id}`);
+      let box = [0, 0, 0, 0];
+      if (units === 'objectBoundingBox' || contentUnits === 'objectBoundingBox') {
+        const bounds: ReadMode = {
+          kind: 'bounds',
+          root: owner,
+          paths: [],
+          viewportLengths: ownerMode?.kind === 'mask',
+          active: new Set(),
+        };
+        read(
+          owner,
+          () => '',
+          shapesLayer,
+          false,
+          false,
+          null,
+          () => null,
+          viewportSize,
+          bounds,
+        );
+        const { minX, minY, maxX, maxY } = new SVGPathData(bounds.paths.join(' ')).getBounds();
+        box = [minX, minY, maxX - minX, maxY - minY];
+        if (!box.every(Number.isFinite) || box[2] <= 0 || box[3] <= 0) return '';
+      }
+      const length = (name: string, fallback: string, axis: number) => {
+        const value = element.getAttribute(name)?.trim() ?? fallback;
+        let amount = value.endsWith('%') ? Number(value.slice(0, -1)) / 100 : absoluteLength(value);
+        if (units === 'objectBoundingBox') amount *= box[axis + 2];
+        else if (value.endsWith('%')) amount *= viewportSize?.(axis) ?? NaN;
+        if (!Number.isFinite(amount))
+          throw new Error(`Mask ${id} requires a finite length for ${name} in its coordinate system`);
+        return amount;
+      };
+      const x = length('x', '-10%', 0) + (units === 'objectBoundingBox' ? box[0] : 0);
+      const y = length('y', '-10%', 1) + (units === 'objectBoundingBox' ? box[1] : 0);
+      const width = length('width', '120%', 0);
+      const height = length('height', '120%', 1);
+      if (width < 0 || height < 0) throw new Error(`Mask ${id} cannot have negative width or height`);
+      if (!width || !height) return '';
+      const region = svgpath(`M${x} ${y}h${width}v${height}h${-width}Z`).transform(transform).toString();
+      const mode = ownStyle(owner, 'mask-mode', parents)?.toLowerCase() ?? 'match-source';
+      const type = mode === 'match-source' ? (ownStyle(element, 'mask-type')?.toLowerCase() ?? 'luminance') : mode;
+      if (type !== 'alpha' && type !== 'luminance') throw new Error(`Unsupported mask mode: ${type}`);
+      const mask: ReadMode = { kind: 'mask', root: element, type, region: '', active: new Set() };
+      const contentTransform =
+        contentUnits === 'objectBoundingBox'
+          ? `${transform} translate(${box[0]} ${box[1]}) scale(${box[2]} ${box[3]})`
+          : transform;
+      // A mask's own transform, display and compositing effects do not apply to its contents.
+      for (let child = element.firstChild; child; child = child.nextSibling) {
+        if (child.nodeType === child.ELEMENT_NODE)
+          read(
+            child as Element,
+            () => contentTransform,
+            shapesLayer,
+            false,
+            false,
+            null,
+            () => region,
+            viewportSize,
+            mask,
+          );
+      }
+      return mask.region;
+    } finally {
+      activeMasks.delete(element);
+    }
+  };
   // Apply the enclosing transforms and track the part or Names group.
   const read = (
     element: Element,
@@ -455,8 +671,12 @@ function readDrawing(
     instanceLabel: string | null = null,
     outerClip: () => string | null = () => null,
     viewportSize?: (axis: number) => number,
+    mode?: ReadMode,
   ) => {
-    const isSvg = element.localName === 'svg';
+    if (element.namespaceURI !== 'http://www.w3.org/2000/svg') return;
+    const boundsRoot = mode?.kind === 'bounds' && element === mode.root;
+    const isSvg = element.localName === 'svg' && !boundsRoot;
+    const visiting = mode?.active ?? active;
     const parentSize = viewportSize;
     let viewport: ReturnType<typeof viewportOf> | undefined;
     const getViewport = () => (viewport ??= viewportOf(element, parentSize));
@@ -464,22 +684,30 @@ function readDrawing(
     const transforms = (): string | null => {
       const parent = outer();
       if (parent === null) return null;
-      const transform = `${parent} ${element.getAttribute('transform') ?? ''}`;
+      const transform = `${parent} ${boundsRoot ? '' : (element.getAttribute('transform') ?? '')}`;
       if (!isSvg) return transform;
       const viewport = getViewport();
       return viewport.empty ? null : `${transform} ${viewport.transform}`;
     };
+    const checkFilter = () => {
+      if (mode?.kind !== 'bounds' && !hidden && hasEffect(element, 'filter', mode?.root) && transforms() !== null) {
+        throw new Error('Unsupported filter. Remove it or convert its output to paths');
+      }
+    };
     if (isSvg) viewportSize = (axis) => getViewport().size(axis);
     // Display and opacity affect the whole subtree. Check visibility on each shape.
     hidden ||=
-      styleOf(element, 'display')?.trim().toLowerCase() === 'none' || isTransparent(styleOf(element, 'opacity'));
+      ownStyle(element, 'display', parents)?.toLowerCase() === 'none' ||
+      (mode?.kind !== 'bounds' && isTransparent(ownStyle(element, 'opacity', parents)));
+    if (mode?.kind === 'bounds' && hidden) return;
     const [id, label] = [element.getAttribute('id'), instanceLabel ?? drawingLabel(element)];
     const number = (name: string) => Number(element.getAttribute(name) ?? 0);
-    const ownClip = clipOf(element, parents);
+    const ownClip = ownStyle(element, 'clip-path', parents);
+    const ownMask = ownStyle(element, 'mask-image', parents);
     let region: string | null | undefined;
     // Resolve clips only for imported paint, so unused definitions and guides remain harmless.
     const getClip =
-      ownClip || isSvg
+      ownClip || ownMask || isSvg
         ? () => {
             if (region === undefined) {
               region = outerClip();
@@ -498,11 +726,19 @@ function readDrawing(
                 const clip = readClip(ownClip, transform);
                 region = region === null ? clip : intersect(region, false, clip, false);
               }
+              if (ownMask) {
+                const transform =
+                  element.localName === 'use'
+                    ? `${transforms()} translate(${number('x')} ${number('y')})`
+                    : transforms()!;
+                const mask = readMask(ownMask, element, transform, viewportSize, mode);
+                region = region === null ? mask : intersect(region, false, mask, false);
+              }
             }
             return region;
           }
         : outerClip;
-    if (element.localName === 'circle' && id === edgeId) {
+    if (!mode && element.localName === 'circle' && id === edgeId) {
       if (instance) return;
       const transform = transforms();
       if (transform === null) return;
@@ -524,7 +760,7 @@ function readDrawing(
       }
       const [cx, cy] = [number('cx'), number('cy')];
       found.edge = { x: ax * cx + bx * cy + ox, y: ay * cx + by * cy + oy, radius: number('r') * scaleX };
-    } else if (element.localName === 'svg' || element.localName === 'g') {
+    } else if (['svg', 'g', 'a'].includes(element.localName)) {
       const group = [
         RETE_LAYER,
         NAMES_LAYER,
@@ -536,18 +772,20 @@ function readDrawing(
         'Star points',
         'Star names',
       ].find((name) => id === name.toLowerCase().replaceAll(' ', '-'));
-      const inner = instance ? layer : (group ?? layer);
-      active.add(element);
+      const inner = instance || mode ? layer : (group ?? layer);
+      if (inner === shapesLayer) checkFilter();
+      visiting.add(element);
       try {
         for (let child = element.firstChild; child; child = child.nextSibling) {
           if (child.nodeType === child.ELEMENT_NODE)
-            read(child as Element, transforms, inner, hidden, instance, null, getClip, viewportSize);
+            read(child as Element, transforms, inner, hidden, instance, null, getClip, viewportSize, mode);
         }
       } finally {
-        active.delete(element);
+        visiting.delete(element);
       }
     } else if (element.localName === 'use' && (layer === shapesLayer || layer === NAMES_LAYER)) {
       if (hidden && layer === shapesLayer) return;
+      if (layer === shapesLayer) checkFilter();
       const useName = id ? `use ${id}` : 'use element';
       const href = (
         element.hasAttribute('href')
@@ -560,31 +798,33 @@ function readDrawing(
       const target = drawing.getElementById(href.slice(1));
       if (!target) throw new Error(`${useName} references missing element ${href}`);
       const supported =
-        ['path', 'rect', 'g', 'use'].includes(target.localName) ||
+        ['path', 'rect', 'g', 'a', 'use'].includes(target.localName) ||
         (layer === shapesLayer && SHAPE_ELEMENTS.has(target.localName));
       if (!supported) {
         throw new Error(`${useName} references unsupported element ${target.localName}`);
       }
-      if (target === element || active.has(target)) {
+      if (target === element || visiting.has(target)) {
         throw new Error(`Circular reference from ${useName} to ${href}`);
       }
-      const [x, y] = [number('x'), number('y')];
+      const [x, y] = boundsRoot ? [0, 0] : [number('x'), number('y')];
       if (![x, y].every(Number.isFinite)) {
         throw new Error(`${useName} requires finite x and y coordinates`);
       }
-      active.add(element);
+      visiting.add(element);
+      const previousParent = parents.get(target);
       parents.set(target, element);
       try {
         // Apply the source transform first, then x/y, then the use transform.
-        const name = layer === NAMES_LAYER && target.localName !== 'g' ? label : null;
+        const name = layer === NAMES_LAYER && !['g', 'a'].includes(target.localName) ? label : null;
         const translated = () => {
           const transform = transforms();
           return transform === null ? null : `${transform} translate(${x} ${y})`;
         };
-        read(target, translated, layer, hidden, true, name, getClip, viewportSize);
+        read(target, translated, layer, hidden, true, name, getClip, viewportSize, mode);
       } finally {
-        parents.delete(target);
-        active.delete(element);
+        if (previousParent) parents.set(target, previousParent);
+        else parents.delete(target);
+        visiting.delete(element);
       }
     } else if (layer === NAMES_LAYER && element.localName === 'path') {
       const transform = transforms();
@@ -597,41 +837,116 @@ function readDrawing(
           .toString(),
       );
     } else if (layer === shapesLayer && SHAPE_ELEMENTS.has(element.localName)) {
+      if (mode?.kind === 'bounds') {
+        const transform = transforms();
+        if (transform !== null)
+          mode.paths.push(
+            svgpath(shapePath(element, mode.viewportLengths ? viewportSize : undefined))
+              .transform(transform)
+              .toString(),
+          );
+        return;
+      }
+      // Filters can create paint even when fill, stroke or visibility suppress the source shape.
+      checkFilter();
       if (hidden || inherited(element, 'visibility').toLowerCase() !== 'visible') return;
-      const fill = paint(element, 'fill');
-      const stroke = paint(element, 'stroke');
+      let fill = paint(element, 'fill');
+      let stroke = paint(element, 'stroke');
+      if (
+        mode?.kind === 'mask' &&
+        (['marker-start', 'marker-mid', 'marker-end'] as const).some(
+          (property) => inherited(element, property).toLowerCase() !== 'none',
+        ) &&
+        transforms() !== null
+      )
+        throw new Error('Convert markers in masks to paths');
       if (fill === 'none' && stroke === 'none') return;
       const transform = transforms();
       if (transform === null) return;
+      if (mode?.kind === 'mask') {
+        for (
+          let current: Node | null = element;
+          current?.nodeType === element.ELEMENT_NODE && current !== mode.root;
+          current = parents.get(current) ?? current.parentNode
+        ) {
+          binaryOpacity(ownStyle(current as Element, 'opacity', parents));
+          const blend = ownStyle(current as Element, 'mix-blend-mode', parents)?.toLowerCase();
+          if (blend && blend !== 'normal') throw new Error('Blend modes are not supported in masks');
+        }
+        fill = paint(element, 'fill', mode.type);
+        stroke = paint(element, 'stroke', mode.type);
+        if (stroke !== 'none' && ownStyle(element, 'vector-effect', parents))
+          throw new Error('Convert non-scaling strokes in masks to paths');
+      }
+      for (const [property, kind] of [
+        ['fill', fill],
+        ['stroke', stroke],
+      ] as const) {
+        if (kind !== 'none' && /^url\s*\(/i.test(inherited(element, property))) {
+          throw new Error('Use solid fills and strokes in place of gradients or patterns');
+        }
+      }
       const clip = getClip();
       const clipped = (data: string) => (clip === null ? data : intersect(data, false, clip, false));
-      const shape = shapePath(element);
+      const shape = shapePath(element, mode ? viewportSize : undefined);
       const data = svgpath(shape).transform(transform).toString();
-      if (fill !== 'none') {
-        const filled = clipped(unite(data, inherited(element, 'fill-rule') === 'evenodd', '', false));
-        if (fill === 'black') engravedAreas.push({ data: filled, shapesBefore: shapes.length });
-        else shapes.push(filled);
-      }
-      if (stroke !== 'none') {
-        const [cap, join] = [inherited(element, 'stroke-linecap'), inherited(element, 'stroke-linejoin')];
-        if (cap !== 'butt' || join !== 'miter')
-          throw new Error(`Unsupported stroke of ${id} (linecap ${cap}, linejoin ${join})`);
-        const stroked = dashed(element, shape);
-        if (stroke === 'black') {
-          const line = stroked === shape ? data : svgpath(stroked).transform(transform).toString();
-          engravedLines.push({
-            data: clip === null ? line : linesIn(line, clip, true, false, true),
-            shapesBefore: shapes.length,
-          });
-        } else {
-          const width = Number(inherited(element, 'stroke-width'));
-          const limit = Number(inherited(element, 'stroke-miterlimit'));
-          // Outline the stroke before transforming it, so stretching or skewing affects its width too.
-          const outline = svgpath(strokeOutline(stroked, width, limit))
-            .transform(transform)
-            .toString();
-          shapes.push(clipped(unite(outline, false, '', false)));
+      const maskPaint = (data: string, kind: 'black' | 'material') => {
+        if (mode?.kind === 'mask')
+          mode.region =
+            kind === 'black' ? subtract(mode.region, false, data, false) : unite(mode.region, false, data, false);
+      };
+      const paintOrder = mode ? inherited(element, 'paint-order').toLowerCase() : 'normal';
+      const order = paintOrder === 'normal' ? [] : paintOrder.split(/\s+/);
+      if (order.some((part) => !['fill', 'stroke', 'markers'].includes(part)) || new Set(order).size !== order.length)
+        throw new Error('A mask paint-order must list fill, stroke or markers at most once each');
+      // Unlisted operations follow the specified ones in the default SVG painting order.
+      for (const property of new Set([...order, 'fill', 'stroke'])) {
+        if (property === 'fill' && fill !== 'none') {
+          const filled = clipped(unite(data, inherited(element, 'fill-rule') === 'evenodd', '', false));
+          if (mode) maskPaint(filled, fill);
+          else if (fill === 'black') engravedAreas.push({ data: filled, shapesBefore: shapes.length });
+          else shapes.push(filled);
         }
+        if (property === 'stroke' && stroke !== 'none') {
+          const [cap, join] = [inherited(element, 'stroke-linecap'), inherited(element, 'stroke-linejoin')];
+          if (cap !== 'butt' || join !== 'miter')
+            throw new Error(`Unsupported stroke of ${id} (linecap ${cap}, linejoin ${join})`);
+          const stroked = dashed(element, shape);
+          if (stroke === 'black' && !mode) {
+            const line = stroked === shape ? data : svgpath(stroked).transform(transform).toString();
+            engravedLines.push({
+              data: clip === null ? line : linesIn(line, clip, true, false, true),
+              shapesBefore: shapes.length,
+            });
+          } else {
+            const width = mode
+              ? absoluteLength(inherited(element, 'stroke-width'))
+              : Number(inherited(element, 'stroke-width'));
+            const limit = Number(inherited(element, 'stroke-miterlimit'));
+            if (mode && (!Number.isFinite(width) || width < 0 || !Number.isFinite(limit) || limit < 1))
+              throw new Error('Mask strokes need a finite nonnegative width and a miter limit of at least one');
+            if (mode && width === 0) continue;
+            // Outline the stroke before transforming it, so stretching or skewing affects its width too.
+            const outline = svgpath(strokeOutline(stroked, width, limit))
+              .transform(transform)
+              .toString();
+            const filled = clipped(unite(outline, false, '', false));
+            if (mode) maskPaint(filled, stroke);
+            else shapes.push(filled);
+          }
+        }
+      }
+    } else if (
+      layer === shapesLayer &&
+      ['text', 'tspan', 'textPath', 'image', 'foreignObject', 'switch'].includes(element.localName)
+    ) {
+      if (
+        !hidden &&
+        (mode?.kind === 'bounds' || hasVisibleContent(element, false, mode?.root)) &&
+        transforms() !== null
+      ) {
+        checkFilter();
+        throw new Error(`Convert ${element.localName} content to paths`);
       }
     }
   };
