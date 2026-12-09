@@ -36,6 +36,11 @@ describe('colours in imported drawings', () => {
       'rgb(-10 -5 0 / 2)',
       'rgb(-0 +0.0 0e2 / 100%)',
       'rgb(none 0 0)',
+      'hsl(0 0% 0%)',
+      'HSL(120deg, 90%, 0%)',
+      'hsla(200grad, 50%, 0%, 50%)',
+      'hsla(1turn 60 0 / .3)',
+      'hsl(none none none)',
     ]) {
       expect(read(material + engraving.replaceAll('black', color)), color).to.deep.equal(expected);
     }
@@ -58,6 +63,9 @@ describe('colours in imported drawings', () => {
       'rgba(0 0 0 / 0)',
       'rgb(255, 0, 0, -1)',
       'rgb(none none none / none)',
+      'hsl(90 80% 40% / 0%)',
+      'hsla(2rad, 100%, 50%, 0)',
+      'hsl(none none 100% / none)',
     ]) {
       const cover = `<path d="M0 0H20V20H0Z" fill="${color}" stroke="${color}" stroke-width="4"/>`;
       expect(read(material + engraving + cover), color).to.deep.equal(expected);
@@ -78,11 +86,49 @@ describe('colours in imported drawings', () => {
       'rgb(255, 0, 0)',
       'rgba(100% 0% 0% / 50%)',
       'rgb(0 0 1)',
+      'hsl(.5turn 100% 50%)',
+      'hsl(120 0 .01)',
+      'rebeccapurple',
     ]) {
       expect(actual(color), color).to.deep.equal(expected);
     }
     expect(expected.engravedAreas).to.equal('');
     expect(expected.engravedLines).to.have.length(0);
+  });
+
+  it('accepts HSL black and white in luminance masks and any opaque HSL colour in alpha masks', () => {
+    const masked = material.replace('<path', '<path mask="url(#m)"');
+    const mask = (outside: string, inside: string, type = 'luminance') =>
+      `<mask id="m" mask-type="${type}"><rect width="20" height="20" fill="${outside}"/>
+        <rect x="5" y="5" width="10" height="10" fill="${inside}"/></mask>`;
+    expect(read(masked, mask('hsl(60 90% 100%)', 'hsl(270 80% 0%)'))).to.deep.equal(
+      read(masked, mask('white', 'black')),
+    );
+    expect(read(masked, mask('hsl(45 80% 60%)', 'transparent', 'alpha'))).to.deep.equal(
+      read(masked, mask('white', 'transparent', 'alpha')),
+    );
+    expect(() => read(masked, mask('hsl(45 80% 60%)', 'black'))).to.throw(/luminance/i);
+    expect(() => read(masked, mask('hsl(45 80% 60% / .5)', 'black', 'alpha'))).to.throw(/opaque/i);
+  });
+
+  it('reports unknown visible paint, including inherited stroke colours', () => {
+    for (const color of ['ink', 'var(--ink)', 'hsl(1, 50, 50)', 'hsl(0% 100% 0%)', 'hsl(0 0% 0% /)', 'rgb(0, 0%, 0)']) {
+      expect(() => read(material + engraving.replaceAll('black', color)), color).to.throw(
+        `Unsupported SVG fill paint: ${color}`,
+      );
+    }
+    expect(() =>
+      read(material + '<g color="var(--ink)"><path d="M2 2H8" fill="none" stroke="currentColor"/></g>'),
+    ).to.throw('Unsupported SVG stroke paint: var(--ink)');
+  });
+
+  it('ignores unknown paint on hidden shapes and zero-width or transparent strokes', () => {
+    const hidden = '<rect width="20" height="20" display="none" fill="var(--ink)"/>';
+    for (const attribute of ['stroke-width="0"', 'stroke-opacity="0"']) {
+      expect(read(material + hidden + `<path d="M2 2H8" fill="none" stroke="var(--ink)" ${attribute}/>`)).to.deep.equal(
+        read(material),
+      );
+    }
   });
 
   it('resolves currentColor through inherited color and inline style precedence', () => {

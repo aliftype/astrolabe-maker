@@ -159,13 +159,25 @@ function isTransparent(opacity: string | null): boolean {
   return !!value && Number(value.replace(/%$/, '')) <= 0;
 }
 
+const NAMED_COLORS = new Set(
+  `aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood
+  cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray
+  darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen
+  darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue
+  firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew
+  hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan
+  lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray
+  lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid
+  mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream
+  mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise
+  palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown
+  salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan
+  teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen`.split(/\s+/),
+);
+
 /** Classifies solid paint, checking that mask paint is fully opaque or fully transparent. */
-function paintKind(value: string, maskType?: 'alpha' | 'luminance'): 'black' | 'material' | 'none' {
+function paintKind(value: string, maskType?: 'alpha' | 'luminance'): 'black' | 'material' | 'none' | 'unsupported' {
   const color = value.trim().toLowerCase();
-  const unsupported = (): 'material' => {
-    if (maskType) throw new Error('Use solid opaque paint in masks');
-    return 'material';
-  };
   const classify = (black: boolean, white: boolean, alpha: number): 'black' | 'material' | 'none' => {
     if (alpha <= 0) return 'none';
     if (maskType && alpha < 1) throw new Error('Mask paint must be fully opaque or fully transparent');
@@ -174,7 +186,7 @@ function paintKind(value: string, maskType?: 'alpha' | 'luminance'): 'black' | '
     return black ? 'black' : 'material';
   };
   if (color === 'none' || color === 'transparent') return 'none';
-  if (color === 'black' || color === 'white') return classify(color === 'black', color === 'white', 1);
+  if (NAMED_COLORS.has(color)) return classify(color === 'black', color === 'white', 1);
   const hex = /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/.exec(color)?.[1];
   if (hex) {
     const digits = hex.length <= 4 ? [...hex].map((digit) => digit + digit).join('') : hex;
@@ -184,37 +196,44 @@ function paintKind(value: string, maskType?: 'alpha' | 'luminance'): 'black' | '
       digits.length === 8 ? parseInt(digits.slice(6), 16) / 255 : 1,
     );
   }
-  const rgb = /^rgba?\((.*)\)$/s.exec(color)?.[1];
-  if (rgb) {
-    const legacy = rgb.includes(',');
-    let channels: string[];
-    let alpha: string;
-    if (legacy) {
-      const parts = rgb.split(',').map((part) => part.trim());
-      channels = parts.slice(0, 3);
-      alpha = parts[3] ?? '1';
-      if (parts.length !== 3 && parts.length !== 4) return unsupported();
-      if (channels.some((part) => part.endsWith('%') !== channels[0].endsWith('%'))) return unsupported();
-    } else {
-      const parts = rgb.split('/');
-      if (parts.length > 2) return unsupported();
-      channels = parts[0].trim().split(/\s+/);
-      alpha = parts[1]?.trim() ?? '1';
-    }
-    const valid = (part: string) =>
-      (!legacy && part === 'none') || /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?%?$/.test(part);
-    if (channels.length === 3 && channels.every(valid) && valid(alpha)) {
-      // CSS clamps channels and alpha at their minimum and maximum values.
-      const amount = (part: string) => (part === 'none' ? 0 : Number(part.replace(/%$/, '')));
-      return classify(
-        channels.every((part) => amount(part) <= 0),
-        channels.every((part) => amount(part) >= (part.endsWith('%') ? 100 : 255)),
-        amount(alpha) / (alpha.endsWith('%') ? 100 : 1),
-      );
-    }
+  const fn = /^(rgb|hsl)a?\((.*)\)$/s.exec(color);
+  if (!fn) return 'unsupported';
+  const [, model, args] = fn;
+  const legacy = args.includes(',');
+  let channels: string[];
+  let alpha: string;
+  if (legacy) {
+    const parts = args.split(',').map((part) => part.trim());
+    if (parts.length !== 3 && parts.length !== 4) return 'unsupported';
+    channels = parts.slice(0, 3);
+    alpha = parts[3] ?? '1';
+  } else {
+    const parts = args.split('/');
+    if (parts.length > 2) return 'unsupported';
+    channels = parts[0].trim().split(/\s+/);
+    alpha = parts[1]?.trim() ?? '1';
   }
-  if (maskType && (maskType !== 'alpha' || !/^[a-z]+$/.test(color))) throw new Error('Use solid opaque paint in masks');
-  return 'material';
+  const valid = (part: string) =>
+    (!legacy && part === 'none') || /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?%?$/.test(part);
+  const amount = (part: string) => (part === 'none' ? 0 : Number(part.replace(/%$/, '')));
+  if (channels.length !== 3 || !valid(alpha)) return 'unsupported';
+  const opacity = amount(alpha) / (alpha.endsWith('%') ? 100 : 1);
+  if (model === 'hsl') {
+    const [hue, saturation, lightness] = channels;
+    const angle = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?(?:deg|grad|rad|turn)?$/;
+    if (!angle.test(hue) && (legacy || hue !== 'none')) return 'unsupported';
+    if (!valid(saturation) || !valid(lightness)) return 'unsupported';
+    if (legacy && (!saturation.endsWith('%') || !lightness.endsWith('%'))) return 'unsupported';
+    // At either end of the lightness scale, hue and saturation make no difference.
+    return classify(amount(lightness) <= 0, amount(lightness) >= 100, opacity);
+  }
+  if (!channels.every(valid)) return 'unsupported';
+  if (legacy && channels.some((part) => part.endsWith('%') !== channels[0].endsWith('%'))) return 'unsupported';
+  return classify(
+    channels.every((part) => amount(part) <= 0),
+    channels.every((part) => amount(part) >= (part.endsWith('%') ? 100 : 255)),
+    opacity,
+  );
 }
 
 /** Inherit this property only when explicitly set to inherit. */
@@ -496,10 +515,13 @@ function readDrawing(
     if (!Number.isFinite(amount) || (amount > 0 && amount < 1)) throw new Error('Mask opacity must be zero or one');
     return Math.max(0, Math.min(1, amount));
   };
+  const paintColor = (element: Element, property: 'fill' | 'stroke') => {
+    const color = inherited(element, property);
+    return color.toLowerCase() === 'currentcolor' ? inherited(element, 'color') : color;
+  };
   const paint = (element: Element, property: 'fill' | 'stroke', maskType?: 'alpha' | 'luminance') => {
     if (isTransparent(inherited(element, `${property}-opacity`))) return 'none';
-    const color = inherited(element, property);
-    const kind = paintKind(color.toLowerCase() === 'currentcolor' ? inherited(element, 'color') : color, maskType);
+    const kind = paintKind(paintColor(element, property), maskType);
     if (maskType && kind !== 'none') binaryOpacity(inherited(element, `${property}-opacity`));
     return kind;
   };
@@ -1149,13 +1171,11 @@ function readDrawing(
         if (stroke !== 'none' && ownStyle(element, 'vector-effect', parents))
           throw new Error('Convert non-scaling strokes in masks to paths');
       }
-      for (const [property, kind] of [
-        ['fill', fill],
-        ['stroke', stroke],
-      ] as const) {
-        if (kind !== 'none' && /^url\s*\(/i.test(inherited(element, property))) {
-          throw new Error('Use solid fills and strokes in place of gradients or patterns');
-        }
+      if (fill === 'unsupported' || stroke === 'unsupported') {
+        const property = fill === 'unsupported' ? 'fill' : 'stroke';
+        const value = paintColor(element, property);
+        if (/^url\s*\(/i.test(value)) throw new Error('Use solid fills and strokes in place of gradients or patterns');
+        throw new Error(`Unsupported SVG ${property} paint: ${value}`);
       }
       const clip = getClip();
       const clipped = (data: string) => (clip === null ? data : intersect(data, false, clip, false));
