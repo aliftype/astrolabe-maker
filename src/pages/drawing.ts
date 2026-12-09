@@ -181,6 +181,22 @@ function clipOf(element: Element, parents?: ReadonlyMap<Node, Node>): string | n
   return null;
 }
 
+/** Convert numbers and absolute CSS lengths to SVG user units. Return NaN for other values. */
+function absoluteLength(value: string): number {
+  const units: Record<string, number> = {
+    '': 1,
+    px: 1,
+    pt: 96 / 72,
+    pc: 16,
+    in: 96,
+    cm: 96 / 2.54,
+    mm: 96 / 25.4,
+    q: 96 / 101.6,
+  };
+  const match = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)([a-z]*)$/i.exec(value);
+  return match ? Number(match[1]) * units[match[2].toLowerCase()] : NaN;
+}
+
 const SHAPE_ELEMENTS = new Set(['path', 'rect', 'circle', 'ellipse', 'line', 'polygon', 'polyline']);
 
 /** Returns a shape's path in its own coordinates, preserving open strokes. */
@@ -280,23 +296,86 @@ function readDrawing(
     const color = inherited(element, property);
     return paintKind(color.toLowerCase() === 'currentcolor' ? inherited(element, 'color') : color);
   };
+  // Work in root viewBox coordinates until the reference circle sets the scale.
+  const viewportOf = (element: Element, parentSize?: (axis: number) => number) => {
+    const value = element.getAttribute('viewBox')?.trim();
+    const box = value === undefined ? null : value.split(/[\s,]+/).map(Number);
+    if (box && (box.length !== 4 || !box.every(Number.isFinite) || box[2] < 0 || box[3] < 0)) {
+      throw new Error('An SVG viewBox must contain four numbers with nonnegative width and height');
+    }
+    const length = (name: string, fallback: string, axis: number) => {
+      let value = styleOf(element, name)?.trim() ?? fallback;
+      if (['auto', 'initial', 'unset'].includes(value)) value = fallback;
+      const percentage = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)%$/i.exec(value);
+      const amount = percentage ? (Number(percentage[1]) * (parentSize?.(axis) ?? NaN)) / 100 : absoluteLength(value);
+      if (!Number.isFinite(amount)) {
+        throw new Error(`SVG ${name} requires a number, an absolute length or a percentage of a known viewport`);
+      }
+      return amount;
+    };
+    if (!parentSize) {
+      return {
+        transform: '',
+        clip: null,
+        empty: false,
+        size: (axis: number) => box?.[axis + 2] ?? length(axis === 0 ? 'width' : 'height', '100%', axis),
+      };
+    }
+    const [x, y] = [length('x', '0', 0), length('y', '0', 1)];
+    const [width, height] = [length('width', '100%', 0), length('height', '100%', 1)];
+    if (width < 0 || height < 0) throw new Error('SVG viewport width and height must not be negative');
+    if (!width || !height || (box && (!box[2] || !box[3]))) {
+      return { transform: '', clip: null, empty: true, size: () => 0 };
+    }
+    let [tx, ty, sx, sy] = [x, y, 1, 1];
+    if (box) {
+      const ratio = element.getAttribute('preserveAspectRatio')?.trim() ?? 'xMidYMid meet';
+      const align = /^(?:defer\s+)?(none|x(Min|Mid|Max)Y(Min|Mid|Max))(?:\s+(meet|slice))?$/.exec(ratio);
+      if (!align) throw new Error(`Unsupported SVG preserveAspectRatio: ${ratio}`);
+      sx = width / box[2];
+      sy = height / box[3];
+      if (align[1] !== 'none') {
+        sx = sy = align[4] === 'slice' ? Math.max(sx, sy) : Math.min(sx, sy);
+        const offset = (align: string, extra: number) => (align === 'Max' ? extra : align === 'Mid' ? extra / 2 : 0);
+        tx += offset(align[2], width - box[2] * sx);
+        ty += offset(align[3], height - box[3] * sy);
+      }
+      tx -= box[0] * sx;
+      ty -= box[1] * sy;
+    }
+    if (![tx, ty, sx, sy].every(Number.isFinite)) throw new Error('The SVG viewport transform must be finite');
+    let overflow = 'hidden';
+    for (
+      let current: Node | null = element;
+      current?.nodeType === element.ELEMENT_NODE;
+      current = parents.get(current) ?? current.parentNode
+    ) {
+      const own = styleOf(current as Element, 'overflow')
+        ?.trim()
+        .toLowerCase();
+      if (own === 'inherit') continue;
+      overflow =
+        own === 'initial' || own === 'unset'
+          ? 'visible'
+          : (own ??
+            (current !== drawing.documentElement && (current as Element).localName === 'svg' ? 'hidden' : 'visible'));
+      break;
+    }
+    if (!['visible', 'hidden', 'clip', 'scroll', 'auto'].includes(overflow))
+      throw new Error(`Unsupported SVG overflow: ${overflow}`);
+    return {
+      transform: `translate(${tx} ${ty}) scale(${sx} ${sy})`,
+      clip: overflow === 'visible' || overflow === 'auto' ? null : `M${x} ${y}h${width}v${height}h${-width}Z`,
+      empty: false,
+      size: (axis: number) => box?.[axis + 2] ?? [width, height][axis],
+    };
+  };
   // Dash lengths are measured before transforms, just like stroke width.
   const dashed = (element: Element, shape: string): string => {
     const value = inherited(element, 'stroke-dasharray');
     if (value.toLowerCase() === 'none') return shape;
-    const units: Record<string, number> = {
-      '': 1,
-      px: 1,
-      pt: 96 / 72,
-      pc: 16,
-      in: 96,
-      cm: 96 / 2.54,
-      mm: 96 / 25.4,
-      q: 96 / 101.6,
-    };
     const length = (value: string) => {
-      const match = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)([a-z]*)$/i.exec(value);
-      const amount = match ? Number(match[1]) * units[match[2].toLowerCase()] : NaN;
+      const amount = absoluteLength(value);
       if (!Number.isFinite(amount)) throw new Error('Use numbers or absolute units for dash lengths and offsets');
       return amount;
     };
@@ -369,14 +448,28 @@ function readDrawing(
   // Apply the enclosing transforms and track the part or Names group.
   const read = (
     element: Element,
-    outer: string,
+    outer: () => string | null,
     layer: string | null,
     hidden: boolean,
     instance = false,
     instanceLabel: string | null = null,
     outerClip: () => string | null = () => null,
+    viewportSize?: (axis: number) => number,
   ) => {
-    const transforms = `${outer} ${element.getAttribute('transform') ?? ''}`;
+    const isSvg = element.localName === 'svg';
+    const parentSize = viewportSize;
+    let viewport: ReturnType<typeof viewportOf> | undefined;
+    const getViewport = () => (viewport ??= viewportOf(element, parentSize));
+    // Resolve viewport geometry only for imported content. Null means a zero-sized viewport hides it.
+    const transforms = (): string | null => {
+      const parent = outer();
+      if (parent === null) return null;
+      const transform = `${parent} ${element.getAttribute('transform') ?? ''}`;
+      if (!isSvg) return transform;
+      const viewport = getViewport();
+      return viewport.empty ? null : `${transform} ${viewport.transform}`;
+    };
+    if (isSvg) viewportSize = (axis) => getViewport().size(axis);
     // Display and opacity affect the whole subtree. Check visibility on each shape.
     hidden ||=
       styleOf(element, 'display')?.trim().toLowerCase() === 'none' || isTransparent(styleOf(element, 'opacity'));
@@ -385,24 +478,38 @@ function readDrawing(
     const ownClip = clipOf(element, parents);
     let region: string | null | undefined;
     // Resolve clips only for imported paint, so unused definitions and guides remain harmless.
-    const getClip = ownClip
-      ? () => {
-          if (region === undefined) {
-            const outerRegion = outerClip();
-            const transform =
-              element.localName === 'use' ? `${transforms} translate(${number('x')} ${number('y')})` : transforms;
-            region = readClip(ownClip, transform);
-            if (outerRegion !== null) region = intersect(region, false, outerRegion, false);
+    const getClip =
+      ownClip || isSvg
+        ? () => {
+            if (region === undefined) {
+              region = outerClip();
+              const viewportClip = isSvg ? getViewport().clip : null;
+              if (viewportClip !== null) {
+                const clip = svgpath(viewportClip)
+                  .transform(`${outer()} ${element.getAttribute('transform') ?? ''}`)
+                  .toString();
+                region = region === null ? clip : intersect(region, false, clip, false);
+              }
+              if (ownClip) {
+                const transform =
+                  element.localName === 'use'
+                    ? `${transforms()} translate(${number('x')} ${number('y')})`
+                    : transforms()!;
+                const clip = readClip(ownClip, transform);
+                region = region === null ? clip : intersect(region, false, clip, false);
+              }
+            }
+            return region;
           }
-          return region;
-        }
-      : outerClip;
+        : outerClip;
     if (element.localName === 'circle' && id === edgeId) {
       if (instance) return;
+      const transform = transforms();
+      if (transform === null) return;
       // Transform the reference along with the paths, keeping its centre and radius in the same coordinates.
       const points: number[][] = [];
       svgpath('M0 0L1 0L0 1')
-        .transform(transforms)
+        .transform(transform)
         .iterate((segment) => points.push([segment[1]!, segment[2]!]));
       const [[ox, oy], [xx, xy], [yx, yy]] = points;
       const [ax, ay, bx, by] = [xx - ox, xy - oy, yx - ox, yy - oy];
@@ -434,7 +541,7 @@ function readDrawing(
       try {
         for (let child = element.firstChild; child; child = child.nextSibling) {
           if (child.nodeType === child.ELEMENT_NODE)
-            read(child as Element, transforms, inner, hidden, instance, null, getClip);
+            read(child as Element, transforms, inner, hidden, instance, null, getClip, viewportSize);
         }
       } finally {
         active.delete(element);
@@ -470,17 +577,23 @@ function readDrawing(
       try {
         // Apply the source transform first, then x/y, then the use transform.
         const name = layer === NAMES_LAYER && target.localName !== 'g' ? label : null;
-        read(target, `${transforms} translate(${x} ${y})`, layer, hidden, true, name, getClip);
+        const translated = () => {
+          const transform = transforms();
+          return transform === null ? null : `${transform} translate(${x} ${y})`;
+        };
+        read(target, translated, layer, hidden, true, name, getClip, viewportSize);
       } finally {
         parents.delete(target);
         active.delete(element);
       }
     } else if (layer === NAMES_LAYER && element.localName === 'path') {
+      const transform = transforms();
+      if (transform === null) return;
       if (!label) throw new Error(`Path ${id} in ${NAMES_LAYER} has no star ID or SVG title`);
       lines.set(
         label,
         svgpath(element.getAttribute('d') ?? '')
-          .transform(transforms)
+          .transform(transform)
           .toString(),
       );
     } else if (layer === shapesLayer && SHAPE_ELEMENTS.has(element.localName)) {
@@ -488,10 +601,12 @@ function readDrawing(
       const fill = paint(element, 'fill');
       const stroke = paint(element, 'stroke');
       if (fill === 'none' && stroke === 'none') return;
+      const transform = transforms();
+      if (transform === null) return;
       const clip = getClip();
       const clipped = (data: string) => (clip === null ? data : intersect(data, false, clip, false));
       const shape = shapePath(element);
-      const data = svgpath(shape).transform(transforms).toString();
+      const data = svgpath(shape).transform(transform).toString();
       if (fill !== 'none') {
         const filled = clipped(unite(data, inherited(element, 'fill-rule') === 'evenodd', '', false));
         if (fill === 'black') engravedAreas.push({ data: filled, shapesBefore: shapes.length });
@@ -503,7 +618,7 @@ function readDrawing(
           throw new Error(`Unsupported stroke of ${id} (linecap ${cap}, linejoin ${join})`);
         const stroked = dashed(element, shape);
         if (stroke === 'black') {
-          const line = stroked === shape ? data : svgpath(stroked).transform(transforms).toString();
+          const line = stroked === shape ? data : svgpath(stroked).transform(transform).toString();
           engravedLines.push({
             data: clip === null ? line : linesIn(line, clip, true, false, true),
             shapesBefore: shapes.length,
@@ -513,14 +628,14 @@ function readDrawing(
           const limit = Number(inherited(element, 'stroke-miterlimit'));
           // Outline the stroke before transforming it, so stretching or skewing affects its width too.
           const outline = svgpath(strokeOutline(stroked, width, limit))
-            .transform(transforms)
+            .transform(transform)
             .toString();
           shapes.push(clipped(unite(outline, false, '', false)));
         }
       }
     }
   };
-  read(drawing.documentElement, '', null, false);
+  read(drawing.documentElement, () => '', null, false);
   const { edge } = found;
   if (!edge || !(edge.radius > 0) || ![edge.x, edge.y, edge.radius].every(Number.isFinite)) {
     throw new Error(`Missing reference circle ${edgeId}`);

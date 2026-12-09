@@ -583,3 +583,194 @@ describe('dashed strokes in imported drawings', () => {
     );
   });
 });
+
+describe('nested SVG viewports in imported drawings', () => {
+  it('positions a nested SVG without scaling shapes when it has no viewBox', () => {
+    const part = readStrokeExample(`<svg x="10" y="20" width="30" height="40">
+      <rect width="8" height="6" fill="gray"/><path d="M0 3H8" fill="none" stroke="black"/>
+    </svg>`);
+    expectDashPathNear(part.outline, 'M10 20H18V26H10Z', 'translated material');
+    expectDashPathNear(part.engravedLines.join(' '), 'M10 23H18', 'translated engraving');
+  });
+
+  it.each([
+    ['', 110],
+    ['xMinYMin meet', 100],
+    ['xMidYMid meet', 110],
+    ['xMaxYMax meet', 120],
+  ])('fits a nonzero-origin viewBox with alignment %s', (alignment, x) => {
+    const attribute = alignment ? `preserveAspectRatio="${alignment}"` : '';
+    const part = readStrokeExample(`<svg x="100" y="200" width="40" height="20" viewBox="10 20 10 10" ${attribute}>
+      <rect x="10" y="20" width="10" height="10" fill="gray"/>
+    </svg>`);
+    expectDashPathNear(part.outline, `M${x} 200h20v20h-20Z`, 'aligned material');
+  });
+
+  it.each([
+    ['xMinYMin', 200],
+    ['xMidYMid', 210],
+    ['xMaxYMax', 220],
+  ])('aligns spare vertical space with %s', (alignment, y) => {
+    const part = readStrokeExample(`<svg x="100" y="200" width="20" height="40" viewBox="0 0 10 10"
+      preserveAspectRatio="${alignment}"><rect width="10" height="10" fill="gray"/></svg>`);
+    expectDashPathNear(part.outline, `M100 ${y}h20v20h-20Z`, 'vertical alignment');
+  });
+
+  it('clips a slice-fitted viewBox to the viewport, including engraved lines', () => {
+    const part = readStrokeExample(`<svg x="100" y="200" width="40" height="20" viewBox="0 0 10 10"
+      preserveAspectRatio="xMidYMid slice"><rect width="10" height="10" fill="gray"/>
+      <path d="M0 0L10 10" fill="none" stroke="black"/></svg>`);
+    expectDashPathNear(part.outline, 'M100 200H140V220H100Z', 'slice viewport');
+    expectDashPathNear(part.engravedLines.join(' '), 'M110 200L130 220', 'slice engraving');
+  });
+
+  it('stretches each axis independently for preserveAspectRatio none', () => {
+    const part = readStrokeExample(`<svg x="100" y="200" width="40" height="20" viewBox="10 20 10 10"
+      preserveAspectRatio="none"><rect x="10" y="20" width="10" height="10" fill="gray"/>
+      <path d="M10 20L20 30" fill="none" stroke="black"/></svg>`);
+    expectDashPathNear(part.outline, 'M100 200H140V220H100Z', 'stretched viewport');
+    expectDashPathNear(part.engravedLines.join(' '), 'M100 200L140 220', 'stretched engraving');
+  });
+
+  it.each([
+    ['', 'M5 7H15V17H5Z', 'M5 12H15'],
+    ['overflow="hidden"', 'M5 7H15V17H5Z', 'M5 12H15'],
+    ['overflow="visible"', 'M0 2H20V22H0Z', 'M0 12H20'],
+    ['style="overflow:visible"', 'M0 2H20V22H0Z', 'M0 12H20'],
+    ['overflow="auto"', 'M0 2H20V22H0Z', 'M0 12H20'],
+  ])('applies viewport overflow for %s', (attributes, outline, line) => {
+    const part = readStrokeExample(`<svg x="5" y="7" width="10" height="10" ${attributes}>
+      <rect x="-5" y="-5" width="20" height="20" fill="gray"/>
+      <path d="M-5 5H15" fill="none" stroke="black"/></svg>`);
+    expectDashPathNear(part.outline, outline, 'overflow material');
+    expectDashPathNear(part.engravedLines.join(' '), line, 'overflow engraving');
+  });
+
+  it('transforms the viewport clip along with the nested SVG', () => {
+    const part = readStrokeExample(`<svg x="5" y="7" width="10" height="10" transform="translate(30 40) rotate(90)">
+      <rect x="-5" y="-5" width="20" height="20" fill="gray"/>
+      <path d="M-5 5H15" fill="none" stroke="black"/></svg>`);
+    expectDashPathNear(part.outline, 'M13 45H23V55H13Z', 'transformed viewport');
+    expectDashPathNear(part.engravedLines.join(' '), 'M18 45V55', 'transformed clipping');
+  });
+
+  it('resolves percentage positions and dimensions against the nearest ancestor viewBox', () => {
+    const part = readStrokeExample(
+      `<svg x="10%" y="20%" width="50%" height="50%" viewBox="0 0 10 5">
+      <svg x="10%" y="20%" width="50%" height="40%" viewBox="0 0 10 4" preserveAspectRatio="none">
+        <rect width="10" height="4" fill="gray"/><path d="M0 2H10" fill="none" stroke="black"/>
+      </svg></svg>`,
+      'width="1000" height="500" viewBox="0 0 200 100"',
+    );
+    expectDashPathNear(part.outline, 'M30 30H80V50H30Z', 'percentage dimensions');
+    expectDashPathNear(part.engravedLines.join(' '), 'M30 40H80', 'percentage engraving');
+  });
+
+  it.each(['', 'width="auto" height="auto"'])(
+    'defaults omitted or auto dimensions to the parent viewport: %s',
+    (size) => {
+      const part = readStrokeExample(
+        `<svg x="10" y="20" ${size} viewBox="0 0 20 10">
+      <rect x="1" y="1" width="2" height="2" fill="gray"/></svg>`,
+        'viewBox="0 0 200 100"',
+      );
+      expectDashPathNear(part.outline, 'M20 30H40V50H20Z', 'default viewport size');
+    },
+  );
+
+  it('uses the root physical dimensions for percentages when the root has no viewBox', () => {
+    const part = readStrokeExample(
+      `<svg x="50%" y="25%" width="50%" height="50%" viewBox="0 0 2 1">
+      <rect width="2" height="1" fill="gray"/></svg>`,
+      'width="2in" height="1in"',
+    );
+    expectDashPathNear(part.outline, 'M96 24H192V72H96Z', 'physical root dimensions');
+  });
+
+  it('resolves viewports inside cloned groups in each instance’s current viewport', () => {
+    const part = readStrokeExample(
+      `<defs><g id="tile"><svg x="10%" y="20%" width="50%" height="50%"
+      viewBox="0 0 10 5" preserveAspectRatio="none"><rect width="10" height="5" fill="gray"/></svg></g></defs>
+      <use href="#tile" x="1" y="1"/>
+      <svg x="100" width="200" height="100" viewBox="0 0 20 10"><use href="#tile"/></svg>`,
+      'viewBox="0 0 100 80"',
+    );
+    expectDashPathNear(part.outline, 'M11 17H61V57H11Z M120 20H220V70H120Z', 'cloned viewports');
+  });
+
+  it('transforms reference and hidden name guides without cropping them to the viewport', () => {
+    const input = parseDrawing(`<svg xmlns="http://www.w3.org/2000/svg">
+      <svg x="50" y="30" width="40" height="40" viewBox="0 0 20 20">
+        <g display="none"><circle id="frame-rim-outer" cx="5" cy="5" r="5"/></g>
+        <g id="rete"><rect width="20" height="20" fill="gray"/></g>
+        <g id="names" display="none"><path id="name-line-Sirius" d="M0 30H20"/></g>
+      </svg></svg>`);
+    const part = readReteDrawing(input, 10);
+    expectDashPathNear(part.outline, 'M-10 -10H30V30H-10Z', 'normalised viewport');
+    expectDashPathNear(part.nameLines.get('Sirius')!, 'M-10 50H30', 'uncropped name guide');
+  });
+
+  it.each(['width="0" height="10"', 'width="10" height="0"', 'width="10" height="10" viewBox="0 0 0 10"'])(
+    'does not render a viewport with zero dimensions: %s',
+    (size) => {
+      const part = readStrokeExample(`<rect width="10" height="10" fill="gray"/>
+        <svg ${size}><rect x="20" width="10" height="10" fill="gray"/></svg>`);
+      expectDashPathNear(part.outline, 'M0 0H10V10H0Z', 'zero viewport');
+    },
+  );
+});
+
+describe('nested viewport resolution', () => {
+  it.each([
+    ['width="100"', 'x="10%" y="7" width="5" height="6"', 'M10 7H15V13H10Z'],
+    ['height="100"', 'x="7" y="10%" width="6" height="5"', 'M7 10H13V15H7Z'],
+  ])('resolves a percentage using only the root dimension it needs: %s', (root, size, expected) => {
+    const part = readStrokeExample(
+      `<svg ${size} viewBox="0 0 1 1" preserveAspectRatio="none">
+      <rect width="1" height="1" fill="gray"/></svg>`,
+      root,
+    );
+    expectDashPathNear(part.outline, expected, 'one known root dimension');
+  });
+
+  it('intersects an explicit clip in viewBox coordinates with viewport and ancestor clips', () => {
+    const part = readStrokeExample(`<defs>
+      <clipPath id="inside"><rect width="5" height="10"/></clipPath>
+      <clipPath id="outside"><rect x="25" width="20" height="50"/></clipPath>
+      </defs><g clip-path="url(#outside)">
+      <svg x="10" y="20" width="40" height="20" viewBox="0 0 10 10" clip-path="url(#inside)">
+        <rect width="10" height="10" fill="gray"/><path d="M-10 5H20" fill="none" stroke="black"/>
+      </svg></g>`);
+    expectDashPathNear(part.outline, 'M25 20H30V40H25Z', 'combined viewport clips');
+    expectDashPathNear(part.engravedLines.join(' '), 'M25 30H30', 'combined engraving clips');
+  });
+
+  it('does not resolve unusable viewport dimensions in hidden artwork or unused guide groups', () => {
+    const hidden = ['display="none"', 'opacity="0"', 'visibility="hidden"']
+      .map(
+        (attribute) =>
+          `<g ${attribute}><svg width="2em" height="3em"><rect width="10" height="10" fill="gray"/></svg></g>`,
+      )
+      .join('');
+    const input = parseDrawing(`<svg xmlns="http://www.w3.org/2000/svg">
+      <circle id="frame-mater" r="10"/><g id="throne"><rect width="10" height="10" fill="gray"/>${hidden}</g>
+      <g id="guide"><svg width="2em" height="3em"><rect width="10" height="10" fill="gray"/></svg></g>
+      <svg width="2em" height="3em"><g id="rule"><rect width="10" height="10" fill="gray"/></g></svg>
+      </svg>`);
+    const part = readPartDrawing(input, THRONE_LAYER, 10);
+    expectDashPathNear(part.outline, 'M0 0H10V10H0Z', 'ignored viewports');
+  });
+
+  it('validates descendants that restore visibility inside a hidden viewport', () => {
+    expect(() =>
+      readStrokeExample(`<rect width="10" height="10" fill="gray"/>
+      <svg width="2em" height="3em" visibility="hidden"><rect width="10" height="10" fill="gray" visibility="visible"/></svg>`),
+    ).to.throw(/SVG.*width|viewport/i);
+  });
+
+  it('skips descendant dimensions when an ancestor viewport disables rendering', () => {
+    const part = readStrokeExample(`<rect width="10" height="10" fill="gray"/>
+      <svg width="0" height="10"><svg width="2em" height="3em"><rect width="10" height="10" fill="gray"/></svg></svg>`);
+    expectDashPathNear(part.outline, 'M0 0H10V10H0Z', 'zero ancestor viewport');
+  });
+});
