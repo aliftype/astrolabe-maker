@@ -12,7 +12,7 @@ const source = ts.createSourceFile(
   ts.ScriptTarget.ES2023,
 );
 const implementation = ts.transpileModule(
-  ['exportPages', 'setExportBusy', 'cancelExport']
+  ['exportPages', 'setExportBusy', 'cancelExport', 'reportError']
     .map((name) => {
       const declaration = source.statements.find(
         (statement) => ts.isFunctionDeclaration(statement) && statement.name?.text === name,
@@ -56,6 +56,7 @@ function dialogHarness() {
     options: { querySelector: vi.fn<() => { focus: () => void } | null>(() => null) },
     status: {},
     showMessage: vi.fn(),
+    console: { error: vi.fn() },
     download: vi.fn(),
     createExportSnapshot: vi.fn(() => ({ pages, sheetWidth: 600 })),
     createPages: vi.fn<(input: typeof pages) => typeof pages | null>((input) => input),
@@ -175,12 +176,13 @@ describe('export dialog', () => {
     const h = dialogHarness();
     const pending = h.start(true, true);
     await h.drawPages();
-    h.jobs[0].reject(new Error('Worker could not start'));
+    const error = new Error('Worker could not start');
+    h.jobs[0].reject(error);
     await pending;
     expect(h.context.showMessage).toHaveBeenCalledExactlyOnceWith(h.context.status, 'save-error', {
       file: 'astrolabe-laser.dxf',
-      message: 'Worker could not start',
     });
+    expect(h.context.console.error).toHaveBeenCalledExactlyOnceWith('astrolabe-laser.dxf', error);
     expect(h.context.exportButton.disabled).to.equal(false);
     expect(h.context.exportDialog.close).toHaveBeenCalledTimes(1);
     h.context.exportForLaser.checked = false;

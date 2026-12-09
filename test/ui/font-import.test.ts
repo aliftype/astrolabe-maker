@@ -27,11 +27,12 @@ function chooserImplementation(): string {
   const source = ts.createSourceFile(mainFile.pathname, readFileSync(mainFile, 'utf8'), ts.ScriptTarget.ES2023);
   const declarations = source.statements.filter(
     (statement) =>
-      (ts.isFunctionDeclaration(statement) && ['addFont', 'setFontSource'].includes(statement.name?.text ?? '')) ||
+      (ts.isFunctionDeclaration(statement) &&
+        ['addFont', 'setFontSource', 'reportError'].includes(statement.name?.text ?? '')) ||
       (ts.isExpressionStatement(statement) &&
         statement.getText(source).startsWith("fontFile.addEventListener('change'")),
   );
-  if (declarations.length !== 3) throw new Error('Font chooser implementation not found');
+  if (declarations.length !== 4) throw new Error('Font chooser implementation not found');
   return ts.transpileModule(declarations.map((declaration) => declaration.getText(source)).join('\n'), {
     compilerOptions: { target: ts.ScriptTarget.ES2023, module: ts.ModuleKind.None },
   }).outputText;
@@ -66,6 +67,7 @@ function chooserHarness() {
     showInscriptionFonts: vi.fn(),
     changed: vi.fn(),
     showMessage: vi.fn(),
+    console: { error: vi.fn() },
     status: {},
   };
   runInNewContext(chooserImplementation(), context);
@@ -131,9 +133,10 @@ describe('font file imports', () => {
       expect(snapshot(h)).to.deep.equal(before);
       expect(h.context.database.transaction).not.toHaveBeenCalled();
       expect(h.context.changed).not.toHaveBeenCalled();
-      expect(h.context.showMessage).toHaveBeenCalledWith(h.context.status, 'inscriptions-font-error', {
-        message: expect.stringMatching(/font|invalid|incomplete/i),
+      expect(h.context.showMessage).toHaveBeenCalledExactlyOnceWith(h.context.status, 'inscriptions-font-error', {
+        file: 'InterruptedArabic.ttf',
       });
+      expect(h.context.console.error).toHaveBeenCalledExactlyOnceWith('InterruptedArabic.ttf', expect.any(Error));
       expect(h.context.fontFile.value).to.equal('');
     });
   }
@@ -168,9 +171,13 @@ describe('font file imports', () => {
     await h.unreadable();
     expect(snapshot(h)).to.deep.equal(before);
     expect(h.context.database.transaction).not.toHaveBeenCalled();
-    expect(h.context.showMessage).toHaveBeenCalledWith(h.context.status, 'inscriptions-font-error', {
-      message: expect.stringContaining('could not be read'),
+    expect(h.context.showMessage).toHaveBeenCalledExactlyOnceWith(h.context.status, 'inscriptions-font-error', {
+      file: 'Unreadable.ttf',
     });
+    expect(h.context.console.error).toHaveBeenCalledExactlyOnceWith(
+      'Unreadable.ttf',
+      expect.objectContaining({ message: 'The file could not be read' }),
+    );
     expect(h.context.fontFile.value).to.equal('');
   });
 });
@@ -196,7 +203,8 @@ describe('stored font recovery', () => {
       replaceFamily,
       fonts,
       loadedFonts,
-      storedFontErrors: [] as string[],
+      failedFontNames: [] as string[],
+      console: { error: vi.fn() },
       database: {
         transaction: () => ({
           objectStore: () => ({
@@ -213,9 +221,8 @@ describe('stored font recovery', () => {
     expect(findFace(fonts, 'Broken Arabic')).to.equal(undefined);
     expect(findFace(fonts, 'Astrolabe')).to.equal(bundled);
     expect(hash(findFace(fonts, 'Mada')!.data)).to.equal(hash(mada));
-    expect(context.storedFontErrors).to.have.length(2);
-    expect(context.storedFontErrors[0]).to.include('Broken Arabic');
-    expect(context.storedFontErrors[1]).to.include('Astrolabe');
+    expect(context.failedFontNames).toEqual(['Broken Arabic', 'Astrolabe']);
+    expect(context.console.error).toHaveBeenCalledTimes(2);
     const astrolabe = new Astrolabe();
     astrolabe.inscriptionFonts.ar[0].source = 'Broken Arabic';
     const pageFonts = new FontFaceSet(fonts);

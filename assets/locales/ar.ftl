@@ -3,13 +3,14 @@
 -app-name = صانع الأسطرلابات
 
 app-title = { -app-name }
+app-error = حدث خطأ.
 
 ## Menus
 
 menu-file = ملف
 menu-file-open = افتح…
 menu-file-save = احفظ
-menu-file-open-error = تعذّر استخدام ملف الإعدادات: { $message }
+menu-file-open-error = تعذّر استخدام ملف الإعدادات: { $file }
 menu-file-export = صدر…
 menu-file-print-all = اطبع الكل
 menu-file-print-current = اطبع المنظور الحالي
@@ -165,7 +166,7 @@ inscriptions-font = الخط
 inscriptions-font-tooltip =
     .title = خط نصوص الكتابة
 inscriptions-font-file = أضف ملفًا…
-inscriptions-font-error = تعذّر استخدام الخط: { $message }
+inscriptions-font-error = تعذّر استخدام الخط: { $file }
 inscriptions-number-font = خط الأعداد
 inscriptions-number-font-tooltip =
     .title = خط أعداد الكتابة
@@ -294,9 +295,9 @@ feature-zero = صفر بشرطة
 
 ## Pages
 
-page-error = تعذّر رسم هذه الصفحة: { $message }
+page-error = تعذّر رسم هذه الصفحة.
 no-pages = لم تختر أي صفحة
-save-error = تعذّر رسم { $file }: { $message }
+save-error = تعذّر رسم { $file }.
 
 ## Astrolabe tab
 
@@ -320,7 +321,7 @@ front-throne-drawing-download =
     .title = نزّل قالب الكرسي
 front-throne-drawing-delete =
     .title = احذف الملف المختار
-front-throne-drawing-error = تعذّر استخدام الرسم: { $message }
+front-throne-drawing-error = تعذّر استخدام الرسم: { $file }
 front-hour-scale = ساعات الحجرة
 front-hour-scale-tooltip =
     .title = اختر طريقة كتابة الساعات
@@ -476,7 +477,7 @@ rete-drawing-download =
     .title = نزّل قالب العنكبوت
 rete-drawing-delete =
     .title = احذف الملف المختار
-rete-drawing-error = تعذّر استخدام الرسم: { $message }
+rete-drawing-error = تعذّر استخدام الرسم: { $file }
 rete-ecliptic-scale = تدريج منطقة البروج
 rete-ecliptic-scale-3 = تقسيم كل { 3 }° وترقيم كل { 6 }°
 rete-ecliptic-scale-1 = تقسيم كل درجة وترقيم كل { 10 }°
@@ -501,7 +502,7 @@ rulers-rule-drawing-download =
     .title = نزّل قالب المسطرة
 rulers-rule-drawing-delete =
     .title = احذف الملف المختار
-rulers-rule-drawing-error = تعذّر استخدام الرسم: { $message }
+rulers-rule-drawing-error = تعذّر استخدام الرسم: { $file }
 rulers-alidade = العضادة
 rulers-alidade-drawing = شكل العضادة
 rulers-alidade-drawing-tooltip =
@@ -513,7 +514,7 @@ rulers-alidade-drawing-download =
     .title = نزّل قالب العضادة
 rulers-alidade-drawing-delete =
     .title = احذف الملف المختار
-rulers-alidade-drawing-error = تعذّر استخدام الرسم: { $message }
+rulers-alidade-drawing-error = تعذّر استخدام الرسم: { $file }
 rulers-left-sight-hole-diameter = قطر ثقب الهدفة اليسرى (مم)
 rulers-same-sight-holes =
     .title = مثل اليمنى

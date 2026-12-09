@@ -141,7 +141,7 @@ const database = await new Promise<IDBDatabase | undefined>((resolve) => {
 
 /** Font data by family, for embedding in settings files. */
 const loadedFonts = new Map<string, ArrayBuffer>();
-const storedFontErrors: string[] = [];
+const failedFontNames: string[] = [];
 
 if (database) {
   const request = database.transaction('fonts').objectStore('fonts').getAll();
@@ -155,7 +155,8 @@ if (database) {
       loadedFonts.set(family, data);
     } catch (error) {
       // Earlier versions could store incomplete fonts. Keep loading the remaining fonts.
-      storedFontErrors.push(`${family}: ${error instanceof Error ? error.message : String(error)}`);
+      console.error(family, error);
+      failedFontNames.push(family);
     }
   }
 }
@@ -289,11 +290,10 @@ let typingTimer: ReturnType<typeof setTimeout> | undefined;
 /** Keep the pages visible until the 3D model is ready. */
 let modelFigure: HTMLElement | undefined;
 
-/** Show the page error in its figure. */
 function showPageError(figure: HTMLElement, error: unknown): void {
   const message = document.createElement('p');
   message.className = 'error';
-  localize(message, 'page-error', { message: error instanceof Error ? error.message : String(error) });
+  reportError(message, 'page-error', error);
   figure.append(message);
 }
 
@@ -735,13 +735,12 @@ const DRAWING_PARTS: Record<
 };
 
 /** Try the new SVG before replacing the part. Report failures in the status line. */
-async function useDrawing(part: DrawingPart, svg: string): Promise<boolean> {
+async function useDrawing(part: DrawingPart, svg: string, name: string): Promise<boolean> {
   try {
     await loadPathops();
     DRAWING_PARTS[part].use(new DOMParser().parseFromString(svg, 'image/svg+xml'));
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    showMessage(status, DRAWING_PARTS[part].messages.error, { message });
+    reportError(status, DRAWING_PARTS[part].messages.error, error, name);
     return false;
   }
   showMessage(status, null);
@@ -752,8 +751,9 @@ async function useDrawing(part: DrawingPart, svg: string): Promise<boolean> {
 async function useSelectedDrawings(): Promise<void> {
   for (const control of DRAWING_CONTROLS) {
     const { use, drawings } = DRAWING_PARTS[control.part];
-    const svg = drawings.get(control.get(astrolabe));
-    if (svg && (await useDrawing(control.part, svg))) continue;
+    const name = control.get(astrolabe);
+    const svg = drawings.get(name);
+    if (svg && (await useDrawing(control.part, svg, name))) continue;
     use();
     control.set(astrolabe, '');
   }
@@ -821,7 +821,8 @@ function createDrawingFields(control: DrawingControl): HTMLFieldSetElement {
       control.setForm?.(astrolabe, builtIns[select.selectedIndex][0]);
       use();
     } else if (index < names.length) {
-      if (await useDrawing(part, drawings.get(names[index])!)) control.set(astrolabe, names[index]);
+      const name = names[index];
+      if (await useDrawing(part, drawings.get(name)!, name)) control.set(astrolabe, name);
     } else {
       // Keep the current selection until the file loads.
       show();
@@ -833,22 +834,30 @@ function createDrawingFields(control: DrawingControl): HTMLFieldSetElement {
   fileInput.addEventListener('change', async () => {
     const chosen = fileInput.files?.[0];
     if (!chosen) return;
-    const svg = await chosen.text();
     fileInput.value = '';
-    if (!(await useDrawing(part, svg))) return;
-    drawings.set(chosen.name, svg);
-    const stored: StoredDrawing = { part, name: chosen.name, svg };
-    database?.transaction('drawings', 'readwrite').objectStore('drawings').put(stored);
-    control.set(astrolabe, chosen.name);
-    showEntries();
-    changed();
+    try {
+      const svg = await chosen.text();
+      if (!(await useDrawing(part, svg, chosen.name))) return;
+      drawings.set(chosen.name, svg);
+      const stored: StoredDrawing = { part, name: chosen.name, svg };
+      database?.transaction('drawings', 'readwrite').objectStore('drawings').put(stored);
+      control.set(astrolabe, chosen.name);
+      showEntries();
+      changed();
+    } catch (error) {
+      reportError(status, messages.error, error, chosen.name);
+    }
   });
   downloadButton.addEventListener('click', async () => {
     const name = control.get(astrolabe);
     const svg = drawings.get(name);
     // Use the same outline for the template and the printed part.
-    if (svg === undefined) await loadPathops();
-    download(svg === undefined ? file : name, new Blob([svg ?? template()], { type: 'image/svg+xml' }));
+    try {
+      if (svg === undefined) await loadPathops();
+      download(svg === undefined ? file : name, new Blob([svg ?? template()], { type: 'image/svg+xml' }));
+    } catch (error) {
+      reportError(status, 'app-error', error);
+    }
   });
   // Delete the file from storage and switch back to the built-in shape.
   deleteButton.addEventListener('click', () => {
@@ -1425,9 +1434,7 @@ fontFile.addEventListener('change', async () => {
     setFontSource(target.face, target.list, family);
     showMessage(status, null);
   } catch (error) {
-    showMessage(status, 'inscriptions-font-error', {
-      message: `${file.name}: ${error instanceof Error ? error.message : String(error)}`,
-    });
+    reportError(status, 'inscriptions-font-error', error, file.name);
   } finally {
     fontFile.value = '';
   }
@@ -1589,6 +1596,12 @@ async function showCityName(input: HTMLInputElement, city: Location): Promise<vo
   );
 }
 
+/** Logs the exception and shows only the localized message and, when available, the filename. */
+function reportError(element: HTMLElement, id: MessageId, error: unknown, file?: string): void {
+  console.error(file ?? id, error);
+  showMessage(element, id, file === undefined ? undefined : { file });
+}
+
 /** Shows a message in a status line, or clears it. */
 function showMessage(element: HTMLElement, id: MessageId | null, args?: Record<string, string>): void {
   if (id) {
@@ -1615,10 +1628,7 @@ function createPages(pages: Page[]): { file: string; svg: string; backOf?: strin
     try {
       drawn.push({ file: page.file, svg: page.createPage(), backOf: page.backOf });
     } catch (error) {
-      showMessage(status, 'save-error', {
-        file: page.file,
-        message: error instanceof Error ? error.message : String(error),
-      });
+      reportError(status, 'save-error', error, page.file);
       return null;
     }
   }
@@ -1650,10 +1660,7 @@ async function exportPages(isForLaser: boolean, isDxf: boolean, isOneFile: boole
   } catch (error) {
     if (!controller.signal.aborted) {
       const extension = isForLaser && isOneFile ? (isDxf ? 'dxf' : 'svg') : 'zip';
-      showMessage(status, 'save-error', {
-        file: `${isForLaser ? 'astrolabe-laser' : 'astrolabe'}.${extension}`,
-        message: error instanceof Error ? error.message : String(error),
-      });
+      reportError(status, 'save-error', error, `${isForLaser ? 'astrolabe-laser' : 'astrolabe'}.${extension}`);
     }
   } finally {
     // A cancelled job may finish after the user has started another export.
@@ -1949,8 +1956,12 @@ async function importSettings(
   showInscriptionLanguage(previousLanguage);
 }
 async function saveSettingsFile(): Promise<void> {
-  const file = JSON.stringify(await collectSettingsFile(), null, 2);
-  download('astrolabe-settings.json', new Blob([file], { type: 'application/json' }));
+  try {
+    const file = JSON.stringify(await collectSettingsFile(), null, 2);
+    download('astrolabe-settings.json', new Blob([file], { type: 'application/json' }));
+  } catch (error) {
+    reportError(status, 'app-error', error);
+  }
 }
 onMenuChoice(presets, async (id) => {
   try {
@@ -1958,9 +1969,7 @@ onMenuChoice(presets, async (id) => {
     await useSettings(preset.settings, preset.files, presetFileName(preset.id), preset);
     showMessage(status, null);
   } catch (error) {
-    showMessage(status, 'menu-file-open-error', {
-      message: error instanceof Error ? error.message : String(error),
-    });
+    reportError(status, 'app-error', error);
   }
 });
 // Opening a settings file keeps the active preset. Save differences relative to that preset.
@@ -1977,9 +1986,7 @@ settingsFile.addEventListener('change', async () => {
     const [files, prefix] = [settingsFilesOf(contents.files), file.name.replace(/\.json$/i, '')];
     await useSettings(withPrefix(settings, files, prefix), files, prefix);
   } catch (error) {
-    showMessage(status, 'menu-file-open-error', {
-      message: error instanceof Error ? error.message : String(error),
-    });
+    reportError(status, 'menu-file-open-error', error, file.name);
   }
 });
 onMenuChoice(document.querySelector('#helpMenu')!, (item) => {
@@ -2058,8 +2065,8 @@ function localizeFields(): void {
 
 setLanguage(savedLanguage ?? 'auto');
 localizeFields();
-if (storedFontErrors.length) {
-  showMessage(status, 'inscriptions-font-error', { message: storedFontErrors.join('; ') });
+if (failedFontNames.length) {
+  showMessage(status, 'inscriptions-font-error', { file: failedFontNames.join(' · ') });
 }
 languageMenu.addEventListener('change', () => {
   setLanguage(languageMenu.value);

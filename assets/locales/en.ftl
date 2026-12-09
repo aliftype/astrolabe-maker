@@ -6,6 +6,7 @@
 -app-name = Astrolabe Maker
 
 app-title = { -app-name }
+app-error = Something went wrong.
 
 ## Menus
 
@@ -13,8 +14,8 @@ menu-file = File
 menu-file-open = Open…
 menu-file-save = Save
 # Variables:
-#   $message (String) - why the settings file cannot be used
-menu-file-open-error = The settings file cannot be used: { $message }
+#   $file (String) - the settings filename
+menu-file-open-error = The settings file cannot be used: { $file }
 menu-file-export = Export…
 menu-file-print-all = Print all
 menu-file-print-current = Print current view
@@ -181,7 +182,7 @@ inscriptions-font = Font
 inscriptions-font-tooltip =
     .title = Font for inscription text
 inscriptions-font-file = Add a file…
-inscriptions-font-error = The font cannot be used: { $message }
+inscriptions-font-error = The font cannot be used: { $file }
 inscriptions-number-font = Number font
 inscriptions-number-font-tooltip =
     .title = Font for inscription numbers
@@ -310,14 +311,11 @@ feature-zero = Slashed Zero
 
 ## Pages
 
-# Variables:
-#   $message (String) - why the page could not be drawn
-page-error = This page could not be drawn: { $message }
+page-error = This page could not be drawn.
 no-pages = No pages selected
 # Variables:
 #   $file (String) - the page's file name, such as AstrolabeMater.svg
-#   $message (String) - why the page could not be drawn
-save-error = { $file } could not be drawn: { $message }
+save-error = { $file } could not be drawn.
 
 ## Astrolabe tab
 
@@ -342,8 +340,8 @@ front-throne-drawing-download =
 front-throne-drawing-delete =
     .title = Delete the selected file
 # Variables:
-#   $message (String) - why the drawing cannot be used
-front-throne-drawing-error = The drawing cannot be used: { $message }
+#   $file (String) - the drawing filename
+front-throne-drawing-error = The drawing cannot be used: { $file }
 front-hour-scale = Limb hour scale
 front-hour-scale-tooltip =
     .title = Select hour markings
@@ -500,8 +498,8 @@ rete-drawing-download =
 rete-drawing-delete =
     .title = Delete the selected file
 # Variables:
-#   $message (String) - why the drawing cannot be used
-rete-drawing-error = The drawing cannot be used: { $message }
+#   $file (String) - the drawing filename
+rete-drawing-error = The drawing cannot be used: { $file }
 rete-ecliptic-scale = Ecliptic scale
 rete-ecliptic-scale-3 = { 3 }° steps, labels every { 6 }°
 rete-ecliptic-scale-1 = { 1 }° steps, labels every { 10 }°
@@ -527,8 +525,8 @@ rulers-rule-drawing-download =
 rulers-rule-drawing-delete =
     .title = Delete the selected file
 # Variables:
-#   $message (String) - why the drawing cannot be used
-rulers-rule-drawing-error = The drawing cannot be used: { $message }
+#   $file (String) - the drawing filename
+rulers-rule-drawing-error = The drawing cannot be used: { $file }
 rulers-alidade = Alidade
 rulers-alidade-drawing = Alidade shape
 rulers-alidade-drawing-tooltip =
@@ -541,8 +539,8 @@ rulers-alidade-drawing-download =
 rulers-alidade-drawing-delete =
     .title = Delete the selected file
 # Variables:
-#   $message (String) - why the drawing cannot be used
-rulers-alidade-drawing-error = The drawing cannot be used: { $message }
+#   $file (String) - the drawing filename
+rulers-alidade-drawing-error = The drawing cannot be used: { $file }
 rulers-left-sight-hole-diameter = Left sight hole diameter (mm)
 rulers-same-sight-holes =
     .title = Same as the right

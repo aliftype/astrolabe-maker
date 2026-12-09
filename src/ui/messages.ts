@@ -2,6 +2,7 @@
 
 export type MessageId =
   | 'app-title'
+  | 'app-error'
   | 'menu-file'
   | 'menu-file-open'
   | 'menu-file-save'

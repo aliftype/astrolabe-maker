@@ -66,6 +66,8 @@ class Bundle extends FluentBundle {
     }
     if (typeof value === 'number') return new FluentNumber(value, { useGrouping: false });
     if (typeof value !== 'string') return value;
+    // Fluent allows markup in DOM translations. Filenames must display as plain text.
+    if (name === 'file') return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
     if (name === 'version') {
       const decimal = new Intl.NumberFormat(this.locales).formatToParts(0.5).find(({ type }) => type === 'decimal');
       return this.writeDigits(value).replaceAll('.', decimal!.value);
