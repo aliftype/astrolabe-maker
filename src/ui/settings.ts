@@ -248,15 +248,10 @@ export function collectSavedSettings(astrolabe: Astrolabe, preset: Preset): Save
   return saved;
 }
 
-/**
- * Returns the preset ID from saved settings, or the first preset if nothing is saved. Maps IDs from before presets
- * had language variants to the English version. For saved settings with a missing or unknown preset, uses the English
- * basic class preset, which matches the original program's defaults.
- */
+/** Uses the default preset if the saved settings have no recognized preset ID. */
 export function savedPresetId(saved: unknown): PresetId {
   const id = (saved as { preset?: unknown } | null)?.preset;
-  const known = PRESET_IDS.find((it) => it === id || it === `${String(id)}-english`);
-  return known ?? (saved === null ? PRESET_IDS[0] : 'preset-basic-class-english');
+  return PRESET_IDS.find((preset) => preset === id) ?? PRESET_IDS[0];
 }
 
 /** Apply the preset first, then restore the saved overrides. */

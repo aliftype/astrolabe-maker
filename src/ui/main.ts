@@ -115,24 +115,14 @@ const fonts = new FontFaceSet([
 await initBidi({ module_or_path: bidiUrl });
 await initKashida({ module_or_path: kashidaUrl });
 
-/** Store fonts by family and custom drawings by part in IndexedDB. */
 const database = await new Promise<IDBDatabase | undefined>((resolve) => {
   try {
-    const request = indexedDB.open('astrolabe-maker-fonts', 3);
+    const majorVersion = Number(version.split('.')[0]);
+    const request = indexedDB.open('astrolabe-maker', majorVersion);
     request.onupgradeneeded = ({ oldVersion }) => {
-      const stores = request.result.objectStoreNames;
-      if (!stores.contains('fonts')) request.result.createObjectStore('fonts', { keyPath: 'family' });
-      if (oldVersion === 2) {
-        // Version 2 stores one drawing per part. Keep it when switching to keys that also include the filename.
-        const drawings = request.transaction!.objectStore('drawings').getAll();
-        drawings.onsuccess = () => {
-          request.result.deleteObjectStore('drawings');
-          const store = request.result.createObjectStore('drawings', { keyPath: ['part', 'name'] });
-          for (const drawing of drawings.result as StoredDrawing[]) store.put(drawing);
-        };
-      } else if (oldVersion < 3) {
-        request.result.createObjectStore('drawings', { keyPath: ['part', 'name'] });
-      }
+      if (oldVersion !== 0) return;
+      request.result.createObjectStore('fonts', { keyPath: 'family' });
+      request.result.createObjectStore('drawings', { keyPath: ['part', 'name'] });
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => resolve(undefined);
@@ -156,7 +146,6 @@ if (database) {
       replaceFamily(fonts, new FontFace(family, data));
       loadedFonts.set(family, data);
     } catch (error) {
-      // Earlier versions could store incomplete fonts. Keep loading the remaining fonts.
       console.error(family, error);
       failedFontNames.push(family);
     }
@@ -812,10 +801,6 @@ if (database) {
   });
   for (const { part, name, svg } of stored) {
     if (part in DRAWING_PARTS) DRAWING_PARTS[part].drawings.set(name, svg);
-  }
-  // Before drawings were selected by filename, 'custom' selected the only stored rete.
-  if ((savedSettings as { reteType?: unknown } | null)?.reteType === 'custom' && !astrolabe.reteDrawingName) {
-    astrolabe.reteDrawingName = stored.find(({ part }) => part === 'rete')?.name ?? '';
   }
 }
 await useSelectedDrawings();

@@ -183,7 +183,7 @@ describe('font file imports', () => {
 });
 
 describe('stored font recovery', () => {
-  it('skips corrupt legacy fonts, retains bundled faces and still restores later valid fonts', async () => {
+  it('skips corrupt stored fonts and restores the remaining fonts', async () => {
     const fonts = new FontFaceSet(baseFonts);
     const bundled = findFace(fonts, 'Astrolabe');
     const loadedFonts = new Map<string, ArrayBuffer>();
