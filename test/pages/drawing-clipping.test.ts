@@ -73,6 +73,53 @@ describe('clipping in imported drawings', () => {
     );
   });
 
+  it('fits a clip to each owner before applying the clipPath and owner transforms', () => {
+    const definitions = `<clipPath id="crop" clipPathUnits="objectBoundingBox" transform="translate(7 3)">
+      <rect width=".25" height="1" transform="translate(.25)"/></clipPath>
+      <rect id="tile" x="20" y="10" width="80" height="20" fill="gray"/>`;
+    same(
+      read(
+        '<use href="#tile" x="5" transform="scale(2)" clip-path="url(#crop)"/>' +
+          '<rect x="10" y="50" width="40" height="10" fill="gray" clip-path="url(#crop)"/>',
+        definitions,
+      ),
+      read(area('M104 26H144V60H104Z M27 53H37V60H27Z')),
+    );
+  });
+
+  it('measures a group before clipping and excludes stroke width from its bounds', () => {
+    const definitions =
+      '<clipPath id="crop" clipPathUnits="objectBoundingBox"><rect width=".5" height="1"/></clipPath>';
+    same(
+      read(
+        `<g clip-path="url(#crop)">${material}<rect x="20" width="4" height="20" fill="none"/>
+        ${line('M0 10H20')}</g><path d="M40 0V20" stroke="gray" stroke-width="5" clip-path="url(#crop)"/>`,
+        definitions,
+      ),
+      read(area('M0 0H12V20H0Z') + line('M0 10H12')),
+    );
+  });
+
+  it('resolves percentages in clip children against the viewport before fitting the clip to the owner', () => {
+    const definitions =
+      '<clipPath id="crop" clipPathUnits="objectBoundingBox"><rect width="1%" height="1"/></clipPath>';
+    same(
+      read(`<svg width="50" height="40"><g clip-path="url(#crop)">${material}</g></svg>`, definitions),
+      read(area('M0 0H10V20H0Z')),
+    );
+  });
+
+  it('uses the owner’s bounds for chained clips and the child’s bounds for a clip on a child', () => {
+    const half = '<clipPath id="half" clipPathUnits="objectBoundingBox"><rect width=".5" height="1"/></clipPath>';
+    const left = '<rect x="4" y="2" width="8" height="12"/>';
+    const right = '<rect x="12" y="2" width="8" height="12"/>';
+    const whole = `<clipPath id="crop" clip-path="url(#half)">${left}${right}</clipPath>`;
+    const child = `<clipPath id="crop">${left.replace('<rect', '<rect clip-path="url(#half)"')}${right}</clipPath>`;
+    const clipped = `<g clip-path="url(#crop)">${material}</g>`;
+    same(read(clipped, half + whole), read(area('M4 2H10V14H4Z')));
+    same(read(clipped, half + child), read(area('M4 2H8V14H4Z M12 2H20V14H12Z')));
+  });
+
   it('intersects ancestor clips even when a child resets its clip', () => {
     const definitions = crop + '<clipPath id="top"><rect width="20" height="10"/></clipPath>';
     for (const reset of ['none', 'initial', 'unset']) {
@@ -200,7 +247,7 @@ describe('clipping in imported drawings', () => {
 
   it('reports unsupported clipping and circular clip references', () => {
     for (const [reference, definitions] of [
-      ['url(#crop)', '<clipPath id="crop" clipPathUnits="objectBoundingBox"><rect width="1" height="1"/></clipPath>'],
+      ['url(#crop)', '<clipPath id="crop" clipPathUnits="unknown"><rect width="1" height="1"/></clipPath>'],
       ['inset(0 50% 0 0)', crop],
       ['url(other.svg#crop)', crop],
       ['url(#crop)', '<clipPath id="crop"><text>Cutout</text></clipPath>'],

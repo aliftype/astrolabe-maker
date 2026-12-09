@@ -777,7 +777,12 @@ function readDrawing(
     return x || y ? `translate(${x} ${y}) ${transform} translate(${-x} ${-y})` : transform;
   };
   // Clip children contribute their silhouettes, regardless of their fill, stroke or opacity.
-  const readClip = (value: string, transform: string, viewportSize?: (axis: number) => number): string => {
+  const readClip = (
+    value: string,
+    owner: Element,
+    transform: string,
+    viewportSize?: (axis: number) => number,
+  ): string => {
     const reference = /^url\(\s*(?:"#([^"]+)"|'#([^']+)'|#([^\s)]+))\s*\)$/i.exec(value);
     if (!reference) throw new Error('Expected a local clipPath reference');
     const id = reference[1] ?? reference[2] ?? reference[3];
@@ -787,12 +792,18 @@ function readDrawing(
     }
     if (activeClips.has(element)) throw new Error(`Circular reference in clipping path ${id}`);
     const units = element.getAttribute('clipPathUnits');
-    if (units && units !== 'userSpaceOnUse') {
-      throw new Error(`Use userSpaceOnUse for clipping path ${id}`);
+    let boxTransform = '';
+    if (units === 'objectBoundingBox') {
+      const box = objectBounds(owner, viewportSize);
+      const [x, y, width, height] = box;
+      if (!box.every(Number.isFinite) || width <= 0 || height <= 0) return '';
+      boxTransform = `translate(${x} ${y}) scale(${width} ${height})`;
+    } else if (units && units !== 'userSpaceOnUse') {
+      throw new Error(`Unsupported coordinate units for clipping path ${id}`);
     }
-    return inDefinition(() => {
-      activeClips.add(element);
-      try {
+    activeClips.add(element);
+    try {
+      const region = inDefinition(() => {
         let region = '';
         for (let node = element.firstChild; node; node = node.nextSibling) {
           if (node.nodeType !== node.ELEMENT_NODE) continue;
@@ -816,18 +827,20 @@ function readDrawing(
             .transform(childTransform)
             .toString();
           const childClip = ownStyle(child, 'clip-path', parents);
-          if (childClip) data = intersect(data, false, readClip(childClip, childTransform, viewportSize), false);
+          if (childClip) data = intersect(data, false, readClip(childClip, child, childTransform, viewportSize), false);
           region = unite(region, false, data, false);
         }
-        const ownClip = ownStyle(element, 'clip-path', parents);
-        if (ownClip) region = intersect(region, false, readClip(ownClip, '', viewportSize), false);
+        // The clipPath transform acts in the owner's coordinates after the bounding-box scale.
         return svgpath(region)
-          .transform(`${transform} ${transformOf(element, viewportSize)}`)
+          .transform(`${transform} ${transformOf(element, viewportSize)} ${boxTransform}`)
           .toString();
-      } finally {
-        activeClips.delete(element);
-      }
-    });
+      });
+      // Chained clipPath definitions share the reference box of the element being clipped.
+      const ownClip = ownStyle(element, 'clip-path');
+      return ownClip ? intersect(region, false, readClip(ownClip, owner, transform, viewportSize), false) : region;
+    } finally {
+      activeClips.delete(element);
+    }
   };
   const readMask = (
     value: string,
@@ -962,7 +975,7 @@ function readDrawing(
                   element.localName === 'use'
                     ? `${transforms()} translate(${number('x')} ${number('y')})`
                     : transforms()!;
-                const clip = readClip(ownClip, transform, viewportSize);
+                const clip = readClip(ownClip, element, transform, viewportSize);
                 region = region === null ? clip : intersect(region, false, clip, false);
               }
               if (ownMask) {
