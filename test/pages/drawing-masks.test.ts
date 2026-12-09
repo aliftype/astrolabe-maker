@@ -467,13 +467,23 @@ describe('mask resource context and binary rendering', () => {
     );
   });
 
-  it('keeps mask paint inheritance specific to each enclosing use instance', () => {
-    const definitions = `<g id="tile"><defs>${mask('<rect width="20" height="20" fill="currentColor"/>')}</defs>
-      <rect width="20" height="20" fill="gray" mask="url(#mask)"/></g>`;
-    same(
-      read('<use href="#tile" color="black"/><use href="#tile" color="white" x="30"/>', definitions),
-      read(area('M30 0H50V20H30Z')),
-    );
+  it.each(['white', 'black'])(
+    'inherits %s mask paint at its definition when the referring shapes are cloned',
+    (color) => {
+      const definitions = `<g color="${color}"><g id="tile"><defs>${mask('<rect width="20" height="20" fill="currentColor"/>')}</defs>
+      <rect width="20" height="20" fill="gray" mask="url(#mask)"/></g></g>`;
+      same(
+        read('<use href="#tile" color="black"/><use href="#tile" color="white" x="30"/>', definitions),
+        read(area(color === 'white' ? 'M0 0H20V20H0Z M30 0H50V20H30Z' : '')),
+      );
+    },
+  );
+
+  it('lets clones inside mask definitions inherit from their own use elements', () => {
+    const definitions =
+      '<g color="black"><rect id="swatch" width="20" height="20" fill="currentColor"/></g>' +
+      mask('<use href="#swatch" color="white"/>');
+    same(read(masked, definitions), read(material));
   });
 
   it('does not validate partial opacity in unused or invisible mask content', () => {
