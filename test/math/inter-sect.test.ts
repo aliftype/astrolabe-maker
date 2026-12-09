@@ -11,6 +11,13 @@ describe('InterSect', () => {
     expect(noIntersection.intersection).to.equal(false);
   });
 
+  it('returns no crossing points for coincident circles', () => {
+    const result = new InterSect(3, 4, 10, 3, 4, 10);
+    expect(result.intersection).to.equal(false);
+    expect([result.xi, result.yi, result.xiPrime, result.yiPrime]).to.deep.equal([0, 0, 0, 0]);
+    expect([result.getAngle1(), result.getAngle2()]).to.deep.equal([0, 0]);
+  });
+
   it('matches the fixtures', () => {
     for (const row of fixtures.intersect) {
       const [x0, y0, r0, x1, y1, r1] = row.in;

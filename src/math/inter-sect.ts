@@ -86,6 +86,8 @@ export class InterSect {
     const d = Math.sqrt(dy * dy + dx * dx);
 
     /* Check for solvability. */
+    // Concentric circles have no isolated intersections.
+    if (d === 0) return;
     if (d > r0 + r1) {
       /* no solution. circles do not intersect. */
       this.intersection = false;
