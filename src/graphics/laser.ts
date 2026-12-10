@@ -136,13 +136,6 @@ function pointInOutline([x, y]: number[], { points }: Outline): boolean {
 
 /** Exclude intersections at endpoints. */
 function segmentsCross([ax, ay]: number[], [bx, by]: number[], [cx, cy]: number[], [dx, dy]: number[]): boolean {
-  if (
-    Math.max(ax, bx) < Math.min(cx, dx) ||
-    Math.max(cx, dx) < Math.min(ax, bx) ||
-    Math.max(ay, by) < Math.min(cy, dy) ||
-    Math.max(cy, dy) < Math.min(ay, by)
-  )
-    return false;
   const cSide = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
   const dSide = (bx - ax) * (dy - ay) - (by - ay) * (dx - ax);
   const aSide = (dx - cx) * (ay - cy) - (dy - cy) * (ax - cx);
@@ -152,9 +145,6 @@ function segmentsCross([ax, ay]: number[], [bx, by]: number[], [cx, cy]: number[
 
 /** Check the minimum gap and reject nested outlines. */
 function hasClearance(a: Outline, b: Outline, distance: number): boolean {
-  // Check whether the point lies more than the given distance from the box.
-  const isFar = ([x, y]: number[], [left, top, right, bottom]: number[]) =>
-    x < left - distance || x > right + distance || y < top - distance || y > bottom + distance;
   if (
     a.box[0] > b.box[2] + distance ||
     b.box[0] > a.box[2] + distance ||
@@ -164,31 +154,34 @@ function hasClearance(a: Outline, b: Outline, distance: number): boolean {
     return true;
   }
   if (pointInOutline(a.points[0], b) || pointInOutline(b.points[0], a)) return false;
-  for (const [from, to] of [
-    [a, b],
-    [b, a],
-  ]) {
-    // Candidate segments from the second outline within the search distance.
-    const segments = to.points
-      .map((point, i) => [point, to.points[(i + 1) % to.points.length]])
-      .filter(
-        ([[x0, y0], [x1, y1]]) =>
-          Math.max(x0, x1) >= from.box[0] - distance &&
-          Math.min(x0, x1) <= from.box[2] + distance &&
-          Math.max(y0, y1) >= from.box[1] - distance &&
-          Math.min(y0, y1) <= from.box[3] + distance,
-      );
-    // Edges can cross even when their endpoints are far apart. Check each pair once, before skipping distant points.
-    if (from === a) {
-      for (let i = 0; i < from.points.length; i++) {
-        for (const [p, q] of segments) {
-          if (segmentsCross(from.points[i], from.points[(i + 1) % from.points.length], p, q)) return false;
-        }
-      }
-    }
-    for (const point of from.points) {
-      if (isFar(point, to.box)) continue;
-      for (const [p, q] of segments) if (squaredDistance(point, p, q) < distance ** 2) return false;
+  const spacingSquared = distance ** 2;
+  for (let i = 0; i < a.points.length; i++) {
+    const p = a.points[i];
+    const q = a.points[(i + 1) % a.points.length];
+    // Expand the segment's box by the required spacing to rule out distant edges.
+    const left = Math.min(p[0], q[0]) - distance;
+    const right = Math.max(p[0], q[0]) + distance;
+    const top = Math.min(p[1], q[1]) - distance;
+    const bottom = Math.max(p[1], q[1]) + distance;
+    if (b.box[2] < left || b.box[0] > right || b.box[3] < top || b.box[1] > bottom) continue;
+    for (let j = 0; j < b.points.length; j++) {
+      const r = b.points[j];
+      const s = b.points[(j + 1) % b.points.length];
+      if (
+        (r[0] < left && s[0] < left) ||
+        (r[0] > right && s[0] > right) ||
+        (r[1] < top && s[1] < top) ||
+        (r[1] > bottom && s[1] > bottom)
+      )
+        continue;
+      if (
+        segmentsCross(p, q, r, s) ||
+        squaredDistance(p, r, s) < spacingSquared ||
+        squaredDistance(q, r, s) < spacingSquared ||
+        squaredDistance(r, p, q) < spacingSquared ||
+        squaredDistance(s, p, q) < spacingSquared
+      )
+        return false;
     }
   }
   return true;
@@ -482,7 +475,13 @@ function pack(sizes: number[][], width: number, spacing: number): { places: numb
  */
 function tightenPacking(parts: LaserPart[], offsets: number[][], width: number, spacing: number): number[][] {
   const outlines = parts.map(outlineOf);
-  const moved = (i: number, [x, y]: number[]) => outlineFrom(outlines[i].points.map(([px, py]) => [px + x, py + y]));
+  const moved = (i: number, [x, y]: number[]): Outline => {
+    const {
+      points,
+      box: [left, top, right, bottom],
+    } = outlines[i];
+    return { points: points.map(([px, py]) => [px + x, py + y]), box: [left + x, top + y, right + x, bottom + y] };
+  };
   const placed = new Map(parts.map((_, i) => [i, moved(i, offsets[i])]));
   // Check the row's clearance from the sheet edges and other parts at this offset.
   const fits = (row: number[], offset: number[]) =>
