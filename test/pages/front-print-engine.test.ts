@@ -453,6 +453,23 @@ describe('FrontPrintEngine', () => {
     expect(latitude.y).to.be.above(latitudeLabel.y);
   });
 
+  it.each([
+    ['880000N', 2],
+    ['890000N', 1],
+    ['900000N', 1],
+    ['890000S', 1],
+    ['900000S', 1],
+  ] as const)('clears only the portion of the zenith circle outside the pin hole at %s', (latitude, expectedFills) => {
+    const a = new Astrolabe();
+    a.degreeInterval = 6;
+    a.location.setLocation(`${latitude} 0000000E`);
+    const { paths } = FrontPrintEngine.drawPlatePage(fonts, a).toLaserPage();
+    // The plate itself is always filled. The zenith needs a second fill only where it covers part of the plate.
+    const fills = paths.filter((path) => path.kind === 'part');
+    expect(fills).to.have.length(expectedFills);
+    for (const fill of fills) expect(fill.data).to.not.match(/NaN|Infinity/);
+  });
+
   it('labels Arabic plates from the equator to the pole', () => {
     for (const latitude of ['000000N', '000001N', '300000N', '600000N', '663000N', '700000N', '890000N', '900000N']) {
       const a = arabicAstrolabe();

@@ -849,18 +849,14 @@ function computeAzimuthLines(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // ================ End Azimuth Lines =================
 }
 
-/**
- * Overwrites the zenith with a 10 deg circle and places an X at zenith
- *
- * @param astrolabe the astrolabe object
- */
+/** Clears the lines inside the zenith circle, then redraws its rim and the 0° azimuth. */
 function clearZenith(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   const zenith = almucantar(astrolabe, astrolabe.zenithCircleAltitude);
+  const holeRadius = ctx.pinHoleRadius;
+  if (zenith.center + zenith.radius <= holeRadius) return;
 
-  //draw over zenith
   ctx.strokeStyle = ctx.fillStyle = '#ffffff';
   ctx.beginPath();
-  const holeRadius = ctx.pinHoleRadius;
   if (Math.abs(zenith.radius - zenith.center) < holeRadius) {
     // At (±x, y), follow the edge of the pin hole inside the circle.
     const y = (zenith.radius ** 2 - holeRadius ** 2 - zenith.center ** 2) / (2 * zenith.center);
