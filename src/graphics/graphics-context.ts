@@ -71,6 +71,8 @@ interface ClipPath {
 /** Drawing operations sent to the laser export worker in painting order. */
 export interface LaserPage {
   paperSize: PaperSize;
+  name?: string;
+  labels?: { name: string; x: number; y: number }[];
   clips: { parent: number | null; data: string; evenOdd: boolean }[];
   paths: ({
     data: string;
@@ -157,6 +159,7 @@ export class GraphicsContext {
   };
   private stack: GraphicsState[] = [];
   private items: Item[] = [];
+  private partStarts = new Map<number, { name: string; x: number; y: number }>();
   private clipPaths: ClipPath[] = [];
   private path: Segment[] = [];
   private point: Point | null = null;
@@ -338,6 +341,11 @@ export class GraphicsContext {
     const start = this.items.length;
     draw();
     for (let i = start; i < this.items.length; i++) this.items[i].paperOnly = true;
+  }
+
+  /** Starts a part on a shared page. The point identifies its bounding box in a laser export. */
+  beginPart(name: string, x = 0, y = 0): void {
+    this.partStarts.set(this.items.length, { name, ...this.transform(x, y) });
   }
 
   /** With 'evenodd', a path of two nested circles clips to the ring between them */
@@ -597,7 +605,7 @@ export class GraphicsContext {
     return `<path aria-label="${escapeXml(item.text)}" transform="matrix(${matrix})" d="${item.outlines}" fill="${color}"/>`;
   }
 
-  toLaserPage({ partsOnly = false } = {}): LaserPage {
+  toLaserPage({ partsOnly = false, name }: { partsOnly?: boolean; name?: string } = {}): LaserPage {
     const paths: LaserPage['paths'] = [];
     for (const item of this.items) {
       if (item.paperOnly || (partsOnly && item.kind !== 'part')) continue;
@@ -623,10 +631,10 @@ export class GraphicsContext {
       }
     }
     const clips = this.clipPaths.map(({ parent, path, evenOdd }) => ({ parent, data: this.pathData(path), evenOdd }));
-    return { paperSize: this.paperSize, paths, clips };
+    return { paperSize: this.paperSize, paths, clips, name, labels: [...this.partStarts.values()] };
   }
 
-  toSVG(colors: SvgColors = {}): string {
+  toSVG(pageName?: string, colors: SvgColors = {}): string {
     const used = new Set<number>();
     for (const item of this.items) {
       for (let clip = item.clip; clip !== null && !used.has(clip); clip = this.clipPaths[clip].parent) {
@@ -642,13 +650,24 @@ export class GraphicsContext {
         return `<clipPath id="clip${id}"${parent}><path d="${this.pathData(clip.path)}"${rule}/></clipPath>`;
       });
 
-    // Group consecutive items that share a clip or class.
+    const frame = pageFrame(this.paperSize);
+    // Each part has its own group on the page. Items with a shared clip or class form groups within it.
     const body: string[] = [];
     let group: { clip: number | null; className: string | null } = { clip: null, className: null };
     const isGrouped = ({ clip, className }: typeof group) => clip !== null || className !== null;
-    for (const item of this.items) {
-      if (item.clip !== group.clip || item.className !== group.className) {
+    let name = pageName;
+    let openPart: string | undefined;
+    for (const [i, item] of this.items.entries()) {
+      if (pageName) name = this.partStarts.get(i)?.name ?? name;
+      const part = item.className === 'registration-marks' ? undefined : name;
+      const startsGroup = i === 0 || part !== openPart;
+      if (startsGroup || item.clip !== group.clip || item.className !== group.className) {
         if (isGrouped(group)) body.push('</g>');
+        if (startsGroup) {
+          if (i > 0) body.push('</g>');
+          body.push(frame.group(part));
+          openPart = part;
+        }
         const className = item.className === null ? '' : ` class="${item.className}"`;
         const clipPath = item.clip === null ? '' : ` clip-path="url(#clip${item.clip})"`;
         if (isGrouped(item)) body.push(`<g${className}${clipPath}>`);
@@ -657,11 +676,11 @@ export class GraphicsContext {
       body.push(this.itemElement(item, colors));
     }
     if (isGrouped(group)) body.push('</g>');
+    if (!body.length) body.push(frame.group());
 
-    const { svg, root } = pageFrame(this.paperSize);
-    const lines = [svg];
+    const lines = [frame.svg];
     if (defs.length) lines.push(`<defs>${defs.join('')}</defs>`);
-    lines.push(root, ...body, '</g>', '</svg>');
+    lines.push(...body, '</g>', '</svg>');
     return lines.join('\n') + '\n';
   }
 }

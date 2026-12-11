@@ -38,7 +38,7 @@ const renderSvg: RenderPage = (drawing) => drawing.toSVG();
 
 /** Draw centre marks in the page's foreground colour. */
 export function previewSvg(drawing: GraphicsContext): string {
-  return drawing.toSVG({ currentColor: 'currentColor' });
+  return drawing.toSVG(undefined, { currentColor: 'currentColor' });
 }
 
 /** Only printable pages can be saved or printed. The 3D model is for preview. */

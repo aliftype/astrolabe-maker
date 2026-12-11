@@ -373,7 +373,9 @@ function drawSight(
 function buildSights(ctx: GraphicsContext, astrolabe: Astrolabe, counterChange: boolean): void {
   const sight = sightOf(astrolabe, counterChange);
   for (const direction of [-1, 1]) {
-    drawSight(ctx, direction * (sight.size / 2 + 10), 0, sight, sightHoleRadius(astrolabe, direction));
+    const x = direction * (sight.size / 2 + 10);
+    ctx.beginPart(direction < 0 ? 'LeftSight' : 'RightSight', x);
+    drawSight(ctx, x, 0, sight, sightHoleRadius(astrolabe, direction));
   }
 }
 
@@ -441,9 +443,14 @@ function buildPinParts(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   const pin = pinOf(astrolabe);
   const pinLength = pin.headHeight + pin.length;
   const left = pinRowStart(pin);
+  ctx.beginPart('Pin', left + pin.headHeight / 2);
   drawPin(ctx, left, 0, pin);
-  drawWasher(ctx, left + pinLength + PIN_ROW_GAP + pin.headWidth / 2, 0, pin);
-  drawWedge(ctx, left + pinLength + pin.headWidth + 2 * PIN_ROW_GAP, WEDGE_HEIGHT / 2);
+  const washer = left + pinLength + PIN_ROW_GAP + pin.headWidth / 2;
+  ctx.beginPart('Washer', washer);
+  drawWasher(ctx, washer, 0, pin);
+  const wedge = left + pinLength + pin.headWidth + 2 * PIN_ROW_GAP;
+  ctx.beginPart('Wedge', wedge + WEDGE_LENGTH / 2);
+  drawWedge(ctx, wedge, WEDGE_HEIGHT / 2);
 }
 
 /**
@@ -509,6 +516,7 @@ function markRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe
  * @param counterChange Is the alidade counter-changed?
  */
 function buildAlidade(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, counterChange: boolean): void {
+  ctx.beginPart('Alidade');
   const ruleLength = alidadeLength(astrolabe);
   const sight = sightOf(astrolabe, counterChange);
   const arms = alidadeArms(counterChange);
@@ -641,6 +649,7 @@ function buildSheet(fonts: FontFaceSet, astrolabe: Astrolabe, rows: SheetRow[]):
  * single rule.
  */
 function buildRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
+  ctx.beginPart('Rule');
   if (astrolabe.ruleDrawing) {
     buildDrawnArms(ctx, astrolabe.ruleDrawing, ruleArms(false), () => {});
   } else {

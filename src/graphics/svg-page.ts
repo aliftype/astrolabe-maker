@@ -38,6 +38,7 @@ export function pageFrame(paperSize: PaperSize) {
     dx,
     dy,
     svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${size[0]}" height="${size[1]}" viewBox="0 0 ${fmt(width)} ${fmt(height)}">`,
-    root: `<g fill="none" stroke-miterlimit="${MITER_LIMIT}"${transform}>`,
+    group: (id?: string) =>
+      `<g fill="none" stroke-miterlimit="${MITER_LIMIT}"${transform}${id ? ` id="${escapeXml(id)}"` : ''}>`,
   };
 }

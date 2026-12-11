@@ -1694,11 +1694,11 @@ async function exportPages(isForLaser: boolean, isDxf: boolean, isOneFile: boole
     const format = { isDxf, isOneFile, sheetWidth };
     const result = isForLaser
       ? await save(
-          (page) => page.drawPage?.().toLaserPage(),
+          (page) => page.drawPage?.().toLaserPage({ name: page.file.replace(/\.svg$/, '') }),
           (pages) => ({ ...format, isForLaser: true, pages }),
         )
       : await save(
-          (page) => page.createPage(),
+          (page) => page.createPage((ctx) => ctx.toSVG(page.file.replace(/\.svg$/, ''))),
           (pages) => ({ ...format, isForLaser: false, pages }),
         );
     if (result && !controller.signal.aborted) download(result.file, result.data);

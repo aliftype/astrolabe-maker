@@ -387,6 +387,7 @@ export function drawRegulaPage(fonts: FontFaceSet, astrolabe: Astrolabe): Graphi
   // setup
   SVGToolKit.registrationMarks(ctx, astrolabe);
   ctx.translate(306, 542);
+  ctx.beginPart('Regula');
   ctx.lineWidth = 0.4;
 
   // Draw the Regula
@@ -514,6 +515,7 @@ export function drawRegulaPage(fonts: FontFaceSet, astrolabe: Astrolabe): Graphi
   // Draw the Brachiolus
   const sectionLength = astrolabe.universalLimbRadius / 2;
   ctx.translate(0, -150);
+  ctx.beginPart('BrachiolusArm');
   ctx.save();
   SVGToolKit.clipOutside(ctx, () => {
     SVGToolKit.tracePinHole(ctx);
@@ -554,6 +556,7 @@ export function drawRegulaPage(fonts: FontFaceSet, astrolabe: Astrolabe): Graphi
 
   //second section
   ctx.translate(0, -75);
+  ctx.beginPart('BrachiolusPointer');
   ctx.save();
   SVGToolKit.clipPinHole(ctx);
 

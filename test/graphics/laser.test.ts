@@ -7,6 +7,7 @@ import { Astrolabe } from '../../src/astrolabe.ts';
 import { GraphicsContext } from '../../src/graphics/graphics-context.ts';
 import { laserDxf, laserPage, laserSheet } from '../../src/graphics/laser.ts';
 import { setInscriptionFonts } from '../../src/inscriptions.ts';
+import { drawCombinedSheetPage } from '../../src/pages/rule-print-engine.ts';
 import { allPages, createTabs } from '../../src/ui/pages.ts';
 import { applySettings } from '../../src/ui/settings.ts';
 import { ROOT, loadFonts, parseDrawing } from '../helpers.ts';
@@ -84,6 +85,69 @@ function line(ctx: GraphicsContext, x0: number, y0: number, x1: number, y1: numb
 }
 
 describe('laserPage', () => {
+  it('keeps a piece inside a cutout separate from the surrounding part and its back engraving', () => {
+    const front = new GraphicsContext(fonts);
+    front.beginPart('Frame', 5, 5);
+    front.beginPath();
+    rectangle(front, 0, 0, 100, 100);
+    rectangle(front, 20, 20, 80, 80);
+    front.fillPart('evenodd');
+    front.beginPart('Insert', 50, 50);
+    part(front, 40, 40, 60, 60);
+    line(front, 44, 45, 56, 45);
+    const back = new GraphicsContext(fonts);
+    part(back, 0, 0, 100, 100);
+    line(back, 4, 5, 16, 5);
+    line(back, 44, 55, 56, 55);
+    const faces = { front: front.toLaserPage(), back: back.toLaserPage() };
+    for (const svg of [laserPage(faces.front, faces.back), laserSheet([faces], 100)]) {
+      const doc = parseDrawing(svg!);
+      const groups = [...doc.getElementsByTagName('g')].filter((g) => g.hasAttribute('id'));
+      expect(groups.map((g) => g.getAttribute('id'))).to.deep.equal(['Part1-Insert', 'Part2-Frame']);
+      const paths = (group: Element, color: string) =>
+        [...group.getElementsByTagName('path')]
+          .find((path) => path.getAttribute('stroke') === color)
+          ?.getAttribute('d');
+      expect(paths(groups[0], '#ff0000')?.match(/M/g)).to.have.length(1);
+      expect(paths(groups[1], '#ff0000')?.match(/M/g)).to.have.length(2);
+      expect(paths(groups[0], '#0000ff')).to.include('44,45');
+      expect(paths(groups[0], '#00ff00')).to.include('44,55');
+      expect(paths(groups[1], '#00ff00')).to.include('4,5');
+      expect(paths(groups[1], '#00ff00')).to.not.include('44,55');
+    }
+  });
+
+  it('names all seven parts on the rule and alidade page in paper, laser and DXF exports', () => {
+    const a = new Astrolabe();
+    a.hasRule = a.showRegistrationMarks = true;
+    const ctx = drawCombinedSheetPage(fonts, a);
+    const page = ctx.toLaserPage({ name: 'AstrolabeRules' });
+    const names = ['Alidade', 'LeftSight', 'Pin', 'RightSight', 'Rule', 'Washer', 'Wedge'];
+    const paper = parseDrawing(ctx.toSVG('AstrolabeRules'));
+    const groups = [...paper.getElementsByTagName('g')];
+    expect(
+      groups
+        .map((group) => group.getAttribute('id'))
+        .filter(Boolean)
+        .sort(),
+    ).to.deep.equal(names);
+    for (const group of groups.filter((g) => g.hasAttribute('id')))
+      expect(group.parentNode).to.equal(paper.documentElement);
+    const marks = groups.find((group) => group.getAttribute('class') === 'registration-marks')!;
+    expect((marks.parentNode as Element).hasAttribute('id')).to.equal(false);
+    for (const [svg, dxf] of [
+      [laserPage(page)!, laserDxf([{ front: page }])!],
+      [laserSheet([{ front: page }], 600)!, laserDxf([{ front: page }], 600)!],
+    ]) {
+      const ids = [...parseDrawing(svg).getElementsByTagName('g')].map((g) => g.getAttribute('id')).filter(Boolean);
+      expect(ids.map((id) => id!.replace(/^Part\d+-/, '')).sort()).to.deep.equal(names);
+      const blocks = [...dxf.matchAll(/0\nBLOCK\n8\n0\n2\n([^\n]+)/g)].map((m) => m[1]);
+      const inserts = [...dxf.matchAll(/0\nINSERT\n8\n0\n2\n([^\n]+)/g)].map((m) => m[1]);
+      expect(blocks).to.deep.equal(ids);
+      expect(inserts).to.deep.equal(ids);
+    }
+  });
+
   it('cuts overlapping shapes as one outline', () => {
     const ctx = new GraphicsContext(fonts);
     part(ctx, 0, 0, 60, 20);
@@ -481,7 +545,9 @@ describe('laserDxf', () => {
       .split('0\nPOLYLINE\n')
       .filter((entity) => entity.startsWith('8\n03_CUT\n'))
       .map((entity) => {
-        const points = [...entity.matchAll(/\n10\n(.*)\n20\n(.*)/g)].slice(1).map(([, x, y]) => [Number(x), Number(y)]);
+        const points = [...entity.split('0\nSEQEND\n')[0].matchAll(/\n10\n(.*)\n20\n(.*)/g)]
+          .slice(1)
+          .map(([, x, y]) => [Number(x), Number(y)]);
         const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
         return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map((value) => value.toFixed(2));
       });

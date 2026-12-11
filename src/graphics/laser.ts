@@ -49,15 +49,14 @@ export interface PageFaces {
 }
 
 /** Front and back paths with their offset on the sheet in points. */
-interface Placed {
-  laser: LaserDrawings;
-  back: LaserDrawings | null;
+interface Placed extends LaserPart {
   x: number;
   y: number;
 }
 
 /** Paths for both faces, bounds in page coordinates and the source page index. */
 interface LaserPart {
+  name?: string;
   laser: LaserDrawings;
   back: LaserDrawings | null;
   box: number[];
@@ -306,10 +305,21 @@ export function previewOutline(layers: LaserPage[]): string {
  * without parts.
  */
 export function laserPage(page: LaserPage, back?: LaserPage): string | null {
-  const laser = laserDrawings(page);
-  if (!laser) return null;
-  const paths = laserPaths(laser, back ? laserDrawings(back) : null);
-  return [laser.frame.svg, laser.frame.root, ...paths, '</g>', '</svg>'].join('\n') + '\n';
+  const parts = partsOf({ front: page, back }, 0);
+  if (!parts.length) return null;
+  const frame = parts[0].laser.frame;
+  const groups = parts.flatMap(({ name, laser, back }, i) => [
+    frame.group(partId(i, name)),
+    ...laserPaths(laser, back),
+    '</g>',
+  ]);
+  return [frame.svg, ...groups, '</svg>'].join('\n') + '\n';
+}
+
+/** Both SVG IDs and R12 block names must be unique. R12 names can have up to 31 characters. */
+function partId(index: number, name?: string): string {
+  const id = `Part${index + 1}`;
+  return name ? `${id}-${name.replace(/[^A-Za-z0-9_-]/g, '-')}`.slice(0, 31) : id;
 }
 
 /**
@@ -320,9 +330,9 @@ export function laserSheet(pages: PageFaces[], width: number): string | null {
   const sheet = packed(pages, width);
   if (!sheet.placed.length) return null;
   const size = `width="${fmt(sheet.width * MM_PER_POINT)}mm" height="${fmt(sheet.height * MM_PER_POINT)}mm"`;
-  const elements = sheet.placed.flatMap(({ laser, back, x, y }) => [
-    `<g transform="translate(${fmt(x)} ${fmt(y)})">`,
-    laser.frame.root,
+  const elements = sheet.placed.flatMap(({ name, laser, back, x, y }, i) => [
+    `<g transform="translate(${fmt(x)} ${fmt(y)})" id="${partId(i, name)}">`,
+    laser.frame.group(),
     ...laserPaths(laser, back),
     '</g>',
     '</g>',
@@ -336,17 +346,14 @@ export function laserSheet(pages: PageFaces[], width: number): string | null {
  * parts.
  */
 function sideBySide(pages: PageFaces[]): Sheet {
-  const drawn = pages.flatMap(({ front, back }) => {
-    const laser = laserDrawings(front);
-    if (!laser) return [];
-    const { width, height } = laser.frame;
-    return [{ laser, back: back ? laserDrawings(back) : null, width, height }];
-  });
-  const height = Math.max(0, ...drawn.map((page) => page.height));
+  const drawn = pages.map(partsOf).filter((parts) => parts.length);
+  const height = Math.max(0, ...drawn.map(([part]) => part.laser.frame.height));
   let right = 0;
-  const placed = drawn.map(({ laser, back, width, height: pageHeight }) => {
+  const placed = drawn.flatMap((parts) => {
+    const { width, height: pageHeight } = parts[0].laser.frame;
+    const x = right;
     right += width;
-    return { laser, back, x: right - width, y: height - pageHeight };
+    return parts.map((part) => ({ ...part, x, y: height - pageHeight }));
   });
   return { placed, width: right, height };
 }
@@ -356,10 +363,7 @@ function sideBySide(pages: PageFaces[]): Sheet {
  * enclosing part. Cut them before cutting the opening.
  */
 function packed(pages: PageFaces[], width: number): Sheet {
-  const parts = pages.flatMap(({ front, back }, page) => {
-    const laser = laserDrawings(front);
-    return laser ? partsOf(laser, back ? laserDrawings(back) : null, page) : [];
-  });
+  const parts = pages.flatMap(partsOf);
   // Parts nested in each opening.
   const nestedParts = new Map<LaserPart, LaserPart[]>();
   const isNested = (part: LaserPart) => [...nestedParts.values()].some((inside) => inside.includes(part));
@@ -381,7 +385,7 @@ function packed(pages: PageFaces[], width: number): Sheet {
   const offsets = tightenPacking(topLevelParts, boxOffsets, size[0], spacing);
   const placed = topLevelParts.flatMap((part, i) => {
     const [x, y] = offsets[i];
-    return [...(nestedParts.get(part) ?? []), part].map(({ laser, back }) => ({ laser, back, x, y }));
+    return [...(nestedParts.get(part) ?? []), part].map((piece) => ({ ...piece, x, y }));
   });
   const height = Math.max(spacing, ...topLevelParts.map(({ box }, i) => box[3] + offsets[i][1])) + spacing;
   return { placed, width: size[0], height };
@@ -399,22 +403,45 @@ function outlineOf(part: LaserPart): Outline {
   return outlineFrom(points.map(([, x, y]) => [Number(x) + dx, Number(y) + dy]));
 }
 
-/** Split laser paths by part and attach both faces' engravings to each part. */
-function partsOf(laser: LaserDrawings, back: LaserDrawings | null, page: number): LaserPart[] {
+/**
+ * Split the page into parts and assign each its front and back engravings. Holes belong to the part, but pieces
+ * inside them are separate parts.
+ */
+function partsOf({ front, back: reverse }: PageFaces, page: number): LaserPart[] {
+  const laser = laserDrawings(front);
+  if (!laser) return [];
+  const back = reverse ? laserDrawings(reverse) : null;
   const { dx, dy } = laser.frame;
-  const outlines = (laser.parts.match(/M[^M]*/g) ?? []).map((data) => ({ data, box: boxOf(data) }));
-  const isInside = (a: number[], b: number[]) => a[0] > b[0] && a[1] > b[1] && a[2] < b[2] && a[3] < b[3];
-  const outer = outlines.filter(({ box }) => !outlines.some((other) => isInside(box, other.box)));
-  // Find the part that owns this contour.
-  const partOf = (box: number[]) =>
-    outer
-      .filter((part) => part.box === box || isInside(box, part.box))
-      .reduce((smallest, part) => (areaOf(part.box) < areaOf(smallest.box) ? part : smallest));
+  const outlines = (laser.parts.match(/M[^M]*/g) ?? []).map((data) => ({
+    data,
+    box: boxOf(data),
+    depth: 0,
+    parent: '',
+  }));
+  const bySize = outlines.toSorted((a, b) => areaOf(b.box) - areaOf(a.box));
+  for (const [i, outline] of bySize.entries()) {
+    const [left, top, right, bottom] = outline.box;
+    // Start with the smallest possible enclosing contour. Its own nesting depth is already known.
+    for (let j = i - 1; j >= 0; j--) {
+      const { box, data, depth } = bySize[j];
+      if (left < box[0] || top < box[1] || right > box[2] || bottom > box[3]) continue;
+      if (subtract(outline.data, false, data, false)) continue;
+      outline.parent = data;
+      outline.depth = depth + 1;
+      break;
+    }
+  }
+  // If several pieces nest on a page, cut the innermost one first.
+  const outer = outlines.filter((outline) => outline.depth % 2 === 0).sort((a, b) => b.depth - a.depth);
   return outer.map((part) => {
+    const label = front.labels?.find(
+      ({ x, y }) => x >= part.box[0] && y >= part.box[1] && x <= part.box[2] && y <= part.box[3],
+    );
+    const name = label?.name ?? front.name;
     const box = [part.box[0] + dx, part.box[1] + dy, part.box[2] + dx, part.box[3] + dy];
-    if (outer.length === 1) return { laser, back, box, page };
+    if (outer.length === 1) return { name, laser, back, box, page };
     const region = outlines
-      .filter((outline) => partOf(outline.box) === part)
+      .filter((outline) => outline === part || outline.parent === part.data)
       .map(({ data }) => data)
       .join(' ');
     const clip = (drawings: LaserDrawings): LaserDrawings => ({
@@ -426,7 +453,7 @@ function partsOf(laser: LaserDrawings, back: LaserDrawings | null, page: number)
       areas: drawings.areas && intersect(drawings.areas, false, region, false),
       parts: region,
     });
-    return { laser: clip(laser), back: back && clip(back), box, page };
+    return { name, laser: clip(laser), back: back && clip(back), box, page };
   });
 }
 
@@ -596,9 +623,11 @@ function laserPaths(laser: LaserDrawings, back: LaserDrawings | null): string[] 
  * one ordering. Return null if there are no parts.
  */
 export function laserDxf(pages: PageFaces[], width?: number): string | null {
-  const entities: string[] = [];
+  const blocks: string[] = [];
+  const inserts: string[] = [];
   const sheet = width === undefined ? sideBySide(pages) : packed(pages, width);
-  for (const { laser, back, x, y } of sheet.placed) {
+  for (const [i, { name, laser, back, box, x, y }] of sheet.placed.entries()) {
+    const entities: string[] = [];
     const { dx, dy } = laser.frame;
     const add = (layer: keyof typeof DXF_LAYERS, data: string) => {
       const layerAttributes = `8\n${layer}\n62\n${DXF_LAYERS[layer]}`;
@@ -629,8 +658,14 @@ export function laserDxf(pages: PageFaces[], width?: number): string | null {
     engrave(laser, '01_FRONT_TEXT_SCAN', '02_FRONT_LINES');
     add('03_CUT', order(laser.parts));
     if (back) engrave(back, '04_BACK_TEXT_SCAN', '05_BACK_LINES');
+    if (!entities.length) continue;
+    const id = partId(i, name);
+    // Use the lower left corner as the block's base and insert it at the same point on the sheet.
+    const base = `10\n${fmt((box[0] + x) * MM_PER_POINT)}\n20\n${fmt((sheet.height - box[3] - y) * MM_PER_POINT)}\n30\n0`;
+    blocks.push(`0\nBLOCK\n8\n0\n2\n${id}\n70\n0\n${base}\n3\n${id}\n1\n`, entities.join('\n'), '0\nENDBLK\n8\n0');
+    inserts.push(`0\nINSERT\n8\n0\n2\n${id}\n${base}`);
   }
-  if (!entities.length) return null;
+  if (!inserts.length) return null;
   const layers = Object.entries({ 0: 7, ...DXF_LAYERS }).map(
     ([layer, color]) => `0\nLAYER\n2\n${layer}\n70\n0\n62\n${color}\n6\nCONTINUOUS`,
   );
@@ -643,8 +678,10 @@ export function laserDxf(pages: PageFaces[], width?: number): string | null {
       '0\nTABLE\n2\nLTYPE\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0\n0\nENDTAB',
       `0\nTABLE\n2\nLAYER\n70\n${layers.length}`,
       ...layers,
-      '0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES',
-      ...entities,
+      '0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nBLOCKS',
+      ...blocks,
+      '0\nENDSEC\n0\nSECTION\n2\nENTITIES',
+      ...inserts,
       '0\nENDSEC\n0\nEOF',
     ].join('\n') + '\n'
   );
