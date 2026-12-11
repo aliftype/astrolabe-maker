@@ -1,7 +1,72 @@
 import { describe, expect, it } from 'vitest';
 
 import { Astrolabe } from '../../src/astrolabe.ts';
-import { applySettings } from '../../src/ui/settings.ts';
+import { DRAWING_CONTROLS, INPUT_CONTROLS } from '../../src/ui/controls.ts';
+import { PRESET_IDS } from '../../src/ui/presets.ts';
+import { applySettings, collectSettings, loadPreset, readSettingsFile } from '../../src/ui/settings.ts';
+
+describe('Settings file format', () => {
+  it('saves the same instrument after opening an unversioned or version 1 file', () => {
+    const settings = {
+      degreeInterval: 6,
+      showObliqityArc: true,
+      hasSameSightHoles: false,
+      leftSightHoleDiameter: 1.5,
+      rightSightHoleDiameter: 3,
+      rete: 'foliate-rete.svg',
+    };
+    const files = [{ name: 'foliate-rete.svg', part: 'rete', data: 'data:image/svg+xml,<svg/>' }];
+    for (const input of [
+      { settings, files },
+      { formatVersion: 1, settings, files },
+    ]) {
+      const read = readSettingsFile(input);
+      const instrument = new Astrolabe();
+      applySettings(instrument, read.settings);
+      const saved = collectSettings(instrument);
+      expect(saved.formatVersion).to.equal(1);
+      expect(saved.settings).to.include(settings);
+      expect(read.files).to.deep.equal(files);
+    }
+  });
+
+  it('assigns each saved control a distinct key', () => {
+    const keys = [...INPUT_CONTROLS.map(({ key }) => key), ...DRAWING_CONTROLS.map(({ part }) => part)];
+    expect(new Set(keys).size).to.equal(keys.length);
+  });
+
+  it.each([0, 2, '1', null])('rejects unsupported settings file version %j', (formatVersion) => {
+    expect(() => readSettingsFile({ formatVersion, settings: {} })).to.throw('Unsupported settings file version');
+  });
+
+  it('rejects a file whose settings are an array', () => {
+    expect(() => readSettingsFile({ settings: [] })).to.throw();
+  });
+
+  it.each(PRESET_IDS)('reads the settings in %s', async (id) => {
+    const preset = await loadPreset(id);
+    expect(preset.id).to.equal(id);
+    expect(preset.settings).to.include.keys(
+      'eclipticDivision',
+      'limbNumbering',
+      'backScaleLayout',
+      'almucantarNumbers',
+      'horizonPlateStyle',
+      'plateLabels',
+      'cotangentScaleLayout',
+      'unequalHourNumbers',
+      'shadowSquareNumbers',
+    );
+    expect(preset.settings.arabicMonths).to.equal('european');
+    expect(preset.settings.shapeOption).to.equal('classic');
+    for (const { part, forms } of DRAWING_CONTROLS) {
+      expect(
+        forms.map(([name]) => name),
+        part,
+      ).to.include(preset.settings[part]);
+    }
+  });
+});
 
 const invalidCoordinates = [
   '306045N 0311459E',

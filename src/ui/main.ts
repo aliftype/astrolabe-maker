@@ -64,8 +64,8 @@ import {
   collectSettings,
   loadPreset,
   prefixedName,
+  readSettingsFile,
   savedPresetId,
-  settingsFilesOf,
   withPrefix,
 } from './settings.ts';
 import { version } from '../../package.json';
@@ -2023,12 +2023,10 @@ settingsFile.addEventListener('change', async () => {
   settingsFile.value = '';
   if (!file) return;
   try {
-    const contents = JSON.parse(await file.text());
-    const settings = contents?.settings;
-    if (typeof settings !== 'object' || settings === null) throw new Error(`${file.name} has no settings`);
+    const { settings, files } = readSettingsFile(JSON.parse(await file.text()));
     showMessage(status, null);
     // Prefix embedded filenames with the settings filename.
-    const [files, prefix] = [settingsFilesOf(contents.files), file.name.replace(/\.json$/i, '')];
+    const prefix = file.name.replace(/\.json$/i, '');
     await useSettings(withPrefix(settings, files, prefix), files, prefix);
   } catch (error) {
     reportError(status, 'menu-file-open-error', error, file.name);

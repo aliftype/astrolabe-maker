@@ -5,15 +5,7 @@ import { Location } from '../location.ts';
 import { DRAWING_CONTROLS, type DrawingPart, INPUT_CONTROLS, type InputControl } from './controls.ts';
 import { PRESET_IDS, type Preset, type PresetId, importPreset, presetFileName } from './presets.ts';
 
-/**
- * Returns the astrolabe property read by a control's getter.
- * Uses a proxy to capture the property access.
- */
-export function settingKey(control: Pick<InputControl, 'get'>): keyof Astrolabe {
-  let key: string | symbol = '';
-  control.get(new Proxy({} as Astrolabe, { get: (_, property) => (key = property) }));
-  return key as keyof Astrolabe;
-}
+const SETTINGS_FORMAT_VERSION = 1;
 
 /** A plate location saved by name and coordinates, e.g. 300345N 0311459E. */
 interface SavedPlace {
@@ -59,7 +51,7 @@ interface Setting {
 /** Validate saved values against the control's constraints. */
 function controlSetting(control: InputControl): Setting {
   return {
-    key: settingKey(control),
+    key: control.key,
     read: (astrolabe) => control.get(astrolabe),
     write: (astrolabe, value) => {
       if (control.kind === 'checkbox') {
@@ -164,14 +156,22 @@ export interface SettingsFile {
   data: string;
 }
 
-/** Extract valid embedded files from a preset or settings file. */
-export function settingsFilesOf(files: unknown): SettingsFile[] {
-  return (Array.isArray(files) ? files : []).filter(
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+export function readSettingsFile(contents: unknown): Pick<Preset, 'settings' | 'files'> {
+  if (!isRecord(contents) || !isRecord(contents.settings)) throw new Error('Expected a settings object');
+  if ('formatVersion' in contents && contents.formatVersion !== SETTINGS_FORMAT_VERSION) {
+    throw new Error(`Unsupported settings file version: ${JSON.stringify(contents.formatVersion)}`);
+  }
+  const files = (Array.isArray(contents.files) ? contents.files : []).filter(
     (file): file is SettingsFile =>
       typeof file?.name === 'string' &&
       typeof file.data === 'string' &&
       (file.part === undefined || DRAWING_CONTROLS.some(({ part }) => part === file.part)),
   );
+  return { settings: contents.settings, files };
 }
 
 /** Prefix embedded filenames once to avoid collisions with files of the same name. */
@@ -219,9 +219,8 @@ function createDefaultAstrolabe(preset: Preset): Astrolabe {
 
 /** Validate preset keys and values. Prefix embedded filenames with the preset name. */
 export async function loadPreset(id: PresetId): Promise<Preset> {
-  const file = await importPreset(id);
-  const files = settingsFilesOf(file.files);
-  const preset: Preset = { id, settings: withPrefix(file.settings, files, presetFileName(id)), files };
+  const { settings, files } = readSettingsFile(await importPreset(id));
+  const preset: Preset = { id, settings: withPrefix(settings, files, presetFileName(id)), files };
   const astrolabe = createDefaultAstrolabe(preset);
   for (const [key, value] of Object.entries(preset.settings)) {
     const setting = SETTINGS.find((it) => it.key === key);
@@ -233,8 +232,11 @@ export async function loadPreset(id: PresetId): Promise<Preset> {
 }
 
 /** Include every setting in exported files. */
-export function collectSettings(astrolabe: Astrolabe): Pick<Preset, 'settings'> {
-  return { settings: Object.fromEntries(SETTINGS.map(({ key, read }) => [key, read(astrolabe)])) };
+export function collectSettings(astrolabe: Astrolabe) {
+  return {
+    formatVersion: SETTINGS_FORMAT_VERSION,
+    settings: Object.fromEntries(SETTINGS.map(({ key, read }) => [key, read(astrolabe)])),
+  };
 }
 
 /** Save the preset ID and only the settings that differ from its defaults. */

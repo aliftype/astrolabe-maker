@@ -25,17 +25,14 @@ export interface Preset {
   files: SettingsFile[];
 }
 
-/** A preset file's contents: its settings and any embedded files. */
-type PresetFile = Pick<Preset, 'settings'> & { files?: unknown };
-
 /** Load each file when its preset is selected. */
-const FILES = import.meta.glob<PresetFile>('../../assets/presets/*.json', { import: 'default' });
+const FILES = import.meta.glob<unknown>('../../assets/presets/*.json', { import: 'default' });
 
 /** Preset filename without the extension, also used as a prefix for embedded files. */
 export function presetFileName(id: PresetId): string {
   return id.slice('preset-'.length);
 }
 
-export function importPreset(id: PresetId): Promise<PresetFile> {
+export function importPreset(id: PresetId): Promise<unknown> {
   return FILES[`../../assets/presets/${presetFileName(id)}.json`]();
 }
