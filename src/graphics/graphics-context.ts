@@ -107,6 +107,7 @@ interface GraphicsState {
 export const BRASS_FILL = '#dfc88d';
 
 interface SvgColors {
+  partFill?: string;
   currentColor?: string;
 }
 
@@ -599,7 +600,8 @@ export class GraphicsContext {
     if (item.kind !== 'text') {
       const rule = item.evenOdd ? ' fill-rule="evenodd"' : '';
       const label = item.ariaLabel === undefined ? '' : `aria-label="${escapeXml(item.ariaLabel)}" `;
-      return `<path ${label}d="${this.pathData(item.path)}" fill="${color}"${rule}/>`;
+      const fill = item.kind === 'part' ? (colors.partFill ?? color) : color;
+      return `<path ${label}d="${this.pathData(item.path)}" fill="${fill}"${rule}/>`;
     }
     const matrix = item.matrix.map(fmt).join(' ');
     return `<path aria-label="${escapeXml(item.text)}" transform="matrix(${matrix})" d="${item.outlines}" fill="${color}"/>`;

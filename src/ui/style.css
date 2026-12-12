@@ -646,6 +646,11 @@ dialog.info .dependent {
   background: none;
 }
 
+/* Keep the registration marks' paper background from covering the film. */
+#preview .assembly .registration-marks [fill='#ffffff'] {
+  fill: none;
+}
+
 #preview .part-outline {
   fill: none;
   stroke: light-dark(transparent, white);
@@ -670,6 +675,10 @@ dialog.info .dependent {
 
 #preview .unfilled [fill='#000000'] {
   fill: var(--foreground);
+}
+
+#preview .unfilled [fill='#c7c7c7'] {
+  fill: light-dark(#c7c7c7, #535353);
 }
 
 /* Overlay the model on the pages until the transition finishes. */

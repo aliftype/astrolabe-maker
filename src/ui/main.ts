@@ -482,12 +482,13 @@ function render(): void {
     try {
       if ('createPage' in page) {
         const layers: LaserPage[] = [];
-        figure.innerHTML = page.createPage((drawing, drawShape) => {
+        figure.innerHTML = page.createPage((drawing, drawShape, layer) => {
+          const film = drawShape?.();
           if (drawing.fillsShapes) {
             figure.style.setProperty('--part-outline-width', String(drawing.lineWidth));
-            layers.push((drawShape?.() ?? drawing).toLaserPage({ partsOnly: true }));
+            layers.push((film ?? drawing).toLaserPage({ partsOnly: true }));
           }
-          return previewSvg(drawing);
+          return previewSvg(drawing, { layer, film });
         });
         uniqueIds(figure);
         if (layers.length) {

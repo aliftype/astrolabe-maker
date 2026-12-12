@@ -21,6 +21,43 @@ function separateSightHoles(): Astrolabe {
 }
 
 describe('assembled and model pages', () => {
+  it.each([false, true])('darkens only the assembled rete in the 2D preview (fill shapes: %s)', (filled) => {
+    const a = new Astrolabe();
+    a.fillsShapes = filled;
+    const front = createTabs(fonts, a)[0].pages[0];
+    if (!('createPage' in front)) throw new Error('Missing assembled front');
+    const color = filled ? '#dfc88d' : '#ffffff';
+    const darker = filled ? '#ae9c6e' : '#c7c7c7';
+    const preview = front.createPage((drawing, _, layer) => previewSvg(drawing, { layer }));
+    expect(preview).to.include(`fill="${darker}"`);
+    expect(preview.replaceAll(darker, color).replaceAll('currentColor', '#000000')).to.equal(front.createPage());
+    const layers = preview.split('<svg').slice(1);
+    expect(layers.map((svg) => svg.includes(darker))).to.deep.equal([false, false, true, false, false]);
+  });
+
+  it.each([false, true])(
+    'tints the modern rete on its own and over the plate only in the 2D preview (fill shapes: %s)',
+    (fillsShapes) => {
+      const a = new Astrolabe().withSettings({ fillsShapes, reteType: 'modern' });
+      const tabs = createTabs(fonts, a);
+      const front = tabs[0].pages[0];
+      const rete = tabs.find((tab) => tab.name === 'tab-rete')!.pages[0];
+      if (!('createPage' in front && 'createPage' in rete)) throw new Error('Missing front or rete');
+      const tint = fillsShapes ? '#fff7' : 'light-dark(#eee7, #3337)';
+      const preview = front.createPage((drawing, _, layer) => previewSvg(drawing, { layer, foreground: '#000000' }));
+      const film = preview.split('<svg')[3];
+      expect(film).to.include(`fill="${tint}" fill-rule="evenodd"`);
+      expect(preview.replace(`<svg${film}`, '')).to.equal(front.createPage());
+      const standalone = rete.createPage((drawing, drawShape) =>
+        previewSvg(drawing, { film: drawShape?.(), foreground: '#000000' }),
+      );
+      const paperTint = fillsShapes ? 'light-dark(#eee7, #fff7)' : tint;
+      expect(standalone).to.equal(
+        `<div class="assembly"><svg${film.replace(tint, paperTint)}${rete.createPage()}</div>`,
+      );
+    },
+  );
+
   it.each([false, true])('draws the pivot cross in the page foreground (fill shapes: %s)', (fillsShapes) => {
     const a = new Astrolabe().withSettings({ fillsShapes, showRegistrationMarks: false });
     const plate = createTabs(fonts, a).find((tab) => tab.name === 'tab-plates')!.pages[0];
