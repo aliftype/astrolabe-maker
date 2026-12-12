@@ -721,13 +721,6 @@ dialog.info .version {
   margin: 0.2em 0 0.8em;
 }
 
-.info-footer {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1em;
-}
-
 .dialog-buttons {
   display: flex;
   justify-content: flex-end;

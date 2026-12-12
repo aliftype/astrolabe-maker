@@ -22,8 +22,6 @@ menu-file-print-current = Print current view
 menu-presets = Predefined Astrolabes
 menu-help = Help
 menu-help-about = About
-menu-help-program-help = Program Help
-menu-help-resources = Astrolabe Resources
 menu-help-assembly = Assembly Instructions
 menu-model =
     .title = Show a 3D model that you can rotate, move and zoom
@@ -578,7 +576,7 @@ preset-basic-class-arabic = Astrolabe for Basic Class (Arabic)
 preset-advanced-class-arabic = Astrolabe for Advanced Class (Arabic)
 preset-modern-arabic = Modern Astrolabe (Arabic)
 
-## Dialogs: About, Program Help, Astrolabe Resources and Export
+## Dialogs: About and Export
 
 dialog-title = The { -app-name }
 # Variables:
@@ -600,8 +598,7 @@ export-one-file-tooltip =
 export-button = Export
 about-dialog =
     .aria-label = About
-# “The Astrolabe” is the title of Morrison's book.
-about-dedication = Dedicated to the memory of James E. Morrison, author of The Astrolabe
+about-description = A tool for making astrolabes
 about-license = The { -app-name } is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version { 3 } of the License, or (at your option) any later version.
 about-warranty = The { -app-name } is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
 # Followed by GeoNames, the source of the place names, and its licence
@@ -611,17 +608,7 @@ about-place-names-license = CC BY { 4.0 }
 # Variables:
 #   $from (Number) - the first year of the copyright
 #   $to (Number) - the last year of the copyright
-about-copyright-mitchell = Copyright(c) { $from } - { $to } Timothy J. Mitchell
+about-copyright-mitchell = Copyright © { $from }–{ $to } Timothy J. Mitchell
 # Variables:
 #   $year (Number) - the year of the copyright
-about-copyright-hosny = Copyright(c) { $year } Khaled Hosny
-help-dialog =
-    .aria-label = Help
-# Variables:
-#   $coordinates (String) - example coordinates, such as 454545N 1232323E, formatted for the coordinates field
-help-text = This program generates SVG files for printing or other use. Enter a city name in ‘{ location-name }’ and select a suggestion to fill in its coordinates, or type your location in degrees, minutes and seconds (for example, { $coordinates }).
-resources-dialog =
-    .aria-label = Resources
-resources-useful-links = Useful Links:
-resources-project-page = Project Page:
-resources-astrolabe-project = The Astrolabe Project website:
+about-copyright-hosny = Copyright © { $year } Khaled Hosny

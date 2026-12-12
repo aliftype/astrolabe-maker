@@ -17,8 +17,6 @@ menu-file-print-current = اطبع المنظور الحالي
 menu-presets = أسطرلابات جاهزة
 menu-help = مساعدة
 menu-help-about = عن البرنامج
-menu-help-program-help = مساعدة البرنامج
-menu-help-resources = مراجع عن الأسطرلاب
 menu-help-assembly = تعليمات التركيب
 menu-model =
     .title = اعرض مجسمًا بالأبعاد الثلاثة، لتديره وتحركه وتكبّره
@@ -551,7 +549,7 @@ preset-basic-class-arabic = أسطرلاب لصفّ المبتدئين (عربي
 preset-advanced-class-arabic = أسطرلاب لصفّ المتقدّمين (عربي)
 preset-modern-arabic = أسطرلاب حديث (عربي)
 
-## Dialogs: About, Program Help, Astrolabe Resources and Export
+## Dialogs: About and Export
 
 dialog-title = { -app-name }
 dialog-version = الإصدار { $version }
@@ -571,18 +569,10 @@ export-one-file-tooltip =
 export-button = صدر
 about-dialog =
     .aria-label = عن البرنامج
-about-dedication = مُهدًى إلى ذكرى جيمس إ. موريسون، مؤلف كتاب The Astrolabe
+about-description = أداة لصنع الأسطرلابات
 about-license = { -app-name } برنامج حر؛ يمكنك إعادة توزيعه و/أو تعديله حسب بنود رخصة جنو العمومية كما نشرتها مؤسسة البرمجيات الحرة، الإصدار الثالث أو أي إصدار أحدث (حسب رغبتك).
 about-warranty = يُوزَّع { -app-name } على أمل أن يكون مفيدًا، ولكن دون أي ضمان؛ ولا حتى الضمان الضمني لقابليته للتسويق أو ملاءمته لغرض معيّن. راجع رخصة جنو العمومية لمزيد من التفاصيل.
 about-place-names = أسماء الأماكن:
 about-place-names-license = نسب المصنَّف { 4.0 } دولي
 about-copyright-mitchell = حقوق النشر © { $from }–{ $to } تيموثي ج. ميتشل
 about-copyright-hosny = حقوق النشر © { $year } خالد حسني
-help-dialog =
-    .aria-label = مساعدة
-help-text = يُنشئ هذا البرنامج ملفات SVG للطباعة أو لاستخدامات أخرى. اكتب اسم مدينة في «{ location-name }» واختر أحد الاقتراحات لتُملأ إحداثياتها، أو اكتب موقعك بالدرجات والدقائق والثواني (مثل { $coordinates }).
-resources-dialog =
-    .aria-label = مراجع
-resources-useful-links = روابط مفيدة:
-resources-project-page = صفحة المشروع:
-resources-astrolabe-project = موقع مشروع الأسطرلاب:

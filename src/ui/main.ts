@@ -2033,14 +2033,13 @@ settingsFile.addEventListener('change', async () => {
     reportError(status, 'menu-file-open-error', error, file.name);
   }
 });
+const aboutDialog = document.querySelector<HTMLDialogElement>('#about')!;
+localize(aboutDialog.querySelector('[data-l10n-id=dialog-version]')!, 'dialog-version', { version });
 onMenuChoice(document.querySelector('#helpMenu')!, (item) => {
   if (item === 'assembly') Object.assign(document.createElement('a'), { href: assemblyUrl, download: '' }).click();
-  else document.querySelector<HTMLDialogElement>(`#${item}`)!.showModal();
+  else aboutDialog.showModal();
 });
 
-for (const element of document.querySelectorAll('[data-l10n-id=dialog-version]')) {
-  localize(element, 'dialog-version', { version });
-}
 const TOOLBAR_ICONS: Record<string, string> = {
   export: saveIcon,
   'print-all': printIcon + printIcon,
