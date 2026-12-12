@@ -23,7 +23,8 @@ import svgpath from 'svgpath';
 import type { Astrolabe, PartDrawing } from '../astrolabe.ts';
 import { toRadians } from '../math/astro-math.ts';
 import { type FontFaceSet, type FontFamily, fontFor } from './font.ts';
-import { type Glyph, shapeText } from './text-layout.ts';
+import { shapeText } from './text-layout.ts';
+import { fillBentGlyphs, type TextGuide } from './text-on-path.ts';
 import { type GraphicsContext, PAGE_HEIGHT, PAGE_WIDTH } from './graphics-context.ts';
 
 /**
@@ -186,22 +187,6 @@ export function outputText(
   ctx.restore();
 }
 
-type Point = [x: number, y: number];
-
-/** Splits a Bézier curve, given by its control points, at t with de Casteljau's algorithm. */
-function splitBezier(points: Point[], t: number): [Point[], Point[]] {
-  const lerp = ([x0, y0]: Point, [x1, y1]: Point): Point => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t];
-  const [left, right] = [[points[0]], [points[points.length - 1]]];
-  let level = points;
-  while (level.length > 1) {
-    const previous = level;
-    level = previous.slice(1).map((point, k) => lerp(previous[k], point));
-    left.push(level[0]);
-    right.unshift(level[level.length - 1]);
-  }
-  return [left, right];
-}
-
 /** Label sizes in points. */
 export const FONT_SIZES = { xLarge: 20, large: 12, medium: 8, small: 6, xSmall: 5 } as const;
 
@@ -257,10 +242,7 @@ export function fitLabelsInBand(
   return { size, baselineRadius };
 }
 
-/**
- * Centre the text at the given angle in radians. Bend each glyph around its advance midpoint. Move vertical strips as
- * rigid units to preserve stem widths and Arabic joins. Side 1 faces outwards and −1 inwards.
- */
+/** Centre the text at the given angle in radians around the origin. Side 1 faces outwards and −1 inwards. */
 export function fillBentText(
   ctx: GraphicsContext,
   face: FontFamily,
@@ -270,30 +252,20 @@ export function fillBentText(
   radius: number,
   side: 1 | -1,
 ): void {
-  // Map points above the baseline to concentric circles offset by their height.
-  const lineAt = (place: number, height: number): Point => {
-    const phi = angle + (side * place) / radius;
-    return [(radius + side * height) * Math.cos(phi), (radius + side * height) * Math.sin(phi)];
-  };
+  if (!(radius > 0) || !Number.isFinite(radius)) return;
+  const glyphs = shapeText(face, text, size, ctx).glyphs();
   // Keep the chord within 0.01 units of the arc.
-  fillBentGlyphs(ctx, face, size, text, Math.sqrt(8 * radius * 0.01), lineAt, (middle, width) => {
-    const phi = angle + (side * (middle - width / 2)) / radius;
-    const [cos, sin] = [Math.cos(phi), Math.sin(phi)];
-    // Unit vectors along the baseline and toward the tops of the letters.
-    const tangent = side > 0 ? [-sin, cos] : [sin, -cos];
-    const up = [side * cos, side * sin];
-    return (u, v) => {
-      const along = radius * Math.sin(u / radius);
-      const above = v - side * radius * (1 - Math.cos(u / radius));
-      return [radius * cos + along * tangent[0] + above * up[0], radius * sin + along * tangent[1] + above * up[1]];
-    };
+  fillBentGlyphs(ctx, text, glyphs, size, 0, Math.sqrt(8 * radius * 0.01), (place) => {
+    const phi = angle + (side * place) / radius;
+    const cos = Math.cos(phi);
+    const sin = Math.sin(phi);
+    return { at: [radius * cos, radius * sin], along: [-side * sin, side * cos] };
   });
 }
 
 /**
- * Fills text along a curve, with the middle of the text at the place 0 of the curve and its baseline a height above
- * the curve. The curve gives its point and its direction at a place along it. Each glyph is bent as in fillBentText, so
- * its baseline follows the curve, and the tops of its letters point to the left of the curve's direction.
+ * Centre the text at distance zero with its baseline offset above the curve. Letter tops face left along the
+ * direction of travel.
  */
 export function fillTextAlong(
   ctx: GraphicsContext,
@@ -301,100 +273,17 @@ export function fillTextAlong(
   size: number,
   text: string,
   rise: number,
-  curveAt: (place: number) => { at: Point; along: Point },
-): void {
-  // Offset the curve by the rise plus the height above the baseline. The offset is perpendicular to the chord between
-  // points 0.1 units before and after the position, so its direction changes smoothly at corners.
-  const lineAt = (place: number, height: number): Point => {
-    const [[x0, y0], [x1, y1]] = [curveAt(place - 0.1).at, curveAt(place + 0.1).at];
-    const length = Math.hypot(x1 - x0, y1 - y0);
-    const [x, y] = curveAt(place).at;
-    return [x + ((rise + height) * (y1 - y0)) / length, y - ((rise + height) * (x1 - x0)) / length];
-  };
-  // A one-unit chord stays within 0.01 units of an arc of radius 12 or greater.
-  fillBentGlyphs(ctx, face, size, text, 1, lineAt, (middle, width) => {
-    const place = middle - width / 2;
-    const [tx, ty] = curveAt(place).along;
-    return (u, v) => {
-      const [x, y] = curveAt(place + u).at;
-      return [x + (v + rise) * ty, y - (v + rise) * tx];
-    };
-  });
-}
-
-/**
- * Bend each glyph about the midpoint of its advance. Use bendAt to move vertical strips rigidly and keep stems
- * parallel. For single-line fonts, use lineAt at the tatweel height to keep joining strokes connected.
- */
-function fillBentGlyphs(
-  ctx: GraphicsContext,
-  face: FontFamily,
-  size: number,
-  text: string,
-  pieceLength: number,
-  lineAt: (place: number, height: number) => Point,
-  bendAt: (middle: number, width: number) => (u: number, v: number) => Point,
+  curveAt: TextGuide,
 ): void {
   const glyphs = shapeText(face, text, size, ctx).glyphs();
-  const width = glyphs.reduce((sum, glyph) => sum + glyph.advance, 0);
-  const traceGlyph = (glyph: Glyph) => {
-    // Bend each mark with the glyph in its cluster that has a nonzero advance.
-    const baseGlyph = glyphs.find(({ cluster, advance }) => cluster === glyph.cluster && advance) ?? glyph;
-    const middle = baseGlyph.x + baseGlyph.advance / 2;
-    const move = bendAt(middle, width);
-    const joinHeight = glyph.joinHeight ?? 0;
-    const bend = ([x, y]: Point): Point => {
-      const [u, v] = [glyph.x + glyph.dx + x - middle, glyph.dy + y];
-      if (!glyph.isSingleLine) return move(u, v);
-      const [joinX, joinY] = lineAt(glyph.x + glyph.dx + x - width / 2, joinHeight);
-      const [[x0, y0], [x1, y1]] = [move(u, joinHeight), move(u, v)];
-      return [joinX + x1 - x0, joinY + y1 - y0];
-    };
-    let current: Point = [0, 0];
-    for (const { type, values } of glyph.outline) {
-      const points: Point[] = [current];
-      for (let k = 0; k < values.length; k += 2) points.push([values[k], values[k + 1]]);
-      if (type === 'M') ctx.moveTo(...bend(points[1]));
-      if (type === 'Z') ctx.closePath();
-      if (type === 'L' || type === 'Q' || type === 'C') {
-        const distances = points.slice(1).map(([x, y], k) => Math.hypot(x - points[k][0], y - points[k][1]));
-        const length = distances.reduce((sum, distance) => sum + distance, 0);
-        let remainingPoints = points;
-        for (let pieces = Math.max(1, Math.ceil(length / pieceLength)); pieces > 0; pieces--) {
-          const [part, remainder] =
-            pieces > 1 ? splitBezier(remainingPoints, 1 / pieces) : [remainingPoints, remainingPoints];
-          const [a, b, c, d] = part.map(bend);
-          if (type === 'L') {
-            // A straight piece bends into an arc, drawn as a quadratic curve through its bent midpoint.
-            const m = bend([(part[0][0] + part[1][0]) / 2, (part[0][1] + part[1][1]) / 2]);
-            ctx.quadraticCurveTo(2 * m[0] - (a[0] + b[0]) / 2, 2 * m[1] - (a[1] + b[1]) / 2, ...b);
-          } else if (type === 'Q') {
-            ctx.quadraticCurveTo(...b, ...c);
-          } else {
-            ctx.bezierCurveTo(...b, ...c, ...d);
-          }
-          remainingPoints = remainder;
-        }
-      }
-      if (type !== 'Z') current = points[points.length - 1];
-    }
-  };
-  // Stroke single-line glyphs using the page's line settings and the text colour. Fill other glyphs;
-  // text with no glyphs fills an empty path.
-  const lines = glyphs.filter((glyph) => glyph.isSingleLine);
-  if (lines.length < glyphs.length || !glyphs.length) {
-    ctx.beginPath();
-    glyphs.filter((glyph) => !glyph.isSingleLine).forEach(traceGlyph);
-    ctx.fill('nonzero', text);
-  }
-  if (lines.length) {
-    ctx.beginPath();
-    lines.forEach(traceGlyph);
-    ctx.save();
-    ctx.strokeStyle = ctx.fillStyle;
-    ctx.stroke(text);
-    ctx.restore();
-  }
+  // A one-unit chord stays within 0.01 units of an arc of radius 12 or greater.
+  fillBentGlyphs(ctx, text, glyphs, size, rise, 1, (place) => {
+    const { at, along } = curveAt(place);
+    const [x0, y0] = curveAt(place - 0.1).at;
+    const [x1, y1] = curveAt(place + 0.1).at;
+    const length = Math.hypot(x1 - x0, y1 - y0);
+    return { at, along: length ? [(x1 - x0) / length, (y1 - y0) / length] : along };
+  });
 }
 
 /**

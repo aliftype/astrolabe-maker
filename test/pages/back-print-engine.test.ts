@@ -7,8 +7,10 @@ import { shapeText } from '../../src/graphics/text-layout.ts';
 import { setInscriptionFonts } from '../../src/inscriptions.ts';
 import { geolong, getT, normal, toDegrees, toRadians } from '../../src/math/astro-math.ts';
 import * as BackPrintEngine from '../../src/pages/back-print-engine.ts';
+import { applySettings, loadPreset } from '../../src/ui/settings.ts';
 import {
   bentOutlines,
+  circlesIn,
   drawnTexts,
   loadFonts,
   loadKashida,
@@ -117,6 +119,17 @@ describe('BackPrintEngine', () => {
       expect(textsWithDigits, JSON.stringify(settings)).to.equal(null);
     }
   });
+
+  it.each(['cells', 'ticks'] as const)(
+    'keeps the back rings in place when changing numerals with %s',
+    (backScaleLayout) => {
+      const a = new Astrolabe().withSettings({ backScaleLayout, showZodiacAndCalendar: true });
+      const rings = circlesIn(BackPrintEngine.createBack(fonts, a));
+      expect(a.hasDeepBackRings).to.equal(backScaleLayout === 'cells');
+      a.scaleNumerals = 'abjad';
+      expect(circlesIn(BackPrintEngine.createBack(fonts, a))).to.deep.equal(rings);
+    },
+  );
 
   it('numbers the altitude scale in abjad, each number in the cell ending at its value', () => {
     for (const [altitudeQuadrants, altitudeNumbering] of [
@@ -361,6 +374,28 @@ describe('BackPrintEngine', () => {
     expect(Math.max(...radii(months)), 'month names').to.be.at.most(calendarRadius - 17);
     expect(Math.min(...radii(days)), 'day numbers').to.be.at.least(calendarRadius - 17);
     expect(Math.max(...radii(days)), 'day numbers').to.be.at.most(calendarRadius - 5);
+  });
+
+  it('keeps the dotted sign and month names of the simplified Arabic astrolabe inside their rings', async () => {
+    const a = new Astrolabe();
+    applySettings(a, (await loadPreset('preset-simplified-arabic')).settings);
+    const faces = new FontFaceSet(fonts);
+    setInscriptionFonts(faces, a);
+    const svg = BackPrintEngine.createBack(faces, a);
+    // The calendar is off centre. Its outer edge is the largest circle inside the zodiac.
+    const circles = circlesIn(svg).sort((a, b) => b.r - a.r);
+    const rim = circles[0];
+    const calendar = circles.find(({ r }) => r < a.backRimInnerRadius - 1)!;
+    const labels = new Map(
+      [...svg.matchAll(/<path aria-label="([^"]+)" d="([^"]+)"/g)].map(([, name, d]) => [name.replaceAll('ـ', ''), d]),
+    );
+    const check = (name: string, { x, y }: typeof rim, inner: number, outer: number) => {
+      const points = [...labels.get(name)!.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)];
+      expect(points.length, name).to.be.above(0);
+      for (const [, px, py] of points) expect(Math.hypot(+px - x, +py - y), name).to.be.within(inner, outer);
+    };
+    for (const name of a.signNames) check(name, rim, a.backRimInnerRadius, rim.r - 15);
+    for (const name of a.monthNames) check(name, calendar, calendar.r - a.calendarDepth, calendar.r - 10);
   });
 
   it('uses one size for Arabic ring labels with or without dots', () => {

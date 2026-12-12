@@ -47,7 +47,6 @@ export interface Glyph {
   cluster: number;
   /** Stroke the open contours of single-line glyphs. */
   isSingleLine?: boolean;
-  joinHeight?: number;
 }
 
 /** Split CSS settings at commas. Treat 'normal' as an empty list. */
@@ -232,17 +231,6 @@ function inkBox(glyphs: ShapedGlyph[], size: number, upem: number, includesMarks
   return { left: box.left * scale, right: box.right * scale, bottom: box.bottom * scale, top: box.top * scale };
 }
 
-const joinHeights = new WeakMap<ShapingFont, number>();
-
-function singleLineJoinHeight(face: ShapingFont): number {
-  if (!joinHeights.has(face)) {
-    const [tatweel] = shapeInFace({ text: '\u{640}', start: 0, end: 1, isRtl: true, lang: 'inherit' }, face);
-    const path = tatweel?.codepoint ? face.font.glyphToJson(tatweel.codepoint) : [];
-    joinHeights.set(face, path[0]?.values[1] ?? 0);
-  }
-  return joinHeights.get(face)!;
-}
-
 /** Returns the text's glyphs in visual order, with their outlines. */
 function outlines(glyphs: ShapedGlyph[], size: number, x: number): Glyph[] {
   return glyphs.map(({ face, codepoint, cluster, xAdvance, xOffset, yOffset }) => {
@@ -260,10 +248,7 @@ function outlines(glyphs: ShapedGlyph[], size: number, x: number): Glyph[] {
       dy: yOffset * scale,
       cluster,
     };
-    if (face.isSingleLine) {
-      glyph.isSingleLine = true;
-      glyph.joinHeight = singleLineJoinHeight(face) * scale;
-    }
+    if (face.isSingleLine) glyph.isSingleLine = true;
     x += xAdvance * scale;
     return glyph;
   });
