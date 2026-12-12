@@ -26,6 +26,7 @@
     "update-cities": "node tools/cities.js",
     "update-expectations": "vitest run test/render.test.ts -u",
     "update-l10n-types": "vitest run test/inscriptions.test.ts -u",
+    "update-logo": "vitest run test/logo.test.ts -u",
     "update-pathops": "node tools/update-wasm.js pathops"
   },
   "dependencies": {
