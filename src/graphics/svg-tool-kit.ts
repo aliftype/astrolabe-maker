@@ -421,9 +421,6 @@ export function diamond(ctx: GraphicsContext, x: number, y: number): void {
   ctx.restore();
 }
 
-/** The radius of the hole in the throne for the shackle. */
-const SHACKLE_RADIUS = 7;
-
 /** Marks a centre with a small cross, six points across by default. */
 export function markCentre(ctx: GraphicsContext, x: number, y: number, width = 6): void {
   const half = width / 2;
@@ -440,56 +437,45 @@ export function markCentre(ctx: GraphicsContext, x: number, y: number, width = 6
   ctx.restore();
 }
 
-/** Fills a throne white, but for the hole for the shackle at the given height, to cover what is drawn under it. */
-function fillThrone(ctx: GraphicsContext, traceOutline: () => void, shackleY: number): void {
+/** Draw the perimeter and the shackle hole, leaving the base open where it meets the mater. */
+function drawThrone(ctx: GraphicsContext, traceOutline: () => void, shackleY: number, holeRadius: number): void {
   ctx.beginPath();
   traceOutline();
   ctx.closePath();
-  traceHole(ctx, 0, shackleY, SHACKLE_RADIUS);
+  traceHole(ctx, 0, shackleY, holeRadius);
   ctx.fillStyle = '#ffffff';
   ctx.fillPart('evenodd');
   ctx.fillStyle = '#000000';
-}
 
-/**
- * Adds the outline of the classic throne to the path: its top, and its sides down to the line that touches the top of
- * the womb, cut where they cross it.
- */
-function traceClassicThrone(ctx: GraphicsContext, astrolabe: Astrolabe): void {
-  const { innerLimbRadius, materRadius } = astrolabe;
-  const cut = Math.asin(Math.min(1, (materRadius - 10 - innerLimbRadius) / 38));
-  ctx.arc(0, -(materRadius + 28), 38, 0, toRadians(-180), true);
-  ctx.arc(-38, -(materRadius - 10), 38, toRadians(-90), -Math.PI - cut, true);
-  ctx.arc(38, -(materRadius - 10), 38, cut, toRadians(-90), true);
-}
-
-/**
- * Draws the astrolabe throne
- *
- * since   0.1
- */
-export function buildMaterThrone(ctx: GraphicsContext, astrolabe: Astrolabe): void {
-  const outerRadius = astrolabe.materRadius;
-  // The top of the throne and its two sides
-  const arcs = [
-    () => ctx.arc(0, -(outerRadius + 28), 38, 0, toRadians(-180), true),
-    () => ctx.arc(-38, -(outerRadius - 10), 38, toRadians(-90), toRadians(-270), true),
-    () => ctx.arc(38, -(outerRadius - 10), 38, toRadians(90), toRadians(-90), true),
-  ];
-
-  // ================ Draw Throne =================
-  fillThrone(ctx, () => traceClassicThrone(ctx, astrolabe), -(outerRadius + 28));
   ctx.beginPath();
-  ctx.arc(0, -(outerRadius + 28), SHACKLE_RADIUS, 0, 2 * Math.PI);
+  ctx.arc(0, shackleY, holeRadius, 0, 2 * Math.PI);
   ctx.stroke();
-  for (const arc of arcs) {
-    ctx.beginPath();
-    arc();
-    ctx.stroke();
-  }
+  ctx.beginPath();
+  traceOutline();
+  ctx.stroke();
   ctx.lineWidth = 0.1;
-  markCentre(ctx, 0, -(outerRadius + 28));
-  // ================ Draw Throne =================
+  markCentre(ctx, 0, shackleY);
+}
+
+/** Scale the throne and its shackle hole together, using the mater radius in the original drawing. */
+function classicThrone(ctx: GraphicsContext, { materRadius }: Astrolabe) {
+  const scale = materRadius / 2409.45;
+  const shackleY = -2752.11 * scale;
+  const trace = () => {
+    ctx.save();
+    ctx.translate(0, shackleY);
+    ctx.scale(scale, scale);
+    // From the left foot, up the shoulder, around the dome and down the right side.
+    ctx.moveTo(-818.6, 486);
+    ctx.lineTo(-828.24, 454.22);
+    ctx.bezierCurveTo(-645.26, 384.52, -515.26, 207.44, -515.26, 0);
+    ctx.arc(0, 0, 485.88, Math.PI, 2 * Math.PI);
+    ctx.lineTo(515.26, 0);
+    ctx.bezierCurveTo(515.26, 207.44, 645.26, 384.52, 828.24, 454.22);
+    ctx.lineTo(818.6, 486);
+    ctx.restore();
+  };
+  return { trace, shackleY, holeRadius: 88.06 * scale };
 }
 
 /** Trace the octagonal mater's throne without its base. */
@@ -499,28 +485,6 @@ function traceOctagonalThrone(ctx: GraphicsContext, astrolabe: Astrolabe): void 
   ctx.lineTo(-30, -(materRadius + 40));
   ctx.lineTo(30, -(materRadius + 40));
   ctx.lineTo(60, -materRadius);
-}
-
-/**
- * Draws alternatee astrolabe throne
- *
- * since   2.0
- */
-export function buildMaterThrone2(ctx: GraphicsContext, astrolabe: Astrolabe): void {
-  const outerRadius = astrolabe.materRadius;
-
-  // ================ Draw Throne =================
-  fillThrone(ctx, () => traceOctagonalThrone(ctx, astrolabe), -(outerRadius + 20));
-  ctx.beginPath();
-  ctx.arc(0, -(outerRadius + 20), SHACKLE_RADIUS, 0, 2 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  traceOctagonalThrone(ctx, astrolabe);
-  ctx.stroke();
-
-  ctx.lineWidth = 0.1;
-  markCentre(ctx, 0, -(outerRadius + 20));
-  // ================ Draw Throne =================
 }
 
 /** Append the SVG segments to the current path. */
@@ -571,9 +535,12 @@ export function buildThrone(ctx: GraphicsContext, astrolabe: Astrolabe, face?: '
   if (!astrolabe.showThrone) return;
   ctx.save();
   const { throneForm, throneDrawing } = astrolabe;
-  if (throneForm === 'octagonal') buildMaterThrone2(ctx, astrolabe);
-  else if (throneForm === 'classic') buildMaterThrone(ctx, astrolabe);
-  else buildCustomThrone(ctx, throneDrawing!, face);
+  if (throneForm === 'octagonal') {
+    drawThrone(ctx, () => traceOctagonalThrone(ctx, astrolabe), -(astrolabe.materRadius + 20), 7);
+  } else if (throneForm === 'classic') {
+    const { trace, shackleY, holeRadius } = classicThrone(ctx, astrolabe);
+    drawThrone(ctx, trace, shackleY, holeRadius);
+  } else buildCustomThrone(ctx, throneDrawing!, face);
   ctx.restore();
 }
 
@@ -582,7 +549,7 @@ export function clipThrone(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   if (!astrolabe.showThrone) return;
   clipOutside(ctx, () => {
     if (astrolabe.throneForm === 'octagonal') traceOctagonalThrone(ctx, astrolabe);
-    else if (astrolabe.throneForm === 'classic') traceClassicThrone(ctx, astrolabe);
+    else if (astrolabe.throneForm === 'classic') classicThrone(ctx, astrolabe).trace();
     else tracePathData(ctx, astrolabe.throneDrawing!.outline);
     ctx.closePath();
   });
