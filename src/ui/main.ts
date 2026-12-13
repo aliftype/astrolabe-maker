@@ -106,10 +106,10 @@ import stepUpIcon from '@tabler/icons/outline/chevron-up.svg?raw';
 import stepDownIcon from '@tabler/icons/outline/chevron-down.svg?raw';
 
 const fonts = new FontFaceSet([
-  new FontFace('Nimbus Roman', await (await fetch(fontUrl)).arrayBuffer()),
-  new FontFace('Noto Sans Symbols', await (await fetch(symbolsFontUrl)).arrayBuffer()),
   new FontFace('Astrolabe', await (await fetch(arabicFontUrl)).arrayBuffer()),
   new FontFace('Astrolabe Single Line', await (await fetch(singleLineFontUrl)).arrayBuffer(), { isSingleLine: true }),
+  new FontFace('Nimbus Roman', await (await fetch(fontUrl)).arrayBuffer()),
+  new FontFace('Noto Sans Symbols', await (await fetch(symbolsFontUrl)).arrayBuffer()),
 ]);
 await initBidi({ module_or_path: bidiUrl });
 await initKashida({ module_or_path: kashidaUrl });

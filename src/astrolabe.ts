@@ -210,14 +210,14 @@ export class Astrolabe {
     ['sixth', 'back-horizontal-shadow-unit-sixth'],
   ] as const;
   static readonly SCALENUMERALSOPTIONS = [
-    ['european', 'inscriptions-scale-numerals-european'],
     ['arabic', 'inscriptions-scale-numerals-arabic'],
+    ['european', 'inscriptions-scale-numerals-european'],
     ['abjad', 'inscriptions-scale-numerals-abjad'],
     ['abjad-single-letters', 'inscriptions-scale-numerals-abjad-single-letters'],
   ] as const;
   static readonly TEXTNUMERALSOPTIONS = [
-    ['european', 'inscriptions-text-numerals-european'],
     ['arabic', 'inscriptions-text-numerals-arabic'],
+    ['european', 'inscriptions-text-numerals-european'],
     ['abjad', 'inscriptions-text-numerals-abjad'],
   ] as const;
   static readonly ABJADVARIANTOPTIONS = [
