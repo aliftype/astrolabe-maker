@@ -35,6 +35,7 @@ import {
   type DrawingPart,
   FONT_CONTROLS,
   type InputControl,
+  LAYER_CONTROLS,
   NUMERALS_CONTROLS,
   PAGES_CONTROLS,
   PARTS_CONTROLS,
@@ -381,7 +382,7 @@ function placeInModel(
       ? [0, Boolean(page.isBack), page.depth]
       : page.backOf && page.backOf === pages[index - 1]?.file
         ? [612 - PAPER_SIZES[astrolabe.paperSize].width - offsets[index - 1], true, 0]
-        : [offsets[index], false, astrolabe.partThickness];
+        : [offsets[index], false, astrolabe.thicknessOf(page.material)];
   return { isBack, depth, toView: (x) => x + shift, fromView: (x) => x - shift };
 }
 
@@ -445,7 +446,7 @@ function render(): void {
   const modelPage: Page | undefined =
     pages.find((page) => 'createModel' in page) ??
     (astrolabe.showIn3D && pages.length
-      ? { file: 'PageParts', createModel: () => pageParts(pages, pageOffsets(pages), astrolabe.partThickness) }
+      ? { file: 'PageParts', createModel: () => pageParts(pages, pageOffsets(pages), astrolabe) }
       : undefined);
   const hasModel = modelPage !== undefined;
   const viewChanged = activeTab === shownTab && hasModel !== hadModel;
@@ -1022,11 +1023,19 @@ function createControl(control: InputControl): HTMLElement {
       max: String(control.max),
       step: control.takesTenths ? '0.1' : '1',
     });
-    field.addEventListener('input', () => {
+    const updateNumber = () => {
       if (!Number.isFinite(field.valueAsNumber)) return;
       const value = control.takesTenths ? Math.round(field.valueAsNumber * 10) / 10 : Math.trunc(field.valueAsNumber);
       control.set(astrolabe, Math.min(Math.max(value, control.min), control.max));
       changed();
+    };
+    field.addEventListener('input', () => {
+      // Let the user type the leading zero of a fraction before enforcing the minimum.
+      if (field.valueAsNumber === 0 && control.min > 0 && control.min < 1) return;
+      updateNumber();
+    });
+    field.addEventListener('change', () => {
+      if (field.validity.rangeUnderflow) updateNumber();
     });
     label.append(text, field);
     inputs.set(control, field);
@@ -1045,6 +1054,8 @@ function createControl(control: InputControl): HTMLElement {
     }
     if (checkbox) {
       const place = Object.assign(document.createElement('div'), { className: 'place' });
+      label.id = `${control.key}Label`;
+      checkbox.setAttribute('aria-describedby', label.id);
       place.append(label, checkbox);
       return place;
     }
@@ -1140,6 +1151,7 @@ signatureTemplate.closest('label')!.after(...SIGNATURE_CONTROLS.map(createContro
 inscriptionLanguage.closest('label')!.after(...NUMERALS_CONTROLS.map(createControl));
 document.querySelector('#numberFonts')!.after(...FONT_CONTROLS.map(createControl));
 document.querySelector('#partsHeading')!.after(...PARTS_CONTROLS.map(createControl));
+document.querySelector('#layerThicknesses')!.append(...LAYER_CONTROLS.map(createControl));
 document.querySelector('#pagesHeading')!.after(...PAGES_CONTROLS.map(createControl));
 
 for (const select of [
@@ -1147,6 +1159,7 @@ for (const select of [
   ...fontFaceTemplate.content.querySelectorAll('select'),
 ])
   select.insertAdjacentHTML('afterend', dropDownIcon);
+for (const summary of document.querySelectorAll('summary')) summary.insertAdjacentHTML('afterbegin', dropDownIcon);
 document.querySelector('#languageMenu')!.insertAdjacentHTML('beforebegin', languageIcon);
 for (const field of document.querySelectorAll<HTMLInputElement>('input[type=number]')) {
   field.after(createStepper(field));

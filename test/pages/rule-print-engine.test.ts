@@ -50,6 +50,26 @@ function reachOf(svg: string, text: string): number {
 }
 
 describe('RulePrintEngine', () => {
+  it('fits the pin to the assembled layers and the sights to the alidade', () => {
+    const a = astrolabeWith({
+      materialThickness: 3,
+      clearance: 0.2,
+      layerThicknesses: { alidade: 2, mater: 4, plate: 1.5, rete: 1, rule: 2.5, washer: 1.2, wedge: 1.8 },
+    });
+    const sight = RulePrintEngine.sightOf(a, true);
+    expect(sight.thickness / MM).to.be.closeTo(2, 1e-9);
+    const uniform = astrolabeWith({ materialThickness: 2, clearance: 0.2 });
+    expect(RulePrintEngine.createAlidadeTemplate(a)).to.equal(RulePrintEngine.createAlidadeTemplate(uniform));
+    expect(RulePrintEngine.createSightParts(fonts, a)).to.deep.equal(RulePrintEngine.createSightParts(fonts, uniform));
+    for (const hasRule of [true, false]) {
+      a.hasRule = hasRule;
+      const { pin } = RulePrintEngine.createPinParts(fonts, a);
+      expect(pin.slotStart / MM).to.be.closeTo(hasRule ? 12.2 : 9.7, 1e-9);
+      expect(pin.slotWidth / MM).to.be.closeTo(2, 1e-9);
+      expect(pin.length / MM).to.be.closeTo(hasRule ? 20.7 : 18.2, 1e-9);
+    }
+  });
+
   it('keeps the pin dimensions and cut sheet unchanged when generating spare plates', () => {
     const a = astrolabeWith({ materialThickness: 3 });
     const originalPin = RulePrintEngine.createPinParts(fonts, a).pin;
@@ -76,6 +96,7 @@ describe('RulePrintEngine', () => {
       [3, false, 15, 23.5],
       [2.7, true, 16.2, 24.7],
       [1.5, false, 7.5, 16],
+      [0.1, true, 0.6, 9.1],
     ];
     for (const [materialThickness, hasRule, slotStart, length] of cases) {
       const a = astrolabeWith({ materialThickness, hasRule, plateMode: 'set', showHorizonPlate: true });

@@ -2,10 +2,10 @@ import { intersect } from 'pathops';
 import { describe, expect, it } from 'vitest';
 
 import { Astrolabe } from '../../src/astrolabe.ts';
-import type { LaserPage } from '../../src/graphics/graphics-context.ts';
+import { type LaserPage, MM } from '../../src/graphics/graphics-context.ts';
 import { previewOutline } from '../../src/graphics/laser.ts';
 import { createAssembledSights, createSightParts } from '../../src/pages/rule-print-engine.ts';
-import { createTabs, previewSvg } from '../../src/ui/pages.ts';
+import { createTabs, pageParts, previewSvg } from '../../src/ui/pages.ts';
 import { loadFonts, loadPathops } from '../helpers.ts';
 
 const fonts = loadFonts();
@@ -21,6 +21,65 @@ function separateSightHoles(): Astrolabe {
 }
 
 describe('assembled and model pages', () => {
+  it.each([true, false])('keeps both faces of each layer flush in the assembled model (rule: %s)', (hasRule) => {
+    const a = new Astrolabe();
+    a.hasRule = hasRule;
+    a.layerThicknesses = { mater: 3, alidade: 2, plate: 1.2, rete: 1, rule: 2.5, washer: 1.3, wedge: 2 };
+    const [front, , model] = createTabs(fonts, a)[0].pages;
+    if (!('createModel' in model)) throw new Error('Missing assembled model');
+    const parts = model.createModel();
+    const position = (layer: number) => parts.find((part) => part.layer === layer)!;
+    const [mater, ring, limb] = parts.filter((part) => part.layer === undefined);
+    const plate = position(1);
+    const rete = position(2);
+    const washer = position(4);
+    const wedge = position(5);
+    expect(mater.thickness).to.equal(3 * MM);
+    expect(position(-1).thickness).to.equal(2 * MM);
+    expect(parts.filter((p) => p.standsAt !== undefined).map((p) => p.thickness)).to.deep.equal([2 * MM, 2 * MM]);
+    for (const [inner, outer] of [
+      [plate, ring],
+      [rete, limb],
+    ]) {
+      expect(inner.base).to.equal(outer.base);
+      expect(inner.thickness).to.equal(outer.thickness);
+    }
+    expect(plate.base).to.equal(mater.thickness);
+    expect(rete.base).to.equal(plate.base + plate.thickness);
+    expect(front.depth).to.be.closeTo(5.2 * MM, 1e-9);
+    if (hasRule) expect(position(3).base).to.equal(front.depth);
+    else expect(position(3)).toBeUndefined();
+    expect(washer.base / MM).to.be.closeTo(hasRule ? 7.7 : 5.2, 1e-9);
+    expect(wedge.base).to.be.closeTo(washer.base + washer.thickness, 1e-9);
+    const [, , slot] = parts.filter((p) => p.layer === -2);
+    expect(slot.base).to.equal(wedge.base);
+  });
+
+  it('uses the chosen thicknesses on the individual 3D pages, including the shared rulers sheet', () => {
+    const a = new Astrolabe();
+    const tabs = createTabs(fonts, a);
+    a.hasRule = true;
+    a.layerThicknesses = { mater: 4, alidade: 2, plate: 1.2, rete: 1, rule: 2.5, washer: 1.3, wedge: 1.6 };
+    const thicknesses = (name: string) => {
+      const pages = tabs.find((tab) => tab.name === name)!.pages;
+      return pageParts(
+        pages,
+        pages.map(() => 0),
+        a,
+      )
+        .filter((part) => part.liesAt === undefined)
+        .map((part) => part.thickness);
+    };
+    expect(thicknesses('tab-front')).to.deep.equal([4 * MM, 1.2 * MM, MM]);
+    expect(thicknesses('tab-back')).to.deep.equal([4 * MM]);
+    expect(thicknesses('tab-plates')).to.deep.equal([1.2 * MM, 1.2 * MM]);
+    expect(thicknesses('tab-rete')).to.deep.equal([MM]);
+    expect(thicknesses('tab-rulers')).to.deep.equal([2 * MM, 2.5 * MM, 1.3 * MM, 1.6 * MM]);
+    a.hasRule = false;
+    a.layerThicknesses.wedge = 2;
+    expect(thicknesses('tab-rulers')).to.deep.equal([2 * MM, 1.3 * MM]);
+  });
+
   it.each([false, true])('darkens only the assembled rete in the 2D preview (fill shapes: %s)', (filled) => {
     const a = new Astrolabe();
     a.fillsShapes = filled;

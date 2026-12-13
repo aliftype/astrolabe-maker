@@ -93,8 +93,6 @@ const PIXELS_PER_POINT = 4;
 const TEXTURE_SIZE = 4096;
 /** Samples per curve on the outline. */
 const CURVE_SEGMENTS = 64;
-/** Thickness left at the bevelled edge. */
-const BEVEL_EDGE = 0.5 * MM;
 /** Front view. */
 const FRONT = new Vector3(0, 0, 1);
 /** Rear view. */
@@ -563,7 +561,8 @@ async function buildPart(part: ModelPart, renderer: WebGLRenderer): Promise<Buil
   const { solids, bevels, needles } = filledShapes(part.shape);
   const strips = bevels.map(({ shape }) => shape);
   const edges = bevels.map(({ edge }) => edge);
-  const depth = part.thickness - BEVEL_EDGE;
+  // Leave 0.5 mm at the bevelled edge, or half the sheet thickness for thin material.
+  const depth = part.thickness - Math.min(0.5 * MM, part.thickness / 2);
   const isFilm = Boolean(part.isFilm);
   const extrude = (of: Shape[]) =>
     new ExtrudeGeometry(of, { depth: part.thickness, bevelEnabled: false, curveSegments: CURVE_SEGMENTS });

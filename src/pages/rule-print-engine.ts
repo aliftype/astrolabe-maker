@@ -21,7 +21,7 @@
 import { intersect } from 'pathops';
 import svgpath from 'svgpath';
 
-import { Astrolabe, type PartDrawing } from '../astrolabe.ts';
+import { Astrolabe, type MaterialLayer, type PartDrawing } from '../astrolabe.ts';
 import { inscriptionText } from '../inscriptions.ts';
 import { toRadians } from '../math/astro-math.ts';
 import type { FontFaceSet } from '../graphics/font.ts';
@@ -108,7 +108,7 @@ function ruleLength(astrolabe: Astrolabe): number {
  * Beyond the reference scale, allow 5 points for the last number, half the slot length and 1 point of clearance.
  */
 export function sightOf(astrolabe: Astrolabe, counterChange: boolean): Sight {
-  const [thickness, clearance] = [astrolabe.partThickness, astrolabe.clearancePoints];
+  const [thickness, clearance] = [astrolabe.thicknessOf('alidade'), astrolabe.clearancePoints];
   const [size, fraction, middle, tab] = counterChange
     ? [50, 0.875, 0, BEVEL_WIDTH + 0.25 + (SIGHT_TAB_WIDTH + clearance) / 2]
     : [25, 0.73, 12.5, 0];
@@ -128,16 +128,15 @@ function sightHoleRadius(astrolabe: Astrolabe, direction: number): number {
  */
 function pinOf(astrolabe: Astrolabe): Pin {
   const diameter = astrolabe.pinDiameter * MM;
-  const thickness = astrolabe.partThickness;
-  // Only one plate fits at a time, including the horizons plate.
-  const slotStart = (5 + Number(astrolabe.hasRule)) * thickness;
+  const rule = astrolabe.hasRule ? astrolabe.thicknessOf('rule') : 0;
+  const slotStart = astrolabe.thicknessOf('alidade') + astrolabe.frontDepth + rule + astrolabe.thicknessOf('washer');
   return {
     diameter,
     headWidth: (diameter * 5) / 3,
     headHeight: diameter / 3,
     length: slotStart + PIN_SLOT_LENGTH + PIN_END_LENGTH,
     slotStart,
-    slotWidth: thickness + astrolabe.clearancePoints,
+    slotWidth: astrolabe.thicknessOf('wedge') + astrolabe.clearancePoints,
   };
 }
 
@@ -438,19 +437,30 @@ export function pinRowStart(pin: Pin): number {
   return -(pin.headHeight + pin.length + pin.headWidth + WEDGE_LENGTH + 2 * PIN_ROW_GAP) / 2;
 }
 
-/** Draws the pin, the washer and the wedge side by side, the washer and the wedge as they are cut. */
-function buildPinParts(ctx: GraphicsContext, astrolabe: Astrolabe): void {
+/** The pin, washer and wedge share a row, even when cut from different sheets. */
+function pinRows(astrolabe: Astrolabe): RulerRow[] {
   const pin = pinOf(astrolabe);
   const pinLength = pin.headHeight + pin.length;
   const left = pinRowStart(pin);
-  ctx.beginPart('Pin', left + pin.headHeight / 2);
-  drawPin(ctx, left, 0, pin);
   const washer = left + pinLength + PIN_ROW_GAP + pin.headWidth / 2;
-  ctx.beginPart('Washer', washer);
-  drawWasher(ctx, washer, 0, pin);
   const wedge = left + pinLength + pin.headWidth + 2 * PIN_ROW_GAP;
-  ctx.beginPart('Wedge', wedge + WEDGE_LENGTH / 2);
-  drawWedge(ctx, wedge, WEDGE_HEIGHT / 2);
+  const pinView = (ctx: GraphicsContext) => {
+    ctx.beginPart('Pin', left + pin.headHeight / 2);
+    drawPin(ctx, left, 0, pin);
+  };
+  const washerView = (ctx: GraphicsContext) => {
+    ctx.beginPart('Washer', washer);
+    drawWasher(ctx, washer, 0, pin);
+  };
+  const wedgeView = (ctx: GraphicsContext) => {
+    ctx.beginPart('Wedge', wedge + WEDGE_LENGTH / 2);
+    drawWedge(ctx, wedge, WEDGE_HEIGHT / 2);
+  };
+  return [
+    ['pin', PIN_ROW, pinView, false],
+    ['washer', PIN_ROW, washerView, false],
+    ['wedge', PIN_ROW, wedgeView, false],
+  ];
 }
 
 /**
@@ -660,21 +670,41 @@ function buildRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolab
   markRule(ctx, fonts, astrolabe);
 }
 
-/**
- * Draws the alidade and the rule
- *
- * @param astrolabe the astrolabe object
- * @returns SVG for the rule and alidade
- */
+type RulerRow = [layer: MaterialLayer | 'pin', ...row: SheetRow];
+
+function rulerRows(fonts: FontFaceSet, astrolabe: Astrolabe): RulerRow[] {
+  const counterChanged = isCounterChanged(astrolabe);
+  const rows: RulerRow[] = [
+    ['alidade', 296, (ctx) => buildAlidade(ctx, fonts, astrolabe, counterChanged)],
+    ['alidade', 368, (ctx) => buildSights(ctx, astrolabe, counterChanged), false],
+  ];
+  if (astrolabe.hasRule) rows.push(['rule', 496, (ctx) => buildRule(ctx, fonts, astrolabe)]);
+  return rows.concat(pinRows(astrolabe));
+}
+
 export const createCombinedSheet = svgPage(drawCombinedSheetPage);
 
 export function drawCombinedSheetPage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
-  return buildSheet(fonts, astrolabe, [
-    [296, (ctx) => buildAlidade(ctx, fonts, astrolabe, isCounterChanged(astrolabe))],
-    [368, (ctx) => buildSights(ctx, astrolabe, isCounterChanged(astrolabe)), false],
-    ...(astrolabe.hasRule ? [[496, (ctx) => buildRule(ctx, fonts, astrolabe)] satisfies SheetRow] : []),
-    [PIN_ROW, (ctx) => buildPinParts(ctx, astrolabe), false],
-  ]);
+  return buildSheet(
+    fonts,
+    astrolabe,
+    rulerRows(fonts, astrolabe).map(([, ...row]) => row),
+  );
+}
+
+/** Extrude each group of equal thickness together. The model draws the pin separately. */
+export function rulerSheetParts(fonts: FontFaceSet, astrolabe: Astrolabe) {
+  const groups = new Map<number, SheetRow[]>();
+  for (const [layer, ...row] of rulerRows(fonts, astrolabe)) {
+    if (layer === 'pin') continue;
+    const thickness = astrolabe.thicknessOf(layer);
+    if (!groups.has(thickness)) groups.set(thickness, []);
+    groups.get(thickness)!.push(row);
+  }
+  return Array.from(groups, ([thickness, rows]) => ({
+    thickness,
+    page: buildSheet(fonts, astrolabe, rows).toSVG(),
+  }));
 }
 
 /** Front view of the rule aligned with the pivot. */
@@ -815,7 +845,7 @@ export function drawAssembledPinFrontPage(fonts: FontFaceSet, astrolabe: Astrola
   const pin = pinOf(astrolabe);
   return buildOnPivot(fonts, astrolabe, (ctx) => {
     drawDisc(ctx, pin.headWidth / 2);
-    drawWedgeInPlace(ctx, pin, astrolabe.partThickness);
+    drawWedgeInPlace(ctx, pin, astrolabe.thicknessOf('wedge'));
     drawDisc(ctx, pin.diameter / 2);
   });
 }
@@ -860,7 +890,7 @@ export function createPinParts(fonts: FontFaceSet, astrolabe: Astrolabe, isOnShe
     }),
     slotLength: PIN_SLOT_LENGTH,
     washer: build((ctx) => drawWasher(ctx, 0, 0, pin)),
-    wedge: build((ctx) => drawWedgeInPlace(ctx, pin, astrolabe.partThickness)),
+    wedge: build((ctx) => drawWedgeInPlace(ctx, pin, astrolabe.thicknessOf('wedge'))),
     wedgeHeight: PIN_SLOT_LENGTH,
   };
 }

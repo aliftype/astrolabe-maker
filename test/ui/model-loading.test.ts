@@ -97,7 +97,7 @@ function previewHarness() {
     shownTab: undefined,
     shownPages: [],
     activeTab: tab('front'),
-    astrolabe: { showIn3D: true, showExploded: false, partThickness: 3 },
+    astrolabe: { showIn3D: true, showExploded: false },
     preview,
     resetRotationButton: { disabled: false },
     document: { createElement: () => new Figure() },

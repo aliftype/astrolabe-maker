@@ -110,10 +110,30 @@ select + svg,
   translate: 0 -50%;
 }
 
-select + svg {
+select + svg,
+summary > svg {
   width: 1.1em;
   height: 1.1em;
   pointer-events: none;
+}
+
+summary {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  cursor: pointer;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+details:not([open]) > summary > svg {
+  rotate: -90deg;
+}
+
+details:not([open]) > summary:dir(rtl) > svg {
+  rotate: 90deg;
 }
 
 .stepper {
@@ -453,6 +473,14 @@ dialog.info h2 {
   margin: 0;
   padding: 0;
   border: none;
+}
+
+.panel #layerThicknesses {
+  margin-block-start: 0.6em;
+}
+
+#partsPanel label > input[type='number'] {
+  width: 6em;
 }
 
 .place {

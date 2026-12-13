@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { Astrolabe } from '../../src/astrolabe.ts';
-import { DRAWING_CONTROLS, INPUT_CONTROLS } from '../../src/ui/controls.ts';
+import { DRAWING_CONTROLS, INPUT_CONTROLS, LAYER_CONTROLS } from '../../src/ui/controls.ts';
 import { PRESET_IDS } from '../../src/ui/presets.ts';
 import {
   applySavedSettings,
@@ -40,6 +40,76 @@ describe('Settings file format', () => {
     expect(signature).to.deep.equal({ ...scale, family: 'signature-numbers' });
     scale.source = 'Nimbus Roman';
     expect(signature.source).to.equal('Astrolabe');
+  });
+
+  it('restores the app sizes without changing independent layer and sight settings', async () => {
+    const preset = await loadPreset('preset-default');
+    const a = new Astrolabe();
+    applySavedSettings(a, {}, preset);
+    const sizes = {
+      pinDiameter: 5,
+      materialThickness: 3,
+      clearance: 0,
+      sheetWidth: 900,
+      rightSightHoleDiameter: 3,
+    };
+    const independent = { layerThicknesses: { plate: 1.2 }, hasSameSightHoles: false, leftSightHoleDiameter: 1.5 };
+    applySettings(a, { ...sizes, ...independent });
+    for (const control of INPUT_CONTROLS) {
+      if (control.kind === 'number' && control.defaultValue !== undefined) control.set(a, control.defaultValue);
+    }
+    expect(collectSavedSettings(a, preset)).to.deep.equal({ preset: preset.id, ...independent });
+  });
+
+  it('keeps only independent layer thicknesses in the file and browser settings', async () => {
+    const a = new Astrolabe();
+    const plate = LAYER_CONTROLS.find(({ key }) => key === 'plate')!;
+    const rete = LAYER_CONTROLS.find(({ key }) => key === 'rete')!;
+    a.materialThickness = 2;
+    plate.sameAs!.set(a, false);
+    expect(plate.get(a)).to.equal(2);
+    plate.set(a, 1.2);
+    a.materialThickness = 3;
+    expect(plate.get(a)).to.equal(1.2);
+    expect(rete.get(a)).to.equal(3);
+
+    const file = readSettingsFile(JSON.parse(JSON.stringify(collectSettings(a))));
+    expect(file.settings.layerThicknesses).to.deep.equal({ plate: 1.2 });
+    const preset = await loadPreset('preset-default');
+    const saved = collectSavedSettings(a, preset);
+    plate.sameAs!.set(a, true);
+    expect(plate.get(a)).to.equal(3);
+    expect(collectSavedSettings(a, preset)).not.to.have.property('layerThicknesses');
+    const restored = new Astrolabe();
+    applySavedSettings(restored, saved, preset);
+    expect(restored.layerThicknesses).to.deep.equal({ plate: 1.2 });
+    applySettings(a, file.settings);
+    expect(plate.get(a)).to.equal(1.2);
+    expect(rete.get(a)).to.equal(3);
+    applySettings(a, readSettingsFile({ settings: { materialThickness: 2.5 } }).settings);
+    expect(plate.get(a)).to.equal(2.5);
+    expect(plate.sameAs!.get(a)).to.equal(true);
+  });
+
+  it('keeps thicknesses below 1 mm when saving and reopening an instrument', async () => {
+    const preset = await loadPreset('preset-default');
+    const a = new Astrolabe();
+    const settings = { materialThickness: 0.4, layerThicknesses: { rete: 0.1, alidade: 0.8 } };
+    applySettings(a, settings);
+    const file = new Astrolabe();
+    applySettings(file, readSettingsFile(collectSettings(a)).settings);
+    const saved = new Astrolabe();
+    applySavedSettings(saved, collectSavedSettings(a, preset), preset);
+    for (const copy of [file, saved]) {
+      expect(copy.materialThickness).to.equal(settings.materialThickness);
+      expect(copy.layerThicknesses).to.deep.equal(settings.layerThicknesses);
+    }
+  });
+
+  it('ignores unknown layers and invalid thicknesses', () => {
+    const a = new Astrolabe();
+    applySettings(a, { layerThicknesses: { mater: 0, plate: 7, rule: '2', alidade: NaN, rete: 1.3, other: 2 } });
+    expect(a.layerThicknesses).to.deep.equal({ rete: 1.3 });
   });
 
   it('saves the same instrument after opening an unversioned or version 1 file', () => {

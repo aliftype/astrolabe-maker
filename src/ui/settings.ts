@@ -1,8 +1,8 @@
-import { Astrolabe, type InscriptionLanguage } from '../astrolabe.ts';
+import { Astrolabe, type InscriptionLanguage, type LayerThicknesses, MATERIAL_LAYERS } from '../astrolabe.ts';
 import type { FontFaceInit } from '../graphics/font.ts';
 import { INSCRIPTION_LANGUAGES } from '../inscriptions.ts';
 import { Location } from '../location.ts';
-import { DRAWING_CONTROLS, type DrawingPart, INPUT_CONTROLS, type InputControl } from './controls.ts';
+import { DRAWING_CONTROLS, type DrawingPart, INPUT_CONTROLS, type InputControl, THICKNESS } from './controls.ts';
 import { PRESET_IDS, type Preset, type PresetId, importPreset, presetFileName } from './presets.ts';
 
 const SETTINGS_FORMAT_VERSION = 1;
@@ -13,7 +13,7 @@ interface SavedPlace {
   location: string;
 }
 
-type SavedValue = string | number | boolean | SavedPlace | SavedPlace[] | FontFaceInit[];
+type SavedValue = string | number | boolean | SavedPlace | SavedPlace[] | FontFaceInit[] | LayerThicknesses;
 
 /** Saved settings contain a preset ID and overrides for its defaults. */
 export type SavedSettings = Record<string, SavedValue>;
@@ -141,6 +141,20 @@ const SETTINGS: Setting[] = [
     },
   },
   ...INPUT_CONTROLS.map(controlSetting),
+  {
+    key: 'layerThicknesses',
+    read: (a) => ({ ...a.layerThicknesses }),
+    write: (a, value) => {
+      if (!isRecord(value)) return;
+      a.layerThicknesses = {};
+      for (const layer of MATERIAL_LAYERS) {
+        const thickness = value[layer];
+        if (typeof thickness === 'number' && thickness >= THICKNESS.min && thickness <= THICKNESS.max) {
+          a.layerThicknesses[layer] = thickness;
+        }
+      }
+    },
+  },
   ...DRAWING_CONTROLS.map((control): Setting => ({
     key: control.part,
     read: (astrolabe) => control.get(astrolabe) || control.getForm(astrolabe),
@@ -178,7 +192,9 @@ export function readSettingsFile(contents: unknown): Pick<Preset, 'settings' | '
       typeof file.data === 'string' &&
       (file.part === undefined || DRAWING_CONTROLS.some(({ part }) => part === file.part)),
   );
-  return { settings: contents.settings, files };
+  // A file with a single thickness applies it to every layer. Presets can omit material settings altogether.
+  const settings = contents.settings;
+  return { settings: 'materialThickness' in settings ? { layerThicknesses: {}, ...settings } : settings, files };
 }
 
 /** Prefix embedded filenames once to avoid collisions with files of the same name. */

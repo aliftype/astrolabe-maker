@@ -18,6 +18,8 @@ import {
   type HourMarkings,
   type LabelDetail,
   type LimbNumbering,
+  MATERIAL_LAYERS,
+  type MaterialLayer,
   type PaperSize,
   type PlateMode,
   type PlateSetBy,
@@ -230,6 +232,40 @@ export const PAGES_CONTROLS: InputControl[] = [
   },
 ];
 
+export const THICKNESS = { kind: 'number', min: 0.1, max: 6, takesTenths: true } as const;
+
+const layerLabels: Record<MaterialLayer, MessageId> = {
+  alidade: 'parts-alidade',
+  mater: 'parts-mater',
+  plate: 'parts-plate',
+  rete: 'parts-rete',
+  rule: 'rulers-rule',
+  washer: 'parts-washer',
+  wedge: 'parts-wedge',
+};
+
+/** Checked layers use the sheet thickness. */
+export const LAYER_CONTROLS: NumberControl[] = MATERIAL_LAYERS.map((layer) => ({
+  ...THICKNESS,
+  key: layer,
+  label: layerLabels[layer],
+  title: layer === 'plate' ? 'parts-plate-tooltip' : undefined,
+  get: (a) => a.layerThicknesses[layer] ?? a.materialThickness,
+  set: (a, value) => (a.layerThicknesses[layer] = value),
+  enabled: (a) => (layer !== 'rule' || a.hasRule) && a.layerThicknesses[layer] !== undefined,
+  sameAs: {
+    kind: 'checkbox',
+    key: layer,
+    title: 'parts-use-material-thickness',
+    enabled: (a) => layer !== 'rule' || a.hasRule,
+    get: (a) => a.layerThicknesses[layer] === undefined,
+    set: (a, same) => {
+      if (same) delete a.layerThicknesses[layer];
+      else a.layerThicknesses[layer] = a.materialThickness;
+    },
+  },
+}));
+
 const defaults = new Astrolabe();
 
 export const PARTS_CONTROLS: NumberControl[] = [
@@ -245,18 +281,6 @@ export const PARTS_CONTROLS: NumberControl[] = [
     defaultValue: defaults.pinDiameter,
     get: (a) => a.pinDiameter,
     set: (a, v) => (a.pinDiameter = v),
-  },
-  {
-    kind: 'number',
-    label: 'parts-material-thickness',
-    // Leave 0.5 mm of material at the bevelled edge.
-    min: 1,
-    max: 6,
-    takesTenths: true,
-    key: 'materialThickness',
-    defaultValue: defaults.materialThickness,
-    get: (a) => a.materialThickness,
-    set: (a, v) => (a.materialThickness = v),
   },
   {
     kind: 'number',
@@ -280,6 +304,14 @@ export const PARTS_CONTROLS: NumberControl[] = [
     defaultValue: defaults.sheetWidth,
     get: (a) => a.sheetWidth,
     set: (a, v) => (a.sheetWidth = v),
+  },
+  {
+    ...THICKNESS,
+    label: 'parts-material-thickness',
+    key: 'materialThickness',
+    defaultValue: defaults.materialThickness,
+    get: (a) => a.materialThickness,
+    set: (a, v) => (a.materialThickness = v),
   },
 ];
 

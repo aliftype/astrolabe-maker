@@ -56,6 +56,11 @@ export type EclipticDivision = (typeof Astrolabe.ECLIPTICDIVISIONOPTIONS)[number
 export type Calendar = (typeof Astrolabe.CALENDAROPTIONS)[number][0];
 export type InscriptionLanguage = 'en' | 'ar';
 
+/** The ring surrounds the plate and the limb surrounds the rete. Each pair forms one layer. */
+export const MATERIAL_LAYERS = ['alidade', 'mater', 'plate', 'rete', 'rule', 'washer', 'wedge'] as const;
+export type MaterialLayer = (typeof MATERIAL_LAYERS)[number];
+export type LayerThicknesses = Partial<Record<MaterialLayer, number>>;
+
 /**
  * Rete paths in points from the centre, with y increasing downwards. Index star name paths by catalogue key or
  * English name.
@@ -562,11 +567,16 @@ export class Astrolabe {
   get pinHoleRadius(): number {
     return ((this.pinDiameter + this.clearance) / 2) * MM;
   }
-  /** Material thickness in millimetres. */
+  /** Default sheet thickness and any exceptions, in millimetres. */
   materialThickness: number;
-  /** Part thickness in points. */
-  get partThickness(): number {
-    return this.materialThickness * MM;
+  layerThicknesses: LayerThicknesses = {};
+  /** The thickness of the sheet used for a layer, in points. */
+  thicknessOf(layer?: MaterialLayer): number {
+    return ((layer && this.layerThicknesses[layer]) ?? this.materialThickness) * MM;
+  }
+  /** Distance from the back of the mater to the face of the rete and limb, in points. */
+  get frontDepth(): number {
+    return this.thicknessOf('mater') + this.thicknessOf('plate') + this.thicknessOf('rete');
   }
   /** Extra width in millimetres for the womb, pin holes, tab slots and wedge slot. */
   clearance: number;
@@ -758,6 +768,7 @@ export class Astrolabe {
   /** Returns a shallow copy with the given settings changed. */
   withSettings(settings: Partial<Astrolabe>): Astrolabe {
     const copy = Object.assign(new Astrolabe(), this);
+    copy.layerThicknesses = { ...this.layerThicknesses };
     // Preserve the stored left size while the holes are linked.
     copy.#leftSightHoleDiameter = this.#leftSightHoleDiameter;
     return Object.assign(copy, settings);
