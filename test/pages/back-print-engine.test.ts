@@ -612,15 +612,15 @@ describe('BackPrintEngine', () => {
       ['صنعه عبد الكريم المصري سنة ', 8, a.backInnerRadius - 24, -1],
       ['خكه', 8, a.backInnerRadius - 24, -1],
     ]);
-    // The words run right of the bottom and the year left of it, in the number face.
+    // The words lie to the right of the lowest point and the year to the left.
     const [[, words, , , wordsAngle], [, year, , , yearAngle]] = calls;
     expect(wordsAngle).to.be.below(Math.PI / 2);
     expect(yearAngle).to.be.above(Math.PI / 2);
-    expect(words.primary.featureSettings).to.not.equal(year.primary.featureSettings);
-    expect(year.primary.featureSettings).to.equal(words.numberFont!.primary.featureSettings);
+    expect(words.primary).to.equal(fontFor(faces, 'signature', 'ar')!.primary);
+    expect(year.primary).to.equal(fontFor(faces, 'signature-numbers', 'ar')!.primary);
   });
 
-  it('keeps an abjad year in sequence in an English signature using the Arabic number font', () => {
+  it('keeps an abjad year in place in a left-to-right signature', () => {
     const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
     const a = new Astrolabe();
     a.signatureNumerals = 'abjad';
@@ -629,37 +629,42 @@ describe('BackPrintEngine', () => {
     const radius = a.backInnerRadius - 24;
     const calls = fillBentText.mock.calls.filter(([, , , , , baselineRadius]) => baselineRadius === radius);
     fillBentText.mockRestore();
-    const yearIndex = calls.findIndex(([, face]) => face.primary.family === 'ar numbers');
-    expect(yearIndex, 'the year is in the Arabic number font').to.be.above(0);
+    const year = a.textNumber(a.signatureDate.year, 'abjad');
+    const yearIndex = calls.findIndex(([, , , text]) => text === year);
+    expect(yearIndex).to.be.above(0);
+    expect(calls[yearIndex][1].primary).to.equal(fontFor(fonts, 'signature-numbers', 'en')!.primary);
     const angles = calls.map(([, , , , angle]) => angle);
     // Angles decrease from left to right along the bottom.
     expect(angles).to.deep.equal([...angles].sort((p, q) => q - p));
   });
 
-  it('uses text or signature features for words and number features for the year', () => {
+  it('uses the signature number font for the abjad day and year even when the words stretch', () => {
     const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
     const a = new Astrolabe();
     a.inscriptionLanguage = 'ar';
     a.signatureNumerals = 'abjad';
     a.userName = 'عبد الكريم المصري';
+    a.signatureTemplates.ar = 'صنعه {الاسم} في {اليوم} {الشهر} سنة {السنة}';
+    a.hasStretchedSignature = true;
+    a.inscriptionFonts.ar.push({ family: 'signature', source: 'Astrolabe', featureSettings: "'ss03'" });
+    setArabicFeatures(a, 'signature-numbers', "'ss02'");
+    vi.spyOn(a, 'signatureDate', 'get').mockReturnValue({ day: 12, month: 'شوال', year: 460 });
     const faces = new FontFaceSet(fonts);
     setInscriptionFonts(faces, a);
-    const text = fontFor(faces, 'serif', 'ar')!;
+    BackPrintEngine.createBack(faces, a);
     const radius = a.backInnerRadius - 24;
-    for (const featureSettings of [text.primary.featureSettings, "'ss03'"]) {
-      if (featureSettings !== text.primary.featureSettings) {
-        a.inscriptionFonts.ar.push({ family: 'signature', source: 'Astrolabe', featureSettings });
-        setInscriptionFonts(faces, a);
-      }
-      fillBentText.mockClear();
-      BackPrintEngine.createBack(faces, a);
-      const [[, words], [, year]] = fillBentText.mock.calls.filter(
-        ([, , , , , baselineRadius]) => baselineRadius === radius,
-      );
-      expect(words.primary.featureSettings).to.equal(featureSettings);
-      expect(year.primary.featureSettings).to.equal(text.numberFont!.primary.featureSettings);
-    }
+    const calls = fillBentText.mock.calls.filter(([, , , , , baselineRadius]) => baselineRadius === radius);
     fillBentText.mockRestore();
+    expect(calls.map(([, face]) => face.primary.featureSettings)).to.deep.equal([
+      "'ss03'",
+      "'ss02'",
+      "'ss03'",
+      "'ss02'",
+    ]);
+    expect(calls[1][3]).to.equal(a.textNumber(12, 'abjad'));
+    expect(calls[3][3]).to.equal(a.textNumber(460, 'abjad'));
+    expect(calls[1][1].primary.variationSettings).to.equal('normal');
+    expect(calls[3][1].primary.variationSettings).to.equal('normal');
   });
 
   it('draws each line of the signature on its own circle', () => {
@@ -702,6 +707,45 @@ describe('BackPrintEngine', () => {
 
     a.textNumerals = 'european';
     expect(BackPrintEngine.createBack(fonts, a)).to.equal(svg);
+  });
+
+  it('uses the signature number font for a date typed into the template', () => {
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'ar';
+    a.signatureNumerals = 'arabic';
+    a.userName = 'عبد الكريم المصري';
+    a.signatureTemplates.ar = '{الاسم} 12/9/1448';
+    const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
+    BackPrintEngine.createBack(fonts, a);
+    const radius = a.backInnerRadius - 24;
+    const runs = fillBentText.mock.calls
+      .filter(([, , , , , baselineRadius]) => baselineRadius === radius)
+      .map(([, face, , text]) => [text, face.primary.family]);
+    fillBentText.mockRestore();
+    expect(runs).to.deep.equal([
+      [a.userName + ' ', 'ar signature'],
+      ['١٢/٩/١٤٤٨', 'ar signature-numbers'],
+    ]);
+  });
+
+  it('keeps the signature date unchanged when the scale font changes', () => {
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'ar';
+    a.userName = 'عبد الكريم المصري';
+    a.signatureNumerals = a.scaleNumerals = 'arabic';
+    vi.spyOn(a, 'signatureDate', 'get').mockReturnValue({ day: 12, month: 'شوال', year: 1448 });
+    const faces = new FontFaceSet(fonts);
+    const render = () => {
+      setInscriptionFonts(faces, a);
+      return BackPrintEngine.createBack(faces, a);
+    };
+    const before = render();
+    setArabicFeatures(a, 'numbers', "'tnum'");
+    const after = render();
+    const year = /<path aria-label="١٤٤٨" [^>]+>/;
+    expect(before).to.match(year);
+    expect(after.match(year)![0]).to.equal(before.match(year)![0]);
+    expect(after).not.to.equal(before);
   });
 
   it('accepts English placeholders in Arabic templates', () => {

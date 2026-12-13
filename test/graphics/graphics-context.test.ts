@@ -294,13 +294,12 @@ describe('GraphicsContext', () => {
     expect(ctx.measureText(text).width).to.equal(width);
   });
 
-  it('draws digits in the number font', () => {
+  it('applies the selected font’s tabular figures to digits in text', () => {
     const data = findFace(fonts, 'Astrolabe')!.data;
     const draw = (featureSettings: string) => {
-      const numberFont = new FontFace('ar numbers', data, { featureSettings });
-      const ctx = new GraphicsContext(new FontFaceSet([new FontFace('ar serif', data), numberFont]));
-      ctx.lang = 'ar';
-      ctx.font = '10px serif';
+      const face = new FontFace('Astrolabe', data, { featureSettings });
+      const ctx = new GraphicsContext(new FontFaceSet([face]));
+      ctx.font = '10px Astrolabe';
       ctx.fillText('ب ١٢', 0, 0);
       return outlines(ctx);
     };

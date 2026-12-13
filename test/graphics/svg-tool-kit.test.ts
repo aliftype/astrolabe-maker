@@ -65,6 +65,18 @@ function expectRigid(original: Point[], bent: Point[]): void {
 }
 
 describe('SVGToolKit', () => {
+  it('uses the same number font on straight and circular scales', () => {
+    const a = new Astrolabe();
+    const ctx = new GraphicsContext(fonts, a);
+    for (const style of ['european', 'arabic', 'abjad'] as const) {
+      a.scaleNumerals = style;
+      const face = fontFor(fonts, 'numbers', style === 'abjad' ? 'ar' : 'en')!;
+      SVGToolKit.drawScaleNumber(ctx, fonts, a, 10, 30, () => expect(ctx.currentFont().primary).to.equal(face.primary));
+      expect(ctx.currentFont().primary).to.equal(fontFor(fonts, 'serif', 'en')!.primary);
+      expect(SVGToolKit.scaleNumberFace(fonts, a).primary).to.equal(face.primary);
+    }
+  });
+
   it('bends circular text whole', () => {
     const text = 'Made by خالد';
     const draw = (paint: (ctx: GraphicsContext) => void) => {

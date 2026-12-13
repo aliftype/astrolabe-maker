@@ -141,7 +141,7 @@ function drawDegreeScale(ctx: GraphicsContext, astrolabe: Astrolabe, scale: Degr
   for (const radius of scale.arcs) quarterArc(ctx, radius);
   for (const [step, from, to] of scale.marks) radialMarks(ctx, step, from, to);
 
-  ctx.font = `${FONT_SIZES.xLarge}px serif`;
+  ctx.font = `${FONT_SIZES.xLarge}px numbers`;
   //Mark degrees
   for (let count = 5; count <= 85; count = count + 5) {
     let text = astrolabe.scaleDigits(count);
@@ -157,7 +157,7 @@ function drawSineScale(ctx: GraphicsContext, astrolabe: Astrolabe, radius: numbe
   // ================ Draw Sine Scale =================
   const interval1 = radius / 60.0;
   const interval5 = radius / 12.0;
-  ctx.font = `${FONT_SIZES.large}px serif`;
+  ctx.font = `${FONT_SIZES.large}px numbers`;
   for (let i = 1; i <= 12; i++) {
     ctx.beginPath();
     ctx.moveTo(interval5 * i, -3);

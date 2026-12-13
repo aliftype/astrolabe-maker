@@ -166,7 +166,7 @@ function buildSaphea(ctx: GraphicsContext, astrolabe: Astrolabe, isRete: boolean
     y = astrolabe.universalLimbRadius / Math.sin(toRadians(30.5));
     r = astrolabe.universalLimbRadius / Math.tan(toRadians(30.5));
     ctx.beginPath();
-    ctx.font = `${FONT_SIZES.medium}px serif`;
+    ctx.font = `${FONT_SIZES.medium}px numbers`;
     // define angles kludge
     const angles = [3.7, 8.0, 12.4, 17.2, 23.0];
     const anglesLeft = [4.4, 8.7, 13.2, 18.2, 23.9];
@@ -182,7 +182,7 @@ function buildSaphea(ctx: GraphicsContext, astrolabe: Astrolabe, isRete: boolean
 
     ctx.rotate(toRadians(-180));
     ctx.beginPath();
-    ctx.font = `${FONT_SIZES.medium}px serif`;
+    ctx.font = `${FONT_SIZES.medium}px numbers`;
     // define angles kludge
     ctx.translate(0, -y);
     SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(6), -270.5, r);
@@ -315,7 +315,7 @@ function labelLimbScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
 
   // Label the degree scale
   const labelRadius = astrolabe.universalLimbRadius + 10;
-  ctx.font = `${FONT_SIZES.medium}px serif`;
+  ctx.font = `${FONT_SIZES.medium}px numbers`;
 
   //Mark degrees
   for (let i = 0; i < 4; i++) {
@@ -488,7 +488,7 @@ export function drawRegulaPage(fonts: FontFaceSet, astrolabe: Astrolabe): Graphi
   //label ticks
   for (let i = 1; i <= 9; i++) {
     x = astrolabe.universalLimbRadius * Math.tan(toRadians((i * 10) / 2.0));
-    ctx.font = `${FONT_SIZES.medium}px serif`;
+    ctx.font = `${FONT_SIZES.medium}px numbers`;
     SVGToolKit.rightJustifyText(ctx, astrolabe.scaleDigits(i * 10), x - 1, 10);
     if (i < 9) {
       // We will do 270 later
@@ -497,7 +497,7 @@ export function drawRegulaPage(fonts: FontFaceSet, astrolabe: Astrolabe): Graphi
   }
   for (let i = 0; i <= 9; i++) {
     x = astrolabe.universalLimbRadius * Math.tan(toRadians((i * 10) / 2.0));
-    ctx.font = `${FONT_SIZES.medium}px serif`;
+    ctx.font = `${FONT_SIZES.medium}px numbers`;
     if (i < 9) {
       // don't need 90
       ctx.fillText(' ' + astrolabe.scaleDigits(180 - i * 10), x, 18);

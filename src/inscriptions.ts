@@ -68,9 +68,9 @@ export function defaultSignatureTemplate(language: InscriptionLanguage): string 
 export const INSCRIPTION_FEATURES: Record<string, string> = { Astrolabe: "'ss01'" };
 
 /**
- * Default features for the numbers of bundled inscription fonts, by family, as in font-feature-settings.
- * Astrolabe: dotless letters (ss01); for abjad numerals, these isolated and final forms: jīm without a tail (ss02),
- * alternate lām (ss05), long mīm (ss06) and yāʾ with its tail turned back (ss07).
+ * Default features for scale and signature numbers. Astrolabe uses dotless letters (ss01) and four abjad variants for
+ * isolated and final letters. These are tailless jīm (ss02), alternate lām (ss05), long mīm (ss06) and yāʾ with a
+ * turned-back tail (ss07).
  */
 export const INSCRIPTION_NUMBER_FEATURES: Record<string, string> = {
   Astrolabe: "'ss01', 'ss02', 'ss05', 'ss06', 'ss07'",
@@ -80,9 +80,9 @@ export const INSCRIPTION_NUMBER_FEATURES: Record<string, string> = {
 export const SINGLE_LINE_FONTS = new Map([['Astrolabe', 'Astrolabe Single Line']]);
 
 /**
- * The default fonts of each inscription language. Drawing code asks for a family: `serif` for text, `numbers` for numbers
- * written as letters and `signature`. The first face of a family is its main font, and the later ones its fallback
- * fonts. With no `signature` face, the signature takes the `serif` faces.
+ * The signature shares the text font (`serif`) by default. Scale labels (`numbers`) and signature numbers
+ * (`signature-numbers`) start with the same settings but can change independently.
+ * The first face of each family is its main font. The rest are fallbacks.
  */
 export const DEFAULT_INSCRIPTION_FONTS: Record<InscriptionLanguage, FontFaceInit[]> = {
   en: [
@@ -90,18 +90,20 @@ export const DEFAULT_INSCRIPTION_FONTS: Record<InscriptionLanguage, FontFaceInit
     { family: 'serif', source: 'Astrolabe', featureSettings: INSCRIPTION_FEATURES.Astrolabe },
     { family: 'serif', source: 'Noto Sans Symbols', featureSettings: 'normal' },
     { family: 'numbers', source: 'Nimbus Roman', featureSettings: 'normal' },
+    { family: 'signature-numbers', source: 'Nimbus Roman', featureSettings: 'normal' },
   ],
   ar: [
     { family: 'serif', source: 'Astrolabe', featureSettings: INSCRIPTION_FEATURES.Astrolabe },
     { family: 'serif', source: 'Nimbus Roman', featureSettings: 'normal' },
     { family: 'serif', source: 'Noto Sans Symbols', featureSettings: 'normal' },
     { family: 'numbers', source: 'Astrolabe', featureSettings: INSCRIPTION_NUMBER_FEATURES.Astrolabe },
+    { family: 'signature-numbers', source: 'Astrolabe', featureSettings: INSCRIPTION_NUMBER_FEATURES.Astrolabe },
   ],
 };
 
 /**
  * Register families such as "ar serif" from the astrolabe's font table. Missing glyphs fall back to the
- * remaining faces in the family, then to the serif faces. Text and signatures use the numbers face for digits.
+ * remaining faces in the family, then to the serif faces.
  * If a saved font is unavailable, use the language's default font. Use single-line versions when enabled.
  */
 export function setInscriptionFonts(fonts: FontFaceSet, astrolabe: Astrolabe): void {
@@ -127,5 +129,6 @@ export function setInscriptionFonts(fonts: FontFaceSet, astrolabe: Astrolabe): v
     addFamily('numbers', entries('numbers'));
     addFamily('serif', [serif]);
     addFamily('signature', signature.length ? signature : [serif]);
+    addFamily('signature-numbers', entries('signature-numbers'));
   }
 }

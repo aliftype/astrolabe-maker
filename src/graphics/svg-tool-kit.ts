@@ -309,9 +309,8 @@ export function drawInsideCircularText(ctx: GraphicsContext, textIn: string, ang
 }
 
 /**
- * Writes a scale number at the given size with the given function, which draws its label. In abjad, the label runs
- * right to left in the Arabic numbers font, aligned on the left like digits. Otherwise it is in digits in the serif
- * font.
+ * Draws a scale number in the numbers font. Abjad labels run right to left in the Arabic font
+ * and keep the same left alignment as decimal labels.
  */
 export function drawScaleNumber(
   ctx: GraphicsContext,
@@ -321,25 +320,18 @@ export function drawScaleNumber(
   n: number,
   draw: (label: string) => void,
 ): void {
-  if (!astrolabe.hasAbjadScales) {
-    ctx.font = `${size}px serif`;
-    draw(astrolabe.scaleNumber(n));
-    return;
-  }
   ctx.save();
-  ctx.lang = 'ar';
+  if (astrolabe.hasAbjadScales) {
+    ctx.lang = 'ar';
+    ctx.direction = 'rtl';
+    ctx.textAlign = 'left';
+  }
   ctx.font = `${size}px numbers`;
-  ctx.direction = 'rtl';
-  ctx.textAlign = 'left';
   draw(astrolabe.scaleNumber(n));
   ctx.restore();
 }
 
-/**
- * Writes a scale number along a circle, centred at the given angle in degrees on the given radius, as outside text
- * (side 1) or inside text (side -1). In abjad, the label is bent in the Arabic numbers font. Otherwise it is in digits
- * in the serif font.
- */
+/** Centre the scale number at the given angle in degrees, facing outwards (1) or inwards (−1). */
 export function drawCircularScaleNumber(
   ctx: GraphicsContext,
   fonts: FontFaceSet,
@@ -354,11 +346,9 @@ export function drawCircularScaleNumber(
   fillBentText(ctx, face, size, astrolabe.scaleNumber(n), toRadians(angle), radius, side);
 }
 
-/** Use the Arabic number font for abjad and the serif font otherwise. */
+/** Abjad scales always use the Arabic numbers font. */
 export function scaleNumberFace(fonts: FontFaceSet, astrolabe: Astrolabe): FontFamily {
-  return astrolabe.hasAbjadScales
-    ? fontFor(fonts, 'numbers', 'ar')!
-    : fontFor(fonts, 'serif', astrolabe.inscriptionLanguage)!;
+  return fontFor(fonts, 'numbers', astrolabe.hasAbjadScales ? 'ar' : astrolabe.inscriptionLanguage)!;
 }
 
 /** call as "x y drawSmallX" */

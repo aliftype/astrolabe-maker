@@ -3,9 +3,45 @@ import { describe, expect, it } from 'vitest';
 import { Astrolabe } from '../../src/astrolabe.ts';
 import { DRAWING_CONTROLS, INPUT_CONTROLS } from '../../src/ui/controls.ts';
 import { PRESET_IDS } from '../../src/ui/presets.ts';
-import { applySettings, collectSettings, loadPreset, readSettingsFile } from '../../src/ui/settings.ts';
+import {
+  applySavedSettings,
+  applySettings,
+  collectSavedSettings,
+  collectSettings,
+  loadPreset,
+  readSettingsFile,
+} from '../../src/ui/settings.ts';
 
 describe('Settings file format', () => {
+  it('saves the signature number font and its fallbacks independently of scale numbers', async () => {
+    const preset = await loadPreset('preset-default');
+    const a = new Astrolabe();
+    applySavedSettings(a, {}, preset);
+    const scale = a.inscriptionFonts.ar.find((face) => face.family === 'numbers')!;
+    const signature = a.inscriptionFonts.ar.find((face) => face.family === 'signature-numbers')!;
+    signature.featureSettings = "'tnum'";
+    a.inscriptionFonts.ar.push({ ...signature, source: 'Nimbus Roman', featureSettings: 'normal' });
+    const saved = new Astrolabe();
+    applySavedSettings(saved, collectSavedSettings(a, preset), preset);
+    const file = new Astrolabe();
+    applySettings(file, readSettingsFile(collectSettings(a)).settings);
+    for (const copy of [saved, file]) {
+      expect(copy.inscriptionFonts.ar).to.deep.equal(a.inscriptionFonts.ar);
+      expect(copy.inscriptionFonts.ar.find((face) => face.family === 'numbers')).to.deep.equal(scale);
+    }
+  });
+
+  it('defaults missing signature number fonts to the saved scale font', () => {
+    const a = new Astrolabe();
+    const fonts = a.inscriptionFonts.ar.filter((face) => face.family !== 'signature-numbers');
+    applySettings(a, { arFonts: fonts });
+    const scale = a.inscriptionFonts.ar.find((face) => face.family === 'numbers')!;
+    const signature = a.inscriptionFonts.ar.find((face) => face.family === 'signature-numbers')!;
+    expect(signature).to.deep.equal({ ...scale, family: 'signature-numbers' });
+    scale.source = 'Nimbus Roman';
+    expect(signature.source).to.equal('Astrolabe');
+  });
+
   it('saves the same instrument after opening an unversioned or version 1 file', () => {
     const settings = {
       scaleNumerals: 'european',
@@ -57,6 +93,15 @@ describe('Settings file format', () => {
 
   it.each(PRESET_IDS)('reads the settings in %s', async (id) => {
     const preset = await loadPreset(id);
+    const a = new Astrolabe();
+    applySavedSettings(a, {}, preset);
+    for (const faces of Object.values(a.inscriptionFonts)) {
+      const scale = faces.find((face) => face.family === 'numbers')!;
+      expect(faces.find((face) => face.family === 'signature-numbers')).to.deep.equal({
+        ...scale,
+        family: 'signature-numbers',
+      });
+    }
     expect(preset.id).to.equal(id);
     expect(preset.settings).to.have.property('signatureNumerals');
     expect(preset.settings).to.include.keys(

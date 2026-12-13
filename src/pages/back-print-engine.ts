@@ -27,10 +27,10 @@ import { InterSect } from '../math/inter-sect.ts';
 import * as ArcsOfTheSigns from './arcs-of-the-signs.ts';
 import * as SineGrid from './sine-grid.ts';
 import { type FontFaceSet, type FontFamily, fontFor } from '../graphics/font.ts';
-import { shapeText } from '../graphics/text-layout.ts';
 import { GraphicsContext, svgPage } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
+import { shapeText } from '../graphics/text-layout.ts';
 import * as ZodiacSigns from '../graphics/zodiac-signs.ts';
 
 /** The Gregorian calendar's month lengths and total days for the selected epoch year. */
@@ -1518,8 +1518,8 @@ function labelDayCells(
  * name is empty.
  *
  * The default templates follow Oxford 50853 and Humfrey Cole's 1574 astrolabe. Accept the name, day, month and year
- * placeholders in either language. Use the signature's numeral style for the day and year. Use the signature's own
- * text features if set.
+ * placeholders in either language. Use the signature's numeral style for the day and year. Use the signature's number
+ * font for those fields and typed digits.
  *
  * @param astrolabe the astrolabe object
  */
@@ -1548,33 +1548,37 @@ function labelBack(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolab
     ...signaturePlaceholders('day').map((text) => [text, dayNumber]),
     ...signaturePlaceholders('year').map((text) => [text, yearNumber]),
   ]);
-  // The parts of each line: its text, with the numbers in it at the odd places.
+  // Keep dates like ١٢/٩/١٤٤٨ together so their digits stay in order in right-to-left text.
+  const digits = /\p{Nd}+(?:[./:٫٬,-]\p{Nd}+)*/u;
+  const numberPattern = new RegExp(
+    `(${placeholderPattern('day')}|${placeholderPattern('year')}|${digits.source})`,
+    'u',
+  );
+  // Odd indices hold numbers, including the day and year when written in abjad.
   const lines = astrolabe.signatureTemplates[astrolabe.inscriptionLanguage]
     .trim()
     .split('\n')
     .map((line) =>
       textValues
         .reduce((text, [pattern, value]) => text.replace(pattern, value), line)
-        .split(new RegExp(`(${placeholderPattern('day')}|${placeholderPattern('year')})`))
-        .map((part, i) => (i % 2 ? numberValues[part] : formatDigits(part, signatureNumerals))),
+        .split(numberPattern)
+        .map((part, i) => (i % 2 ? (numberValues[part] ?? formatDigits(part, signatureNumerals)) : part)),
     );
   /** Space the signature baselines 1.25 em apart. */
   const lineRadius = (i: number) => radius - 1.25 * size * (lines.length - 1 - i);
 
   const language = astrolabe.inscriptionLanguage;
   const isRtl = astrolabe.hasArabicScript;
-  const words = fontFor(fonts, 'signature', language)!;
-  // Always use the Arabic number font for abjad.
-  const numbersLanguage = signatureNumerals === 'abjad' ? 'ar' : language;
-  const numbers = fontFor(fonts, 'numbers', numbersLanguage)!;
+  const signature = fontFor(fonts, 'signature', language)!;
+  const numberFont = fontFor(fonts, 'signature-numbers', language)!;
   // The lines end on the same radii, where the tops of the first line's letters stay below the shadow squares.
   const halfAngle = Math.acos(Math.min(1, shadowSquareSide(astrolabe) / (lineRadius(0) - size)));
   lines.forEach((parts, line) => {
     const baselineRadius = lineRadius(line);
-    /** Returns the runs of the line: its words, as given, in the given face, and its numbers in the number face. */
+    /** Only the words stretch to fill the arc. */
     const runsIn = (texts: string[], face: FontFamily) =>
       parts
-        .map((part, i) => (i % 2 ? { text: part, face: numbers } : { text: texts[i / 2], face }))
+        .map((part, i) => (i % 2 ? { text: part, face: numberFont } : { text: texts[i / 2], face }))
         .filter(({ text }) => text);
     const lineWidth = (texts: string[], face: FontFamily) =>
       runsIn(texts, face).reduce((sum, run) => sum + shapeText(run.face, run.text, size).width, 0);
@@ -1582,7 +1586,9 @@ function labelBack(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolab
     const space = 2 * baselineRadius * halfAngle - 6;
     const texts = parts.filter((_, i) => i % 2 === 0);
     const stretched =
-      isRtl && astrolabe.hasStretchedSignature ? stretchWithin(words, texts, lineWidth, space) : { texts, face: words };
+      isRtl && astrolabe.hasStretchedSignature
+        ? stretchWithin(signature, texts, lineWidth, space)
+        : { texts, face: signature };
     const runs = runsIn(stretched.texts, stretched.face);
     // Lay the runs out from the start of the line, centred at the bottom.
     const widths = runs.map(({ text, face }) => shapeText(face, text, size).width);

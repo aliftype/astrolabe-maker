@@ -150,21 +150,9 @@ function shapeGlyphs(font: FontFamily, text: string, { direction, lang }: TextCo
       });
     }
     if (isRtl) parts.reverse();
-    for (const part of parts) glyphs.push(...shapeDigitsApart(part, font));
+    for (const part of parts) glyphs.push(...shapeRun(part, font.primary, font.fallbacks, 0));
   }
   return glyphs;
-}
-
-/** Use the number font for runs of decimal digits. */
-function shapeDigitsApart(run: TextRun, font: FontFamily): ShapedGlyph[] {
-  const { numberFont } = font;
-  if (!numberFont) return shapeRun(run, font.primary, font.fallbacks, 0);
-  const parts = [...run.text.slice(run.start, run.end).matchAll(/\p{Nd}+|\P{Nd}+/gu)].map((part) => {
-    const start = run.start + part.index;
-    const selected = /\p{Nd}/u.test(part[0]) ? numberFont : font;
-    return shapeRun({ ...run, start, end: start + part[0].length }, selected.primary, selected.fallbacks, 0);
-  });
-  return (run.isRtl ? parts.reverse() : parts).flat();
 }
 
 /**

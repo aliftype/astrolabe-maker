@@ -194,29 +194,9 @@ describe('ShapedText', () => {
     expect(shapeText(elongated, 'بـا', 10).width).to.be.greaterThan(shapeText(arabic, 'بـا', 10).width);
   });
 
-  it('uses the number font for digit runs and the text font elsewhere', () => {
-    const numberFont = {
-      primary: new FontFace('Astrolabe', arabic.primary.data, { featureSettings: "'tnum'" }),
-      fallbacks: [],
-    };
-    const face = {
-      primary: new FontFace('Astrolabe', arabic.primary.data, { featureSettings: "'ss01'" }),
-      fallbacks: [],
-      numberFont,
-    };
-    expect(shapeText(face, 'ب', 750).inkBox().bottom, 'dotless').to.equal(0);
-    expect(shapeText(face, '١٢', 10).glyphs(), 'digits with tnum').to.deep.equal(
-      shapeText(numberFont, '١٢', 10).glyphs(),
-    );
-    expect(shapeText(numberFont, '١٢', 10).glyphs(), 'tnum changes them').not.to.deep.equal(
-      shapeText(arabic, '١٢', 10).glyphs(),
-    );
-  });
-
   it('keeps the digits of a run in visual order', () => {
-    const face = { ...font, numberFont: font };
     const clusters = (text: string) =>
-      shapeText(face, text, 10)
+      shapeText(font, text, 10)
         .glyphs()
         .map(({ cluster }) => cluster);
     expect(clusters('A12B'), 'left to right').to.deep.equal([0, 1, 2, 3]);

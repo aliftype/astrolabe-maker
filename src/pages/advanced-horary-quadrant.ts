@@ -108,7 +108,7 @@ function drawShadowSquare(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.strokeStyle = ctx.fillStyle = '#000000';
 
   // mark 6 line
-  ctx.font = `${FONT_SIZES.large}px serif`;
+  ctx.font = `${FONT_SIZES.large}px numbers`;
   ctx.fillText(astrolabe.scaleDigits(6), shadowSide / 2.0 - 17, shadowSide - 15);
   ctx.fillText(astrolabe.scaleDigits(6), shadowSide - 20, shadowSide / 2.0 - 12);
 
@@ -125,7 +125,7 @@ function drawShadowSquare(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // mark 45 line
   ctx.lineTo(shadowSide, shadowSide); // 45 line
   ctx.stroke();
-  ctx.font = `${FONT_SIZES.large}px serif`;
+  ctx.font = `${FONT_SIZES.large}px numbers`;
   ctx.fillText(astrolabe.scaleDigits(12), shadowSide - 31, shadowSide - 15);
 
   // =============== End Right Shadow Square =================
@@ -203,7 +203,7 @@ function drawDegreeScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.rotate(toRadians(-90));
 
   //Mark degrees
-  ctx.font = `${FONT_SIZES.medium}px serif`;
+  ctx.font = `${FONT_SIZES.medium}px numbers`;
   for (let count = 1; count <= 9; count++) {
     SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(count * 10), -(-90 + count * 10 - 0.75), 502);
   }
@@ -245,7 +245,7 @@ function drawCotangentScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
       i === 44 ||
       i === 48
     ) {
-      ctx.font = `${FONT_SIZES.medium}px serif`;
+      ctx.font = `${FONT_SIZES.medium}px numbers`;
       SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(i), 0, cotangentRadius + 13);
     }
     ctx.rotate(toRadians(angle));
@@ -504,7 +504,7 @@ function drawUnequalHours(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   }
 
   //Mark unequal hours
-  ctx.font = `${FONT_SIZES.medium}px serif`;
+  ctx.font = `${FONT_SIZES.medium}px numbers`;
   for (let count = 1; count <= 5; count++) {
     SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(count), -(-90 + count * 15 + 0.5), 398);
   }
@@ -531,7 +531,7 @@ function drawSineScale(ctx: GraphicsContext, astrolabe: Astrolabe): void {
     if (i === 10 || i === 20 || i === 30 || i === 40 || i === 50 || i === 60 || i === 70 || i === 80 || i === 90) {
       ctx.lineTo(interval * i, -15);
       ctx.stroke();
-      ctx.font = `${FONT_SIZES.medium}px serif`;
+      ctx.font = `${FONT_SIZES.medium}px numbers`;
       SVGToolKit.centerText(ctx, astrolabe.scaleDigits(i), interval * i, -7);
     } else {
       ctx.lineTo(interval * i, -5);

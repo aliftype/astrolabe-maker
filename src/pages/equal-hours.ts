@@ -205,7 +205,7 @@ function drawScales(ctx: GraphicsContext, astrolabe: Astrolabe, isColor: boolean
   ctx.rotate(toRadians(-90));
 
   //Mark degrees
-  ctx.font = `${FONT_SIZES.large}px serif`;
+  ctx.font = `${FONT_SIZES.large}px numbers`;
   for (count = 1; count <= 9; count++) {
     if (count === 9) {
       // 90 is offset
@@ -282,7 +282,7 @@ function drawHourLines(ctx: GraphicsContext, astrolabe: Astrolabe, isColor: bool
     count = 7;
   }
 
-  ctx.font = `${FONT_SIZES.large}px serif`;
+  ctx.font = `${FONT_SIZES.large}px numbers`;
   for (let i = 1; i < count; i++) {
     // get angles for each arc
     const solarAltitude1 = toDegrees(
@@ -440,6 +440,7 @@ function labelBackGrid(ctx: GraphicsContext, astrolabe: Astrolabe, isColor: bool
   ctx.rotate(toRadians(-90));
 
   // add days
+  ctx.font = `${FONT_SIZES.large}px numbers`;
   const interval = 90.0 / 31.0;
   for (let count = 1; count <= 31; count++) {
     SVGToolKit.drawInsideCircularText(
@@ -594,7 +595,7 @@ function drawMedallion(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // label year
   // Label year
   ctx.rotate(toRadians(90));
-  ctx.font = `${FONT_SIZES.xLarge}px serif`;
+  ctx.font = `${FONT_SIZES.xLarge}px numbers`;
   ctx.fillText(astrolabe.scaleDigits(year), -170, 6);
   ctx.beginPath();
   ctx.moveTo(-175, 10);

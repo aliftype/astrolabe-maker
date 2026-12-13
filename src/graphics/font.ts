@@ -160,17 +160,13 @@ export function findFace(fonts: FontFaceSet, family: string): FontFace | undefin
 export interface FontFamily {
   readonly primary: FontFace;
   readonly fallbacks: readonly FontFace[];
-  readonly numberFont?: FontFamily;
 }
 
 export function fontFor(fonts: FontFaceSet, family: string, language?: string): FontFamily | undefined {
   const matches = (name: string) => [...fonts].filter((face) => face.family === name);
   const localized = language ? matches(`${language} ${family}`) : [];
   const [primary, ...fallbacks] = localized.length ? localized : matches(family);
-  if (!primary) return undefined;
-  const match = /^(\w+) (serif|signature)$/.exec(primary.family);
-  const numberFont = match ? fontFor(fonts, 'numbers', match[1]) : undefined;
-  return { primary, fallbacks, numberFont };
+  return primary && { primary, fallbacks };
 }
 
 /** Vary the primary face without changing the fallback order. */
@@ -179,6 +175,5 @@ export function withVariations(font: FontFamily, variationSettings: string): Fon
   return {
     primary: new FontFace(family, data, { featureSettings, variationSettings, isSingleLine }),
     fallbacks: font.fallbacks,
-    numberFont: font.numberFont,
   };
 }

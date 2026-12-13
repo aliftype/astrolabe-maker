@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { Astrolabe, type DegreeScaleType, type TextNumerals } from '../../src/astrolabe.ts';
 import { FontFaceSet, findFace, fontFor, withVariations } from '../../src/graphics/font.ts';
-import { shapeText } from '../../src/graphics/text-layout.ts';
 import { GraphicsContext, MM } from '../../src/graphics/graphics-context.ts';
+import { shapeText } from '../../src/graphics/text-layout.ts';
 import { setInscriptionFonts } from '../../src/inscriptions.ts';
 import { insertKashida } from '../../src/kashida.ts';
 import { Location } from '../../src/location.ts';
@@ -1091,27 +1091,28 @@ describe('FrontPrintEngine', () => {
     for (const key of kept) expect(dotted.get(key), key).to.deep.equal(dotless.get(key));
   });
 
-  it('uses the selected text and number features for Arabic inscriptions', () => {
+  it('uses the text font for the whole Arabic inscription and the number font for the scales', () => {
     const a = arabicAstrolabe();
     const faces = new FontFaceSet(fonts);
     const [, latitudeText] = FrontPrintEngine.detailedPlateInscription(a)
       .flat()
       .find(([word]) => word === 'عرض')!;
-    /** Returns the feature settings of the face that draws the given text. */
-    const featureSettings = (placedText: string) => {
+    const checkFonts = (textFeatures: string, numberFeatures: string) => {
       setInscriptionFonts(faces, a);
       const texts = drawnTexts(() => FrontPrintEngine.createPlate(faces, a));
-      return texts.find(({ text }) => text.replaceAll('ـ', '') === placedText)!.face.primary.featureSettings;
+      const features = (label: string) =>
+        texts.find(({ text }) => text.replaceAll('ـ', '') === label)!.face.primary.featureSettings;
+      expect(features('عرض')).to.equal(textFeatures);
+      expect(features(latitudeText)).to.equal(textFeatures);
+      expect(features(a.scaleNumber(90))).to.equal(numberFeatures);
     };
-    expect(featureSettings('عرض'), 'dotless by default').to.equal("'ss01'");
-    expect(featureSettings(latitudeText), 'abjad numbers').to.equal("'ss01', 'ss02', 'ss05', 'ss06', 'ss07'");
+    checkFonts("'ss01'", "'ss01', 'ss02', 'ss05', 'ss06', 'ss07'");
     setArabicFeatures(a, 'serif', "'ss02', 'ss06', 'ss07'");
     setArabicFeatures(a, 'numbers', "'ss07'");
-    expect(featureSettings('عرض')).to.equal("'ss02', 'ss06', 'ss07'");
-    expect(featureSettings(latitudeText)).to.equal("'ss07'");
+    checkFonts("'ss02', 'ss06', 'ss07'", "'ss07'");
   });
 
-  it('uses the selected inscription font for all text', () => {
+  it('uses the inscription language to select both text and number fonts', () => {
     const a = new Astrolabe();
     a.degreeScaleType = '0-360';
     const faces = new FontFaceSet(fonts);
@@ -1124,15 +1125,13 @@ describe('FrontPrintEngine', () => {
       });
     };
     const { data } = fontFor(fonts, 'Astrolabe')!.primary;
-    // Apply the Arabic font to the limb's Roman numerals and degree labels too.
     a.inscriptionLanguage = 'ar';
     a.plateLabels = 'detailed';
     const arabicFront = renderFront();
-    for (const label of [/^[IVX]+$/, /^\d+$/]) {
-      expect(arabicFront.find(({ text }) => label.test(text))!.face.primary.data === data, String(label)).to.equal(
-        true,
-      );
-    }
+    const family = (pattern: RegExp) => arabicFront.find(({ text }) => pattern.test(text))!.face.primary.family;
+    expect(family(/^[IVX]+$/)).to.equal('ar serif');
+    expect(family(/^\d+$/)).to.equal('ar numbers');
+    expect(family(/°/)).to.equal('ar serif');
     a.inscriptionLanguage = 'en';
     expect(renderFront().some(({ face }) => face.primary.data === data)).to.equal(false);
   });

@@ -220,6 +220,7 @@ const inscriptionLanguage = document.querySelector<HTMLSelectElement>('#inscript
 const fontFaceTemplate = document.querySelector<HTMLTemplateElement>('#fontFace')!;
 const fontFile = document.querySelector<HTMLInputElement>('#fontFile')!;
 const signatureFonts = document.querySelector<HTMLFieldSetElement>('#signatureFonts')!;
+const signatureNumberFonts = document.querySelector<HTMLFieldSetElement>('#signatureNumberFonts')!;
 /** Let the signature use the text font. */
 const signatureFontsText = localize(
   Object.assign(document.createElement('input'), { type: 'checkbox' }),
@@ -1298,6 +1299,13 @@ const FONT_LISTS = [
     tooltip: 'signature-font-tooltip',
     features: INSCRIPTION_FEATURES,
   },
+  {
+    family: 'signature-numbers',
+    fields: signatureNumberFonts,
+    label: 'inscriptions-number-font',
+    tooltip: undefined,
+    features: INSCRIPTION_NUMBER_FEATURES,
+  },
 ] as const;
 type FontList = (typeof FONT_LISTS)[number];
 
@@ -1329,7 +1337,7 @@ function createFontFields(face: FontFaceInit, list: FontList, isMain: boolean): 
   const label = fields.querySelector('label')!;
   const select = label.querySelector('select')!;
   if (isMain) {
-    localize(label, list.tooltip);
+    if (list.tooltip) localize(label, list.tooltip);
     localize(label.querySelector('span')!, list.label);
   } else {
     localize(select, 'inscriptions-fallback-font');
@@ -1384,9 +1392,10 @@ function setFontSource(face: FontFaceInit, list: FontList, source: string): void
   changed();
 }
 
-/** Returns the features of a font that HarfBuzz does not enable by default. */
+/** Returns the features that HarfBuzz does not enable by default. */
 function fontFeatures(source: string): { tag: string; name?: string }[] {
-  return (findFace(fonts, source)?.features(interfaceLanguage()) ?? []).filter(({ tag }) => !DEFAULT_FEATURES.has(tag));
+  const features = findFace(fonts, source)?.features(interfaceLanguage()) ?? [];
+  return features.filter(({ tag }) => !DEFAULT_FEATURES.has(tag));
 }
 
 /** Encode checked features as a CSS font-feature-settings value. */

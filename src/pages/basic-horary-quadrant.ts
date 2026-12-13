@@ -105,7 +105,7 @@ function buildShadowSquare(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.closePath();
   ctx.fillPart();
   ctx.strokeStyle = ctx.fillStyle = '#000000';
-  ctx.font = `${FONT_SIZES.xSmall}px serif`;
+  ctx.font = `${FONT_SIZES.xSmall}px numbers`;
 
   // mark 6 line
   ctx.fillText(astrolabe.scaleDigits(6), shadowSide / 2.0 - 8, shadowSide - 7);
@@ -123,7 +123,7 @@ function buildShadowSquare(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // mark 45 line
   ctx.lineTo(shadowSide, shadowSide); // 45 line
   ctx.stroke();
-  ctx.font = `${FONT_SIZES.xSmall}px serif`;
+  ctx.font = `${FONT_SIZES.xSmall}px numbers`;
   ctx.fillText(astrolabe.scaleDigits(12), shadowSide - 16, shadowSide - 7);
 
   // =============== End Right Shadow Square =================
@@ -206,7 +206,7 @@ export function drawQuadrantPage(fonts: FontFaceSet, astrolabe: Astrolabe): Grap
   ctx.rotate(toRadians(-90));
 
   //Mark degrees
-  ctx.font = `${FONT_SIZES.xSmall}px serif`;
+  ctx.font = `${FONT_SIZES.xSmall}px numbers`;
   for (count = 1; count <= 9; count++) {
     SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(count * 10), -(-90 + count * 10 - 0.5), 392);
   }
@@ -229,7 +229,7 @@ export function drawQuadrantPage(fonts: FontFaceSet, astrolabe: Astrolabe): Grap
   }
 
   //Mark unequal hours
-  ctx.font = `${FONT_SIZES.xSmall}px serif`;
+  ctx.font = `${FONT_SIZES.xSmall}px numbers`;
   for (count = 1; count <= 5; count++) {
     SVGToolKit.drawInsideCircularText(ctx, astrolabe.scaleDigits(count), -(-90 + count * 15 + 0.5), 380);
   }

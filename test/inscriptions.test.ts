@@ -94,10 +94,24 @@ describe('setInscriptionFonts', () => {
     expect(fontFor(faces, 'serif', 'en')!.primary.data === nimbus).to.equal(true);
   });
 
-  it('writes the digits of the text and the signature in the numbers face', () => {
-    const faces = facesOf();
-    expect(fontFor(faces, 'serif', 'ar')!.numberFont!.primary).to.equal(fontFor(faces, 'numbers', 'ar')!.primary);
-    expect(fontFor(faces, 'signature', 'ar')!.numberFont!.primary).to.equal(fontFor(faces, 'numbers', 'ar')!.primary);
+  it('applies tabular figures independently to text, scale labels, signature text and signature numbers', () => {
+    const families = ['serif', 'numbers', 'signature', 'signature-numbers'];
+    for (const selected of families) {
+      const faces = facesOf((a) => {
+        a.inscriptionFonts.ar.push({ family: 'signature', source: 'Astrolabe', featureSettings: 'normal' });
+        a.inscriptionFonts.ar.find(({ family }) => family === selected)!.featureSettings = "'tnum'";
+      });
+      for (const family of families) {
+        const face = fontFor(faces, family, 'ar')!;
+        for (const [ten, twenty] of [
+          ['١٠', '٢٠'],
+          ['10', '20'],
+        ]) {
+          const equalWidths = shapeText(face, ten, 12).width === shapeText(face, twenty, 12).width;
+          expect(equalWidths, family).to.equal(family === selected);
+        }
+      }
+    }
   });
 
   it('defaults the signature to the serif font', () => {
@@ -138,6 +152,7 @@ describe('setInscriptionFonts', () => {
     expect(serif.primary.data === findFace(fonts, 'Astrolabe Single Line')!.data, 'main font').to.equal(true);
     expect(serif.primary.isSingleLine).to.equal(true);
     expect(fontFor(faces, 'numbers', 'ar')!.primary.isSingleLine).to.equal(true);
+    expect(fontFor(faces, 'signature-numbers', 'ar')!.primary.isSingleLine).to.equal(true);
     // Nimbus Roman and Noto Sans Symbols have no single-line version.
     expect(serif.fallbacks.map(({ isSingleLine }) => isSingleLine)).to.deep.equal([false, false]);
   });

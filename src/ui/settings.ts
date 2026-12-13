@@ -99,8 +99,15 @@ const SETTINGS: Setting[] = [
       key: `${language}Fonts`,
       read: (astrolabe) => astrolabe.inscriptionFonts[language],
       write: (astrolabe, value) => {
-        // Give each astrolabe an independent copy of its font settings.
-        if (isFontList(value)) astrolabe.inscriptionFonts[language] = structuredClone(value);
+        if (!isFontList(value)) return;
+        const faces = structuredClone(value);
+        // Older settings have only one number font. Copy it once so the two lists can change independently.
+        if (!faces.some(({ family }) => family === 'signature-numbers')) {
+          for (const face of faces.filter(({ family }) => family === 'numbers')) {
+            faces.push({ ...face, family: 'signature-numbers' });
+          }
+        }
+        astrolabe.inscriptionFonts[language] = faces;
       },
     },
     {

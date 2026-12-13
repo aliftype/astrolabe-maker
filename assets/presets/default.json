@@ -5,7 +5,12 @@
       { "family": "serif", "source": "Astrolabe", "featureSettings": "'ss01'" },
       { "family": "serif", "source": "Nimbus Roman", "featureSettings": "normal" },
       { "family": "serif", "source": "Noto Sans Symbols", "featureSettings": "normal" },
-      { "family": "numbers", "source": "Astrolabe", "featureSettings": "'ss01', 'ss02', 'ss05', 'ss06', 'ss07'" }
+      { "family": "numbers", "source": "Astrolabe", "featureSettings": "'ss01', 'ss02', 'ss05', 'ss06', 'ss07'" },
+      {
+        "family": "signature-numbers",
+        "source": "Astrolabe",
+        "featureSettings": "'ss01', 'ss02', 'ss05', 'ss06', 'ss07'"
+      }
     ],
     "scaleNumerals": "abjad-single-letters",
     "textNumerals": "abjad",

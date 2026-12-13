@@ -480,7 +480,7 @@ function markRule(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe
     ctx.stroke();
     if (label && isSigned) {
       ctx.beginPath();
-      ctx.font = `${FONT_SIZES.small}px serif`;
+      ctx.font = `${FONT_SIZES.small}px numbers`;
       if (astrolabe.location.latHemisphere === 'S') {
         labelNum = -i; //invert scale if southern Hemisphere
       } else {
@@ -560,7 +560,7 @@ function buildAlidade(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astro
         if (label) {
           //todo, southern herishere?
           ctx.beginPath();
-          ctx.font = `${FONT_SIZES.small}px serif`;
+          ctx.font = `${FONT_SIZES.small}px numbers`;
           ctx.fillText(' ' + astrolabe.scaleDigits(i), r - 5, -10);
         }
       } else {
@@ -572,7 +572,7 @@ function buildAlidade(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astro
         if (label) {
           //todo, southern herishere?
           ctx.beginPath();
-          ctx.font = `${FONT_SIZES.small}px serif`;
+          ctx.font = `${FONT_SIZES.small}px numbers`;
           ctx.fillText(' ' + astrolabe.scaleDigits(i), r - 5, 10);
         }
       }
@@ -606,7 +606,7 @@ function buildAlidade(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astro
 
       if (label && !astrolabe.hasAbjadScales) {
         ctx.beginPath();
-        ctx.font = `${FONT_SIZES.small}px serif`;
+        ctx.font = `${FONT_SIZES.small}px numbers`;
         ctx.fillText(' ' + astrolabe.scaleDigits(i), -(r + 5), 15);
       } else if (label && i > 0) {
         // Start at one in abjad, as on Oxford 37148.
