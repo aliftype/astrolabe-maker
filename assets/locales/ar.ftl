@@ -17,7 +17,6 @@ menu-file-print-current = اطبع المنظور الحالي
 menu-presets = أسطرلابات جاهزة
 menu-help = مساعدة
 menu-help-about = عن البرنامج
-menu-help-assembly = تعليمات التركيب
 menu-model =
     .title = اعرض مجسمًا بالأبعاد الثلاثة، لتديره وتحركه وتكبّره
 menu-theme-auto =

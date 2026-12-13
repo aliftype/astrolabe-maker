@@ -22,7 +22,6 @@ menu-file-print-current = Print current view
 menu-presets = Predefined Astrolabes
 menu-help = Help
 menu-help-about = About
-menu-help-assembly = Assembly Instructions
 menu-model =
     .title = Show a 3D model that you can rotate, move and zoom
 # The theme button shows the current theme; each click goes on to the next.

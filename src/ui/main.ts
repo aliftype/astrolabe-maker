@@ -76,7 +76,6 @@ import singleLineFontUrl from '../../assets/fonts/astrolabe/AstrolabeSingleLine.
 import bidiUrl from 'bidi/bidi_bg.wasm?url';
 import pathopsUrl from 'pathops/pathops_bg.wasm?url';
 import kashidaUrl from 'raqim-kashida/kashida_bg.wasm?url';
-import assemblyUrl from '../../assets/reference/Astrolabe_assembly.pdf?url';
 import citiesUrl from '../../assets/data/cities.json?url';
 import partsIcon from '@tabler/icons/outline/settings.svg?raw';
 import inscriptionsIcon from '@tabler/icons/outline/align-center.svg?raw';
@@ -2035,10 +2034,7 @@ settingsFile.addEventListener('change', async () => {
 });
 const aboutDialog = document.querySelector<HTMLDialogElement>('#about')!;
 localize(aboutDialog.querySelector('[data-l10n-id=dialog-version]')!, 'dialog-version', { version });
-onMenuChoice(document.querySelector('#helpMenu')!, (item) => {
-  if (item === 'assembly') Object.assign(document.createElement('a'), { href: assemblyUrl, download: '' }).click();
-  else aboutDialog.showModal();
-});
+onMenuChoice(document.querySelector('#helpMenu')!, () => aboutDialog.showModal());
 
 const TOOLBAR_ICONS: Record<string, string> = {
   export: saveIcon,

@@ -13,7 +13,6 @@ export type MessageId =
   | 'menu-presets'
   | 'menu-help'
   | 'menu-help-about'
-  | 'menu-help-assembly'
   | 'menu-model'
   | 'menu-theme-auto'
   | 'menu-theme-light'
