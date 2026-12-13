@@ -20,7 +20,7 @@
 
 import { type AbjadForm, type AbjadVariant, abjad, abjadOnScale } from './abjad.ts';
 import type { FontFaceInit } from './graphics/font.ts';
-import { MM } from './graphics/graphics-context.ts';
+import { MM, PAPER_SIZES, paperDimensions } from './graphics/graphics-context.ts';
 import type { InscriptionMessages } from './inscription-messages.ts';
 import { DEFAULT_INSCRIPTION_FONTS, defaultSignatureTemplate, formatDigits, inscriptionText } from './inscriptions.ts';
 import { Location } from './location.ts';
@@ -61,6 +61,8 @@ export const MATERIAL_LAYERS = ['alidade', 'mater', 'plate', 'rete', 'rule', 'wa
 export type MaterialLayer = (typeof MATERIAL_LAYERS)[number];
 export type LayerThicknesses = Partial<Record<MaterialLayer, number>>;
 
+const DEFAULT_CLEARANCE = 0.5;
+
 /**
  * Rete paths in points from the centre, with y increasing downwards. Index star name paths by catalogue key or
  * English name.
@@ -78,6 +80,8 @@ export interface PartDrawing {
   outline: string;
   engravedAreas: string;
   engravedLines: string[];
+  /** Furthest reach of the outline from the pivot on each axis, in drawing points. */
+  extent?: { x: number; y: number };
 }
 
 /** Abjad form for each scale numbering style. */
@@ -559,8 +563,24 @@ export class Astrolabe {
   /** show Equation of Time scale */
   showEquationOfTime: boolean;
 
-  /** print registation marks for assembly */
+  /** Print registration marks for assembly. */
   showRegistrationMarks: boolean;
+  private diameter?: number;
+  /** Diameter in millimetres without the throne, measured across opposite sides of an octagonal mater. */
+  get materDiameter(): number {
+    return this.diameter ?? this.designDiameter;
+  }
+  set materDiameter(value: number) {
+    if (Number.isFinite(value) && value > 0) this.diameter = value;
+  }
+  /** Diameter of the original artwork in millimetres. */
+  private get designDiameter(): number {
+    return Number(((2 * this.materRadius) / MM).toFixed(9));
+  }
+  /** Scale the artwork together, leaving the clearance and hardware in millimetres. */
+  get drawingScale(): number {
+    return this.materDiameter / this.designDiameter;
+  }
   /** Pin diameter in millimetres, e.g. for an ISO 2341 clevis pin. */
   pinDiameter: number;
   /** Pin hole radius in points. Add clearance to the diameter before halving it. */
@@ -600,6 +620,27 @@ export class Astrolabe {
   }
   /** Centre each drawing on the chosen paper size. */
   paperSize: PaperSize;
+  /** The assembled model uses the drawing's original pivot, independent of the printed page. */
+  fitPaper = true;
+  get pageScale(): number {
+    if (!this.fitPaper) return 1;
+    const { width, height } = PAPER_SIZES[this.paperSize];
+    // Keep the pivot centred, leaving 5 mm on each side. A custom throne can rise above the template.
+    const throne = this.showThrone ? this.throneDrawing?.extent : undefined;
+    const radius = this.materRadius;
+    const halfWidth = Math.max(
+      radius,
+      throne?.x ?? 0,
+      this.ruleDrawing?.extent?.x ?? 0,
+      this.alidadeDrawing?.extent?.x ?? 0,
+    );
+    const halfHeight = this.showThrone ? Math.max(radius + 100, throne?.y ?? 0) : radius;
+    const span = (radius: number) => 2 * radius * this.drawingScale + 10 * MM;
+    return Math.max(1, span(halfWidth) / width, span(halfHeight) / height);
+  }
+  get paper() {
+    return paperDimensions(this.paperSize, this.pageScale);
+  }
   /** Fill the metal areas with brass. */
   fillsShapes: boolean;
   showIn3D: boolean;
@@ -643,11 +684,11 @@ export class Astrolabe {
   }
   /** Inner radius of the limb and ring, including clearance for the plate and rete. */
   get innerLimbRadius(): number {
-    return this.plateRadius + this.clearancePoints / 2;
+    return this.plateRadius + this.clearancePoints / (2 * this.drawingScale);
   }
-  /** Outer mater radius in points. */
+  /** The artwork includes the original 0.5 mm clearance. Adjust the opening without moving the outer edge. */
   get materRadius(): number {
-    return this.innerLimbRadius + this.limbWidth * 72;
+    return this.plateRadius + (DEFAULT_CLEARANCE * MM) / 2 + this.limbWidth * 72;
   }
   /** radius of the inner limb edge in points for the universal astrolabe */
   universalLimbRadius: number;
@@ -715,7 +756,7 @@ export class Astrolabe {
     this.showRegistrationMarks = true;
     this.pinDiameter = 6;
     this.materialThickness = 1.5;
-    this.clearance = 0.5;
+    this.clearance = DEFAULT_CLEARANCE;
     this.sheetWidth = 600;
     // King records a 2 mm hole on a Spanish alidade (In Synchrony with the Heavens, vol. 2, p. 858). The treatises
     // describe the holes as narrow («ضيقة») or small («صغير») without giving a size.

@@ -175,7 +175,7 @@ function pinModelParts(
  * together in the exploded view.
  */
 function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
-  const part = astrolabe.withSettings({ showRegistrationMarks: false, paperSize: 'letter' });
+  const part = astrolabe.withSettings({ showRegistrationMarks: false, paperSize: 'letter', fitPaper: false });
   const mater = FrontPrintEngine.createMater(fonts, part);
   const back = BackPrintEngine.createBack(fonts, part);
   const alidade = RulePrintEngine.createAlidade(fonts, part);
@@ -193,7 +193,7 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
   const plateBase = part.thicknessOf('mater');
   const reteBase = plateBase + part.thicknessOf('plate');
   const wedgeBase = onAlidade + pinParts.pin.slotStart;
-  const sightHeight = RulePrintEngine.sightOf(part, RulePrintEngine.isCounterChanged(part)).size;
+  const sightHeight = RulePrintEngine.sightOf(part, RulePrintEngine.isCounterChanged(part)).size * part.drawingScale;
   return [
     ...pinModelParts(pinParts, onAlidade, -2),
     { shape: mater, face: mater, backFace: back, base: 0, thickness: part.thicknessOf('mater') },

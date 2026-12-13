@@ -26,9 +26,19 @@ export function fmt(value: number): string {
   return s === '-0' ? '0' : s;
 }
 
-/** Centres the Letter-sized drawing on the selected paper. */
-export function pageFrame(paperSize: PaperSize) {
-  const { width, height, size } = PAPER_SIZES[paperSize];
+/** Enlarge the page when the drawing would extend beyond the selected paper. */
+export function paperDimensions(paperSize: PaperSize, scale = 1) {
+  const paper = PAPER_SIZES[paperSize];
+  if (scale === 1) return paper;
+  const width = paper.width * scale;
+  const height = paper.height * scale;
+  const size: [string, string] = [`${fmt(width / MM)}mm`, `${fmt(height / MM)}mm`];
+  return { width, height, size, page: size.join(' ') };
+}
+
+/** Centre the drawing on the page. */
+export function pageFrame(paperSize: PaperSize, scale = 1) {
+  const { width, height, size } = paperDimensions(paperSize, scale);
   const dx = Number(fmt((width - PAGE_WIDTH) / 2));
   const dy = Number(fmt((height - PAGE_HEIGHT) / 2));
   const transform = dx || dy ? ` transform="translate(${dx} ${dy})"` : '';

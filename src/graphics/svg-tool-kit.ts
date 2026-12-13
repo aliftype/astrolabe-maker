@@ -103,19 +103,24 @@ export function markPivot(ctx: GraphicsContext): void {
   markHole(ctx, 0, 0);
 }
 
-/**
- * Draws four registration marks to ease assembly and fills background, in a group of the class registration-marks
- */
+/** Place a part at its pivot. The pin hole keeps its physical size at every scale. */
+export function placePart(ctx: GraphicsContext, astrolabe: Astrolabe, y = 396, scale = astrolabe.drawingScale): void {
+  ctx.translate(306, 396 + (y - 396) * Math.max(1, astrolabe.drawingScale));
+  ctx.scale(scale, scale);
+  ctx.pinHoleRadius = astrolabe.pinHoleRadius / scale;
+}
+
+/** Keep the four registration marks in the corners as the sheet grows. */
 export function registrationMarks(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   if (!astrolabe.showRegistrationMarks) return;
   ctx.onPaper(() => {
+    ctx.save();
+    const scale = astrolabe.pageScale;
+    ctx.translate(306 * (1 - scale), 396 * (1 - scale));
+    ctx.scale(scale, scale);
     ctx.className = 'registration-marks';
-    // ================ Draw Registration Marks =================
-    // Fills the page (8.5" x 11") with white.
     fillBackground(ctx);
 
-    // Marks the page (8.5" x 11") with corner Reg marks
-    // Registration Marks
     ctx.lineWidth = 0.1;
     for (const [x, y] of [
       [36, 756],
@@ -136,9 +141,7 @@ export function registrationMarks(ctx: GraphicsContext, astrolabe: Astrolabe): v
       ctx.lineTo(x, y + 14 * inY);
       ctx.stroke();
     }
-    //612 x 792
-    // ================ End Registration Marks =================
-    ctx.className = null;
+    ctx.restore();
   });
 }
 

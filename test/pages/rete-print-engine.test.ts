@@ -570,6 +570,23 @@ describe('RetePrintEngine', () => {
     expect(drawing.nameLines.size).to.be.above(10);
   });
 
+  it('cuts the configured pin hole when enlarging a rete made from a template', () => {
+    loadPathops();
+    const a = new Astrolabe().withSettings({ shapeOption: 'classic', materDiameter: 120, reteType: 'modern' });
+    const drawing = parseDrawing(RetePrintEngine.createReteTemplate(fonts, a));
+    a.reteDrawing = readReteDrawing(drawing, a.plateRadius);
+    a.materDiameter = 300;
+    const outline = cutOutline(RetePrintEngine.drawRetePage(fonts, a).toLaserPage({ partsOnly: true }));
+    const radii: number[] = [];
+    svgpath(outline)
+      .abs()
+      .iterate((segment) => {
+        if (segment[0] === 'M') radii.push(Math.hypot(segment[1] - 306, segment[2] - 396));
+      });
+    expect((Math.min(...radii) * 2) / MM).to.be.closeTo(6.5, 0.01);
+    expect(Math.max(...radii) / a.drawingScale).to.be.closeTo(a.plateRadius, 0.01);
+  });
+
   it('reproduces the built-in rete when importing its template', () => {
     loadPathops();
     const a = new Astrolabe();

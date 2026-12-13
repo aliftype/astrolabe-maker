@@ -8,6 +8,7 @@ import { setInscriptionFonts } from '../../src/inscriptions.ts';
 import { insertKashida } from '../../src/kashida.ts';
 import { Location } from '../../src/location.ts';
 import { toRadians } from '../../src/math/astro-math.ts';
+import { THRONE_LAYER, readPartDrawing } from '../../src/pages/drawing.ts';
 import * as FrontPrintEngine from '../../src/pages/front-print-engine.ts';
 import {
   bentOutlines,
@@ -16,6 +17,7 @@ import {
   drawnTexts,
   loadFonts,
   loadKashida,
+  parseDrawing,
   setArabicFeatures,
   writtenTexts,
 } from '../helpers.ts';
@@ -629,6 +631,32 @@ describe('FrontPrintEngine', () => {
       const middle = point[0] * direction[0] + point[1] * direction[1] + (ink.left + ink.right) / 2;
       expect(middle, `${name} centred on its side`).to.be.closeTo(0, 0.01);
     }
+  });
+
+  it('fits a tall custom throne on the sheet without counting it in the diameter', () => {
+    const a = new Astrolabe().withSettings({ shapeOption: 'classic', materDiameter: 260 });
+    const width = a.paper.width;
+    const svg = parseDrawing(`<svg xmlns="http://www.w3.org/2000/svg">
+      <circle id="frame-mater" r="${a.materRadius}"/>
+      <g id="throne"><path fill="#dfc88d" d="M-40 -245L0 -390L40 -245Z"/></g>
+    </svg>`);
+    a.throneDrawing = readPartDrawing(svg, THRONE_LAYER, a.materRadius);
+    expect(a.paper.width).to.be.greaterThan(width);
+    expect(a.paper.height / 2).to.be.greaterThan(390 * a.drawingScale);
+    expect(FrontPrintEngine.createMater(fonts, a)).to.contain(circle(130 * MM));
+  });
+
+  it.each([120, 320.5])('keeps the pin hole and plate clearance in millimetres on a %s mm mater', (materDiameter) => {
+    const a = new Astrolabe().withSettings({ shapeOption: 'classic', materDiameter, pinDiameter: 5, clearance: 0.4 });
+    const mater = FrontPrintEngine.createMater(fonts, a);
+    expect(mater).to.contain(circle((materDiameter * MM) / 2));
+    expect(mater).to.contain(circle(2.7 * MM));
+    const plate = drawnArcs(() => FrontPrintEngine.createPlate(fonts, a)).find(
+      ({ x, y, radius }) => x === 306 && y === 396 && radius > a.pinHoleRadius,
+    )!;
+    const limb = drawnArcs(() => FrontPrintEngine.createLimbShape(fonts, a));
+    const opening = limb.find(({ x, y }) => x === 306 && y === 396)!;
+    expect((2 * (opening.radius - plate.radius)) / MM).to.be.closeTo(0.4, 1e-8);
   });
 
   it('fits the plain ring to the plate outline and the limb to the plate circle', () => {

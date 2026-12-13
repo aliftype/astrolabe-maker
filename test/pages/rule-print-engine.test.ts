@@ -28,12 +28,16 @@ function placeOf(svg: string, placedText: string): number {
 
 /**
  * Returns the left and right slots on the page of an alidade with its pivot at (306, 396), the only closed rectangles
- * stroked on it: the x of the edge nearer the pivot, and the ys of the ends.
+ * stroked on it.
  */
-function slotsOf(svg: string): { nearX: number; ys: number[] }[] {
-  const slots = [...svg.matchAll(/<path d="M([\d.]+) ([\d.]+)L([\d.]+) \2L\3 ([\d.]+)L\1 \4Z" stroke=/g)];
+function slotsOf(svg: string) {
+  const slots = [...svg.matchAll(/<path d="M(-?[\d.]+) ([\d.]+)L(-?[\d.]+) \2L\3 ([\d.]+)L\1 \4Z" stroke=/g)];
   expect(slots).to.have.length(2);
-  return slots.map(([, x, y0, , y1]) => ({ nearX: Number(x), ys: [Number(y0), Number(y1)].sort((a, b) => a - b) }));
+  return slots.map(([, x, y0, end, y1]) => ({
+    nearX: Number(x),
+    width: Math.abs(Number(end) - Number(x)),
+    ys: [Number(y0), Number(y1)].sort((a, b) => a - b),
+  }));
 }
 
 /** Distance from the pivot to the nearest edge of the sight foot. */
@@ -50,6 +54,17 @@ function reachOf(svg: string, text: string): number {
 }
 
 describe('RulePrintEngine', () => {
+  it('keeps the sight slots wide enough for the material and clearance as the arms scale', () => {
+    const a = astrolabeWith({ layerThicknesses: { alidade: 2.7 }, clearance: 0.4 });
+    const pin = RulePrintEngine.createPinParts(fonts, a).pin;
+    for (const materDiameter of [135, 260]) {
+      a.materDiameter = materDiameter;
+      const arm = RulePrintEngine.createAlidade(fonts, a);
+      for (const { width } of slotsOf(arm)) expect(width / MM).to.be.closeTo(3.1, 0.001);
+      expect(RulePrintEngine.createPinParts(fonts, a).pin).to.deep.equal(pin);
+    }
+  });
+
   it('fits the pin to the assembled layers and the sights to the alidade', () => {
     const a = astrolabeWith({
       materialThickness: 3,

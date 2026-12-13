@@ -62,11 +62,11 @@ export interface CheckboxControl extends Omit<Common, 'label'> {
   set: (a: Astrolabe, checked: boolean) => void;
 }
 
-/** A number field from min to max, accepting integers unless tenths are enabled. */
+/** Number fields accept whole numbers by default. */
 export interface NumberControl extends Common {
   kind: 'number';
   min: number;
-  max: number;
+  max?: number;
   /** Allow tenths and step by 0.1 with Alt. */
   takesTenths?: boolean;
   /** Show a checkbox that restores this value and locks the field. */
@@ -269,6 +269,17 @@ export const LAYER_CONTROLS: NumberControl[] = MATERIAL_LAYERS.map((layer) => ({
 const defaults = new Astrolabe();
 
 export const PARTS_CONTROLS: NumberControl[] = [
+  {
+    kind: 'number',
+    label: 'parts-mater-diameter',
+    title: 'parts-mater-diameter-tooltip',
+    min: 0.1,
+    takesTenths: true,
+    key: 'materDiameter',
+    defaultValue: defaults.materDiameter,
+    get: (a) => a.materDiameter,
+    set: (a, v) => (a.materDiameter = v),
+  },
   {
     kind: 'number',
     label: 'parts-pin-diameter',

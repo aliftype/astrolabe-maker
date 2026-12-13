@@ -4,9 +4,10 @@ import svgpath from 'svgpath';
 import { describe, expect, it } from 'vitest';
 
 import { Astrolabe } from '../../src/astrolabe.ts';
-import { GraphicsContext } from '../../src/graphics/graphics-context.ts';
+import { GraphicsContext, MM } from '../../src/graphics/graphics-context.ts';
 import { laserDxf, laserPage, laserSheet } from '../../src/graphics/laser.ts';
 import { setInscriptionFonts } from '../../src/inscriptions.ts';
+import { drawMaterPage } from '../../src/pages/front-print-engine.ts';
 import { drawCombinedSheetPage } from '../../src/pages/rule-print-engine.ts';
 import { allPages, createTabs } from '../../src/ui/pages.ts';
 import { applySettings } from '../../src/ui/settings.ts';
@@ -85,6 +86,22 @@ function line(ctx: GraphicsContext, x0: number, y0: number, x1: number, y1: numb
 }
 
 describe('laserPage', () => {
+  it('measures the octagonal mater across the flats in both laser formats', () => {
+    const a = new Astrolabe().withSettings({ shapeOption: 'octagonal', showThrone: false, materDiameter: 335 });
+    const front = drawMaterPage(fonts, a).toLaserPage();
+    const svg = laserPage(front)!;
+    expect(svg).to.contain(`width="${a.paper.size[0]}"`);
+    expect(a.paper.width / MM).to.be.greaterThan(335);
+    const dxf = laserDxf([{ front }])!;
+    const vertices = [...dxf.matchAll(/VERTEX\n8\n03_CUT\n62\n1\n10\n(.*)\n20\n(.*)/g)];
+    const svgBox = boxOf(subpaths(svg, 'stroke="#ff0000"').flat());
+    const dxfBox = boxOf(vertices.map(([, x, y]) => [Number(x), Number(y)]));
+    for (const [left, top, right, bottom] of [svgBox.map((v) => v / MM), dxfBox]) {
+      expect(right - left).to.be.closeTo(a.materDiameter, 0.002);
+      expect(bottom - top).to.be.closeTo(a.materDiameter, 0.002);
+    }
+  });
+
   it('keeps a piece inside a cutout separate from the surrounding part and its back engraving', () => {
     const front = new GraphicsContext(fonts);
     front.beginPart('Frame', 5, 5);

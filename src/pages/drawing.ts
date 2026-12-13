@@ -2,8 +2,8 @@ import { dashes, intersect, linesIn, strokeOutline, subtract, unite } from 'path
 import { SVGPathData } from 'svg-pathdata';
 import svgpath from 'svgpath';
 
-import type { PaperSize, PartDrawing, ReteDrawing } from '../astrolabe.ts';
-import { PAPER_SIZES, fmt } from '../graphics/graphics-context.ts';
+import type { Astrolabe, PartDrawing, ReteDrawing } from '../astrolabe.ts';
+import { fmt } from '../graphics/graphics-context.ts';
 
 export const RETE_LAYER = 'Rete';
 
@@ -41,8 +41,11 @@ export function templateRectangle(x0: number, y0: number, x1: number, y1: number
 }
 
 /** Centre the template origin on the selected paper size. */
-export function templateDrawing(paperSize: PaperSize, lines: string[]): string {
-  const { width, height, size } = PAPER_SIZES[paperSize];
+export function templateDrawing(astrolabe: Astrolabe, lines: string[]): string {
+  const { paper, drawingScale } = astrolabe;
+  const { size } = paper;
+  const width = paper.width / drawingScale;
+  const height = paper.height / drawingScale;
   return [
     '<svg xmlns="http://www.w3.org/2000/svg"' +
       ` width="${size[0]}" height="${size[1]}"` +
@@ -1281,5 +1284,7 @@ export function readPartDrawing(drawing: Document, layer: string, materRadius: n
     id: MATER_EDGE,
     radius: materRadius,
   });
-  return { outline, engravedAreas, engravedLines };
+  const { minX, minY, maxX, maxY } = new SVGPathData(outline).getBounds();
+  const extent = { x: Math.max(-minX, maxX), y: Math.max(-minY, maxY) };
+  return { outline, engravedAreas, engravedLines, extent };
 }

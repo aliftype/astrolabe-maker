@@ -1637,7 +1637,7 @@ export function drawBackPage(fonts: FontFaceSet, astrolabe: Astrolabe): Graphics
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
 
-  ctx.translate(306, 396);
+  SVGToolKit.placePart(ctx, astrolabe);
   ctx.lineWidth = 0.1;
 
   ctx.save();

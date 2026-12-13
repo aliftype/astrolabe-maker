@@ -359,7 +359,7 @@ export function drawRetePage(fonts: FontFaceSet, astrolabe: Astrolabe): Graphics
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
 
-  ctx.translate(306, 396);
+  SVGToolKit.placePart(ctx, astrolabe);
   ctx.lineWidth = 0.4;
 
   ctx.save();
@@ -386,7 +386,7 @@ export function drawRegulaPage(fonts: FontFaceSet, astrolabe: Astrolabe): Graphi
 
   // setup
   SVGToolKit.registrationMarks(ctx, astrolabe);
-  ctx.translate(306, 542);
+  SVGToolKit.placePart(ctx, astrolabe, 542);
   ctx.beginPart('Regula');
   ctx.lineWidth = 0.4;
 
@@ -600,7 +600,7 @@ export function drawPlatePage(fonts: FontFaceSet, astrolabe: Astrolabe): Graphic
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
 
-  ctx.translate(306, 396);
+  SVGToolKit.placePart(ctx, astrolabe);
   ctx.lineWidth = 0.4;
 
   ctx.save();

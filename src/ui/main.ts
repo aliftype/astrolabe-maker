@@ -14,7 +14,7 @@ import {
   findFace,
   replaceFamily,
 } from '../graphics/font.ts';
-import { type LaserPage, PAPER_SIZES } from '../graphics/graphics-context.ts';
+import type { LaserPage } from '../graphics/graphics-context.ts';
 import { previewOutline } from '../graphics/laser.ts';
 import { ALIDADE_LAYER, RULE_LAYER, THRONE_LAYER, readPartDrawing, readReteDrawing } from '../pages/drawing.ts';
 import { createThroneTemplate } from '../pages/front-print-engine.ts';
@@ -363,7 +363,7 @@ function pageAt(index: number): SVGSVGElement | null | undefined {
 function pageOffsets(pages: Page[]): number[] {
   const style = getComputedStyle(preview);
   const gap = parseFloat(style.columnGap) / (CSS_PIXELS_PER_POINT * zoom * zoomCorrection);
-  const step = (style.direction === 'rtl' ? -1 : 1) * (PAPER_SIZES[astrolabe.paperSize].width + gap);
+  const step = (style.direction === 'rtl' ? -1 : 1) * (astrolabe.paper.width + gap);
   return pages.map((_, i) => i * step);
 }
 
@@ -381,7 +381,7 @@ function placeInModel(
     page.depth !== undefined
       ? [0, Boolean(page.isBack), page.depth]
       : page.backOf && page.backOf === pages[index - 1]?.file
-        ? [612 - PAPER_SIZES[astrolabe.paperSize].width - offsets[index - 1], true, 0]
+        ? [612 - astrolabe.paper.width - offsets[index - 1], true, 0]
         : [offsets[index], false, astrolabe.thicknessOf(page.material)];
   return { isBack, depth, toView: (x) => x + shift, fromView: (x) => x - shift };
 }
@@ -410,7 +410,7 @@ function faceInMiddle(): FaceView | undefined {
  * shown there.
  */
 function scrollToFace({ isBack, x, y }: FaceView): FaceView | undefined {
-  const width = PAPER_SIZES[astrolabe.paperSize].width;
+  const width = astrolabe.paper.width;
   const offsets = pageOffsets(shownPages);
   const places = shownPages.map((_, i) => placeInModel(shownPages, offsets, i));
   // Horizontal distance outside the page.
@@ -1020,13 +1020,13 @@ function createControl(control: InputControl): HTMLElement {
     const field = Object.assign(document.createElement('input'), {
       type: 'number',
       min: String(control.min),
-      max: String(control.max),
+      max: control.max?.toString() ?? '',
       step: control.takesTenths ? '0.1' : '1',
     });
     const updateNumber = () => {
       if (!Number.isFinite(field.valueAsNumber)) return;
       const value = control.takesTenths ? Math.round(field.valueAsNumber * 10) / 10 : Math.trunc(field.valueAsNumber);
-      control.set(astrolabe, Math.min(Math.max(value, control.min), control.max));
+      control.set(astrolabe, Math.min(Math.max(value, control.min), control.max ?? Infinity));
       changed();
     };
     field.addEventListener('input', () => {
@@ -1701,7 +1701,7 @@ async function exportPages(isForLaser: boolean, isDxf: boolean, isOneFile: boole
   setExportBusy(true);
   try {
     const { pages, sheetWidth } = createExportSnapshot();
-    const save = async <T,>(render: PageRenderer<T>, request: (pages: DrawnPage<T>[]) => ExportRequest) => {
+    const save = async <T>(render: PageRenderer<T>, request: (pages: DrawnPage<T>[]) => ExportRequest) => {
       const drawn: DrawnPage<T>[] = [];
       for (const page of pages) {
         // Let the dialog paint and handle Cancel between page draws.
@@ -1797,7 +1797,7 @@ const pageStyle = document.head.appendChild(document.createElement('style'));
 function print(pages: Page[]): void {
   const drawn = createPages(pages, (page) => page.createPage());
   if (!drawn?.length) return;
-  pageStyle.textContent = `@page { size: ${PAPER_SIZES[astrolabe.paperSize].page}; }`;
+  pageStyle.textContent = `@page { size: ${astrolabe.paper.page}; }`;
   printArea.innerHTML = drawn.map(({ drawing }) => `<div class="page">${drawing}</div>`).join('');
   uniqueIds(printArea);
   window.print();

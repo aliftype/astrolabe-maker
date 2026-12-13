@@ -5,7 +5,7 @@ import { Astrolabe } from '../../src/astrolabe.ts';
 import { type LaserPage, MM } from '../../src/graphics/graphics-context.ts';
 import { previewOutline } from '../../src/graphics/laser.ts';
 import { createAssembledSights, createSightParts } from '../../src/pages/rule-print-engine.ts';
-import { createTabs, pageParts, previewSvg } from '../../src/ui/pages.ts';
+import { createTabs, includedPages, pageParts, previewSvg } from '../../src/ui/pages.ts';
 import { loadFonts, loadPathops } from '../helpers.ts';
 
 const fonts = loadFonts();
@@ -21,6 +21,16 @@ function separateSightHoles(): Astrolabe {
 }
 
 describe('assembled and model pages', () => {
+  it('keeps the plate, rete, rulers and hardware identical when the mater shape changes', () => {
+    const a = new Astrolabe().withSettings({ shapeOption: 'classic', materDiameter: 260 });
+    const tabs = createTabs(fonts, a).filter(({ name }) => ['tab-plates', 'tab-rete', 'tab-rulers'].includes(name));
+    const drawings = () => includedPages(tabs).flatMap((page) => ('createPage' in page ? [page.createPage()] : []));
+    const round = drawings();
+    expect(round).to.have.length(3);
+    a.shapeOption = 'octagonal';
+    expect(drawings()).to.deep.equal(round);
+  });
+
   it.each([true, false])('keeps both faces of each layer flush in the assembled model (rule: %s)', (hasRule) => {
     const a = new Astrolabe();
     a.hasRule = hasRule;

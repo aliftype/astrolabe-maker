@@ -1928,7 +1928,7 @@ function tracePlateOutline(ctx: GraphicsContext, astrolabe: Astrolabe, clearance
 
 /** Trace the ring's inner edge, including the tab. Allow half the clearance on each side of the plate. */
 function traceWombOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
-  tracePlateOutline(ctx, astrolabe, astrolabe.clearancePoints / 2);
+  tracePlateOutline(ctx, astrolabe, astrolabe.innerLimbRadius - astrolabe.plateRadius);
 }
 
 /** Mask the parts beneath the plate, leaving the pin hole open. */
@@ -1953,7 +1953,7 @@ export function drawMaterPage(fonts: FontFaceSet, astrolabe: Astrolabe): Graphic
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
 
-  ctx.translate(306, 396);
+  SVGToolKit.placePart(ctx, astrolabe);
   ctx.lineWidth = 0.1;
 
   ctx.save();
@@ -1995,7 +1995,7 @@ export function drawLimbPage(fonts: FontFaceSet, astrolabe: Astrolabe): Graphics
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
 
-  ctx.translate(306, 396);
+  SVGToolKit.placePart(ctx, astrolabe);
   ctx.lineWidth = 0.1;
 
   drawLimb(ctx, fonts, astrolabe);
@@ -2029,7 +2029,7 @@ export function drawRingPage(fonts: FontFaceSet, astrolabe: Astrolabe): Graphics
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
 
-  ctx.translate(306, 396);
+  SVGToolKit.placePart(ctx, astrolabe);
   ctx.lineWidth = 0.1;
 
   drawRing(ctx, astrolabe);
@@ -2046,7 +2046,7 @@ export function createThroneTemplate(fonts: FontFaceSet, astrolabe: Astrolabe): 
   const ctx = new GraphicsContext(fonts, astrolabe);
   SVGToolKit.buildThrone(ctx, astrolabe);
   const shape = svgpath(cutOutline(ctx.toLaserPage())).round(3).toString();
-  return templateDrawing(astrolabe.paperSize, [
+  return templateDrawing(astrolabe, [
     ...templateLayer(
       'Frame',
       ' style="fill:none;stroke:#808080;stroke-width:0.25"',
@@ -2100,7 +2100,7 @@ export function drawAssembledMaterPage(fonts: FontFaceSet, astrolabe: Astrolabe)
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
 
-  ctx.translate(306, 396);
+  SVGToolKit.placePart(ctx, astrolabe);
   ctx.lineWidth = 0.1;
 
   ctx.save();
@@ -2128,7 +2128,7 @@ export function drawAssembledMaterPage(fonts: FontFaceSet, astrolabe: Astrolabe)
 /** The 3D limb includes the throne and the rim around the rete. */
 export function createLimbShape(fonts: FontFaceSet, astrolabe: Astrolabe): string {
   const ctx = new GraphicsContext(fonts, astrolabe);
-  ctx.translate(306, 396);
+  SVGToolKit.placePart(ctx, astrolabe);
   ctx.lineWidth = 0.1;
 
   SVGToolKit.buildThrone(ctx, astrolabe);
@@ -2148,7 +2148,7 @@ export function drawPlatePage(fonts: FontFaceSet, astrolabe: Astrolabe, isHorizo
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
 
-  ctx.translate(306, 396);
+  SVGToolKit.placePart(ctx, astrolabe);
   ctx.lineWidth = 0.1;
 
   ctx.save();

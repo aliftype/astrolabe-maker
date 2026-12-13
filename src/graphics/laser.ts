@@ -269,7 +269,7 @@ function laserDrawings(page: LaserPage): LaserDrawings | null {
   const parts = unite([cover, ...pending].join(' '), false, '', false);
   if (!parts) return null;
 
-  const laser: LaserDrawings = { frame: pageFrame(page.paperSize), lines: [], areas: '', parts };
+  const laser: LaserDrawings = { frame: pageFrame(page.paperSize, page.pageScale), lines: [], areas: '', parts };
   // Process wider lines first so thinner overlapping lines cannot break them up.
   let drawn = '';
   for (const [width, data] of [...engraved].sort(([a], [b]) => Number(b) - Number(a))) {

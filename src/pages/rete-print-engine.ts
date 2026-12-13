@@ -350,7 +350,11 @@ export function createReteTemplate(fonts: FontFaceSet, astrolabe: Astrolabe): st
   const page = drawRetePage(fonts, astrolabe, written);
   // The modern rete represents clear film.
   const film = astrolabe.reteForm === 'modern' ? drawFilmShapePage(fonts, astrolabe) : page;
-  const shapes = svgpath(cutOutline(film.toLaserPage())).translate(-306, -396).round(3).toString();
+  const shapes = svgpath(cutOutline(film.toLaserPage()))
+    .translate(-306, -396)
+    .scale(1 / astrolabe.drawingScale)
+    .round(3)
+    .toString();
   const language = astrolabe.inscriptionLanguage;
   const stars = placedStars(astrolabe).map(({ star, at }) => {
     const name = inscriptionText(language, 'stars', star.key);
@@ -360,7 +364,7 @@ export function createReteTemplate(fonts: FontFaceSet, astrolabe: Astrolabe): st
     return { key: star.key, label: inscriptionText('en', 'stars', star.key), name, x: at.x, y: -at.y, line };
   });
   const hemisphere = astrolabe.location.latHemisphere === 'S' ? 'southern' : 'northern';
-  return templateDrawing(astrolabe.paperSize, [
+  return templateDrawing(astrolabe, [
     ...templateLayer(
       'Frame',
       ' style="fill:none;stroke:#808080;stroke-width:0.25"',
@@ -371,7 +375,7 @@ export function createReteTemplate(fonts: FontFaceSet, astrolabe: Astrolabe): st
         templateCircle('frame-rim-inner', 'Rim, inner edge', rim.inner, -rim.y),
         templateCircle('frame-ring-outer', 'Ecliptic ring, outer edge', ring.outer, -ring.y),
         templateCircle('frame-ring-inner', 'Ecliptic ring, inner edge', ring.inner, -ring.y),
-        templateCircle('frame-pin-hole', 'Hole for the pin', astrolabe.pinHoleRadius),
+        templateCircle('frame-pin-hole', 'Hole for the pin', astrolabe.pinHoleRadius / astrolabe.drawingScale),
         `<path id="frame-middle-line" d="M${fmt(-edge)} 0H${fmt(edge)}"><title>Middle line</title></path>`,
       ],
     ),
@@ -571,7 +575,10 @@ function indicatorLineFrame(astrolabe: Astrolabe): Part[] {
   return [
     {
       kind: 'hub',
-      polygons: [band(centre, 0, hub, 180, 540), band(centre, 0, astrolabe.pinHoleRadius, 180, 540).reverse()],
+      polygons: [
+        band(centre, 0, hub, 180, 540),
+        band(centre, 0, astrolabe.pinHoleRadius / astrolabe.drawingScale, 180, 540).reverse(),
+      ],
       band: { centre, inner: 0, outer: hub, from: 180, to: 540 },
     },
     {
@@ -2701,7 +2708,7 @@ export function drawRetePage(
   SVGToolKit.registrationMarks(ctx, astrolabe);
   ctx.restore();
   ctx.save();
-  ctx.translate(306, 396);
+  SVGToolKit.placePart(ctx, astrolabe);
 
   ctx.save();
   SVGToolKit.clipPinHole(ctx);
@@ -2738,7 +2745,7 @@ export const createFilmShape = svgPage(drawFilmShapePage);
 
 export function drawFilmShapePage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
   const ctx = new GraphicsContext(fonts, astrolabe);
-  ctx.translate(306, 396);
+  SVGToolKit.placePart(ctx, astrolabe);
   ctx.beginPath();
   ctx.arc(0, 0, astrolabe.plateRadius, 0, 2 * Math.PI);
   SVGToolKit.tracePinHole(ctx);

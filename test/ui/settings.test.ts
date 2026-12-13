@@ -47,6 +47,7 @@ describe('Settings file format', () => {
     const a = new Astrolabe();
     applySavedSettings(a, {}, preset);
     const sizes = {
+      materDiameter: 200,
       pinDiameter: 5,
       materialThickness: 3,
       clearance: 0,
@@ -59,6 +60,24 @@ describe('Settings file format', () => {
       if (control.kind === 'number' && control.defaultValue !== undefined) control.set(a, control.defaultValue);
     }
     expect(collectSavedSettings(a, preset)).to.deep.equal({ preset: preset.id, ...independent });
+  });
+
+  it('keeps the mater diameter when changing shape, saving a file and reopening the app', async () => {
+    const preset = await loadPreset('preset-default');
+    const a = new Astrolabe();
+    applySavedSettings(a, {}, preset);
+    expect(a.materDiameter).to.equal(178.3);
+    a.shapeOption = 'octagonal';
+    expect(a.materDiameter).to.equal(178.3);
+    applySettings(a, { materDiameter: 720.5 });
+    const restored = new Astrolabe();
+    applySavedSettings(restored, collectSavedSettings(a, preset), preset);
+    expect(restored.materDiameter).to.equal(720.5);
+    const copy = new Astrolabe();
+    applySettings(copy, readSettingsFile(collectSettings(a)).settings);
+    for (const value of [0, -1, Infinity, NaN, '250']) applySettings(copy, { materDiameter: value });
+    expect(copy.materDiameter).to.equal(720.5);
+    expect(copy.drawingScale).to.equal(a.drawingScale);
   });
 
   it('keeps only independent layer thicknesses in the file and browser settings', async () => {

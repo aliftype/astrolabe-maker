@@ -58,7 +58,7 @@ function controlSetting(control: InputControl): Setting {
         if (typeof value === 'boolean') control.set(astrolabe, value);
       } else if (control.kind === 'number') {
         const isNumber = control.takesTenths ? Number.isFinite(value) : Number.isInteger(value);
-        if (typeof value === 'number' && isNumber && value >= control.min && value <= control.max) {
+        if (typeof value === 'number' && isNumber && value >= control.min && value <= (control.max ?? Infinity)) {
           control.set(astrolabe, value);
         }
       } else {

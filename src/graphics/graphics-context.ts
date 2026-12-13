@@ -3,7 +3,7 @@ import { type FontFaceSet, type FontFamily, fontFor } from './font.ts';
 import { MITER_LIMIT, MM, escapeXml, fmt, pageFrame } from './svg-page.ts';
 import { type Direction, type Glyph, type GlyphRun, type ShapedText, shapeText } from './text-layout.ts';
 
-export { MM, PAGE_HEIGHT, PAGE_WIDTH, PAPER_SIZES, fmt, pageFrame } from './svg-page.ts';
+export { MM, PAGE_HEIGHT, PAGE_WIDTH, PAPER_SIZES, fmt, pageFrame, paperDimensions } from './svg-page.ts';
 
 export type Matrix = [a: number, b: number, c: number, d: number, e: number, f: number];
 
@@ -71,6 +71,7 @@ interface ClipPath {
 /** Drawing operations sent to the laser export worker in painting order. */
 export interface LaserPage {
   paperSize: PaperSize;
+  pageScale?: number;
   name?: string;
   labels?: { name: string; x: number; y: number }[];
   clips: { parent: number | null; data: string; evenOdd: boolean }[];
@@ -171,6 +172,7 @@ export class GraphicsContext {
 
   /** Paper size for this page. */
   private paperSize: PaperSize;
+  private pageScale: number;
   /** Use brass for white part fills. */
   fillsShapes: boolean;
   /** Pin hole radius. */
@@ -179,12 +181,19 @@ export class GraphicsContext {
   /** Text defaults to the inscription language unless the caller specifies another language. */
   constructor(
     fonts: FontFaceSet,
-    page: { paperSize: PaperSize; fillsShapes?: boolean; inscriptionLanguage?: string; pinHoleRadius?: number } = {
+    page: {
+      paperSize: PaperSize;
+      pageScale?: number;
+      fillsShapes?: boolean;
+      inscriptionLanguage?: string;
+      pinHoleRadius?: number;
+    } = {
       paperSize: 'letter',
     },
   ) {
     this.fonts = fonts;
     this.paperSize = page.paperSize;
+    this.pageScale = page.pageScale ?? 1;
     this.fillsShapes = page.fillsShapes ?? false;
     this.pinHoleRadius = page.pinHoleRadius ?? 3 * MM;
     this.state.lang = page.inscriptionLanguage ?? 'en';
@@ -633,7 +642,14 @@ export class GraphicsContext {
       }
     }
     const clips = this.clipPaths.map(({ parent, path, evenOdd }) => ({ parent, data: this.pathData(path), evenOdd }));
-    return { paperSize: this.paperSize, paths, clips, name, labels: [...this.partStarts.values()] };
+    return {
+      paperSize: this.paperSize,
+      pageScale: this.pageScale,
+      paths,
+      clips,
+      name,
+      labels: [...this.partStarts.values()],
+    };
   }
 
   toSVG(pageName?: string, colors: SvgColors = {}): string {
@@ -652,7 +668,7 @@ export class GraphicsContext {
         return `<clipPath id="clip${id}"${parent}><path d="${this.pathData(clip.path)}"${rule}/></clipPath>`;
       });
 
-    const frame = pageFrame(this.paperSize);
+    const frame = pageFrame(this.paperSize, this.pageScale);
     // Each part has its own group on the page. Items with a shared clip or class form groups within it.
     const body: string[] = [];
     let group: { clip: number | null; className: string | null } = { clip: null, className: null };
