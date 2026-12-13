@@ -1,3 +1,4 @@
+import { SVGPathData } from 'svg-pathdata';
 import { describe, expect, it } from 'vitest';
 
 import { Astrolabe } from '../../src/astrolabe.ts';
@@ -102,6 +103,25 @@ describe('RulePrintEngine', () => {
       Object.assign(a, settings);
       expect(RulePrintEngine.createPinParts(fonts, a).pin, JSON.stringify(settings)).to.deep.equal(originalPin);
       expect(RulePrintEngine.createCombinedSheet(fonts, a), JSON.stringify(settings)).to.equal(originalSheet);
+    }
+  });
+
+  it.each(['classic', 'octagonal'] as const)('scales the wedge length with the %s mater diameter', (shapeOption) => {
+    for (const materDiameter of [150, 300]) {
+      const a = astrolabeWith({ shapeOption, materDiameter, layerThicknesses: { wedge: 2 } });
+      const model = RulePrintEngine.createPinParts(fonts, a);
+      const sheet = RulePrintEngine.drawCombinedSheetPage(fonts, a).toLaserPage({ partsOnly: true });
+      const cut = new SVGPathData(sheet.paths.at(-1)!.data).getBounds();
+      expect((cut.maxX - cut.minX) / MM).to.be.closeTo(0.16 * materDiameter, 0.001);
+      expect((cut.maxY - cut.minY) / MM).to.be.closeTo(4, 0.001);
+      expect(cut.maxX - 306).to.be.closeTo(-model.rowStart, 0.001);
+
+      const front = RulePrintEngine.drawAssembledPinFrontPage(fonts, a).toLaserPage({ partsOnly: true });
+      const wedge = front.paths[1].data;
+      const placed = new SVGPathData(wedge).getBounds();
+      expect((placed.maxY - placed.minY) / MM).to.be.closeTo(0.16 * materDiameter, 0.001);
+      expect((placed.maxX - placed.minX) / MM).to.be.closeTo(2, 0.001);
+      expect(model.wedge).to.contain(`d="${wedge}"`);
     }
   });
 

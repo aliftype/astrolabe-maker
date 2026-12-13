@@ -46,20 +46,8 @@ const SIGHT_TAB_WIDTH = 7.5;
 const PIN_END_LENGTH = 5 * MM;
 /** Size the slot between the heights of the wedge tip and heel so the wedge tightens as it slides in. */
 const PIN_SLOT_LENGTH = 3.5 * MM;
-/** The wedge length is 32% of the radius, as on the Guadalajara astrolabe of 1081/2 (Oxford 52473). */
-const WEDGE_LENGTH = 28 * MM;
 /** Height at the thick end of the wedge. */
 const WEDGE_HEIGHT = 4 * MM;
-/**
- * The outline of the wedge, from the corner of its back: a plain tapered strip, the blade of the wedge kept with the
- * astrolabe of 1350/1, Oxford 41106, without its upright. Its flat edge runs to its tip, which is 3 mm high.
- */
-const WEDGE_OUTLINE = [
-  [0, 0],
-  [WEDGE_LENGTH, 0],
-  [WEDGE_LENGTH, 3 * MM],
-  [0, WEDGE_HEIGHT],
-];
 
 /** Pin dimensions in points. */
 interface Pin {
@@ -420,13 +408,21 @@ function drawWasher(ctx: GraphicsContext, x: number, y: number, { headWidth }: P
   SVGToolKit.markHole(ctx, x, y);
 }
 
-/** Draws the wedge as it is cut, with the lower corner of its back at a point and its tip to the right. */
-function drawWedge(ctx: GraphicsContext, x: number, y: number): void {
+/** The wedge is 32% of the mater's radius, as on the Guadalajara astrolabe of 1081/2 (Oxford 52473). */
+function wedgeLength(astrolabe: Astrolabe): number {
+  return 0.16 * astrolabe.materDiameter * MM;
+}
+
+/** Draw the tapered blade of the wedge (Oxford 41106). Its tip stays 3 mm high to fit the pin slot. */
+function drawWedge(ctx: GraphicsContext, x: number, length: number): void {
+  const y = WEDGE_HEIGHT / 2;
   fillAndOutline(ctx, () =>
-    tracePolygon(
-      ctx,
-      WEDGE_OUTLINE.map(([along, up]) => [x + along, y - up]),
-    ),
+    tracePolygon(ctx, [
+      [x, y],
+      [x + length, y],
+      [x + length, y - 3 * MM],
+      [x, -y],
+    ]),
   );
 }
 
@@ -435,17 +431,18 @@ const PIN_ROW = 236;
 const PIN_ROW_GAP = 20;
 
 /** Horizontal offset of the pin head's outer face from the row centre. */
-export function pinRowStart(pin: Pin): number {
-  return -(pin.headHeight + pin.length + pin.headWidth + WEDGE_LENGTH + 2 * PIN_ROW_GAP) / 2;
+function pinRowStart(pin: Pin, wedgeLength: number): number {
+  return -(pin.headHeight + pin.length + pin.headWidth + wedgeLength + 2 * PIN_ROW_GAP) / 2;
 }
 
 /** The pin, washer and wedge share a row, even when cut from different sheets. */
 function pinRows(astrolabe: Astrolabe): RulerRow[] {
   const pin = pinOf(astrolabe);
   const pinLength = pin.headHeight + pin.length;
-  const left = pinRowStart(pin);
+  const length = wedgeLength(astrolabe);
+  const left = pinRowStart(pin, length);
   const washer = left + pinLength + PIN_ROW_GAP + pin.headWidth / 2;
-  const wedge = left + pinLength + pin.headWidth + 2 * PIN_ROW_GAP;
+  const wedge = -left - length;
   const pinView = (ctx: GraphicsContext) => {
     ctx.beginPart('Pin', left + pin.headHeight / 2);
     drawPin(ctx, left, 0, pin);
@@ -455,8 +452,8 @@ function pinRows(astrolabe: Astrolabe): RulerRow[] {
     drawWasher(ctx, washer, 0, pin);
   };
   const wedgeView = (ctx: GraphicsContext) => {
-    ctx.beginPart('Wedge', wedge + WEDGE_LENGTH / 2);
-    drawWedge(ctx, wedge, WEDGE_HEIGHT / 2);
+    ctx.beginPart('Wedge', wedge + length / 2);
+    drawWedge(ctx, wedge, length);
   };
   return [
     ['pin', PIN_ROW, pinView, 'hardware'],
@@ -833,9 +830,11 @@ function drawDisc(ctx: GraphicsContext, radius: number): void {
 }
 
 /** Seen from above, the wedge lies along the noon line with its thick end upwards. Its midpoint fits the slot. */
-function drawWedgeInPlace(ctx: GraphicsContext, { diameter }: Pin, thickness: number): void {
-  const back = -(WEDGE_LENGTH + diameter) / 2;
-  fillAndOutline(ctx, () => traceRectangle(ctx, -thickness / 2, back, thickness / 2, back + WEDGE_LENGTH));
+function drawWedgeInPlace(ctx: GraphicsContext, astrolabe: Astrolabe, { diameter }: Pin): void {
+  const length = wedgeLength(astrolabe);
+  const thickness = astrolabe.thicknessOf('wedge');
+  const back = -(length + diameter) / 2;
+  fillAndOutline(ctx, () => traceRectangle(ctx, -thickness / 2, back, thickness / 2, back + length));
 }
 
 /** Top view of the mounted sights relative to the pivot. */
@@ -852,7 +851,7 @@ export function drawAssembledPinFrontPage(fonts: FontFaceSet, astrolabe: Astrola
   const pin = pinOf(astrolabe);
   return buildOnPivot(fonts, astrolabe, 'hardware', (ctx) => {
     drawDisc(ctx, pin.headWidth / 2);
-    drawWedgeInPlace(ctx, pin, astrolabe.thicknessOf('wedge'));
+    drawWedgeInPlace(ctx, astrolabe, pin);
     drawDisc(ctx, pin.diameter / 2);
   });
 }
@@ -889,6 +888,7 @@ export function createPinParts(fonts: FontFaceSet, astrolabe: Astrolabe, isOnShe
     buildSheet(fonts, astrolabe, [[isOnSheet ? PIN_ROW : 396, draw, 'hardware']]).toSVG();
   return {
     pin,
+    rowStart: pinRowStart(pin, wedgeLength(astrolabe)),
     head: build((ctx) => drawDisc(ctx, pin.headWidth / 2)),
     shaft: build((ctx) => drawDisc(ctx, pin.diameter / 2)),
     slottedShaft: build((ctx) => {
@@ -897,7 +897,7 @@ export function createPinParts(fonts: FontFaceSet, astrolabe: Astrolabe, isOnShe
     }),
     slotLength: PIN_SLOT_LENGTH,
     washer: build((ctx) => drawWasher(ctx, 0, 0, pin)),
-    wedge: build((ctx) => drawWedgeInPlace(ctx, pin, astrolabe.thicknessOf('wedge'))),
+    wedge: build((ctx) => drawWedgeInPlace(ctx, astrolabe, pin)),
     wedgeHeight: PIN_SLOT_LENGTH,
   };
 }

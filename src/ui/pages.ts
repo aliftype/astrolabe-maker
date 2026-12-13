@@ -374,7 +374,7 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
               ...part,
               liesAt: part.base,
               base: pin.headWidth / 2,
-              offset: RulePrintEngine.pinRowStart(pin),
+              offset: pinParts.rowStart,
             }));
             return [...flat, ...side];
           },
