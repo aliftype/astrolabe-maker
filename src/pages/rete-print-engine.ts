@@ -786,16 +786,55 @@ interface Edge {
   isInside: boolean;
 }
 
+/** Does the ray going right from the point cross this edge? */
+function crossesRay(from: Point, to: Point, { x, y }: Point): boolean {
+  return from.y > y !== to.y > y && from.x + ((y - from.y) / (to.y - from.y)) * (to.x - from.x) > x;
+}
+
 /** Returns whether a point is inside polygons, by the even-odd rule. */
-function isInsidePolygons(polygons: Point[][], { x, y }: Point): boolean {
+function isInsidePolygons(polygons: Point[][], point: Point): boolean {
   let crossings = 0;
   for (const polygon of polygons) {
     polygon.forEach((from, i) => {
       const to = polygon[(i + 1) % polygon.length];
-      if (from.y > y !== to.y > y && from.x + ((y - from.y) / (to.y - from.y)) * (to.x - from.x) > x) crossings++;
+      if (crossesRay(from, to, point)) crossings++;
     });
   }
   return crossings % 2 === 1;
+}
+
+/**
+ * Hook placement tests many points against the same frame. Group its edges by height so a horizontal
+ * ray only has to check the few edges crossing its row. Count crossings separately for overlapping parts.
+ */
+function frameHitTest(frame: Part[]) {
+  const rows = new Map<number, Map<Part, [Point, Point][]>>();
+  for (const part of frame) {
+    for (const polygon of part.polygons) {
+      polygon.forEach((from, i) => {
+        const to = polygon[(i + 1) % polygon.length];
+        const bottom = Math.floor(Math.min(from.y, to.y));
+        const top = Math.max(from.y, to.y);
+        for (let y = bottom; y < top; y++) {
+          if (!rows.has(y)) rows.set(y, new Map());
+          const row = rows.get(y)!;
+          if (!row.has(part)) row.set(part, []);
+          row.get(part)!.push([from, to]);
+        }
+      });
+    }
+  }
+  return (point: Point, except?: Part) => {
+    const row = rows.get(Math.floor(point.y));
+    if (!row) return false;
+    for (const [part, edges] of row) {
+      if (part === except) continue;
+      let inside = false;
+      for (const [from, to] of edges) if (crossesRay(from, to, point)) inside = !inside;
+      if (inside) return true;
+    }
+    return false;
+  };
 }
 
 /** Find the closest edge of each part and flag parts containing the point. Sort by distance. */
@@ -1203,19 +1242,7 @@ function heightOf(bulb: Bulb): number {
 const [SHORT_BULB_HEIGHT, ROUND_BULB_HEIGHT] = [heightOf(BULBS.short), heightOf(BULBS.round)];
 
 /** Build the hook in local coordinates along and perpendicular to its base, as on Oxford 55331. */
-function hookOutline(
-  tip: [number, number],
-  hasRoundBulb = false,
-): {
-  bulb: [number, number][][];
-  blade: [number, number][];
-  bladeCurves: [number, number][];
-  curves: [number, number][][];
-  openings: [number, number][][];
-  lines: [number, number][][];
-  turn: number;
-  bladeLength: number;
-} {
+function hookOutline(tip: [number, number], hasRoundBulb = false) {
   const length = Math.hypot(...tip);
   const bulb = hasRoundBulb ? BULBS.round : length < HOOK.shortBelow ? BULBS.short : BULBS.long;
   const scale =
@@ -1242,24 +1269,28 @@ function hookOutline(
   // A 240° spiral turn deflects the tip by only 60°. Use a circular arc for larger deflections.
   const tipAngle = Math.atan2(Math.abs(dx), dy);
   const growth = tipAngle < Math.PI / 3 ? 2 : 1;
-  // Returns points along a unit-length centreline for the given total turn.
-  const spiral = (turn: number) => {
-    const points: [number, number][] = [[0, 0]];
+  // The search needs only the direction of the tip. Keep the points once the turn is known.
+  const spiral = (turn: number, points?: [number, number][]) => {
+    let x = 0,
+      y = 0;
     for (let i = 0; i < steps; i++) {
-      const [[x, y], angle] = [points[i], turn * ((i + 0.5) / steps) ** growth];
-      points.push([x + Math.sin(angle) / steps, y + Math.cos(angle) / steps]);
+      const t = (i + 0.5) / steps;
+      const angle = turn * (growth === 2 ? t * t : t);
+      x += Math.sin(angle) / steps;
+      y += Math.cos(angle) / steps;
+      points?.push([x, y]);
     }
-    return points;
+    return Math.atan2(x, y);
   };
   // Tip deflection increases with the total turn, so we can find the turn by binary search.
   let [lowerTurn, upperTurn] = [0, growth === 2 ? (4 * Math.PI) / 3 : 2 * Math.PI];
   for (let k = 0; k < 24; k++) {
-    const [x, y] = spiral((lowerTurn + upperTurn) / 2)[steps];
-    if (Math.atan2(x, y) < tipAngle) lowerTurn = (lowerTurn + upperTurn) / 2;
+    if (spiral((lowerTurn + upperTurn) / 2) < tipAngle) lowerTurn = (lowerTurn + upperTurn) / 2;
     else upperTurn = (lowerTurn + upperTurn) / 2;
   }
   const turn = (lowerTurn + upperTurn) / 2;
-  const points = spiral(turn);
+  const points: [number, number][] = [[0, 0]];
+  spiral(turn, points);
   const size = Math.hypot(dx, dy) / Math.hypot(...points[steps]);
   // The blade widens at the neck before tapering. A spike tapers throughout.
   const swell = bulb === BULBS.round ? 0 : HOOK.swell;
@@ -1301,13 +1332,15 @@ function hookOutline(
   return {
     bulb: inFrame(bulb.outlines),
     blade: [...spine.map((point) => edge(point, 1)), ...spine.map((point) => edge(point, -1)).reverse()].map(turned),
-    // Pair corresponding cubic segments as the path runs to the tip and back.
-    bladeCurves: [...sideCurves(1), ...sideCurves(-1).reverse().slice(1)].map(turned),
-    curves: inFrame(bulb.curves),
-    openings: inFrame(bulb.openings),
-    lines: inFrame(bulb.lines),
     turn,
     bladeLength: size,
+    // Only the chosen hook needs the Bézier curves and the details of the bulb.
+    details: () => ({
+      bladeCurves: [...sideCurves(1), ...sideCurves(-1).reverse().slice(1)].map(turned),
+      curves: inFrame(bulb.curves),
+      openings: inFrame(bulb.openings),
+      lines: inFrame(bulb.lines),
+    }),
   };
 }
 
@@ -1333,6 +1366,7 @@ function placeStarPointers(
   const face = fontFor(fonts, 'serif', astrolabe.inscriptionLanguage)!;
   const size = STAR_NAME_SIZE;
   const hasHooks = astrolabe.reteType === 'traditional-ornate';
+  const isInFrame = frameHitTest(hasHooks ? frame : []);
   const stars = placedStars(astrolabe).map(({ star, at }) => {
     const name = inscriptionText(astrolabe.inscriptionLanguage, 'stars', star.key);
     const short = inscriptionText(astrolabe.inscriptionLanguage, 'short-stars', star.key);
@@ -1341,6 +1375,7 @@ function placeStarPointers(
       name,
       short,
       at,
+      edges: nearestEdges(frame, at),
       width: ink.right - ink.left + 2 * FLAG.margin,
       depth: ink.top - ink.bottom + 2 * FLAG.margin,
     };
@@ -1358,31 +1393,34 @@ function placeStarPointers(
     x: at.x + u * along.x + v * across.x,
     y: at.y + u * along.y + v * across.y,
   });
-  // Returns a hook from a point on an edge, rising across it, to a star: the outlines of its bulb and its blade, the
-  // curves of the blade's outline, of the bulb's outlines, of its openings and of what is engraved on it, and its
-  // length; and the same hook with the round bulb, which the shortest take once they are placed.
+  // Test the bulb and blade in the frame of the edge they rise from. Draw their curves after placement.
   const hookFrom = (at: Point, along: Point, across: Point, { at: tip }: (typeof stars)[number]) => {
     const point = frameAt(at, along, across);
     const [dx, dy] = [tip.x - at.x, tip.y - at.y];
     const tipInFrame: [number, number] = [dx * along.x + dy * along.y, dx * across.x + dy * across.y];
     const placed = (polygons: [number, number][][]) => polygons.map((polygon) => polygon.map(([u, v]) => point(u, v)));
-    const withBulb = (hasRoundBulb: boolean) => {
-      const hook = hookOutline(tipInFrame, hasRoundBulb);
-      return {
-        bulb: placed(hook.bulb),
-        blade: placed([hook.blade])[0],
-        bladeCurves: placed([hook.bladeCurves])[0],
-        curves: placed(hook.curves),
-        openings: placed(hook.openings),
-        lines: placed(hook.lines),
-        turn: hook.turn,
-        bladeLength: hook.bladeLength,
-      };
+    const hook = hookOutline(tipInFrame);
+    return {
+      bulb: placed(hook.bulb),
+      blade: placed([hook.blade])[0],
+      turn: hook.turn,
+      bladeLength: hook.bladeLength,
+      details: () => {
+        // Fit the round bulb after placement so its shape cannot move another hook.
+        const final = Math.hypot(...tipInFrame) < HOOK.roundBelow ? hookOutline(tipInFrame, true) : hook;
+        const { bladeCurves, curves, openings, lines } = final.details();
+        return {
+          bladeCurves: placed([bladeCurves])[0],
+          curves: placed(curves),
+          openings: placed(openings),
+          lines: placed(lines),
+        };
+      },
     };
-    return { ...withBulb(false), length: Math.hypot(...tipInFrame), withRoundBulb: () => withBulb(true) };
   };
-  // Keep the base outlines with each hook to clip its strokes.
-  const hooks: (ReturnType<typeof hookFrom> & { base: Point[][] })[] = [];
+  // The outlines of the flag or frame under each hook clip its strokes.
+  type Hook = ReturnType<typeof hookFrom>;
+  const hooks: (ReturnType<Hook['details']> & { base: Point[][] })[] = [];
   // Extend the base into the frame far enough for both corners to meet a curved edge.
   const baseOverlap = (part: Part, point: (u: number, v: number) => Point, from: number, to: number) =>
     -1 -
@@ -1473,12 +1511,11 @@ function placeStarPointers(
   };
   // Find free intervals two units from the edge on the star's side. Join intervals that wrap around a full circle.
   const freeStretches = (part: Part, line: ReturnType<typeof lineAlong>, star: (typeof stars)[number]) => {
-    const others = frame.filter((other) => other !== part);
     const stretches: [number, number][] = [];
     for (let place = line.start; place <= line.end; place++) {
       const { at, across } = frameOn(line, place, star);
       const probePoint = { x: at.x + 2 * across.x, y: at.y + 2 * across.y };
-      if (others.some(({ polygons }) => isInsidePolygons(polygons, probePoint))) continue;
+      if (isInFrame(probePoint, part)) continue;
       const last = stretches.at(-1);
       if (last && place - last[1] < 1.5) last[1] = place;
       else stretches.push([place, place]);
@@ -1508,37 +1545,47 @@ function placeStarPointers(
   };
   // Leave at least enough room for the smallest bulb.
   const hookRoom = SHORT_BULB_HEIGHT;
-  // Check frame bounds before testing individual edges.
-  const boxes = frame.map((part) => {
-    const [xs, ys] = [part.polygons.flat().map(({ x }) => x), part.polygons.flat().map(({ y }) => y)];
-    return { part, left: Math.min(...xs), right: Math.max(...xs), bottom: Math.min(...ys), top: Math.max(...ys) };
-  });
-  // Returns whether a point is in a part of the frame, but for the given one.
-  const isInFrame = (point: Point, except?: Part) =>
-    boxes.some(
-      ({ part, left, right, bottom, top }) =>
-        part !== except &&
-        point.x >= left &&
-        point.x <= right &&
-        point.y >= bottom &&
-        point.y <= top &&
-        isInsidePolygons(part.polygons, point),
-    );
-  const placedShapes: Point[][] = [];
-  // Returns whether a hook pointer overlaps neither the frame nor the pointers placed so far, and covers no other star.
-  // Its bulb and flag lie on its own part, and the point of a hook to a star at the frame's edge may reach the frame.
+  // Most hooks are far apart. Only test points against an outline if their bounds overlap.
+  const shapeOf = (points: Point[]) => {
+    const box: Box = { left: Infinity, right: -Infinity, bottom: Infinity, top: -Infinity };
+    for (const { x, y } of points) {
+      box.left = Math.min(box.left, x);
+      box.right = Math.max(box.right, x);
+      box.bottom = Math.min(box.bottom, y);
+      box.top = Math.max(box.top, y);
+    }
+    return { points, box };
+  };
+  type Shape = ReturnType<typeof shapeOf>;
+  const placedShapes: Shape[] = [];
+  const inside = ({ points, box }: Shape, point: Point) =>
+    point.x >= box.left &&
+    point.x <= box.right &&
+    point.y >= box.bottom &&
+    point.y <= box.top &&
+    isInsidePolygons([points], point);
+  const overlap = (a: Shape, b: Shape) =>
+    a.box.left <= b.box.right &&
+    a.box.right >= b.box.left &&
+    a.box.bottom <= b.box.top &&
+    a.box.top >= b.box.bottom &&
+    (a.points.some((p) => inside(b, p)) || b.points.some((p) => inside(a, p)));
+  // The bulb and flag may touch their own part, and the tip may reach the frame for a star at its edge.
   const isClear = ({ hook, flag }: ReturnType<typeof hookAt>, { star, edge }: HookPointer) => {
-    const base = [...(flag ? [flag] : []), ...hook.bulb];
-    const shapes = [...base, hook.blade];
-    const isAtEdge = nearestEdges(frame, star.at)[0].distance < hookRoom;
-    const blade = hook.blade.filter(({ x, y }) => !isAtEdge || Math.hypot(x - star.at.x, y - star.at.y) > hookRoom);
-    return (
-      !blade.some((point) => isInFrame(point)) &&
-      !base.flat().some((point) => isInFrame(point, edge.part)) &&
-      !stars.some((other) => other !== star && shapes.some((shape) => isInsidePolygons([shape], other.at))) &&
-      !shapes.some((shape) => shape.some((point) => placedShapes.some((other) => isInsidePolygons([other], point)))) &&
-      !placedShapes.some((other) => other.some((point) => shapes.some((shape) => isInsidePolygons([shape], point))))
-    );
+    const isAtEdge = star.edges[0].distance < hookRoom;
+    for (const point of hook.blade) {
+      if (isAtEdge && Math.hypot(point.x - star.at.x, point.y - star.at.y) <= hookRoom) continue;
+      if (isInFrame(point)) return false;
+    }
+    const base = flag ? [flag, ...hook.bulb] : hook.bulb;
+    if (base.some((outline) => outline.some((p) => isInFrame(p, edge.part)))) return false;
+    return [...base, hook.blade].every((outline) => {
+      const shape = shapeOf(outline);
+      return (
+        !stars.some((other) => other !== star && inside(shape, other.at)) &&
+        !placedShapes.some((other) => overlap(shape, other))
+      );
+    });
   };
   const spikeHalf = (length: number) => Math.min(9, Math.max(3, 0.45 * length));
   // Attach the spike perpendicular to the edge.
@@ -1577,29 +1624,36 @@ function placeStarPointers(
     // Require space for the full name or flag and keep other stars clear. On the ornate rete, allow room for the
     // hook beyond its base.
     const hasHookRoom = (candidate: Edge) => candidate.distance - (isFlag(candidate) ? star.depth : 0) >= hookRoom;
-    // Find clear hooks within 20 units of the point nearest the star.
-    const clearHooks = (candidate: Edge) => {
+    // Try the nearest place first, then alternate sides up to 20 units away.
+    function* clearHooks(candidate: Edge, maxTurn = Infinity) {
       const pointer = { star, edge: candidate, line: lineAlong(candidate), isFlag: isFlag(candidate) };
       const { start, end, place } = pointer.line;
-      return Array.from({ length: 21 }, (_, i) => place + (-1) ** i * Math.ceil(i / 2) * 2)
-        .filter((at) => at >= start && at <= end)
-        .map((at) => hookAt(pointer, at))
-        .filter((tried) => isClear(tried, pointer))
-        .map(({ hook }) => hook);
-    };
-    // Check for a clear hook that turns less than 180°.
-    const hasClearHook = (candidate: Edge) => clearHooks(candidate).some(({ turn }) => turn < Math.PI);
-    // Choose the shortest clear hook on the four nearest parts.
+      for (let i = 0; i <= 20; i++) {
+        const at = place + (-1) ** i * Math.ceil(i / 2) * 2;
+        if (at < start || at > end) continue;
+        const tried = hookAt(pointer, at);
+        if (tried.hook.turn < maxTurn && isClear(tried, pointer)) yield tried.hook;
+      }
+    }
+    const hasClearHook = (candidate: Edge) => !clearHooks(candidate, Math.PI).next().done;
+    // If no part has enough room, take the shortest clear hook on the four nearest parts.
     const withShortestHook = () => {
-      const hooks = candidates
-        .slice(0, 4)
-        .flatMap((candidate) => clearHooks(candidate).map((hook) => ({ candidate, hook })));
-      return hooks.toSorted((a, b) => a.hook.bladeLength - b.hook.bladeLength)[0]?.candidate;
+      let best: Edge | undefined;
+      let length = Infinity;
+      for (const candidate of candidates.slice(0, 4)) {
+        for (const { bladeLength } of clearHooks(candidate)) {
+          if (bladeLength < length) {
+            best = candidate;
+            length = bladeLength;
+          }
+        }
+      }
+      return best;
     };
     // Keep hooks off the outer scale of the ecliptic ring.
     const { centre, inner } = ring.band!;
     const isInsideRing = Math.hypot(star.at.x - centre.x, star.at.y - centre.y) < inner;
-    const candidates = nearestEdges(frame, star.at).filter(
+    const candidates = star.edges.filter(
       (candidate) => candidate.part !== ring || (hasFlagRoom(candidate) && (!hasHooks || isInsideRing)),
     );
     const edge =
@@ -1672,10 +1726,16 @@ function placeStarPointers(
         const clearsFlags = (place: number) =>
           flagSpans.every(([from, to]) => place + half + FLAG.gap <= from || place - half - FLAG.gap >= to);
         const fits = (tried: ReturnType<typeof tryAt>) => clearsFlags(tried.place) && isClear(tried, pointer);
-        const tries = Array.from({ length: 9 }, (_, i) =>
-          tryAt(initialPosition + ((pointer.place - initialPosition) * i) / 8),
-        );
-        const byTurn = tries.toSorted((a, b) => a.hook.turn - b.hook.turn);
+        const tries: ReturnType<typeof tryAt>[] = [];
+        const firstClear = () => {
+          for (let i = 0; i <= 8; i++) {
+            const tried = tryAt(initialPosition + ((pointer.place - initialPosition) * i) / 8);
+            if (tried.hook.turn <= HOOK.turn && fits(tried)) return tried;
+            tries.push(tried);
+          }
+          tries.sort((a, b) => a.hook.turn - b.hook.turn);
+          return tries.find((tried) => tried.hook.turn > HOOK.turn && fits(tried));
+        };
         const nearestClear = () => {
           for (let searchDistance = 2; searchDistance <= stretch[1] - stretch[0]; searchDistance += 2) {
             for (const place of [initialPosition - searchDistance, initialPosition + searchDistance]) {
@@ -1685,19 +1745,15 @@ function placeStarPointers(
             }
           }
         };
-        const { hook, flag, writeName, at, place } =
-          tries.find((tried) => tried.hook.turn <= HOOK.turn && fits(tried)) ??
-          byTurn.find(fits) ??
-          nearestClear() ??
-          byTurn[0];
+        const { hook, flag, writeName, at, place } = firstClear() ?? nearestClear() ?? tries[0];
         if (flag) {
           flagSpans.push([place - half, place + half]);
           outlines.push(flag);
+          placedShapes.push(shapeOf(flag));
         }
-        // Fit the round bulb after placement to avoid shifting the shortest hooks.
         const base = flag ? [flag] : pointer.edge.part.polygons;
-        hooks.push({ ...hook, ...(hook.length < HOOK.roundBelow ? hook.withRoundBulb() : {}), base });
-        placedShapes.push(...(flag ? [flag] : []), ...hook.bulb, hook.blade);
+        hooks.push({ ...hook.details(), base });
+        placedShapes.push(...hook.bulb.map(shapeOf), shapeOf(hook.blade));
         if (writeName) flagNameWriters.push(writeName);
         else {
           const [{ name, short }, names] = [pointer.star, namesOnParts.get(pointer.edge.part) ?? []];
