@@ -51,7 +51,7 @@
     "rule": "double",
     "alidade": "counterchanged",
     "eclipticDivision": 1,
-    "hasSignSymbols": true,
+    "hasSignSymbols": false,
     "hasCurvedStarNames": false,
     "cotangentScaleLayout": "cells",
     "showCotangentScale": false,

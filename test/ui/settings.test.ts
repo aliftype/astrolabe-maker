@@ -206,6 +206,10 @@ describe('Settings file format', () => {
     );
     expect(preset.settings.arabicMonths).to.equal('european');
     expect(preset.settings.shapeOption).to.equal('classic');
+    if (preset.settings.inscriptionLanguage === 'ar') {
+      expect(preset.settings.zodiacSymbols).to.equal(false);
+      expect(preset.settings.hasSignSymbols).to.equal(false);
+    }
     for (const { part, forms } of DRAWING_CONTROLS) {
       expect(
         forms.map(([name]) => name),

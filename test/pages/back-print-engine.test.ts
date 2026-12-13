@@ -499,6 +499,24 @@ describe('BackPrintEngine', () => {
     });
   });
 
+  it('labels both ends of the arcs with Arabic sign names', async () => {
+    const a = new Astrolabe();
+    applySettings(a, (await loadPreset('preset-advanced-class-arabic')).settings);
+    const faces = new FontFaceSet(fonts);
+    setInscriptionFonts(faces, a);
+    const names = a.signNames;
+    for (const topRight of ['arcs-of-the-signs-equal', 'arcs-of-the-signs-projected'] as const) {
+      a.topRight = topRight;
+      const svg = BackPrintEngine.createBack(faces, a);
+      expect(svg).to.not.match(/[♈-♓]/);
+      const labels = writtenTexts(svg)
+        .map(({ text }) => text)
+        .filter((text) => names.includes(text));
+      expect(labels.slice(0, 12)).to.have.members(names);
+      expect(labels.slice(12)).to.have.members(names);
+    }
+  });
+
   it('places Arabic qibla city names along their radii, 3 units inside the rim, without overlaps', () => {
     const face = fontFor(fonts, 'serif', 'ar')!;
     const size = SVGToolKit.FONT_SIZES.xSmall;

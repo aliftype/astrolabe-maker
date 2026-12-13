@@ -235,54 +235,62 @@ export function buildArcsOfSignsEqual(ctx: GraphicsContext, fonts: FontFaceSet, 
     labelQiblaLine(ctx, astrolabe, cities, count1, outerRadius);
   }
 
-  // label arcs with the correct Zodiac symbols
-  // Label Vertical
-  ctx.save();
-  ctx.rotate(toRadians(2.5));
+  labelArcs(ctx, astrolabe, radiusAt, 0.02);
+}
 
-  const zodiacLabels = ['Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius'];
-  const zodiacLabels2 = ['Gemini', 'Taurus', 'Aries', 'Pisces', 'Aquarius', 'Capricorn'];
-  let y: number;
-  let scale = 0.3;
-
-  for (let i = 0; i < 6; i++) {
-    y = outerRadius - 9 - i * 18;
-    scale = scale - 0.02;
-    ZodiacSigns.placeSignAt(ctx, zodiacLabels[i], { x: 0, y: -y }, scale, scale);
+/** Label each end of the arcs. The signs on the horizontal axis run in reverse order. */
+function labelArcs(
+  ctx: GraphicsContext,
+  astrolabe: Astrolabe,
+  radiusAt: (angle: number) => number,
+  symbolStep: number,
+): void {
+  const names = astrolabe.hasArabicScript && !astrolabe.zodiacSymbols ? astrolabe.signNames : undefined;
+  const radii = Array.from({ length: 7 }, (_, i) => radiusAt(90 - 30 * i));
+  const halfCell = toRadians(2.5);
+  // From the rim inward, Cancer to Sagittarius and Gemini back to Capricorn.
+  const rows = [
+    [4, 5, 6, 7, 8, 9],
+    [3, 2, 1, 12, 11, 10],
+  ];
+  for (const vertical of [true, false]) {
+    ctx.save();
+    const angle = vertical ? halfCell : -halfCell;
+    ctx.rotate(angle);
+    if (names) {
+      // Write the names along the radii, starting at the outer end of each cell.
+      if (vertical) ctx.rotate(toRadians(-90));
+      ctx.direction = 'rtl';
+      ctx.textAlign = 'left';
+      ctx.font = `${FONT_SIZES.small}px serif`;
+    }
+    for (const row of rows) {
+      for (let i = 0; i < 6; i++) {
+        const sign = row[vertical ? i : 5 - i];
+        const outer = radii[i];
+        const inner = radii[i + 1];
+        const radius = (outer + inner) / 2;
+        if (names) {
+          const name = names[sign - 1];
+          const { left, right, top, bottom } = ctx.shapeText(name).inkBox();
+          // The cell is narrowest at its inner edge. Leave half a unit on each side.
+          const height = 2 * inner * Math.tan(halfCell);
+          const fit = Math.min(1, (outer - inner - 1) / (right - left), (height - 1) / (top - bottom));
+          ctx.save();
+          ctx.translate(radius, 0);
+          ctx.scale(fit, fit);
+          ctx.fillText(name, -(left + right) / 2, (top + bottom) / 2);
+          ctx.restore();
+        } else {
+          const scale = 0.3 - (i + 1) * symbolStep;
+          const point = vertical ? { x: 0, y: -radius } : { x: radius, y: 0 };
+          ZodiacSigns.placeSignNumAt(ctx, sign, point, scale, scale);
+        }
+      }
+      ctx.rotate(2 * angle);
+    }
+    ctx.restore();
   }
-  ctx.rotate(toRadians(5));
-  scale = 0.3;
-  for (let i = 0; i < 6; i++) {
-    y = outerRadius - 9 - i * 18;
-    scale = scale - 0.02;
-    ZodiacSigns.placeSignAt(ctx, zodiacLabels2[i], { x: 0, y: -y }, scale, scale);
-  }
-
-  // End Label Vertical
-  ctx.restore();
-
-  // Label Horiz
-  ctx.save();
-  ctx.rotate(toRadians(-2.5));
-
-  let x: number;
-  scale = 0.3;
-
-  for (let i = 0; i < 6; i++) {
-    x = outerRadius - 9 - i * 18;
-    scale = scale - 0.02;
-    ZodiacSigns.placeSignAt(ctx, zodiacLabels[5 - i], { x, y: 0 }, scale, scale);
-  }
-  ctx.rotate(toRadians(-5));
-  scale = 0.3;
-  for (let i = 0; i < 6; i++) {
-    x = outerRadius - 9 - i * 18;
-    scale = scale - 0.02;
-    ZodiacSigns.placeSignAt(ctx, zodiacLabels2[5 - i], { x, y: 0 }, scale, scale);
-  }
-
-  // End Label Horiz
-  ctx.restore();
 }
 
 /**
@@ -390,73 +398,5 @@ export function buildArcsOfSignsProjected(ctx: GraphicsContext, fonts: FontFaceS
     labelQiblaLine(ctx, astrolabe, cities, count1, outerRadius);
   }
 
-  // compute radial locations for zodiac symbols use variation of code to project lines
-  // Note: each line dividing the symbols is a different distance from its neighbors, so
-  // we need to get the radial position of each divider line and use the half-way point
-  // between each pair.
-  const dividerRadialPos: number[] = new Array(7);
-  const zodiacRadialPos: number[] = new Array(7);
-  let index = 0;
-  for (count = -9; count <= 9; count++) {
-    zodiacPos = count * 10;
-    decl = toDegrees(Math.asin(Math.sin(toRadians(23.44)) * Math.sin(toRadians(zodiacPos))));
-    radius = radEQ * Math.tan(toRadians(90 - decl) / 2.0);
-    if (count === -9 || count === -6 || count === -3 || count === 0 || count === 3 || count === 6 || count === 9) {
-      dividerRadialPos[index] = radius;
-      index++;
-    }
-  }
-
-  for (count = 0; count < dividerRadialPos.length - 1; count++) {
-    zodiacRadialPos[count] = (dividerRadialPos[count + 1] + dividerRadialPos[count]) / 2.0;
-  }
-
-  // label arcs with the correct Zodiac symbols
-  // Label Vertical
-  ctx.save();
-  ctx.rotate(toRadians(2.5));
-
-  const zodiacLabels = ['Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius'];
-  const zodiacLabels2 = ['Gemini', 'Taurus', 'Aries', 'Pisces', 'Aquarius', 'Capricorn'];
-  let y: number;
-  let scale = 0.3;
-
-  for (let i = 0; i < 6; i++) {
-    y = zodiacRadialPos[i];
-    scale = scale - 0.025;
-    ZodiacSigns.placeSignAt(ctx, zodiacLabels[i], { x: 0, y: -y }, scale, scale);
-  }
-  ctx.rotate(toRadians(5));
-  scale = 0.3;
-  for (let i = 0; i < 6; i++) {
-    y = zodiacRadialPos[i];
-    scale = scale - 0.025;
-    ZodiacSigns.placeSignAt(ctx, zodiacLabels2[i], { x: 0, y: -y }, scale, scale);
-  }
-
-  // End Label Vertical
-  ctx.restore();
-
-  // Label Horiz
-  ctx.save();
-  ctx.rotate(toRadians(-2.5));
-
-  let x: number;
-  scale = 0.3;
-
-  for (let i = 0; i < 6; i++) {
-    x = zodiacRadialPos[i];
-    scale = scale - 0.025;
-    ZodiacSigns.placeSignAt(ctx, zodiacLabels[5 - i], { x, y: 0 }, scale, scale);
-  }
-  ctx.rotate(toRadians(-5));
-  scale = 0.3;
-  for (let i = 0; i < 6; i++) {
-    x = zodiacRadialPos[i];
-    scale = scale - 0.025;
-    ZodiacSigns.placeSignAt(ctx, zodiacLabels2[5 - i], { x, y: 0 }, scale, scale);
-  }
-
-  // End Label Horiz
-  ctx.restore();
+  labelArcs(ctx, astrolabe, radiusAt, 0.025);
 }
