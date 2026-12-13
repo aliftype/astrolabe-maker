@@ -8,6 +8,18 @@ import { applySettings, collectSettings, loadPreset, readSettingsFile } from '..
 describe('Settings file format', () => {
   it('saves the same instrument after opening an unversioned or version 1 file', () => {
     const settings = {
+      scaleNumerals: 'european',
+      eclipticDivision: 3,
+      limbNumbering: 5,
+      backScaleLayout: 'cells',
+      almucantarNumbers: 'both-sides',
+      horizonPlateStyle: 'half',
+      plateLabels: 'detailed',
+      cotangentScaleLayout: 'cells',
+      unequalHourNumbers: 'quadrants',
+      shadowSquareNumbers: 'detailed',
+      textNumerals: 'abjad',
+      signatureNumerals: 'arabic',
       degreeInterval: 6,
       showObliqityArc: true,
       hasSameSightHoles: false,
@@ -46,6 +58,7 @@ describe('Settings file format', () => {
   it.each(PRESET_IDS)('reads the settings in %s', async (id) => {
     const preset = await loadPreset(id);
     expect(preset.id).to.equal(id);
+    expect(preset.settings).to.have.property('signatureNumerals');
     expect(preset.settings).to.include.keys(
       'eclipticDivision',
       'limbNumbering',

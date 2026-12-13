@@ -131,6 +131,14 @@ export const SIGNATURE_CONTROLS: InputControl[] = [
   },
   {
     kind: 'select',
+    label: 'signature-numerals',
+    options: Astrolabe.TEXTNUMERALSOPTIONS,
+    key: 'signatureNumerals',
+    get: (a) => a.signatureNumerals,
+    set: (a, value: TextNumerals) => (a.signatureNumerals = value),
+  },
+  {
+    kind: 'select',
     label: 'signature-calendar',
     title: 'signature-calendar-tooltip',
     options: Astrolabe.CALENDAROPTIONS,
@@ -165,7 +173,7 @@ export const NUMERALS_CONTROLS: SelectControl[] = [
     label: 'inscriptions-abjad-variant',
     title: 'inscriptions-abjad-variant-tooltip',
     options: Astrolabe.ABJADVARIANTOPTIONS,
-    enabled: (a) => a.hasAbjadScales || a.textNumerals === 'abjad',
+    enabled: (a) => a.hasAbjadScales || a.textNumerals === 'abjad' || a.signatureNumerals === 'abjad',
     key: 'abjadVariant',
     get: (a) => a.abjadVariant,
     set: (a, value: AbjadVariant) => (a.abjadVariant = value),

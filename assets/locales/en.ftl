@@ -131,6 +131,7 @@ signature-template-tooltip =
 signature-stretch = Stretch to fill
 signature-stretch-tooltip =
     .title = Stretch the Arabic words of each line to fill its space under the shadow squares
+signature-numerals = Numbers
 signature-calendar = Calendar
 signature-calendar-tooltip =
     .title = Calendar used for the signature date

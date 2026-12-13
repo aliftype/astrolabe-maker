@@ -9,6 +9,7 @@
     ],
     "scaleNumerals": "abjad",
     "textNumerals": "abjad",
+    "signatureNumerals": "abjad",
     "abjadVariant": "mashriqi",
     "calendar": "islamic-umalqura",
     "showThrone": true,

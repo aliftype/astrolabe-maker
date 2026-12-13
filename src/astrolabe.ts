@@ -380,8 +380,10 @@ export class Astrolabe {
   hasSingleLineFonts = false;
   /** Scale labels can use digits, full abjad or single letters. */
   scaleNumerals: ScaleNumerals = 'european';
-  /** Numeral style used in the plate inscription and the signature. */
+  /** Numeral style used in the plate inscription. */
   textNumerals: TextNumerals = 'european';
+  /** Numeral style used in the signature. */
+  signatureNumerals: TextNumerals = 'european';
   /** Mashriqi or Maghribi letter values. */
   abjadVariant: AbjadVariant = 'mashriqi';
 
@@ -418,8 +420,7 @@ export class Astrolabe {
     return this.hasAbjadScales ? abjad(n, this.abjadVariant) : this.scaleDigits(n);
   }
   /** Abjad inscriptions omit zero. */
-  textNumber(n: number): string {
-    const numerals = this.textNumerals;
+  textNumber(n: number, numerals = this.textNumerals): string {
     if (numerals !== 'abjad') return formatDigits(n, numerals);
     return n === 0 ? '' : abjad(n, this.abjadVariant);
   }

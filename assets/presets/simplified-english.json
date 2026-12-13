@@ -3,6 +3,7 @@
     "inscriptionLanguage": "en",
     "scaleNumerals": "european",
     "textNumerals": "european",
+    "signatureNumerals": "european",
     "calendar": "gregory",
     "showThrone": true,
     "throne": "auto",

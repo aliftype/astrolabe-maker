@@ -9,6 +9,7 @@
     ],
     "scaleNumerals": "arabic",
     "textNumerals": "arabic",
+    "signatureNumerals": "arabic",
     "calendar": "islamic-umalqura",
     "showThrone": true,
     "throne": "auto",

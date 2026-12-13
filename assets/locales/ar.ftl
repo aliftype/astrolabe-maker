@@ -115,6 +115,7 @@ signature-template-tooltip =
 signature-stretch = مد النص لملء المساحة
 signature-stretch-tooltip =
     .title = مد الكلمات العربية في كل سطر لتملأ مساحته تحت مربعي الظل
+signature-numerals = الأعداد
 signature-calendar = التقويم
 signature-calendar-tooltip =
     .title = التقويم المستخدم لتاريخ التوقيع

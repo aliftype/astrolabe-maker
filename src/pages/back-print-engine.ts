@@ -1518,8 +1518,8 @@ function labelDayCells(
  * name is empty.
  *
  * The default templates follow Oxford 50853 and Humfrey Cole's 1574 astrolabe. Accept the name, day, month and year
- * placeholders in either language. Use text numerals for the day and year. Use the signature's own text features if
- * set.
+ * placeholders in either language. Use the signature's numeral style for the day and year. Use the signature's own
+ * text features if set.
  *
  * @param astrolabe the astrolabe object
  */
@@ -1541,8 +1541,9 @@ function labelBack(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolab
     [new RegExp(placeholderPattern('name'), 'g'), owner],
     [new RegExp(placeholderPattern('month'), 'g'), month],
   ];
-  const dayNumber = astrolabe.textNumber(day);
-  const yearNumber = astrolabe.textNumber(year);
+  const { signatureNumerals } = astrolabe;
+  const dayNumber = astrolabe.textNumber(day, signatureNumerals);
+  const yearNumber = astrolabe.textNumber(year, signatureNumerals);
   const numberValues: Record<string, string> = Object.fromEntries([
     ...signaturePlaceholders('day').map((text) => [text, dayNumber]),
     ...signaturePlaceholders('year').map((text) => [text, yearNumber]),
@@ -1555,7 +1556,7 @@ function labelBack(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolab
       textValues
         .reduce((text, [pattern, value]) => text.replace(pattern, value), line)
         .split(new RegExp(`(${placeholderPattern('day')}|${placeholderPattern('year')})`))
-        .map((part, i) => (i % 2 ? numberValues[part] : formatDigits(part, astrolabe.textNumerals))),
+        .map((part, i) => (i % 2 ? numberValues[part] : formatDigits(part, signatureNumerals))),
     );
   /** Space the signature baselines 1.25 em apart. */
   const lineRadius = (i: number) => radius - 1.25 * size * (lines.length - 1 - i);
@@ -1564,7 +1565,7 @@ function labelBack(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolab
   const isRtl = astrolabe.hasArabicScript;
   const words = fontFor(fonts, 'signature', language)!;
   // Always use the Arabic number font for abjad.
-  const numbersLanguage = astrolabe.textNumerals === 'abjad' ? 'ar' : language;
+  const numbersLanguage = signatureNumerals === 'abjad' ? 'ar' : language;
   const numbers = fontFor(fonts, 'numbers', numbersLanguage)!;
   // The lines end on the same radii, where the tops of the first line's letters stay below the shadow squares.
   const halfAngle = Math.acos(Math.min(1, shadowSquareSide(astrolabe) / (lineRadius(0) - size)));

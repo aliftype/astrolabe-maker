@@ -596,7 +596,7 @@ describe('BackPrintEngine', () => {
     const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
     const a = new Astrolabe();
     a.inscriptionLanguage = 'ar';
-    a.textNumerals = 'abjad';
+    a.signatureNumerals = 'abjad';
     a.userName = 'عبد الكريم المصري';
     a.calendar = 'islamic-umalqura';
     const faces = new FontFaceSet(fonts);
@@ -623,7 +623,7 @@ describe('BackPrintEngine', () => {
   it('keeps an abjad year in sequence in an English signature using the Arabic number font', () => {
     const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
     const a = new Astrolabe();
-    a.textNumerals = 'abjad';
+    a.signatureNumerals = 'abjad';
     a.userName = 'Maker';
     BackPrintEngine.createBack(fonts, a);
     const radius = a.backInnerRadius - 24;
@@ -640,7 +640,7 @@ describe('BackPrintEngine', () => {
     const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
     const a = new Astrolabe();
     a.inscriptionLanguage = 'ar';
-    a.textNumerals = 'abjad';
+    a.signatureNumerals = 'abjad';
     a.userName = 'عبد الكريم المصري';
     const faces = new FontFaceSet(fonts);
     setInscriptionFonts(faces, a);
@@ -666,7 +666,7 @@ describe('BackPrintEngine', () => {
     const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
     const a = new Astrolabe();
     a.inscriptionLanguage = 'ar';
-    a.textNumerals = 'abjad';
+    a.signatureNumerals = 'abjad';
     a.abjadVariant = 'maghribi';
     a.userName = 'إبراهيم بن سعيد السهلي';
     a.calendar = 'islamic-umalqura';
@@ -686,6 +686,22 @@ describe('BackPrintEngine', () => {
       ['تص', radius],
       [' الهجري', radius],
     ]);
+  });
+
+  it('writes the signature date independently of the plate and scale numerals', () => {
+    const a = new Astrolabe();
+    a.userName = 'Humfrey Cole';
+    a.signatureTemplates.en = 'Made by {name} on {day} {month} {year}';
+    vi.spyOn(a, 'signatureDate', 'get').mockReturnValue({ day: 14, month: 'May', year: 1574 });
+    a.scaleNumerals = 'european';
+    a.textNumerals = 'abjad';
+    a.signatureNumerals = 'arabic';
+    const svg = BackPrintEngine.createBack(fonts, a);
+    expect(svg).to.include('aria-label="١٤"');
+    expect(svg).to.include('aria-label="١٥٧٤"');
+
+    a.textNumerals = 'european';
+    expect(BackPrintEngine.createBack(fonts, a)).to.equal(svg);
   });
 
   it('accepts English placeholders in Arabic templates', () => {

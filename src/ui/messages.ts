@@ -63,6 +63,7 @@ export type MessageId =
   | 'signature-template-tooltip'
   | 'signature-stretch'
   | 'signature-stretch-tooltip'
+  | 'signature-numerals'
   | 'signature-calendar'
   | 'signature-calendar-tooltip'
   | 'signature-calendar-gregorian'
