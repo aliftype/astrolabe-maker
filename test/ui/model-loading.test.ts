@@ -116,6 +116,7 @@ function previewHarness() {
     scrollToFace: (view: unknown) => view,
     uniqueIds: () => {},
     pendingOutlines: new Map(),
+    refreshSignatureSize: () => {},
     showPreviewOutlines: () => {},
     localize: () => {},
     saveView: vi.fn(),

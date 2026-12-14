@@ -139,6 +139,7 @@ function harness(options: { storage?: boolean; failFetch?: string; failPut?: boo
       loadPathops();
     }),
     drawingFields: [{ showEntries: vi.fn() }],
+    showDefaultCheckboxes: vi.fn(),
     showSignatureFields: vi.fn(),
     localizeFields: vi.fn(),
     showInscriptionLanguage: vi.fn(),
@@ -339,6 +340,7 @@ describe('atomic settings imports', () => {
     expect(h.context.astrolabe.throneDrawing).to.deep.equal(
       readPartDrawing(parseDrawing(throne), THRONE_LAYER, h.context.astrolabe.materRadius),
     );
+    expect(h.context.showDefaultCheckboxes).toHaveBeenCalledTimes(1);
     expect(h.context.showInscriptionLanguage).toHaveBeenCalledTimes(1);
     expect(locks(h)).to.deep.equal([false, false, false, false]);
   });

@@ -29,6 +29,35 @@ function withoutInnerScales(a: Astrolabe): void {
   a.showCotangentScale = false;
 }
 
+/** Left and right ink edges along the baseline, measured from the bottom of the circle. */
+function signatureEdges(calls: Parameters<typeof SVGToolKit.fillBentText>[]) {
+  const edges = calls.map(([, face, size, text, angle, radius]) => {
+    const run = shapeText(face, text, size);
+    const start = (Math.PI / 2 - angle) * radius - run.width / 2;
+    const { left, right } = run.inkBox();
+    return [start + left, start + right];
+  });
+  return [Math.min(...edges.map(([left]) => left)), Math.max(...edges.map(([, right]) => right))];
+}
+
+/** Points in a signature's consecutive text runs, relative to the centre of a Letter page. */
+function signaturePoints(svg: string, firstWord: string, runs: number) {
+  const paths = [...svg.matchAll(/<path aria-label="([^"]*)" d="([^"]+)"/g)];
+  const start = paths.findIndex(([, text]) => text.replaceAll('ـ', '').startsWith(firstWord));
+  expect(start).to.be.at.least(0);
+  return paths
+    .slice(start, start + runs)
+    .flatMap(([, , d]) =>
+      [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]) => [Number(x) - 306, Number(y) - 396]),
+    );
+}
+
+/** Measure each end of the bent line against the lower edge of the shadow squares. */
+function signatureGaps(a: Astrolabe, points: number[][]) {
+  const side = a.shadowSquareRadius / Math.SQRT2;
+  return [-1, 1].map((sign) => Math.min(...points.filter(([x]) => sign * x > 0).map(([, y]) => y)) - side);
+}
+
 describe('BackPrintEngine', () => {
   for (const concentricCalendar of [true, false]) {
     it(`aligns leap-year labels with their dates on the ${concentricCalendar ? 'concentric' : 'offset'} calendar`, () => {
@@ -669,9 +698,8 @@ describe('BackPrintEngine', () => {
     vi.spyOn(a, 'signatureDate', 'get').mockReturnValue({ day: 12, month: 'شوال', year: 460 });
     const faces = new FontFaceSet(fonts);
     setInscriptionFonts(faces, a);
-    BackPrintEngine.createBack(faces, a);
-    const radius = a.backInnerRadius - 24;
-    const calls = fillBentText.mock.calls.filter(([, , , , , baselineRadius]) => baselineRadius === radius);
+    BackPrintEngine.drawSignature(faces, a);
+    const calls = fillBentText.mock.calls;
     fillBentText.mockRestore();
     expect(calls.map(([, face]) => face.primary.featureSettings)).to.deep.equal([
       "'ss03'",
@@ -711,6 +739,139 @@ describe('BackPrintEngine', () => {
     ]);
   });
 
+  it('scales the signature font size, offset and line spacing with the mater', () => {
+    const a = new Astrolabe();
+    a.userName = 'Humfrey Cole';
+    a.signatureTemplates.en = 'Made by {name}\n1574';
+    a.signatureFontSize = 125;
+    a.signatureOffset = 5;
+    a.materDiameter *= 2;
+    const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
+    BackPrintEngine.createBack(fonts, a);
+    const lines = fillBentText.mock.calls.filter(([, , , text]) => text === 'Made by Humfrey Cole' || text === '1574');
+    fillBentText.mockRestore();
+    const [[, , size, , , first], [, , , , , last]] = lines;
+    expect(size).to.equal(10);
+    expect(last - first).to.equal(12.5);
+    expect(a.shadowSquareRadius - last).to.be.closeTo(0.05 * 2 * last, 1e-9);
+  });
+
+  it.each([false, true])(
+    'leaves more margin when stretching a signature than when fitting it at the size limit (single line %s)',
+    (single) => {
+      const a = new Astrolabe();
+      a.inscriptionLanguage = 'ar';
+      a.userName = 'خالد بن حسني';
+      a.signatureTemplates.ar = 'صنعه {الاسم} بمصر القاهرة سنة {السنة} للهجرة';
+      a.signatureNumerals = 'abjad';
+      vi.spyOn(a, 'signatureDate', 'get').mockReturnValue({ day: 1, month: 'محرم', year: 1448 });
+      a.hasSingleLineFonts = single;
+      a.hasStretchedSignature = true;
+      a.signatureFontSize = 250;
+      const faces = new FontFaceSet(fonts);
+      setInscriptionFonts(faces, a);
+      // The ends approach the squares at 4%. At smaller offsets the descenders also approach the scale.
+      for (const offset of [4, 1, 0]) {
+        a.signatureOffset = offset;
+        const limit = BackPrintEngine.maxSignatureFontSize(faces, a);
+        expect(limit).to.be.above(100).and.below(a.signatureFontSize);
+        for (const size of [100, 250]) {
+          a.signatureFontSize = size;
+          const points = signaturePoints(BackPrintEngine.drawSignature(faces, a).toSVG(), 'صنعه', 3);
+          const [left, right] = signatureGaps(a, points);
+          if (size < limit) expect(left).to.be.within(6, 7);
+          else expect(left).to.be.within(0.1, 2.5);
+          expect(right).to.be.closeTo(left, 0.1);
+          expect(Math.max(...points.map(([x, y]) => Math.hypot(x, y)))).to.be.below(a.shadowSquareRadius);
+          expect(a.signatureFontSize).to.equal(size);
+        }
+      }
+    },
+  );
+
+  it('keeps the requested size and line spacing at zero offset with descending letters', () => {
+    const a = new Astrolabe();
+    a.userName = 'Humfrey Cole';
+    a.signatureTemplates.en = 'Made by {name}\nLondon, England';
+    a.signatureOffset = 0;
+    const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
+    const svg = BackPrintEngine.drawSignature(fonts, a).toSVG();
+    const calls = fillBentText.mock.calls;
+    fillBentText.mockRestore();
+    expect(calls.map(([, , size]) => size)).to.deep.equal([8, 8]);
+    expect(calls[1][5] - calls[0][5]).to.be.closeTo(10, 1e-9);
+    const points = signaturePoints(svg, 'London', 1);
+    const gap = a.shadowSquareRadius - Math.max(...points.map(([x, y]) => Math.hypot(x, y)));
+    expect(gap).to.be.within(0.1, 1);
+  });
+
+  it('keeps a stretched Arabic name close to the outer scale at zero offset', () => {
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'ar';
+    a.userName = 'خالد';
+    a.signatureTemplates.ar = '{الاسم}';
+    a.hasStretchedSignature = true;
+    a.signatureOffset = 0;
+    const svg = BackPrintEngine.drawSignature(fonts, a).toSVG();
+    expect(svg).to.include('ـ');
+    const points = signaturePoints(svg, a.userName, 1);
+    const gap = a.shadowSquareRadius - Math.max(...points.map(([x, y]) => Math.hypot(x, y)));
+    expect(gap).to.be.within(0.1, 1);
+  });
+
+  it('keeps the corners of rotated letters inside the scale at zero offset', () => {
+    const a = new Astrolabe();
+    a.signatureTemplates.en = '{name}';
+    a.userName = 'Cole';
+    a.signatureOffset = 0;
+    a.signatureFontSize = 450;
+    const points = signaturePoints(BackPrintEngine.createBack(fonts, a), 'Cole', 1);
+    expect(points.length).to.be.above(0);
+    expect(Math.max(...points.map(([x, y]) => Math.hypot(x, y)))).to.be.below(a.shadowSquareRadius);
+  });
+
+  it.each(['Kent', 'Edmund', 'Made by James Kynvyn'])('checks the bent outlines of “%s” at the size limit', (name) => {
+    const a = new Astrolabe();
+    a.userName = name;
+    a.signatureTemplates.en = '{name}';
+    a.signatureOffset = 0;
+    a.signatureFontSize = BackPrintEngine.maxSignatureFontSize(fonts, a);
+    const points = signaturePoints(BackPrintEngine.drawSignature(fonts, a).toSVG(), name, 1);
+    expect(Math.min(...signatureGaps(a, points))).to.be.above(0.1);
+    expect(Math.max(...points.map(([x, y]) => Math.hypot(x, y)))).to.be.below(a.shadowSquareRadius);
+  });
+
+  it('fits all lines at one size and restores the requested size when space permits', () => {
+    const a = new Astrolabe();
+    a.userName = 'Humfrey Cole';
+    a.signatureFontSize = 175;
+    a.signatureTemplates.en = 'Made by {name}\nLondon, 1574';
+    const limit = BackPrintEngine.maxSignatureFontSize(fonts, a);
+    expect(limit).to.be.below(175);
+    const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
+    BackPrintEngine.createBack(fonts, a);
+    a.signatureTemplates.en = 'Made by {name}';
+    BackPrintEngine.createBack(fonts, a);
+    const sizes = fillBentText.mock.calls
+      .filter(([, , , text]) => text === 'Made by Humfrey Cole' || text === 'London, ' || text === '1574')
+      .map(([, , size]) => size);
+    fillBentText.mockRestore();
+    const limited = (8 * limit) / 100;
+    expect(sizes).to.deep.equal([limited, limited, limited, 14]);
+  });
+
+  it('leaves the signature unstretched when there is no room below the shadow squares', () => {
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'ar';
+    a.userName = 'إبراهيم بن سعيد السهلي';
+    a.backScaleLayout = 'cells';
+    a.signatureOffset = 20;
+    const unstretched = BackPrintEngine.createBack(fonts, a);
+    expect(unstretched).to.include(a.userName);
+    a.hasStretchedSignature = true;
+    expect(BackPrintEngine.createBack(fonts, a)).to.equal(unstretched);
+  });
+
   it('writes the signature date independently of the plate and scale numerals', () => {
     const a = new Astrolabe();
     a.userName = 'Humfrey Cole';
@@ -734,11 +895,8 @@ describe('BackPrintEngine', () => {
     a.userName = 'عبد الكريم المصري';
     a.signatureTemplates.ar = '{الاسم} 12/9/1448';
     const fillBentText = vi.spyOn(SVGToolKit, 'fillBentText');
-    BackPrintEngine.createBack(fonts, a);
-    const radius = a.backInnerRadius - 24;
-    const runs = fillBentText.mock.calls
-      .filter(([, , , , , baselineRadius]) => baselineRadius === radius)
-      .map(([, face, , text]) => [text, face.primary.family]);
+    BackPrintEngine.drawSignature(fonts, a);
+    const runs = fillBentText.mock.calls.map(([, face, , text]) => [text, face.primary.family]);
     fillBentText.mockRestore();
     expect(runs).to.deep.equal([
       [a.userName + ' ', 'ar signature'],
@@ -786,7 +944,7 @@ describe('BackPrintEngine', () => {
     a.inscriptionLanguage = 'ar';
     a.userName = 'عبد الكريم المصري';
     a.hasStretchedSignature = true;
-    BackPrintEngine.createBack(fonts, a);
+    const svg = BackPrintEngine.createBack(fonts, a);
     const radius = a.backInnerRadius - 24;
     const calls = fillBentText.mock.calls.filter(([, , , , , baselineRadius]) => baselineRadius === radius);
     fillBentText.mockRestore();
@@ -794,11 +952,12 @@ describe('BackPrintEngine', () => {
     expect(text).to.include('ـ');
     expect(words.primary.variationSettings).to.not.equal('normal');
     expect(year.primary.variationSettings).to.equal('normal');
-    // The arc where the tops of the letters stay below the shadow squares, but 3 units at each end.
-    const side = (a.backInnerRadius - 13) / Math.SQRT2;
-    const space = 2 * radius * Math.acos(side / (radius - size)) - 6;
-    const width = calls.reduce((sum, [, face, , run]) => sum + shapeText(face, run, size).width, 0);
-    expect(width).to.be.within(space - 1, space);
+    const [start, end] = signatureEdges(calls);
+    const arc = 2 * radius * Math.acos(a.shadowSquareRadius / Math.SQRT2 / (radius - size));
+    expect((arc - (end - start)) / 2).to.be.within(3, 3.25);
+    const points = signaturePoints(svg, 'صنعه', calls.length);
+    const [left, right] = signatureGaps(a, points);
+    expect(right).to.be.closeTo(left, 0.1);
   });
 
   it('curves “Made by”, the name, “in” and the year below the shadow squares', () => {
@@ -819,12 +978,35 @@ describe('BackPrintEngine', () => {
       ['Made by Humfrey Cole in ', radius],
       ['1574', radius],
     ]);
-    // The line is centred at the bottom.
-    const moment = calls.reduce(
-      (sum, [, face, size, text, angle]) => sum + shapeText(face, text, size).width * (angle - Math.PI / 2),
-      0,
-    );
-    expect(moment).to.be.closeTo(0, 1e-9);
+    const [left, right] = signatureEdges(calls);
+    expect(left).to.be.closeTo(-right, 1e-9);
+  });
+
+  it('ignores empty space at the ends of a line when fitting the signature', () => {
+    const a = new Astrolabe();
+    a.userName = 'Humfrey Cole';
+    a.signatureTemplates.en = 'Made by {name}\nLondon, 1574';
+    const limit = BackPrintEngine.maxSignatureFontSize(fonts, a);
+    a.signatureTemplates.en = 'Made by {name}    \n   London, 1574';
+    expect(BackPrintEngine.maxSignatureFontSize(fonts, a)).to.equal(limit);
+  });
+
+  it('draws the same signature on its own and on the back page', () => {
+    const a = new Astrolabe();
+    a.inscriptionLanguage = 'ar';
+    a.userName = 'عبد الكريم المصري';
+    a.hasSingleLineFonts = true;
+    a.hasStretchedSignature = true;
+    a.materDiameter = 220;
+    const faces = new FontFaceSet(fonts);
+    setInscriptionFonts(faces, a);
+    const paths = (svg: string) => svg.match(/<g class="signature"[^>]*>([\s\S]+?)<\/g>/)?.[1];
+    for (const size of [95, 125]) {
+      a.signatureFontSize = size;
+      const preview = paths(BackPrintEngine.drawSignature(faces, a).toSVG());
+      expect(preview).to.include('صنعه');
+      expect(preview).to.equal(paths(BackPrintEngine.createBack(faces, a)));
+    }
   });
 
   it('fills the name and date in the signature template', () => {

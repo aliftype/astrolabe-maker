@@ -30,7 +30,7 @@ import { type FontFaceSet, type FontFamily, fontFor } from '../graphics/font.ts'
 import { GraphicsContext, svgPage } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
 import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
-import { shapeText } from '../graphics/text-layout.ts';
+import { type Box, shapeText } from '../graphics/text-layout.ts';
 import * as ZodiacSigns from '../graphics/zodiac-signs.ts';
 
 /** The Gregorian calendar's month lengths and total days for the selected epoch year. */
@@ -439,8 +439,7 @@ interface CotangentSide {
  * @param astrolabe the astrolabe object
  */
 function buildCotangentScale(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
-  // compute the radius of the scale. Should intersect corners of shadow squares, if any
-  const cotangentRadius = astrolabe.backInnerRadius - 13;
+  const cotangentRadius = astrolabe.shadowSquareRadius;
   const useCells = astrolabe.cotangentScaleLayout === 'cells';
   const isFifth = (shadow: number) => shadow % 5 === 0;
   const sides: CotangentSide[] = useCells
@@ -497,17 +496,8 @@ function buildCotangentScale(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe
   ctx.stroke();
 }
 
-/** Returns the side of the shadow squares, which fill the square inscribed in the circle inside the cotangent scale. */
 function shadowSquareSide(astrolabe: Astrolabe): number {
-  //compute size of box
-  // note eventually this will be done by looking at what rings are drawn and figuring
-  // the remaining radius
-  let shadowRadius = astrolabe.backInnerRadius;
-  if (astrolabe.showCotangentScale) {
-    //if we want to show the cotangent scale make room
-    shadowRadius = shadowRadius - 13;
-  }
-  return Math.sqrt((shadowRadius * shadowRadius) / 2.0); //from pythagoras
+  return astrolabe.shadowSquareRadius / Math.SQRT2;
 }
 
 /** Names of the direct and reversed shadows (umbra recta and umbra versa). */
@@ -872,16 +862,8 @@ function buildShadowSquare(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: 
  * computes and draws the Lunar Mansions
  */
 function buildLunarMansions(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
-  //compute size of shadow square box
-  //Needed even if no shadow Squares are to be printed
   let count: number;
-  let shadowRadius = astrolabe.backInnerRadius;
-  if (astrolabe.showCotangentScale) {
-    //if we want to show the cotangent scale make room
-    shadowRadius = shadowRadius - 13;
-  }
-  let mansionRadius = Math.sqrt((shadowRadius * shadowRadius) / 2.0); //from pythagorus
-  mansionRadius = mansionRadius - 15; // make space for shadow square scales
+  const mansionRadius = shadowSquareSide(astrolabe) - 15;
 
   // ==================== Create Lunar Mansions ====================
   // mark background
@@ -1512,25 +1494,57 @@ function labelDayCells(
   }
 }
 
+/** Position runs by advance and centre the result by ink bounds, including marks and overhangs. */
+function measureSignatureLine(
+  astrolabe: Astrolabe,
+  signature: FontFamily,
+  numbers: FontFamily,
+  parts: string[],
+  stretched?: { texts: string[]; face: FontFamily },
+) {
+  const isRtl = astrolabe.hasArabicScript;
+  const context = { direction: 'inherit', lang: astrolabe.inscriptionLanguage } as const;
+  const boxes: Box[] = [];
+  const runs = [];
+  let pen = 0;
+  let left = Infinity,
+    right = -Infinity;
+  let ascent = 0,
+    descent = 0;
+  for (const [i, part] of parts.entries()) {
+    // Only the words stretch to fill the arc.
+    const isNumber = i % 2 === 1;
+    const face = isNumber ? numbers : (stretched?.face ?? signature);
+    const text = isNumber ? part : (stretched?.texts[i / 2] ?? part);
+    if (!text) continue;
+    const run = shapeText(face, text, 1, context);
+    const x = isRtl ? pen - run.width : pen;
+    const ink = run.inkBox((box) => boxes.push({ ...box, left: x + box.left, right: x + box.right }));
+    left = Math.min(left, x + ink.left);
+    right = Math.max(right, x + ink.right);
+    ascent = Math.max(ascent, ink.top);
+    descent = Math.max(descent, -ink.bottom);
+    runs.push({ text, face, middle: x + run.width / 2 });
+    pen = isRtl ? x : x + run.width;
+  }
+  const centre = boxes.length ? (left + right) / 2 : 0;
+  return { runs, boxes, centre, width: Math.max(0, right - left), ascent, descent };
+}
+
 /**
- * Curve the signature below the shadow squares facing inwards (Oxford 52473). Start with the innermost line (Oxford
- * 55331). Align both ends of the arcs and leave 3 units clear when stretching Arabic words. Omit the signature if the
- * name is empty.
+ * Curve the signature below the shadow squares, facing inwards (Oxford 52473). Start with the innermost line (Oxford
+ * 55331). Keep 3 units clear at each end when stretching Arabic words. Longer lines can use that space at their
+ * natural width.
  *
- * The default templates follow Oxford 50853 and Humfrey Cole's 1574 astrolabe. Accept the name, day, month and year
- * placeholders in either language. Use the signature's numeral style for the day and year. Use the signature's number
- * font for those fields and typed digits.
- *
- * @param astrolabe the astrolabe object
+ * The default templates follow Oxford 50853 («صنعه علي بن ابراهيم الجزار … سنة ذكد») and Humfrey Cole's 1574
+ * astrolabe (“Made by Humfrey Cole”, “1574”). Both accept name, day, month and year in either language. Use the
+ * signature's numeral style for the day and year and its number font for those values and typed digits. Omit the
+ * signature if the name is empty.
  */
-function labelBack(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
-  // get labels
+function signatureLayout(fonts: FontFaceSet, astrolabe: Astrolabe) {
   const owner = astrolabe.userName;
   if (owner.length === 0 || owner === 'Your Name') return;
 
-  // The radius of the last line's baseline, which makes room for the cotangent scale.
-  const radius = astrolabe.backInnerRadius - (astrolabe.showCotangentScale ? 24 : 11);
-  const size = FONT_SIZES.medium;
   const { day, month, year } = astrolabe.signatureDate;
   /** Returns a pattern matching a placeholder in any inscription language. */
   const placeholderPattern = (placeholder: SignaturePlaceholder) =>
@@ -1564,41 +1578,184 @@ function labelBack(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolab
         .split(numberPattern)
         .map((part, i) => (i % 2 ? (numberValues[part] ?? formatDigits(part, signatureNumerals)) : part)),
     );
-  /** Space the signature baselines 1.25 em apart. */
-  const lineRadius = (i: number) => radius - 1.25 * size * (lines.length - 1 - i);
-
-  const language = astrolabe.inscriptionLanguage;
-  const isRtl = astrolabe.hasArabicScript;
-  const signature = fontFor(fonts, 'signature', language)!;
-  const numberFont = fontFor(fonts, 'signature-numbers', language)!;
-  // The lines end on the same radii, where the tops of the first line's letters stay below the shadow squares.
-  const halfAngle = Math.acos(Math.min(1, shadowSquareSide(astrolabe) / (lineRadius(0) - size)));
-  lines.forEach((parts, line) => {
-    const baselineRadius = lineRadius(line);
-    /** Only the words stretch to fill the arc. */
-    const runsIn = (texts: string[], face: FontFamily) =>
-      parts
-        .map((part, i) => (i % 2 ? { text: part, face: numberFont } : { text: texts[i / 2], face }))
-        .filter(({ text }) => text);
-    const lineWidth = (texts: string[], face: FontFamily) =>
-      runsIn(texts, face).reduce((sum, run) => sum + shapeText(run.face, run.text, size).width, 0);
-    // Leave 3 units at each end of the arc.
-    const space = 2 * baselineRadius * halfAngle - 6;
-    const texts = parts.filter((_, i) => i % 2 === 0);
-    const stretched =
-      isRtl && astrolabe.hasStretchedSignature
-        ? stretchWithin(signature, texts, lineWidth, space)
-        : { texts, face: signature };
-    const runs = runsIn(stretched.texts, stretched.face);
-    // Lay the runs out from the start of the line, centred at the bottom.
-    const widths = runs.map(({ text, face }) => shapeText(face, text, size).width);
-    let start = widths.reduce((sum, width) => sum + width, 0) / 2;
-    runs.forEach(({ text, face }, i) => {
-      const middle = (isRtl ? 1 : -1) * (start - widths[i] / 2);
-      SVGToolKit.fillBentText(ctx, face, size, text, toRadians(90) - middle / baselineRadius, baselineRadius, -1);
-      start -= widths[i];
+  const signature = fontFor(fonts, 'signature', astrolabe.inscriptionLanguage)!;
+  const numberFont = fontFor(fonts, 'signature-numbers', astrolabe.inscriptionLanguage)!;
+  const metrics = lines.map((parts) => measureSignatureLine(astrolabe, signature, numberFont, parts));
+  if (!metrics.some((line) => line.boxes.length)) return;
+  // Keep the usual 1.25 em spacing unless tall letters or marks need more room.
+  const spacing = Math.max(1.25, ...metrics.slice(1).map((line, i) => metrics[i].descent + line.ascent + 0.05));
+  const scales = [astrolabe.bottomLeft, astrolabe.bottomRight];
+  const side = scales.some((scale) => scale.endsWith('-shadow-square'))
+    ? shadowSquareSide(astrolabe)
+    : scales.includes('horizontal-shadow-scale')
+      ? 28
+      : 0;
+  const inner = Math.max(
+    side,
+    astrolabe.showLunarMansions ? shadowSquareSide(astrolabe) - 15 : 0,
+    astrolabe.pinHoleRadius / astrolabe.drawingScale,
+  );
+  const outer = astrolabe.shadowSquareRadius;
+  const requested = Math.max(inner + 1, outer / (1 + (2 * astrolabe.signatureOffset) / 100));
+  const context = { direction: 'inherit', lang: astrolabe.inscriptionLanguage } as const;
+  // Allow for the width of both strokes when checking the finished outlines.
+  const clearance = 0.2;
+  function estimate(size: number, rows = metrics, adjustment = 0) {
+    // Leave a small gap for the strokes and the tilt of letters at the ends of the arc.
+    const gap = Math.max(0.5, size / 24);
+    const inset = (i: number) => spacing * size * (rows.length - 1 - i);
+    // At small offsets move the whole signature inward just enough for the descenders to clear the ring.
+    let radius = requested;
+    for (const [i, line] of rows.entries()) {
+      for (const { left, right, bottom } of line.boxes) {
+        // A glyph can rotate around a stem at either edge. Allow at most one em for its straight section because
+        // long kashidas follow the arc.
+        const span = Math.min(right - left, 1) * size;
+        const limit = Math.sqrt(Math.max(0, (outer - gap) ** 2 - span ** 2));
+        radius = Math.min(radius, limit + bottom * size + inset(i));
+      }
+    }
+    // Measure how far the ink extends past the usable arc along each baseline.
+    const radii = rows.map((_, i) => radius - inset(i) - adjustment);
+    // Centre short lines on the bottom of the circle. As a line grows from half to three quarters
+    // of the arc, gradually give the gaps at the shadow squares more weight.
+    const balance = rows.map(({ width }, i) => {
+      const r = radii[i];
+      if (!side || r <= side) return 0;
+      const fraction = (width * size) / (2 * r * Math.acos(side / r));
+      return Math.max(0, Math.min(1, 4 * fraction - 2));
     });
-  });
+    const excess = rows.map(({ boxes, centre }, i) => {
+      const r = radii[i];
+      if (!boxes.length) return -Infinity;
+      let leftEnd = -Infinity,
+        rightEnd = -Infinity;
+      for (const { left, right, top } of boxes) {
+        const topRadius = r - top * size;
+        if (topRadius <= inner + gap) return Infinity;
+        const arc = r * Math.acos((side + gap) / topRadius);
+        leftEnd = Math.max(leftEnd, (centre - left) * size - arc);
+        rightEnd = Math.max(rightEnd, (right - centre) * size - arc);
+      }
+      // A centred line can use half the difference in clearance between its ends.
+      return Math.max(leftEnd, rightEnd) - (balance[i] * Math.abs(leftEnd - rightEnd)) / 2;
+    });
+    return { radii, balance, excess, fits: excess.every((value) => value <= 0) };
+  }
+  // Check the bent outlines only after the search has found a size or kashida length that fits the boxes.
+  function place(size: number, rows = metrics, adjustment = 0) {
+    const { radii, balance, excess, fits } = estimate(size, rows, adjustment);
+    const angles = rows.map(() => Math.PI / 2);
+    if (!fits || !size) return { radii, angles, excess, fits };
+    let spill = 0;
+    for (const [i, { runs, centre, boxes }] of rows.entries()) {
+      if (!boxes.length) continue;
+      const r = radii[i];
+      let left = Infinity,
+        right = Infinity;
+      const points = runs.flatMap(({ text, face, middle }) => {
+        const angle = Math.PI / 2 - ((middle - centre) * size) / r;
+        return SVGToolKit.bentTextPoints(context, face, size, text, angle, r, -1);
+      });
+      // Balance a stretched line against the tops of its letters so the wider margins look even.
+      let edge = side + clearance;
+      if (rows[i].width > metrics[i].width) {
+        const top = points.reduce((min, [, y]) => Math.min(min, y), Infinity);
+        edge = Math.max(edge, top - clearance);
+      }
+      for (const [x, y] of points) {
+        const distance = Math.hypot(x, y);
+        spill = Math.max(spill, distance - outer + clearance);
+        const arc = Math.acos(Math.min(1, edge / distance));
+        const theta = Math.atan2(x, y);
+        left = Math.min(left, arc + theta);
+        right = Math.min(right, arc - theta);
+      }
+      const turn = (balance[i] * (left - right)) / 2;
+      angles[i] += turn;
+      if (turn > left || -turn > right) return { radii, angles, excess, fits: false };
+    }
+    // A wide letter can lean past the circle. Move all baselines together to keep the line spacing.
+    if (spill > 0 && !adjustment) return place(size, rows, spill + 0.1);
+    return { radii, angles, excess, fits: spill === 0 };
+  }
+  // Search in tenths of a percent, the smallest step the font size field accepts.
+  const unit = FONT_SIZES.medium / 1000;
+  function largest(high: number, measure: (size: number) => { fits: boolean }) {
+    let low = 0;
+    while (high - low > 1) {
+      const mid = Math.floor((low + high) / 2);
+      if (measure(mid * unit).fits) low = mid;
+      else high = mid;
+    }
+    return low;
+  }
+  function fit(percent: number) {
+    const limit = largest(Math.ceil((2 * outer) / unit), estimate);
+    let tenths = Math.min(percent * 10, limit);
+    let layout = place(tenths * unit);
+    if (!layout.fits) {
+      tenths = largest(Math.ceil(tenths), place);
+      layout = place(tenths * unit);
+    }
+    return { tenths, layout };
+  }
+  function draw(ctx: GraphicsContext) {
+    const fitted = fit(astrolabe.signatureFontSize);
+    const size = fitted.tenths * unit;
+    if (!size) return;
+    let layout = fitted.layout;
+    let rows = metrics;
+    if (astrolabe.hasArabicScript && astrolabe.hasStretchedSignature) {
+      // Allow one em above the innermost baseline and 3 units at each end for the stretch alone.
+      const top = layout.radii[0] - size;
+      const halfAngle = top > side ? Math.acos(side / top) : 0;
+      for (const [i, parts] of lines.entries()) {
+        const space = 2 * layout.radii[i] * halfAngle - 6;
+        if (!rows[i].boxes.length || layout.excess[i] >= -0.25 || rows[i].width * size >= space) continue;
+        const texts = parts.filter((_, j) => j % 2 === 0);
+        const withStretch = (texts: string[], face: FontFamily) =>
+          rows.with(i, measureSignatureLine(astrolabe, signature, numberFont, parts, { texts, face }));
+        const width = (texts: string[], face: FontFamily) => {
+          const trial = withStretch(texts, face);
+          return estimate(size, trial).fits ? trial[i].width * size : Infinity;
+        };
+        const stretched = stretchWithin(signature, texts, width, space);
+        const candidate = withStretch(stretched.texts, stretched.face);
+        if (candidate[i].width * size > space) continue;
+        const next = place(size, candidate);
+        if (next.fits) {
+          rows = candidate;
+          layout = next;
+        }
+      }
+    }
+    ctx.save();
+    ctx.className = 'signature';
+    rows.forEach((line, i) => {
+      const r = layout.radii[i];
+      for (const { text, face, middle } of line.runs) {
+        const angle = layout.angles[i] - ((middle - line.centre) * size) / r;
+        SVGToolKit.fillBentText(ctx, face, size, text, angle, r, -1);
+      }
+    });
+    ctx.restore();
+  }
+  return { maxPercent: () => fit(Infinity).tenths / 10, draw };
+}
+
+/** Largest font size percentage that fits the current signature. */
+export function maxSignatureFontSize(fonts: FontFaceSet, astrolabe: Astrolabe): number {
+  return signatureLayout(fonts, astrolabe)?.maxPercent() ?? Infinity;
+}
+
+/** Draw just the signature in the same coordinates as the back page. */
+export function drawSignature(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
+  const ctx = new GraphicsContext(fonts, astrolabe);
+  SVGToolKit.placePart(ctx, astrolabe);
+  ctx.lineWidth = 0.1;
+  signatureLayout(fonts, astrolabe)?.draw(ctx);
+  return ctx;
 }
 
 function drawEOT(ctx: GraphicsContext, astrolabe: Astrolabe): void {
@@ -1662,7 +1819,7 @@ export function drawBackPage(fonts: FontFaceSet, astrolabe: Astrolabe): Graphics
   buildShadowSquare(ctx, fonts, astrolabe);
   ctx.restore();
 
-  labelBack(ctx, fonts, astrolabe);
+  signatureLayout(fonts, astrolabe)?.draw(ctx);
   if (astrolabe.showLunarMansions) {
     //Arcs
     ctx.save();

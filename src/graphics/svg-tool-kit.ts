@@ -23,8 +23,8 @@ import svgpath from 'svgpath';
 import type { Astrolabe, PartDrawing } from '../astrolabe.ts';
 import { toRadians } from '../math/astro-math.ts';
 import { type FontFaceSet, type FontFamily, fontFor } from './font.ts';
-import { shapeText } from './text-layout.ts';
-import { fillBentGlyphs, type TextGuide } from './text-on-path.ts';
+import { shapeText, type TextContext } from './text-layout.ts';
+import { bentGlyphPoints, fillBentGlyphs, type TextGuide } from './text-on-path.ts';
 import { type GraphicsContext, PAGE_HEIGHT, PAGE_WIDTH } from './graphics-context.ts';
 
 /**
@@ -245,6 +245,29 @@ export function fitLabelsInBand(
   return { size, baselineRadius };
 }
 
+function circleGuide(angle: number, radius: number, side: 1 | -1): [number, TextGuide] {
+  // Keep the chord within 0.01 units of the arc.
+  const guide: TextGuide = (place) => {
+    const phi = angle + (side * place) / radius;
+    const cos = Math.cos(phi);
+    const sin = Math.sin(phi);
+    return { at: [radius * cos, radius * sin], along: [-side * sin, side * cos] };
+  };
+  return [Math.sqrt(8 * radius * 0.01), guide];
+}
+
+export function bentTextPoints(
+  ctx: TextContext,
+  face: FontFamily,
+  size: number,
+  text: string,
+  angle: number,
+  radius: number,
+  side: 1 | -1,
+) {
+  return bentGlyphPoints(shapeText(face, text, size, ctx).glyphs(), size, ...circleGuide(angle, radius, side));
+}
+
 /** Centre the text at the given angle in radians around the origin. Side 1 faces outwards and −1 inwards. */
 export function fillBentText(
   ctx: GraphicsContext,
@@ -257,13 +280,7 @@ export function fillBentText(
 ): void {
   if (!(radius > 0) || !Number.isFinite(radius)) return;
   const glyphs = shapeText(face, text, size, ctx).glyphs();
-  // Keep the chord within 0.01 units of the arc.
-  fillBentGlyphs(ctx, text, glyphs, size, 0, Math.sqrt(8 * radius * 0.01), (place) => {
-    const phi = angle + (side * place) / radius;
-    const cos = Math.cos(phi);
-    const sin = Math.sin(phi);
-    return { at: [radius * cos, radius * sin], along: [-side * sin, side * cos] };
-  });
+  fillBentGlyphs(ctx, text, glyphs, size, 0, ...circleGuide(angle, radius, side));
 }
 
 /**

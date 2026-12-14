@@ -197,8 +197,15 @@ function shapeInFace(run: TextRun, face: ShapingFont): ShapedGlyph[] {
 }
 
 /** Ink bounds with or without glyphs in the font's mark class. */
-function inkBox(glyphs: ShapedGlyph[], size: number, upem: number, includesMarks: boolean): Box {
+function inkBox(
+  glyphs: ShapedGlyph[],
+  size: number,
+  upem: number,
+  includesMarks: boolean,
+  onGlyph?: (box: Box) => void,
+): Box {
   const box = { left: Infinity, right: -Infinity, bottom: Infinity, top: -Infinity };
+  const scale = size / upem;
   let x = 0;
   for (const { face, codepoint, xAdvance, xOffset, yOffset } of glyphs) {
     // Convert fallback measurements to the primary font's units.
@@ -206,16 +213,21 @@ function inkBox(glyphs: ShapedGlyph[], size: number, upem: number, includesMarks
     const extents = face.font.glyphExtents(codepoint);
     const isIncluded = includesMarks || face.source.getGlyphClass(codepoint) !== hb.GlyphClass.MARK;
     // A straight line or dot in a single-line font still has ink when its bounding box has zero width or height.
-    const hasInk = face.isSingleLine ? face.font.glyphToJson(codepoint).length > 0 : extents?.width && extents.height;
+    const hasInk =
+      (extents?.width && extents.height) || (face.isSingleLine && face.font.glyphToJson(codepoint).length > 0);
     if (extents && hasInk && isIncluded) {
-      box.left = Math.min(box.left, x + (xOffset + extents.xBearing) * unit);
-      box.right = Math.max(box.right, x + (xOffset + extents.xBearing + extents.width) * unit);
-      box.top = Math.max(box.top, (yOffset + extents.yBearing) * unit);
-      box.bottom = Math.min(box.bottom, (yOffset + extents.yBearing + extents.height) * unit);
+      const left = x + (xOffset + extents.xBearing) * unit;
+      const right = x + (xOffset + extents.xBearing + extents.width) * unit;
+      const top = (yOffset + extents.yBearing) * unit;
+      const bottom = (yOffset + extents.yBearing + extents.height) * unit;
+      box.left = Math.min(box.left, left);
+      box.right = Math.max(box.right, right);
+      box.top = Math.max(box.top, top);
+      box.bottom = Math.min(box.bottom, bottom);
+      onGlyph?.({ left: left * scale, right: right * scale, top: top * scale, bottom: bottom * scale });
     }
     x += xAdvance * unit;
   }
-  const scale = size / upem;
   return { left: box.left * scale, right: box.right * scale, bottom: box.bottom * scale, top: box.top * scale };
 }
 
@@ -292,8 +304,8 @@ export function shapeText(
       if (box.left === Infinity) return { left: 0, right: 0, top: 0, bottom: 0 };
       return { left: box.left + offset, right: box.right + offset, top: -box.top, bottom: -box.bottom };
     },
-    /** For placing inscriptions, measure from the left end of the baseline with y pointing up. */
-    inkBox: () => inkBox(glyphs, size, upem, true),
+    /** Measure ink from the left end of the baseline, with y pointing up. Optionally visit each visible glyph's box. */
+    inkBox: (onGlyph?: (box: Box) => void) => inkBox(glyphs, size, upem, true, onGlyph),
     inkBoxWithoutMarks: () => inkBox(glyphs, size, upem, false),
     glyphs: () => outlines(glyphs, size, offset),
   } as const;

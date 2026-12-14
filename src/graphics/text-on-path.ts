@@ -303,6 +303,40 @@ function layout(
   return all;
 }
 
+function positionGlyphs(glyphs: Glyph[], size: number, rise: number, step: number, guide: TextGuide) {
+  const outlines = glyphs.map((glyph) => positionedOutline(glyph, size));
+  const sections = layout(outlines, glyphs, size, rise, step, guide);
+  const move = ([x, y]: Point, section = sections[sectionIndex(sections, x)]): Point => {
+    const { at, angle } = frame(section, x);
+    return [at[0] + y * Math.sin(angle), at[1] - y * Math.cos(angle)];
+  };
+  const rotate = (point: Point, rotation?: Rotation): Point => {
+    if (!rotation) return move(point);
+    const { centre, joint } = rotation;
+    const { at, angle } = frame(sections[sectionIndex(sections, centre)], centre);
+    const origin = joint ? move(joint) : at;
+    const dx = point[0] - (joint?.[0] ?? centre),
+      dy = point[1] - (joint?.[1] ?? 0);
+    const cos = Math.cos(angle),
+      sin = Math.sin(angle);
+    return [origin[0] + dx * cos + dy * sin, origin[1] + dx * sin - dy * cos];
+  };
+  return { outlines, sections, move, rotate };
+}
+
+/** Glyph outlines fitted to the guide. */
+export function bentGlyphPoints(glyphs: Glyph[], size: number, step: number, guide: TextGuide): Point[] {
+  const { outlines, rotate } = positionGlyphs(glyphs, size, 0, step, guide);
+  const result: Point[] = [];
+  for (const { edges } of outlines) {
+    for (const { type, points, rotation } of edges) {
+      if (type === 'Z') continue;
+      for (let i = type === 'M' ? 0 : 1; i < points.length; i++) result.push(rotate(points[i], rotation));
+    }
+  }
+  return result;
+}
+
 export function fillBentGlyphs(
   ctx: GraphicsContext,
   label: string,
@@ -312,12 +346,7 @@ export function fillBentGlyphs(
   step: number,
   guide: TextGuide,
 ): void {
-  const outlines = glyphs.map((glyph) => positionedOutline(glyph, size));
-  const sections = layout(outlines, glyphs, size, rise, step, guide);
-  const move = ([x, y]: Point, section = sections[sectionIndex(sections, x)]): Point => {
-    const { at, angle } = frame(section, x);
-    return [at[0] + y * Math.sin(angle), at[1] - y * Math.cos(angle)];
-  };
+  const { outlines, sections, move, rotate } = positionGlyphs(glyphs, size, rise, step, guide);
   const horizontalTo = (from: number, to: number, y: number) => {
     const cuts: number[] = [];
     const high = Math.max(from, to);
@@ -352,17 +381,6 @@ export function fillBentGlyphs(
       }
       from = end;
     }
-  };
-  const rotate = (point: Point, rotation?: Rotation): Point => {
-    if (!rotation) return move(point);
-    const { centre, joint } = rotation;
-    const { at, angle } = frame(sections[sectionIndex(sections, centre)], centre);
-    const origin = joint ? move(joint) : at;
-    const dx = point[0] - (joint?.[0] ?? centre),
-      dy = point[1] - (joint?.[1] ?? 0);
-    const cos = Math.cos(angle),
-      sin = Math.sin(angle);
-    return [origin[0] + dx * cos + dy * sin, origin[1] + dx * sin - dy * cos];
   };
   const trace = (outline: (typeof outlines)[number]) => {
     for (const { type, points, horizontal, rotation } of outline.edges) {

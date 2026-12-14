@@ -378,6 +378,21 @@ export class Astrolabe {
   };
   /** Stretch each line of Arabic text to the available width. */
   hasStretchedSignature = false;
+  /** Signature font size as a percentage of the default font size. */
+  signatureFontSize = 100;
+  #signatureOffset?: number;
+  /** Keep the baseline 11 drawing units inside the shadow squares’ outer corners. */
+  get defaultSignatureOffset(): number {
+    const diameter = 2 * (this.shadowSquareRadius - 11);
+    return (11 / diameter) * 100;
+  }
+  /** Inward offset as a percentage of the diameter of the last line’s baseline circle. */
+  get signatureOffset(): number {
+    return this.#signatureOffset ?? this.defaultSignatureOffset;
+  }
+  set signatureOffset(value: number) {
+    this.#signatureOffset = value === this.defaultSignatureOffset ? undefined : value;
+  }
   inscriptionLanguage: InscriptionLanguage = 'en';
   /** Use the Arabic layout for any language written in Arabic script. */
   get hasArabicScript(): boolean {
@@ -460,6 +475,10 @@ export class Astrolabe {
   /** Outer radius available inside the calendar ring. */
   get backInnerRadius(): number {
     return this.backRimInnerRadius - 17 - this.calendarDepth;
+  }
+  /** Radius of the circle through the outer corners of the shadow squares. */
+  get shadowSquareRadius(): number {
+    return this.backInnerRadius - (this.showCotangentScale ? 13 : 0);
   }
   /** Use 10° for 6° or 10° almucantars and 5° for closer intervals. */
   get azimuthInterval(): number {
@@ -810,6 +829,7 @@ export class Astrolabe {
   withSettings(settings: Partial<Astrolabe>): Astrolabe {
     const copy = Object.assign(new Astrolabe(), this);
     copy.layerThicknesses = { ...this.layerThicknesses };
+    copy.#signatureOffset = this.#signatureOffset;
     // Preserve the stored left size while the holes are linked.
     copy.#leftSightHoleDiameter = this.#leftSightHoleDiameter;
     return Object.assign(copy, settings);

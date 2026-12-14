@@ -145,6 +145,12 @@ signature-fonts-text =
 signature-font = Font
 signature-font-tooltip =
     .title = Font for the signature
+signature-font-size = Font size (%)
+signature-font-size-tooltip =
+    .title = Percentage of the default font size
+signature-offset = Offset (%)
+signature-offset-tooltip =
+    .title = Distance towards the centre as a percentage of the circle’s diameter
 
 ## Inscriptions
 

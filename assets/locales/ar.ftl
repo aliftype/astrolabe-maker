@@ -129,6 +129,12 @@ signature-fonts-text =
 signature-font = الخط
 signature-font-tooltip =
     .title = خط التوقيع
+signature-font-size = حجم الخط (٪)
+signature-font-size-tooltip =
+    .title = نسبة من حجم الخط المبدئي
+signature-offset = الإزاحة (٪)
+signature-offset-tooltip =
+    .title = مقدار إزاحة التوقيع نحو المركز نسبة إلى قطر الدائرة
 
 ## Inscriptions
 

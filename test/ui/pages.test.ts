@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { Astrolabe } from '../../src/astrolabe.ts';
 import { type LaserPage, MM } from '../../src/graphics/graphics-context.ts';
 import { previewOutline } from '../../src/graphics/laser.ts';
+import { createBack } from '../../src/pages/back-print-engine.ts';
 import { createAssembledSights, createSightParts } from '../../src/pages/rule-print-engine.ts';
 import { createTabs, includedPages, pageParts, previewSvg } from '../../src/ui/pages.ts';
 import { loadFonts, loadPathops } from '../helpers.ts';
@@ -160,6 +161,23 @@ describe('assembled and model pages', () => {
       // The rules sheet has seven separate pieces and eight openings.
       if (file === 'AstrolabeRules.svg') expect(outline.match(/M/g)).to.have.length(15);
     }
+  });
+
+  it('keeps the signature offset on the assembled back in 2D and 3D', () => {
+    const a = new Astrolabe();
+    a.paperSize = 'letter';
+    a.showRegistrationMarks = false;
+    a.userName = 'Humfrey Cole';
+    const [, back, model] = createTabs(fonts, a)[0].pages;
+    if (!('createPage' in back && 'createModel' in model)) throw new Error('Missing assembled back or model');
+
+    a.signatureOffset = 6;
+    const expected = createBack(fonts, a);
+    expect(back.createPage().includes(expected), '2D').to.equal(true);
+    expect(
+      model.createModel().some(({ backFace }) => backFace === expected),
+      '3D',
+    ).to.equal(true);
   });
 
   it('draws the assembled back without changing the live paper size or registration marks', () => {

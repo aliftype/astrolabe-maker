@@ -16,6 +16,7 @@ import {
 } from '../graphics/font.ts';
 import type { LaserPage } from '../graphics/graphics-context.ts';
 import { previewOutline } from '../graphics/laser.ts';
+import { drawSignature, maxSignatureFontSize } from '../pages/back-print-engine.ts';
 import { ALIDADE_LAYER, RULE_LAYER, THRONE_LAYER, readPartDrawing, readReteDrawing } from '../pages/drawing.ts';
 import { createThroneTemplate } from '../pages/front-print-engine.ts';
 import { createReteTemplate } from '../pages/rete-print-engine.ts';
@@ -36,11 +37,13 @@ import {
   FONT_CONTROLS,
   type InputControl,
   LAYER_CONTROLS,
+  type NumberControl,
   NUMERALS_CONTROLS,
   PAGES_CONTROLS,
   PARTS_CONTROLS,
   type PlacesControl,
   SIGNATURE_CONTROLS,
+  SIGNATURE_LAYOUT_CONTROLS,
 } from './controls.ts';
 import {
   formatCoordinates,
@@ -436,6 +439,7 @@ function scrollToFace({ isBack, x, y }: FaceView): FaceView | undefined {
  * until the new one is ready.
  */
 function render(): void {
+  refreshSignatureSize();
   pendingOutlines.clear();
   const request = ++renderRequest;
   const pages = includedPages([activeTab]);
@@ -677,7 +681,7 @@ preview.addEventListener('pointermove', (event) => {
 });
 
 const inputs = new Map<InputControl, HTMLSelectElement | HTMLInputElement>();
-const defaultCheckboxes = new Map<InputControl, HTMLInputElement>();
+const defaultCheckboxes = new Map<NumberControl, HTMLInputElement>();
 
 /** The main location and the button to add another place. */
 const locationFields = createPlaceFields(astrolabe.location, addIcon, 'plates-places-add', () => {
@@ -909,24 +913,28 @@ function showPlatePlaces(): void {
   platePlaces.replaceChildren(...astrolabe.platePlaces.map(createPlatePlaceFields));
 }
 
+/** Check the defaults when loading settings. A field should stay editable while the user types. */
+function showDefaultCheckboxes(): void {
+  for (const [control, checkbox] of defaultCheckboxes) {
+    checkbox.checked = control.get(astrolabe) === control.defaultValue?.(astrolabe);
+  }
+}
+
 function refresh(): void {
   for (const [control, input] of inputs) {
-    const checkbox = defaultCheckboxes.get(control);
     if (control.kind === 'select') {
       (input as HTMLSelectElement).selectedIndex = control.options.findIndex(
         ([value]) => value === control.get(astrolabe),
       );
     } else if (control.kind === 'number') {
-      const value = control.get(astrolabe);
-      if ((input as HTMLInputElement).valueAsNumber !== value) {
-        input.value = String(value);
-        // Reflect loaded sizes without locking the field as the user types the default value.
-        if (checkbox) checkbox.checked = value === control.defaultValue;
-      }
+      const raw = control.get(astrolabe);
+      const value = control.takesTenths ? Math.round(raw * 10) / 10 : raw;
+      if ((input as HTMLInputElement).valueAsNumber !== value) input.value = String(value);
     } else {
       (input as HTMLInputElement).checked = control.get(astrolabe);
     }
-    input.disabled = checkbox?.checked || control.enabled?.(astrolabe) === false;
+    input.disabled =
+      (control.kind === 'number' && defaultCheckboxes.get(control)?.checked) || control.enabled?.(astrolabe) === false;
     // Use the tooltip as the accessible name when there is no visible label.
     const tooltipTarget = control.label ? input.closest('label')! : input;
     const title = input.disabled && control.disabledTitle ? control.disabledTitle : control.title;
@@ -1026,8 +1034,14 @@ function createControl(control: InputControl): HTMLElement {
     const updateNumber = () => {
       if (!Number.isFinite(field.valueAsNumber)) return;
       const value = control.takesTenths ? Math.round(field.valueAsNumber * 10) / 10 : Math.trunc(field.valueAsNumber);
-      control.set(astrolabe, Math.min(Math.max(value, control.min), control.max ?? Infinity));
-      changed();
+      const max = field.max === '' ? Infinity : Number(field.max);
+      const clamped = Math.min(Math.max(value, control.min), max);
+      control.set(astrolabe, clamped);
+      if (SIGNATURE_LAYOUT_CONTROLS.includes(control)) {
+        if (field.valueAsNumber !== clamped) field.value = String(clamped);
+        updateSignature(control);
+        saveSettings();
+      } else changed();
     };
     field.addEventListener('input', () => {
       // Let the user type the leading zero of a fraction before enforcing the minimum.
@@ -1042,11 +1056,15 @@ function createControl(control: InputControl): HTMLElement {
     let checkbox: HTMLInputElement | undefined;
     if (control.sameAs) {
       checkbox = createCheckbox(control.sameAs);
-    } else if (control.defaultValue !== undefined) {
-      const value = control.defaultValue;
+    } else if (control.defaultValue) {
+      const defaultValue = control.defaultValue;
       const reset = localize(Object.assign(document.createElement('input'), { type: 'checkbox' }), 'parts-use-default');
       reset.addEventListener('change', () => {
-        if (reset.checked) control.set(astrolabe, value);
+        if (!reset.checked) {
+          field.disabled = control.enabled?.(astrolabe) === false;
+          return;
+        }
+        control.set(astrolabe, defaultValue(astrolabe));
         changed();
       });
       defaultCheckboxes.set(control, reset);
@@ -1148,6 +1166,7 @@ const pageTabs = createTabList(
 );
 
 signatureTemplate.closest('label')!.after(...SIGNATURE_CONTROLS.map(createControl));
+signatureNumberFonts.after(...SIGNATURE_LAYOUT_CONTROLS.map(createControl));
 inscriptionLanguage.closest('label')!.after(...NUMERALS_CONTROLS.map(createControl));
 document.querySelector('#numberFonts')!.after(...FONT_CONTROLS.map(createControl));
 document.querySelector('#partsHeading')!.after(...PARTS_CONTROLS.map(createControl));
@@ -1237,6 +1256,35 @@ function showCoordinates(fields: HTMLElement, place: Location): void {
   coordinates.value = formatCoordinates(place.getDisplayString());
   coordinates.setAttribute('aria-invalid', 'false');
   showMessage(fields.querySelector('p')!, null);
+}
+
+/** The size and offset affect only the signature. Keep the rest of the 2D preview and its clip paths. */
+function updateSignature(control: InputControl): void {
+  if (astrolabe.showIn3D) {
+    render();
+    return;
+  }
+  if (control.key === 'signatureOffsetPercent') refreshSignatureSize();
+  const group = preview.querySelector('g.signature');
+  if (!group) return;
+  try {
+    const template = document.createElement('template');
+    template.innerHTML = previewSvg(drawSignature(pageFonts, astrolabe));
+    const signature = template.content.querySelector('g.signature');
+    group.replaceChildren(...(signature?.children ?? []));
+  } catch {
+    // The full render reports drawing errors in place of the page.
+    render();
+  }
+}
+
+/** Keep the requested size so it can be restored if the signature gets shorter. */
+function refreshSignatureSize(): void {
+  const field = inputs.get(SIGNATURE_LAYOUT_CONTROLS[0]) as HTMLInputElement;
+  const max = maxSignatureFontSize(pageFonts, astrolabe);
+  field.max = Number.isFinite(max) ? String(max) : '';
+  const size = Math.min(astrolabe.signatureFontSize, max);
+  if (field.valueAsNumber !== size) field.value = String(size);
 }
 
 function showSignatureFields(): void {
@@ -2018,6 +2066,7 @@ async function importSettings(
   if (preset) activePreset = preset;
   for (const { showEntries } of drawingFields) showEntries();
   // A preset or settings file can change any setting, so refresh every field.
+  showDefaultCheckboxes();
   showSignatureFields();
   localizeFields();
   showInscriptionLanguage(previousLanguage);
@@ -2104,6 +2153,7 @@ modelButton.addEventListener('click', () => {
 if (savedSettings === null && activePreset.files.length) {
   await useSettings(activePreset.settings, activePreset.files, presetFileName(activePreset.id));
 }
+showDefaultCheckboxes();
 refresh();
 pageTabs.select(pageTabs.saved);
 saveView();

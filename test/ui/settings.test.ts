@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { Astrolabe } from '../../src/astrolabe.ts';
-import { DRAWING_CONTROLS, INPUT_CONTROLS, LAYER_CONTROLS } from '../../src/ui/controls.ts';
+import { DRAWING_CONTROLS, INPUT_CONTROLS, LAYER_CONTROLS, SIGNATURE_LAYOUT_CONTROLS } from '../../src/ui/controls.ts';
 import { PRESET_IDS } from '../../src/ui/presets.ts';
 import {
   applySavedSettings,
@@ -53,13 +53,37 @@ describe('Settings file format', () => {
       clearance: 0,
       sheetWidth: 900,
       rightSightHoleDiameter: 3,
+      signatureFontSize: 125,
+      signatureOffsetPercent: 0,
     };
     const independent = { layerThicknesses: { plate: 1.2 }, hasSameSightHoles: false, leftSightHoleDiameter: 1.5 };
     applySettings(a, { ...sizes, ...independent });
     for (const control of INPUT_CONTROLS) {
-      if (control.kind === 'number' && control.defaultValue !== undefined) control.set(a, control.defaultValue);
+      if (control.kind === 'number' && control.defaultValue) control.set(a, control.defaultValue(a));
     }
     expect(collectSavedSettings(a, preset)).to.deep.equal({ preset: preset.id, ...independent });
+  });
+
+  it('keeps the default signature offset tied to the back scales after a reset and reload', async () => {
+    const preset = await loadPreset('preset-default');
+    const a = new Astrolabe();
+    applySavedSettings(a, { signatureOffsetPercent: 0 }, preset);
+    a.showCotangentScale = !a.showCotangentScale;
+    expect(a.signatureOffset).to.equal(0);
+    const [, offset] = SIGNATURE_LAYOUT_CONTROLS;
+    offset.set(a, offset.defaultValue!(a));
+    const expected = (11 / (2 * (a.shadowSquareRadius - 11))) * 100;
+    expect(a.signatureOffset).to.equal(expected);
+
+    const file = new Astrolabe();
+    applySettings(file, collectSettings(a).settings);
+    const saved = new Astrolabe();
+    applySavedSettings(saved, collectSavedSettings(a, preset), preset);
+    for (const copy of [file, saved]) {
+      expect(copy.signatureOffset).to.equal(expected);
+      copy.showCotangentScale = !copy.showCotangentScale;
+      expect(copy.signatureOffset).to.equal(copy.defaultSignatureOffset).and.not.equal(expected);
+    }
   });
 
   it('keeps the mater diameter when changing shape, saving a file and reopening the app', async () => {
@@ -145,6 +169,8 @@ describe('Settings file format', () => {
       shadowSquareNumbers: 'detailed',
       textNumerals: 'abjad',
       signatureNumerals: 'arabic',
+      signatureFontSize: 125.5,
+      signatureOffsetPercent: 4.5,
       degreeInterval: 6,
       showObliqityArc: true,
       hasSameSightHoles: false,

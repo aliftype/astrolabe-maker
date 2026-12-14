@@ -70,7 +70,7 @@ export interface NumberControl extends Common {
   /** Allow tenths and step by 0.1 with Alt. */
   takesTenths?: boolean;
   /** Show a checkbox that restores this value and locks the field. */
-  defaultValue?: number;
+  defaultValue?: (a: Astrolabe) => number;
   get: (a: Astrolabe) => number;
   set: (a: Astrolabe, value: number) => void;
   /** When checked, the field follows another setting. For example, the signature can use the text font. */
@@ -147,6 +147,33 @@ export const SIGNATURE_CONTROLS: InputControl[] = [
     key: 'calendar',
     get: (a) => a.calendar,
     set: (a, value: Calendar) => (a.calendar = value),
+  },
+];
+
+const defaults = new Astrolabe();
+
+export const SIGNATURE_LAYOUT_CONTROLS: NumberControl[] = [
+  {
+    kind: 'number',
+    label: 'signature-font-size',
+    title: 'signature-font-size-tooltip',
+    min: 0.1,
+    takesTenths: true,
+    key: 'signatureFontSize',
+    defaultValue: () => defaults.signatureFontSize,
+    get: (a) => a.signatureFontSize,
+    set: (a, v) => (a.signatureFontSize = v),
+  },
+  {
+    kind: 'number',
+    label: 'signature-offset',
+    title: 'signature-offset-tooltip',
+    min: 0,
+    takesTenths: true,
+    key: 'signatureOffsetPercent',
+    defaultValue: (a) => a.defaultSignatureOffset,
+    get: (a) => a.signatureOffset,
+    set: (a, v) => (a.signatureOffset = v),
   },
 ];
 
@@ -266,8 +293,6 @@ export const LAYER_CONTROLS: NumberControl[] = MATERIAL_LAYERS.map((layer) => ({
   },
 }));
 
-const defaults = new Astrolabe();
-
 export const PARTS_CONTROLS: NumberControl[] = [
   {
     kind: 'number',
@@ -276,7 +301,7 @@ export const PARTS_CONTROLS: NumberControl[] = [
     min: 0.1,
     takesTenths: true,
     key: 'materDiameter',
-    defaultValue: defaults.materDiameter,
+    defaultValue: () => defaults.materDiameter,
     get: (a) => a.materDiameter,
     set: (a, v) => (a.materDiameter = v),
   },
@@ -289,7 +314,7 @@ export const PARTS_CONTROLS: NumberControl[] = [
     max: 9,
     takesTenths: true,
     key: 'pinDiameter',
-    defaultValue: defaults.pinDiameter,
+    defaultValue: () => defaults.pinDiameter,
     get: (a) => a.pinDiameter,
     set: (a, v) => (a.pinDiameter = v),
   },
@@ -301,7 +326,7 @@ export const PARTS_CONTROLS: NumberControl[] = [
     max: 1,
     takesTenths: true,
     key: 'clearance',
-    defaultValue: defaults.clearance,
+    defaultValue: () => defaults.clearance,
     get: (a) => a.clearance,
     set: (a, v) => (a.clearance = v),
   },
@@ -312,7 +337,7 @@ export const PARTS_CONTROLS: NumberControl[] = [
     min: 100,
     max: 2000,
     key: 'sheetWidth',
-    defaultValue: defaults.sheetWidth,
+    defaultValue: () => defaults.sheetWidth,
     get: (a) => a.sheetWidth,
     set: (a, v) => (a.sheetWidth = v),
   },
@@ -320,7 +345,7 @@ export const PARTS_CONTROLS: NumberControl[] = [
     ...THICKNESS,
     label: 'parts-material-thickness',
     key: 'materialThickness',
-    defaultValue: defaults.materialThickness,
+    defaultValue: () => defaults.materialThickness,
     get: (a) => a.materialThickness,
     set: (a, v) => (a.materialThickness = v),
   },
@@ -833,7 +858,7 @@ export const RULERS_CONTROLS: Control[] = [
     ...sightHoleDiameter,
     label: 'rulers-right-sight-hole-diameter',
     key: 'rightSightHoleDiameter',
-    defaultValue: defaults.rightSightHoleDiameter,
+    defaultValue: () => defaults.rightSightHoleDiameter,
     get: (a) => a.rightSightHoleDiameter,
     set: (a, v) => (a.rightSightHoleDiameter = v),
   } satisfies NumberControl,
@@ -959,6 +984,8 @@ const CONTROLS = [
   ...PAGES_CONTROLS,
   ...FRONT_CONTROLS,
   ...BACK_CONTROLS,
+  // The back scales determine the default signature offset when loading settings.
+  ...SIGNATURE_LAYOUT_CONTROLS,
   ...PLATES_CONTROLS,
   ...RETE_CONTROLS,
   ...RULERS_CONTROLS,
