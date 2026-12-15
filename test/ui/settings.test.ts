@@ -42,6 +42,18 @@ describe('Settings file format', () => {
     expect(signature.source).to.equal('Astrolabe');
   });
 
+  it.each(['preset-simplified-arabic', 'preset-simplified-english'] as const)(
+    'switches to one engraved plate and a separate limb for %s',
+    async (id) => {
+      const a = new Astrolabe().withSettings({ plateMode: 'set', showHorizonPlate: true, reteType: 'modern' });
+      applySettings(a, (await loadPreset(id)).settings);
+      expect(a.plateMode).to.equal('one');
+      expect(a.hasSeparatePlate).to.equal(false);
+      expect(a.reteForm).to.equal('traditional-simple');
+      expect(a.hasSeparateLimb).to.equal(true);
+    },
+  );
+
   it('remembers the engraved plate while a set of removable plates is in use', () => {
     const a = new Astrolabe();
     applySettings(a, { womb: 'plate', layerThicknesses: { plate: 1.2 } });

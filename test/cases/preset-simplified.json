@@ -1,18 +1,12 @@
 {
-  "components": [
-    "AstrolabeMater",
-    "AstrolabeLimb",
-    "AstrolabeBack",
-    "AstrolabePlate",
-    "AstrolabeRete",
-    "AstrolabeRules"
-  ],
+  "components": ["AstrolabeMater", "AstrolabeLimb", "AstrolabeBack", "AstrolabeRete", "AstrolabeRules"],
   "settings": {
     "showThrone": true,
     "shapeOption": "classic",
     "zodiacSymbols": false,
     "showRegistrationMarks": true,
-    "womb": "blank",
+    "womb": "plate",
+    "plateMode": "one",
     "showHorizonPlate": false,
     "showTimeCorrection": true,
     "hourMarkings": "roman",
