@@ -128,7 +128,7 @@ type Layer = [name: string, drawing: GraphicsContext];
 export function* assembledFront(fonts: FontFaceSet, astrolabe: Astrolabe): Generator<Layer> {
   const a = astrolabe.withSettings({ showRegistrationMarks: false });
   yield ['mater', FrontPrintEngine.drawAssembledMaterPage(fonts, a)];
-  yield ['plate', FrontPrintEngine.drawPlatePage(fonts, FrontPrintEngine.plateSides(a)[0])];
+  if (a.hasSeparatePlate) yield ['plate', FrontPrintEngine.drawPlatePage(fonts, FrontPrintEngine.plateSides(a)[0])];
   if (a.reteForm === 'modern') yield ['film', RetePrintEngine.drawFilmShapePage(fonts, a)];
   yield ['rete', RetePrintEngine.drawRetePage(fonts, a)];
   if (a.hasRule) yield ['rule', RulePrintEngine.drawRulePage(fonts, a)];
@@ -169,20 +169,39 @@ function pinModelParts(
   ];
 }
 
-/**
- * Centre each layer on the pivot and show only the first plate. Place the washer on the rule if present, otherwise on
- * the rete and limb. Split the pin at the slot without adding internal faces. Keep the three layers of the mater
- * together in the exploded view.
- */
+/** In the exploded view the ring stays on the mater and the first plate lifts out. */
+function plateLayer(fonts: FontFaceSet, part: Astrolabe): ModelPart[] {
+  if (!part.hasSeparatePlate) return [];
+  const base = part.thicknessOf('mater');
+  const thickness = part.thicknessOf('plate');
+  const ring = FrontPrintEngine.createRing(fonts, part);
+  const [sideA, sideB] = FrontPrintEngine.plateSides(part);
+  const plate = FrontPrintEngine.createPlate(fonts, sideA);
+  return [
+    { shape: ring, face: ring, base, thickness },
+    {
+      shape: plate,
+      face: plate,
+      backFace: sideB && FrontPrintEngine.createPlate(fonts, sideB),
+      base,
+      layer: 1,
+      thickness,
+    },
+  ];
+}
+
+/** Centre each part on the pivot and measure its position from the back of the mater. */
 function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
   const part = astrolabe.withSettings({ showRegistrationMarks: false, paperSize: 'letter', fitPaper: false });
   const mater = FrontPrintEngine.createMater(fonts, part);
   const back = BackPrintEngine.createBack(fonts, part);
   const alidade = RulePrintEngine.createAlidade(fonts, part);
-  const ring = FrontPrintEngine.createRing(fonts, part);
-  const limb = FrontPrintEngine.createLimb(fonts, part);
-  const [sideA, sideB] = FrontPrintEngine.plateSides(part);
-  const plate = FrontPrintEngine.createPlate(fonts, sideA);
+  const limb = part.hasSeparateLimb && {
+    shape: FrontPrintEngine.createLimbShape(fonts, part),
+    face: FrontPrintEngine.createLimb(fonts, part),
+    base: part.reteBase,
+    thickness: part.thicknessOf('rete'),
+  };
   const rete = RetePrintEngine.createRete(fonts, part);
   const rule = part.hasRule && RulePrintEngine.createRule(fonts, part);
   const pinParts = RulePrintEngine.createPinParts(fonts, part);
@@ -190,8 +209,6 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
   const sightTops = RulePrintEngine.createAssembledSights(fonts, part);
   const isFilm = part.reteForm === 'modern';
   const onAlidade = -part.thicknessOf('alidade');
-  const plateBase = part.thicknessOf('mater');
-  const reteBase = plateBase + part.thicknessOf('plate');
   const wedgeBase = onAlidade + pinParts.pin.slotStart;
   const sightHeight = RulePrintEngine.sightOf(part, RulePrintEngine.isCounterChanged(part)).size * part.drawingScale;
   return [
@@ -215,25 +232,12 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
       thickness: SIGHT_TOP,
       facesBack: true,
     },
-    { shape: ring, face: ring, base: plateBase, thickness: part.thicknessOf('plate') },
-    {
-      shape: FrontPrintEngine.createLimbShape(fonts, part),
-      face: limb,
-      base: reteBase,
-      thickness: part.thicknessOf('rete'),
-    },
-    {
-      shape: plate,
-      face: plate,
-      backFace: sideB && FrontPrintEngine.createPlate(fonts, sideB),
-      base: plateBase,
-      layer: 1,
-      thickness: part.thicknessOf('plate'),
-    },
+    ...plateLayer(fonts, part),
+    ...(limb ? [limb] : []),
     {
       shape: isFilm ? RetePrintEngine.createFilmShape(fonts, part) : rete,
       face: rete,
-      base: reteBase,
+      base: part.reteBase,
       layer: 2,
       thickness: part.thicknessOf('rete'),
       isFilm,
@@ -253,6 +257,12 @@ function modelParts(fonts: FontFaceSet, astrolabe: Astrolabe): ModelPart[] {
 }
 
 export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
+  const mater: Page = {
+    file: 'AstrolabeMater.svg',
+    material: 'mater',
+    ...printablePage(() => FrontPrintEngine.drawMaterPage(fonts, astrolabe)),
+    part: () => ({ backFace: BackPrintEngine.createBack(fonts, astrolabe) }),
+  };
   return [
     {
       name: 'tab-astrolabe',
@@ -288,21 +298,17 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
       icon: frontIcon,
       controls: FRONT_CONTROLS,
       pages: [
-        {
-          file: 'AstrolabeMater.svg',
-          material: 'mater',
-          ...printablePage(() => FrontPrintEngine.drawMaterPage(fonts, astrolabe)),
-          // Engrave both faces of the base.
-          part: () => ({ backFace: BackPrintEngine.createBack(fonts, astrolabe) }),
-        },
+        mater,
         {
           file: 'AstrolabeRing.svg',
           material: 'plate',
+          included: () => astrolabe.hasSeparatePlate,
           ...printablePage(() => FrontPrintEngine.drawRingPage(fonts, astrolabe)),
         },
         {
           file: 'AstrolabeLimb.svg',
           material: 'rete',
+          included: () => astrolabe.hasSeparateLimb,
           ...printablePage(() => FrontPrintEngine.drawLimbPage(fonts, astrolabe)),
           part: () => ({ shape: FrontPrintEngine.createLimbShape(fonts, astrolabe) }),
         },
@@ -320,7 +326,7 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
           ...printablePage(() => BackPrintEngine.drawBackPage(fonts, astrolabe)),
           // Turn the back plate over to show the womb.
           part: () => ({ backFace: FrontPrintEngine.createMater(fonts, astrolabe) }),
-          backOf: 'AstrolabeMater.svg',
+          backOf: mater.file,
         },
       ],
     },
@@ -330,6 +336,7 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
       icon: plateIcon,
       controls: PLATES_CONTROLS,
       get pages(): Page[] {
+        if (!astrolabe.hasSeparatePlate) return [mater];
         return [
           ...platePages(fonts, astrolabe),
           {
@@ -469,7 +476,9 @@ export function includedPages(tabs: Tab[]): Page[] {
 }
 
 export function allPages(tabs: Tab[]): Page[] {
-  return includedPages(ALL.map((name) => tabs.find((tab) => tab.name === name)!));
+  // Front and Plates share the mater page when the plate is engraved on it.
+  const pages = includedPages(ALL.map((name) => tabs.find((tab) => tab.name === name)!));
+  return [...new Set(pages)];
 }
 
 /**

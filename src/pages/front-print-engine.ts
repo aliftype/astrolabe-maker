@@ -1942,13 +1942,14 @@ function drawPlateOutline(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.stroke();
 }
 
-/**
- * Returns the SVG of the front of the mater's back plate: its outline with the throne, the nauticum or a horizons plate
- * in the womb, and the pivot. The ring and the limb, made separately, are joined on top of it.
- */
+/** Draw the front of the mater with its throne, engraving and pivot. */
 export const createMater = svgPage(drawMaterPage);
 
-export function drawMaterPage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
+export function drawMaterPage(
+  fonts: FontFaceSet,
+  astrolabe: Astrolabe,
+  withLimb = !astrolabe.hasSeparateLimb,
+): GraphicsContext {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
@@ -1958,10 +1959,14 @@ export function drawMaterPage(fonts: FontFaceSet, astrolabe: Astrolabe): Graphic
 
   ctx.save();
   SVGToolKit.clipPinHole(ctx);
-  SVGToolKit.buildThrone(ctx, astrolabe);
-  ctx.save();
-  SVGToolKit.drawMaterOutline(ctx, astrolabe, true);
-  ctx.restore();
+  if (withLimb) {
+    drawLimb(ctx, fonts, astrolabe, true);
+  } else {
+    SVGToolKit.buildThrone(ctx, astrolabe);
+    ctx.save();
+    SVGToolKit.drawMaterOutline(ctx, astrolabe, true);
+    ctx.restore();
+  }
 
   drawWomb(ctx, fonts, astrolabe);
   ctx.restore();
@@ -1971,23 +1976,16 @@ export function drawMaterPage(fonts: FontFaceSet, astrolabe: Astrolabe): Graphic
   return ctx;
 }
 
-/** Draw the selected womb engraving, if any. */
+/** Engrave the local plate in the womb or draw what lies under the removable plates. */
 function drawWomb(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
-  if (astrolabe.womb === 'nauticum') {
-    ctx.save();
-    buildNauticum(ctx, fonts, astrolabe);
-    ctx.restore();
-  } else if (astrolabe.womb === 'horizon-plate') {
-    ctx.save();
-    buildPlate(ctx, fonts, astrolabe, true);
-    ctx.restore();
-  }
+  ctx.save();
+  if (!astrolabe.hasSeparatePlate) buildPlate(ctx, fonts, astrolabe, false);
+  else if (astrolabe.womb === 'nauticum') buildNauticum(ctx, fonts, astrolabe);
+  else if (astrolabe.womb === 'horizon-plate') buildPlate(ctx, fonts, astrolabe, true);
+  ctx.restore();
 }
 
-/**
- * Returns the SVG of the limb, made separately and joined on top of the ring on the mater's back plate: the ring with
- * the scales round the rete, and the throne, which all three pieces carry.
- */
+/** Draw the separate limb with its throne and scales. */
 export const createLimb = svgPage(drawLimbPage);
 
 export function drawLimbPage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
@@ -2004,11 +2002,10 @@ export function drawLimbPage(fonts: FontFaceSet, astrolabe: Astrolabe): Graphics
   return ctx;
 }
 
-/** Draws the limb with the throne, hollow inside the circle of the plates. */
-function drawLimb(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
+/** Keep the centre solid when engraving the limb on the mater. */
+function drawLimb(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe, solid = false): void {
   ctx.save();
-  // Keep the limb and throne outside the plate circle.
-  SVGToolKit.clipOutside(ctx, () => traceLimbEdge(ctx, astrolabe));
+  if (!solid) SVGToolKit.clipOutside(ctx, () => traceLimbEdge(ctx, astrolabe));
   SVGToolKit.buildThrone(ctx, astrolabe, 'front');
   ctx.save();
   buildMaterLimb(ctx, fonts, astrolabe);
@@ -2092,10 +2089,12 @@ function drawRing(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   ctx.restore();
 }
 
-/** Assemble the retaining ring and limb on the mater base. */
+/** Draw the assembled mater with the limb and, for removable plates, the retaining ring. */
 export const createAssembledMater = svgPage(drawAssembledMaterPage);
 
 export function drawAssembledMaterPage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
+  if (!astrolabe.hasSeparatePlate) return drawMaterPage(fonts, astrolabe, true);
+
   const ctx = new GraphicsContext(fonts, astrolabe);
 
   SVGToolKit.registrationMarks(ctx, astrolabe);
@@ -2105,7 +2104,6 @@ export function drawAssembledMaterPage(fonts: FontFaceSet, astrolabe: Astrolabe)
 
   ctx.save();
   SVGToolKit.clipPinHole(ctx);
-  // The back plate shows in the womb, filled white, but for the hole for the pin, to cover what is drawn under it.
   traceWombOutline(ctx, astrolabe);
   SVGToolKit.tracePinHole(ctx);
   ctx.fillStyle = '#ffffff';

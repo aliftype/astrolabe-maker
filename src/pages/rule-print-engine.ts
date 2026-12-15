@@ -113,8 +113,8 @@ function sightHoleRadius(astrolabe: Astrolabe, direction: number): number {
 }
 
 /**
- * Use ISO 2341 clevis pin proportions. Allow for the alidade, base, one plate, rete and optional rule. Start the
- * wedge slot above the washer.
+ * Size the pin like an ISO 2341 clevis pin. The slot starts just beyond the washer.
+ * The front depth includes the thickness of one plate only when the plate is removable.
  */
 function pinOf(astrolabe: Astrolabe): Pin {
   const diameter = astrolabe.pinDiameter * MM;

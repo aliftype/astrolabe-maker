@@ -921,11 +921,18 @@ function showDefaultCheckboxes(): void {
 }
 
 function refresh(): void {
+  localize(reteThicknessLabel, astrolabe.hasSeparateLimb ? 'parts-rete' : 'tab-rete');
   for (const [control, input] of inputs) {
     if (control.kind === 'select') {
-      (input as HTMLSelectElement).selectedIndex = control.options.findIndex(
-        ([value]) => value === control.get(astrolabe),
-      );
+      const select = input as HTMLSelectElement;
+      select.selectedIndex = control.options.findIndex(([value]) => value === control.get(astrolabe));
+      if (control.optionEnabled) {
+        for (const [i, [value]] of control.options.entries()) {
+          select.options[i].disabled = !control.optionEnabled(astrolabe, value);
+        }
+        // Show the default while the saved choice is unavailable.
+        if (select.selectedOptions[0]?.disabled) select.selectedIndex = 0;
+      }
     } else if (control.kind === 'number') {
       const raw = control.get(astrolabe);
       const value = control.takesTenths ? Math.round(raw * 10) / 10 : raw;
@@ -1171,6 +1178,7 @@ inscriptionLanguage.closest('label')!.after(...NUMERALS_CONTROLS.map(createContr
 document.querySelector('#numberFonts')!.after(...FONT_CONTROLS.map(createControl));
 document.querySelector('#partsHeading')!.after(...PARTS_CONTROLS.map(createControl));
 document.querySelector('#layerThicknesses')!.append(...LAYER_CONTROLS.map(createControl));
+const reteThicknessLabel = document.querySelector<HTMLElement>('#reteLabel span')!;
 document.querySelector('#pagesHeading')!.after(...PAGES_CONTROLS.map(createControl));
 
 for (const select of [

@@ -135,6 +135,7 @@ export class Astrolabe {
     ['blank', 'front-womb-blank'],
     ['nauticum', 'front-womb-nauticum'],
     ['horizon-plate', 'front-womb-horizon-plate'],
+    ['plate', 'front-womb-plate'],
   ] as const;
   static readonly HORIZONPLATESTYLEOPTIONS = [
     ['half', 'plates-horizon-style-half'],
@@ -559,7 +560,7 @@ export class Astrolabe {
   showZodiacAndCalendar: boolean;
   /** Gregorian month names for Arabic inscriptions. */
   arabicMonths: ArabicMonths;
-  /** Leave the womb blank or add the quadratum nauticum or a plate of horizons. */
+  /** What to engrave on the front of the mater. */
   womb: WombOption;
   /** show horizon plate */
   showHorizonPlate: boolean;
@@ -567,6 +568,15 @@ export class Astrolabe {
   horizonPlateStyle: HorizonPlateStyle = 'full';
   /** Draw one plate for the main location or a set of plates. */
   plateMode: PlateMode;
+  get hasSinglePlate(): boolean {
+    return this.plateMode === 'one' && !this.showHorizonPlate;
+  }
+  get hasSeparatePlate(): boolean {
+    return this.womb !== 'plate' || !this.hasSinglePlate;
+  }
+  get hasSeparateLimb(): boolean {
+    return this.hasSeparatePlate || this.reteForm !== 'modern';
+  }
   /** Whether the plate set covers a latitude range or a list of places. */
   plateSetBy: PlateSetBy;
   /** Additional places in the plate set, after the main location. */
@@ -613,9 +623,13 @@ export class Astrolabe {
   thicknessOf(layer?: MaterialLayer): number {
     return ((layer && this.layerThicknesses[layer]) ?? this.materialThickness) * MM;
   }
+  /** The rete and limb sit directly on the mater when it carries the plate engraving. */
+  get reteBase(): number {
+    return this.thicknessOf('mater') + (this.hasSeparatePlate ? this.thicknessOf('plate') : 0);
+  }
   /** Distance from the back of the mater to the face of the rete and limb, in points. */
   get frontDepth(): number {
-    return this.thicknessOf('mater') + this.thicknessOf('plate') + this.thicknessOf('rete');
+    return this.reteBase + this.thicknessOf('rete');
   }
   /** Extra width in millimetres for the womb, pin holes, tab slots and wedge slot. */
   clearance: number;

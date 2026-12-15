@@ -380,6 +380,7 @@ front-womb-tooltip =
 front-womb-blank = Blank
 front-womb-nauticum = Nauticum
 front-womb-horizon-plate = Horizons plate
+front-womb-plate = Plate
 
 ## Back tab
 

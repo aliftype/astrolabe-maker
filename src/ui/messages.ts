@@ -246,6 +246,7 @@ export type MessageId =
   | 'front-womb-blank'
   | 'front-womb-nauticum'
   | 'front-womb-horizon-plate'
+  | 'front-womb-plate'
   | 'back-top-left'
   | 'back-top-left-blank'
   | 'back-top-left-unequal-hours'

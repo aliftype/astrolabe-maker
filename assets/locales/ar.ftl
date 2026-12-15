@@ -360,6 +360,7 @@ front-womb-tooltip =
 front-womb-blank = فارغ
 front-womb-nauticum = مربع ملاحي
 front-womb-horizon-plate = صفيحة آفاقية
+front-womb-plate = الصفيحة
 
 ## Back tab
 

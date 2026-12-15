@@ -3,11 +3,12 @@ import { describe, expect, it } from 'vitest';
 
 import { Astrolabe } from '../../src/astrolabe.ts';
 import { type LaserPage, MM } from '../../src/graphics/graphics-context.ts';
-import { previewOutline } from '../../src/graphics/laser.ts';
+import { cutOutline, previewOutline } from '../../src/graphics/laser.ts';
 import { createBack } from '../../src/pages/back-print-engine.ts';
-import { createAssembledSights, createSightParts } from '../../src/pages/rule-print-engine.ts';
-import { createTabs, includedPages, pageParts, previewSvg } from '../../src/ui/pages.ts';
-import { loadFonts, loadPathops } from '../helpers.ts';
+import { createLimb, createPlate, drawMaterPage } from '../../src/pages/front-print-engine.ts';
+import { createAssembledSights, createPinParts, createSightParts } from '../../src/pages/rule-print-engine.ts';
+import { allPages, assembledFront, createTabs, includedPages, pageParts, previewSvg } from '../../src/ui/pages.ts';
+import { loadFonts, loadPathops, writtenTexts } from '../helpers.ts';
 
 const fonts = loadFonts();
 loadPathops();
@@ -22,6 +23,83 @@ function separateSightHoles(): Astrolabe {
 }
 
 describe('assembled and model pages', () => {
+  it('engraves the plate on the mater without adding a cut or printing the mater twice', () => {
+    const a = new Astrolabe();
+    const tabs = createTabs(fonts, a);
+    const plates = tabs.find((tab) => tab.name === 'tab-plates')!;
+    const files = () => allPages(tabs).map(({ file }) => file);
+    const original = files();
+    const [mater] = allPages(tabs);
+    const [plate] = includedPages([plates]);
+    if (!('drawPage' in mater && mater.drawPage && 'drawPage' in plate && plate.drawPage))
+      throw new Error('Missing page');
+    const outline = cutOutline(mater.drawPage().toLaserPage());
+    const labels = writtenTexts(plate.drawPage().toSVG());
+    expect(labels.length).to.be.greaterThan(0);
+
+    a.womb = 'plate';
+    expect(includedPages([plates])).to.deep.equal([mater]);
+    expect(files()).to.deep.equal(
+      original.filter((file) => !['AstrolabePlate.svg', 'AstrolabeRing.svg'].includes(file)),
+    );
+    const engraved = mater.drawPage();
+    expect(cutOutline(engraved.toLaserPage())).to.equal(outline);
+    expect(writtenTexts(engraved.toSVG())).to.deep.equal(labels);
+    const layers = [...assembledFront(fonts, a)];
+    expect(layers.map(([name]) => name)).not.to.include('plate');
+    expect(writtenTexts(layers[0][1].toSVG())).to.include.deep.members(labels);
+
+    a.showHorizonPlate = true;
+    expect(files()).to.include.members([...original, 'AstrolabeHorizonPlate.svg']);
+    a.showHorizonPlate = false;
+    a.plateMode = 'set';
+    expect(files()).to.include.members(['AstrolabeRing.svg', 'AstrolabePlate1a.svg']);
+  });
+
+  it('engraves the limb around the plate only for the modern rete', () => {
+    const a = new Astrolabe().withSettings({ reteType: 'modern', shapeOption: 'octagonal' });
+    const tabs = createTabs(fonts, a);
+    const front = tabs.find((tab) => tab.name === 'tab-front')!;
+    const files = () => includedPages([front]).map((page) => page.file);
+    const outline = cutOutline(drawMaterPage(fonts, a).toLaserPage());
+    const labels = [...writtenTexts(createLimb(fonts, a)), ...writtenTexts(createPlate(fonts, a))];
+    expect(files()).to.have.length(3);
+
+    a.womb = 'plate';
+    expect(files()).to.deep.equal(['AstrolabeMater.svg']);
+    const mater = drawMaterPage(fonts, a);
+    expect(writtenTexts(mater.toSVG())).to.deep.equal(labels);
+    expect(cutOutline(mater.toLaserPage())).to.equal(outline);
+    const model = tabs[0].pages[2];
+    if (!('createModel' in model)) throw new Error('Missing assembled model');
+    const parts = model.createModel();
+    expect(parts.filter((part) => part.layer === undefined)).to.have.length(1);
+    expect(parts.find((part) => part.isFilm)!.base).to.equal(a.thicknessOf('mater'));
+
+    a.reteType = 'traditional-simple';
+    expect(files()).to.deep.equal(['AstrolabeMater.svg', 'AstrolabeLimb.svg']);
+  });
+
+  it('seats the rete and limb on the engraved mater and shortens the pin by one plate thickness', () => {
+    const a = new Astrolabe().withSettings({ layerThicknesses: { mater: 3, plate: 1.2, rete: 1, rule: 2.5 } });
+    const original = createPinParts(fonts, a).pin;
+    a.womb = 'plate';
+    const { pin } = createPinParts(fonts, a);
+    expect((original.length - pin.length) / MM).to.be.closeTo(1.2, 1e-9);
+    expect((original.slotStart - pin.slotStart) / MM).to.be.closeTo(1.2, 1e-9);
+    const [front, , model] = createTabs(fonts, a)[0].pages;
+    if (!('createModel' in model)) throw new Error('Missing assembled model');
+    const parts = model.createModel();
+    const fixed = parts.filter((part) => part.layer === undefined);
+    expect(fixed).to.have.length(2);
+    const [mater, limb] = fixed;
+    expect(parts.some((part) => part.layer === 1)).to.equal(false);
+    expect(limb.base).to.equal(mater.thickness);
+    expect(parts.find((part) => part.layer === 2)!.base).to.equal(limb.base);
+    expect(front.depth).to.be.closeTo(4 * MM, 1e-9);
+    expect(parts.find((part) => part.layer === 3)!.base).to.equal(front.depth);
+  });
+
   it('keeps the plate, rete, rulers and hardware identical when the mater shape changes', () => {
     const a = new Astrolabe().withSettings({ shapeOption: 'classic', materDiameter: 260 });
     const tabs = createTabs(fonts, a).filter(({ name }) => ['tab-plates', 'tab-rete', 'tab-rulers'].includes(name));

@@ -42,6 +42,27 @@ describe('Settings file format', () => {
     expect(signature.source).to.equal('Astrolabe');
   });
 
+  it('remembers the engraved plate while a set of removable plates is in use', () => {
+    const a = new Astrolabe();
+    applySettings(a, { womb: 'plate', layerThicknesses: { plate: 1.2 } });
+    const womb = INPUT_CONTROLS.find((control) => control.key === 'womb')!;
+    const thickness = LAYER_CONTROLS.find((control) => control.key === 'plate')!;
+    if (womb.kind !== 'select') throw new Error('Missing womb options');
+    expect(a.hasSeparatePlate).to.equal(false);
+    expect(thickness.enabled!(a)).to.equal(false);
+    expect(thickness.sameAs!.enabled!(a)).to.equal(false);
+    a.plateMode = 'set';
+    const copy = new Astrolabe();
+    applySettings(copy, collectSettings(a).settings);
+    expect(womb.optionEnabled!(copy, 'plate')).to.equal(false);
+    expect(copy.hasSeparatePlate).to.equal(true);
+    expect(thickness.enabled!(copy)).to.equal(true);
+    copy.plateMode = 'one';
+    expect(womb.optionEnabled!(copy, 'plate')).to.equal(true);
+    expect(copy.hasSeparatePlate).to.equal(false);
+    expect(copy.layerThicknesses.plate).to.equal(1.2);
+  });
+
   it('restores the app sizes without changing independent layer and sight settings', async () => {
     const preset = await loadPreset('preset-default');
     const a = new Astrolabe();

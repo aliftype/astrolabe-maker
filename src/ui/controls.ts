@@ -47,6 +47,7 @@ interface Common {
 
 export interface SelectControl extends Common {
   kind: 'select';
+  optionEnabled?: (a: Astrolabe, value: string | number | boolean) => boolean;
   /** Option values and message IDs for their labels. */
   options: readonly (readonly [value: string | number | boolean, label: MessageId])[];
   get: (a: Astrolabe) => string | number | boolean;
@@ -271,6 +272,12 @@ const layerLabels: Record<MaterialLayer, MessageId> = {
   wedge: 'parts-wedge',
 };
 
+function usesLayer(a: Astrolabe, layer: MaterialLayer): boolean {
+  if (layer === 'plate') return a.hasSeparatePlate || a.printUniversalAstrolabe;
+  if (layer === 'rule') return a.hasRule;
+  return true;
+}
+
 /** Checked layers use the sheet thickness. */
 export const LAYER_CONTROLS: NumberControl[] = MATERIAL_LAYERS.map((layer) => ({
   ...THICKNESS,
@@ -279,12 +286,12 @@ export const LAYER_CONTROLS: NumberControl[] = MATERIAL_LAYERS.map((layer) => ({
   title: layer === 'plate' ? 'parts-plate-tooltip' : undefined,
   get: (a) => a.layerThicknesses[layer] ?? a.materialThickness,
   set: (a, value) => (a.layerThicknesses[layer] = value),
-  enabled: (a) => (layer !== 'rule' || a.hasRule) && a.layerThicknesses[layer] !== undefined,
+  enabled: (a) => usesLayer(a, layer) && a.layerThicknesses[layer] !== undefined,
   sameAs: {
     kind: 'checkbox',
     key: layer,
     title: 'parts-use-material-thickness',
-    enabled: (a) => layer !== 'rule' || a.hasRule,
+    enabled: (a) => usesLayer(a, layer),
     get: (a) => a.layerThicknesses[layer] === undefined,
     set: (a, same) => {
       if (same) delete a.layerThicknesses[layer];
@@ -418,6 +425,7 @@ export const FRONT_CONTROLS: Control[] = [
     key: 'womb',
     get: (a) => a.womb,
     set: (a, value: WombOption) => (a.womb = value),
+    optionEnabled: (a, value) => value !== 'plate' || a.hasSinglePlate,
   },
 ];
 
