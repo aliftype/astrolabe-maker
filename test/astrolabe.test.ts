@@ -99,8 +99,9 @@ describe('Astrolabe', () => {
     const a = new Astrolabe();
     expect(a.capricornRadius).to.equal(202);
     expect(a.plateRadius).to.equal(216);
-    // The womb is wider than the plates by the clearance of 0.5 mm, half on each side, and the limb is 36 points wide.
-    expect(a.innerLimbRadius).to.be.closeTo(216 + 0.25 * MM, 1e-9);
+    // The clearance stays at 0.5 mm as the artwork scales to the default diameter.
+    expect(((a.innerLimbRadius - a.plateRadius) * 2 * a.drawingScale) / MM).to.be.closeTo(0.5, 1e-9);
+    expect((2 * a.materRadius * a.drawingScale) / MM).to.be.closeTo(180, 1e-9);
     expect(a.materRadius).to.be.closeTo(252 + 0.25 * MM, 1e-9);
     expect(a.universalLimbRadius).to.equal(234);
     const t = Math.tan(((90 - 23.44) / 2) * 0.017453292519943295);

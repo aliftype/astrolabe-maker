@@ -35,6 +35,13 @@ export function close(actual: number, expected: number | string, message: string
 
 export const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
+/** Use the original artwork size for tests that compare drawing coordinates directly. */
+export function unscaledAstrolabe(): Astrolabe {
+  const a = new Astrolabe();
+  a.materDiameter = 178.3;
+  return a;
+}
+
 /** Load the bundled fonts and initialise bidirectional layout with the default inscription settings. */
 export function loadFonts(): FontFaceSet {
   initBidi({ module: readFileSync(`${ROOT}/vendor/bidi/bidi_bg.wasm`) });

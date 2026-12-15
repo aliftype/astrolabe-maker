@@ -15,6 +15,7 @@ import {
   loadFonts,
   loadKashida,
   setArabicFeatures,
+  unscaledAstrolabe,
   uprightTexts,
   writtenTexts,
 } from '../helpers.ts';
@@ -40,15 +41,19 @@ function signatureEdges(calls: Parameters<typeof SVGToolKit.fillBentText>[]) {
   return [Math.min(...edges.map(([left]) => left)), Math.max(...edges.map(([, right]) => right))];
 }
 
-/** Points in a signature's consecutive text runs, relative to the centre of a Letter page. */
-function signaturePoints(svg: string, firstWord: string, runs: number) {
+/** Points in a signature's consecutive text runs, in drawing units from the pivot. */
+function signaturePoints(a: Astrolabe, svg: string, firstWord: string, runs: number) {
+  const scale = a.drawingScale;
   const paths = [...svg.matchAll(/<path aria-label="([^"]*)" d="([^"]+)"/g)];
   const start = paths.findIndex(([, text]) => text.replaceAll('ـ', '').startsWith(firstWord));
   expect(start).to.be.at.least(0);
   return paths
     .slice(start, start + runs)
     .flatMap(([, , d]) =>
-      [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]) => [Number(x) - 306, Number(y) - 396]),
+      [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]) => [
+        (Number(x) - 306) / scale,
+        (Number(y) - 396) / scale,
+      ]),
     );
 }
 
@@ -165,7 +170,7 @@ describe('BackPrintEngine', () => {
       ['upper', 5],
       ['all', 10],
     ] as const) {
-      const a = new Astrolabe();
+      const a = unscaledAstrolabe();
       a.scaleNumerals = 'abjad';
       a.backScaleLayout = 'cells';
       a.altitudeQuadrants = altitudeQuadrants;
@@ -239,7 +244,7 @@ describe('BackPrintEngine', () => {
   });
 
   it('numbers the cotangent scale every 5 units, each number in the cell ending at its value', () => {
-    const a = new Astrolabe();
+    const a = unscaledAstrolabe();
     a.inscriptionLanguage = 'ar';
     a.scaleNumerals = 'abjad';
     a.cotangentScaleLayout = 'cells';
@@ -276,7 +281,7 @@ describe('BackPrintEngine', () => {
   });
 
   it('centres hours 1–6 in each quadrant near the outer curve', () => {
-    const a = new Astrolabe();
+    const a = unscaledAstrolabe();
     a.inscriptionLanguage = 'ar';
     a.scaleNumerals = 'abjad';
     a.unequalHourNumbers = 'quadrants';
@@ -319,7 +324,7 @@ describe('BackPrintEngine', () => {
       ['ar', 'gnomon'],
       ['ar', 'sixth'],
     ] as const) {
-      const a = new Astrolabe();
+      const a = unscaledAstrolabe();
       a.inscriptionLanguage = inscriptionLanguage;
       a.horizontalShadowUnit = horizontalShadowUnit;
       a.scaleNumerals = 'abjad';
@@ -559,7 +564,7 @@ describe('BackPrintEngine', () => {
         }),
       );
     for (const topRight of ['arcs-of-the-signs-equal', 'arcs-of-the-signs-projected'] as const) {
-      const a = new Astrolabe();
+      const a = unscaledAstrolabe();
       a.inscriptionLanguage = 'ar';
       a.topRight = topRight;
       const svg = BackPrintEngine.createBack(fonts, a);
@@ -777,7 +782,7 @@ describe('BackPrintEngine', () => {
         expect(limit).to.be.above(100).and.below(a.signatureFontSize);
         for (const size of [100, 250]) {
           a.signatureFontSize = size;
-          const points = signaturePoints(BackPrintEngine.drawSignature(faces, a).toSVG(), 'صنعه', 3);
+          const points = signaturePoints(a, BackPrintEngine.drawSignature(faces, a).toSVG(), 'صنعه', 3);
           const [left, right] = signatureGaps(a, points);
           if (size < limit) expect(left).to.be.within(6, 7);
           else expect(left).to.be.within(0.1, 2.5);
@@ -800,7 +805,7 @@ describe('BackPrintEngine', () => {
     fillBentText.mockRestore();
     expect(calls.map(([, , size]) => size)).to.deep.equal([8, 8]);
     expect(calls[1][5] - calls[0][5]).to.be.closeTo(10, 1e-9);
-    const points = signaturePoints(svg, 'London', 1);
+    const points = signaturePoints(a, svg, 'London', 1);
     const gap = a.shadowSquareRadius - Math.max(...points.map(([x, y]) => Math.hypot(x, y)));
     expect(gap).to.be.within(0.1, 1);
   });
@@ -814,7 +819,7 @@ describe('BackPrintEngine', () => {
     a.signatureOffset = 0;
     const svg = BackPrintEngine.drawSignature(fonts, a).toSVG();
     expect(svg).to.include('ـ');
-    const points = signaturePoints(svg, a.userName, 1);
+    const points = signaturePoints(a, svg, a.userName, 1);
     const gap = a.shadowSquareRadius - Math.max(...points.map(([x, y]) => Math.hypot(x, y)));
     expect(gap).to.be.within(0.1, 1);
   });
@@ -825,7 +830,7 @@ describe('BackPrintEngine', () => {
     a.userName = 'Cole';
     a.signatureOffset = 0;
     a.signatureFontSize = 450;
-    const points = signaturePoints(BackPrintEngine.createBack(fonts, a), 'Cole', 1);
+    const points = signaturePoints(a, BackPrintEngine.createBack(fonts, a), 'Cole', 1);
     expect(points.length).to.be.above(0);
     expect(Math.max(...points.map(([x, y]) => Math.hypot(x, y)))).to.be.below(a.shadowSquareRadius);
   });
@@ -836,7 +841,7 @@ describe('BackPrintEngine', () => {
     a.signatureTemplates.en = '{name}';
     a.signatureOffset = 0;
     a.signatureFontSize = BackPrintEngine.maxSignatureFontSize(fonts, a);
-    const points = signaturePoints(BackPrintEngine.drawSignature(fonts, a).toSVG(), name, 1);
+    const points = signaturePoints(a, BackPrintEngine.drawSignature(fonts, a).toSVG(), name, 1);
     expect(Math.min(...signatureGaps(a, points))).to.be.above(0.1);
     expect(Math.max(...points.map(([x, y]) => Math.hypot(x, y)))).to.be.below(a.shadowSquareRadius);
   });
@@ -955,7 +960,7 @@ describe('BackPrintEngine', () => {
     const [start, end] = signatureEdges(calls);
     const arc = 2 * radius * Math.acos(a.shadowSquareRadius / Math.SQRT2 / (radius - size));
     expect((arc - (end - start)) / 2).to.be.within(3, 3.25);
-    const points = signaturePoints(svg, 'صنعه', calls.length);
+    const points = signaturePoints(a, svg, 'صنعه', calls.length);
     const [left, right] = signatureGaps(a, points);
     expect(right).to.be.closeTo(left, 0.1);
   });

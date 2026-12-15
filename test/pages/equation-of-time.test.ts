@@ -11,14 +11,16 @@ loadKashida();
 type Point = { x: number; y: number };
 const cross = (a: Point, b: Point): number => a.x * b.y - a.y * b.x;
 
-function straightPaths(svg: string): Point[][] {
+function straightPaths(a: Astrolabe): Point[][] {
+  const svg = createBack(fonts, a);
+  const scale = a.drawingScale;
   return [...svg.matchAll(/<path d="([^"]+)"/g)]
     .map((match) => match[1])
     .filter((path) => /^[ML\d.\s-]+$/.test(path))
     .map((path) =>
       [...path.matchAll(/[ML]([-\d.]+) ([-\d.]+)/g)].map(([, x, y]) => ({
-        x: Number(x) - 306,
-        y: Number(y) - 396,
+        x: (Number(x) - 306) / scale,
+        y: (Number(y) - 396) / scale,
       })),
     );
 }
@@ -68,7 +70,7 @@ describe('Calendar dates', () => {
           a.concentricCalendar = concentricCalendar;
           a.inscriptionLanguage = inscriptionLanguage;
           if (inscriptionLanguage === 'ar') a.scaleNumerals = 'abjad';
-          const paths = straightPaths(createBack(fonts, a));
+          const paths = straightPaths(a);
           const ticks = calendarTicks(paths);
           const start = paths.indexOf(ticks.at(-1)!) + 1;
           const monthTicks = paths.slice(start, start + 12);
@@ -103,7 +105,7 @@ describe('Equation-of-time calendar readings', () => {
           a.showEquationOfTime = true;
           a.plateDiameter = plateDiameter;
           a.location.setLocation(location);
-          const paths = straightPaths(createBack(fonts, a));
+          const paths = straightPaths(a);
           const ticks = calendarTicks(paths);
           const daysInYear = (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 86400000;
           expect(ticks.length).to.equal(daysInYear);

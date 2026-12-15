@@ -584,10 +584,10 @@ export class Astrolabe {
 
   /** Print registration marks for assembly. */
   showRegistrationMarks: boolean;
-  private diameter?: number;
+  private diameter = 180;
   /** Diameter in millimetres without the throne, measured across opposite sides of an octagonal mater. */
   get materDiameter(): number {
-    return this.diameter ?? this.designDiameter;
+    return this.diameter;
   }
   set materDiameter(value: number) {
     if (Number.isFinite(value) && value > 0) this.diameter = value;

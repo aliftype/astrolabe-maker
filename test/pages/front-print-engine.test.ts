@@ -19,6 +19,7 @@ import {
   loadKashida,
   parseDrawing,
   setArabicFeatures,
+  unscaledAstrolabe,
   writtenTexts,
 } from '../helpers.ts';
 
@@ -26,7 +27,7 @@ const fonts = loadFonts();
 loadKashida();
 
 function front(location: string, showAllTwilightLines: boolean): { a: Astrolabe; svg: string } {
-  const a = new Astrolabe();
+  const a = unscaledAstrolabe();
   a.location.setLocation(location);
   a.showAllTwilightLines = showAllTwilightLines;
   return { a, svg: FrontPrintEngine.createPlate(fonts, a) };
@@ -54,7 +55,7 @@ function circle(r: number): string {
 
 /** Use Arabic inscriptions with single-letter abjad scale labels. */
 function arabicAstrolabe(): Astrolabe {
-  const a = new Astrolabe();
+  const a = unscaledAstrolabe();
   a.inscriptionLanguage = 'ar';
   a.scaleNumerals = 'abjad-single-letters';
   a.plateLabels = 'detailed';
@@ -583,7 +584,7 @@ describe('FrontPrintEngine', () => {
   });
 
   it('fits abjad labels inside the nauticum cells without touching ticks or borders', () => {
-    const a = new Astrolabe();
+    const a = unscaledAstrolabe();
     a.scaleNumerals = 'abjad';
     a.womb = 'nauticum';
     // Measure inwards from the box edge. The ticks start at 20 units, 5° ticks end at 12 and the outer line sits at
@@ -609,7 +610,7 @@ describe('FrontPrintEngine', () => {
   });
 
   it('localises the nauticum directions and stretches each Arabic name to a third of its side', () => {
-    const a = new Astrolabe();
+    const a = unscaledAstrolabe();
     a.womb = 'nauticum';
     const latin = ['SEPTENTRIO', 'MERIDIES', 'OCCIDENS', 'ORIENS'];
     const latinTexts = placedTexts(() => FrontPrintEngine.createMater(fonts, a)).filter(({ text }) =>
@@ -631,6 +632,11 @@ describe('FrontPrintEngine', () => {
       const middle = point[0] * direction[0] + point[1] * direction[1] + (ink.left + ink.right) / 2;
       expect(middle, `${name} centred on its side`).to.be.closeTo(0, 0.01);
     }
+  });
+
+  it('draws a 180 mm mater by default', () => {
+    const a = new Astrolabe().withSettings({ shapeOption: 'classic' });
+    expect(FrontPrintEngine.createMater(fonts, a)).to.contain(circle(90 * MM));
   });
 
   it('fits a tall custom throne on the sheet without counting it in the diameter', () => {
@@ -668,7 +674,7 @@ describe('FrontPrintEngine', () => {
         isEvenOdd: Boolean(evenOdd),
       }));
     for (const shapeOption of ['octagonal', 'classic'] as const) {
-      const a = new Astrolabe();
+      const a = unscaledAstrolabe();
       a.showRegistrationMarks = false;
       // At zero clearance, the inner ring and limb edges coincide with the plate outline.
       a.clearance = 0;
@@ -692,7 +698,7 @@ describe('FrontPrintEngine', () => {
   });
 
   it('leaves the plate circle open inside the limb and marks the centre', () => {
-    const a = new Astrolabe();
+    const a = unscaledAstrolabe();
     a.showRegistrationMarks = false;
     a.clearance = 0;
     const limb = FrontPrintEngine.createLimb(fonts, a);

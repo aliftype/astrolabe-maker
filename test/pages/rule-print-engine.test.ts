@@ -48,10 +48,12 @@ function nearestFoot(svg: string): number {
 
 /** Measure how far the ink extends along the left arm from the pivot. */
 function reachOf(svg: string, text: string): number {
-  const pattern = new RegExp(`aria-label="${text}" transform="matrix\\(1 0 0 1 ([\\d.]+) [\\d.]+\\)" d="([^"]*)"`);
-  const [, x, outlines] = svg.match(pattern)!;
+  const pattern = new RegExp(
+    `aria-label="${text}" transform="matrix\\(([\\d.]+) 0 0 \\1 ([\\d.]+) [\\d.]+\\)" d="([^"]*)"`,
+  );
+  const [, scale, x, outlines] = svg.match(pattern)!;
   const inkLeft = Math.min(...[...outlines.matchAll(/(-?[\d.]+) -?[\d.]+/g)].map(([, value]) => Number(value)));
-  return 306 - (Number(x) + inkLeft);
+  return 306 - (Number(x) + Number(scale) * inkLeft);
 }
 
 describe('RulePrintEngine', () => {
@@ -73,7 +75,7 @@ describe('RulePrintEngine', () => {
       layerThicknesses: { alidade: 2, mater: 4, plate: 1.5, rete: 1, rule: 2.5, washer: 1.2, wedge: 1.8 },
     });
     const sight = RulePrintEngine.sightOf(a, true);
-    expect(sight.thickness / MM).to.be.closeTo(2, 1e-9);
+    expect((sight.thickness * a.drawingScale) / MM).to.be.closeTo(2, 1e-9);
     const uniform = astrolabeWith({ materialThickness: 2, clearance: 0.2 });
     expect(RulePrintEngine.createAlidadeTemplate(a)).to.equal(RulePrintEngine.createAlidadeTemplate(uniform));
     expect(RulePrintEngine.createSightParts(fonts, a)).to.deep.equal(RulePrintEngine.createSightParts(fonts, uniform));

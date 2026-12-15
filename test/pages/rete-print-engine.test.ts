@@ -20,6 +20,7 @@ import {
   loadKashida,
   loadPathops,
   parseDrawing,
+  unscaledAstrolabe,
   uprightTexts,
   writtenTexts,
 } from '../helpers.ts';
@@ -42,7 +43,7 @@ function arabicRete(
   location?: string,
   reteType: ReteType = 'traditional-simple',
 ): { a: Astrolabe; svg: string; labels: { text: string; side: number }[] } {
-  const a = new Astrolabe();
+  const a = unscaledAstrolabe();
   a.reteType = reteType;
   a.eclipticDivision = 3;
   a.inscriptionLanguage = 'ar';
@@ -82,7 +83,7 @@ type Point = { x: number; y: number };
 
 /** Use brass fills to identify the traditional frame. */
 function traditionalReteAstrolabe(location?: string): Astrolabe {
-  const a = new Astrolabe();
+  const a = unscaledAstrolabe();
   a.fillsShapes = true;
   if (location) a.location.setLocation(location);
   return a;
@@ -604,6 +605,7 @@ describe('RetePrintEngine', () => {
     const drawn = bounds(
       svgpath(cutOutline(RetePrintEngine.drawRetePage(fonts, a).toLaserPage()))
         .translate(-306, -396)
+        .scale(1 / a.drawingScale)
         .toString(),
     );
     const drawing = readReteDrawing(parseDrawing(RetePrintEngine.createReteTemplate(fonts, a)), a.plateRadius);

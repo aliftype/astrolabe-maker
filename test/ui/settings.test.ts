@@ -90,9 +90,9 @@ describe('Settings file format', () => {
     const preset = await loadPreset('preset-default');
     const a = new Astrolabe();
     applySavedSettings(a, {}, preset);
-    expect(a.materDiameter).to.equal(178.3);
+    expect(a.materDiameter).to.equal(180);
     a.shapeOption = 'octagonal';
-    expect(a.materDiameter).to.equal(178.3);
+    expect(a.materDiameter).to.equal(180);
     applySettings(a, { materDiameter: 720.5 });
     const restored = new Astrolabe();
     applySavedSettings(restored, collectSavedSettings(a, preset), preset);

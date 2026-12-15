@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Astrolabe } from '../src/astrolabe.ts';
+import type { Astrolabe } from '../src/astrolabe.ts';
 import type { FontFaceSet } from '../src/graphics/font.ts';
 import { setInscriptionFonts } from '../src/inscriptions.ts';
 import * as BackPrintEngine from '../src/pages/back-print-engine.ts';
@@ -15,7 +15,7 @@ import * as BasicHoraryQuadrant from '../src/pages/basic-horary-quadrant.ts';
 import * as EqualHours from '../src/pages/equal-hours.ts';
 import * as SineQuadrant from '../src/pages/sine-quadrant.ts';
 import * as UniversalPrintEngine from '../src/pages/universal-print-engine.ts';
-import { ROOT, loadFonts, loadKashida, parseDrawing } from './helpers.ts';
+import { ROOT, loadFonts, loadKashida, parseDrawing, unscaledAstrolabe } from './helpers.ts';
 
 const CASES_DIR = path.join(ROOT, 'test', 'cases');
 /** Use a fixed year so test output doesn't change from year to year. */
@@ -56,7 +56,7 @@ interface TestCase {
 const PART_LAYERS = { throneDrawing: THRONE_LAYER, alidadeDrawing: ALIDADE_LAYER, ruleDrawing: RULE_LAYER };
 
 function makeAstrolabe(settings: TestCase['settings']): Astrolabe {
-  const astrolabe = new Astrolabe();
+  const astrolabe = unscaledAstrolabe();
   astrolabe.epochYear = YEAR;
   for (const [key, value] of Object.entries(settings)) {
     if (key === 'location') {
