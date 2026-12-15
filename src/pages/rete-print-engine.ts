@@ -20,6 +20,7 @@
 
 import { intersect, linesIn, subtract, unite } from 'pathops';
 import svgpath from 'svgpath';
+import sky from '../../assets/data/sky.json';
 import longBulb from '../../assets/rete/hook-bulb-large.svg?raw';
 import roundBulb from '../../assets/rete/hook-bulb-round.svg?raw';
 import shortBulb from '../../assets/rete/hook-bulb-small.svg?raw';
@@ -298,9 +299,8 @@ function bearingOnBand(bearing: number, { from, to }: { from: number; to: number
 }
 
 /**
- * Returns the stars of the traditional rete with their places on it at the astrolabe's epoch. A star on the ecliptic
- * ring less than 1° from the ecliptic is placed on the ring's outer edge, the ecliptic, as on the retes that point at
- * Regulus there, and one further in is left out.
+ * Place the pointers and template guides at the astrolabe's epoch. If a star falls on the ring within 1° of the
+ * ecliptic, put it on the outer edge, as on retes that point at Regulus there. Omit stars farther inside the ring.
  */
 function placedStars(astrolabe: Astrolabe): { star: Star; at: Point }[] {
   const t = AstroMath.getT(astrolabe.epochYear);
@@ -308,7 +308,9 @@ function placedStars(astrolabe: Astrolabe): { star: Star; at: Point }[] {
   const zodiacRadius = (astrolabe.capricornRadius + astrolabe.cancerRadius) / 2;
   const centre = { x: 0, y: astrolabe.capricornRadius - zodiacRadius };
   return Star.getStarsList(astrolabe.location.latHemisphere).flatMap((star) => {
-    const { precessedRA, precessedDec } = AstroMath.precess(star.ra, star.dec, t);
+    const [raHours, decDegrees] =
+      astrolabe.reteForm === 'modern' ? sky.points[sky.names[star.key]] : [star.ra, star.dec];
+    const { precessedRA, precessedDec } = AstroMath.precess(raHours, decDegrees, t);
     const at = locateStar(astrolabe, precessedRA, precessedDec);
     const distance = Math.hypot(at.x - centre.x, at.y - centre.y);
     if (distance <= zodiacRadius - ECLIPTIC_RING.width || distance >= zodiacRadius) return [{ star, at }];
@@ -2347,23 +2349,119 @@ function locateStar(astrolabe: Astrolabe, ra: number, dec: number): { x: number;
   return { x: radius * Math.cos(toRadians(angle)), y: radius * Math.sin(toRadians(angle)) };
 }
 
-/** Clearance between each star and the ink of its label. */
+/** Width reserved for the right ascension ticks and a small gap inside them. */
+const RIGHT_ASCENSION_WIDTH = 7;
+
+/** One tick every ten minutes of right ascension, with a longer one at each hour. */
+function drawRightAscensionScale(ctx: GraphicsContext, edge: number): void {
+  ctx.save();
+  ctx.lineWidth = 0.36;
+  ctx.beginPath();
+  for (let i = 0; i < 24 * 6; i++) {
+    const angle = toRadians(i * 2.5);
+    const x = edge * Math.cos(angle);
+    const y = edge * Math.sin(angle);
+    const inner = i % 6 === 0 ? 0.975 : 0.9875;
+    ctx.moveTo(x, y);
+    ctx.lineTo(x * inner, y * inner);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+type SkyPoint = Point & { radius: number };
+type NamedStar = { at: SkyPoint; name: string; face: FontFamily };
+
+/** Project the stars and the endpoints of the constellation lines together at the instrument's epoch. */
+function drawModernRete(ctx: GraphicsContext, fonts: FontFaceSet, a: Astrolabe): void {
+  drawRightAscensionScale(ctx, a.plateRadius);
+  const t = AstroMath.getT(a.epochYear);
+  const points = sky.points.map(([ra, dec, magnitude]) => {
+    const { precessedRA, precessedDec } = AstroMath.precess(ra, dec, t);
+    const at = locateStar(a, precessedRA, precessedDec);
+    // Some lines end at stars fainter than magnitude 4. Only the line is visible there.
+    return { ...at, radius: magnitude === undefined ? 0 : 0.44 * (5 - magnitude) };
+  });
+  const stars = modernReteStars(fonts, a, points);
+  const labels = a.hasCurvedStarNames ? drawCurvedStarNames(ctx, a, stars) : drawStarNames(ctx, a, stars);
+  const named = new Set(stars.map(({ at }) => at));
+  const edge = a.plateRadius - RIGHT_ASCENSION_WIDTH;
+  const ring = (a.capricornRadius + a.cancerRadius) / 2;
+  const centre = a.capricornRadius - ring;
+  const inner = ring - ECLIPTIC_RING.width;
+  const margin = 0.9;
+  const onFilm = ({ x, y }: Point) => Math.hypot(x, y) <= edge;
+
+  // Keep the lines clear of the names, the ecliptic scale and the ticks at the edge of the film.
+  ctx.save();
+  ctx.beginPath();
+  SVGToolKit.traceHole(ctx, 0, 0, edge);
+  SVGToolKit.traceHole(ctx, 0, -centre, ring + 1);
+  SVGToolKit.traceHole(ctx, 0, -centre, inner - 1);
+  ctx.clip('evenodd');
+  SVGToolKit.clipOutside(ctx, () => {
+    for (const { left, right, top, bottom } of labels) {
+      ctx.moveTo(left - margin, -top - margin);
+      ctx.lineTo(right + margin, -top - margin);
+      ctx.lineTo(right + margin, -bottom + margin);
+      ctx.lineTo(left - margin, -bottom + margin);
+      ctx.closePath();
+    }
+  });
+  ctx.beginPath();
+  SVGToolKit.traceHole(ctx, 0, 0, a.equatorRadius);
+  SVGToolKit.traceHole(ctx, 0, 0, a.cancerRadius);
+  ctx.lineWidth = 0.19;
+  ctx.stroke();
+
+  ctx.setLineDash([2, 2]);
+  ctx.lineWidth = 0.46;
+  ctx.strokeStyle = '#888888';
+  ctx.beginPath();
+  for (const [i, j] of sky.lines) {
+    const from = points[i];
+    const to = points[j];
+    if (!onFilm(from) || !onFilm(to)) continue;
+    ctx.moveTo(from.x, -from.y);
+    ctx.lineTo(to.x, -to.y);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // Skip faint stars that clipping would turn into partial dots.
+  ctx.beginPath();
+  for (const point of points) {
+    const { x, y, radius } = point;
+    if (!radius || Math.hypot(x, y) + radius > edge) continue;
+    const distance = Math.hypot(x, y - centre);
+    const onRing = distance < ring + 1 + radius && distance > inner - 1 - radius;
+    if (!named.has(point)) {
+      if (onRing) continue;
+      const gap = radius + margin;
+      const overlaps = ({ left, right, top, bottom }: Box) =>
+        x + gap > left && x - gap < right && y + gap > bottom && y - gap < top;
+      if (labels.some(overlaps)) continue;
+    }
+    SVGToolKit.traceHole(ctx, x, -y, onRing ? 1 : radius);
+  }
+  ctx.fill();
+}
+
+/** Space between a name and the edge of a star or the ecliptic ring. */
 const STAR_NAME_GAP = 1.5;
 
 /**
  * Project stars and select their names and fonts. For curved Arabic names, insert one kashida per joined run and
  * stretch to 1.5 times the widest name.
  */
-function modernReteStars(fonts: FontFaceSet, astrolabe: Astrolabe): { at: Point; name: string; face: FontFamily }[] {
+function modernReteStars(fonts: FontFaceSet, astrolabe: Astrolabe, points: SkyPoint[]): NamedStar[] {
   const isArabic = astrolabe.hasArabicScript;
   const isElongated = isArabic && astrolabe.hasCurvedStarNames;
   const face = fontFor(fonts, 'serif', astrolabe.inscriptionLanguage)!;
-  const t = AstroMath.getT(astrolabe.epochYear);
   const stars = Star.getStarsList(astrolabe.location.latHemisphere).map((star) => {
-    const { precessedRA, precessedDec } = AstroMath.precess(star.ra, star.dec, t);
     const name = inscriptionText(astrolabe.inscriptionLanguage, 'stars', star.key);
     return {
-      at: locateStar(astrolabe, precessedRA, precessedDec),
+      at: points[sky.names[star.key]],
       name: isElongated ? insertKashida(name) : name,
       face,
     };
@@ -2382,21 +2480,31 @@ function modernReteStars(fonts: FontFaceSet, astrolabe: Astrolabe): { at: Point;
   });
 }
 
-/** Start to the right of the star. Try the left if another star or label blocks the way. */
-function drawStars(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
+/**
+ * Put each name to the right of its star, or to the left when that avoids a nearby star or name.
+ * Move names off the ecliptic ring, which holds the scales, by the shorter route inward or outward.
+ */
+function drawStarNames(ctx: GraphicsContext, astrolabe: Astrolabe, named: NamedStar[]): Box[] {
   const isArabic = astrolabe.hasArabicScript;
   const size = FONT_SIZES.small;
   const gap = STAR_NAME_GAP;
   const zodiacRadius = (astrolabe.capricornRadius + astrolabe.cancerRadius) / 2;
   const ringCentre = { x: 0, y: astrolabe.capricornRadius - zodiacRadius };
-  const stars = modernReteStars(fonts, astrolabe).map((star) => ({
+  const stars = named.map((star) => ({
     ...star,
     ink: shapeText(star.face, star.name, size).inkBox(),
   }));
   // Bounds of stars and labels already placed, with y up.
-  const taken: Box[] = stars.map(({ at }) => ({ left: at.x - 1, right: at.x + 1, bottom: at.y - 1, top: at.y + 1 }));
-  // Returns whether a box comes within a line across, or the gap up or down, of another star's dot or a name.
+  const taken: Box[] = stars.map(({ at: { x, y, radius } }) => ({
+    left: x - radius,
+    right: x + radius,
+    bottom: y - radius,
+    top: y + radius,
+  }));
+  // Keep the outermost corner clear of the rim ticks as well as the other stars and names.
   const isCrowded = (box: Box, own: number) =>
+    Math.hypot(Math.max(-box.left, box.right), Math.max(-box.bottom, box.top)) >
+      astrolabe.plateRadius - RIGHT_ASCENSION_WIDTH ||
     taken.some(
       (other, i) =>
         i !== own &&
@@ -2419,7 +2527,8 @@ function drawStars(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolab
   stars.forEach(({ at, name, ink }, i) => {
     // Leave the same gap on either side of the star.
     const width = ink.right - ink.left;
-    const sides = [at.x + gap, at.x - gap - width].map((left): Box => ({
+    const offset = at.radius + gap;
+    const sides = [at.x + offset, at.x - offset - width].map((left): Box => ({
       left,
       right: left + width,
       bottom: at.y + ink.bottom,
@@ -2440,21 +2549,19 @@ function drawStars(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolab
     const places = [...sides, ...sides.map(offRing)];
     const box = places.find((place) => !isOnRing(place) && !isCrowded(place, i)) ?? places[2];
     taken.push(box);
-    ctx.beginPath();
-    ctx.arc(at.x, -at.y, 1, 0, 2 * Math.PI);
-    ctx.fill();
     ctx.fillText(name, box.left - ink.left, -(box.bottom - ink.bottom));
     NAME_LINES.get(ctx)?.set(name, `M${fmt(box.left)} ${fmt(-(box.top + box.bottom) / 2)}H${fmt(box.right)}`);
   });
   ctx.restore();
+  return taken.slice(stars.length);
 }
 
 /**
- * Keep each name upright on a circle through its star. Inside the ecliptic ring, use concentric circles. Outside it,
- * shift the centre towards the pole as the radius increases. Prefer the right side of the star unless another star or
- * label is in the way.
+ * Bend each name along a circle through its star. Inside the ecliptic ring the circles share the ring's centre.
+ * Outside it, their centres move towards the pole as the circles grow to fill the crescent up to the rim.
+ * If a name crosses the ring, move it to the nearest clear circle on either side.
  */
-function drawStarsWithCurvedNames(ctx: GraphicsContext, fonts: FontFaceSet, astrolabe: Astrolabe): void {
+function drawCurvedStarNames(ctx: GraphicsContext, astrolabe: Astrolabe, named: NamedStar[]): Box[] {
   const isArabic = astrolabe.hasArabicScript;
   const size = FONT_SIZES.small;
   const gap = STAR_NAME_GAP;
@@ -2517,7 +2624,7 @@ function drawStarsWithCurvedNames(ctx: GraphicsContext, fonts: FontFaceSet, astr
     const distances = outlineOf(place).map((point) => polar(point, ringCentre).distance);
     return Math.min(...distances) < zodiacRadius + gap && Math.max(...distances) > ringInner - gap;
   };
-  const stars = modernReteStars(fonts, astrolabe).map((star) => ({
+  const stars = named.map((star) => ({
     ...star,
     ink: shapeText(star.face, star.name, size).inkBox(),
   }));
@@ -2526,7 +2633,8 @@ function drawStarsWithCurvedNames(ctx: GraphicsContext, fonts: FontFaceSet, astr
   const isCrowded = (place: LabelArc, own: number) => {
     const outline = outlineOf(place);
     return (
-      stars.some(({ at }, i) => i !== own && pointInLabel(at, place, size + 1, gap + 1)) ||
+      outline.some(({ x, y }) => Math.hypot(x, y) > edge - RIGHT_ASCENSION_WIDTH) ||
+      stars.some(({ at }, i) => i !== own && pointInLabel(at, place, size + at.radius, gap + at.radius)) ||
       placed.some(
         (other) =>
           other.outline.some((point) => pointInLabel(point, place, size, gap)) ||
@@ -2546,7 +2654,7 @@ function drawStarsWithCurvedNames(ctx: GraphicsContext, fonts: FontFaceSet, astr
       return {
         centre,
         radius,
-        middle: bearing + (toRight * side * (gap + width / 2)) / radius,
+        middle: bearing + (toRight * side * (at.radius + gap + width / 2)) / radius,
         half: width / 2 / radius,
         inner: radius + (side > 0 ? ink.bottom : -ink.top),
         outer: radius + (side > 0 ? ink.top : -ink.bottom),
@@ -2575,13 +2683,15 @@ function drawStarsWithCurvedNames(ctx: GraphicsContext, fonts: FontFaceSet, astr
     const place =
       [...sides, ...moved].find((candidate) => !isOnRing(candidate) && !isCrowded(candidate, i)) ?? moved[0];
     placed.push({ place, outline: outlineOf(place) });
-    ctx.beginPath();
-    ctx.arc(at.x, -at.y, 1, 0, 2 * Math.PI);
-    ctx.fill();
     const { centre, radius, middle, side } = place;
     writeBentNameAtRadius(ctx, face, size, name, centre, radius, toDegrees(middle), side, isArabic);
   });
   ctx.restore();
+  return placed.map(({ outline }) => {
+    const xs = outline.map(({ x }) => x);
+    const ys = outline.map(({ y }) => y);
+    return { left: Math.min(...xs), right: Math.max(...xs), bottom: Math.min(...ys), top: Math.max(...ys) };
+  });
 }
 
 /**
@@ -2722,10 +2832,8 @@ export function drawRetePage(
     pointers.draw();
   } else if (reteForm === 'custom') {
     writeDrawnStarNames(ctx, fonts, astrolabe, drawnRete(astrolabe));
-  } else if (reteForm === 'modern' && astrolabe.hasCurvedStarNames) {
-    drawStarsWithCurvedNames(ctx, fonts, astrolabe);
   } else {
-    drawStars(ctx, fonts, astrolabe);
+    drawModernRete(ctx, fonts, astrolabe);
   }
 
   zodiac(ctx, fonts, astrolabe);

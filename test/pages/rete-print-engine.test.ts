@@ -310,6 +310,52 @@ describe('RetePrintEngine', () => {
     }
   });
 
+  it('marks every ten minutes of right ascension and lengthens the hour marks', () => {
+    const a = unscaledAstrolabe();
+    a.reteType = 'modern';
+    const svg = RetePrintEngine.createRete(fonts, a);
+    const ticks = [...svg.matchAll(/M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)/g)]
+      .map((match) => match.slice(1).map(Number))
+      .filter(
+        ([x, y, x1, y1]) =>
+          Math.abs(Math.hypot(x - 306, y - 396) - a.plateRadius) < 0.01 && Math.hypot(x1 - x, y1 - y) < 7,
+      );
+    expect(ticks).to.have.length(24 * 6);
+    ticks.forEach(([x, y, x1, y1], i) => {
+      const angle = (i * Math.PI) / 72;
+      expect(x - 306).to.be.closeTo(a.plateRadius * Math.cos(angle), 0.001);
+      expect(y - 396).to.be.closeTo(a.plateRadius * Math.sin(angle), 0.001);
+      expect(Math.hypot(x1 - x, y1 - y)).to.be.closeTo(i % 6 ? 2.7 : 5.4, 0.002);
+    });
+  });
+
+  it('draws each named star once at its constellation vertex and sizes it by brightness', () => {
+    for (const location of [undefined, '333900S 1511200E']) {
+      const a = traditionalReteAstrolabe(location);
+      a.reteType = 'modern';
+      a.epochYear = 2050;
+      let svg = '';
+      const dots = drawnArcs(() => (svg = RetePrintEngine.createRete(fonts, a))).filter(({ radius }) => radius < 3);
+      expect(dots.length).to.be.above(200);
+      const lines = /<path d="([^"]+)" [^>]*stroke-dasharray=/.exec(svg)![1];
+      const ends = [...lines.matchAll(/[ML]([\d.]+) ([\d.]+)/g)].map((match) => match.slice(1).map(Number));
+      const radiusOf = (key: Star['key']) => {
+        const star = Star.getStarsList(a.location.latHemisphere).find((star) => star.key === key)!;
+        const at = starPlace(a, star);
+        const near = (x: number, y: number) => Math.hypot(x - 306 - at.x, y - 396 - at.y) < 0.01;
+        const matches = dots.filter(({ x, y }) => near(x, y));
+        expect(matches, key).to.have.length(1);
+        expect(
+          ends.some(([x, y]) => near(x, y)),
+          key,
+        ).to.equal(true);
+        return matches[0].radius;
+      };
+      expect(radiusOf('sirius')).to.be.above(radiusOf('rigel'));
+      expect(radiusOf('rigel')).to.be.above(radiusOf('bellatrix'));
+    }
+  });
+
   it('labels modern rete stars in Arabic', () => {
     for (const location of [undefined, '333900S 1511200E']) {
       const { a, svg } = arabicRete(location, 'modern');
