@@ -1,15 +1,15 @@
 import { FluentBundle, FluentNumber, FluentResource, type FluentVariable } from '@fluent/bundle';
 import { DOMLocalization } from '@fluent/dom';
-import { negotiateLanguages } from '@fluent/langneg';
 
+import type { LanguagePage } from './languages.ts';
 import type { MessageId } from './messages.ts';
 import ar from '../../assets/locales/ar.ftl?raw';
 import en from '../../assets/locales/en.ftl?raw';
 
-/** Catalogue, number format locale and writing direction for each language. */
-const CATALOGUES: Record<string, { source: string; locale: string; dir: 'ltr' | 'rtl' }> = {
-  en: { source: en, locale: 'en', dir: 'ltr' },
-  ar: { source: ar, locale: 'ar-u-nu-arab', dir: 'rtl' },
+/** Catalogue and number format locale for each language. */
+const CATALOGUES: Record<string, { source: string; locale: string }> = {
+  en: { source: en, locale: 'en' },
+  ar: { source: ar, locale: 'ar-u-nu-arab' },
 };
 
 /** Fall back to English for missing messages. */
@@ -144,19 +144,15 @@ export function interfaceLanguage(): string {
   return languages[0];
 }
 
-/**
- * Set the document language and direction. Include the number locale so browsers use the same digits in input fields.
- * Use the browser's language for automatic selection.
- */
-export function setLanguage(choice: string): void {
-  const requested = choice in CATALOGUES ? [choice] : [...navigator.languages];
-  const [language] = negotiateLanguages(requested, Object.keys(CATALOGUES), {
-    strategy: 'lookup',
-    defaultLocale: 'en',
-  });
-  languages = language === 'en' ? ['en'] : [language, 'en'];
-  document.documentElement.lang = CATALOGUES[language].locale;
-  document.documentElement.dir = CATALOGUES[language].dir;
+/** Set the interface language and update the digits in number fields. */
+export function setLanguage({ lang, dir }: LanguagePage): void {
+  languages = lang === 'en' ? ['en'] : [lang, 'en'];
+  document.documentElement.lang = CATALOGUES[lang].locale;
+  document.documentElement.dir = dir;
+  const bundle = createBundle(lang);
+  document.title = bundle.formatMessage('app-title');
+  const description = bundle.formatMessage('about-description');
+  document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content = description;
   // Reassign the values so the browser updates the digits after a language change.
   for (const input of document.querySelectorAll<HTMLInputElement>('input[type=number]')) {
     input.value = String(input.valueAsNumber);

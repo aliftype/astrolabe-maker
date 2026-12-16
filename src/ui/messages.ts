@@ -18,7 +18,6 @@ export type MessageId =
   | 'menu-theme-light'
   | 'menu-theme-dark'
   | 'menu-language'
-  | 'menu-language-auto'
   | 'toolbar-export-button'
   | 'toolbar-print-all-button'
   | 'toolbar-print-current-button'

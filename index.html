@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{lang}}" dir="{{dir}}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title data-l10n-id="app-title"></title>
+    <title>{{title}}</title>
+    <meta name="description" content="{{description}}" />
     <link rel="icon" type="image/svg+xml" href="assets/icons/astrolabe.svg" />
     <link rel="stylesheet" href="src/ui/style.css" />
     <script type="module" src="./src/ui/main.ts"></script>
@@ -40,7 +41,6 @@
         <button type="button" id="themeButton"></button>
         <label class="menu">
           <select id="languageMenu" data-l10n-id="menu-language">
-            <option value="auto" data-l10n-id="menu-language-auto"></option>
             <option value="ar" lang="ar">العربية</option>
             <option value="en" lang="en">English</option>
           </select>

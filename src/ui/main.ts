@@ -55,6 +55,7 @@ import {
   readCoordinates,
   setLanguage,
 } from './l10n.ts';
+import { setupLanguageMenu } from './languages.ts';
 import type { MessageId } from './messages.ts';
 import { exportFiles } from './export.ts';
 import type { CameraView, FaceView, ModelPart } from './model.ts';
@@ -155,7 +156,6 @@ if (database) {
   }
 }
 const STORAGE_KEY = 'astrolabe-maker';
-const LANGUAGE_KEY = 'astrolabe-maker-language';
 const VIEW_KEY = 'astrolabe-maker-view';
 
 /** Return null if the browser has no saved settings. */
@@ -389,23 +389,29 @@ function placeInModel(
   return { isBack, depth, toView: (x) => x + shift, fromView: (x) => x - shift };
 }
 
-/** Find the page nearest the centre of the preview and the point on its model face under that centre. */
-function faceInMiddle(): FaceView | undefined {
+/** Find the page nearest the preview centre and the centre’s horizontal offset from its left edge. */
+function pageInMiddle(): { svg: SVGSVGElement; index: number; offsetX: number; x: number; y: number } | undefined {
   const { left, top, width, height } = preview.getBoundingClientRect();
   const [x, y] = [left + width / 2, top + height / 2];
-  const offsets = pageOffsets(shownPages);
-  let nearest: { distance: number; view: FaceView } | undefined;
+  let nearest: { distance: number; svg: SVGSVGElement; index: number; offsetX: number } | undefined;
   shownPages.forEach((_, i) => {
     const svg = pageAt(i);
     if (!svg) return;
     const rect = svg.getBoundingClientRect();
     const distance = Math.hypot(Math.max(rect.left - x, 0, x - rect.right), Math.max(rect.top - y, 0, y - rect.bottom));
     if (nearest && nearest.distance <= distance) return;
-    const point = new DOMPoint(x, y).matrixTransform(pageMatrix(svg).inverse());
-    const { isBack, depth, toView } = placeInModel(shownPages, offsets, i);
-    nearest = { distance, view: { isBack, x: toView(point.x), y: point.y, depth } };
+    nearest = { distance, svg, index: i, offsetX: x - rect.left };
   });
-  return nearest?.view;
+  return nearest && { ...nearest, x, y };
+}
+
+/** Find the point on the model face under the centre of the preview. */
+function faceInMiddle(): FaceView | undefined {
+  const page = pageInMiddle();
+  if (!page) return;
+  const point = new DOMPoint(page.x, page.y).matrixTransform(pageMatrix(page.svg).inverse());
+  const { isBack, depth, toView } = placeInModel(shownPages, pageOffsets(shownPages), page.index);
+  return { isBack, x: toView(point.x), y: point.y, depth };
 }
 
 /**
@@ -2171,37 +2177,26 @@ pageTabs.select(pageTabs.saved);
 saveView();
 saveSettings();
 
-// Use the saved language or the browser default.
-const languageMenu = document.querySelector<HTMLSelectElement>('#languageMenu')!;
-let savedLanguage: string | null = null;
-try {
-  savedLanguage = localStorage.getItem(LANGUAGE_KEY);
-} catch {
-  // If browser storage is unavailable, the interface follows the browser's language.
-}
-languageMenu.value = savedLanguage ?? 'auto';
-if (languageMenu.selectedIndex < 0) languageMenu.value = 'auto';
-/** Refresh feature names, city names and coordinates after a language change. */
+/** Show feature names, city names and coordinates in the interface language. */
 function localizeFields(): void {
   showInscriptionFonts();
   showPlace(locationFields, astrolabe.location);
   showPlatePlaces();
 }
 
-setLanguage(savedLanguage ?? 'auto');
-localizeFields();
+setupLanguageMenu(document.querySelector<HTMLSelectElement>('#languageMenu')!, (language) => {
+  // Keep the same point in view when the order of the pages reverses.
+  const page = pageInMiddle();
+  setLanguage(language);
+  localizeFields();
+  if (page) {
+    const { left, width } = preview.getBoundingClientRect();
+    preview.scrollBy(page.svg.getBoundingClientRect().left + page.offsetX - (left + width / 2), 0);
+  }
+});
 if (failedFontNames.length) {
   showMessage(status, 'inscriptions-font-error', { file: failedFontNames.join(' · ') });
 }
-languageMenu.addEventListener('change', () => {
-  setLanguage(languageMenu.value);
-  localizeFields();
-  try {
-    localStorage.setItem(LANGUAGE_KEY, languageMenu.value);
-  } catch {
-    // Apply the language even if the browser cannot save it.
-  }
-});
 
 l10n.connectRoot(document.documentElement);
 await l10n.translateRoots();

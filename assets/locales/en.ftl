@@ -31,10 +31,9 @@ menu-theme-light =
     .title = Light theme
 menu-theme-dark =
     .title = Dark theme
+# The languages are listed by their own names
 menu-language =
     .title = Language
-# The other languages are listed by their own names
-menu-language-auto = Browser language
 
 ## Toolbar
 

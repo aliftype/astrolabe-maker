@@ -27,7 +27,6 @@ menu-theme-dark =
     .title = مظهر داكن
 menu-language =
     .title = اللغة
-menu-language-auto = لغة المتصفح
 
 ## Toolbar
 
