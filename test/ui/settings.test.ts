@@ -243,6 +243,7 @@ describe('Settings file format', () => {
     const preset = await loadPreset(id);
     const a = new Astrolabe();
     applySavedSettings(a, {}, preset);
+    expect(a.fillsShapes).to.equal(true);
     for (const faces of Object.values(a.inscriptionFonts)) {
       const scale = faces.find((face) => face.family === 'numbers')!;
       expect(faces.find((face) => face.family === 'signature-numbers')).to.deep.equal({

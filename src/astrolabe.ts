@@ -796,7 +796,7 @@ export class Astrolabe {
     this.rightSightHoleDiameter = 2;
     this.hasSameSightHoles = true;
     this.paperSize = 'a4';
-    this.fillsShapes = false;
+    this.fillsShapes = true;
     this.showIn3D = false;
     this.showExploded = false;
     this.showTimeCorrection = true;

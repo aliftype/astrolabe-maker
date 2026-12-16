@@ -675,6 +675,7 @@ describe('FrontPrintEngine', () => {
       }));
     for (const shapeOption of ['octagonal', 'classic'] as const) {
       const a = unscaledAstrolabe();
+      a.fillsShapes = false;
       a.showRegistrationMarks = false;
       // At zero clearance, the inner ring and limb edges coincide with the plate outline.
       a.clearance = 0;
@@ -714,6 +715,7 @@ describe('FrontPrintEngine', () => {
 
   it('assembles the mater from the base, retaining ring, limb and womb engraving', () => {
     const a = new Astrolabe();
+    a.fillsShapes = false;
     a.showRegistrationMarks = false;
     a.clearance = 0;
     a.womb = 'nauticum';

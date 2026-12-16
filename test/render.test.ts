@@ -58,6 +58,8 @@ const PART_LAYERS = { throneDrawing: THRONE_LAYER, alidadeDrawing: ALIDADE_LAYER
 function makeAstrolabe(settings: TestCase['settings']): Astrolabe {
   const astrolabe = unscaledAstrolabe();
   astrolabe.epochYear = YEAR;
+  // The reference drawings use white parts unless the case requests a brass fill.
+  astrolabe.fillsShapes = false;
   for (const [key, value] of Object.entries(settings)) {
     if (key === 'location') {
       astrolabe.location.setLocation(String(value));
