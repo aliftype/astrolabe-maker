@@ -72,6 +72,19 @@ export function clipPinHole(ctx: GraphicsContext, x = 0, y = 0): void {
   clipOutside(ctx, () => tracePinHole(ctx, x, y));
 }
 
+/** Mask the parts below the outline but leave the holes open for marking. */
+export function fillAndOutline(ctx: GraphicsContext, traceOutline: () => void, traceHoles?: () => void): void {
+  ctx.beginPath();
+  traceOutline();
+  traceHoles?.();
+  ctx.fillStyle = '#ffffff';
+  ctx.fillPart(traceHoles ? 'evenodd' : 'nonzero');
+  ctx.fillStyle = '#000000';
+  ctx.beginPath();
+  traceOutline();
+  ctx.stroke();
+}
+
 /**
  * Draw the quadrant below and to the right of the origin. Leave margins along the straight edges and cut a hole at
  * the apex for a positive hole radius.

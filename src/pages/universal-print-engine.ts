@@ -55,12 +55,30 @@ function buildPlate(ctx: GraphicsContext, astrolabe: Astrolabe): void {
   // ==================== End Build Plate ====================
 }
 
+const MERIDIAN_STEP = 5;
+const PARALLEL_STEP = 2;
+const POLAR_LIMIT = 86;
+
 function buildSaphea(ctx: GraphicsContext, astrolabe: Astrolabe, isRete: boolean): void {
   // ==================== Build Saphea ====================
   // Set Clipping
+  // The 86° parallels meet the rim at right angles, 4° from each pole.
+  const radius = astrolabe.universalLimbRadius;
+  const limit = toRadians(POLAR_LIMIT);
+  const gap = Math.PI / 2 - limit;
+  const poleY = radius / Math.sin(limit);
+  const poleRadius = radius / Math.tan(limit);
+  ctx.save();
   ctx.beginPath();
-  ctx.arc(0, 0, astrolabe.universalLimbRadius, 0, 2 * Math.PI);
-  ctx.clip();
+  ctx.arc(0, 0, radius, -limit, isRete ? Math.PI + limit : limit);
+  if (!isRete) {
+    ctx.arc(0, poleY, poleRadius, -gap, gap - Math.PI, true);
+    ctx.arc(0, 0, radius, Math.PI - limit, Math.PI + limit);
+  }
+  ctx.arc(0, -poleY, poleRadius, Math.PI - gap, gap, true);
+  ctx.closePath();
+  SVGToolKit.tracePinHole(ctx);
+  ctx.clip('evenodd');
 
   // Draw Polar arcs
   // Equation is:
@@ -71,8 +89,8 @@ function buildSaphea(ctx: GraphicsContext, astrolabe: Astrolabe, isRete: boolean
   const southPoint = { x: 0, y: -astrolabe.universalLimbRadius };
   const equatorPoint = { x: 0, y: 0 };
   let circle: ThreePointCenter;
-  for (let count = 1; count < 36; count++) {
-    equatorPoint.x = astrolabe.universalLimbRadius * Math.tan(toRadians((count * 5) / 2.0));
+  for (let count = 1; count * MERIDIAN_STEP < 180; count++) {
+    equatorPoint.x = radius * Math.tan(toRadians((count * MERIDIAN_STEP) / 2));
     circle = new ThreePointCenter(northPoint, southPoint, equatorPoint);
     if (circle.isCircle) {
       if (count % 2 === 0) {
@@ -112,6 +130,12 @@ function buildSaphea(ctx: GraphicsContext, astrolabe: Astrolabe, isRete: boolean
       }
     }
   }
+  ctx.restore();
+
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, 2 * Math.PI);
+  SVGToolKit.tracePinHole(ctx);
+  ctx.clip('evenodd');
 
   // Draw Parallels
   // Equation is:
@@ -120,23 +144,10 @@ function buildSaphea(ctx: GraphicsContext, astrolabe: Astrolabe, isRete: boolean
   // Where y is the y-axis position of the center, r is the radius of the circle,
   // R is the radius of the plate and a is the latitude angle
 
-  // First clear poles above 86 degrees for neatness
-  let y = astrolabe.universalLimbRadius / Math.sin(toRadians(86));
-  let r = astrolabe.universalLimbRadius / Math.tan(toRadians(86));
-  ctx.strokeStyle = ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.arc(0, -y, r, 0, 2 * Math.PI);
-  ctx.fillPart();
-  if (!isRete) {
-    ctx.beginPath();
-    ctx.arc(0, y, r, 0, 2 * Math.PI);
-    ctx.fillPart();
-  }
-  ctx.strokeStyle = ctx.fillStyle = '#000000';
-
-  for (let count = 1; count <= 44; count++) {
-    y = astrolabe.universalLimbRadius / Math.sin(toRadians(count * 2));
-    r = astrolabe.universalLimbRadius / Math.tan(toRadians(count * 2));
+  for (let count = 1; count * PARALLEL_STEP < 90; count++) {
+    const latitude = toRadians(count * PARALLEL_STEP);
+    const y = radius / Math.sin(latitude);
+    const r = radius / Math.tan(latitude);
     if (count % 5 === 0) {
       ctx.beginPath();
       ctx.arc(0, -y, r, 0, 2 * Math.PI);
@@ -163,8 +174,8 @@ function buildSaphea(ctx: GraphicsContext, astrolabe: Astrolabe, isRete: boolean
   if (!isRete) {
     // Label hours = Note I'm kludging this, no need for mathematical exactness
     // First define the parallel that we will use for the arc of hours (30.5)
-    y = astrolabe.universalLimbRadius / Math.sin(toRadians(30.5));
-    r = astrolabe.universalLimbRadius / Math.tan(toRadians(30.5));
+    const y = astrolabe.universalLimbRadius / Math.sin(toRadians(30.5));
+    const r = astrolabe.universalLimbRadius / Math.tan(toRadians(30.5));
     ctx.beginPath();
     ctx.font = `${FONT_SIZES.medium}px numbers`;
     // define angles kludge
@@ -198,8 +209,8 @@ function buildSaphea(ctx: GraphicsContext, astrolabe: Astrolabe, isRete: boolean
 
   // Draw tropics
   if (!isRete) {
-    y = astrolabe.universalLimbRadius / Math.sin(toRadians(23.44));
-    r = astrolabe.universalLimbRadius / Math.tan(toRadians(23.44));
+    const y = astrolabe.universalLimbRadius / Math.sin(toRadians(23.44));
+    const r = astrolabe.universalLimbRadius / Math.tan(toRadians(23.44));
     ctx.beginPath();
     ctx.setLineDash([4, 4]); // set dashed line
     ctx.strokeStyle = ctx.fillStyle = '#ff0000';
@@ -352,6 +363,74 @@ function buildMaterLimb(ctx: GraphicsContext, astrolabe: Astrolabe): void {
  */
 export const createRete = svgPage(drawRetePage);
 
+/** Leave the grid, the two diameters, the outer rim and the hub around the pin. */
+function traceReteOpenings(ctx: GraphicsContext, radius: number): void {
+  // Half-widths in points, measured from the engraved lines.
+  const bar = 1.5;
+  const rib = 0.625;
+  const rim = radius - 2;
+  const hub = ctx.pinHoleRadius + 3;
+  if (hub >= rim) return;
+
+  // The projection preserves right angles. Move each corner into its cell along the two grid tangents.
+  function corner(longitude: number, latitude: number, dx: number, dy: number) {
+    const lon = toRadians(longitude);
+    const lat = toRadians(latitude);
+    const scale = 1 / (1 + Math.cos(lat) * Math.cos(lon));
+    const x = radius * scale * Math.cos(lat) * Math.sin(lon);
+    const y = -radius * scale * Math.sin(lat);
+    const u = scale * (Math.cos(lon) + Math.cos(lat));
+    const v = -scale * Math.sin(lon) * Math.sin(lat);
+    return { x: x + dx * u + dy * v, y: y + dx * v - dy * u };
+  }
+
+  for (const side of [1, -1]) {
+    ctx.save();
+    ctx.scale(side, 1);
+    for (let lat = 0; lat < 90; lat += PARALLEL_STEP) {
+      // Only the central meridian continues beyond the 86° parallel.
+      const step = lat < POLAR_LIMIT ? MERIDIAN_STEP : 90;
+      const next = lat + PARALLEL_STEP;
+      const cosLat = Math.cos(toRadians(next));
+      const bottom = lat === 0 ? bar : rib;
+      for (let lon = 0; lon < 90; lon += step) {
+        const left = lon === 0 ? bar : rib;
+        const right = lon + step === 90 ? radius - rim : rib;
+        const first = corner(lon, lat, left, bottom);
+        if (Math.hypot(first.x, first.y) < hub) continue;
+        // Near the pole the meridians converge. Skip cells where the bars meet.
+        const width = (radius * cosLat * toRadians(step)) / (1 + cosLat * Math.cos(toRadians(lon)));
+        if (lat < POLAR_LIMIT && width <= left + right) continue;
+
+        ctx.moveTo(first.x, first.y);
+        // Follow each parallel in short chords, including the longer arcs around the pole.
+        const divisions = step / 2.5;
+        const edge = (i: number, latitude: number, inset: number) => {
+          const t = i / divisions;
+          const p = corner(lon + step * t, latitude, left - t * (left + right), inset);
+          ctx.lineTo(p.x, p.y);
+        };
+        for (let i = 1; i <= divisions; i++) edge(i, lat, bottom);
+        if (next === 90) {
+          ctx.lineTo(bar, -Math.sqrt(rim * rim - bar * bar));
+        } else {
+          for (let i = divisions; i >= 0; i--) edge(i, next, -rib);
+        }
+        ctx.closePath();
+      }
+    }
+
+    // Below the equator each opening runs from the hub to the rim.
+    const outer = Math.asin(bar / rim);
+    const inner = Math.asin(bar / hub);
+    ctx.moveTo(rim * Math.cos(outer), bar);
+    ctx.arc(0, 0, rim, outer, Math.PI / 2 - outer);
+    ctx.arc(0, 0, hub, Math.PI / 2 - inner, inner, true);
+    ctx.closePath();
+    ctx.restore();
+  }
+}
+
 export function drawRetePage(fonts: FontFaceSet, astrolabe: Astrolabe): GraphicsContext {
   const ctx = new GraphicsContext(fonts, astrolabe);
 
@@ -361,6 +440,14 @@ export function drawRetePage(fonts: FontFaceSet, astrolabe: Astrolabe): Graphics
 
   SVGToolKit.placePart(ctx, astrolabe);
   ctx.lineWidth = 0.4;
+
+  ctx.beginPath();
+  ctx.arc(0, 0, astrolabe.universalLimbRadius, 0, 2 * Math.PI);
+  traceReteOpenings(ctx, astrolabe.universalLimbRadius);
+  SVGToolKit.tracePinHole(ctx);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillPart('evenodd');
+  ctx.fillStyle = '#000000';
 
   ctx.save();
   SVGToolKit.clipPinHole(ctx);
@@ -516,37 +603,26 @@ export function drawRegulaPage(fonts: FontFaceSet, astrolabe: Astrolabe): Graphi
   const sectionLength = astrolabe.universalLimbRadius / 2;
   ctx.translate(0, -150);
   ctx.beginPart('BrachiolusArm');
-  ctx.save();
-  SVGToolKit.clipOutside(ctx, () => {
-    SVGToolKit.tracePinHole(ctx);
-    SVGToolKit.tracePinHole(ctx, -sectionLength, 0);
-  });
-
-  //outline
-  ctx.beginPath();
-  ctx.arc(0, 0, 15, toRadians(-270), toRadians(-90), true);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(0, -15);
-  ctx.lineTo(-5, -15);
-  ctx.lineTo(-25, -5);
-  const bar = sectionLength - 50;
-  ctx.lineTo(-(bar + 25), -5);
-  ctx.lineTo(-(bar + 45), -15);
-  ctx.lineTo(-(bar + 50), -15);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(-sectionLength, 0, 15, toRadians(-90), toRadians(-270), true);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-(bar + 50), 15);
-  ctx.lineTo(-(bar + 45), 15);
-  ctx.lineTo(-(bar + 25), 5);
-  ctx.lineTo(-25, 5);
-  ctx.lineTo(-5, 15);
-  ctx.lineTo(0, 15);
-  ctx.stroke();
-  ctx.restore();
+  SVGToolKit.fillAndOutline(
+    ctx,
+    () => {
+      ctx.arc(0, 0, 15, Math.PI / 2, -Math.PI / 2, true);
+      ctx.lineTo(-5, -15);
+      ctx.lineTo(-25, -5);
+      ctx.lineTo(25 - sectionLength, -5);
+      ctx.lineTo(5 - sectionLength, -15);
+      ctx.arc(-sectionLength, 0, 15, -Math.PI / 2, Math.PI / 2, true);
+      ctx.lineTo(5 - sectionLength, 15);
+      ctx.lineTo(25 - sectionLength, 5);
+      ctx.lineTo(-25, 5);
+      ctx.lineTo(-5, 15);
+      ctx.closePath();
+    },
+    () => {
+      SVGToolKit.tracePinHole(ctx);
+      SVGToolKit.tracePinHole(ctx, -sectionLength, 0);
+    },
+  );
 
   //right pivot
   SVGToolKit.markPivot(ctx);
@@ -557,27 +633,23 @@ export function drawRegulaPage(fonts: FontFaceSet, astrolabe: Astrolabe): Graphi
   //second section
   ctx.translate(0, -75);
   ctx.beginPart('BrachiolusPointer');
-  ctx.save();
-  SVGToolKit.clipPinHole(ctx);
-
-  //outline
-  ctx.beginPath();
-  ctx.arc(0, 0, 15, toRadians(-90), toRadians(-270), true);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(0, -15);
-  ctx.lineTo(5, -15);
-  ctx.lineTo(20, -5);
-  ctx.lineTo(sectionLength - 17, -8);
-  ctx.lineTo(sectionLength - 10, -3);
-  ctx.lineTo(sectionLength, 0);
-  ctx.lineTo(sectionLength - 10, 3);
-  ctx.lineTo(sectionLength - 17, 8);
-  ctx.lineTo(20, 5);
-  ctx.lineTo(5, 15);
-  ctx.lineTo(0, 15);
-  ctx.stroke();
-  ctx.restore();
+  SVGToolKit.fillAndOutline(
+    ctx,
+    () => {
+      ctx.arc(0, 0, 15, Math.PI / 2, -Math.PI / 2);
+      ctx.lineTo(5, -15);
+      ctx.lineTo(20, -5);
+      ctx.lineTo(sectionLength - 17, -8);
+      ctx.lineTo(sectionLength - 10, -3);
+      ctx.lineTo(sectionLength, 0);
+      ctx.lineTo(sectionLength - 10, 3);
+      ctx.lineTo(sectionLength - 17, 8);
+      ctx.lineTo(20, 5);
+      ctx.lineTo(5, 15);
+      ctx.closePath();
+    },
+    () => SVGToolKit.tracePinHole(ctx),
+  );
 
   //pivot
   SVGToolKit.markPivot(ctx);

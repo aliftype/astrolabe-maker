@@ -27,7 +27,7 @@ import { toRadians } from '../math/astro-math.ts';
 import type { FontFaceSet } from '../graphics/font.ts';
 import { BRASS_FILL, GraphicsContext, MM, fmt, svgPage } from '../graphics/graphics-context.ts';
 import * as SVGToolKit from '../graphics/svg-tool-kit.ts';
-import { FONT_SIZES } from '../graphics/svg-tool-kit.ts';
+import { fillAndOutline, FONT_SIZES } from '../graphics/svg-tool-kit.ts';
 import {
   ALIDADE_LAYER,
   MATER_EDGE,
@@ -141,19 +141,6 @@ function traceRectangle(ctx: GraphicsContext, x0: number, y0: number, x1: number
 function tracePolygon(ctx: GraphicsContext, points: number[][]): void {
   points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
   ctx.closePath();
-}
-
-/** Mask the parts below the outline but leave the holes open for marking. */
-function fillAndOutline(ctx: GraphicsContext, traceOutline: () => void, traceHoles?: () => void): void {
-  ctx.beginPath();
-  traceOutline();
-  traceHoles?.();
-  ctx.fillStyle = '#ffffff';
-  ctx.fillPart(traceHoles ? 'evenodd' : 'nonzero');
-  ctx.fillStyle = '#000000';
-  ctx.beginPath();
-  traceOutline();
-  ctx.stroke();
 }
 
 /** Opposite corners of the sight slot. */

@@ -4,11 +4,12 @@ import svgpath from 'svgpath';
 import { describe, expect, it } from 'vitest';
 
 import { Astrolabe } from '../../src/astrolabe.ts';
-import { GraphicsContext, MM } from '../../src/graphics/graphics-context.ts';
+import { BRASS_FILL, GraphicsContext, MM } from '../../src/graphics/graphics-context.ts';
 import { laserDxf, laserPage, laserSheet } from '../../src/graphics/laser.ts';
 import { setInscriptionFonts } from '../../src/inscriptions.ts';
 import { drawMaterPage } from '../../src/pages/front-print-engine.ts';
 import { drawCombinedSheetPage } from '../../src/pages/rule-print-engine.ts';
+import { drawPlatePage, drawRegulaPage, drawRetePage } from '../../src/pages/universal-print-engine.ts';
 import { allPages, createTabs } from '../../src/ui/pages.ts';
 import { applySettings } from '../../src/ui/settings.ts';
 import { ROOT, loadFonts, parseDrawing } from '../helpers.ts';
@@ -163,6 +164,41 @@ describe('laserPage', () => {
       expect(blocks).to.deep.equal(ids);
       expect(inserts).to.deep.equal(ids);
     }
+  });
+
+  it('fills each universal astrolabe part once and leaves its pivot holes open', () => {
+    const a = new Astrolabe().withSettings({ fillsShapes: true, showThrone: false });
+    function holesPerPart(ctx: GraphicsContext): number[] {
+      return [...parseDrawing(ctx.toSVG()).getElementsByTagName('path')]
+        .filter((path) => path.getAttribute('fill') === BRASS_FILL)
+        .map((path) => path.getAttribute('d')!.match(/M/g)!.length - 1);
+    }
+    expect(holesPerPart(drawPlatePage(fonts, a))).to.deep.equal([1]);
+    expect(holesPerPart(drawRegulaPage(fonts, a))).to.deep.equal([1, 2, 1]);
+    const rete = holesPerPart(drawRetePage(fonts, a));
+    expect(rete).to.have.length(1);
+    expect(rete[0]).to.be.greaterThan(1);
+  });
+
+  it('cuts the grid, both lower openings and the pin hole in the universal rete', () => {
+    const a = new Astrolabe();
+    const rete = laserPage(drawRetePage(fonts, a).toLaserPage())!;
+    const cuts = subpaths(rete, 'stroke="#ff0000"');
+    const [left, top, right, bottom] = boxOf(cuts.flat());
+    const x = (left + right) / 2;
+    const y = (top + bottom) / 2;
+    expect(right - left).to.be.closeTo(2 * a.universalLimbRadius * a.drawingScale, 0.002);
+    const boxes = cuts.map(boxOf);
+    expect(boxes.filter(([, minY]) => minY > y)).to.have.length(2);
+    expect(boxes.filter(([, , , maxY]) => maxY < y).length).to.be.greaterThan(1000);
+    const pivot = boxes.filter(([l, t, r, b]) => l < x && x < r && t < y && y < b);
+    expect(pivot).to.have.length(2);
+    expect(Math.min(...pivot.map(([l, , r]) => r - l))).to.be.closeTo(2 * a.pinHoleRadius, 0.002);
+  });
+
+  it('cuts the regula and both pieces of the brachiolus with all four pivot holes', () => {
+    const regula = laserPage(drawRegulaPage(fonts, new Astrolabe()).toLaserPage())!;
+    expect(subpaths(regula, 'stroke="#ff0000"')).to.have.length(7);
   });
 
   it('cuts overlapping shapes as one outline', () => {
