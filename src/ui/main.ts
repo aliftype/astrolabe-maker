@@ -74,7 +74,7 @@ import {
   withPrefix,
 } from './settings.ts';
 import { version } from '../../package.json';
-import fontUrl from '../../assets/fonts/urw-base35/NimbusRoman-Regular.otf?url';
+import romanFontUrl from '../../assets/fonts/urw-base35/NimbusRoman-Regular.otf?url';
 import symbolsFontUrl from '../../assets/fonts/noto/NotoSansSymbols-Regular.ttf?url';
 import arabicFontUrl from '../../assets/fonts/astrolabe/Astrolabe.ttf?url';
 import singleLineFontUrl from '../../assets/fonts/astrolabe/AstrolabeSingleLine.ttf?url';
@@ -110,14 +110,25 @@ import dropDownIcon from '@tabler/icons/outline/chevron-down.svg?raw';
 import stepUpIcon from '@tabler/icons/outline/chevron-up.svg?raw';
 import stepDownIcon from '@tabler/icons/outline/chevron-down.svg?raw';
 
-const fonts = new FontFaceSet([
-  new FontFace('Astrolabe', await (await fetch(arabicFontUrl)).arrayBuffer()),
-  new FontFace('Astrolabe Single Line', await (await fetch(singleLineFontUrl)).arrayBuffer(), { isSingleLine: true }),
-  new FontFace('Nimbus Roman', await (await fetch(fontUrl)).arrayBuffer()),
-  new FontFace('Noto Sans Symbols', await (await fetch(symbolsFontUrl)).arrayBuffer()),
+async function loadFont(url: string): Promise<ArrayBuffer> {
+  const response = await fetch(url);
+  return response.arrayBuffer();
+}
+
+const [arabicFont, singleLineFont, romanFont, symbolsFont] = await Promise.all([
+  loadFont(arabicFontUrl),
+  loadFont(singleLineFontUrl),
+  loadFont(romanFontUrl),
+  loadFont(symbolsFontUrl),
+  initBidi({ module_or_path: bidiUrl }),
+  initKashida({ module_or_path: kashidaUrl }),
 ]);
-await initBidi({ module_or_path: bidiUrl });
-await initKashida({ module_or_path: kashidaUrl });
+const fonts = new FontFaceSet([
+  new FontFace('Astrolabe', arabicFont),
+  new FontFace('Astrolabe Single Line', singleLineFont, { isSingleLine: true }),
+  new FontFace('Nimbus Roman', romanFont),
+  new FontFace('Noto Sans Symbols', symbolsFont),
+]);
 
 const database = await new Promise<IDBDatabase | undefined>((resolve) => {
   try {
