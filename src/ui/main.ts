@@ -2134,6 +2134,8 @@ settingsFile.addEventListener('change', async () => {
 });
 const aboutDialog = document.querySelector<HTMLDialogElement>('#about')!;
 localize(aboutDialog.querySelector('[data-l10n-id=dialog-version]')!, 'dialog-version', { version });
+const project = aboutDialog.querySelector<HTMLAnchorElement>('[data-l10n-name="project"]')!;
+localize(project.parentElement!, 'about-astrolabe-generator', { project: project.outerHTML });
 onMenuChoice(document.querySelector('#helpMenu')!, () => aboutDialog.showModal());
 
 const TOOLBAR_ICONS: Record<string, string> = {

@@ -621,6 +621,9 @@ about-dialog =
 about-description = A tool for making astrolabes
 about-license = The { -app-name } is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version { 3 } of the License, or (at your option) any later version.
 about-warranty = The { -app-name } is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+# Variables:
+#   $project (String) - a link to Astrolabe Generator
+about-astrolabe-generator = Based on { $project } by Timothy J. Mitchell.
 # Followed by GeoNames, the source of the place names, and its licence
 about-place-names = Place names:
 # The licence of the place names: Creative Commons Attribution 4.0 International

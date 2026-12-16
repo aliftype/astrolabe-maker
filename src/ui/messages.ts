@@ -424,6 +424,7 @@ export type MessageId =
   | 'about-description'
   | 'about-license'
   | 'about-warranty'
+  | 'about-astrolabe-generator'
   | 'about-place-names'
   | 'about-place-names-license'
   | 'about-copyright-mitchell'
