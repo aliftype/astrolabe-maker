@@ -616,7 +616,7 @@ function drawingRect(svg: SVGSVGElement): DOMRect {
   return rect;
 }
 
-/** Fit the first drawing or the 3D model. Keep the current zoom if neither is available. */
+/** Returns the zoom at which the first drawing or the 3D model fits below the toolbar. */
 function fitZoom(): number {
   const svg = preview.querySelector('svg');
   const model = svg ? undefined : modelView?.modelSize();
@@ -629,17 +629,21 @@ function fitZoom(): number {
   return zoom * Math.min(height / rect.height, width / rect.width);
 }
 
-/** Centre the drawing or model and refit after a change in scrollbars or perspective. */
+/** Fit the drawing below the toolbar. Measure twice to account for scrollbars and changes in perspective. */
 function zoomToFit(): void {
   const hasModel = Boolean(preview.querySelector('.model'));
+  const { paddingTop, paddingBottom } = getComputedStyle(preview);
+  const offsetY = (parseFloat(paddingTop) - parseFloat(paddingBottom)) / 2;
   for (let i = 0; i < 2; i++) {
     zoomAtMiddle(fitZoom());
-    if (hasModel) modelView?.centreModel();
+    if (hasModel) modelView?.centreModel(offsetY);
     const svg = preview.querySelector('svg');
     if (!svg) continue;
     const rect = drawingRect(svg);
-    const { left, top, width, height } = preview.getBoundingClientRect();
-    preview.scrollBy(rect.x + rect.width / 2 - left - width / 2, rect.y + rect.height / 2 - top - height / 2);
+    const { left, top } = preview.getBoundingClientRect();
+    const x = left + preview.clientLeft + preview.clientWidth / 2;
+    const y = top + preview.clientHeight / 2 + offsetY;
+    preview.scrollBy(rect.x + rect.width / 2 - x, rect.y + rect.height / 2 - y);
   }
   // The model's camera has moved since the zoom was saved.
   saveView();

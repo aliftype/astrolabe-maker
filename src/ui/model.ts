@@ -465,16 +465,16 @@ export function modelSize(): { width: number; height: number } | undefined {
   return size && { width: size.x, height: size.y };
 }
 
-/** Moves the camera and its target across the view to bring the model shown to the middle of it. */
-export function centreModel(): void {
+/** Centre the model below the toolbar. The vertical offset is in CSS pixels from the centre of the canvas. */
+export function centreModel(offsetY: number): void {
   const extent = projectedBounds();
   if (!viewer || !extent) return;
-  const { camera, controls } = viewer;
+  const { camera, controls, scale } = viewer;
   const { x, y } = extent.getCenter(new Vector2());
   const offset = new Vector3()
     .setFromMatrixColumn(camera.matrixWorld, 0)
     .multiplyScalar(x)
-    .add(new Vector3().setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(y));
+    .add(new Vector3().setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(y + offsetY / scale));
   camera.position.add(offset);
   controls.target.add(offset);
   controls.update();

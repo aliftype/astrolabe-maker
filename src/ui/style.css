@@ -248,7 +248,7 @@ header {
   z-index: 1;
   display: flex;
   gap: 0.6em;
-  margin-top: 1em;
+  margin-top: var(--toolbar-margin);
 }
 
 #toolbar > div {
@@ -266,7 +266,7 @@ header {
 
 #toolbar button {
   width: 2.4rem;
-  height: 2.1rem;
+  height: var(--toolbar-height);
   fill: var(--panel);
   transition: 0.15s;
 }
@@ -300,7 +300,7 @@ header {
 }
 
 #zoomLevel {
-  height: 2.1rem;
+  height: var(--toolbar-height);
   border-radius: 0;
   background: none;
   font-variant-numeric: tabular-nums;
@@ -342,6 +342,8 @@ input[aria-invalid='true'] {
 }
 
 main {
+  --toolbar-height: 2.1rem;
+  --toolbar-margin: 1em;
   flex: 1;
   min-height: 0;
   display: grid;
@@ -631,6 +633,8 @@ dialog.info .dependent {
 }
 
 #preview {
+  /* Leave room for the toolbar and its top margin when fitting a drawing. */
+  --toolbar-inset: calc(var(--toolbar-margin) + var(--toolbar-height));
   grid-area: preview;
   overflow: auto;
   display: flex;
@@ -638,6 +642,7 @@ dialog.info .dependent {
   justify-content: safe center;
   gap: 1.5em;
   padding: 1em;
+  padding-top: calc(1em + var(--toolbar-inset));
 }
 
 #preview figure {
@@ -714,6 +719,8 @@ dialog.info .dependent {
   position: relative;
   flex: auto;
   align-self: stretch;
+  /* Keep the full canvas available for panning and zooming. */
+  margin-top: calc(-1 * var(--toolbar-inset));
   box-shadow: none;
   background: var(--background);
 }
