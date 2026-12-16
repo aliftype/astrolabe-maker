@@ -2222,3 +2222,6 @@ if (typeof savedView?.x === 'number' && typeof savedView.y === 'number') {
     savedView.y * preview.scrollHeight - preview.clientHeight / 2,
   );
 }
+
+// The development server has no service worker.
+if (import.meta.env.PROD) navigator.serviceWorker?.register('sw.js').catch((error) => console.warn(error));

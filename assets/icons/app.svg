@@ -1,0 +1,61 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="0.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color: #fff;
+      }
+      #rule {
+        fill: #000;
+      }
+    }
+  </style>
+  <circle cx="12" cy="13.5" r="8" />
+  <path d="M10.38 5.67a2 2 0 1 1 3.24 0" />
+  <circle cx="12" cy="4.5" r="0.6" stroke-width="0.5" />
+  <circle cx="12" cy="13.5" r="6.7" stroke-width="0.3" />
+  <circle
+    cx="12"
+    cy="13.5"
+    r="7.35"
+    stroke-width="1.3"
+    stroke-linecap="butt"
+    stroke-dasharray="0.26 1.69"
+    stroke-dashoffset="0.125"
+  />
+  <g stroke-width="0.2">
+    <path d="M5.47 12.52a8.66 8.66 0 0 0 13.05 0" />
+    <path d="M6.13 10.49a7.01 7.01 0 0 0 11.75 0" />
+    <path d="M9.01 7.62a3.3 3.3 0 1 0 5.97 0" />
+    <circle cx="12" cy="9.46" r="1.49" />
+  </g>
+  <g stroke-width="0.3" stroke-linejoin="miter">
+    <circle cx="12" cy="11.32" r="4.42" />
+    <path d="m17.063601 17.83557-.760434-1.070621-.386096.504871-1.707949-.764461.639617 1.780637-.620479.355688.888799.798709" />
+    <path d="m8.1561513 18.939649.5731229-1.215823.4742071.423194 1.5335777-1.072216-.293103 1.869192.676331.232567-.693384.844" />
+    <circle cx="12.011049" cy="11.24266" r="3.4689553" stroke-width="0.235449" />
+  </g>
+  <circle
+    cx="11.983976"
+    cy="11.24564"
+    r="3.9838986"
+    stroke-width="0.963681"
+    stroke-linecap="butt"
+    stroke-dasharray="0.28910429 1.92736197"
+  />
+  <g id="rule" transform="rotate(25 12 13.5)" fill="#fff" stroke-width="0.3" stroke-linejoin="miter" stroke-linecap="square">
+    <path d="m11.215671 14.367386-3.6950535 3.739722 2.22-.25 3.3342275-3.312634" />
+    <path d="m12.85751 12.572947 3.621869-3.6800522-2.22.25-3.469954 3.4422612" />
+    <circle cx="12" cy="13.5" r="1.5" />
+  </g>
+  <path d="M12 13.5h.01" />
+</svg>

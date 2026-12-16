@@ -1,7 +1,7 @@
 /** An empty slug denotes the index page. */
 export const LANGUAGE_PAGES = [
-  { lang: 'ar', dir: 'rtl', slug: '' },
-  { lang: 'en', dir: 'ltr', slug: 'english' },
+  { lang: 'ar', dir: 'rtl', slug: '', manifest: 'index.webmanifest' },
+  { lang: 'en', dir: 'ltr', slug: 'english', manifest: 'english.webmanifest' },
 ] as const;
 
 export type LanguagePage = (typeof LANGUAGE_PAGES)[number];

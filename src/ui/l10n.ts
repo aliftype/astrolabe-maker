@@ -145,7 +145,7 @@ export function interfaceLanguage(): string {
 }
 
 /** Set the interface language and update the digits in number fields. */
-export function setLanguage({ lang, dir }: LanguagePage): void {
+export function setLanguage({ lang, dir, manifest }: LanguagePage): void {
   languages = lang === 'en' ? ['en'] : [lang, 'en'];
   document.documentElement.lang = CATALOGUES[lang].locale;
   document.documentElement.dir = dir;
@@ -153,6 +153,9 @@ export function setLanguage({ lang, dir }: LanguagePage): void {
   document.title = bundle.formatMessage('app-title');
   const description = bundle.formatMessage('about-description');
   document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content = description;
+  const link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')!;
+  if (link.getAttribute('href') !== manifest) link.href = manifest;
+
   // Reassign the values so the browser updates the digits after a language change.
   for (const input of document.querySelectorAll<HTMLInputElement>('input[type=number]')) {
     input.value = String(input.valueAsNumber);

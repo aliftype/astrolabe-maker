@@ -10,5 +10,6 @@ export default defineConfig([
   tseslint.configs.recommended,
   // the tools run in Node
   { files: ['tools/**/*.js'], languageOptions: { globals: globals.node } },
+  { files: ['src/ui/service-worker.js'], languageOptions: { globals: globals.serviceworker } },
   prettier,
 ]);
