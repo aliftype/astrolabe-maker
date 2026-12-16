@@ -1,3 +1,5 @@
+[![Build](https://github.com/aliftype/astrolabe-maker/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/aliftype/astrolabe-maker/actions/workflows/build.yml)
+
 [English](#the-astrolabe-maker)
 
 <div dir="rtl" lang="ar">
