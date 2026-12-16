@@ -40,12 +40,41 @@ function localizedPages(): Plugin {
   };
 }
 
+/** Fonts and WebAssembly modules needed at startup. */
+const STARTUP_FILES = [
+  'harfbuzz.wasm',
+  'bidi_bg.wasm',
+  'kashida_bg.wasm',
+  'Astrolabe.ttf',
+  'AstrolabeSingleLine.ttf',
+  'NimbusRoman-Regular.otf',
+  'NotoSansSymbols-Regular.ttf',
+];
+
+/** Start these downloads before the main script runs. */
+function startupPreloads(): Plugin {
+  return {
+    name: 'startup-preloads',
+    transformIndexHtml(_, { bundle }) {
+      if (!bundle) return;
+      const assets = Object.values(bundle).filter((file) => file.type === 'asset');
+      return STARTUP_FILES.map((name) => {
+        const asset = assets.find(({ names }) => names.includes(name));
+        if (!asset) throw new Error(`Missing ${name} in the build`);
+        // Match the CORS mode of fetch() so the browser can reuse the preload.
+        const attrs = { rel: 'preload', as: 'fetch', crossorigin: true, href: `./${asset.fileName}` };
+        return { tag: 'link', attrs, injectTo: 'head' as const };
+      });
+    },
+  };
+}
+
 export default defineConfig({
   // Use relative URLs so the built app works from any directory.
   base: './',
   // harfbuzzjs loads harfbuzz.wasm from next to its own module, which pre-bundling would move
   optimizeDeps: { exclude: ['harfbuzzjs'] },
-  plugins: [localizedPages()],
+  plugins: [localizedPages(), startupPreloads()],
   // List every test, grouped by file
   test: { include: ['test/**/*.test.ts'], reporters: ['tree'] },
 });
