@@ -272,8 +272,11 @@ const layerLabels: Record<MaterialLayer, MessageId> = {
   wedge: 'parts-wedge',
 };
 
+export const HIDDEN_TABS: MessageId[] = ['tab-variations', 'tab-quadrants'];
+
 function usesLayer(a: Astrolabe, layer: MaterialLayer): boolean {
-  if (layer === 'plate') return a.hasSeparatePlate || a.printUniversalAstrolabe;
+  if (layer === 'plate')
+    return a.hasSeparatePlate || (a.printUniversalAstrolabe && !HIDDEN_TABS.includes('tab-variations'));
   if (layer === 'rule') return a.hasRule;
   return true;
 }

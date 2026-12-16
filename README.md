@@ -19,10 +19,6 @@ A tool for making astrolabes.
 - Web based (runs in the browser), with printing support.
 - Supports Arabic and English for both the interface and the astrolabe inscriptions.
 - Generates SVG as well as DXF files, with special handling for laser cutting.
-- Additional related instruments are available:
-  - The Universal Astrolabe.
-  - The Sine Quadrant.
-  - The Horary Quadrant.
 
 ## History
 

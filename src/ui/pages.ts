@@ -15,6 +15,7 @@ import {
   BACK_CONTROLS,
   type Control,
   FRONT_CONTROLS,
+  HIDDEN_TABS,
   PLATES_CONTROLS,
   QUADRANT_CONTROLS,
   RETE_CONTROLS,
@@ -263,7 +264,7 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
     ...printablePage(() => FrontPrintEngine.drawMaterPage(fonts, astrolabe)),
     part: () => ({ backFace: BackPrintEngine.createBack(fonts, astrolabe) }),
   };
-  return [
+  const tabs: Tab[] = [
     {
       name: 'tab-astrolabe',
       button: 'tab-astrolabe-button',
@@ -458,26 +459,16 @@ export function createTabs(fonts: FontFaceSet, astrolabe: Astrolabe): Tab[] {
       ],
     },
   ];
+  return tabs.filter((tab) => !HIDDEN_TABS.includes(tab.name));
 }
-
-/** Tabs included in "all pages", in export order. */
-const ALL: MessageId[] = [
-  'tab-front',
-  'tab-back',
-  'tab-plates',
-  'tab-rete',
-  'tab-rulers',
-  'tab-variations',
-  'tab-quadrants',
-];
 
 export function includedPages(tabs: Tab[]): Page[] {
   return tabs.flatMap((tab) => tab.pages.filter((page) => !page.included || page.included()));
 }
 
 export function allPages(tabs: Tab[]): Page[] {
+  const pages = includedPages(tabs.filter((tab) => tab.name !== 'tab-astrolabe'));
   // Front and Plates share the mater page when the plate is engraved on it.
-  const pages = includedPages(ALL.map((name) => tabs.find((tab) => tab.name === name)!));
   return [...new Set(pages)];
 }
 
