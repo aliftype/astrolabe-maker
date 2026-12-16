@@ -3,6 +3,7 @@ name: Build
 on:
   push:
     branches: ['main']
+    tags: ['v*']
   pull_request:
     branches: ['main']
 
@@ -13,6 +14,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+
+      - name: Check that the tag matches the version
+        if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "v$(jq -r .version package.json)"
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -34,3 +39,55 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+      - name: Upload the build
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
+
+  deploy:
+    if: github.ref_type == 'tag' && !github.event.deleted
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download the build
+        uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+
+      - name: Push the build to the dist branch
+        working-directory: dist
+        run: |
+          git init --quiet --initial-branch=dist
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git config credential.helper '!gh auth git-credential'
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --all
+          git commit --quiet --message="Build $GITHUB_REF_NAME"
+          git push --force origin dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Get a token for the site
+        id: site-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: aliftype.github.io
+          permission-actions: write
+
+      - name: Deploy the site
+        run: gh workflow run pages.yml --repo aliftype/aliftype.github.io --ref main
+        env:
+          GH_TOKEN: ${{ steps.site-token.outputs.token }}
