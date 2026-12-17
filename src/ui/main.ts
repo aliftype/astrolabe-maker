@@ -551,8 +551,11 @@ let zoomCorrection =
   typeof savedView?.zoomCorrection === 'number' ? Math.min(Math.max(savedView.zoomCorrection, 0.25), 4) : 1;
 /** A zoom of 1 shows the calibrated physical size. */
 let zoom = typeof savedView?.zoom === 'number' ? Math.min(Math.max(savedView.zoom, 0.1), 25) : 1;
+let fitted = false;
 /** CSS pixels per point. */
 const CSS_PIXELS_PER_POINT = 96 / 72;
+
+type ScreenPoint = { clientX: number; clientY: number };
 
 /** Use the zoom levels from Firefox's PDF viewer. */
 const ZOOM_LEVELS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
@@ -571,7 +574,7 @@ showZoom();
  * Apply the calibrated zoom to the pages and model. Keep the point under the pointer fixed and update the toolbar
  * percentage.
  */
-function showZoom(point?: { clientX: number; clientY: number }): void {
+function showZoom(point?: ScreenPoint): void {
   preview.style.setProperty('--zoom', String(zoom * zoomCorrection));
   modelView?.scaleModel(CSS_PIXELS_PER_POINT * zoom * zoomCorrection, point);
   localize(zoomLevel.options[0], 'toolbar-zoom-level', { zoom });
@@ -595,19 +598,64 @@ function pageMatrix(svg: SVGSVGElement): DOMMatrix {
 }
 
 /** Limit zoom to 10–2500%, keeping the model anchored at the given screen point. */
-function setZoom(newZoom: number, point?: { clientX: number; clientY: number }): void {
+function setZoom(newZoom: number, point?: ScreenPoint): void {
+  fitted = false;
   zoom = Math.min(Math.max(newZoom, 0.1), 25);
   showZoom(point);
   saveView();
 }
 
-/** Scroll as the page scales to keep the given screen point fixed. */
-function zoomAt(svg: SVGSVGElement, { clientX, clientY }: { clientX: number; clientY: number }, newZoom: number): void {
-  const point = new DOMPoint(clientX, clientY).matrixTransform(pageMatrix(svg).inverse());
-  setZoom(newZoom);
-  const { x, y } = point.matrixTransform(pageMatrix(svg));
-  preview.scrollBy(x - clientX, y - clientY);
+function pagePoint(svg: SVGSVGElement, { clientX, clientY }: ScreenPoint): DOMPoint {
+  return new DOMPoint(clientX, clientY).matrixTransform(pageMatrix(svg).inverse());
 }
+
+/** Keep the same point on the page under the pointer or between the fingers as they move. */
+function zoomAt(svg: SVGSVGElement, at: ScreenPoint, newZoom: number, point = pagePoint(svg, at)): void {
+  if (newZoom !== zoom) setZoom(newZoom);
+  const { x, y } = point.matrixTransform(pageMatrix(svg));
+  preview.scrollBy(x - at.clientX, y - at.clientY);
+}
+
+function touchCentre(touches: TouchList): ScreenPoint & { distance: number } {
+  const a = touches[0];
+  const b = touches[1] ?? a;
+  return {
+    clientX: (a.clientX + b.clientX) / 2,
+    clientY: (a.clientY + b.clientY) / 2,
+    distance: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1,
+  };
+}
+
+let pinch: { zoom: number; distance: number; svg?: SVGSVGElement; point?: DOMPoint } | undefined;
+
+/** Let the browser scroll with one finger, except when continuing a pinch after lifting the other finger. */
+function startPinch(event: TouchEvent): void {
+  const { touches } = event;
+  const dragging = touches.length === 1 && pinch?.svg && event.cancelable;
+  pinch = undefined;
+  if (touches.length !== 2 && !dragging) return;
+  if (event.cancelable) event.preventDefault();
+  const centre = touchCentre(touches);
+  const svg =
+    document.elementFromPoint(centre.clientX, centre.clientY)?.closest<SVGSVGElement>('#preview svg') ??
+    pageInMiddle()?.svg;
+  pinch = { zoom, distance: centre.distance, svg, point: svg && pagePoint(svg, centre) };
+}
+
+preview.addEventListener('touchstart', startPinch);
+preview.addEventListener('touchend', startPinch);
+preview.addEventListener('touchcancel', () => {
+  pinch = undefined;
+});
+preview.addEventListener('touchmove', (event) => {
+  if (!pinch) return;
+  if (event.cancelable) event.preventDefault();
+  const centre = touchCentre(event.touches);
+  const newZoom = pinch.zoom * (centre.distance / pinch.distance);
+  if (pinch.svg) zoomAt(pinch.svg, centre, newZoom, pinch.point);
+  // OrbitControls already pans the model with two fingers.
+  else if (newZoom !== zoom && preview.querySelector('.model')) setZoom(newZoom, centre);
+});
 
 // Handle Ctrl+wheel and pinch anywhere in the window. Zoom around the pointer over a page or model, and around the
 // preview centre elsewhere.
@@ -665,8 +713,14 @@ function zoomToFit(): void {
     preview.scrollBy(rect.x + rect.width / 2 - x, rect.y + rect.height / 2 - y);
   }
   // The model's camera has moved since the zoom was saved.
+  fitted = true;
   saveView();
 }
+
+// Keep the drawing fitted when the phone rotates or a panel opens. Leave manual zoom levels alone.
+new ResizeObserver(() => {
+  if (fitted) zoomToFit();
+}).observe(preview, { box: 'border-box' });
 
 // Double-click to zoom in or fit the page or model again.
 preview.addEventListener('dblclick', (event) => {
@@ -698,7 +752,7 @@ function toggleFullScreen(): void {
 }
 
 preview.addEventListener('pointermove', (event) => {
-  if (event.buttons === 1 && (event.target as Element).closest('svg')) {
+  if (event.pointerType !== 'touch' && event.buttons === 1 && (event.target as Element).closest('svg')) {
     preview.scrollBy(-event.movementX, -event.movementY);
   }
 });
@@ -1117,6 +1171,14 @@ function createControl(control: InputControl): HTMLElement {
 options.hidden = savedView?.optionsOpen !== true;
 settingsPanel.hidden = savedView?.settingsOpen !== true;
 
+// Keep the options panel if both were open on a wider screen.
+const compact = matchMedia('(max-width: 1199px)');
+function fitPanels(): void {
+  if (compact.matches && !options.hidden) settingsPanel.hidden = true;
+}
+fitPanels();
+compact.addEventListener('change', fitPanels);
+
 function createTabButton(message: MessageId, icon: string): HTMLButtonElement {
   const button = Object.assign(document.createElement('button'), { type: 'button', className: 'tab' });
   button.setAttribute('role', 'tab');
@@ -1137,6 +1199,7 @@ function createTabList(
     const button = createTabButton(message, icon);
     button.addEventListener('click', () => {
       const isSelected = id === selectedTabs[key];
+      if (compact.matches) (side === options ? settingsPanel : options).hidden = true;
       side.hidden = isSelected && !side.hidden;
       if (!isSelected) select(index);
       saveView();

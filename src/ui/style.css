@@ -54,6 +54,7 @@ body {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
 }
 
 [hidden] {
@@ -206,6 +207,9 @@ header {
 .menu select {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
   opacity: 0;
 }
 
@@ -347,7 +351,7 @@ main {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: auto 3.5em 1fr 3.5em auto;
+  grid-template-columns: auto 3.5em minmax(0, 1fr) 3.5em auto;
   grid-template-rows: minmax(0, 1fr);
   grid-template-areas: 'options tabs preview settings-tab settings-panel';
 }
@@ -356,8 +360,8 @@ main {
 #settingsTabs {
   display: flex;
   flex-direction: column;
-  gap: 1em;
-  padding-top: 1em;
+  gap: min(1em, 2vh);
+  padding-top: min(1em, 2vh);
 }
 
 #tabs {
@@ -425,6 +429,7 @@ main {
 }
 
 .panel {
+  --field-width: 14rem;
   z-index: 1;
   width: 24em;
   overflow-y: auto;
@@ -551,7 +556,7 @@ dialog.info h2 {
 }
 
 .font-face > label select {
-  width: calc(14em - 1.1rem - 0.5em);
+  width: calc(var(--field-width) - 1.1rem - 0.5rem);
 }
 
 .font-face button {
@@ -623,7 +628,7 @@ dialog.info .dependent {
 #settingsPanel textarea,
 .place > label input {
   box-sizing: border-box;
-  width: 14em;
+  width: var(--field-width);
 }
 
 /* Keep the top line and end ticks inside the ruler. */
@@ -637,6 +642,8 @@ dialog.info .dependent {
   --toolbar-inset: calc(var(--toolbar-margin) + var(--toolbar-height));
   grid-area: preview;
   overflow: auto;
+  touch-action: pan-x pan-y;
+  overscroll-behavior: contain;
   display: flex;
   align-items: safe center;
   justify-content: safe center;
@@ -775,6 +782,125 @@ dialog.info button:hover {
 
 dialog.info button:active {
   background: var(--button-active);
+}
+
+/* Print and export remain in the File menu when the preview is too narrow for both groups. */
+@media screen and (max-width: 459px) {
+  main {
+    --toolbar-margin: 0.65rem;
+    --toolbar-height: 2.8rem;
+  }
+
+  #toolbar > div:first-child {
+    display: none;
+  }
+
+  #toolbar button {
+    width: 2.8rem;
+  }
+
+  #toolbar,
+  #toolbar > div {
+    max-width: 100%;
+  }
+}
+
+@media screen and (max-width: 819px) {
+  main:has(.panel:not([hidden])) #toolbar > div:first-child {
+    display: none;
+  }
+
+  header {
+    padding: 0;
+  }
+
+  #menubar > * {
+    padding: 0.85rem min(0.75rem, 1.7vw);
+  }
+}
+
+@media screen and (max-width: 719px) {
+  main {
+    grid-template-columns: 3em minmax(0, 1fr) 3em;
+    grid-template-areas: 'tabs preview settings-tab';
+  }
+
+  /* Use the full screen for panning, but fit the drawing between the tabs. */
+  #preview {
+    grid-column: 1 / -1;
+    padding-inline: 3.5rem;
+  }
+
+  #preview .model {
+    margin-inline: -3.5rem;
+  }
+
+  .tab {
+    z-index: 1;
+  }
+
+  main:has(.panel:not([hidden])) #toolbar {
+    display: none;
+  }
+
+  /* Open the panel over the preview, leaving both sets of tabs within reach. */
+  #options,
+  #settingsPanel {
+    grid-area: preview;
+    z-index: 2;
+    width: min(26rem, 100%);
+    padding-inline: 0.65rem;
+    box-sizing: border-box;
+    overscroll-behavior: contain;
+    --field-width: min(14rem, calc(50vw - 4rem));
+  }
+
+  #options {
+    justify-self: start;
+  }
+
+  #settingsPanel {
+    justify-self: end;
+  }
+
+  .panel fieldset {
+    min-width: 0;
+  }
+
+  .panel .row {
+    flex-wrap: wrap;
+  }
+
+  .place {
+    column-gap: 0.3em;
+  }
+
+  .panel :is(input, select, textarea) {
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  .panel label,
+  .panel select,
+  .panel input:not([type='checkbox']) {
+    min-height: 2.25rem;
+  }
+
+  .panel input[type='checkbox'] {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .info-body {
+    flex-direction: column;
+    align-items: center;
+    gap: 1em;
+    overflow-wrap: anywhere;
+  }
+
+  .info-body img {
+    width: 8rem;
+  }
 }
 
 #print {
