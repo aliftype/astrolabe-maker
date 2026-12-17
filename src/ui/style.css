@@ -765,6 +765,17 @@ dialog.info::backdrop {
   gap: 24px;
 }
 
+/* Reserve space for the logo while it loads. */
+.info-body img {
+  flex: none;
+  width: 192px;
+  aspect-ratio: 192 / 225;
+}
+
+.info-body h2 {
+  line-height: 1.25;
+}
+
 dialog.info .version {
   margin: 0.2em 0 0.8em;
 }

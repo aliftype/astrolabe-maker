@@ -1,14 +1,10 @@
 /* global VERSION, FILES */
 const PREFIX = 'astrolabe-maker-';
 const CACHE = PREFIX + VERSION;
-const LOGO = FILES.find((file) => file.startsWith('assets/logo-'));
-const ICON = FILES.find((file) => file.startsWith('assets/app-192-'));
 
 self.addEventListener('install', (event) => {
   // Only assets have hashed names. Old HTML can point to scripts that no longer exist.
-  const files = FILES.filter((file) => file !== LOGO).map((file) =>
-    file.startsWith('assets/') ? file : new Request(file, { cache: 'reload' }),
-  );
+  const files = FILES.map((file) => (file.startsWith('assets/') ? file : new Request(file, { cache: 'reload' })));
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(files)));
 });
 
@@ -30,18 +26,6 @@ async function refreshPage(cache, file) {
   if (html.includes(`data-build="${VERSION}"`)) await cache.put(file, response);
 }
 
-/** Cache the About logo on first use. Use the app icon if the first visit is offline. */
-async function loadLogo(cache, request) {
-  const response = await fetch(request).catch(() => null);
-  if (!response?.ok) {
-    const icon = await cache.match(ICON);
-    // Let the browser retry the SVG when the connection returns.
-    return new Response(icon.body, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' } });
-  }
-  await cache.put(request, response.clone());
-  return response;
-}
-
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const { scope } = self.registration;
@@ -55,11 +39,5 @@ self.addEventListener('fetch', (event) => {
     if (!file.endsWith('.html')) file += '.html';
     if (FILES.includes(file)) event.waitUntil(cache.then((store) => refreshPage(store, file)));
   }
-  event.respondWith(
-    cache.then(async (store) => {
-      const cached = await store.match(file);
-      if (cached) return cached;
-      return file === LOGO ? loadLogo(store, request) : fetch(request);
-    }),
-  );
+  event.respondWith(cache.then(async (store) => (await store.match(file)) ?? fetch(request)));
 });

@@ -57,10 +57,9 @@ async function install() {
   return { offline, site, navigate };
 }
 
-it('installs fresh pages and manifests without downloading the About logo', async () => {
+it('caches fresh pages, manifests and all assets including the About logo', async () => {
   const { offline, site } = await install();
-  for (const file of pages) expect(await offline.get(file)?.text()).toBe(site.get(file));
-  expect(offline.has('assets/logo-b.svg')).toBe(false);
+  for (const file of files) expect(await offline.get(file)?.text()).toBe(site.get(file));
 });
 
 it('refreshes site metadata but keeps the current release until the next worker takes over', async () => {
