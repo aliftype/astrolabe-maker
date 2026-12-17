@@ -178,10 +178,12 @@ function loadSavedSettings(): unknown {
   }
 }
 
-/** Restore the tabs, zoom, visible area and 3D view from browser storage. */
+/** Restore the panels, selected tabs, zoom, visible area and 3D view from browser storage. */
 function loadSavedView(): {
   tab?: unknown;
   settingsTab?: unknown;
+  optionsOpen?: unknown;
+  settingsOpen?: unknown;
   zoom?: unknown;
   zoomCorrection?: unknown;
   x?: unknown;
@@ -999,11 +1001,12 @@ function saveView(): void {
   const x = (preview.scrollLeft + preview.clientWidth / 2) / preview.scrollWidth;
   const y = (preview.scrollTop + preview.clientHeight / 2) / preview.scrollHeight;
   const { showIn3D, showExploded } = astrolabe;
+  const panelState = { ...selectedTabs, optionsOpen: !options.hidden, settingsOpen: !settingsPanel.hidden };
   try {
     const camera = modelView?.cameraView() ?? savedCamera;
     localStorage.setItem(
       VIEW_KEY,
-      JSON.stringify({ ...selectedTabs, zoom, zoomCorrection, x, y, showIn3D, showExploded, camera }),
+      JSON.stringify({ ...panelState, zoom, zoomCorrection, x, y, showIn3D, showExploded, camera }),
     );
   } catch {
     // The view still works without persistent storage.
@@ -1111,6 +1114,9 @@ function createControl(control: InputControl): HTMLElement {
   return label;
 }
 
+options.hidden = savedView?.optionsOpen !== true;
+settingsPanel.hidden = savedView?.settingsOpen !== true;
+
 function createTabButton(message: MessageId, icon: string): HTMLButtonElement {
   const button = Object.assign(document.createElement('button'), { type: 'button', className: 'tab' });
   button.setAttribute('role', 'tab');
@@ -1119,10 +1125,7 @@ function createTabButton(message: MessageId, icon: string): HTMLButtonElement {
   return button;
 }
 
-/**
- * Clicking a tab saves its ID. Clicking the active tab toggles the panel. Restore the saved index, or the first tab,
- * without writing back to storage.
- */
+/** Restore the selected tab even when the panel is closed. Clicking the active tab toggles the panel. */
 function createTabList(
   list: HTMLElement,
   side: HTMLElement,
@@ -1135,8 +1138,7 @@ function createTabList(
     button.addEventListener('click', () => {
       const isSelected = id === selectedTabs[key];
       side.hidden = isSelected && !side.hidden;
-      if (isSelected) return;
-      select(index);
+      if (!isSelected) select(index);
       saveView();
     });
     list.append(button);
