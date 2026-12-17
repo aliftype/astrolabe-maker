@@ -346,12 +346,13 @@ input[aria-invalid='true'] {
 }
 
 main {
+  --tab-width: 3.5em;
   --toolbar-height: 2.1rem;
   --toolbar-margin: 1em;
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: auto 3.5em minmax(0, 1fr) 3.5em auto;
+  grid-template-columns: auto var(--tab-width) minmax(0, 1fr) var(--tab-width) auto;
   grid-template-rows: minmax(0, 1fr);
   grid-template-areas: 'options tabs preview settings-tab settings-panel';
 }
@@ -838,46 +839,24 @@ dialog.info button:active {
 
 @media screen and (max-width: 719px) {
   main {
-    grid-template-columns: 3em minmax(0, 1fr) 3em;
-    grid-template-areas: 'tabs preview settings-tab';
+    --tab-width: 3em;
   }
 
-  /* Use the full screen for panning, but fit the drawing between the tabs. */
   #preview {
-    grid-column: 1 / -1;
-    padding-inline: 3.5rem;
-  }
-
-  #preview .model {
-    margin-inline: -3.5rem;
-  }
-
-  .tab {
-    z-index: 1;
+    padding-inline: min(0.5rem, 5%);
   }
 
   main:has(.panel:not([hidden])) #toolbar {
     display: none;
   }
 
-  /* Open the panel over the preview, leaving both sets of tabs within reach. */
-  #options,
-  #settingsPanel {
-    grid-area: preview;
-    z-index: 2;
-    width: min(26rem, 100%);
+  /* Leave room for both sets of tabs when a panel is open. */
+  .panel {
+    width: min(26rem, 100vw - 2 * var(--tab-width));
     padding-inline: 0.65rem;
     box-sizing: border-box;
     overscroll-behavior: contain;
     --field-width: min(14rem, calc(50vw - 4rem));
-  }
-
-  #options {
-    justify-self: start;
-  }
-
-  #settingsPanel {
-    justify-self: end;
   }
 
   .panel fieldset {
