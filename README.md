@@ -61,3 +61,5 @@ A tool for making astrolabes.
 This project started as a port of [Astrolabe Generator](https://github.com/wymarc/astrolabe-generator) from Java to TypeScript, running in the browser and generating SVG instead of EPS.
 
 The star map on the modern rete is based on [Dominic Ford’s astrolabe](https://github.com/dcf21/astrolabe).
+
+The general interface design and the two side panels layout is inspired by [Fontra](https://github.com/fontra/fontra).
