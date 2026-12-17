@@ -682,12 +682,11 @@ document.addEventListener(
   { passive: false },
 );
 
-/** Returns the drawing's screen bounds, excluding registration marks and the page background. */
+/** Measure the part without the registration marks or clipped lines and labels. */
 function drawingRect(svg: SVGSVGElement): DOMRect {
-  const marks = svg.querySelector('.registration-marks');
-  marks?.setAttribute('display', 'none');
+  svg.classList.add('measuring');
   const rect = svg.querySelector(':scope > g')!.getBoundingClientRect();
-  marks?.removeAttribute('display');
+  svg.classList.remove('measuring');
   return rect;
 }
 

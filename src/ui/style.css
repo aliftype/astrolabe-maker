@@ -666,6 +666,12 @@ dialog.info .dependent {
   user-select: none;
 }
 
+/* getBoundingClientRect includes the parts of curves and labels clipped off at the plate rim. */
+#preview svg.measuring .registration-marks,
+#preview svg.measuring g[clip-path] > path:is([stroke], [aria-label]) {
+  display: none;
+}
+
 /* Keep page content left to right in either interface direction. */
 #preview svg,
 #print svg {
