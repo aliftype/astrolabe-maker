@@ -1,4 +1,21 @@
+import { DEFAULT_LOCATION } from '../astrolabe.ts';
+import { INSCRIPTION_LANGUAGES, inscriptionText } from '../inscriptions.ts';
 import { Location } from '../location.ts';
+import { formatMessage } from './l10n.ts';
+
+// Use the Cairo translations in the inscription catalogues to avoid loading the full city list at startup.
+const cairoNames = new Map<string, string>();
+for (const language of INSCRIPTION_LANGUAGES) {
+  const city = inscriptionText(language, 'qibla-cities', 'cairo');
+  const country = new Intl.DisplayNames([language], { type: 'region' }).of('EG');
+  cairoNames.set(language, [city, country].join(formatMessage(language, 'place-separator')));
+}
+
+/** Return a translated name only if the coordinates and name still match the default. */
+export function defaultCityName(place: Location, language: string): string | undefined {
+  if (place.getDisplayString() !== DEFAULT_LOCATION) return;
+  if ([...cairoNames.values()].includes(place.locationName)) return cairoNames.get(language);
+}
 
 /** City records in descending population order. Empty fields indicate unused spellings or missing translations. */
 export type City = [

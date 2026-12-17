@@ -63,6 +63,9 @@ export type LayerThicknesses = Partial<Record<MaterialLayer, number>>;
 
 const DEFAULT_CLEARANCE = 0.5;
 
+/** Cairo, Egypt. */
+export const DEFAULT_LOCATION = '300345N 0311459E';
+
 /**
  * Rete paths in points from the centre, with y increasing downwards. Index star name paths by catalogue key or
  * English name.
@@ -769,7 +772,7 @@ export class Astrolabe {
   constructor() {
     // initialize settings
     this.userName = 'Your Name';
-    this.location = new Location('Cairo, Egypt', 30, 3, 45, 'N', 31, 14, 59, 'E');
+    this.location = Location.at(DEFAULT_LOCATION, 'Cairo, Egypt');
     this.epochYear = new Date().getFullYear();
     this.plateDiameter = 6;
     this.plateGap = 14; //gap on edge of plate

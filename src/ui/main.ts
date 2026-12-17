@@ -26,6 +26,7 @@ import {
   type CitySearch,
   type Suggestion,
   createCitySearch,
+  defaultCityName,
   nameAfterCoordinateChange,
   nameAfterLanguageChange,
 } from './cities.ts';
@@ -1768,6 +1769,7 @@ async function translateCityNames(previousLanguage: InscriptionLanguage): Promis
     );
     if (newName === place.locationName) return;
     place.locationName = newName;
+    if (place === location) showCityName(locationFields.querySelector('input')!, place);
     renamedAnyPlace = true;
   };
   for (const place of astrolabe.platePlaces) rename(place);
@@ -1783,8 +1785,9 @@ async function translateCityNames(previousLanguage: InscriptionLanguage): Promis
 async function showCityName(input: HTMLInputElement, city: Location): Promise<void> {
   const name = city.locationName;
   const coordinates = city.getDisplayString();
-  if (interfaceLanguage() === astrolabe.inscriptionLanguage) {
-    input.value = name;
+  const translated = defaultCityName(city, interfaceLanguage());
+  if (translated || interfaceLanguage() === astrolabe.inscriptionLanguage) {
+    input.value = translated ?? name;
     return;
   }
   const [inscriptionSearch, interfaceSearch] = await Promise.all([loadInscriptionCities(), loadCities()]);

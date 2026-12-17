@@ -13,6 +13,31 @@ import {
 } from '../../src/ui/settings.ts';
 
 describe('Settings file format', () => {
+  it('uses the inscription language for the default city after a reload', async () => {
+    const preset = await loadPreset('preset-default');
+    const a = new Astrolabe();
+    applySavedSettings(a, null, preset);
+    expect(a.location.locationName).to.equal('القاهرة، مصر');
+    expect(collectSavedSettings(a, preset)).not.to.have.property('locationName');
+
+    const restored = new Astrolabe();
+    applySavedSettings(restored, { inscriptionLanguage: 'en' }, preset);
+    expect(restored.location.locationName).to.equal('Cairo, Egypt');
+
+    const imported = new Astrolabe();
+    applySettings(imported, { inscriptionLanguage: 'ar', locationName: 'Cairo, Egypt', location: '300345N 0311459E' });
+    expect(imported.location.locationName).to.equal('القاهرة، مصر');
+  });
+
+  it('keeps custom and blank names at the default coordinates', async () => {
+    const preset = await loadPreset('preset-default');
+    for (const locationName of ['Heliopolis', '']) {
+      const a = new Astrolabe();
+      applySavedSettings(a, { locationName }, preset);
+      expect(a.location.locationName).to.equal(locationName);
+    }
+  });
+
   it('saves the signature number font and its fallbacks independently of scale numbers', async () => {
     const preset = await loadPreset('preset-default');
     const a = new Astrolabe();

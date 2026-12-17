@@ -2,6 +2,7 @@ import { Astrolabe, type InscriptionLanguage, type LayerThicknesses, MATERIAL_LA
 import type { FontFaceInit } from '../graphics/font.ts';
 import { INSCRIPTION_LANGUAGES } from '../inscriptions.ts';
 import { Location } from '../location.ts';
+import { defaultCityName } from './cities.ts';
 import { DRAWING_CONTROLS, type DrawingPart, INPUT_CONTROLS, type InputControl, THICKNESS } from './controls.ts';
 import { PRESET_IDS, type Preset, type PresetId, importPreset, presetFileName } from './presets.ts';
 
@@ -228,6 +229,8 @@ export function applySettings(astrolabe: Astrolabe, values: Record<string, unkno
   for (const { key, write } of SETTINGS) {
     if (key in values) write(astrolabe, values[key]);
   }
+  const { location, inscriptionLanguage } = astrolabe;
+  location.locationName = defaultCityName(location, inscriptionLanguage) ?? location.locationName;
 }
 
 function applyPreset(astrolabe: Astrolabe, preset: Preset): void {
