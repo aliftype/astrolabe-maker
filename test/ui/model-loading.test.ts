@@ -59,9 +59,11 @@ function modelModule() {
     clearModel: vi.fn(),
     faceView: vi.fn(),
     straighten: vi.fn<(view: unknown, complete: () => void) => boolean>(() => false),
-    showModel: vi.fn(async (...args: [Figure, unknown[], number, boolean, unknown, () => void, () => boolean]) => {
-      args[5]();
-    }),
+    showModel: vi.fn(
+      async (...args: [Figure, unknown[], number, boolean, unknown, () => void, () => boolean, () => void]) => {
+        args[5]();
+      },
+    ),
   };
 }
 
@@ -120,6 +122,8 @@ function previewHarness() {
     showPreviewOutlines: () => {},
     localize: () => {},
     saveView: vi.fn(),
+    manualZoom: undefined as number | undefined,
+    zoomToFit: vi.fn(),
     showPageError: vi.fn((figure: Figure, error: unknown) => figure.errors.push(error)),
     savedCamera: undefined,
     MODEL_PAUSE: 150,
@@ -147,6 +151,21 @@ function previewHarness() {
 }
 
 describe('asynchronous model previews', () => {
+  it('fits the model after the parts move unless the user chose a zoom level', async () => {
+    for (const zoom of [undefined, 1.5]) {
+      const h = previewHarness();
+      const model = modelModule();
+      h.loaded.resolve(model);
+      h.render();
+      await h.runTimer();
+      expect(h.context.zoomToFit).not.toHaveBeenCalled();
+      h.context.manualZoom = zoom;
+      const fit = model.showModel.mock.calls[0][7];
+      fit();
+      expect(h.context.zoomToFit).toHaveBeenCalledTimes(zoom === undefined ? 1 : 0);
+    }
+  });
+
   it('keeps the selected 2D pages when the initial model import finishes later', async () => {
     const h = previewHarness();
     h.render();

@@ -907,7 +907,7 @@ export function clearModel(): void {
  * discard only the newly built parts.
  *
  * When switching from a page, start aligned with it and rotate back to the saved view. Tilt a head-on view to reveal
- * the layers as they separate.
+ * the layers as they separate. Wait until the parts stop moving before fitting the model.
  */
 export async function showModel(
   container: HTMLElement,
@@ -917,6 +917,7 @@ export async function showModel(
   view?: FaceView,
   place?: () => void,
   isCurrent?: () => boolean,
+  fit?: () => void,
 ): Promise<void> {
   const request = ++requests;
   // Use the saved orientation for the first model, if available.
@@ -960,6 +961,9 @@ export async function showModel(
   // Tilt a head-on view to show the layers. Preserve any other orientation.
   if (!view && shown.length && isExploded && moving) turn = layersOf(viewer);
   const steps = [moving, turn && turnStep(turn)].filter((step) => step !== undefined);
-  if (steps.length) animate(steps);
-  else scheduleDetails();
+  if (steps.length) animate(steps, fit);
+  else {
+    fit?.();
+    scheduleDetails();
+  }
 }

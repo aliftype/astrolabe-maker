@@ -184,7 +184,7 @@ function loadSavedView(): {
   settingsTab?: unknown;
   optionsOpen?: unknown;
   settingsOpen?: unknown;
-  zoom?: unknown;
+  manualZoom?: unknown;
   zoomCorrection?: unknown;
   x?: unknown;
   y?: unknown;
@@ -356,7 +356,10 @@ function showModelPage(figure: HTMLElement, createModel: () => ModelPart[], view
           modelView.watchCamera(savedCamera, saveView);
         }
         const scale = CSS_PIXELS_PER_POINT * zoom * zoomCorrection;
-        await modelView.showModel(figure, parts, scale, astrolabe.showExploded, view, place, isCurrent);
+        const fit = () => {
+          if (isCurrent() && manualZoom === undefined) zoomToFit();
+        };
+        await modelView.showModel(figure, parts, scale, astrolabe.showExploded, view, place, isCurrent, fit);
       } catch (error) {
         if (!isCurrent()) return;
         place();
@@ -549,9 +552,10 @@ function render(): void {
 /** Screen calibration factor from the 5 cm ruler. */
 let zoomCorrection =
   typeof savedView?.zoomCorrection === 'number' ? Math.min(Math.max(savedView.zoomCorrection, 0.25), 4) : 1;
+/** Only remember a scale the user chose. Fit depends on the current preview size. */
+let manualZoom = typeof savedView?.manualZoom === 'number' ? limitZoom(savedView.manualZoom) : undefined;
 /** A zoom of 1 shows the calibrated physical size. */
-let zoom = typeof savedView?.zoom === 'number' ? Math.min(Math.max(savedView.zoom, 0.1), 25) : 1;
-let fitted = false;
+let zoom = manualZoom ?? 1;
 /** CSS pixels per point. */
 const CSS_PIXELS_PER_POINT = 96 / 72;
 
@@ -597,10 +601,14 @@ function pageMatrix(svg: SVGSVGElement): DOMMatrix {
     .multiply(drawing.transform.baseVal.consolidate()?.matrix ?? new DOMMatrix());
 }
 
-/** Limit zoom to 10–2500%, keeping the model anchored at the given screen point. */
+/** Limit zoom to 10–2500%. */
+function limitZoom(value: number): number {
+  return Math.min(Math.max(value, 0.1), 25);
+}
+
+/** Keep the model anchored at the given screen point. */
 function setZoom(newZoom: number, point?: ScreenPoint): void {
-  fitted = false;
-  zoom = Math.min(Math.max(newZoom, 0.1), 25);
+  zoom = manualZoom = limitZoom(newZoom);
   showZoom(point);
   saveView();
 }
@@ -698,11 +706,13 @@ function fitZoom(): number {
 
 /** Fit the drawing below the toolbar. Measure twice to account for scrollbars and changes in perspective. */
 function zoomToFit(): void {
+  manualZoom = undefined;
   const hasModel = Boolean(preview.querySelector('.model'));
   const { paddingTop, paddingBottom } = getComputedStyle(preview);
   const offsetY = (parseFloat(paddingTop) - parseFloat(paddingBottom)) / 2;
   for (let i = 0; i < 2; i++) {
-    zoomAtMiddle(fitZoom());
+    zoom = limitZoom(fitZoom());
+    showZoom();
     if (hasModel) modelView?.centreModel(offsetY);
     const svg = preview.querySelector('svg');
     if (!svg) continue;
@@ -712,14 +722,12 @@ function zoomToFit(): void {
     const y = top + preview.clientHeight / 2 + offsetY;
     preview.scrollBy(rect.x + rect.width / 2 - x, rect.y + rect.height / 2 - y);
   }
-  // The model's camera has moved since the zoom was saved.
-  fitted = true;
   saveView();
 }
 
-// Keep the drawing fitted when the phone rotates or a panel opens. Leave manual zoom levels alone.
+// Fit on first display and whenever the preview changes size.
 new ResizeObserver(() => {
-  if (fitted) zoomToFit();
+  if (manualZoom === undefined && preview.clientWidth) zoomToFit();
 }).observe(preview, { box: 'border-box' });
 
 // Double-click to zoom in or fit the page or model again.
@@ -742,8 +750,8 @@ function zoomAtMiddle(newZoom: number): void {
   const svg =
     document.elementFromPoint(middle.clientX, middle.clientY)?.closest<SVGSVGElement>('#preview svg') ??
     preview.querySelector('svg');
-  if (svg) zoomAt(svg, middle, newZoom);
-  else if (preview.querySelector('.model')) setZoom(newZoom, middle);
+  if (svg && newZoom !== zoom) zoomAt(svg, middle, newZoom);
+  else setZoom(newZoom, middle);
 }
 
 function toggleFullScreen(): void {
@@ -1060,7 +1068,7 @@ function saveView(): void {
     const camera = modelView?.cameraView() ?? savedCamera;
     localStorage.setItem(
       VIEW_KEY,
-      JSON.stringify({ ...panelState, zoom, zoomCorrection, x, y, showIn3D, showExploded, camera }),
+      JSON.stringify({ ...panelState, manualZoom, zoomCorrection, x, y, showIn3D, showExploded, camera }),
     );
   } catch {
     // The view still works without persistent storage.
@@ -1255,6 +1263,7 @@ const pageTabs = createTabList(
   (index) => {
     activeTab = TABS[index];
     render();
+    if (manualZoom === undefined && !document.body.hidden && !astrolabe.showIn3D) zoomToFit();
   },
 );
 
@@ -2280,10 +2289,8 @@ l10n.connectRoot(document.documentElement);
 await l10n.translateRoots();
 // Show the page after translating its text.
 document.body.hidden = false;
-// Fit the pages on the first visit.
-if (typeof savedView?.zoom !== 'number') zoomToFit();
-// Restore the scroll position from the last visit.
-if (typeof savedView?.x === 'number' && typeof savedView.y === 'number') {
+// Fit centres the drawing. Restore the scroll position only at a saved zoom.
+if (manualZoom !== undefined && typeof savedView?.x === 'number' && typeof savedView.y === 'number') {
   preview.scrollTo(
     savedView.x * preview.scrollWidth - preview.clientWidth / 2,
     savedView.y * preview.scrollHeight - preview.clientHeight / 2,
