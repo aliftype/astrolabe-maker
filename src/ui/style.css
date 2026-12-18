@@ -1,6 +1,3 @@
-@import '@fontsource/inria-sans/400.css';
-@import '@fontsource/inria-sans/700.css';
-
 @font-face {
   font-family: 'Mada';
   font-weight: 200 900;
@@ -24,21 +21,10 @@
   --rule: #aaa8;
   --muted: light-dark(#666, #aaa);
   --error: light-dark(#b00020, #ff3366);
-  font-family: 'Inria Sans', sans-serif;
+  font-family: 'Mada', sans-serif;
   font-size: 14px;
   color: var(--foreground);
   background: var(--background);
-}
-
-/* Set Arabic text in Mada, spaces and punctuation included. */
-[lang|='ar'] {
-  font-family: 'Mada', sans-serif;
-}
-
-/* Emphasize Arabic text with bold instead of slanted letters. */
-[lang|='ar'] i {
-  font-style: normal;
-  font-weight: bold;
 }
 
 :root[data-color-scheme='light'] {

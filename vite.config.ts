@@ -59,9 +59,8 @@ function manifest(page: LanguagePage, icons: object[]): string {
 /** Stamp the pages and their offline cache with the same build ID. */
 function writeServiceWorker(dir: string): void {
   const hash = createHash('sha256');
-  // The app uses WOFF2 in browsers that support service workers.
   const files = readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile() && !entry.name.endsWith('.woff'))
+    .filter((entry) => entry.isFile())
     .map((entry) => relative(dir, join(entry.parentPath, entry.name)).split(sep).join('/'))
     .sort();
   for (const file of files) hash.update(file).update(readFileSync(join(dir, file)));
