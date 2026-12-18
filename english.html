@@ -1,0 +1,233 @@
+<!doctype html>
+<html data-build="94a8e01347c917e2" lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Astrolabe Maker</title>
+    <meta name="description" content="A tool for making astrolabes" />
+    <link rel="icon" type="image/svg+xml" href="./assets/astrolabe-DGPVV9io.svg" />
+    <link rel="apple-touch-icon" href="./assets/app-512-CNH8gP4E.png" />
+    <link rel="manifest" href="english.webmanifest" />
+    <script type="module" crossorigin src="./assets/index-ukE46EvM.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Dl_DZoUm.js">
+    <link rel="modulepreload" crossorigin href="./assets/graphics-context-BS62AMuj.js">
+    <link rel="modulepreload" crossorigin href="./assets/pathops-Csjoeouk.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-CbZCFbBo.css">
+    <link rel="preload" as="fetch" crossorigin href="./assets/harfbuzz-CODTKW78.wasm">
+    <link rel="preload" as="fetch" crossorigin href="./assets/bidi_bg-0adBGdSm.wasm">
+    <link rel="preload" as="fetch" crossorigin href="./assets/kashida_bg-B3lvPzja.wasm">
+    <link rel="preload" as="fetch" crossorigin href="./assets/Astrolabe-BQUTjSNq.ttf">
+    <link rel="preload" as="fetch" crossorigin href="./assets/AstrolabeSingleLine-oBRPyY5u.ttf">
+    <link rel="preload" as="fetch" crossorigin href="./assets/NimbusRoman-Regular-BRNvUVVO.otf">
+    <link rel="preload" as="fetch" crossorigin href="./assets/NotoSansSymbols-Regular-B2HKv6uB.ttf">
+  </head>
+  <body hidden>
+    <header>
+      <div id="menubar">
+        <label class="menu">
+          <span data-l10n-id="menu-file"></span>
+          <select id="fileMenu">
+            <option hidden disabled selected></option>
+            <option value="open"><span data-l10n-id="menu-file-open"></span></option>
+            <option value="save"><span data-l10n-id="menu-file-save"></span></option>
+            <option value="export"><span data-l10n-id="menu-file-export"></span></option>
+            <option value="print-all" data-l10n-id="menu-file-print-all"></option>
+            <option value="print-current" data-l10n-id="menu-file-print-current"></option>
+          </select>
+        </label>
+        <label class="menu">
+          <span data-l10n-id="menu-presets"></span>
+          <select id="presets">
+            <option hidden disabled selected></option>
+          </select>
+        </label>
+        <input type="file" id="settingsFile" accept=".json" hidden />
+        <label class="menu">
+          <span data-l10n-id="menu-help"></span>
+          <select id="helpMenu">
+            <option hidden disabled selected></option>
+            <option value="about" data-l10n-id="menu-help-about"></option>
+          </select>
+        </label>
+        <button type="button" id="modelButton" data-l10n-id="menu-model"></button>
+        <button type="button" id="themeButton"></button>
+        <label class="menu">
+          <select id="languageMenu" data-l10n-id="menu-language">
+            <option value="ar" lang="ar">العربية</option>
+            <option value="en" lang="en">English</option>
+          </select>
+        </label>
+      </div>
+      <p id="status" class="error" role="status"></p>
+    </header>
+    <main>
+      <nav id="tabs" role="tablist" aria-orientation="vertical"></nav>
+      <form id="options" class="panel" hidden>
+        <template id="place">
+          <div class="place">
+            <label data-l10n-id="location-name-tooltip"
+              ><span data-l10n-id="location-name"></span> <input list="cities" dir="auto"
+            /></label>
+            <label data-l10n-id="location-coordinates-tooltip"
+              ><span data-l10n-id="location-coordinates"></span> <input spellcheck="false" dir="auto"
+            /></label>
+            <p class="error" role="alert"></p>
+          </div>
+        </template>
+        <datalist id="cities"></datalist>
+      </form>
+      <div id="preview"></div>
+      <div id="toolbar">
+        <div>
+          <button type="button" data-action="export" data-l10n-id="toolbar-export-button"></button>
+          <button type="button" data-action="print-all" data-l10n-id="toolbar-print-all-button"></button>
+          <button type="button" data-action="print-current" data-l10n-id="toolbar-print-current-button"></button>
+        </div>
+        <div>
+          <button type="button" data-action="zoom-out" data-l10n-id="toolbar-zoom-out-button"></button>
+          <span><select id="zoomLevel" data-l10n-id="toolbar-zoom-select"></select></span>
+          <button type="button" data-action="zoom-in" data-l10n-id="toolbar-zoom-in-button"></button>
+          <button type="button" data-action="zoom-to-fit" data-l10n-id="toolbar-zoom-to-fit-button"></button>
+          <button
+            type="button"
+            id="resetRotation"
+            data-action="reset-rotation"
+            data-l10n-id="toolbar-reset-rotation-button"
+            disabled
+          ></button>
+          <button
+            type="button"
+            data-action="full-screen"
+            data-l10n-id="toolbar-full-screen-button"
+            aria-pressed="false"
+          ></button>
+        </div>
+      </div>
+      <nav id="settingsTabs" role="tablist" aria-orientation="vertical"></nav>
+      <aside id="settingsPanel" class="panel" hidden>
+        <div id="partsPanel" role="tabpanel">
+          <h2 id="partsHeading" data-l10n-id="parts-heading"></h2>
+          <details>
+            <summary id="layerHeading"><span data-l10n-id="parts-layer-thicknesses"></span></summary>
+            <fieldset id="layerThicknesses" aria-labelledby="layerHeading"></fieldset>
+          </details>
+        </div>
+        <div id="inscriptionsPanel" role="tabpanel">
+          <h2 data-l10n-id="inscriptions-heading"></h2>
+          <label data-l10n-id="inscriptions-tooltip"
+            ><span data-l10n-id="inscriptions"></span>
+            <select id="inscriptionLanguage">
+              <option value="ar" data-l10n-id="inscriptions-ar"></option>
+              <option value="en" data-l10n-id="inscriptions-en"></option></select
+          ></label>
+          <template id="fontFace">
+            <div class="place font-face">
+              <label>
+                <span></span>
+                <select></select>
+              </label>
+              <div popover></div>
+            </div>
+          </template>
+          <fieldset id="inscriptionFonts"></fieldset>
+          <input type="file" id="fontFile" accept=".ttf,.otf" hidden />
+          <fieldset id="numberFonts"></fieldset>
+        </div>
+        <div id="signaturePanel" role="tabpanel">
+          <h2 data-l10n-id="signature-heading"></h2>
+          <label data-l10n-id="signature-name-tooltip"
+            ><span data-l10n-id="signature-name"></span> <input id="userName" dir="auto"
+          /></label>
+          <label data-l10n-id="signature-template-tooltip"
+            ><span data-l10n-id="signature-template"></span>
+            <textarea id="signatureTemplate" dir="auto" rows="3"></textarea>
+          </label>
+          <label data-l10n-id="signature-hijri-adjustment-tooltip"
+            ><span data-l10n-id="signature-hijri-adjustment"></span> <input id="hijriAdjustment" type="number" step="1"
+          /></label>
+          <fieldset id="signatureFonts"></fieldset>
+          <fieldset id="signatureNumberFonts"></fieldset>
+        </div>
+        <div id="pagesPanel" role="tabpanel">
+          <h2 id="pagesHeading" data-l10n-id="pages-heading"></h2>
+        </div>
+        <div id="screenPanel" role="tabpanel">
+          <h2 data-l10n-id="screen-heading"></h2>
+          <svg id="ruler" viewBox="0 0 50 4" aria-hidden="true"></svg>
+          <label data-l10n-id="screen-zoom-correction-tooltip"
+            ><span data-l10n-id="screen-zoom-correction"></span>
+            <input id="zoomCorrection" type="number" min="25" max="400" step="1"
+          /></label>
+        </div>
+      </aside>
+    </main>
+    <div id="print"></div>
+    <dialog id="about" class="info" data-l10n-id="about-dialog">
+      <form method="dialog">
+        <div class="info-body">
+          <img src="./assets/logo-DVfnclrM.svg" alt="" loading="lazy" />
+          <div>
+            <h2 data-l10n-id="dialog-title"></h2>
+            <p class="version" data-l10n-id="dialog-version"></p>
+            <p data-l10n-id="about-description"></p>
+            <p data-l10n-id="about-license"></p>
+            <p data-l10n-id="about-warranty"></p>
+            <p data-l10n-id="about-astrolabe-generator">
+              <a href="https://github.com/wymarc/astrolabe-generator" data-l10n-name="project" target="_blank" dir="ltr"
+                >Astrolabe Generator</a
+              >
+            </p>
+            <p>
+              <span data-l10n-id="about-place-names"></span>
+              <a href="https://www.geonames.org" target="_blank">GeoNames</a>
+              (<a
+                href="https://creativecommons.org/licenses/by/4.0/"
+                target="_blank"
+                data-l10n-id="about-place-names-license"
+              ></a
+              >)
+            </p>
+            <p class="version">
+              <span data-l10n-id="about-copyright-mitchell" data-l10n-args='{"from": 2014, "to": 2017}'></span><br />
+              <span data-l10n-id="about-copyright-hosny" data-l10n-args='{"year": 2026}'></span>
+            </p>
+            <p>
+              <span data-l10n-id="dialog-project-page"></span>
+              <a href="https://github.com/aliftype/astrolabe-maker" target="_blank" dir="ltr"
+                >github.com/aliftype/astrolabe-maker</a
+              >
+            </p>
+          </div>
+        </div>
+        <div class="dialog-buttons">
+          <button data-l10n-id="dialog-ok"></button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="export" class="info" aria-labelledby="exportTitle">
+      <form method="dialog">
+        <h2 id="exportTitle" data-l10n-id="export-title"></h2>
+        <p>
+          <label data-l10n-id="export-laser-tooltip"
+            ><input type="checkbox" id="exportForLaser" /><span data-l10n-id="export-laser"></span
+          ></label>
+        </p>
+        <p class="dependent">
+          <label data-l10n-id="export-dxf-tooltip"
+            ><input type="checkbox" id="exportAsDxf" disabled /><span data-l10n-id="export-dxf"></span
+          ></label>
+        </p>
+        <p class="dependent">
+          <label data-l10n-id="export-one-file-tooltip"
+            ><input type="checkbox" id="exportOneFile" disabled /><span data-l10n-id="export-one-file"></span
+          ></label>
+        </p>
+        <progress hidden aria-labelledby="exportTitle"></progress>
+        <div class="dialog-buttons">
+          <button value="cancel" data-l10n-id="dialog-cancel"></button>
+          <button value="export" data-l10n-id="export-button"></button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
